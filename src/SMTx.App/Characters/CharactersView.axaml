@@ -12,6 +12,7 @@
         <Button Name="SignInButton" Content="{x:Static res:Strings.SignIn}" Command="{Binding StartSignInCommand}" IsEnabled="{Binding CanSignIn}" />
         <Button Content="{x:Static res:Strings.CancelSignIn}" Command="{Binding CancelSignInCommand}" IsVisible="{Binding IsWaiting}" />
       </WrapPanel>
+      <TextBlock Text="{x:Static res:Strings.SignInNeedsClient}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding NeedsClient}" />
       <TextBlock Text="{x:Static res:Strings.SignInWaiting}" TextWrapping="Wrap" IsVisible="{Binding IsWaiting}" />
       <TextBlock Name="SignInProblem" Text="{Binding Problem}" TextWrapping="Wrap" FontWeight="SemiBold" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <ItemsControl Name="CharacterList" ItemsSource="{Binding Items}">

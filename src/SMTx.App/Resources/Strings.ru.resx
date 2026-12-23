@@ -1269,4 +1269,7 @@
   <data name="ShowLens" xml:space="preserve">
     <value>На карте: {0}</value>
   </data>
+  <data name="SignInNeedsClient" xml:space="preserve">
+    <value>Сначала введите ниже Client ID вашего приложения EVE</value>
+  </data>
 </root>

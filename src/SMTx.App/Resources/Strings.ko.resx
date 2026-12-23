@@ -1269,4 +1269,7 @@
   <data name="ShowLens" xml:space="preserve">
     <value>지도에 표시: {0}</value>
   </data>
+  <data name="SignInNeedsClient" xml:space="preserve">
+    <value>먼저 아래에 EVE 애플리케이션의 클라이언트 ID를 입력하세요</value>
+  </data>
 </root>

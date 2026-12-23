@@ -136,6 +136,8 @@ public sealed partial class CharactersViewModel : PanelViewModel
 
     public bool HasClient => _signIn.HasClient;
 
+    public bool NeedsClient => HasInternet && !HasClient;
+
     public bool CanSignIn => HasInternet && HasClient && !IsWaiting;
 
     /// <summary>The player is in the browser now.</summary>

@@ -1269,4 +1269,7 @@
   <data name="ShowLens" xml:space="preserve">
     <value>在地图上：{0}</value>
   </data>
+  <data name="SignInNeedsClient" xml:space="preserve">
+    <value>请先在下方输入你的 EVE 应用的客户端 ID</value>
+  </data>
 </root>

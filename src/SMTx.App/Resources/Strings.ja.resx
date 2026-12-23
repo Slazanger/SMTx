@@ -1269,4 +1269,7 @@
   <data name="ShowLens" xml:space="preserve">
     <value>マップに表示: {0}</value>
   </data>
+  <data name="SignInNeedsClient" xml:space="preserve">
+    <value>先に下のEVEアプリケーションのクライアントIDを入力してください</value>
+  </data>
 </root>

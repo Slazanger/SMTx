@@ -1269,4 +1269,7 @@
   <data name="ShowLens" xml:space="preserve">
     <value>Sur la carte : {0}</value>
   </data>
+  <data name="SignInNeedsClient" xml:space="preserve">
+    <value>Entrez d’abord ci-dessous l’ID client de votre application EVE</value>
+  </data>
 </root>
