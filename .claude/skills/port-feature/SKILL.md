@@ -19,5 +19,5 @@ Carry over what the feature does for the player, not how SMT implemented it.
 6. **Check it.** Build, run all tests, then run the app and use the feature. Name the platforms you did not check.
 7. **Update** `docs/feature-parity.md`, including anything left out on purpose.
 
-Copying more than a trivial amount of SMT code? SMT is MIT licensed and has many contributors, so keep its copyright
-notice. See the licence question in `docs/PLAN.md`; while that is open, ask first.
+Copying more than a trivial amount of SMT code? Both projects are MIT licensed, so it is allowed, but SMT's copyright notice must come with it. Follow
+`docs/decisions/0006-mit-licence.md`.

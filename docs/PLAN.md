@@ -46,6 +46,7 @@ SMTx.Core       domain types, map data, routing, intel rules
 - **Map density.** The player picks a lens, detail follows zoom, and each kind of mark has a fixed place:
   [decision 0004](decisions/0004-map-information-density.md).
 - **Builds.** One build tool makes every package, both locally and in GitHub Actions: [decision 0005](decisions/0005-builds.md).
+- **Licence.** MIT, the same as SMT: [decision 0006](decisions/0006-mit-licence.md).
 - **Settings.** Versioned JSON. Tokens go in the operating system's credential store.
 
 Main packages: Avalonia 12, SkiaSharp, CommunityToolkit.Mvvm, Dock.Avalonia, EVEStandard (already used by SMT), xUnit v3.
@@ -110,7 +111,7 @@ as a file.
 
 ### 7. Desktop release
 
-Installers, updates, signing and notarisation, the release workflow, public beta.
+Installers, updates, signing and notarisation, licence notices for the bundled libraries, the release workflow, public beta.
 
 ### 8. Android, iOS and browser
 
@@ -132,9 +133,8 @@ The plan uses the default until you decide.
 
 | # | Question | Default | Needed by |
 |---|---|---|---|
-| 1 | **Licence.** This repo is CC0. SMT is MIT with about 25 contributors, so their code cannot be copied here as CC0. Change SMTx to MIT? | Copy no SMT code until decided | Phase 1 |
-| 2 | **Platform order.** Desktop first, mobile and browser as companions later? | Yes | Phase 0 |
-| 3 | **EVE application.** Register a separate one for SMTx, so its tokens and limits are not mixed with SMT's? You have to do this at developers.eveonline.com | Yes, separate | Phase 3 |
-| 4 | **Pochven.** CCP's layout differs most from SMT's here. Keep CCP's, or move its systems in the corrections file? | Keep CCP's | Phase 1 |
-| 5 | **NPC kill change.** Calculate it from ESI history instead of calling Dotlan? | Calculate it | Phase 3 |
-| 6 | **Universe map editing.** Drop it, now that layouts come from CCP and corrections are a small file? | Drop it | Phase 1 |
+| 1 | **Platform order.** Desktop first, mobile and browser as companions later? | Yes | Phase 0 |
+| 2 | **EVE application.** Register a separate one for SMTx, so its tokens and limits are not mixed with SMT's? You have to do this at developers.eveonline.com | Yes, separate | Phase 3 |
+| 3 | **Pochven.** CCP's layout differs most from SMT's here. Keep CCP's, or move its systems in the corrections file? | Keep CCP's | Phase 1 |
+| 4 | **NPC kill change.** Calculate it from ESI history instead of calling Dotlan? | Calculate it | Phase 3 |
+| 5 | **Universe map editing.** Drop it, now that layouts come from CCP and corrections are a small file? | Drop it | Phase 1 |
