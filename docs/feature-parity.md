@@ -5,8 +5,11 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Feature | Phase | Status |
 |---|---|---|
 | **Maps** | | |
-| Region map with pan, zoom and system search | 1 | - |
+| Region map with pan, zoom and system search (the universe map, zoomed in) | 1 | - |
 | Universe map | 1 | - |
+| Switch between schematic and geographic layouts, per map panel (new) | 1 | - |
+| Exits to neighbouring regions | 1 | - |
+| Yasna Zakh map | 1 | - |
 | Regions overview | 1 | - |
 | Security colouring, true security, simple view | 1 | - |
 | Static markers: stations, ice belts, Jove observatories, points of interest, Triglavian and EDENCOM systems | 1 | - |
@@ -28,7 +31,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | NPC kill change | 3 | - |
 | Sovereignty owner, standings, ADM, vulnerability timers | 3 | - |
 | Sovereignty campaigns | 3 | - |
-| Faction warfare and incursions | 3 | - |
+| Faction warfare (a map filter, replacing SMT's two warzone maps) and incursions | 3 | - |
 | zKillboard feed, panel and map markers | 3 | - |
 | Server status and EVE time | 3 | - |
 | **Navigation** | | |
@@ -36,7 +39,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Set destination and waypoints in game, one or all characters | 4 | - |
 | Ansiblex network: find, import, export, disable | 4 | - |
 | Thera, Turnur and Zarzakh connections | 4 | - |
-| Jump range display by ship class | 4 | - |
+| Jump range display by ship class, in both layouts | 4 | - |
 | Capital jump planner: waypoints, avoid list, alternate mids | 4 | - |
 | Cyno beacons | 4 | - |
 | **Overlay** | | |
@@ -56,4 +59,4 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Always on top, minimise and close to tray | 6 | - |
 | Import settings from SMT | 6 | - |
 | Update check | 7 | - |
-| In-app universe map editing | decide | - |
+| In-app universe map editing | question 6 in the plan | - |

@@ -29,7 +29,8 @@ dotnet run --project src/SMTx.Desktop
 | `src/SMTx.Map` | Map scene, layers, camera, hit testing, Skia drawing | Core, SkiaSharp |
 | `src/SMTx.App` | Avalonia views, view models, settings, platform interfaces | Core, Eve, Map |
 | `src/SMTx.Desktop` | Desktop entry point and Windows/macOS/Linux services | App |
-| `tools/SMTx.DataGen` | Builds the shipped map data from CCP's static data export | Core |
+| `tools/SMTx.DataGen` | Builds the shipped map data from CCP's static data export and `data/authored` | Core |
+| `data/` | Hand-kept data keyed by ID, and the locked export build | |
 | `tests/` | One test project per `src` project | |
 
 ## Rules that always apply

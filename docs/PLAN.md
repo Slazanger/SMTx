@@ -39,7 +39,8 @@ SMTx.Core       domain types, map data, routing, intel rules
   need. This replaces `EveManager`, which does everything in SMT.
 - **Map.** Each overlay is a separate cached layer, drawn with Skia by one renderer. SMT creates UI controls for each system.
 - **Services.** All ESI traffic goes through one pipeline for caching and rate limits. Each outside source can fail on its own.
-- **Static data.** `SMTx.DataGen` combines CCP's static data export with SMT's region layouts into one versioned file shipped with the app.
+- **Static data.** `SMTx.DataGen` combines CCP's static data export, including its 2D map layout, with a few hand-kept files. The result is one versioned
+  file shipped with the app. Sources and reasons: [decision 0002](decisions/0002-data-sources.md).
 - **Settings.** Versioned JSON. Tokens go in the operating system's credential store.
 
 Main packages: Avalonia 12, SkiaSharp, CommunityToolkit.Mvvm, Dock.Avalonia, EVEStandard (already used by SMT), xUnit v3.
@@ -63,9 +64,10 @@ Each phase ends with something usable, on all three desktop systems.
 
 ### 1. The map
 
-Data generator, region and universe maps, regions overview, search, static markers, colour schemes, dockable layout, both languages.
+Data generator, one map that zooms from the universe to a region, switching between schematic and geographic layouts, exits to neighbouring regions, labels that adapt to zoom, regions overview, search,
+static markers, colour schemes, dockable layout, both languages.
 
-*Done when:* every region matches SMT's layout, and moving between maps feels immediate.
+*Done when:* every region SMT shows is readable in the schematic layout, and moving between regions or layouts feels immediate.
 
 ### 2. Live intel (first milestone)
 
@@ -122,7 +124,6 @@ The plan uses the default until you decide.
 | 1 | **Licence.** This repo is CC0. SMT is MIT with about 25 contributors, so their code cannot be copied here as CC0. Change SMTx to MIT? | Copy no SMT code until decided | Phase 1 |
 | 2 | **Platform order.** Desktop first, mobile and browser as companions later? | Yes | Phase 0 |
 | 3 | **EVE application.** Register a separate one for SMTx, so its tokens and limits are not mixed with SMT's? You have to do this at developers.eveonline.com | Yes, separate | Phase 3 |
-| 4 | **Region layouts.** They began as Dotlan's maps. Are you happy to carry them over? | Carry over once question 1 is settled | Phase 1 |
+| 4 | **Pochven.** CCP's layout differs most from SMT's here. Keep CCP's, or move its systems in the corrections file? | Keep CCP's | Phase 1 |
 | 5 | **NPC kill change.** Calculate it from ESI history instead of calling Dotlan? | Calculate it | Phase 3 |
-| 6 | **Storms.** Ask EVE Scout Rescue for permission or a feed, instead of scraping their page? | Leave storms out until they agree | Phase 6 |
-| 7 | **Universe map editing.** Keep it in the app, or move it to the data tool? | Move it | Phase 1 |
+| 6 | **Universe map editing.** Drop it, now that layouts come from CCP and corrections are a small file? | Drop it | Phase 1 |

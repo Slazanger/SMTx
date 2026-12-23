@@ -29,8 +29,16 @@ CCP can ban an app that ignores these. Check the current docs before changing re
 - Tokens are stored through `ITokenStore`, backed by the operating system's credential store. Never in settings or plain files.
 - Ask for a scope only when a feature that needs it is turned on.
 
+## Every source
+
+- One folder per source: `Esi`, `ZKillboard`, `EveScout`, `ClientLogs`. Its response types are `internal`; convert to Core types at the edge.
+- Sources do not call each other. Core combines them. Each reports its status: live, stale, off or unavailable.
+
 ## Other sources
 
+- zKillboard: read its current rules through the `zkillboard` MCP server, which serves documentation only. On a 404 at the live edge, wait at least six
+  seconds and retry the same sequence. Read `sequence.json` only to start. Repeated 404s get the player's IP address blocked.
+- EVE-Scout: signatures for Thera and Turnur, observations for storms. Follow its `Cache-Control`.
 - zKillboard, EVE-Scout and similar are run by volunteers. Honour `Retry-After` and cache headers, and identify the app honestly.
   No browser User-Agent strings and no HTML scraping without the site owner's agreement (SMT does both).
 - Every source can disappear. Its failure must leave the rest of the app working and mark its data as stale.

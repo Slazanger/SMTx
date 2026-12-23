@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "zkillboard": {
+      "type": "http",
+      "url": "https://zkillboard.com/mcp/"
+    }
+  }
+}
