@@ -24,6 +24,7 @@ internal static class Pictures
         start = Stopwatch.GetTimestamp();
         var navigator = new MapNavigator(new MapGeometrySet(new MapScene(data), new MapText(NameLanguage.English, 1), new MapOptions()));
         navigator.Live = live ? LiveSample.Around(data, LiveSample.Jita, 30) : LiveMarks.None;
+        navigator.Travel = live ? LiveSample.Travel(data, LiveSample.Jita, 12) : TravelMarks.None;
         navigator.Lens = live ? LiveSample.Lens(data, LensKind.Sovereignty) : LensView.Security;
         Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"Reading the map: {read:0} ms. Placing every mark in both layouts: {Stopwatch.GetElapsedTime(start).TotalMilliseconds:0} ms."));
@@ -41,6 +42,7 @@ internal static class Pictures
             {
                 navigator.ShowRegion(region.Id, animate: false);
                 navigator.Live = live ? LiveSample.Around(data, data.Systems.First(system => system.Region == region.Id).Id, 12) : LiveMarks.None;
+                navigator.Travel = live ? LiveSample.Travel(data, data.Systems.First(system => system.Region == region.Id).Id, 12) : TravelMarks.None;
                 Save(navigator, renderer, folder, $"{kind}-{region.Name.English}");
 
                 float scale = navigator.Camera.Scale;
@@ -74,7 +76,7 @@ internal static class Pictures
     {
         const float PixelScale = 1.25f;
         using var surface = SKSurface.Create(new SKImageInfo((int)(View.Width * PixelScale), (int)(View.Height * PixelScale)));
-        renderer.Draw(surface.Canvas, null, navigator.CreateFrame(MapTheme.Dark, PixelScale), View);
+        renderer.Draw(surface.Canvas, null, navigator.CreateFrame(MapTheme.Dark, PixelScale, phase: 0.4f), View);
         using var image = surface.Snapshot();
         using var png = image.Encode(SKEncodedImageFormat.Png, 90);
         using var file = File.Create(Path.Combine(folder, name.Replace(' ', '-') + ".png"));

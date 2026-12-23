@@ -1287,4 +1287,364 @@
   <data name="LensKillsMissing" xml:space="preserve">
     <value>zKillboard не отвечает, поэтому последних убийств нет</value>
   </data>
+  <data name="PanelRoute" xml:space="preserve">
+    <value>Маршрут</value>
+  </data>
+  <data name="PanelConnections" xml:space="preserve">
+    <value>Мосты и червоточины</value>
+  </data>
+  <data name="PanelJumps" xml:space="preserve">
+    <value>Гипердвигатель</value>
+  </data>
+  <data name="SetDestination" xml:space="preserve">
+    <value>Задать пункт назначения</value>
+  </data>
+  <data name="AddWaypoint" xml:space="preserve">
+    <value>Добавить промежуточный пункт</value>
+  </data>
+  <data name="SetDestinationAll" xml:space="preserve">
+    <value>Задать пункт назначения всем персонажам</value>
+  </data>
+  <data name="AddWaypointAll" xml:space="preserve">
+    <value>Добавить промежуточный пункт всем персонажам</value>
+  </data>
+  <data name="ClearRoute" xml:space="preserve">
+    <value>Очистить маршрут</value>
+  </data>
+  <data name="ClearRouteAll" xml:space="preserve">
+    <value>Очистить маршруты всех персонажей</value>
+  </data>
+  <data name="StartRoute" xml:space="preserve">
+    <value>Начать маршрут здесь</value>
+  </data>
+  <data name="MoreTravel" xml:space="preserve">
+    <value>Ещё о перелётах</value>
+  </data>
+  <data name="AvoidNamed" xml:space="preserve">
+    <value>Избегать: {0}</value>
+  </data>
+  <data name="AvoidNoLonger" xml:space="preserve">
+    <value>Больше не избегать: {0}</value>
+  </data>
+  <data name="RouteAvoided" xml:space="preserve">
+    <value>Избегаемые</value>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>Выше</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>Ниже</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Убрать</value>
+  </data>
+  <data name="Waypoint" xml:space="preserve">
+    <value>промежуточный пункт</value>
+  </data>
+  <data name="OffTheMap" xml:space="preserve">
+    <value>Нет на карте</value>
+  </data>
+  <data name="ShowOnTheMap" xml:space="preserve">
+    <value>Показывать на карте</value>
+  </data>
+  <data name="AddStopNamed" xml:space="preserve">
+    <value>Добавить: {0}</value>
+  </data>
+  <data name="AddStopNothing" xml:space="preserve">
+    <value>Выберите систему на карте, чтобы добавить её</value>
+  </data>
+  <data name="RouteEmpty" xml:space="preserve">
+    <value>Пункт назначения не задан. Выберите «Задать пункт назначения» в меню системы на карте или на панели системы.</value>
+  </data>
+  <data name="RouteNoStart" xml:space="preserve">
+    <value>Начало: неизвестно. На карте нет персонажей, поэтому выберите «Начать маршрут здесь» для системы.</value>
+  </data>
+  <data name="RouteFrom" xml:space="preserve">
+    <value>Начало: {0}</value>
+  </data>
+  <data name="RouteFromCharacter" xml:space="preserve">
+    <value>Начало: {0} ({1})</value>
+  </data>
+  <data name="RouteStartAtCharacter" xml:space="preserve">
+    <value>Начать от персонажа</value>
+  </data>
+  <data name="RouteNoWay" xml:space="preserve">
+    <value>Нет пути: {0}</value>
+  </data>
+  <data name="RouteSaferWay" xml:space="preserve">
+    <value>Есть путь безопаснее. Прыжков: {0}. Опасных систем: {1} вместо {2}.</value>
+  </data>
+  <data name="RouteShorterWay" xml:space="preserve">
+    <value>Есть путь короче. Прыжков: {0}. Опасных систем: {1} вместо {2}.</value>
+  </data>
+  <data name="RouteTakeSafer" xml:space="preserve">
+    <value>Обойти опасность</value>
+  </data>
+  <data name="RouteTakeShorter" xml:space="preserve">
+    <value>Лететь коротким путём</value>
+  </data>
+  <data name="RouteOptions" xml:space="preserve">
+    <value>Как искать путь</value>
+  </data>
+  <data name="RouteShortest" xml:space="preserve">
+    <value>Кратчайший</value>
+  </data>
+  <data name="RouteSafest" xml:space="preserve">
+    <value>Безопасный: через высокий уровень</value>
+  </data>
+  <data name="RoutePreferLow" xml:space="preserve">
+    <value>Через низкий и нулевой уровень</value>
+  </data>
+  <data name="RouteAroundDanger" xml:space="preserve">
+    <value>Обходить засады, банды, врагов и места частых убийств</value>
+  </data>
+  <data name="RouteBridges" xml:space="preserve">
+    <value>Использовать гипермосты</value>
+  </data>
+  <data name="RouteThera" xml:space="preserve">
+    <value>Использовать червоточины Thera</value>
+  </data>
+  <data name="RouteTurnur" xml:space="preserve">
+    <value>Использовать червоточины Turnur</value>
+  </data>
+  <data name="RouteZarzakh" xml:space="preserve">
+    <value>Лететь через Zarzakh. После входа шесть часов доступны только те врата, через которые вы вошли.</value>
+  </data>
+  <data name="RouteInGame" xml:space="preserve">
+    <value>Задавать маршрут и в игре</value>
+  </data>
+  <data name="RouteInGameHint" xml:space="preserve">
+    <value>Для этого персонаж должен войти и разрешить это на панели «Персонажи».</value>
+  </data>
+  <data name="RouteEverySystem" xml:space="preserve">
+    <value>Задавать в игре каждую систему на пути, а не только остановки</value>
+  </data>
+  <data name="RouteAnimate" xml:space="preserve">
+    <value>Точки бегут вдоль маршрута</value>
+  </data>
+  <data name="RouteCopy" xml:space="preserve">
+    <value>Копировать как текст</value>
+  </data>
+  <data name="RouteSetNow" xml:space="preserve">
+    <value>Задать в игре</value>
+  </data>
+  <data name="RouteSetInGame" xml:space="preserve">
+    <value>Задано в игре: {0}</value>
+  </data>
+  <data name="RouteNotSetInGame" xml:space="preserve">
+    <value>Не задано в игре: {0}. {1}</value>
+  </data>
+  <data name="ByBridge" xml:space="preserve">
+    <value>через гипермост</value>
+  </data>
+  <data name="ByWormhole" xml:space="preserve">
+    <value>через червоточину</value>
+  </data>
+  <data name="DangerCamp" xml:space="preserve">
+    <value>возможна засада у этих врат</value>
+  </data>
+  <data name="DangerCampNearby" xml:space="preserve">
+    <value>возможна засада у других врат</value>
+  </data>
+  <data name="DangerGang" xml:space="preserve">
+    <value>возможна банда</value>
+  </data>
+  <data name="DangerHostiles" xml:space="preserve">
+    <value>сообщали о врагах</value>
+  </data>
+  <data name="DangerKills" xml:space="preserve">
+    <value>убийств: {0}</value>
+  </data>
+  <data name="SourceWormholes" xml:space="preserve">
+    <value>Червоточины (EVE-Scout)</value>
+  </data>
+  <data name="HolesTitle" xml:space="preserve">
+    <value>Червоточины Thera и Turnur</value>
+  </data>
+  <data name="HolesHint" xml:space="preserve">
+    <value>Найдены пилотами EVE-Scout. Маршруты используют их, только если включить это на панели «Маршрут».</value>
+  </data>
+  <data name="HolesFailed" xml:space="preserve">
+    <value>EVE-Scout не отвечает: {0}</value>
+  </data>
+  <data name="HolesNotYet" xml:space="preserve">
+    <value>Пока ничего не известно</value>
+  </data>
+  <data name="HolesNone" xml:space="preserve">
+    <value>Сейчас открытых не известно</value>
+  </data>
+  <data name="HoleShip" xml:space="preserve">
+    <value>Ваш корабль должен пройти</value>
+  </data>
+  <data name="HoleSmall" xml:space="preserve">
+    <value>До эсминцев</value>
+  </data>
+  <data name="HoleMedium" xml:space="preserve">
+    <value>До линейных крейсеров</value>
+  </data>
+  <data name="HoleLarge" xml:space="preserve">
+    <value>До линкоров</value>
+  </data>
+  <data name="HoleExtraLarge" xml:space="preserve">
+    <value>До грузовых кораблей</value>
+  </data>
+  <data name="HoleCapital" xml:space="preserve">
+    <value>И корабли большого тоннажа</value>
+  </data>
+  <data name="HoleUnknown" xml:space="preserve">
+    <value>Размер неизвестен</value>
+  </data>
+  <data name="HoleSignatures" xml:space="preserve">
+    <value>Сигнатура в {0}: {1}, с другой стороны: {2}</value>
+  </data>
+  <data name="HoleLeft" xml:space="preserve">
+    <value>закроется не позже чем через {0}</value>
+  </data>
+  <data name="BridgesTitle" xml:space="preserve">
+    <value>Гипермосты</value>
+  </data>
+  <data name="BridgesAnimate" xml:space="preserve">
+    <value>Точки бегут вдоль мостов. Карта тогда всё время рисуется и расходует больше энергии.</value>
+  </data>
+  <data name="BridgesSearch" xml:space="preserve">
+    <value>Найти мосты, доступные моим персонажам</value>
+  </data>
+  <data name="BridgesSearchHint" xml:space="preserve">
+    <value>Чтобы найти их в EVE, персонаж должен войти и разрешить это на панели «Персонажи». Можно и вставить список.</value>
+  </data>
+  <data name="BridgesPaste" xml:space="preserve">
+    <value>Вставьте ссылки из игры или строки вида «1DQ1-A --&gt; T5ZI-S»</value>
+  </data>
+  <data name="BridgesImport" xml:space="preserve">
+    <value>Прочитать список</value>
+  </data>
+  <data name="BridgesExport" xml:space="preserve">
+    <value>Копировать все мосты</value>
+  </data>
+  <data name="BridgesFound" xml:space="preserve">
+    <value>Найдено концов мостов: {0}. Новых или изменённых мостов: {1}.</value>
+  </data>
+  <data name="BridgesUnread" xml:space="preserve">
+    <value>Не распознано: {0}.</value>
+  </data>
+  <data name="BridgeSummary" xml:space="preserve">
+    <value>Мостов: {0}. Без ID обоих концов: {1}. Выключено: {2}.</value>
+  </data>
+  <data name="BridgeIncomplete" xml:space="preserve">
+    <value>нет ID</value>
+  </data>
+  <data name="BridgeUse" xml:space="preserve">
+    <value>Использовать этот мост</value>
+  </data>
+  <data name="SignInWaypoints" xml:space="preserve">
+    <value>Задавать маршруты и в игре</value>
+  </data>
+  <data name="SignInStructures" xml:space="preserve">
+    <value>Искать гипермосты, доступные персонажу</value>
+  </data>
+  <data name="SignInScopesHint" xml:space="preserve">
+    <value>Выбор действует со следующего входа. У вашего приложения в EVE должны быть те же разрешения.</value>
+  </data>
+  <data name="ShipSupercapital" xml:space="preserve">
+    <value>Титан или сверхтяжёлый носитель</value>
+  </data>
+  <data name="ShipCapital" xml:space="preserve">
+    <value>Дредноут, носитель или корабль поддержки</value>
+  </data>
+  <data name="ShipCommandCarrier" xml:space="preserve">
+    <value>Командный носитель</value>
+  </data>
+  <data name="ShipLancer" xml:space="preserve">
+    <value>Дредноут класса «Лансер»</value>
+  </data>
+  <data name="ShipBlackOps" xml:space="preserve">
+    <value>Диверсионный корабль</value>
+  </data>
+  <data name="ShipIndustrial" xml:space="preserve">
+    <value>Гипергрузовой корабль или Rorqual</value>
+  </data>
+  <data name="JumpShip" xml:space="preserve">
+    <value>Корабль с гипердвигателем</value>
+  </data>
+  <data name="JumpSkill" xml:space="preserve">
+    <value>Уровень навыка Jump Drive Calibration</value>
+  </data>
+  <data name="JumpRangeIs" xml:space="preserve">
+    <value>Дальность: {0}</value>
+  </data>
+  <data name="LightYears" xml:space="preserve">
+    <value>{0} св. г.</value>
+  </data>
+  <data name="JumpRangeTitle" xml:space="preserve">
+    <value>Куда он достаёт</value>
+  </data>
+  <data name="JumpRangeFollows" xml:space="preserve">
+    <value>Показывать от места моего персонажа</value>
+  </data>
+  <data name="JumpShowFrom" xml:space="preserve">
+    <value>Показать дальность прыжка отсюда</value>
+  </data>
+  <data name="JumpHideFrom" xml:space="preserve">
+    <value>Скрыть дальность прыжка отсюда</value>
+  </data>
+  <data name="JumpShowFromNamed" xml:space="preserve">
+    <value>Показать от: {0}</value>
+  </data>
+  <data name="JumpShowFromNothing" xml:space="preserve">
+    <value>Выберите систему на карте, чтобы показать от неё</value>
+  </data>
+  <data name="JumpReach" xml:space="preserve">
+    <value>Систем в пределах досягаемости: {0}. Те, куда достают не из каждого выбранного места, на карте бледнее.</value>
+  </data>
+  <data name="AddJumpStop" xml:space="preserve">
+    <value>Добавить в план прыжков</value>
+  </data>
+  <data name="JumpPlanTitle" xml:space="preserve">
+    <value>Спланировать путь</value>
+  </data>
+  <data name="JumpPlanEmpty" xml:space="preserve">
+    <value>Сначала добавьте место корабля, затем куда он летит.</value>
+  </data>
+  <data name="JumpTiredNow" xml:space="preserve">
+    <value>Усталость от прыжков сейчас, в минутах</value>
+  </data>
+  <data name="JumpStart" xml:space="preserve">
+    <value>Начало</value>
+  </data>
+  <data name="JumpSummary" xml:space="preserve">
+    <value>Прыжков: {0}, промежуточных: {1}, расстояние: {2}, ожидание: {3}</value>
+  </data>
+  <data name="JumpWait" xml:space="preserve">
+    <value>сначала ждать {0}</value>
+  </data>
+  <data name="JumpTired" xml:space="preserve">
+    <value>усталость после: {0}</value>
+  </data>
+  <data name="JumpInstead" xml:space="preserve">
+    <value>Остановиться в другом месте</value>
+  </data>
+  <data name="JumpHint" xml:space="preserve">
+    <value>Время указано для пилота, который прыгает сразу, как готов двигатель. Путь обходит то, чего вы избегаете.</value>
+  </data>
+  <data name="BeaconsTitle" xml:space="preserve">
+    <value>Приводные маяки</value>
+  </data>
+  <data name="BeaconsHint" xml:space="preserve">
+    <value>Названия систем с маяком, по одному в строке</value>
+  </data>
+  <data name="BeaconsUnknown" xml:space="preserve">
+    <value>Нет такой системы: {0}</value>
+  </data>
+  <data name="ColourRoute" xml:space="preserve">
+    <value>Маршрут</value>
+  </data>
+  <data name="ColourBridge" xml:space="preserve">
+    <value>Гипермосты</value>
+  </data>
+  <data name="ColourWormhole" xml:space="preserve">
+    <value>Червоточины в Thera и Turnur</value>
+  </data>
+  <data name="ColourReach" xml:space="preserve">
+    <value>Дальность прыжка и маяки</value>
+  </data>
 </root>

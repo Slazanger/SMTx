@@ -68,6 +68,21 @@ public sealed class MapNavigator
     }
         = LiveMarks.None;
 
+    /// <summary>The route and everything else about travelling. Shared by all maps.</summary>
+    public TravelMarks Travel
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                Changed?.Invoke();
+            }
+        }
+    }
+        = TravelMarks.None;
+
     /// <summary>What this map says about its systems.</summary>
     public LensView Lens
     {
@@ -311,8 +326,9 @@ public sealed class MapNavigator
         Changed?.Invoke();
     }
 
-    public MapFrame CreateFrame(MapTheme theme, float pixelScale) =>
-        new(_geometries, LayoutKind, theme, Camera, pixelScale, Moving, SelectedIndex, HoveredIndex) { Live = Live, Lens = Lens };
+    /// <param name="phase">How far running dots are along their lines, from 0 to 1.</param>
+    public MapFrame CreateFrame(MapTheme theme, float pixelScale, float phase = 0) =>
+        new(_geometries, LayoutKind, theme, Camera, pixelScale, Moving, SelectedIndex, HoveredIndex) { Live = Live, Lens = Lens, Travel = Travel, Phase = phase };
 
     /// <summary>A map in a panel that has never been shown has no size yet. What it was asked to show then waits.</summary>
     private bool WaitForSize(Action show)

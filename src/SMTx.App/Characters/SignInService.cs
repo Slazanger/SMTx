@@ -87,6 +87,10 @@ public sealed class SignInService : IDisposable
 
     public bool IsSignedIn(CharacterId? id) => id is { } character && _characters.ContainsKey(character);
 
+    /// <summary>Characters that allowed the app to do something, and the way to do it for them.</summary>
+    internal IEnumerable<(string Name, EsiSession Session)> Allowing(string scope) => _characters.Values
+        .Where(character => !character.IsLost && character.Feed?.Session.Allowed?.Contains(scope) == true).Select(character => (character.Name, character.Feed!.Session));
+
     /// <summary>EVE no longer accepts the sign-in, or it could not be read, so the player has to do it again.</summary>
     public bool IsLost(CharacterId? id) => id is { } character && _characters.TryGetValue(character, out var found) && found.IsLost;
 
@@ -99,7 +103,7 @@ public sealed class SignInService : IDisposable
         }
 
         string client = Settings.Client!.Trim();
-        string[] scopes = Settings.Contacts ? [.. Scopes.All] : [Scopes.Location, Scopes.Online];
+        string[] scopes = [.. Scopes.Always, .. Settings.Contacts ? Scopes.Standings : [], .. Settings.Waypoints ? [Scopes.Waypoints] : (string[])[], .. Settings.Structures ? Scopes.Structures : []];
         var pages = new SignInPages(Strings.SignInPageDone, Strings.SignInPageFailed);
         using var cancel = _signingIn = new CancellationTokenSource(Patience, _time);
         Problem = null;

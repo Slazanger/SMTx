@@ -6,6 +6,7 @@ using SMTx.Core.Factions;
 using SMTx.Core.Kills;
 using SMTx.Core.Maps;
 using SMTx.Core.Organisations;
+using SMTx.Core.Routes;
 using SMTx.Core.Sovereignty;
 
 namespace SMTx.App.World;
@@ -37,7 +38,7 @@ public static class WorldText
 
     public static string Percent(double part) => part.ToString("P0", Strings.Culture);
 
-    public static string Name(this MapWorkspace maps, SystemId system) => maps.Data.Find(system)?.Name.In(maps.Language) ?? system.ToString();
+    public static string Name(this MapWorkspace maps, SystemId system) => maps.Data.Find(system)?.Name.In(maps.Language) ?? (system == RouteFinder.Thera ? "Thera" : system.ToString());
 
     public static string Name(this MapWorkspace maps, FactionId faction) => maps.Data.Find(faction)?.Name.In(maps.Language) ?? Strings.UnknownName;
 

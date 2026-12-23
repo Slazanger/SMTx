@@ -4,6 +4,7 @@ using SMTx.App.Alerts;
 using SMTx.App.Characters;
 using SMTx.App.Live;
 using SMTx.App.Panels;
+using SMTx.App.Travel;
 using SMTx.App.World;
 using SMTx.Map;
 
@@ -44,7 +45,8 @@ public sealed record AppSettings(
     FeedSettings? Feed = null,
     WorldSettings? World = null,
     SignInSettings? SignIn = null,
-    IReadOnlyList<Bookmark>? Bookmarks = null)
+    IReadOnlyList<Bookmark>? Bookmarks = null,
+    TravelSettings? Travel = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 1;

@@ -25,6 +25,24 @@
           <Button Content="{x:Static res:Strings.OpenZKillboard}" Command="{Binding Actions.OpenZKillboardCommand}" />
           <Button Name="BookmarkButton" Content="{Binding Actions.BookmarkText}" Command="{Binding Actions.ToggleBookmarkCommand}" />
         </WrapPanel>
+        <WrapPanel Name="RouteButtons" ItemSpacing="6" LineSpacing="6">
+          <Button Content="{x:Static res:Strings.SetDestination}" Command="{Binding Actions.SetDestinationCommand}" />
+          <Button Content="{x:Static res:Strings.AddWaypoint}" Command="{Binding Actions.AddWaypointCommand}" />
+          <Button Content="{x:Static res:Strings.ClearRoute}" Command="{Binding Actions.ClearRouteCommand}" />
+        </WrapPanel>
+        <Expander Header="{x:Static res:Strings.MoreTravel}" HorizontalAlignment="Stretch">
+          <WrapPanel ItemSpacing="6" LineSpacing="6">
+            <Button Content="{x:Static res:Strings.SetDestinationAll}" Command="{Binding Actions.SetDestinationAllCommand}" />
+            <Button Content="{x:Static res:Strings.AddWaypointAll}" Command="{Binding Actions.AddWaypointAllCommand}" />
+            <Button Content="{x:Static res:Strings.ClearRouteAll}" Command="{Binding Actions.ClearRouteAllCommand}" />
+            <Button Content="{x:Static res:Strings.StartRoute}" Command="{Binding Actions.StartRouteCommand}" />
+            <Button Content="{Binding Actions.AvoidText}" Command="{Binding Actions.AvoidCommand}" />
+            <Button Content="{Binding Actions.AvoidConstellationText}" Command="{Binding Actions.AvoidConstellationCommand}" />
+            <Button Content="{Binding Actions.AvoidRegionText}" Command="{Binding Actions.AvoidRegionCommand}" />
+            <Button Content="{Binding Actions.ReachText}" Command="{Binding Actions.ToggleReachCommand}" />
+            <Button Content="{x:Static res:Strings.AddJumpStop}" Command="{Binding Actions.AddJumpStopCommand}" />
+          </WrapPanel>
+        </Expander>
         <StackPanel Name="BookmarkBox" Spacing="6" IsVisible="{Binding HasBookmark}">
           <WrapPanel ItemSpacing="8" LineSpacing="4">
             <Path Data="{x:Static panels:Icons.Bookmarks}" Width="14" Height="18" Stretch="Uniform" VerticalAlignment="Center" Fill="{Binding BookmarkPaint, Converter={x:Static app:Converters.Brush}}" />

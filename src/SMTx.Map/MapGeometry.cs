@@ -39,6 +39,7 @@ public sealed class MapGeometry
     public const int LargestCount = 99;
 
     internal const float Gap = 2;
+    internal const float PinSize = 21, SignSize = 11;
     private const float FarGate = 4, IconSize = 10;
 
     private readonly List<int> _near = [];
@@ -215,6 +216,21 @@ public sealed class MapGeometry
     {
         float size = (body.Width <= DotRadius * 2 ? 9 : 12) * Text.Size;
         return SKRect.Create(body.Right - 3, Math.Max(body.Bottom - (size / 2), BadgeBox(system, body).Bottom), size, size);
+    }
+
+    /// <summary>Where the number of a stop stands: a pin above the middle of a body, or above the system's own name if that is there.</summary>
+    public SKRect PinBox(int system, SKRect body)
+    {
+        float size = PinSize * Text.Size;
+        bool nameAbove = Names[system].Box is { Height: > 0 } name && name.Bottom <= -PillSize.Height / 2 && body.Height < CardSize.Height && body.Width > DotRadius * 2;
+        return SKRect.Create(body.MidX - (size / 2), (nameAbove ? Names[system].Box.Top : body.Top) - size + 1, size, size);
+    }
+
+    /// <summary>Where a wormhole or beacon is shown: left of the middle of a body, between the places for kills and gangs.</summary>
+    public SKRect SignBox(SKRect body, int place)
+    {
+        float size = SignSize * Text.Size;
+        return SKRect.Create(body.Left + 2 - (size * (place + 1)), body.MidY - (size / 2), size, size);
     }
 
     /// <summary>The boxes that stand for a system, each with the scales at which it does.</summary>

@@ -220,7 +220,7 @@ public sealed class MainWindowTests
     }
 
     // German and Russian have the longest texts.
-    public static TheoryData<string, string> SmallPanels => new MatrixTheoryData<string, string>(["details", "preferences", "map"], ["en", "de", "ru"]);
+    public static TheoryData<string, string> SmallPanels => new MatrixTheoryData<string, string>(["details", "preferences", "map", "route", "connections", "jumps"], ["en", "de", "ru"]);
 
     [AvaloniaTheory]
     [MemberData(nameof(SmallPanels))]
@@ -230,7 +230,23 @@ public sealed class MainWindowTests
         await LoadAsync(main);
         Avalonia.Application.Current!.Resources["ControlContentThemeFontSize"] = 14.0 * 1.5;
         main.Shell!.Navigation.Select(TestApp.Jita);
+        var actions = ((SMTx.App.Details.DetailsViewModel)main.Shell.Panels.Find("details")!.Content).Actions;
+        actions.StartRouteCommand.Execute(null);
+        actions.AvoidConstellationCommand.Execute(null);
+        actions.ToggleReachCommand.Execute(null);
+        actions.AddJumpStopCommand.Execute(null);
+        main.Shell.Navigation.Select(new(30002813)); // Tama
+        actions.AddWaypointCommand.Execute(null);
+        actions.AddJumpStopCommand.Execute(null);
+        actions.StartRouteCommand.Execute(null);
+        actions.AddWaypointCommand.Execute(null);
         var panel = main.Shell.Panels.Find(id)!;
+        if (panel.Content is SMTx.App.Travel.ConnectionsViewModel connections)
+        {
+            connections.Pasted = "Tama --> Old Man Star";
+            connections.ImportCommand.Execute(null);
+        }
+
         Assert.True(panel.Info.SuitsSmallScreen);
         var phone = new Window { Width = 360, Height = 640, Content = panel.Content };
         phone.Show();

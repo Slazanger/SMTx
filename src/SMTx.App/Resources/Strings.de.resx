@@ -1287,4 +1287,364 @@
   <data name="LensKillsMissing" xml:space="preserve">
     <value>zKillboard antwortet nicht, daher fehlen neue Abschüsse</value>
   </data>
+  <data name="PanelRoute" xml:space="preserve">
+    <value>Route</value>
+  </data>
+  <data name="PanelConnections" xml:space="preserve">
+    <value>Sprungbrücken und Wurmlöcher</value>
+  </data>
+  <data name="PanelJumps" xml:space="preserve">
+    <value>Sprungantrieb</value>
+  </data>
+  <data name="SetDestination" xml:space="preserve">
+    <value>Ziel setzen</value>
+  </data>
+  <data name="AddWaypoint" xml:space="preserve">
+    <value>Wegpunkt hinzufügen</value>
+  </data>
+  <data name="SetDestinationAll" xml:space="preserve">
+    <value>Ziel für alle Charaktere setzen</value>
+  </data>
+  <data name="AddWaypointAll" xml:space="preserve">
+    <value>Wegpunkt für alle Charaktere hinzufügen</value>
+  </data>
+  <data name="ClearRoute" xml:space="preserve">
+    <value>Route löschen</value>
+  </data>
+  <data name="ClearRouteAll" xml:space="preserve">
+    <value>Routen aller Charaktere löschen</value>
+  </data>
+  <data name="StartRoute" xml:space="preserve">
+    <value>Route hier beginnen</value>
+  </data>
+  <data name="MoreTravel" xml:space="preserve">
+    <value>Mehr zum Reisen</value>
+  </data>
+  <data name="AvoidNamed" xml:space="preserve">
+    <value>{0} meiden</value>
+  </data>
+  <data name="AvoidNoLonger" xml:space="preserve">
+    <value>{0} nicht mehr meiden</value>
+  </data>
+  <data name="RouteAvoided" xml:space="preserve">
+    <value>Gemieden</value>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>Nach oben</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>Nach unten</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Waypoint" xml:space="preserve">
+    <value>Wegpunkt</value>
+  </data>
+  <data name="OffTheMap" xml:space="preserve">
+    <value>Nicht auf der Karte</value>
+  </data>
+  <data name="ShowOnTheMap" xml:space="preserve">
+    <value>Auf der Karte zeigen</value>
+  </data>
+  <data name="AddStopNamed" xml:space="preserve">
+    <value>{0} hinzufügen</value>
+  </data>
+  <data name="AddStopNothing" xml:space="preserve">
+    <value>Zum Hinzufügen ein System auf der Karte auswählen</value>
+  </data>
+  <data name="RouteEmpty" xml:space="preserve">
+    <value>Noch kein Ziel. Wähle „Ziel setzen“ im Menü eines Systems auf der Karte oder im Systemfenster.</value>
+  </data>
+  <data name="RouteNoStart" xml:space="preserve">
+    <value>Start: unbekannt. Kein Charakter ist auf der Karte. Wähle bei einem System „Route hier beginnen“.</value>
+  </data>
+  <data name="RouteFrom" xml:space="preserve">
+    <value>Start: {0}</value>
+  </data>
+  <data name="RouteFromCharacter" xml:space="preserve">
+    <value>Start: {0} ({1})</value>
+  </data>
+  <data name="RouteStartAtCharacter" xml:space="preserve">
+    <value>Beim Charakter beginnen</value>
+  </data>
+  <data name="RouteNoWay" xml:space="preserve">
+    <value>Es gibt keinen Weg nach {0}</value>
+  </data>
+  <data name="RouteSaferWay" xml:space="preserve">
+    <value>Ein sicherer Weg hat {0} Sprünge. Gefährliche Systeme darauf: {1} statt {2}.</value>
+  </data>
+  <data name="RouteShorterWay" xml:space="preserve">
+    <value>Ein kürzerer Weg hat {0} Sprünge. Gefährliche Systeme darauf: {1} statt {2}.</value>
+  </data>
+  <data name="RouteTakeSafer" xml:space="preserve">
+    <value>Gefahr umgehen</value>
+  </data>
+  <data name="RouteTakeShorter" xml:space="preserve">
+    <value>Kürzeren Weg nehmen</value>
+  </data>
+  <data name="RouteOptions" xml:space="preserve">
+    <value>Wegsuche</value>
+  </data>
+  <data name="RouteShortest" xml:space="preserve">
+    <value>Kürzeste</value>
+  </data>
+  <data name="RouteSafest" xml:space="preserve">
+    <value>Sicherste: hohe Sicherheit bevorzugen</value>
+  </data>
+  <data name="RoutePreferLow" xml:space="preserve">
+    <value>Niedrige und Null-Sicherheit bevorzugen</value>
+  </data>
+  <data name="RouteAroundDanger" xml:space="preserve">
+    <value>Camps, Gangs, Feinde und viele Abschüsse umgehen</value>
+  </data>
+  <data name="RouteBridges" xml:space="preserve">
+    <value>Sprungbrücken benutzen</value>
+  </data>
+  <data name="RouteThera" xml:space="preserve">
+    <value>Wurmlöcher von Thera benutzen</value>
+  </data>
+  <data name="RouteTurnur" xml:space="preserve">
+    <value>Wurmlöcher von Turnur benutzen</value>
+  </data>
+  <data name="RouteZarzakh" xml:space="preserve">
+    <value>Durch Zarzakh fliegen. Danach lassen die Tore dich sechs Stunden lang nur dort hinaus, wo du hereinkamst.</value>
+  </data>
+  <data name="RouteInGame" xml:space="preserve">
+    <value>Route auch im Spiel setzen</value>
+  </data>
+  <data name="RouteInGameHint" xml:space="preserve">
+    <value>Dafür muss ein Charakter angemeldet sein und es erlauben, im Fenster „Charaktere“.</value>
+  </data>
+  <data name="RouteEverySystem" xml:space="preserve">
+    <value>Im Spiel jedes System auf dem Weg setzen, nicht nur die Wegpunkte</value>
+  </data>
+  <data name="RouteAnimate" xml:space="preserve">
+    <value>Punkte laufen die Route entlang</value>
+  </data>
+  <data name="RouteCopy" xml:space="preserve">
+    <value>Als Text kopieren</value>
+  </data>
+  <data name="RouteSetNow" xml:space="preserve">
+    <value>Im Spiel setzen</value>
+  </data>
+  <data name="RouteSetInGame" xml:space="preserve">
+    <value>Im Spiel gesetzt für {0}</value>
+  </data>
+  <data name="RouteNotSetInGame" xml:space="preserve">
+    <value>Im Spiel nicht gesetzt für {0}: {1}</value>
+  </data>
+  <data name="ByBridge" xml:space="preserve">
+    <value>über eine Sprungbrücke</value>
+  </data>
+  <data name="ByWormhole" xml:space="preserve">
+    <value>durch ein Wurmloch</value>
+  </data>
+  <data name="DangerCamp" xml:space="preserve">
+    <value>mögliches Camp an diesem Tor</value>
+  </data>
+  <data name="DangerCampNearby" xml:space="preserve">
+    <value>mögliches Camp an einem anderen Tor</value>
+  </data>
+  <data name="DangerGang" xml:space="preserve">
+    <value>mögliche Gang</value>
+  </data>
+  <data name="DangerHostiles" xml:space="preserve">
+    <value>Feinde gemeldet</value>
+  </data>
+  <data name="DangerKills" xml:space="preserve">
+    <value>Abschüsse: {0}</value>
+  </data>
+  <data name="SourceWormholes" xml:space="preserve">
+    <value>Wurmlöcher (EVE-Scout)</value>
+  </data>
+  <data name="HolesTitle" xml:space="preserve">
+    <value>Wurmlöcher von Thera und Turnur</value>
+  </data>
+  <data name="HolesHint" xml:space="preserve">
+    <value>Gefunden von den Piloten von EVE-Scout. Routen benutzen sie nur, wenn du es im Routenfenster einschaltest.</value>
+  </data>
+  <data name="HolesFailed" xml:space="preserve">
+    <value>EVE-Scout antwortet nicht: {0}</value>
+  </data>
+  <data name="HolesNotYet" xml:space="preserve">
+    <value>Noch nichts bekannt</value>
+  </data>
+  <data name="HolesNone" xml:space="preserve">
+    <value>Gerade ist kein offenes bekannt</value>
+  </data>
+  <data name="HoleShip" xml:space="preserve">
+    <value>Dein Schiff muss hindurchpassen</value>
+  </data>
+  <data name="HoleSmall" xml:space="preserve">
+    <value>Bis Zerstörer</value>
+  </data>
+  <data name="HoleMedium" xml:space="preserve">
+    <value>Bis Schlachtkreuzer</value>
+  </data>
+  <data name="HoleLarge" xml:space="preserve">
+    <value>Bis Schlachtschiffe</value>
+  </data>
+  <data name="HoleExtraLarge" xml:space="preserve">
+    <value>Bis Frachter</value>
+  </data>
+  <data name="HoleCapital" xml:space="preserve">
+    <value>Auch Großkampfschiffe</value>
+  </data>
+  <data name="HoleUnknown" xml:space="preserve">
+    <value>Größe unbekannt</value>
+  </data>
+  <data name="HoleSignatures" xml:space="preserve">
+    <value>Signatur in {0}: {1}, auf der anderen Seite: {2}</value>
+  </data>
+  <data name="HoleLeft" xml:space="preserve">
+    <value>schließt sich in höchstens {0}</value>
+  </data>
+  <data name="BridgesTitle" xml:space="preserve">
+    <value>Sprungbrücken</value>
+  </data>
+  <data name="BridgesAnimate" xml:space="preserve">
+    <value>Punkte laufen die Brücken entlang. Die Karte ruht dann nie und braucht mehr Strom.</value>
+  </data>
+  <data name="BridgesSearch" xml:space="preserve">
+    <value>Brücken finden, die meine Charaktere sehen können</value>
+  </data>
+  <data name="BridgesSearchHint" xml:space="preserve">
+    <value>Um sie in EVE zu finden, muss ein Charakter angemeldet sein und es erlauben, im Fenster „Charaktere“. Du kannst auch eine Liste einfügen.</value>
+  </data>
+  <data name="BridgesPaste" xml:space="preserve">
+    <value>Links aus dem Spiel einfügen oder Zeilen wie „1DQ1-A --&gt; T5ZI-S“</value>
+  </data>
+  <data name="BridgesImport" xml:space="preserve">
+    <value>Liste lesen</value>
+  </data>
+  <data name="BridgesExport" xml:space="preserve">
+    <value>Alle Brücken kopieren</value>
+  </data>
+  <data name="BridgesFound" xml:space="preserve">
+    <value>Gefundene Brückenenden: {0}. Neue oder geänderte Brücken: {1}.</value>
+  </data>
+  <data name="BridgesUnread" xml:space="preserve">
+    <value>Nicht verstanden: {0}.</value>
+  </data>
+  <data name="BridgeSummary" xml:space="preserve">
+    <value>Brücken: {0}. Ohne die ID beider Enden: {1}. Ausgeschaltet: {2}.</value>
+  </data>
+  <data name="BridgeIncomplete" xml:space="preserve">
+    <value>ID fehlt</value>
+  </data>
+  <data name="BridgeUse" xml:space="preserve">
+    <value>Diese Brücke benutzen</value>
+  </data>
+  <data name="SignInWaypoints" xml:space="preserve">
+    <value>Routen auch im Spiel setzen</value>
+  </data>
+  <data name="SignInStructures" xml:space="preserve">
+    <value>Sprungbrücken finden, die der Charakter sehen kann</value>
+  </data>
+  <data name="SignInScopesHint" xml:space="preserve">
+    <value>Was du hier wählst, gilt ab der nächsten Anmeldung. Deine Anwendung bei EVE muss dieselben Rechte haben.</value>
+  </data>
+  <data name="ShipSupercapital" xml:space="preserve">
+    <value>Titan oder Superträger</value>
+  </data>
+  <data name="ShipCapital" xml:space="preserve">
+    <value>Dreadnought, Träger oder Force Auxiliary</value>
+  </data>
+  <data name="ShipCommandCarrier" xml:space="preserve">
+    <value>Kommandoträger</value>
+  </data>
+  <data name="ShipLancer" xml:space="preserve">
+    <value>Lancer-Dreadnought</value>
+  </data>
+  <data name="ShipBlackOps" xml:space="preserve">
+    <value>Black Ops</value>
+  </data>
+  <data name="ShipIndustrial" xml:space="preserve">
+    <value>Sprungfrachter oder Rorqual</value>
+  </data>
+  <data name="JumpShip" xml:space="preserve">
+    <value>Schiff mit Sprungantrieb</value>
+  </data>
+  <data name="JumpSkill" xml:space="preserve">
+    <value>Stufe von „Jump Drive Calibration“</value>
+  </data>
+  <data name="JumpRangeIs" xml:space="preserve">
+    <value>Reichweite: {0}</value>
+  </data>
+  <data name="LightYears" xml:space="preserve">
+    <value>{0} Lj</value>
+  </data>
+  <data name="JumpRangeTitle" xml:space="preserve">
+    <value>Was es erreicht</value>
+  </data>
+  <data name="JumpRangeFollows" xml:space="preserve">
+    <value>Vom Ort meines Charakters aus zeigen</value>
+  </data>
+  <data name="JumpShowFrom" xml:space="preserve">
+    <value>Sprungreichweite von hier zeigen</value>
+  </data>
+  <data name="JumpHideFrom" xml:space="preserve">
+    <value>Sprungreichweite von hier ausblenden</value>
+  </data>
+  <data name="JumpShowFromNamed" xml:space="preserve">
+    <value>Von {0} aus zeigen</value>
+  </data>
+  <data name="JumpShowFromNothing" xml:space="preserve">
+    <value>Ein System auf der Karte auswählen, um es von dort zu zeigen</value>
+  </data>
+  <data name="JumpReach" xml:space="preserve">
+    <value>Systeme in Reichweite: {0}. Was nicht jeder gewählte Ort erreicht, ist auf der Karte blasser.</value>
+  </data>
+  <data name="AddJumpStop" xml:space="preserve">
+    <value>Zum Sprungplan hinzufügen</value>
+  </data>
+  <data name="JumpPlanTitle" xml:space="preserve">
+    <value>Weg planen</value>
+  </data>
+  <data name="JumpPlanEmpty" xml:space="preserve">
+    <value>Füge zuerst hinzu, wo das Schiff ist, und dann, wohin es fliegt.</value>
+  </data>
+  <data name="JumpTiredNow" xml:space="preserve">
+    <value>Sprungermüdung jetzt, in Minuten</value>
+  </data>
+  <data name="JumpStart" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="JumpSummary" xml:space="preserve">
+    <value>Sprünge: {0}, Zwischenstopps: {1}, Entfernung: {2}, Wartezeit: {3}</value>
+  </data>
+  <data name="JumpWait" xml:space="preserve">
+    <value>vorher {0} warten</value>
+  </data>
+  <data name="JumpTired" xml:space="preserve">
+    <value>Ermüdung danach: {0}</value>
+  </data>
+  <data name="JumpInstead" xml:space="preserve">
+    <value>Stattdessen woanders halten</value>
+  </data>
+  <data name="JumpHint" xml:space="preserve">
+    <value>Die Zeiten gelten für einen Piloten, der springt, sobald der Antrieb bereit ist. Der Weg umgeht, was du meidest.</value>
+  </data>
+  <data name="BeaconsTitle" xml:space="preserve">
+    <value>Cyno-Bojen</value>
+  </data>
+  <data name="BeaconsHint" xml:space="preserve">
+    <value>Namen von Systemen mit einer Boje, einer pro Zeile</value>
+  </data>
+  <data name="BeaconsUnknown" xml:space="preserve">
+    <value>Kein System: {0}</value>
+  </data>
+  <data name="ColourRoute" xml:space="preserve">
+    <value>Route</value>
+  </data>
+  <data name="ColourBridge" xml:space="preserve">
+    <value>Sprungbrücken</value>
+  </data>
+  <data name="ColourWormhole" xml:space="preserve">
+    <value>Wurmlöcher nach Thera und Turnur</value>
+  </data>
+  <data name="ColourReach" xml:space="preserve">
+    <value>Sprungreichweite und Bojen</value>
+  </data>
 </root>

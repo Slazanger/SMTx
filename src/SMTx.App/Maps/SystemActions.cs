@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
+using SMTx.App.Travel;
 using SMTx.App.World;
 using SMTx.Core.Maps;
 
@@ -14,16 +15,18 @@ namespace SMTx.App.Maps;
 public sealed partial class SystemActions : ObservableObject, IDisposable
 {
     private readonly MapWorkspace _maps;
+    private readonly TravelService _travel;
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
     private readonly ISystemServices _services;
     private readonly Action<string> _notify;
 
-    public SystemActions(MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services, Action<string> notify)
+    public SystemActions(MapWorkspace maps, TravelService travel, Navigation navigation, SettingsService settings, ISystemServices services, Action<string> notify)
     {
-        (_maps, _navigation, _settings, _services, _notify) = (maps, navigation, settings, services, notify);
+        (_maps, _travel, _navigation, _settings, _services, _notify) = (maps, travel, navigation, settings, services, notify);
         navigation.SelectionChanged += OnSelectionChanged;
         settings.Changed += OnSettingsChanged;
+        travel.Jumps.Changed += OnJumpsChanged;
     }
 
     /// <summary>The name of the selected system, or an empty text.</summary>
@@ -31,6 +34,18 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
 
     /// <summary>What <see cref="ToggleBookmarkCommand"/> would do.</summary>
     public string BookmarkText => System is { } system && _settings.Find(system.Id) is not null ? Strings.RemoveBookmark : Strings.AddBookmark;
+
+    /// <summary>What <see cref="AvoidCommand"/> would do.</summary>
+    public string AvoidText => TextOf(System?.Id.Value, Name);
+
+    public string AvoidConstellationText => TextOf(System?.Constellation.Value, System is { } system ? _maps.Data[system.Constellation].Name.In(_maps.Language) : "");
+
+    public string AvoidRegionText => TextOf(System?.Region.Value, System is { } system ? _maps.Data[system.Region].Name.In(_maps.Language) : "");
+
+    /// <summary>What <see cref="ToggleReachCommand"/> would do.</summary>
+    public string ReachText => System is { } system && _travel.Jumps.Origins.Contains(system.Id) ? Strings.JumpHideFrom : Strings.JumpShowFrom;
+
+    private bool CanJump => System is { } system && (_travel.Jumps.Stops.IsEmpty || _travel.Jumps.CanJumpInto(system.Id));
 
     private SolarSystem? System => _navigation.Selected is { } id ? _maps.Data.Find(id) : null;
 
@@ -68,23 +83,84 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
         }
     }
 
+    [RelayCommand(CanExecute = nameof(HasSystem))]
+    private void SetDestination() => _travel.Routes.SetDestination(System!.Id);
+
+    [RelayCommand(CanExecute = nameof(HasSystem))]
+    private void AddWaypoint() => _travel.Routes.AddStop(System!.Id);
+
+    [RelayCommand(CanExecute = nameof(HasSystem))]
+    private void SetDestinationAll() => _travel.Routes.SetDestination(System!.Id, all: true);
+
+    [RelayCommand(CanExecute = nameof(HasSystem))]
+    private void AddWaypointAll() => _travel.Routes.AddStop(System!.Id, all: true);
+
+    [RelayCommand(CanExecute = nameof(HasSystem))]
+    private void StartRoute() => _travel.Routes.StartAt(System!.Id);
+
+    [RelayCommand]
+    private void ClearRoute() => _travel.Routes.Clear();
+
+    [RelayCommand]
+    private void ClearRouteAll() => _travel.Routes.Clear(all: true);
+
+    [RelayCommand(CanExecute = nameof(HasSystem))]
+    private void Avoid() => Avoid(System!.Id.Value);
+
+    [RelayCommand(CanExecute = nameof(HasSystem))]
+    private void AvoidConstellation() => Avoid(System!.Constellation.Value);
+
+    [RelayCommand(CanExecute = nameof(HasSystem))]
+    private void AvoidRegion() => Avoid(System!.Region.Value);
+
+    [RelayCommand(CanExecute = nameof(HasSystem))]
+    private void ToggleReach() => _travel.Jumps.ShowFrom(System!.Id, !_travel.Jumps.Origins.Contains(System.Id));
+
+    [RelayCommand(CanExecute = nameof(CanJump))]
+    private void AddJumpStop()
+    {
+        _travel.Jumps.AddStop(System!.Id);
+        _navigation.ShowPanel(JumpsViewModel.PanelId);
+    }
+
     public void Dispose()
     {
         _navigation.SelectionChanged -= OnSelectionChanged;
         _settings.Changed -= OnSettingsChanged;
+        _travel.Jumps.Changed -= OnJumpsChanged;
     }
 
-    private void OnSettingsChanged(AppSettings before) => OnPropertyChanged(nameof(BookmarkText));
+    private void OnJumpsChanged() => OnPropertyChanged(nameof(ReachText));
+
+    private void OnSettingsChanged(AppSettings before)
+    {
+        OnPropertyChanged(nameof(BookmarkText));
+        TellTravel();
+    }
+
+    private void TellTravel()
+    {
+        OnPropertyChanged(nameof(AvoidText));
+        OnPropertyChanged(nameof(AvoidConstellationText));
+        OnPropertyChanged(nameof(AvoidRegionText));
+        OnPropertyChanged(nameof(ReachText));
+    }
 
     private void OnSelectionChanged()
     {
         OnPropertyChanged(nameof(Name));
         OnPropertyChanged(nameof(BookmarkText));
-        foreach (var command in new IRelayCommand[] { CopyNameCommand, CopyInGameLinkCommand, OpenDotlanCommand, OpenZKillboardCommand, ShowOnMapCommand, ShowInUniverseCommand, ToggleBookmarkCommand })
+        TellTravel();
+        foreach (var command in new IRelayCommand[] { CopyNameCommand, CopyInGameLinkCommand, OpenDotlanCommand, OpenZKillboardCommand, ShowOnMapCommand, ShowInUniverseCommand, ToggleBookmarkCommand,
+            SetDestinationCommand, AddWaypointCommand, SetDestinationAllCommand, AddWaypointAllCommand, StartRouteCommand, AvoidCommand, AvoidConstellationCommand, AvoidRegionCommand, ToggleReachCommand, AddJumpStopCommand })
         {
             command.NotifyCanExecuteChanged();
         }
     }
+
+    private void Avoid(int id) => _travel.Routes.Avoid(id, !_travel.Routes.IsAvoided(id));
+
+    private string TextOf(int? id, string name) => Strings.Format(id is { } known && _travel.Routes.IsAvoided(known) ? Strings.AvoidNoLonger : Strings.AvoidNamed, name);
 
     private async Task CopyAsync(string text)
     {

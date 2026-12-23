@@ -6,11 +6,13 @@ using SMTx.Core.Factions;
 using SMTx.Core.Kills;
 using SMTx.Core.Maps;
 using SMTx.Core.Organisations;
+using SMTx.Core.Routes;
 using SMTx.Core.Ships;
 using SMTx.Core.Sources;
 using SMTx.Core.Sovereignty;
 using SMTx.Core.Universe;
 using SMTx.Eve.Esi;
+using SMTx.Eve.EveScout;
 using SMTx.Eve.Images;
 using SMTx.Eve.Insurgencies;
 using SMTx.Eve.Web;
@@ -36,9 +38,13 @@ public enum WorldParts
 
     /// <summary>Of alliances, corporations and characters. Asked for one by one as they are needed.</summary>
     Names = 256,
+
     /// <summary>What the active character thinks of others. Asked for by the sign-in, not from here.</summary>
     Standings = 512,
-    All = 1023,
+
+    /// <summary>To Thera and Turnur, from EVE-Scout.</summary>
+    Wormholes = 1024,
+    All = 2047,
 }
 
 /// <summary>
@@ -58,6 +64,7 @@ public sealed class WorldData : IDisposable
     private readonly Dictionary<WorldParts, int> _uses = [];
     private readonly PublicData? _public;
     private readonly Poll<InsurgencyList>? _insurgencies;
+    private readonly Poll<WormholeList>? _wormholes;
     private readonly KillFeed? _feed;
     private readonly NameService? _names;
     private readonly PortraitSource? _portraits;
@@ -78,6 +85,7 @@ public sealed class WorldData : IDisposable
             Esi = new EsiClient(Web, time);
             _public = new PublicData(Esi, map, time);
             _insurgencies = new InsurgencySource(Web, time).CreatePoll();
+            _wormholes = new EveScoutSource(Web, time).CreatePoll();
             _feed = new KillFeed(Web, map, Ships, time);
             _names = new NameService(Esi, time);
             _portraits = new PortraitSource(Web, time);
@@ -90,6 +98,7 @@ public sealed class WorldData : IDisposable
             _public.War.Changed += () => Tell(WorldParts.War);
             _public.Incursions.Changed += () => Tell(WorldParts.Incursions);
             _insurgencies.Changed += () => Tell(WorldParts.Insurgencies);
+            _wormholes.Changed += () => Tell(WorldParts.Wormholes);
             _names.Changed += () => Tell(WorldParts.Names);
             _feed.StatusChanged += () => _onUiThread(() => StatusChanged?.Invoke());
             _feed.Arrived += kills => _onUiThread(() => Take(kills));
@@ -139,6 +148,9 @@ public sealed class WorldData : IDisposable
 
     public InsurgencyList? Insurgencies => _insurgencies?.Value;
 
+    /// <summary>To Thera and Turnur. Some can have closed since.</summary>
+    public WormholeList? Wormholes => _wormholes?.Value;
+
     /// <summary>Of the last two hours, the newest last.</summary>
     public ImmutableArray<Kill> Kills => _kills.All;
 
@@ -158,6 +170,8 @@ public sealed class WorldData : IDisposable
     public SourceStatus KillStatus => _feed?.Status ?? new(SourceState.Off);
 
     public SourceStatus InsurgencyStatus => _insurgencies?.Status ?? new(SourceState.Off);
+
+    public SourceStatus WormholeStatus => _wormholes?.Status ?? new(SourceState.Off);
 
     public bool IsUsed(WorldParts part) => _uses.GetValueOrDefault(part) > 0;
 
@@ -181,6 +195,7 @@ public sealed class WorldData : IDisposable
         _public?.War.Hurry();
         _public?.Incursions.Hurry();
         _insurgencies?.Hurry();
+        _wormholes?.Hurry();
     }
 
     public void Dispose()
@@ -200,6 +215,7 @@ public sealed class WorldData : IDisposable
 
         _public?.Dispose();
         _insurgencies?.Dispose();
+        _wormholes?.Dispose();
         _feed?.Dispose();
         _names?.Dispose();
         _portraits?.Dispose();
@@ -259,6 +275,9 @@ public sealed class WorldData : IDisposable
                 break;
             case WorldParts.Insurgencies:
                 _insurgencies!.Want(wanted);
+                break;
+            case WorldParts.Wormholes:
+                _wormholes!.Want(wanted);
                 break;
             case WorldParts.Kills:
                 _feed!.Want(wanted && Settings.Kills);
@@ -363,8 +382,10 @@ public sealed class WorldData : IDisposable
 
         public void Dispose()
         {
-            _release?.Invoke();
+            // First, because whoever hears of the change can end up here again.
+            var release = _release;
             _release = null;
+            release?.Invoke();
         }
     }
 }

@@ -24,6 +24,9 @@ internal sealed class FakeSso : IDisposable
         web.Put("/oauth/jwks", $$"""{"keys":[{"alg":"RS256","kid":"JWT-Signature-Key","kty":"RSA","use":"sig","e":"{{Base64Url.EncodeToString(key.Exponent)}}","n":"{{Base64Url.EncodeToString(key.Modulus)}}"}],"SkipUnresolvedJsonWebKeys":true}""");
     }
 
+    /// <summary>What the characters in <see cref="Know"/> allowed, as a list in JSON.</summary>
+    public string Allowed { get; set; } = $"""["{Location}","{Online}"]""";
+
     /// <summary>What the service gives for the next code or refresh token.</summary>
     public void Answer(string token, string refresh = "refresh-2") => _web.Put("/v2/oauth/token", Body(token, refresh));
 
@@ -32,7 +35,7 @@ internal sealed class FakeSso : IDisposable
     {
         string body = _web.Requests[^1].Body;
         var found = characters.FirstOrDefault(character => body.Contains($"refresh_token={character.Refresh}&", StringComparison.Ordinal));
-        return found.Refresh is null ? FakeWeb.Answer("""{"error":"invalid_grant"}""", System.Net.HttpStatusCode.BadRequest) : FakeWeb.Answer(Body(Token(found.Id, found.Name), found.Refresh));
+        return found.Refresh is null ? FakeWeb.Answer("""{"error":"invalid_grant"}""", System.Net.HttpStatusCode.BadRequest) : FakeWeb.Answer(Body(Token(found.Id, found.Name, scopes: Allowed), found.Refresh));
     });
 
     public string Token(

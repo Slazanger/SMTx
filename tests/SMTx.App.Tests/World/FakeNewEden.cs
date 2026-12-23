@@ -45,6 +45,16 @@ internal static class FakeNewEden
             """);
         web.Put("/alliances/99000001", """{"name":"Example Alliance","ticker":"EXMPL"}""");
         web.Put("/alliances/99000002", """{"name":"Other Alliance","ticker":"OTHER"}""");
+        web.Put("https://api.eve-scout.com/v2/public/signatures", """
+            [{"id":"1","signature_type":"wormhole","wh_type":"Q063","max_ship_size":"medium","expires_at":"2026-12-24T06:00:00.000Z","out_system_id":31000005,"out_system_name":"Thera","out_signature":"AAA-100",
+              "in_system_id":30002813,"in_system_name":"Tama","in_region_name":"The Citadel","in_signature":"BBB-200"},
+             {"id":"2","signature_type":"wormhole","wh_type":"V898","max_ship_size":"large","expires_at":"2026-12-23T19:00:00.000Z","out_system_id":31000005,"out_system_name":"Thera","out_signature":"AAA-101",
+              "in_system_id":30004759,"in_system_name":"1DQ1-A","in_region_name":"Delve","in_signature":"BBB-201"},
+             {"id":"3","signature_type":"wormhole","wh_type":"X450","max_ship_size":null,"expires_at":"2026-12-24T06:00:00.000Z","out_system_id":30002086,"out_system_name":"Turnur","out_signature":"AAA-102",
+              "in_system_id":31000001,"in_system_name":"J000001","in_region_name":"A-R00001","in_signature":"BBB-202"},
+             {"id":"4","signature_type":"wormhole","wh_type":"X450","max_ship_size":"capital","expires_at":"2026-12-23T17:00:00.000Z","out_system_id":30002086,"out_system_name":"Turnur","out_signature":"AAA-103",
+              "in_system_id":30000142,"in_system_name":"Jita","in_region_name":"The Forge","in_signature":"BBB-203"}]
+            """);
         web.Put("sequence.json", """{"sequence":1000}""");
         return web;
     }

@@ -868,6 +868,246 @@ public static class Strings
 
     public static string LensKillsMissing => Get();
 
+    public static string PanelRoute => Get();
+
+    public static string PanelConnections => Get();
+
+    public static string PanelJumps => Get();
+
+    public static string SetDestination => Get();
+
+    public static string AddWaypoint => Get();
+
+    public static string SetDestinationAll => Get();
+
+    public static string AddWaypointAll => Get();
+
+    public static string ClearRoute => Get();
+
+    public static string ClearRouteAll => Get();
+
+    public static string StartRoute => Get();
+
+    public static string MoreTravel => Get();
+
+    public static string AvoidNamed => Get();
+
+    public static string AvoidNoLonger => Get();
+
+    public static string RouteAvoided => Get();
+
+    public static string MoveUp => Get();
+
+    public static string MoveDown => Get();
+
+    public static string Remove => Get();
+
+    public static string Waypoint => Get();
+
+    public static string OffTheMap => Get();
+
+    public static string ShowOnTheMap => Get();
+
+    public static string AddStopNamed => Get();
+
+    public static string AddStopNothing => Get();
+
+    public static string RouteEmpty => Get();
+
+    public static string RouteNoStart => Get();
+
+    public static string RouteFrom => Get();
+
+    public static string RouteFromCharacter => Get();
+
+    public static string RouteStartAtCharacter => Get();
+
+    public static string RouteNoWay => Get();
+
+    public static string RouteSaferWay => Get();
+
+    public static string RouteShorterWay => Get();
+
+    public static string RouteTakeSafer => Get();
+
+    public static string RouteTakeShorter => Get();
+
+    public static string RouteOptions => Get();
+
+    public static string RouteShortest => Get();
+
+    public static string RouteSafest => Get();
+
+    public static string RoutePreferLow => Get();
+
+    public static string RouteAroundDanger => Get();
+
+    public static string RouteBridges => Get();
+
+    public static string RouteThera => Get();
+
+    public static string RouteTurnur => Get();
+
+    public static string RouteZarzakh => Get();
+
+    public static string RouteInGame => Get();
+
+    public static string RouteInGameHint => Get();
+
+    public static string RouteEverySystem => Get();
+
+    public static string RouteAnimate => Get();
+
+    public static string RouteCopy => Get();
+
+    public static string RouteSetNow => Get();
+
+    public static string RouteSetInGame => Get();
+
+    public static string RouteNotSetInGame => Get();
+
+    public static string ByBridge => Get();
+
+    public static string ByWormhole => Get();
+
+    public static string DangerCamp => Get();
+
+    public static string DangerCampNearby => Get();
+
+    public static string DangerGang => Get();
+
+    public static string DangerHostiles => Get();
+
+    public static string DangerKills => Get();
+
+    public static string SourceWormholes => Get();
+
+    public static string HolesTitle => Get();
+
+    public static string HolesHint => Get();
+
+    public static string HolesFailed => Get();
+
+    public static string HolesNotYet => Get();
+
+    public static string HolesNone => Get();
+
+    public static string HoleShip => Get();
+
+    public static string HoleSmall => Get();
+
+    public static string HoleMedium => Get();
+
+    public static string HoleLarge => Get();
+
+    public static string HoleExtraLarge => Get();
+
+    public static string HoleCapital => Get();
+
+    public static string HoleUnknown => Get();
+
+    public static string HoleSignatures => Get();
+
+    public static string HoleLeft => Get();
+
+    public static string BridgesTitle => Get();
+
+    public static string BridgesAnimate => Get();
+
+    public static string BridgesSearch => Get();
+
+    public static string BridgesSearchHint => Get();
+
+    public static string BridgesPaste => Get();
+
+    public static string BridgesImport => Get();
+
+    public static string BridgesExport => Get();
+
+    public static string BridgesFound => Get();
+
+    public static string BridgesUnread => Get();
+
+    public static string BridgeSummary => Get();
+
+    public static string BridgeIncomplete => Get();
+
+    public static string BridgeUse => Get();
+
+    public static string SignInWaypoints => Get();
+
+    public static string SignInStructures => Get();
+
+    public static string SignInScopesHint => Get();
+
+    public static string ShipSupercapital => Get();
+
+    public static string ShipCapital => Get();
+
+    public static string ShipCommandCarrier => Get();
+
+    public static string ShipLancer => Get();
+
+    public static string ShipBlackOps => Get();
+
+    public static string ShipIndustrial => Get();
+
+    public static string JumpShip => Get();
+
+    public static string JumpSkill => Get();
+
+    public static string JumpRangeIs => Get();
+
+    public static string LightYears => Get();
+
+    public static string JumpRangeTitle => Get();
+
+    public static string JumpRangeFollows => Get();
+
+    public static string JumpShowFrom => Get();
+
+    public static string JumpHideFrom => Get();
+
+    public static string JumpShowFromNamed => Get();
+
+    public static string JumpShowFromNothing => Get();
+
+    public static string JumpReach => Get();
+
+    public static string AddJumpStop => Get();
+
+    public static string JumpPlanTitle => Get();
+
+    public static string JumpPlanEmpty => Get();
+
+    public static string JumpTiredNow => Get();
+
+    public static string JumpStart => Get();
+
+    public static string JumpSummary => Get();
+
+    public static string JumpWait => Get();
+
+    public static string JumpTired => Get();
+
+    public static string JumpInstead => Get();
+
+    public static string JumpHint => Get();
+
+    public static string BeaconsTitle => Get();
+
+    public static string BeaconsHint => Get();
+
+    public static string BeaconsUnknown => Get();
+
+    public static string ColourRoute => Get();
+
+    public static string ColourBridge => Get();
+
+    public static string ColourWormhole => Get();
+
+    public static string ColourReach => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

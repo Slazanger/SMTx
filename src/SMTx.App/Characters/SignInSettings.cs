@@ -6,4 +6,6 @@ public sealed record SavedSignIn(long Id, string Name, string Client);
 
 /// <param name="Client">The client ID of the application that the player registered at EVE. Not a secret, but it is not in the source either.</param>
 /// <param name="Contacts">Ask EVE for the contact lists too, which the map needs for standings.</param>
-public sealed record SignInSettings(string? Client = null, bool Contacts = true, IReadOnlyList<SavedSignIn>? Characters = null);
+/// <param name="Waypoints">Ask to set the route in the game.</param>
+/// <param name="Structures">Ask which structures the character may see, to find jump bridges.</param>
+public sealed record SignInSettings(string? Client = null, bool Contacts = true, IReadOnlyList<SavedSignIn>? Characters = null, bool Waypoints = false, bool Structures = false);

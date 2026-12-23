@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -6,6 +7,7 @@ using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Rendering.SceneGraph;
 using Avalonia.Skia;
+using Avalonia.Threading;
 using SkiaSharp;
 using SMTx.Map;
 
@@ -26,6 +28,11 @@ public sealed class MapControl : Control
 
     private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
 
+    // Often enough to look smooth, and much less work than every frame of the screen.
+    private static readonly TimeSpan BetweenSteps = TimeSpan.FromMilliseconds(50);
+    private const float SecondsPerRun = 1.4f;
+
+    private readonly DispatcherTimer _motion;
     private RendererOwner? _renderer;
     private Point? _pressed;
     private Point _last;
@@ -37,6 +44,11 @@ public sealed class MapControl : Control
         FocusableProperty.OverrideDefaultValue<MapControl>(true);
         ClipToBoundsProperty.OverrideDefaultValue<MapControl>(true);
     }
+
+    public MapControl() => _motion = new DispatcherTimer(BetweenSteps, DispatcherPriority.Background, (_, _) => InvalidateVisual()) { IsEnabled = false };
+
+    /// <summary>Dots run along the route or the jump bridges, so the map is drawn all the time.</summary>
+    public bool IsAnimated => _motion.IsEnabled;
 
     /// <summary>Raised on the render thread after each frame, with the time it took. For measuring only.</summary>
     public event Action<FrameTimes, GRContext?>? FrameDrawn;
@@ -68,8 +80,11 @@ public sealed class MapControl : Control
         }
 
         float pixelScale = (float)(TopLevel.GetTopLevel(this)?.RenderScaling ?? 1);
-        context.Custom(new DrawOperation(this, _renderer, navigator.CreateFrame(MapTheme, pixelScale), new Rect(Bounds.Size)));
+        context.Custom(new DrawOperation(this, _renderer, navigator.CreateFrame(MapTheme, pixelScale, Phase), new Rect(Bounds.Size)));
     }
+
+    // From the clock, so that a slow computer shows fewer steps and not slower dots.
+    private float Phase => _motion.IsEnabled ? (float)(Stopwatch.GetElapsedTime(0).TotalSeconds / SecondsPerRun % 1) : 0;
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -111,6 +126,7 @@ public sealed class MapControl : Control
             navigator.Changed -= OnNavigatorChanged;
         }
 
+        _motion.Stop();
         _renderer?.Dispose();
         _renderer = null;
     }
@@ -228,6 +244,7 @@ public sealed class MapControl : Control
 
     private void OnNavigatorChanged()
     {
+        _motion.IsEnabled = Navigator?.Travel.Moves == true && _renderer is not null;
         InvalidateVisual();
         RegionName = Navigator is { RegionInView: { } region } shown ? shown.Scene.Data[region].Name.In(shown.Geometry.Text.Language) : "";
         if (Navigator is { Moving: true } && !_frameAsked && TopLevel.GetTopLevel(this) is { } top)

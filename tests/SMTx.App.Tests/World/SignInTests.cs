@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Net.Sockets;
 using System.Text;
 using SMTx.App.Characters;
@@ -18,7 +17,7 @@ public sealed class SignInTests
     private const string Pilot = FakeLogs.Pilot, Other = FakeLogs.Other;
 
     private readonly FakeWeb _web = FakeNewEden.Make();
-    private readonly Store _store = new();
+    private readonly FakeTokenStore _store = new();
 
     [Fact]
     public void Characters_from_the_last_start_are_found_without_any_log()
@@ -221,27 +220,5 @@ public sealed class SignInTests
     {
         _placed |= id == FakeLogs.PilotId;
         _web.Put($"/characters/{id}/location", $$"""{"solar_system_id":{{system}} }""");
-    }
-
-    private sealed class Store : ITokenStore
-    {
-        public ConcurrentDictionary<CharacterId, string> Tokens { get; } = [];
-
-        public bool IsLocked { get; set; }
-
-        public Task<string?> LoadAsync(CharacterId character, CancellationToken cancel) =>
-            IsLocked ? Task.FromException<string?>(new TokenStoreException("Locked.")) : Task.FromResult(Tokens.GetValueOrDefault(character));
-
-        public Task SaveAsync(CharacterId character, string token, CancellationToken cancel)
-        {
-            Tokens[character] = token;
-            return Task.CompletedTask;
-        }
-
-        public Task DeleteAsync(CharacterId character, CancellationToken cancel)
-        {
-            Tokens.TryRemove(character, out _);
-            return Task.CompletedTask;
-        }
     }
 }

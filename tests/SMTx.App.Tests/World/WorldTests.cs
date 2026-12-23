@@ -35,7 +35,7 @@ public sealed class WorldTests
         web.Put("/status", Status);
         var app = new TestApp(new AppSettings { World = new WorldSettings(Kills: false) }, web: web);
         app.Time.Advance(1);
-        Assert.Equal(["EVE data (ESI)", "zKillboard: off"], Texts());
+        Assert.Equal(["EVE data (ESI)", "zKillboard: off", "Wormholes (EVE-Scout): not available"], Texts());
 
         web.Put("/status", """{"error":"Down for maintenance"}""", HttpStatusCode.ServiceUnavailable);
         app.Time.Advance(60);

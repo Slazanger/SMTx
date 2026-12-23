@@ -47,6 +47,9 @@
         <TextBlock Text="{x:Static res:Strings.SignInTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
         <TextBlock Text="{x:Static res:Strings.SignInAbout}" TextWrapping="Wrap" Opacity="0.7" />
         <CheckBox IsChecked="{Binding Contacts}"><TextBlock Text="{x:Static res:Strings.SignInContacts}" TextWrapping="Wrap" /></CheckBox>
+        <CheckBox IsChecked="{Binding Waypoints}"><TextBlock Text="{x:Static res:Strings.SignInWaypoints}" TextWrapping="Wrap" /></CheckBox>
+        <CheckBox IsChecked="{Binding Structures}"><TextBlock Text="{x:Static res:Strings.SignInStructures}" TextWrapping="Wrap" /></CheckBox>
+        <TextBlock Text="{x:Static res:Strings.SignInScopesHint}" TextWrapping="Wrap" Opacity="0.7" />
         <TextBlock Text="{x:Static res:Strings.ClientId}" TextWrapping="Wrap" />
         <TextBox Name="ClientBox" Text="{Binding Client}" AutomationProperties.Name="{x:Static res:Strings.ClientId}" />
         <SelectableTextBlock Text="{x:Static chars:CharactersViewModel.ClientHint}" TextWrapping="Wrap" Opacity="0.7" />

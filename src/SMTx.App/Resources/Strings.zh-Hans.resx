@@ -1287,4 +1287,364 @@
   <data name="LensKillsMissing" xml:space="preserve">
     <value>zKillboard 没有响应，因此缺少最近的击杀</value>
   </data>
+  <data name="PanelRoute" xml:space="preserve">
+    <value>路线</value>
+  </data>
+  <data name="PanelConnections" xml:space="preserve">
+    <value>跳桥与虫洞</value>
+  </data>
+  <data name="PanelJumps" xml:space="preserve">
+    <value>跳跃引擎</value>
+  </data>
+  <data name="SetDestination" xml:space="preserve">
+    <value>设为目的地</value>
+  </data>
+  <data name="AddWaypoint" xml:space="preserve">
+    <value>添加路径点</value>
+  </data>
+  <data name="SetDestinationAll" xml:space="preserve">
+    <value>为所有角色设为目的地</value>
+  </data>
+  <data name="AddWaypointAll" xml:space="preserve">
+    <value>为所有角色添加路径点</value>
+  </data>
+  <data name="ClearRoute" xml:space="preserve">
+    <value>清除路线</value>
+  </data>
+  <data name="ClearRouteAll" xml:space="preserve">
+    <value>清除所有角色的路线</value>
+  </data>
+  <data name="StartRoute" xml:space="preserve">
+    <value>从这里开始路线</value>
+  </data>
+  <data name="MoreTravel" xml:space="preserve">
+    <value>更多出行选项</value>
+  </data>
+  <data name="AvoidNamed" xml:space="preserve">
+    <value>避开 {0}</value>
+  </data>
+  <data name="AvoidNoLonger" xml:space="preserve">
+    <value>不再避开 {0}</value>
+  </data>
+  <data name="RouteAvoided" xml:space="preserve">
+    <value>避开的地点</value>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>上移</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>下移</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="Waypoint" xml:space="preserve">
+    <value>路径点</value>
+  </data>
+  <data name="OffTheMap" xml:space="preserve">
+    <value>不在地图上</value>
+  </data>
+  <data name="ShowOnTheMap" xml:space="preserve">
+    <value>在地图上显示</value>
+  </data>
+  <data name="AddStopNamed" xml:space="preserve">
+    <value>添加 {0}</value>
+  </data>
+  <data name="AddStopNothing" xml:space="preserve">
+    <value>在地图上选择星系即可添加</value>
+  </data>
+  <data name="RouteEmpty" xml:space="preserve">
+    <value>还没有目的地。请在地图上星系的菜单或星系面板中选择“设为目的地”。</value>
+  </data>
+  <data name="RouteNoStart" xml:space="preserve">
+    <value>起点：未知。地图上没有角色，请对某个星系选择“从这里开始路线”。</value>
+  </data>
+  <data name="RouteFrom" xml:space="preserve">
+    <value>起点：{0}</value>
+  </data>
+  <data name="RouteFromCharacter" xml:space="preserve">
+    <value>起点：{0}（{1}）</value>
+  </data>
+  <data name="RouteStartAtCharacter" xml:space="preserve">
+    <value>从角色位置开始</value>
+  </data>
+  <data name="RouteNoWay" xml:space="preserve">
+    <value>没有通往 {0} 的路线</value>
+  </data>
+  <data name="RouteSaferWay" xml:space="preserve">
+    <value>有更安全的路线。跳跃数：{0}。危险星系：{1}（当前为 {2}）。</value>
+  </data>
+  <data name="RouteShorterWay" xml:space="preserve">
+    <value>有更短的路线。跳跃数：{0}。危险星系：{1}（当前为 {2}）。</value>
+  </data>
+  <data name="RouteTakeSafer" xml:space="preserve">
+    <value>绕开危险</value>
+  </data>
+  <data name="RouteTakeShorter" xml:space="preserve">
+    <value>走更短的路线</value>
+  </data>
+  <data name="RouteOptions" xml:space="preserve">
+    <value>寻路方式</value>
+  </data>
+  <data name="RouteShortest" xml:space="preserve">
+    <value>最短</value>
+  </data>
+  <data name="RouteSafest" xml:space="preserve">
+    <value>安全：优先高安</value>
+  </data>
+  <data name="RoutePreferLow" xml:space="preserve">
+    <value>优先低安和零安</value>
+  </data>
+  <data name="RouteAroundDanger" xml:space="preserve">
+    <value>绕开堵门、团伙、敌对和击杀多的星系</value>
+  </data>
+  <data name="RouteBridges" xml:space="preserve">
+    <value>使用跳桥</value>
+  </data>
+  <data name="RouteThera" xml:space="preserve">
+    <value>使用Thera的虫洞</value>
+  </data>
+  <data name="RouteTurnur" xml:space="preserve">
+    <value>使用Turnur的虫洞</value>
+  </data>
+  <data name="RouteZarzakh" xml:space="preserve">
+    <value>途经Zarzakh。进入后六小时内只能使用来时的星门。</value>
+  </data>
+  <data name="RouteInGame" xml:space="preserve">
+    <value>同时在游戏中设置路线</value>
+  </data>
+  <data name="RouteInGameHint" xml:space="preserve">
+    <value>需要在角色面板中登录角色并授权。</value>
+  </data>
+  <data name="RouteEverySystem" xml:space="preserve">
+    <value>在游戏中设置沿途每个星系，而不只是路径点</value>
+  </data>
+  <data name="RouteAnimate" xml:space="preserve">
+    <value>圆点沿路线移动</value>
+  </data>
+  <data name="RouteCopy" xml:space="preserve">
+    <value>复制为文本</value>
+  </data>
+  <data name="RouteSetNow" xml:space="preserve">
+    <value>在游戏中设置</value>
+  </data>
+  <data name="RouteSetInGame" xml:space="preserve">
+    <value>已在游戏中为 {0} 设置</value>
+  </data>
+  <data name="RouteNotSetInGame" xml:space="preserve">
+    <value>未能在游戏中为 {0} 设置：{1}</value>
+  </data>
+  <data name="ByBridge" xml:space="preserve">
+    <value>经跳桥</value>
+  </data>
+  <data name="ByWormhole" xml:space="preserve">
+    <value>经虫洞</value>
+  </data>
+  <data name="DangerCamp" xml:space="preserve">
+    <value>此星门可能有人堵门</value>
+  </data>
+  <data name="DangerCampNearby" xml:space="preserve">
+    <value>另一星门可能有人堵门</value>
+  </data>
+  <data name="DangerGang" xml:space="preserve">
+    <value>可能有团伙</value>
+  </data>
+  <data name="DangerHostiles" xml:space="preserve">
+    <value>有敌对报告</value>
+  </data>
+  <data name="DangerKills" xml:space="preserve">
+    <value>击杀：{0}</value>
+  </data>
+  <data name="SourceWormholes" xml:space="preserve">
+    <value>虫洞（EVE-Scout）</value>
+  </data>
+  <data name="HolesTitle" xml:space="preserve">
+    <value>Thera与Turnur的虫洞</value>
+  </data>
+  <data name="HolesHint" xml:space="preserve">
+    <value>由EVE-Scout的飞行员发现。只有在路线面板中开启后，路线才会使用它们。</value>
+  </data>
+  <data name="HolesFailed" xml:space="preserve">
+    <value>EVE-Scout没有响应：{0}</value>
+  </data>
+  <data name="HolesNotYet" xml:space="preserve">
+    <value>暂无信息</value>
+  </data>
+  <data name="HolesNone" xml:space="preserve">
+    <value>目前没有已知的开放虫洞</value>
+  </data>
+  <data name="HoleShip" xml:space="preserve">
+    <value>你的舰船需要能通过</value>
+  </data>
+  <data name="HoleSmall" xml:space="preserve">
+    <value>最大至驱逐舰</value>
+  </data>
+  <data name="HoleMedium" xml:space="preserve">
+    <value>最大至战列巡洋舰</value>
+  </data>
+  <data name="HoleLarge" xml:space="preserve">
+    <value>最大至战列舰</value>
+  </data>
+  <data name="HoleExtraLarge" xml:space="preserve">
+    <value>最大至货舰</value>
+  </data>
+  <data name="HoleCapital" xml:space="preserve">
+    <value>旗舰也可</value>
+  </data>
+  <data name="HoleUnknown" xml:space="preserve">
+    <value>大小未知</value>
+  </data>
+  <data name="HoleSignatures" xml:space="preserve">
+    <value>{0} 侧信号：{1}，另一侧：{2}</value>
+  </data>
+  <data name="HoleLeft" xml:space="preserve">
+    <value>将在 {0} 内关闭</value>
+  </data>
+  <data name="BridgesTitle" xml:space="preserve">
+    <value>跳桥</value>
+  </data>
+  <data name="BridgesAnimate" xml:space="preserve">
+    <value>圆点沿跳桥移动。地图会一直重绘，更耗电。</value>
+  </data>
+  <data name="BridgesSearch" xml:space="preserve">
+    <value>查找我的角色可见的跳桥</value>
+  </data>
+  <data name="BridgesSearchHint" xml:space="preserve">
+    <value>要在EVE中查找，需要在角色面板中登录角色并授权。也可以粘贴列表。</value>
+  </data>
+  <data name="BridgesPaste" xml:space="preserve">
+    <value>粘贴游戏内链接，或“1DQ1-A --&gt; T5ZI-S”这样的行</value>
+  </data>
+  <data name="BridgesImport" xml:space="preserve">
+    <value>读取列表</value>
+  </data>
+  <data name="BridgesExport" xml:space="preserve">
+    <value>复制所有跳桥</value>
+  </data>
+  <data name="BridgesFound" xml:space="preserve">
+    <value>找到的跳桥端点：{0}。新增或更改的跳桥：{1}。</value>
+  </data>
+  <data name="BridgesUnread" xml:space="preserve">
+    <value>无法识别：{0}。</value>
+  </data>
+  <data name="BridgeSummary" xml:space="preserve">
+    <value>跳桥：{0}。缺少两端ID：{1}。已关闭：{2}。</value>
+  </data>
+  <data name="BridgeIncomplete" xml:space="preserve">
+    <value>缺少ID</value>
+  </data>
+  <data name="BridgeUse" xml:space="preserve">
+    <value>使用此跳桥</value>
+  </data>
+  <data name="SignInWaypoints" xml:space="preserve">
+    <value>同时在游戏中设置路线</value>
+  </data>
+  <data name="SignInStructures" xml:space="preserve">
+    <value>查找角色可见的跳桥</value>
+  </data>
+  <data name="SignInScopesHint" xml:space="preserve">
+    <value>此处的选择从下次登录起生效。你在EVE的应用必须拥有相同的权限。</value>
+  </data>
+  <data name="ShipSupercapital" xml:space="preserve">
+    <value>泰坦或超级航母</value>
+  </data>
+  <data name="ShipCapital" xml:space="preserve">
+    <value>无畏舰、航空母舰或战力辅助舰</value>
+  </data>
+  <data name="ShipCommandCarrier" xml:space="preserve">
+    <value>指挥航母</value>
+  </data>
+  <data name="ShipLancer" xml:space="preserve">
+    <value>长枪级无畏舰</value>
+  </data>
+  <data name="ShipBlackOps" xml:space="preserve">
+    <value>黑隐特勤舰</value>
+  </data>
+  <data name="ShipIndustrial" xml:space="preserve">
+    <value>跳跃货舰或大鲸鱼级</value>
+  </data>
+  <data name="JumpShip" xml:space="preserve">
+    <value>带跳跃引擎的舰船</value>
+  </data>
+  <data name="JumpSkill" xml:space="preserve">
+    <value>Jump Drive Calibration技能等级</value>
+  </data>
+  <data name="JumpRangeIs" xml:space="preserve">
+    <value>跳跃距离：{0}</value>
+  </data>
+  <data name="LightYears" xml:space="preserve">
+    <value>{0} 光年</value>
+  </data>
+  <data name="JumpRangeTitle" xml:space="preserve">
+    <value>可到达范围</value>
+  </data>
+  <data name="JumpRangeFollows" xml:space="preserve">
+    <value>从我的角色所在位置显示</value>
+  </data>
+  <data name="JumpShowFrom" xml:space="preserve">
+    <value>显示从此处的跳跃范围</value>
+  </data>
+  <data name="JumpHideFrom" xml:space="preserve">
+    <value>隐藏从此处的跳跃范围</value>
+  </data>
+  <data name="JumpShowFromNamed" xml:space="preserve">
+    <value>从 {0} 显示</value>
+  </data>
+  <data name="JumpShowFromNothing" xml:space="preserve">
+    <value>在地图上选择星系即可从该处显示</value>
+  </data>
+  <data name="JumpReach" xml:space="preserve">
+    <value>可到达星系：{0}。并非每个所选地点都能到达的星系在地图上显示较淡。</value>
+  </data>
+  <data name="AddJumpStop" xml:space="preserve">
+    <value>加入跳跃计划</value>
+  </data>
+  <data name="JumpPlanTitle" xml:space="preserve">
+    <value>规划路线</value>
+  </data>
+  <data name="JumpPlanEmpty" xml:space="preserve">
+    <value>先添加舰船所在位置，再添加目的地。</value>
+  </data>
+  <data name="JumpTiredNow" xml:space="preserve">
+    <value>当前跳跃疲劳（分钟）</value>
+  </data>
+  <data name="JumpStart" xml:space="preserve">
+    <value>起点</value>
+  </data>
+  <data name="JumpSummary" xml:space="preserve">
+    <value>跳跃：{0}，中途停靠：{1}，距离：{2}，等待：{3}</value>
+  </data>
+  <data name="JumpWait" xml:space="preserve">
+    <value>先等待 {0}</value>
+  </data>
+  <data name="JumpTired" xml:space="preserve">
+    <value>之后的疲劳：{0}</value>
+  </data>
+  <data name="JumpInstead" xml:space="preserve">
+    <value>改在别处停靠</value>
+  </data>
+  <data name="JumpHint" xml:space="preserve">
+    <value>时间按引擎一就绪就跳跃计算。路线会绕开你避开的地点。</value>
+  </data>
+  <data name="BeaconsTitle" xml:space="preserve">
+    <value>诱导信标</value>
+  </data>
+  <data name="BeaconsHint" xml:space="preserve">
+    <value>有信标的星系名称，每行一个</value>
+  </data>
+  <data name="BeaconsUnknown" xml:space="preserve">
+    <value>不是星系：{0}</value>
+  </data>
+  <data name="ColourRoute" xml:space="preserve">
+    <value>路线</value>
+  </data>
+  <data name="ColourBridge" xml:space="preserve">
+    <value>跳桥</value>
+  </data>
+  <data name="ColourWormhole" xml:space="preserve">
+    <value>通往Thera和Turnur的虫洞</value>
+  </data>
+  <data name="ColourReach" xml:space="preserve">
+    <value>跳跃范围与信标</value>
+  </data>
 </root>

@@ -33,6 +33,24 @@
           <MenuItem Header="{x:Static res:Strings.OpenDotlan}" Command="{Binding Actions.OpenDotlanCommand}" />
           <MenuItem Header="{x:Static res:Strings.OpenZKillboard}" Command="{Binding Actions.OpenZKillboardCommand}" />
           <Separator />
+          <MenuItem Header="{x:Static res:Strings.SetDestination}" Command="{Binding Actions.SetDestinationCommand}" />
+          <MenuItem Header="{x:Static res:Strings.AddWaypoint}" Command="{Binding Actions.AddWaypointCommand}" />
+          <MenuItem Header="{x:Static res:Strings.ClearRoute}" Command="{Binding Actions.ClearRouteCommand}" />
+          <MenuItem Header="{x:Static res:Strings.PanelRoute}">
+            <MenuItem Header="{x:Static res:Strings.SetDestinationAll}" Command="{Binding Actions.SetDestinationAllCommand}" />
+            <MenuItem Header="{x:Static res:Strings.AddWaypointAll}" Command="{Binding Actions.AddWaypointAllCommand}" />
+            <MenuItem Header="{x:Static res:Strings.ClearRouteAll}" Command="{Binding Actions.ClearRouteAllCommand}" />
+            <MenuItem Header="{x:Static res:Strings.StartRoute}" Command="{Binding Actions.StartRouteCommand}" />
+            <Separator />
+            <MenuItem Header="{Binding Actions.AvoidText}" Command="{Binding Actions.AvoidCommand}" />
+            <MenuItem Header="{Binding Actions.AvoidConstellationText}" Command="{Binding Actions.AvoidConstellationCommand}" />
+            <MenuItem Header="{Binding Actions.AvoidRegionText}" Command="{Binding Actions.AvoidRegionCommand}" />
+          </MenuItem>
+          <MenuItem Header="{x:Static res:Strings.PanelJumps}">
+            <MenuItem Header="{Binding Actions.ReachText}" Command="{Binding Actions.ToggleReachCommand}" />
+            <MenuItem Header="{x:Static res:Strings.AddJumpStop}" Command="{Binding Actions.AddJumpStopCommand}" />
+          </MenuItem>
+          <Separator />
           <MenuItem Header="{Binding Actions.BookmarkText}" Command="{Binding Actions.ToggleBookmarkCommand}" />
           <MenuItem Header="{x:Static res:Strings.ShowOnMap}" Command="{Binding Actions.ShowOnMapCommand}" />
           <MenuItem Header="{x:Static res:Strings.ShowInUniverse}" Command="{Binding Actions.ShowInUniverseCommand}" />

@@ -14,7 +14,7 @@ public sealed class MapRenderer : IDisposable
     // The ground of the first is under that of the others, and so with the marks.
     private readonly MapLayer[] _layers =
     [
-        new GroundLayer(), new ConstellationLayer(), new GateLayer(), new DangerLayer(), new CardLayer(), new ValueLayer(), new IconLayer(), new NameLayer(),
+        new GroundLayer(), new ConstellationLayer(), new GateLayer(), new DangerLayer(), new ReachLayer(), new BridgeLayer(), new RouteLayer(), new CardLayer(), new ValueLayer(), new IconLayer(), new NameLayer(),
         new BookmarkLayer(), new CharacterLayer(), new KillLayer(), new IntelLayer(),
     ];
 
@@ -62,6 +62,11 @@ public sealed class MapRenderer : IDisposable
         foreach (var layer in _layers)
         {
             layer.DrawGround(canvas, _atlasPaint, _plainPaint);
+        }
+
+        foreach (var layer in _layers)
+        {
+            layer.DrawMotion(canvas, frame);
         }
 
         foreach (var layer in _layers)

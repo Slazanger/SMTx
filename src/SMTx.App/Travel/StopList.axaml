@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:travel="using:SMTx.App.Travel"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Travel.StopList"
+             Name="Root">
+  <ItemsControl ItemsSource="{Binding #Root.Items}">
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="travel:StopItem">
+        <DockPanel Margin="0,1">
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
+            <Button Content="▲" Command="{Binding Up}" IsVisible="{Binding HasUp}" Padding="6,2" ToolTip.Tip="{x:Static res:Strings.MoveUp}" AutomationProperties.Name="{x:Static res:Strings.MoveUp}" />
+            <Button Content="▼" Command="{Binding Down}" IsVisible="{Binding HasDown}" Padding="6,2" ToolTip.Tip="{x:Static res:Strings.MoveDown}" AutomationProperties.Name="{x:Static res:Strings.MoveDown}" />
+            <Button Content="✕" Command="{Binding Remove}" Padding="6,2" ToolTip.Tip="{x:Static res:Strings.Remove}" AutomationProperties.Name="{x:Static res:Strings.Remove}" />
+          </StackPanel>
+          <Button Command="{Binding Show}" Background="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,3">
+            <WrapPanel ItemSpacing="8">
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Place}" Opacity="0.7" TextWrapping="Wrap" />
+            </WrapPanel>
+          </Button>
+        </DockPanel>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>

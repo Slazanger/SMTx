@@ -1,5 +1,6 @@
 using SMTx.Core.Intel;
 using SMTx.Core.Maps;
+using SMTx.Core.Routes;
 using SMTx.Map;
 
 namespace SMTx.MapCheck;
@@ -30,6 +31,26 @@ internal static class LiveSample
             Camps = [.. data.Gates.Where(gate => gate.A == near[0]).Take(2).Select(gate => new CampMark(gate.A, gate.B))],
             Gangs = [new([near[0], near[1], near[Math.Min(5, near.Length - 1)]], 12)],
             Bookmarks = [.. near.Skip(3).Where((_, i) => i % 6 == 0).Take(10).Select((system, i) => new BookmarkMark(system, i % 2 == 0 ? new(0xFFFFD84D) : new(0xFF5FD38D)))],
+        };
+    }
+
+    /// <summary>A route to a system 30 jumps away, a network of jump bridges, wormholes, beacons and the range of a ship.</summary>
+    public static TravelMarks Travel(MapData data, SystemId middle, int bridges)
+    {
+        var near = new JumpMap(data).Within(middle, 30).OrderBy(pair => pair.Value).ThenBy(pair => pair.Key.Value).Select(pair => pair.Key).ToArray();
+        SystemId Near(int i) => near[Math.Min(i, near.Length - 1)];
+        var route = new RouteFinder(data).Plan(middle, [Near(9), Near(25), near[^1]], RouteRules.Usual with { Links = [new(Near(9), Near(20), LinkKind.Ansiblex)] });
+        var planner = new JumpPlanner(data);
+        return new TravelMarks
+        {
+            Route = [.. route.Steps.Skip(1).Select(step => new RouteLine(step.By!.Value.From, step.System, step.By.Value.Kind == LinkKind.Stargate))],
+            Stops = [.. route.Steps.Skip(1).Where(step => step.IsStop).Select(step => step.System)],
+            Bridges = [.. Enumerable.Range(0, Math.Min(bridges, near.Length / 7)).Select(i => new BridgeMark(near[i * 7], near[(i * 7) + 6], IsOff: i % 4 == 3))],
+            Gateways = [.. near.Where((_, i) => i % 11 == 4).Take(20).SelectMany((system, i) => i % 3 == 0 ? new GatewayMark[] { new(system, GatewayKind.Thera), new(system, GatewayKind.Cyno) } : [new(system, (GatewayKind)(i % 3))])],
+            Reach = [.. planner.Within(middle, 6).Select((found, i) => new ReachMark(found.System, i % 3 != 0))],
+            Origins = [middle],
+            MovesRoute = true,
+            MovesBridges = true,
         };
     }
 

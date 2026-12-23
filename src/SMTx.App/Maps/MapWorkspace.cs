@@ -50,7 +50,10 @@ public sealed class MapWorkspace
 
     public MapTheme Theme { get; private set; }
 
+    public MapOptions Options => _settings.Current.MapOptions;
+
     private LiveMarks _live = LiveMarks.None;
+    private TravelMarks _travel = TravelMarks.None;
     private SystemId? _followed;
 
     /// <summary>The first layout of everything. Takes a moment, so call it off the UI thread.</summary>
@@ -66,6 +69,7 @@ public sealed class MapWorkspace
             map = new MapNavigator(_geometries, saved.Layout, saved.Scale > 0 ? new MapCamera(new(saved.X, saved.Y), saved.Scale) : null);
             map.Select(_navigation.Selected);
             map.Live = _live;
+            map.Travel = _travel;
             map.IsFollowing = saved.Follow;
             Follow(map);
             map.FollowingChanged += () => Follow(map);
@@ -83,6 +87,16 @@ public sealed class MapWorkspace
         foreach (var map in _maps.Values)
         {
             map.Live = live;
+        }
+    }
+
+    /// <summary>Shows a route and everything else about travelling on every map.</summary>
+    public void Show(TravelMarks travel)
+    {
+        _travel = travel;
+        foreach (var map in _maps.Values)
+        {
+            map.Travel = travel;
         }
     }
 

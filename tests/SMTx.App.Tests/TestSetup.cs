@@ -10,6 +10,7 @@ using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.Shell;
 using SMTx.App.Tests;
+using SMTx.App.Travel;
 using SMTx.Core.Maps;
 using SMTx.Core.Ships;
 using SMTx.Map;
@@ -82,7 +83,8 @@ internal sealed class TestApp
         Live.CharactersChanged += () => Maps.Follow(Live.ActiveCharacter?.System);
         Alerts = new AlertService(Live, World, Settings, platform ?? Platform.Nothing, notifier, Navigation, system => Maps.Data[system].Name.English, kill => App.World.WorldText.Ship(kill, Maps, World), () => 1);
         SignIn = new SignInService(Maps.Data, Live, World, Situation, Settings, Services, tokens, Time, run => run(), CallbackPort);
-        Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, SignIn, Navigation, Settings, Services, platform ?? Platform.Nothing);
+        Travel = new TravelService(Maps, Live, World, Situation, SignIn, Settings, Time, run => run());
+        Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, SignIn, Travel, Navigation, Settings, Services, platform ?? Platform.Nothing);
     }
 
     public static SystemId Jita { get; } = new(30000142);
@@ -104,6 +106,8 @@ internal sealed class TestApp
     public AlertService Alerts { get; }
 
     public SignInService SignIn { get; }
+
+    public TravelService Travel { get; }
 
     public MapWorkspace Maps { get; }
 

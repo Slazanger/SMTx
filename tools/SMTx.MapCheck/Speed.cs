@@ -32,7 +32,7 @@ internal static class Speed
     private static float s_fit;
     private static bool s_live;
 
-    /// <param name="live">With 60 reports and as many kills, characters and a danger zone, some of which change four times a second, and every value of a lens, which change every second.</param>
+    /// <param name="live">With 60 reports and as many kills, characters and a danger zone, a route and jump bridges, some of which change four times a second, and every value of a lens, which change every second.</param>
     public static int Run(bool live)
     {
         s_live = live;
@@ -85,6 +85,7 @@ internal static class Speed
             }
 
             var navigator = new MapNavigator(new MapGeometrySet(new MapScene(data), new MapText(NameLanguage.English, 1), new MapOptions()));
+            navigator.Travel = s_live ? LiveSample.Travel(data, LiveSample.Jita, 60) : TravelMarks.None;
             var control = new MapControl { Navigator = navigator };
             var window = new Window { Width = 1600, Height = 900, Title = "SMTx map check", Content = control };
             desktop.MainWindow = window;

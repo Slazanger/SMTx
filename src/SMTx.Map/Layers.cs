@@ -12,6 +12,11 @@ public sealed record MapFrame(
 
     public LensView Lens { get; init; } = LensView.Security;
 
+    public TravelMarks Travel { get; init; } = TravelMarks.None;
+
+    /// <summary>How far running dots are along their lines, from 0 to 1.</summary>
+    public float Phase { get; init; }
+
     public MapGeometry Geometry => Geometries[Layout];
 }
 
@@ -52,6 +57,11 @@ internal abstract class MapLayer : IDisposable
 
     /// <summary>Draws what lies under every system.</summary>
     public virtual void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain)
+    {
+    }
+
+    /// <summary>Draws what is somewhere else in every frame, over the ground. Must not make any objects.</summary>
+    public virtual void DrawMotion(SKCanvas canvas, MapFrame frame)
     {
     }
 
@@ -102,7 +112,7 @@ internal sealed class GateLayer : MapLayer
 
                 if (kind == GateKind.Jove)
                 {
-                    AddDashed(lines, points[gate.A], points[gate.B], theme.ConstellationGate, geometry.Layout.Spacing / 4, geometry.IsFar(gate));
+                    Dashes.Add(lines, points[gate.A], points[gate.B], theme.ConstellationGate, geometry.Layout.Spacing / 4, 1.1f, far: geometry.IsFar(gate));
                     continue;
                 }
 
@@ -116,17 +126,6 @@ internal sealed class GateLayer : MapLayer
         }
 
         return [.. lines];
-    }
-
-    private static void AddDashed(List<Line> lines, SKPoint a, SKPoint b, SKColor colour, float dash, bool far)
-    {
-        int count = Math.Max((int)(SKPoint.Distance(a, b) / dash) | 1, 1);
-        for (int i = 0; i < count; i += 2)
-        {
-            lines.Add(new Line(At(i), At(i + 1), colour, 1.1f, far));
-        }
-
-        SKPoint At(int step) => new(a.X + ((b.X - a.X) * step / count), a.Y + ((b.Y - a.Y) * step / count));
     }
 
     public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _mesh?.Draw(canvas, plain);

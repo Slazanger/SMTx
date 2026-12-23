@@ -1,0 +1,105 @@
+using SkiaSharp;
+using SMTx.Core.Maps;
+
+namespace SMTx.Map.Tests;
+
+public sealed class TravelLayerTests : IDisposable
+{
+    private static readonly SystemId Jita = new(30000142), Perimeter = new(30000144), Tama = new(30002813), Hidden = new(1);
+    private static readonly SKSize View = new(640, 480);
+    private readonly MapGeometry _geometry = Shared.Geometry(LayoutKind.Schematic);
+    private readonly SpriteAtlas _atlas = SpriteAtlas.Create(Shared.Geometries, MapTheme.Dark, 1);
+    private readonly MapNavigator _navigator = new(Shared.Geometries);
+    private readonly MapRenderer _renderer = new();
+    private readonly SKSurface _surface = SKSurface.Create(new SKImageInfo(640, 480));
+
+    public TravelLayerTests()
+    {
+        _navigator.Resize(View);
+        _navigator.ShowRegion(new(10000002), animate: false);
+    }
+
+    public void Dispose()
+    {
+        _renderer.Dispose();
+        _surface.Dispose();
+        _atlas.Dispose();
+    }
+
+    [Fact]
+    public void Stops_have_a_number_at_every_zoom_level()
+    {
+        var travel = new TravelMarks { Route = [new(Jita, Perimeter, true), new(Perimeter, Tama, false), new(Hidden, Jita, true)], Stops = [Perimeter, Tama, Perimeter, Hidden] };
+        var (lines, jumps, pins) = RouteLayer.Items(_geometry, MapTheme.Dark, _atlas, travel);
+        Assert.Equal(2, jumps.Length);
+        Assert.True(lines.Length > 3); // the one that is no gate is dashed
+        foreach (float scale in Scales())
+        {
+            Assert.Equal(4, pins.Count(sprite => scale >= sprite.From && scale < sprite.Until)); // a pin and its number for each of two systems
+        }
+    }
+
+    [Fact]
+    public void A_bridge_that_is_off_looks_different_without_its_colour()
+    {
+        int on = BridgeLayer.Items(_geometry, MapTheme.Dark, _atlas, new TravelMarks { Bridges = [new(Jita, Tama, false)] }).Lines.Length;
+        var (lines, running, _) = BridgeLayer.Items(_geometry, MapTheme.Dark, _atlas, new TravelMarks { Bridges = [new(Jita, Tama, true), new(Jita, Hidden, false)] });
+        Assert.InRange(lines.Length, 1, on - 1);
+        Assert.Empty(running);
+    }
+
+    [Fact]
+    public void Signs_of_one_system_stand_side_by_side()
+    {
+        var signs = BridgeLayer.Items(_geometry, MapTheme.Dark, _atlas, new TravelMarks { Gateways = [new(Jita, GatewayKind.Thera), new(Jita, GatewayKind.Cyno), new(Hidden, GatewayKind.Turnur)] }).Signs;
+        float scale = DetailLevels.StartOf(DetailLevel.Region, _geometry.Layout) * 1.1f;
+        var here = signs.Where(sprite => scale >= sprite.From && scale < sprite.Until).ToList();
+        Assert.Equal(2, here.Count);
+        Assert.False(here[0].Box.IntersectsWith(here[1].Box));
+        Assert.NotEqual(here[0].Picture, here[1].Picture);
+    }
+
+    [Fact]
+    public void Reach_is_marked_in_both_layouts_and_where_it_starts_looks_different()
+    {
+        var travel = new TravelMarks { Reach = [new(Tama, true), new(Perimeter, false)], Origins = [Jita] };
+        foreach (var kind in Enum.GetValues<LayoutKind>())
+        {
+            var frames = ReachLayer.Items(Shared.Geometry(kind), MapTheme.Dark, _atlas, travel);
+            Assert.Equal(9, frames.Length);
+            Assert.NotEqual(frames[0].Picture, frames[^3].Picture);
+            Assert.True(frames[3].Tint.Alpha < frames[0].Tint.Alpha);
+        }
+    }
+
+    [Fact]
+    public void The_route_is_seen_in_every_lens_and_its_dots_move()
+    {
+        byte[] empty = Draw();
+        _navigator.Travel = new TravelMarks { Route = [new(Jita, Perimeter, true)], Stops = [Perimeter], MovesRoute = true };
+        byte[] first = Draw(0.2f);
+        Assert.NotEqual(empty, first);
+        Assert.Equal(first, Draw(0.2f));
+        Assert.NotEqual(first, Draw(0.7f));
+        foreach (var lens in Enum.GetValues<LensKind>())
+        {
+            _navigator.Lens = new LensView(lens, [], [], []);
+            Assert.NotEqual(Draw(0.2f), Draw(0.7f));
+        }
+
+        _navigator.Travel = TravelMarks.None;
+        _navigator.Lens = LensView.Security;
+        Assert.Equal(empty, Draw());
+    }
+
+    private IEnumerable<float> Scales() => new[] { 0.0001f, 0.3f, 1, 3, 100 }.Select(times => times * DetailLevels.StartOf(DetailLevel.Region, _geometry.Layout));
+
+    private byte[] Draw(float phase = 0)
+    {
+        _surface.Canvas.Clear();
+        _renderer.Draw(_surface.Canvas, null, _navigator.CreateFrame(MapTheme.Dark, 1, phase), View);
+        using var image = _surface.Snapshot();
+        using var pixels = image.PeekPixels() ?? throw new InvalidOperationException();
+        return pixels.GetPixelSpan().ToArray();
+    }
+}

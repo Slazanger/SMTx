@@ -141,6 +141,38 @@ internal sealed class SpriteAtlas : IDisposable
         });
         AddPicture(Shapes.Camp, 13, "M12 3 A9 9 0 1 1 11.99 3 Z M12 6 A6 6 0 1 0 12.01 6 Z M12 10 A2 2 0 1 1 11.99 10 Z M10.9 0 H13.1 V5 H10.9 Z M10.9 19 H13.1 V24 H10.9 Z M0 10.9 H5 V13.1 H0 Z M19 10.9 H24 V13.1 H19 Z");
         AddPicture(Shapes.Flag, 12, MarkerShapes.Bookmark);
+        AddPicture(Shapes.Pin, MapGeometry.PinSize * text.Size, MarkerShapes.Pin);
+        foreach (var kind in Enum.GetValues<GatewayKind>())
+        {
+            AddPicture(Shapes.Gateway(kind), MapGeometry.SignSize * text.Size, MarkerShapes.PathOf(kind));
+        }
+
+        foreach (var (size, body) in new[]
+        {
+            (ReachLayer.FrameSize.Dot, new SKSize(MapGeometry.DotRadius * 2, MapGeometry.DotRadius * 2)), (ReachLayer.FrameSize.Pill, geometry.PillSize), (ReachLayer.FrameSize.Card, geometry.CardSize),
+        })
+        {
+            AddFrame(Shapes.Frame(size, corners: false), body, corners: false);
+            AddFrame(Shapes.Frame(size, corners: true), body, corners: true);
+        }
+
+        void AddFrame(string name, SKSize body, bool corners) => AddShape(name, body.Width + 8, body.Height + 8, (canvas, box, paint) =>
+        {
+            paint.Style = SKPaintStyle.Stroke;
+            paint.StrokeWidth = 1.6f * pixelScale;
+            box.Inflate(-0.8f * pixelScale, -0.8f * pixelScale);
+            canvas.Save();
+            if (corners)
+            {
+                // Leaves out the middle of each side.
+                float gap = Math.Min(box.Width, box.Height) * 0.3f;
+                canvas.ClipRect(new SKRect(box.Left + gap, box.Top - pixelScale, box.Right - gap, box.Bottom + pixelScale), SKClipOperation.Difference);
+                canvas.ClipRect(new SKRect(box.Left - pixelScale, box.Top + gap, box.Right + pixelScale, box.Bottom - gap), SKClipOperation.Difference);
+            }
+
+            canvas.DrawRoundRect(box, 2 * pixelScale, 2 * pixelScale, paint);
+            canvas.Restore();
+        });
         AddShape(Shapes.Ground, 48, 32, (canvas, box, paint) => canvas.DrawRoundRect(box, 9 * pixelScale, 9 * pixelScale, paint));
 
         void AddBadge(string name, SKColor fill, string? sign, float? round = null) => AddShape(name, geometry.BadgeSize.Width, geometry.BadgeSize.Height, (canvas, box, paint) =>
@@ -357,9 +389,13 @@ internal sealed class SpriteAtlas : IDisposable
     {
         public const string Dot = "dot", SquareDot = "square dot", Pill = "pill", SquarePill = "square pill", Card = "card", CardBar = "card bar",
             Badge = "badge", HollowBadge = "hollow badge", ClearBadge = "clear badge", Glow = "glow", Ground = "ground",
-            KillBadge = "kill badge", HollowKillBadge = "hollow kill badge", Camp = "camp", Flag = "flag";
+            KillBadge = "kill badge", HollowKillBadge = "hollow kill badge", Camp = "camp", Flag = "flag", Pin = "pin";
 
         public static string Icon(MarkerIcon icon) => $"icon {icon}";
+
+        public static string Gateway(GatewayKind kind) => $"gateway {kind}";
+
+        public static string Frame(ReachLayer.FrameSize size, bool corners) => $"{(corners ? "corners" : "frame")} {size}";
 
         public static string Arrow(int direction) => $"arrow {direction}";
     }

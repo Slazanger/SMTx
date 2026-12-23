@@ -1,0 +1,49 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:travel="using:SMTx.App.Travel"
+             xmlns:world="using:SMTx.App.World"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Travel.RouteView"
+             x:DataType="travel:RouteViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="8" Spacing="8">
+      <WrapPanel ItemSpacing="8" LineSpacing="4">
+        <TextBlock Name="StartText" Text="{Binding StartText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button Content="{x:Static res:Strings.RouteStartAtCharacter}" Command="{Binding StartHereCommand}" IsVisible="{Binding HasOwnStart}" />
+      </WrapPanel>
+      <travel:StopList Name="StopList" Items="{Binding Stops}" />
+      <TextBlock Text="{x:Static res:Strings.RouteEmpty}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !HasStops}" />
+      <Button Name="AddButton" Command="{Binding AddSelectedCommand}"><TextBlock Text="{Binding AddText}" TextWrapping="Wrap" /></Button>
+      <WrapPanel ItemSpacing="6" LineSpacing="6" IsVisible="{Binding HasStops}">
+        <Button Content="{x:Static res:Strings.RouteCopy}" ToolTip.Tip="{x:Static res:Strings.CopyInGameLinkHint}" Command="{Binding CopyCommand}" />
+        <Button Name="GameButton" Content="{x:Static res:Strings.RouteSetNow}" Command="{Binding SetInGameCommand}" IsVisible="{Binding CanSetInGame}" />
+        <Button Content="{x:Static res:Strings.ClearRoute}" Command="{Binding ClearCommand}" />
+      </WrapPanel>
+      <TextBlock Name="NewsText" Text="{Binding News}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding News, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Name="SummaryText" Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding Summary, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <StackPanel Spacing="4" IsVisible="{Binding OtherText, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Name="OtherText" Text="{Binding OtherText}" TextWrapping="Wrap" />
+        <Button Name="OtherButton" Command="{Binding TakeOtherCommand}"><TextBlock Text="{Binding OtherAction}" TextWrapping="Wrap" /></Button>
+      </StackPanel>
+      <Expander Header="{x:Static res:Strings.RouteOptions}" HorizontalAlignment="Stretch">
+        <StackPanel Spacing="6">
+          <ComboBox Name="ModeBox" ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.RouteOptions}" />
+          <CheckBox IsChecked="{Binding AroundDanger}"><TextBlock Text="{x:Static res:Strings.RouteAroundDanger}" TextWrapping="Wrap" /></CheckBox>
+          <CheckBox IsChecked="{Binding Bridges}"><TextBlock Text="{x:Static res:Strings.RouteBridges}" TextWrapping="Wrap" /></CheckBox>
+          <CheckBox IsChecked="{Binding Thera}"><TextBlock Text="{x:Static res:Strings.RouteThera}" TextWrapping="Wrap" /></CheckBox>
+          <CheckBox IsChecked="{Binding Turnur}"><TextBlock Text="{x:Static res:Strings.RouteTurnur}" TextWrapping="Wrap" /></CheckBox>
+          <CheckBox IsChecked="{Binding Zarzakh}"><TextBlock Text="{x:Static res:Strings.RouteZarzakh}" TextWrapping="Wrap" /></CheckBox>
+          <CheckBox IsChecked="{Binding InGame}"><TextBlock Text="{x:Static res:Strings.RouteInGame}" TextWrapping="Wrap" /></CheckBox>
+          <TextBlock Text="{x:Static res:Strings.RouteInGameHint}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding CannotSetInGame}" />
+          <CheckBox IsChecked="{Binding EverySystem}"><TextBlock Text="{x:Static res:Strings.RouteEverySystem}" TextWrapping="Wrap" /></CheckBox>
+          <CheckBox IsChecked="{Binding Animate}"><TextBlock Text="{x:Static res:Strings.RouteAnimate}" TextWrapping="Wrap" /></CheckBox>
+        </StackPanel>
+      </Expander>
+      <StackPanel Spacing="4" IsVisible="{Binding HasAvoided}">
+        <TextBlock Text="{x:Static res:Strings.RouteAvoided}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <travel:StopList Name="AvoidList" Items="{Binding Avoided}" />
+      </StackPanel>
+      <world:RowList Name="StepList" Items="{Binding Steps}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -14,6 +14,7 @@ using SMTx.App.Regions;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.Setup;
+using SMTx.App.Travel;
 using SMTx.App.World;
 using SMTx.Map;
 
@@ -27,14 +28,14 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly SettingsService _settings;
     private readonly SystemActions _actions;
 
-    public ShellViewModel(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform)
+    public ShellViewModel(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, TravelService travel, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform)
     {
         _settings = settings;
         Navigation = navigation;
         bool hasLogs = platform.Device.HasFlag(Capabilities.ClientLogs);
         Sources = new SourcesViewModel(live, world, signIn, hasLogs, OpenSetup, () => navigation.ShowPanel(CharactersViewModel.PanelId), text => Notice = text);
         Rewind = new RewindViewModel(situation, live);
-        var actions = _actions = new SystemActions(maps, navigation, settings, services, text => Notice = text);
+        var actions = _actions = new SystemActions(maps, travel, navigation, settings, services, text => Notice = text);
         Panels = new PanelSet(
             [
                 MapViewModel.Info(maps, live, world, situation, actions, hasLogs),
@@ -45,6 +46,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 SovereigntyViewModel.Info(live, world, situation, maps, navigation, settings, services),
                 ConflictsViewModel.Info(world, maps, navigation),
                 BookmarksViewModel.Info(live, maps, navigation, settings),
+                RouteViewModel.Info(travel, live, maps, navigation, services),
+                ConnectionsViewModel.Info(travel, live, world, maps, navigation, services),
+                JumpsViewModel.Info(travel, maps, navigation, services),
                 CharactersViewModel.Info(live, world, signIn, maps, navigation, settings, services),
                 GameLogViewModel.Info(live, settings),
                 AlertsViewModel.Info(alerts, settings),
@@ -61,6 +65,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             new(Strings.ShowAll, () => maps.Map(maps.Active).ShowAll()),
             .. PanelMenu.Select(panel => new AppCommand(panel.Name, () => panel.Show.Execute(null))),
             .. World.Lenses.Kinds.Select(kind => new AppCommand(Strings.Format(Strings.ShowLens, kind.Name), () => SwitchLens(kind.Value))),
+            new(Strings.ClearRoute, () => travel.Routes.Clear()),
             new(Strings.Rewind, () => Rewind.ToggleCommand.Execute(null)),
             new(Strings.NewMap, NewMap),
             new(Strings.FullScreen, ToggleFullScreen),

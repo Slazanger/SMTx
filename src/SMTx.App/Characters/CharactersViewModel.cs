@@ -160,6 +160,18 @@ public sealed partial class CharactersViewModel : PanelViewModel
         set => Change(SignIn with { Contacts = value });
     }
 
+    public bool Waypoints
+    {
+        get => SignIn.Waypoints;
+        set => Change(SignIn with { Waypoints = value });
+    }
+
+    public bool Structures
+    {
+        get => SignIn.Structures;
+        set => Change(SignIn with { Structures = value });
+    }
+
     private SignInSettings SignIn => _settings.Current.SignIn ?? new();
 
     [RelayCommand]
