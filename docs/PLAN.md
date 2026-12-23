@@ -1,0 +1,128 @@
+# SMTx plan
+
+Status: first draft, 2026-12-23. Nothing here is built yet.
+
+## Goal
+
+Everything SMT does for an EVE player, on Windows, macOS and Linux first, then Android, iOS and the browser, from one C# codebase.
+
+**First milestone (end of phase 2):** a player can leave SMTx open beside the game, see their characters move on the region map, and be warned
+when hostiles are reported nearby. Neither earlier rebuild got this far, so everything before it is kept as small as possible.
+
+## What each platform can do
+
+EVE writes its log files on the computer it runs on. That decides more than the UI framework does.
+
+| | Windows, macOS, Linux | Android, iOS, browser |
+|---|---|---|
+| Maps, routes, jump planner, live ESI layers | Yes | Yes |
+| Character location | From logs, or ESI | ESI only |
+| Intel channels, decloak and combat alerts | Yes | No: there are no log files to read |
+| Overlay above the game | Yes, with limits on Linux | No |
+
+So mobile and browser are companion apps. Sending intel from a player's desktop to their phone would need a relay service, with hosting costs and
+privacy questions. It is not in this plan.
+
+## Architecture
+
+```
+SMTx.Desktop   (later: SMTx.Android, SMTx.iOS, SMTx.Browser)
+     |          entry points and platform services
+SMTx.App        Avalonia views, view models, settings
+     |      \
+SMTx.Eve   SMTx.Map
+     |      /
+SMTx.Core       domain types, map data, routing, intel rules
+```
+
+- **State.** Services publish immutable snapshots (locations, intel, kills, sovereignty). Map layers and view models each subscribe to what they
+  need. This replaces `EveManager`, which does everything in SMT.
+- **Map.** Each overlay is a separate cached layer, drawn with Skia by one renderer. SMT creates UI controls for each system.
+- **Services.** All ESI traffic goes through one pipeline for caching and rate limits. Each outside source can fail on its own.
+- **Static data.** `SMTx.DataGen` combines CCP's static data export with SMT's region layouts into one versioned file shipped with the app.
+- **Settings.** Versioned JSON. Tokens go in the operating system's credential store.
+
+Main packages: Avalonia 12, SkiaSharp, CommunityToolkit.Mvvm, Dock.Avalonia, EVEStandard (already used by SMT), xUnit v3.
+Reasons and rejected options: [decision 0001](decisions/0001-stack-and-approach.md).
+
+## Phases
+
+Each phase ends with something usable, on all three desktop systems.
+
+### 0. Foundations and risky questions
+
+- Solution, shared build settings, formatting, tests, and CI on Windows, macOS and Linux.
+- Three throwaway tests, each answering one question:
+  1. **Map speed.** An early test on Windows drew the whole universe in about 1 ms with cached meshes
+     ([numbers](decisions/0001-stack-and-approach.md#drawing-test)). Repeat it on macOS, Linux, integrated graphics and in the browser, and
+     add continuous zooming. Target: 60 frames a second on desktop.
+  2. **Overlay.** On each desktop system, can a window stay above EVE, be transparent, and let clicks through? Include Linux on X11 and Wayland.
+  3. **Logs.** Do SMT's log-reading rules hold for the macOS client, and for EVE under Proton on Linux?
+
+*Done when:* CI is green on all three, and each question has a written answer.
+
+### 1. The map
+
+Data generator, region and universe maps, regions overview, search, static markers, colour schemes, dockable layout, both languages.
+
+*Done when:* every region matches SMT's layout, and moving between maps feels immediate.
+
+### 2. Live intel (first milestone)
+
+Log reading, characters and locations from Local, intel parsing and filters, danger zone, alerts, game log panel.
+
+*Done when:* it has been used beside SMT for a real session and reported the same intel, apart from fixes we chose.
+
+### 3. EVE sign-in and live data
+
+SSO, token storage, the ESI pipeline, kills and jumps, sovereignty, faction warfare, incursions, zKillboard.
+
+*Done when:* a long session with several characters stays inside ESI's limits.
+
+### 4. Navigation
+
+Gate routing, Ansiblex network, Thera, Turnur and Zarzakh, jump ranges, capital planner, in-game waypoints.
+
+*Done when:* a fixed set of routes matches SMT, or differs for a written reason.
+
+### 5. Overlay
+
+Hunter and gatherer modes, per-character windows, click-through and hotkey, within the limits found in phase 0.
+
+### 6. Remaining features and moving over from SMT
+
+Signatures, fleet, storms, hub upgrades, tray behaviour, importing SMT settings.
+
+*Done when:* every row in [feature-parity.md](feature-parity.md) is done or deliberately dropped.
+
+### 7. Desktop release
+
+Installers, updates, signing and notarisation, public beta.
+
+### 8. Android, iOS and browser
+
+Touch layouts and companion features. The first task is the browser result from phase 0. Building for iOS needs a Mac.
+
+## Risks
+
+| Risk | What we do |
+|---|---|
+| Overlay on Wayland. Avalonia runs through XWayland by default there, and its native Wayland support is at an early stage | Test in phase 0. State clearly what works rather than faking it |
+| One renderer is too slow in the browser, as `SMTx_old` appears to have found | Measure in phase 0. It affects phase 8 only |
+| ESI limits, with many characters per player | One pipeline, cache times respected, poll only what is visible |
+| Volunteer-run sources change or vanish | Each source is optional and marked stale when it fails |
+| The rebuild stalls again before it is useful | The first milestone is phase 2, and no mobile work starts before phase 7 |
+
+## Questions for the maintainer
+
+The plan uses the default until you decide.
+
+| # | Question | Default | Needed by |
+|---|---|---|---|
+| 1 | **Licence.** This repo is CC0. SMT is MIT with about 25 contributors, so their code cannot be copied here as CC0. Change SMTx to MIT? | Copy no SMT code until decided | Phase 1 |
+| 2 | **Platform order.** Desktop first, mobile and browser as companions later? | Yes | Phase 0 |
+| 3 | **EVE application.** Register a separate one for SMTx, so its tokens and limits are not mixed with SMT's? You have to do this at developers.eveonline.com | Yes, separate | Phase 3 |
+| 4 | **Region layouts.** They began as Dotlan's maps. Are you happy to carry them over? | Carry over once question 1 is settled | Phase 1 |
+| 5 | **NPC kill change.** Calculate it from ESI history instead of calling Dotlan? | Calculate it | Phase 3 |
+| 6 | **Storms.** Ask EVE Scout Rescue for permission or a feed, instead of scraping their page? | Leave storms out until they agree | Phase 6 |
+| 7 | **Universe map editing.** Keep it in the app, or move it to the data tool? | Move it | Phase 1 |

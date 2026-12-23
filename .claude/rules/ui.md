@@ -1,0 +1,23 @@
+---
+paths:
+  - "src/SMTx.App/**"
+  - "src/SMTx.Desktop/**"
+  - "**/*.axaml"
+---
+
+# UI (Avalonia 12)
+
+Most Avalonia examples online are for version 11. When unsure, check the
+[version 12 breaking changes](https://docs.avaloniaui.net/docs/avalonia12-breaking-changes).
+
+- Bindings are compiled by default: set `x:DataType`. Do not turn compiled bindings off to fix an error.
+- `Window.WindowDecorations`, not `SystemDecorations`. `ExtendClientAreaChromeHints` is gone.
+- Clipboard: `TryGetTextAsync` and `DataTransfer`, not `GetTextAsync` and `DataObject`.
+- `Avalonia.Diagnostics` is replaced by `AvaloniaUI.DiagnosticsSupport`.
+- View models use CommunityToolkit.Mvvm, know nothing about views, and never do HTTP or file access themselves.
+- One view model per panel. `SMTx_old` put sign-in, camera, characters and tabs into one 1,100-line class.
+- Services raise changes on any thread; view models marshal to the UI thread. Batch bursts (intel, kills).
+- Every string the user sees comes from resources. SMT ships English and Simplified Chinese.
+- Every panel works at phone width or is explicitly desktop-only. Never signal something by colour alone.
+- Check `OperatingSystem.Is...()` only in entry-point projects. Views ask whether a capability is available
+  (for example `IOverlayService.SupportsClickThrough`) and hide what is not.
