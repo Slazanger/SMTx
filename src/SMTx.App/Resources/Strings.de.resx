@@ -1647,4 +1647,34 @@
   <data name="ColourReach" xml:space="preserve">
     <value>Sprungreichweite und Bojen</value>
   </data>
+  <data name="RouteOnlyPlanned" xml:space="preserve">
+    <value>Nicht im Spiel gesetzt für {0}, weil diese Route woanders beginnt als am aktuellen Ort</value>
+  </data>
+  <data name="RoutePartlySetInGame" xml:space="preserve">
+    <value>Im Spiel gesetzt für {0}, aber ohne {1} Wegpunkte: {2}</value>
+  </data>
+  <data name="RouteClearedInGame" xml:space="preserve">
+    <value>Im Spiel gelöscht für {0}</value>
+  </data>
+  <data name="JumpInsteadSome" xml:space="preserve">
+    <value>Stattdessen woanders halten (die nächsten {0} von {1})</value>
+  </data>
+  <data name="JumpHideAll" xml:space="preserve">
+    <value>Alle Reichweiten ausblenden</value>
+  </data>
+  <data name="ShipAnsiblex" xml:space="preserve">
+    <value>Sprungbrücke (Ansiblex)</value>
+  </data>
+  <data name="BridgeOff" xml:space="preserve">
+    <value>ausgeschaltet</value>
+  </data>
+  <data name="HoleHere" xml:space="preserve">
+    <value>Wurmloch</value>
+  </data>
+  <data name="BridgesClear" xml:space="preserve">
+    <value>Alle entfernen</value>
+  </data>
+  <data name="BridgesClearSure" xml:space="preserve">
+    <value>Jetzt alle Sprungbrücken entfernen</value>
+  </data>
 </root>

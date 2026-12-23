@@ -1647,4 +1647,34 @@
   <data name="ColourReach" xml:space="preserve">
     <value>Дальность прыжка и маяки</value>
   </data>
+  <data name="RouteOnlyPlanned" xml:space="preserve">
+    <value>Не задано в игре для {0}: маршрут начинается не там, где находится персонаж</value>
+  </data>
+  <data name="RoutePartlySetInGame" xml:space="preserve">
+    <value>Задано в игре для {0}, но без точек маршрута ({1}): {2}</value>
+  </data>
+  <data name="RouteClearedInGame" xml:space="preserve">
+    <value>Очищено в игре для {0}</value>
+  </data>
+  <data name="JumpInsteadSome" xml:space="preserve">
+    <value>Остановиться в другом месте (ближайшие {0} из {1})</value>
+  </data>
+  <data name="JumpHideAll" xml:space="preserve">
+    <value>Скрыть все радиусы</value>
+  </data>
+  <data name="ShipAnsiblex" xml:space="preserve">
+    <value>Гипермост (Ansiblex)</value>
+  </data>
+  <data name="BridgeOff" xml:space="preserve">
+    <value>выключен</value>
+  </data>
+  <data name="HoleHere" xml:space="preserve">
+    <value>Червоточина</value>
+  </data>
+  <data name="BridgesClear" xml:space="preserve">
+    <value>Удалить все</value>
+  </data>
+  <data name="BridgesClearSure" xml:space="preserve">
+    <value>Удалить все мосты сейчас</value>
+  </data>
 </root>

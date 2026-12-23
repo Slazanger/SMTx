@@ -62,10 +62,11 @@ public sealed class TravelService : IDisposable
             [
                 .. (s.ShowHoles ? Routes.Holes : []).Select(hole => new GatewayMark(hole.System, hole.Hub == RouteFinder.Thera ? GatewayKind.Thera : GatewayKind.Turnur)).Distinct()
                     .Where(mark => _maps.Data.Find(mark.System) is not null),
-                .. Beacons.Select(system => new GatewayMark(system, GatewayKind.Cyno)),
+                .. (s.ShowBeacons ? Beacons : []).Select(system => new GatewayMark(system, GatewayKind.Cyno)),
             ]),
-            Reach = Keep(now.Reach, [.. Jumps.Reach.Select(found => new ReachMark(found.System, found.Count == Jumps.AllOrigins.Length))]),
+            Reach = Keep(now.Reach, [.. Jumps.Reach.Select(found => new ReachMark(found.System, found.Count >= Math.Min(Jumps.AllOrigins.Length, 2)))]),
             Origins = Keep(now.Origins, Jumps.AllOrigins),
+            Jumps = Keep(now.Jumps, Jumps.Route.Jumps > 0 ? [.. Jumps.Route.Steps.Select(step => step.System)] : []),
             MovesRoute = s.AnimateRoute,
             MovesBridges = s.AnimateBridges,
         };

@@ -14,7 +14,7 @@ namespace SMTx.App.Travel;
 
 /// <summary>One jump of the way.</summary>
 /// <param name="Others">Systems to stop in instead.</param>
-public sealed record JumpItem(string Name, string Place, string Text, IRelayCommand Show, IReadOnlyList<OtherMid> Others)
+public sealed record JumpItem(string Name, string Place, string Text, IRelayCommand Show, IReadOnlyList<OtherMid> Others, string OthersText)
 {
     public bool HasOthers => Others.Count > 0;
 }
@@ -26,19 +26,19 @@ public sealed partial class JumpsViewModel : PanelViewModel
 {
     public const string PanelId = "jumps";
 
-    private const int MostOthers = 8;
+    private const int MostOthers = 24;
 
     private readonly TravelService _travel;
     private readonly JumpService _jumps;
     private readonly MapWorkspace _maps;
     private readonly Navigation _navigation;
-    private readonly ISystemServices _services;
+    private readonly SystemActions _actions;
     private readonly SystemNames _names;
 
-    public JumpsViewModel(string id, TravelService travel, MapWorkspace maps, Navigation navigation, ISystemServices services)
+    public JumpsViewModel(string id, TravelService travel, MapWorkspace maps, Navigation navigation, SystemActions actions)
         : base(id)
     {
-        (_travel, _jumps, _maps, _navigation, _services, _names) = (travel, travel.Jumps, maps, navigation, services, new SystemNames(maps.Data));
+        (_travel, _jumps, _maps, _navigation, _actions, _names) = (travel, travel.Jumps, maps, navigation, actions, new SystemNames(maps.Data));
         _jumps.Changed += Refresh;
         travel.Routes.Changed += OnRoutesChanged;
         navigation.SelectionChanged += OnSelectionChanged;
@@ -52,8 +52,8 @@ public sealed partial class JumpsViewModel : PanelViewModel
         Refresh();
     }
 
-    public static PanelInfo Info(TravelService travel, MapWorkspace maps, Navigation navigation, ISystemServices services) => new(
-        PanelId, () => Strings.PanelJumps, Icons.Jumps, id => new JumpsViewModel(id, travel, maps, navigation, services));
+    public static PanelInfo Info(TravelService travel, MapWorkspace maps, Navigation navigation, SystemActions actions) => new(
+        PanelId, () => Strings.PanelJumps, Icons.Jumps, id => new JumpsViewModel(id, travel, maps, navigation, actions));
 
     public IReadOnlyList<Choice<JumpClass>> Ships { get; } = TravelText.Ships;
 
@@ -107,6 +107,14 @@ public sealed partial class JumpsViewModel : PanelViewModel
         set => Change(Settings with { ShowRange = value });
     }
 
+    public bool ShowBeacons
+    {
+        get => _travel.Routes.Settings.ShowBeacons;
+        set => _travel.Routes.ChangeSettings(s => s with { ShowBeacons = value });
+    }
+
+    public bool HasOrigins => Origins.Count > 0;
+
     public IReadOnlyList<StopItem> Origins { get; private set; } = [];
 
     /// <summary>How many systems are in reach. Null without a place to count from.</summary>
@@ -125,7 +133,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
     /// <summary>Null until there is a start and a destination.</summary>
     public string? Summary => _jumps.Route.Unreachable is { } stop ? Strings.Format(Strings.RouteNoWay, _maps.Name(stop))
         : _jumps.Route.Jumps == 0 ? null
-        : Strings.Format(Strings.JumpSummary, _jumps.Route.Jumps, _jumps.Route.Steps.Count(step => !step.IsStop), TravelText.LightYears(_jumps.Route.LightYears), WorldText.Length(_jumps.Route.Waits));
+        : Strings.Format(Strings.JumpSummary, _jumps.Route.Jumps, _jumps.Route.Steps.Skip(1).Count(step => !step.IsStop), TravelText.LightYears(_jumps.Route.LightYears), WorldText.Length(_jumps.Route.Waits));
 
     /// <summary>One name on each line.</summary>
     [ObservableProperty]
@@ -137,6 +145,9 @@ public sealed partial class JumpsViewModel : PanelViewModel
     private JumpSettings Settings => _jumps.Settings;
 
     private SolarSystem? Selected => _navigation.Selected is { } id ? _maps.Data.Find(id) : null;
+
+    // Half a way is no use to anybody who is not told so.
+    private bool CanCopy => _jumps.Route is { Unreachable: null, Jumps: > 0 };
 
     private bool HasSelected => Selected is not null;
 
@@ -155,25 +166,27 @@ public sealed partial class JumpsViewModel : PanelViewModel
     [RelayCommand(CanExecute = nameof(HasSelected))]
     private void ShowFrom() => _jumps.ShowFrom(Selected!.Id, true);
 
+    [RelayCommand]
+    private void HideRanges() => _jumps.ClearOrigins();
+
     [RelayCommand(CanExecute = nameof(CanAdd))]
     private void AddSelected() => _jumps.AddStop(Selected!.Id);
 
     [RelayCommand]
     private void Clear() => _jumps.ClearStops();
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanCopy))]
     private Task Copy()
     {
         // English, like a route by gate, because pilots of every language read it.
         var text = new StringBuilder("Capital Route\n=============\n");
         foreach (var step in _jumps.Route.Steps)
         {
-            string name = _maps.Data[step.System].Name.English;
-            text.Append(string.Create(CultureInfo.InvariantCulture, $"<url=showinfo:5//{step.System.Value}>{name}</url>"));
+            text.Append(_maps.Data[step.System].Name.English);
             text.Append(step.LightYears > 0 ? string.Create(CultureInfo.InvariantCulture, $"  ({step.LightYears:0.00} LY)\n") : "\n");
         }
 
-        return _services.CopyAsync(text.ToString());
+        return _actions.CopyAsync(text.ToString(), Strings.JumpPlanTitle);
     }
 
     private void Change(JumpSettings changed)
@@ -189,6 +202,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
     {
         // The beacons are saved there. While the player types here, their text stays as it is.
         OnPropertyChanged(nameof(ShowRange));
+        OnPropertyChanged(nameof(ShowBeacons));
     }
 
     private void OnSelectionChanged()
@@ -205,6 +219,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
         Stops = StopList.Make(_jumps.Stops, system => _maps.Name(system), system => _maps.Place(system), _navigation.ShowSystem, _jumps.MoveStop, _jumps.RemoveStop);
         Steps = [.. _jumps.Route.Steps.Select(Make)];
         AddSelectedCommand.NotifyCanExecuteChanged();
+        CopyCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(string.Empty);
     }
 
@@ -216,8 +231,10 @@ public sealed partial class JumpsViewModel : PanelViewModel
             step.Wait > TimeSpan.Zero ? Strings.Format(Strings.JumpWait, WorldText.Length(step.Wait)) : null,
             Strings.Format(Strings.JumpTired, WorldText.Length(step.Tired.Fatigue)),
         }.OfType<string>());
+        var others = _jumps.Instead(number);
         return new JumpItem(
             string.Create(CultureInfo.InvariantCulture, $"{(number > 0 ? $"{number}  " : "")}{_maps.Name(step.System)}"), _maps.Place(step.System), text, new RelayCommand(() => _navigation.ShowSystem(step.System)),
-            [.. _jumps.Instead(number).Take(MostOthers).Select(other => new OtherMid($"{_maps.Name(other.System)} ({_maps.Data[other.System].Security.ToShortText()})", new RelayCommand(() => _jumps.Use(other.System, number))))]);
+            [.. others.Take(MostOthers).Select(other => new OtherMid($"{_maps.Name(other.System)} ({_maps.Data[other.System].Security.ToShortText()})", new RelayCommand(() => _jumps.Use(other.System, number))))],
+            others.Length > MostOthers ? Strings.Format(Strings.JumpInsteadSome, MostOthers, others.Length) : Strings.JumpInstead);
     }
 }

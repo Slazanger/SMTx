@@ -1,5 +1,6 @@
 using System.Net;
 using SMTx.App.Characters;
+using SMTx.App.Details;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.Tests.World;
@@ -110,11 +111,12 @@ public sealed class ConnectionTests
         Assert.Equal($"Set in the game for {FakeLogs.Pilot}", app.Panel<RouteViewModel>("route").News);
         Assert.All(_web.Requests.Where(request => request.Method == "POST" && request.Address.Contains("/ui/", StringComparison.Ordinal)), request => Assert.StartsWith("Bearer ", request.Headers["Authorization"], StringComparison.Ordinal));
 
-        // Dangers and arrivals change the way, but not what the player asked for.
-        int before = Set().Length;
+        // The game cannot clear a route, but one to where the character is comes to the same.
         app.Travel.Routes.Clear();
         app.Time.Advance(3);
-        Assert.Equal(before, Set().Length);
+        Assert.Equal("true&destination_id=30000142", Set()[^1]);
+        Assert.Equal($"Cleared in the game for {FakeLogs.Pilot}", app.Travel.Game.RouteNews);
+        int before = Set().Length;
         app.Panel<RouteViewModel>("route").InGame = false;
         app.Travel.Routes.SetDestination(Tama);
         app.Time.Advance(3);
@@ -122,6 +124,59 @@ public sealed class ConnectionTests
         app.Panel<RouteViewModel>("route").SetInGameCommand.Execute(null);
         app.Time.Advance(1);
         Assert.Equal(before + 1, Set().Length);
+    }
+
+    [Fact]
+    public void Another_way_is_set_too_but_not_what_is_only_a_plan()
+    {
+        var app = SignedIn(Waypoints);
+        _web.Put($"destination_id={First}", "", HttpStatusCode.NoContent);
+        app.Travel.Routes.Learn([new(Jita, Delve, First)]);
+        app.Travel.Routes.SetDestination(Delve);
+        app.Time.Advance(3);
+        Assert.Equal([$"true&destination_id={First}", $"false&destination_id={Delve.Value}"], Set());
+        app.Panel<RouteViewModel>("route").Animate = false;
+        app.Panel<RouteViewModel>("route").Turnur = true; // no other way
+        app.Time.Advance(3);
+        Assert.Equal(2, Set().Length);
+        app.Panel<ConnectionsViewModel>("connections").Bridges[0].IsOn = false;
+        app.Time.Advance(3);
+        Assert.Equal($"true&destination_id={Delve.Value}", Assert.Single(Set().Skip(2)));
+
+        app.Travel.Routes.StartAt(Star);
+        app.Travel.Routes.SetDestination(Tama);
+        app.Time.Advance(3);
+        Assert.Equal(3, Set().Length);
+        Assert.StartsWith($"Not set in the game for {FakeLogs.Pilot}, because", app.Travel.Game.RouteNews, StringComparison.Ordinal);
+        app.Travel.Routes.Clear();
+        app.Time.Advance(3);
+        Assert.Equal(3, Set().Length);
+    }
+
+    [Fact]
+    public void One_bad_waypoint_does_not_stop_the_others()
+    {
+        var app = SignedIn(Waypoints);
+        _web.Put($"destination_id={First}", """{"error":"No such structure"}""", HttpStatusCode.NotFound);
+        app.Travel.Routes.Learn([new(Jita, Delve, First)]);
+        app.Travel.Routes.SetDestination(Delve);
+        app.Time.Advance(3);
+        Assert.Equal([$"true&destination_id={First}", $"true&destination_id={Delve.Value}"], Set());
+        Assert.StartsWith($"Set in the game for {FakeLogs.Pilot}, but without 1 waypoints: ", app.Travel.Game.RouteNews, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void What_leads_out_of_a_system_is_said_there()
+    {
+        var app = new TestApp(web: _web);
+        app.Time.Advance(2);
+        app.Travel.Routes.Learn([new(Delve, Hed, First)]);
+        app.Navigation.Select(Delve);
+        var news = app.Panel<DetailsViewModel>("details").News;
+        Assert.Contains(new Fact(Strings.ShipAnsiblex, "» HED-GP"), news);
+        Assert.StartsWith("» Thera\nSignature in Thera: ", news.Single(fact => fact.Label == Strings.HoleHere).Value, StringComparison.Ordinal);
+        app.Panel<ConnectionsViewModel>("connections").ClearCommand.Execute(null);
+        Assert.DoesNotContain(app.Panel<DetailsViewModel>("details").News, fact => fact.Label == Strings.ShipAnsiblex);
     }
 
     [Fact]
@@ -170,6 +225,13 @@ public sealed class ConnectionTests
         Assert.Equal(new JumpBridge(Delve, Hed, First, Second), Assert.Single(app.Travel.Routes.Bridges));
         Assert.Equal("Bridge ends found: 2. New or changed bridges: 1. Not understood: 1.", panel.SearchNews);
         Assert.Equal((true, false), (panel.CanSearch, panel.CannotSearch));
+
+        // What answers is kept when something else does not.
+        _web.Put($"/universe/structures/{First}", "", HttpStatusCode.BadGateway);
+        app = SignedIn(Search, Read);
+        await app.Travel.Game.SearchAsync();
+        Assert.Equal(new JumpBridge(Delve, Hed, null, Second), Assert.Single(app.Travel.Routes.Bridges) is var bridge && bridge.A == Delve ? bridge : new JumpBridge(bridge.B, bridge.A, bridge.AtB, bridge.AtA));
+        Assert.Contains("502", app.Travel.Game.SearchNews, StringComparison.Ordinal);
     }
 
     /// <summary>The waypoints that were set, without what is the same in all of them.</summary>
@@ -186,7 +248,7 @@ public sealed class ConnectionTests
             _web.Put($"/characters/{id}/location", $$"""{"solar_system_id":{{(i == 1 ? Jita : new SystemId(30000144)).Value}} }""");
         }
 
-        foreach (var system in new[] { Tama, Star })
+        foreach (var system in new[] { Jita, Tama, Star, Delve })
         {
             _web.Put($"destination_id={system.Value}", "", HttpStatusCode.NoContent);
         }

@@ -50,6 +50,9 @@ public sealed class RouteService : IDisposable
     /// <summary>The player changed where these characters go. Not raised when only the way there changes.</summary>
     public event Action<ImmutableArray<string>>? Planned;
 
+    /// <summary>The player chose other ways to travel, such as without a jump bridge, for these characters.</summary>
+    public event Action<ImmutableArray<string>>? WayChanged;
+
     /// <summary>The way for the active character.</summary>
     public Route Route { get; private set; } = Route.None;
 
@@ -128,6 +131,14 @@ public sealed class RouteService : IDisposable
         ? _finder.Plan(start, plan.Stops, Rules(Settings.AroundDanger))
         : Route.None;
 
+    public bool HasStops(string character) => _plans.GetValueOrDefault(character)?.Stops.Count > 0;
+
+    /// <summary>The way starts somewhere else than where the character is, so it is only a plan.</summary>
+    public bool IsOnlyPlan(string character) => _plans.GetValueOrDefault(character)?.Start is not null;
+
+    /// <summary>Where the character is.</summary>
+    public SystemId? PlaceOf(string character) => PlaceOf(_live.Characters.FirstOrDefault(other => other.Name == character));
+
     public bool IsAvoided(int id) => Settings.Avoided?.Contains(id) == true;
 
     /// <param name="id">Of a system, a constellation or a region.</param>
@@ -184,6 +195,7 @@ public sealed class RouteService : IDisposable
     {
         // A character that nobody saw lately does not go anywhere.
         ImmutableArray<string> who = all && _live.Characters.Any(character => character.IsOnline) ? [.. _live.Characters.Where(character => character.IsOnline).Select(character => character.Name).Append(Key).Distinct()] : [Key];
+        var changed = ImmutableArray.CreateBuilder<string>();
         foreach (string character in who)
         {
             if (!_plans.TryGetValue(character, out var plan))
@@ -191,15 +203,21 @@ public sealed class RouteService : IDisposable
                 _plans[character] = plan = new();
             }
 
+            // Giving up what was only a plan is no news for the game.
+            bool wasPlan = plan.Start is not null;
             change(plan);
+            if (character != Nobody && !(wasPlan && plan.Stops.Count == 0))
+            {
+                changed.Add(character);
+            }
         }
 
         Arrive();
         Renew();
-        Planned?.Invoke([.. who.Where(character => character != Nobody)]);
+        Planned?.Invoke(changed.ToImmutable());
     }
 
-    private SystemId? StartOf(string character) => _plans.GetValueOrDefault(character)?.Start ?? PlaceOf(_live.Characters.FirstOrDefault(other => other.Name == character));
+    private SystemId? StartOf(string character) => _plans.GetValueOrDefault(character)?.Start ?? PlaceOf(character);
 
     // Thera is not on the map, but routes can start there.
     private static SystemId? PlaceOf(Character? character) => character?.System ?? (character?.Place == "Thera" ? RouteFinder.Thera : null);
@@ -274,6 +292,10 @@ public sealed class RouteService : IDisposable
 
             _seenKills = null;
             Renew();
+            if (old.Way != Settings.Way)
+            {
+                WayChanged?.Invoke([.. _plans.Keys.Where(character => character != Nobody && HasStops(character))]);
+            }
         }
     }
 

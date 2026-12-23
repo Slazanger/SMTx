@@ -23,6 +23,7 @@ public sealed class GameRoutes : IDisposable
     private readonly Autopilot? _autopilot;
     private readonly BridgeSearch? _search;
     private readonly Dictionary<string, CancellationTokenSource> _setting = [];
+    private readonly Dictionary<string, ImmutableArray<long>> _set = [];
     private readonly CancellationTokenSource _end = new();
 
     public GameRoutes(MapData map, WorldData world, RouteService routes, SignInService signIn, TimeProvider time, Action<Action> onUiThread)
@@ -34,6 +35,7 @@ public sealed class GameRoutes : IDisposable
         }
 
         routes.Planned += OnPlanned;
+        routes.WayChanged += OnWayChanged;
     }
 
     public event Action? Changed;
@@ -46,8 +48,8 @@ public sealed class GameRoutes : IDisposable
 
     public bool IsSearching { get; private set; }
 
-    /// <summary>Somebody is signed in and allowed the app to set waypoints.</summary>
-    public bool CanSet => _signIn.Allowing(Scopes.Waypoints).Any();
+    /// <summary>The active character is signed in and allowed the app to set waypoints.</summary>
+    public bool CanSet => _routes.Traveller is { } character && MayBeSet(character);
 
     public bool CanSearch => _signIn.Allowing(Scopes.SearchStructures).Any() && !IsSearching;
 
@@ -81,6 +83,10 @@ public sealed class GameRoutes : IDisposable
                 found.UnionWith(answer.Ends.Select(end => end.Structure)); // most characters see the same ones
                 unread.UnionWith(answer.Unread);
                 changes += _routes.Learn(answer.Ends);
+                if (answer.Problem is { } problem)
+                {
+                    problems.Add($"{name}: {problem.Message}");
+                }
             }
             catch (SourceException error)
             {
@@ -100,6 +106,7 @@ public sealed class GameRoutes : IDisposable
     public void Dispose()
     {
         _routes.Planned -= OnPlanned;
+        _routes.WayChanged -= OnWayChanged;
         _end.Cancel();
     }
 
@@ -109,12 +116,33 @@ public sealed class GameRoutes : IDisposable
         {
             foreach (string character in characters)
             {
-                _ = SetAsync(character, Calm);
+                if (!_routes.IsOnlyPlan(character))
+                {
+                    _ = SetAsync(character, Calm);
+                }
+                else if (MayBeSet(character) && _routes.HasStops(character))
+                {
+                    Say(Strings.Format(Strings.RouteOnlyPlanned, character));
+                }
             }
         }
     }
 
-    private async Task SetAsync(string character, TimeSpan wait)
+    // Only for who has a route of this app in the game, and only if that is another one now.
+    private void OnWayChanged(ImmutableArray<string> characters)
+    {
+        if (_routes.Settings.InGame)
+        {
+            foreach (string character in characters.Where(character => !_routes.IsOnlyPlan(character) && _set.ContainsKey(character)))
+            {
+                _ = SetAsync(character, Calm, onlyIfOther: true);
+            }
+        }
+    }
+
+    private bool MayBeSet(string character) => _signIn.Allowing(Scopes.Waypoints).Any(other => other.Name == character);
+
+    private async Task SetAsync(string character, TimeSpan wait, bool onlyIfOther = false)
     {
         if (_autopilot is null || _signIn.Allowing(Scopes.Waypoints).FirstOrDefault(other => other.Name == character) is not { Session: { } session })
         {
@@ -132,13 +160,24 @@ public sealed class GameRoutes : IDisposable
         {
             await Task.Delay(wait, _time, cancel.Token);
 
-            // Nothing to go to: the game has no way to be told so.
-            var places = RouteText.GameWaypoints(_routes.Find(character), _routes.Settings.EverySystem);
-            if (!places.IsEmpty)
+            // ESI cannot clear a route. One that ends where the character is comes to the same, as in SMT.
+            bool hasStops = _routes.HasStops(character);
+            var places = hasStops ? RouteText.GameWaypoints(_routes.Find(character), _routes.Settings.EverySystem) : _routes.PlaceOf(character) is { } here ? [here.Value] : [];
+            if (places.IsEmpty || (onlyIfOther && _set.TryGetValue(character, out var set) && set.SequenceEqual(places)))
             {
-                await _autopilot.SetAsync(session, places, clear: true, cancel.Token);
-                Say(Strings.Format(Strings.RouteSetInGame, character));
+                return;
             }
+
+            _set.Remove(character);
+            var (failed, problem) = await _autopilot.SetAsync(session, places, clear: true, cancel.Token);
+            if (failed < places.Length && hasStops)
+            {
+                _set[character] = places;
+            }
+
+            Say(failed == places.Length ? Strings.Format(Strings.RouteNotSetInGame, character, problem!.Message)
+                : problem is not null ? Strings.Format(Strings.RoutePartlySetInGame, character, failed, problem.Message)
+                : Strings.Format(hasStops ? Strings.RouteSetInGame : Strings.RouteClearedInGame, character));
         }
         catch (OperationCanceledException)
         {

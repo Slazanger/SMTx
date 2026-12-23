@@ -23,12 +23,12 @@ public sealed partial class RouteViewModel : PanelViewModel
     private readonly LiveData _live;
     private readonly MapWorkspace _maps;
     private readonly Navigation _navigation;
-    private readonly ISystemServices _services;
+    private readonly SystemActions _actions;
 
-    public RouteViewModel(string id, TravelService travel, LiveData live, MapWorkspace maps, Navigation navigation, ISystemServices services)
+    public RouteViewModel(string id, TravelService travel, LiveData live, MapWorkspace maps, Navigation navigation, SystemActions actions)
         : base(id)
     {
-        (_travel, _routes, _live, _maps, _navigation, _services) = (travel, travel.Routes, live, maps, navigation, services);
+        (_travel, _routes, _live, _maps, _navigation, _actions) = (travel, travel.Routes, live, maps, navigation, actions);
         _routes.Changed += Refresh;
         travel.Game.Changed += Refresh;
         navigation.SelectionChanged += OnSelectionChanged;
@@ -41,8 +41,8 @@ public sealed partial class RouteViewModel : PanelViewModel
         Refresh();
     }
 
-    public static PanelInfo Info(TravelService travel, LiveData live, MapWorkspace maps, Navigation navigation, ISystemServices services) => new(
-        PanelId, () => Strings.PanelRoute, Icons.Route, id => new RouteViewModel(id, travel, live, maps, navigation, services));
+    public static PanelInfo Info(TravelService travel, LiveData live, MapWorkspace maps, Navigation navigation, SystemActions actions) => new(
+        PanelId, () => Strings.PanelRoute, Icons.Route, id => new RouteViewModel(id, travel, live, maps, navigation, actions));
 
     public IReadOnlyList<Choice<RouteMode>> Modes { get; } = TravelText.Modes;
 
@@ -166,7 +166,7 @@ public sealed partial class RouteViewModel : PanelViewModel
     private void Clear() => _routes.Clear();
 
     [RelayCommand]
-    private Task Copy() => _services.CopyAsync(RouteText.InGame(_routes.Route, _maps.Data));
+    private Task Copy() => _actions.CopyAsync(RouteText.InGame(_routes.Route, _maps.Data), Strings.PanelRoute);
 
     private int DangersOn(Route route) => route.Steps.Count(step => step.By is { } link && _routes.Dangers.Of(link).Kinds != DangerKinds.None);
 

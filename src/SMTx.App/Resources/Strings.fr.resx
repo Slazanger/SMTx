@@ -1647,4 +1647,34 @@
   <data name="ColourReach" xml:space="preserve">
     <value>Portée de saut et balises</value>
   </data>
+  <data name="RouteOnlyPlanned" xml:space="preserve">
+    <value>Non défini dans le jeu pour {0}, car cet itinéraire part d'un autre endroit que sa position</value>
+  </data>
+  <data name="RoutePartlySetInGame" xml:space="preserve">
+    <value>Défini dans le jeu pour {0}, mais sans {1} points de passage : {2}</value>
+  </data>
+  <data name="RouteClearedInGame" xml:space="preserve">
+    <value>Effacé dans le jeu pour {0}</value>
+  </data>
+  <data name="JumpInsteadSome" xml:space="preserve">
+    <value>S'arrêter ailleurs (les {0} plus proches sur {1})</value>
+  </data>
+  <data name="JumpHideAll" xml:space="preserve">
+    <value>Masquer toutes les portées</value>
+  </data>
+  <data name="ShipAnsiblex" xml:space="preserve">
+    <value>Pont de saut (Ansiblex)</value>
+  </data>
+  <data name="BridgeOff" xml:space="preserve">
+    <value>désactivé</value>
+  </data>
+  <data name="HoleHere" xml:space="preserve">
+    <value>Trou de ver</value>
+  </data>
+  <data name="BridgesClear" xml:space="preserve">
+    <value>Tout retirer</value>
+  </data>
+  <data name="BridgesClearSure" xml:space="preserve">
+    <value>Retirer tous les ponts maintenant</value>
+  </data>
 </root>

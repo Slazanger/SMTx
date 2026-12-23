@@ -47,14 +47,14 @@ public sealed partial class ConnectionsViewModel : PanelViewModel
     private readonly WorldData _world;
     private readonly MapWorkspace _maps;
     private readonly Navigation _navigation;
-    private readonly ISystemServices _services;
+    private readonly SystemActions _actions;
     private readonly SystemNames _names;
     private int _minute;
 
-    public ConnectionsViewModel(string id, TravelService travel, LiveData live, WorldData world, MapWorkspace maps, Navigation navigation, ISystemServices services)
+    public ConnectionsViewModel(string id, TravelService travel, LiveData live, WorldData world, MapWorkspace maps, Navigation navigation, SystemActions actions)
         : base(id)
     {
-        (_travel, _routes, _live, _world, _maps, _navigation, _services, _names) = (travel, travel.Routes, live, world, maps, navigation, services, new SystemNames(maps.Data));
+        (_travel, _routes, _live, _world, _maps, _navigation, _actions, _names) = (travel, travel.Routes, live, world, maps, navigation, actions, new SystemNames(maps.Data));
         _routes.Changed += Refresh;
         travel.Game.Changed += Refresh;
         live.Ticked += OnTicked;
@@ -69,8 +69,8 @@ public sealed partial class ConnectionsViewModel : PanelViewModel
         Refresh();
     }
 
-    public static PanelInfo Info(TravelService travel, LiveData live, WorldData world, MapWorkspace maps, Navigation navigation, ISystemServices services) => new(
-        "connections", () => Strings.PanelConnections, Icons.Connections, id => new ConnectionsViewModel(id, travel, live, world, maps, navigation, services));
+    public static PanelInfo Info(TravelService travel, LiveData live, WorldData world, MapWorkspace maps, Navigation navigation, SystemActions actions) => new(
+        "connections", () => Strings.PanelConnections, Icons.Connections, id => new ConnectionsViewModel(id, travel, live, world, maps, navigation, actions));
 
     public IReadOnlyList<BridgeItem> Bridges { get; private set; } = [];
 
@@ -150,7 +150,10 @@ public sealed partial class ConnectionsViewModel : PanelViewModel
     }
 
     [RelayCommand]
-    private Task Export() => _services.CopyAsync(JumpBridges.Write(_routes.Bridges, _maps.Data));
+    private Task Export() => _actions.CopyAsync(JumpBridges.Write(_routes.Bridges, _maps.Data), Strings.BridgesTitle);
+
+    [RelayCommand]
+    private void Clear() => _routes.ForgetBridges();
 
     [RelayCommand]
     private Task Search() => _travel.Game.SearchAsync();

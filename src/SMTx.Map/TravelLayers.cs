@@ -201,21 +201,38 @@ internal sealed class BridgeLayer : MapLayer
     }
 }
 
-/// <summary>Corners around every system that a jump drive reaches, and a whole frame around where it starts. Never a circle: in most layouts that would be wrong.</summary>
+/// <summary>Corners around every system that a jump drive reaches, and a whole frame around where it starts. Never a circle: in most layouts that would be wrong.
+/// The planned jumps are dotted lines between whole frames.</summary>
 internal sealed class ReachLayer : MapLayer
 {
     private const float Space = 4;
+    private LineMesh? _lines;
     private SpriteMesh? _frames;
+
+    public static Line[] Lines(MapGeometry geometry, MapTheme theme, TravelMarks travel)
+    {
+        var lines = new List<Line>();
+        var points = geometry.Layout.Points;
+        foreach (var (from, to) in travel.Jumps.Zip(travel.Jumps.Skip(1)))
+        {
+            if (geometry.Scene.IndexOf(from) is >= 0 and var a && geometry.Scene.IndexOf(to) is >= 0 and var b)
+            {
+                Dashes.Add(lines, points[a], points[b], theme.Reach, geometry.Layout.Spacing / 12, 2.5f);
+            }
+        }
+
+        return [.. lines];
+    }
 
     public static Sprite[] Items(MapGeometry geometry, MapTheme theme, SpriteAtlas atlas, TravelMarks travel)
     {
         var frames = new List<Sprite>();
         foreach (var mark in travel.Reach)
         {
-            Add(mark.System, corners: true, mark.IsAll ? theme.Reach : theme.Reach.WithAlpha(110));
+            Add(mark.System, corners: true, mark.IsShared ? theme.Reach : theme.Reach.WithAlpha(110));
         }
 
-        foreach (var origin in travel.Origins)
+        foreach (var origin in travel.Origins.Concat(travel.Jumps).Distinct())
         {
             Add(origin, corners: false, theme.Reach);
         }
@@ -238,16 +255,28 @@ internal sealed class ReachLayer : MapLayer
         }
     }
 
-    public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _frames?.Draw(canvas, atlas);
+    public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain)
+    {
+        _lines?.Draw(canvas, plain);
+        _frames?.Draw(canvas, atlas);
+    }
 
-    protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Travel.Reach != now.Travel.Reach || before.Travel.Origins != now.Travel.Origins;
+    protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Travel.Reach != now.Travel.Reach || before.Travel.Origins != now.Travel.Origins || before.Travel.Jumps != now.Travel.Jumps;
 
-    protected override void MakeItems(MapFrame frame, SpriteAtlas atlas) => _frames = new SpriteMesh(Items(frame.Geometry, frame.Theme, atlas, frame.Travel));
+    protected override void MakeItems(MapFrame frame, SpriteAtlas atlas) =>
+        (_lines, _frames) = (new LineMesh(Lines(frame.Geometry, frame.Theme, frame.Travel)), new SpriteMesh(Items(frame.Geometry, frame.Theme, atlas, frame.Travel)));
 
-    protected override void Build(MapFrame frame, bool snap) =>
+    protected override void Build(MapFrame frame, bool snap)
+    {
+        _lines!.Build(frame.Camera.Scale, frame.PixelScale);
         _frames!.Build(frame.Camera.Scale, frame.PixelScale, snap, resting: snap, growth: Math.Max(frame.Geometry.DotGrowth(frame.Camera.Scale), 0.5f));
+    }
 
-    protected override void DisposeMeshes() => _frames?.Dispose();
+    protected override void DisposeMeshes()
+    {
+        _lines?.Dispose();
+        _frames?.Dispose();
+    }
 
     /// <summary>The bodies that a frame fits around.</summary>
     internal enum FrameSize

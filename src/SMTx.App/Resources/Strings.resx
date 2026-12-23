@@ -1647,4 +1647,34 @@
   <data name="ColourReach" xml:space="preserve">
     <value>Jump range and beacons</value>
   </data>
+  <data name="RouteOnlyPlanned" xml:space="preserve">
+    <value>Not set in the game for {0}, because this route starts somewhere else than where they are</value>
+  </data>
+  <data name="RoutePartlySetInGame" xml:space="preserve">
+    <value>Set in the game for {0}, but without {1} waypoints: {2}</value>
+  </data>
+  <data name="RouteClearedInGame" xml:space="preserve">
+    <value>Cleared in the game for {0}</value>
+  </data>
+  <data name="JumpInsteadSome" xml:space="preserve">
+    <value>Stop somewhere else instead (the nearest {0} of {1})</value>
+  </data>
+  <data name="JumpHideAll" xml:space="preserve">
+    <value>Hide all ranges</value>
+  </data>
+  <data name="ShipAnsiblex" xml:space="preserve">
+    <value>Jump bridge (Ansiblex)</value>
+  </data>
+  <data name="BridgeOff" xml:space="preserve">
+    <value>turned off</value>
+  </data>
+  <data name="HoleHere" xml:space="preserve">
+    <value>Wormhole</value>
+  </data>
+  <data name="BridgesClear" xml:space="preserve">
+    <value>Remove all</value>
+  </data>
+  <data name="BridgesClearSure" xml:space="preserve">
+    <value>Remove all jump bridges now</value>
+  </data>
 </root>

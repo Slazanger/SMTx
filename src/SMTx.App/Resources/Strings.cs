@@ -1108,6 +1108,26 @@ public static class Strings
 
     public static string ColourReach => Get();
 
+    public static string RouteOnlyPlanned => Get();
+
+    public static string RoutePartlySetInGame => Get();
+
+    public static string RouteClearedInGame => Get();
+
+    public static string JumpInsteadSome => Get();
+
+    public static string JumpHideAll => Get();
+
+    public static string ShipAnsiblex => Get();
+
+    public static string BridgeOff => Get();
+
+    public static string HoleHere => Get();
+
+    public static string BridgesClear => Get();
+
+    public static string BridgesClearSure => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

@@ -23,6 +23,7 @@ public sealed class JumpPlannerTests
     [InlineData(JumpClass.Industrial, 4, 9)]
     [InlineData(JumpClass.Supercapital, 3, 4.8)]
     [InlineData(JumpClass.Capital, 0, 3.5)]
+    [InlineData(JumpClass.Ansiblex, 5, 5)]
     public void Ranges_are_those_of_the_ships(JumpClass ship, int skill, double range) => Assert.Equal(range, JumpDrive.Of(ship, skill).Range);
 
     [Fact]

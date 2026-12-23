@@ -1647,4 +1647,34 @@
   <data name="ColourReach" xml:space="preserve">
     <value>ジャンプ範囲とビーコン</value>
   </data>
+  <data name="RouteOnlyPlanned" xml:space="preserve">
+    <value>{0}の現在地とは別の場所から始まるルートのため、ゲームには設定していません</value>
+  </data>
+  <data name="RoutePartlySetInGame" xml:space="preserve">
+    <value>{0}のゲーム内に設定しましたが、{1}個のウェイポイントは設定できませんでした: {2}</value>
+  </data>
+  <data name="RouteClearedInGame" xml:space="preserve">
+    <value>{0}のゲーム内ルートを消去しました</value>
+  </data>
+  <data name="JumpInsteadSome" xml:space="preserve">
+    <value>別の場所に止まる（{1}件中、近い{0}件）</value>
+  </data>
+  <data name="JumpHideAll" xml:space="preserve">
+    <value>すべての範囲を隠す</value>
+  </data>
+  <data name="ShipAnsiblex" xml:space="preserve">
+    <value>ジャンプブリッジ（Ansiblex）</value>
+  </data>
+  <data name="BridgeOff" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="HoleHere" xml:space="preserve">
+    <value>ワームホール</value>
+  </data>
+  <data name="BridgesClear" xml:space="preserve">
+    <value>すべて削除</value>
+  </data>
+  <data name="BridgesClearSure" xml:space="preserve">
+    <value>今すぐすべてのブリッジを削除</value>
+  </data>
 </root>

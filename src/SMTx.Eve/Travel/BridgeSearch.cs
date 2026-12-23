@@ -11,7 +11,10 @@ namespace SMTx.Eve.Travel;
 public sealed class BridgeSearch(EsiClient esi, SystemNames names)
 {
     /// <param name="Unread">Structures that did not let the character see them, or have a name that does not say where they lead.</param>
-    public sealed record Found(ImmutableArray<BridgeEnd> Ends, ImmutableArray<long> Unread);
+    /// <param name="Problem">Why some structures are missing. Null if all could be asked for.</param>
+    public sealed record Found(ImmutableArray<BridgeEnd> Ends, ImmutableArray<long> Unread, SourceException? Problem = null);
+
+    private const int MostErrors = 3;
 
     public async Task<Found> FindAsync(EsiSession session, CancellationToken cancel)
     {
@@ -20,6 +23,7 @@ public sealed class BridgeSearch(EsiClient esi, SystemNames names)
         var answer = await esi.GetAsync($"/characters/{session.Character}/search?categories=structure&search={search}&strict=false", TravelJson.Default.StructureSearchRecord, cancel, session).ConfigureAwait(false);
         var ends = ImmutableArray.CreateBuilder<BridgeEnd>();
         var unread = ImmutableArray.CreateBuilder<long>();
+        var (errors, problem) = (0, (SourceException?)null);
         foreach (long id in answer.Value.Structure ?? [])
         {
             try
@@ -44,9 +48,18 @@ public sealed class BridgeSearch(EsiClient esi, SystemNames names)
             {
                 unread.Add(id);
             }
+            catch (SourceException error)
+            {
+                // What was found so far is worth keeping.
+                problem ??= error;
+                if (error.IsPause || ++errors == MostErrors)
+                {
+                    break;
+                }
+            }
         }
 
-        return new Found(ends.ToImmutable(), unread.ToImmutable());
+        return new Found(ends.ToImmutable(), unread.ToImmutable(), problem);
     }
 }
 

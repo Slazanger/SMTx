@@ -27,8 +27,8 @@ public enum GatewayKind
 }
 
 /// <summary>A system within reach of a jump drive.</summary>
-/// <param name="IsAll">In reach of every system that the player chose, not only of some.</param>
-public readonly record struct ReachMark(SystemId System, bool IsAll);
+/// <param name="IsShared">In reach of two or more of the systems that the player chose, or of the only one.</param>
+public readonly record struct ReachMark(SystemId System, bool IsShared);
 
 /// <summary>
 /// What maps show about travelling. Like <see cref="LiveMarks"/>, it never changes once made, and each part is compared by the array it is in.
@@ -50,6 +50,9 @@ public sealed record TravelMarks
 
     /// <summary>The systems that <see cref="Reach"/> is counted from.</summary>
     public ImmutableArray<SystemId> Origins { get; init; } = [];
+
+    /// <summary>The way of a ship with a jump drive, from its start on.</summary>
+    public ImmutableArray<SystemId> Jumps { get; init; } = [];
 
     /// <summary>Dots run along the route.</summary>
     public bool MovesRoute { get; init; }

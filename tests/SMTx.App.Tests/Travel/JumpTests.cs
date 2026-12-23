@@ -24,7 +24,7 @@ public sealed class JumpTests
         panel.ShowRange = true;
         Assert.Equal([Jita], marks().Origins);
         var before = marks().Reach;
-        Assert.Contains(before, mark => mark is { System: var system, IsAll: true } && system == Near);
+        Assert.Contains(before, mark => mark is { System: var system, IsShared: true } && system == Near);
         Assert.DoesNotContain(before, mark => app.Maps.Data[mark.System].Security.Class == SecurityClass.High);
 
         panel.Skill = 0;
@@ -37,7 +37,7 @@ public sealed class JumpTests
         app.Navigation.Select(Hed);
         app.Panel<DetailsViewModel>("details").Actions.ToggleReachCommand.Execute(null);
         Assert.Equal([Hed, Jita], marks().Origins);
-        Assert.DoesNotContain(marks().Reach, mark => mark.IsAll && mark.System == Near);
+        Assert.DoesNotContain(marks().Reach, mark => mark.IsShared && mark.System == Near);
         Assert.Equal((Strings.JumpHideFrom, "HED-GP"), (app.Panel<DetailsViewModel>("details").Actions.ReachText, Assert.Single(panel.Origins).Name));
 
         session.Local.Arrive("Tama");
@@ -77,11 +77,91 @@ public sealed class JumpTests
         Assert.False(panel.Steps[at].HasOthers);
 
         await panel.CopyCommand.ExecuteAsync(null);
-        Assert.StartsWith("Capital Route\n=============\n<url=showinfo:5//30001161>HED-GP</url>\n<url=showinfo:5//", app.Services.Copied, StringComparison.Ordinal);
+        Assert.StartsWith("Capital Route\n=============\nHED-GP\n", app.Services.Copied, StringComparison.Ordinal);
         Assert.Contains(" LY)", app.Services.Copied, StringComparison.Ordinal);
         app.Travel.Routes.Avoid(app.Travel.Jumps.Route.Steps[at + 1 < panel.Steps.Count - 1 ? at + 1 : at].System.Value, true);
         panel.ClearCommand.Execute(null);
         Assert.Equal((false, null, 0), (panel.HasStops, panel.Summary, panel.Steps.Count));
+    }
+
+    [Fact]
+    public void Other_systems_are_put_into_the_right_leg()
+    {
+        var jumps = new TestApp().Travel.Jumps;
+        SystemId amamake = new(30002537);
+        foreach (var stop in new[] { Hed, Delve, amamake })
+        {
+            jumps.AddStop(stop);
+        }
+
+        // Two on the second leg, one after the other.
+        int first = Mids().First(step => jumps.Route.Steps[step].Leg == 1);
+        var one = jumps.Instead(first)[0].System;
+        jumps.Use(one, first);
+        Assert.Equal([Hed, Delve, one, amamake], jumps.Stops);
+        int second = Mids().First(step => step > first);
+        var two = jumps.Instead(second)[0].System;
+        jumps.Use(two, second);
+        Assert.Equal([Hed, Delve, one, two, amamake], jumps.Stops);
+
+        // Taking out what is between two equal stops leaves them side by side.
+        jumps.ClearStops();
+        foreach (var stop in new[] { Hed, Delve, Tama, Delve, amamake })
+        {
+            jumps.AddStop(stop);
+        }
+
+        jumps.RemoveStop(2);
+        int last = Mids()[^1];
+        var three = jumps.Instead(last)[0].System;
+        jumps.Use(three, last);
+        Assert.Equal([Hed, Delve, Delve, three, amamake], jumps.Stops);
+
+        int[] Mids() => [.. Enumerable.Range(1, jumps.Route.Jumps - 1).Where(step => !jumps.Route.Steps[step].IsStop && !jumps.Instead(step).IsEmpty)];
+    }
+
+    [Fact]
+    public void The_plan_is_on_the_map_and_one_that_leads_nowhere_is_not_copied()
+    {
+        var app = new TestApp();
+        var panel = app.Panel<JumpsViewModel>("jumps");
+        var actions = app.Panel<DetailsViewModel>("details").Actions;
+        app.Travel.Jumps.AddStop(Tama);
+        Assert.Empty(app.Maps.Map("map").Travel.Jumps);
+        app.Travel.Jumps.AddStop(new(30002537));
+        Assert.Equal([.. app.Travel.Jumps.Route.Steps.Select(step => step.System)], app.Maps.Map("map").Travel.Jumps);
+        Assert.StartsWith($"Jumps: {app.Travel.Jumps.Route.Jumps}, stops in between: {app.Travel.Jumps.Route.Jumps - 1}", panel.Summary, StringComparison.Ordinal);
+        Assert.True(panel.CopyCommand.CanExecute(null));
+        app.Travel.Jumps.AddStop(Jita);
+        Assert.Equal((false, Strings.Format(Strings.RouteNoWay, "Jita")), (panel.CopyCommand.CanExecute(null), panel.Summary));
+
+        // A ship can start in high security, but only start.
+        app.Navigation.Select(Jita);
+        Assert.False(actions.AddJumpStopCommand.CanExecute(null));
+        panel.ClearCommand.Execute(null);
+        Assert.True(actions.AddJumpStopCommand.CanExecute(null));
+        Assert.Empty(app.Maps.Map("map").Travel.Jumps);
+    }
+
+    [Fact]
+    public void Where_two_of_three_ranges_meet_is_marked_and_all_go_at_once()
+    {
+        var app = new TestApp();
+        var panel = app.Panel<JumpsViewModel>("jumps");
+        foreach (var system in new[] { Jita, Tama, Delve })
+        {
+            app.Travel.Jumps.ShowFrom(system, true);
+        }
+
+        // Delve is far from the two others, so nothing is in reach of all three.
+        var shared = app.Travel.Jumps.Reach.Where(found => found.Count == 2).Select(found => found.System).ToList();
+        Assert.NotEmpty(shared);
+        Assert.Equal(shared, app.Maps.Map("map").Travel.Reach.Where(mark => mark.IsShared).Select(mark => mark.System));
+        Assert.Contains(app.Maps.Map("map").Travel.Reach, mark => !mark.IsShared);
+        panel.HideRangesCommand.Execute(null);
+        Assert.Equal((false, 0), (panel.HasOrigins, app.Maps.Map("map").Travel.Reach.Length));
+        panel.Ship = panel.Ships.Single(ship => ship.Value == JumpClass.Ansiblex);
+        Assert.Equal("Range: 5.00 ly", panel.RangeText);
     }
 
     [Fact]
@@ -96,6 +176,10 @@ public sealed class JumpTests
         var next = new TestApp(app.Settings.Current);
         Assert.Equal(2, next.Maps.Map("map").Travel.Gateways.Length);
         Assert.Equal("Tama\n1DQ1-A", next.Panel<JumpsViewModel>("jumps").BeaconText);
+        panel.ShowBeacons = false;
+        Assert.Empty(app.Maps.Map("map").Travel.Gateways);
+        panel.ShowBeacons = true;
+        Assert.Equal(2, app.Maps.Map("map").Travel.Gateways.Length);
         panel.BeaconText = "";
         Assert.Empty(app.Maps.Map("map").Travel.Gateways);
     }

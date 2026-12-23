@@ -8,6 +8,7 @@ using SMTx.App.Maps;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
+using SMTx.App.Travel;
 using SMTx.App.World;
 using SMTx.Core.Maps;
 using SMTx.Core.Organisations;
@@ -28,14 +29,16 @@ public sealed partial class DetailsViewModel : PanelViewModel
     private readonly LiveData _live;
     private readonly WorldData _world;
     private readonly Situation _situation;
+    private readonly TravelService _travel;
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
 
-    public DetailsViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, Situation situation, Navigation navigation, SettingsService settings, SystemActions actions)
+    public DetailsViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, Situation situation, TravelService travel, Navigation navigation, SettingsService settings, SystemActions actions)
         : base(id)
     {
-        (_maps, _live, _world, _situation, _navigation, _settings, Actions) = (maps, live, world, situation, navigation, settings, actions);
+        (_maps, _live, _world, _situation, _travel, _navigation, _settings, Actions) = (maps, live, world, situation, travel, navigation, settings, actions);
         world.Changed += OnWorldChanged;
+        travel.Routes.Changed += TellNews;
         situation.KillsChanged += TellNews;
         situation.StandingsChanged += TellNews;
         navigation.SelectionChanged += OnSelectionChanged;
@@ -44,6 +47,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
         OnDispose(() =>
         {
             world.Changed -= OnWorldChanged;
+            travel.Routes.Changed -= TellNews;
             situation.KillsChanged -= TellNews;
             situation.StandingsChanged -= TellNews;
             navigation.SelectionChanged -= OnSelectionChanged;
@@ -82,8 +86,8 @@ public sealed partial class DetailsViewModel : PanelViewModel
         }
     }
 
-    public static PanelInfo Info(MapWorkspace maps, LiveData live, WorldData world, Situation situation, Navigation navigation, SettingsService settings, SystemActions actions) => new(
-        "details", () => Strings.PanelDetails, Icons.Details, id => new DetailsViewModel(id, maps, live, world, situation, navigation, settings, actions));
+    public static PanelInfo Info(MapWorkspace maps, LiveData live, WorldData world, Situation situation, TravelService travel, Navigation navigation, SettingsService settings, SystemActions actions) => new(
+        "details", () => Strings.PanelDetails, Icons.Details, id => new DetailsViewModel(id, maps, live, world, situation, travel, navigation, settings, actions));
 
     public SystemActions Actions { get; }
 
@@ -227,6 +231,11 @@ public sealed partial class DetailsViewModel : PanelViewModel
     private IEnumerable<Fact> NewsOf(SolarSystem system)
     {
         var now = _situation.Moment;
+        foreach (var (label, text) in _travel.Routes.Ways(system.Id, _maps, _live.Now))
+        {
+            yield return new(label, text);
+        }
+
         if (_world.Activity is { } activity)
         {
             var hour = activity[system.Id];

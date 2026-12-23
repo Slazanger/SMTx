@@ -23,7 +23,7 @@ public sealed class EveScoutTests
     [Fact]
     public void Reads_both_sides_and_asks_only_for_changes()
     {
-        _web.Put(Page, $"""[{Hole},{Hole.Replace("\"wormhole\"", "\"unknown\"", StringComparison.Ordinal)},{Hole.Replace("31000005", "31000006", StringComparison.Ordinal)}]""", HttpStatusCode.OK, "ETag: \"a\"");
+        _web.Put(Page, $"""[{Hole},{Hole.Replace("\"wormhole\"", "\"unknown\"", StringComparison.Ordinal)},{Hole.Replace("31000005", "31000006", StringComparison.Ordinal)},{Hole.Replace("30002813", "null", StringComparison.Ordinal)},{Hole.Replace("\"2026-12-24T06:00:00.000Z\"", "null", StringComparison.Ordinal)}]""", HttpStatusCode.OK, "ETag: \"a\"");
         _poll.Want(true);
         _time.Advance(1);
         var hole = Assert.Single(_poll.Value!.Links);

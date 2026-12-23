@@ -46,7 +46,7 @@ public sealed class JumpPlanner
 
         var steps = ImmutableArray.CreateBuilder<JumpStep>();
         steps.Add(new JumpStep(start, 0, false, TimeSpan.Zero, tired));
-        foreach (var stop in stops)
+        foreach (var (number, stop) in stops.Index())
         {
             var from = steps[^1].System;
             if (from == stop)
@@ -64,7 +64,7 @@ public sealed class JumpPlanner
             {
                 var before = steps[^1];
                 double distance = Distance(before.System, system);
-                steps.Add(new JumpStep(system, distance, system == stop, before.Tired.Cooldown, before.Tired.After(before.Tired.Cooldown).Jump(distance, drive)));
+                steps.Add(new JumpStep(system, distance, system == stop, before.Tired.Cooldown, before.Tired.After(before.Tired.Cooldown).Jump(distance, drive), number));
             }
         }
 

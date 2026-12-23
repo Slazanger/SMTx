@@ -123,6 +123,15 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
         _navigation.ShowPanel(JumpsViewModel.PanelId);
     }
 
+    /// <param name="name">What to call it if it cannot be copied. Null for the text itself.</param>
+    public async Task CopyAsync(string text, string? name = null)
+    {
+        if (!await _services.CopyAsync(text))
+        {
+            _notify(Strings.Format(Strings.NotCopied, name ?? text));
+        }
+    }
+
     public void Dispose()
     {
         _navigation.SelectionChanged -= OnSelectionChanged;
@@ -130,7 +139,11 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
         _travel.Jumps.Changed -= OnJumpsChanged;
     }
 
-    private void OnJumpsChanged() => OnPropertyChanged(nameof(ReachText));
+    private void OnJumpsChanged()
+    {
+        OnPropertyChanged(nameof(ReachText));
+        AddJumpStopCommand.NotifyCanExecuteChanged();
+    }
 
     private void OnSettingsChanged(AppSettings before)
     {
@@ -161,14 +174,6 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
     private void Avoid(int id) => _travel.Routes.Avoid(id, !_travel.Routes.IsAvoided(id));
 
     private string TextOf(int? id, string name) => Strings.Format(id is { } known && _travel.Routes.IsAvoided(known) ? Strings.AvoidNoLonger : Strings.AvoidNamed, name);
-
-    private async Task CopyAsync(string text)
-    {
-        if (!await _services.CopyAsync(text))
-        {
-            _notify(Strings.Format(Strings.NotCopied, text));
-        }
-    }
 
     private async Task OpenAsync(Uri page)
     {

@@ -18,6 +18,9 @@ public enum JumpClass
 
     /// <summary>Jump freighters and the Rorqual.</summary>
     Industrial,
+
+    /// <summary>No ship, but how far apart two jump bridges can stand.</summary>
+    Ansiblex,
 }
 
 /// <summary>How far a ship jumps and how much that tires its pilot. The numbers are the attributes jumpDriveRange and jumpFatigueMultiplier of the ships in CCP's data.</summary>
@@ -41,11 +44,12 @@ public readonly record struct JumpDrive(double Range, double Fatigue)
             JumpClass.CommandCarrier => (3.75, 1.0),
             JumpClass.LancerDreadnought => (4.0, 1.0),
             JumpClass.BlackOps => (4.0, 0.25),
+            JumpClass.Ansiblex => (AnsiblexRange, 1.0),
             _ => (5.0, 0.1),
         };
 
         // Rounded, because 3 times 1.6 must not be a bit less than 4.8.
-        return new JumpDrive(Math.Round(range * (1 + (0.2 * Math.Clamp(skill, 0, BestSkill))), 6), fatigue);
+        return new JumpDrive(ship == JumpClass.Ansiblex ? range : Math.Round(range * (1 + (0.2 * Math.Clamp(skill, 0, BestSkill))), 6), fatigue);
     }
 }
 
@@ -76,7 +80,8 @@ public readonly record struct JumpFatigue(TimeSpan Cooldown, TimeSpan Fatigue)
 /// <param name="LightYears">From the system before. 0 for the start.</param>
 /// <param name="Wait">Before this jump, until the drive is ready again after the last one.</param>
 /// <param name="Tired">Right after arriving.</param>
-public readonly record struct JumpStep(SystemId System, double LightYears, bool IsStop, TimeSpan Wait, JumpFatigue Tired);
+/// <param name="Leg">Which stop this jump leads to, counted from 0. Several stops in a row can be the same system.</param>
+public readonly record struct JumpStep(SystemId System, double LightYears, bool IsStop, TimeSpan Wait, JumpFatigue Tired, int Leg = 0);
 
 /// <summary>A way for a ship with a jump drive.</summary>
 /// <param name="Unreachable">The first stop that there is no way to. The steps end before it.</param>

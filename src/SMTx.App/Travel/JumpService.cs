@@ -117,10 +117,12 @@ public sealed class JumpService : IDisposable
     /// <summary>Goes through another system than the one that the planner chose, by making it a stop.</summary>
     public void Use(SystemId system, int step)
     {
-        // It belongs behind the last stop before it.
-        int before = Route.Steps.Take(step).Count(other => other.IsStop);
-        _stops.Insert(Math.Clamp(before, Math.Min(1, _stops.Count), _stops.Count), system);
-        Plan();
+        if (step > 0 && step < Route.Steps.Length)
+        {
+            // Right before the stop that this jump leads to. The first of all stops is the start, which is no leg.
+            _stops.Insert(Route.Steps[step].Leg + 1, system);
+            Plan();
+        }
     }
 
     public void Dispose()

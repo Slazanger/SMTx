@@ -35,7 +35,7 @@ public sealed class TokenStoreTests
                   lookup) [ -f kept ] && cat kept || exit 1 ;;
                   clear) rm -f kept ;;
                 esac
-                """, TestContext.Current.CancellationToken);
+                """.ReplaceLineEndings("\n"), TestContext.Current.CancellationToken); // Linux cannot run a script with the line ends of Windows
             File.SetUnixFileMode(script, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
             await CheckAsync(new LinuxTokenStore(script));
             string asked = await File.ReadAllTextAsync(Path.Combine(folder, "asked"), TestContext.Current.CancellationToken);

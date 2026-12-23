@@ -17,6 +17,7 @@
       <CheckBox Name="FollowBox" IsChecked="{Binding ShowRange}"><TextBlock Text="{x:Static res:Strings.JumpRangeFollows}" TextWrapping="Wrap" /></CheckBox>
       <Button Name="ShowFromButton" Command="{Binding ShowFromCommand}"><TextBlock Text="{Binding ShowFromText}" TextWrapping="Wrap" /></Button>
       <travel:StopList Name="OriginList" Items="{Binding Origins}" />
+      <Button Name="HideRangesButton" Content="{x:Static res:Strings.JumpHideAll}" Command="{Binding HideRangesCommand}" IsVisible="{Binding HasOrigins}" />
       <TextBlock Name="ReachText" Text="{Binding ReachText}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding ReachText, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
       <TextBlock Text="{x:Static res:Strings.JumpPlanTitle}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
@@ -28,7 +29,7 @@
         <NumericUpDown Value="{Binding Tired}" Minimum="0" Maximum="{x:Static travel:JumpsViewModel.MostTired}" Increment="10" FormatString="0" MinWidth="110" AutomationProperties.Name="{x:Static res:Strings.JumpTiredNow}" />
       </WrapPanel>
       <WrapPanel ItemSpacing="6" LineSpacing="6" IsVisible="{Binding HasStops}">
-        <Button Content="{x:Static res:Strings.RouteCopy}" ToolTip.Tip="{x:Static res:Strings.CopyInGameLinkHint}" Command="{Binding CopyCommand}" />
+        <Button Content="{x:Static res:Strings.RouteCopy}" Command="{Binding CopyCommand}" />
         <Button Content="{x:Static res:Strings.ClearRoute}" Command="{Binding ClearCommand}" />
       </WrapPanel>
       <TextBlock Name="SummaryText" Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding Summary, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -45,7 +46,7 @@
                   <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
                 </StackPanel>
               </Button>
-              <Expander Header="{x:Static res:Strings.JumpInstead}" IsVisible="{Binding HasOthers}" HorizontalAlignment="Stretch" Margin="8,0">
+              <Expander Header="{Binding OthersText}" IsVisible="{Binding HasOthers}" HorizontalAlignment="Stretch" Margin="8,0">
                 <ItemsControl ItemsSource="{Binding Others}">
                   <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
@@ -60,6 +61,7 @@
       <TextBlock Text="{x:Static res:Strings.JumpHint}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding HasStops}" />
 
       <TextBlock Text="{x:Static res:Strings.BeaconsTitle}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <CheckBox IsChecked="{Binding ShowBeacons}"><TextBlock Text="{x:Static res:Strings.ShowOnTheMap}" TextWrapping="Wrap" /></CheckBox>
       <TextBox Name="BeaconBox" Text="{Binding BeaconText}" PlaceholderText="{x:Static res:Strings.BeaconsHint}" AcceptsReturn="True" MaxHeight="160" AutomationProperties.Name="{x:Static res:Strings.BeaconsTitle}" />
       <TextBlock Name="BeaconProblem" Text="{Binding BeaconProblem}" TextWrapping="Wrap" IsVisible="{Binding BeaconProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </StackPanel>

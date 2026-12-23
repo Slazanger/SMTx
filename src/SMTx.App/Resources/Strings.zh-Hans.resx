@@ -1647,4 +1647,34 @@
   <data name="ColourReach" xml:space="preserve">
     <value>跳跃范围与信标</value>
   </data>
+  <data name="RouteOnlyPlanned" xml:space="preserve">
+    <value>未在游戏中为{0}设置，因为此路线的起点不是其所在位置</value>
+  </data>
+  <data name="RoutePartlySetInGame" xml:space="preserve">
+    <value>已在游戏中为{0}设置，但缺少{1}个路径点：{2}</value>
+  </data>
+  <data name="RouteClearedInGame" xml:space="preserve">
+    <value>已在游戏中为{0}清除</value>
+  </data>
+  <data name="JumpInsteadSome" xml:space="preserve">
+    <value>改为在别处停留（{1}个中最近的{0}个）</value>
+  </data>
+  <data name="JumpHideAll" xml:space="preserve">
+    <value>隐藏所有范围</value>
+  </data>
+  <data name="ShipAnsiblex" xml:space="preserve">
+    <value>跳桥（Ansiblex）</value>
+  </data>
+  <data name="BridgeOff" xml:space="preserve">
+    <value>已关闭</value>
+  </data>
+  <data name="HoleHere" xml:space="preserve">
+    <value>虫洞</value>
+  </data>
+  <data name="BridgesClear" xml:space="preserve">
+    <value>全部移除</value>
+  </data>
+  <data name="BridgesClearSure" xml:space="preserve">
+    <value>立即移除所有跳桥</value>
+  </data>
 </root>

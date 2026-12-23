@@ -21,7 +21,11 @@ public sealed record SavedBridge(int A, int B, long? AtA = null, long? AtB = nul
 public sealed record TravelSettings(
     RouteMode Mode = RouteMode.Shortest, bool Bridges = true, bool Thera = false, bool Turnur = false, bool Zarzakh = false, HoleSize Ship = HoleSize.Medium, bool AroundDanger = false,
     IReadOnlyList<int>? Avoided = null, bool InGame = true, bool EverySystem = false, bool AnimateRoute = true, bool AnimateBridges = false, bool ShowBridges = true, bool ShowHoles = true,
-    IReadOnlyList<SavedBridge>? Network = null, IReadOnlyList<int>? Beacons = null, JumpSettings? Jumps = null);
+    IReadOnlyList<SavedBridge>? Network = null, IReadOnlyList<int>? Beacons = null, JumpSettings? Jumps = null, bool ShowBeacons = true)
+{
+    /// <summary>The same without what only changes the look, so that two can be compared for the way they give.</summary>
+    internal TravelSettings Way => this with { InGame = true, AnimateRoute = true, AnimateBridges = false, ShowBridges = true, ShowHoles = true, ShowBeacons = true, Beacons = null, Jumps = null };
+}
 
 /// <param name="Skill">The level of Jump Drive Calibration.</param>
 /// <param name="ShowRange">Mark what the ship reaches from where the active character is.</param>

@@ -23,6 +23,7 @@ internal static class TravelText
     [
         new(JumpClass.Supercapital, Strings.ShipSupercapital), new(JumpClass.Capital, Strings.ShipCapital), new(JumpClass.CommandCarrier, Strings.ShipCommandCarrier),
         new(JumpClass.LancerDreadnought, Strings.ShipLancer), new(JumpClass.BlackOps, Strings.ShipBlackOps), new(JumpClass.Industrial, Strings.ShipIndustrial),
+        new(JumpClass.Ansiblex, Strings.ShipAnsiblex),
     ];
 
     public static string Of(HoleSize size) => size switch
@@ -41,6 +42,21 @@ internal static class TravelText
         LinkKind.Thera or LinkKind.Turnur => Strings.ByWormhole,
         _ => null,
     };
+
+    /// <summary>Everything that leads out of a system besides its stargates.</summary>
+    public static IEnumerable<(string Label, string Text)> Ways(this RouteService routes, SystemId system, MapWorkspace maps, DateTimeOffset now)
+    {
+        foreach (var bridge in routes.Bridges.Where(bridge => bridge.A == system || bridge.B == system))
+        {
+            yield return (Strings.ShipAnsiblex, $"» {maps.Name(bridge.A == system ? bridge.B : bridge.A)}{(bridge.IsOff ? $" ({Strings.BridgeOff})" : "")}");
+        }
+
+        foreach (var hole in routes.Holes.Where(hole => hole.System == system || hole.Hub == system))
+        {
+            string hub = maps.Name(hole.Hub), other = hole.Hub == system ? maps.Data.Find(hole.System) is null ? hole.SystemName : maps.Name(hole.System) : hub;
+            yield return (Strings.HoleHere, $"» {other}\n{Strings.Format(Strings.HoleSignatures, hub, hole.HubSignature, hole.Signature)}\n{(hole.Size is { } size ? Of(size) : Strings.HoleUnknown)} · {Strings.Format(Strings.HoleLeft, WorldText.Length(hole.Expires - now))}");
+        }
+    }
 
     public static string? Of(Danger danger)
     {

@@ -44,10 +44,10 @@ public sealed class EveScoutSource(WebSender web, TimeProvider time)
             var records = JsonSerializer.Deserialize(answer.Body, EveScoutJson.Default.SignatureRecordArray) ?? [];
             _last = new WormholeList(now,
             [
-                .. records.Where(record => record.SignatureType == "wormhole" && record.InSystemId > 0 && (record.OutSystemId == RouteFinder.Thera.Value || record.OutSystemId == RouteFinder.Turnur.Value))
+                .. records.Where(record => record.SignatureType == "wormhole" && record is { InSystemId: > 0, ExpiresAt: not null } && (record.OutSystemId == RouteFinder.Thera.Value || record.OutSystemId == RouteFinder.Turnur.Value))
                     .Select(record => new WormholeLink(
-                        record.Id, new(record.OutSystemId), record.OutSignature ?? "", new(record.InSystemId), record.InSystemName ?? $"{record.InSystemId}", record.InRegionName ?? "",
-                        record.InSignature ?? "", SizeOf(record.MaxShipSize), record.ExpiresAt)),
+                        record.Id ?? "", new(record.OutSystemId!.Value), record.OutSignature ?? "", new(record.InSystemId!.Value), record.InSystemName ?? $"{record.InSystemId}", record.InRegionName ?? "",
+                        record.InSignature ?? "", SizeOf(record.MaxShipSize), record.ExpiresAt!.Value)),
             ]);
             _etag = answer.Header("ETag");
             return new(_last, now, now + Between);
@@ -69,10 +69,10 @@ public sealed class EveScoutSource(WebSender web, TimeProvider time)
     };
 }
 
-/// <summary>"Out" is Thera or Turnur, and "in" is the other side.</summary>
+/// <summary>"Out" is Thera or Turnur, and "in" is the other side. A record that nobody finished can have nulls.</summary>
 internal sealed record SignatureRecord(
-    [property: JsonRequired] string Id, string? SignatureType, string? MaxShipSize, [property: JsonRequired] DateTimeOffset ExpiresAt, [property: JsonRequired] int OutSystemId, string? OutSignature,
-    int InSystemId, string? InSystemName, string? InRegionName, string? InSignature);
+    [property: JsonRequired] string? Id, string? SignatureType, string? MaxShipSize, [property: JsonRequired] DateTimeOffset? ExpiresAt, [property: JsonRequired] int? OutSystemId, string? OutSignature,
+    int? InSystemId, string? InSystemName, string? InRegionName, string? InSignature);
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower)]
 [JsonSerializable(typeof(SignatureRecord[]))]

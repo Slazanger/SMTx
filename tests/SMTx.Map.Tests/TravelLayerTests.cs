@@ -73,6 +73,17 @@ public sealed class TravelLayerTests : IDisposable
     }
 
     [Fact]
+    public void Planned_jumps_are_lines_between_framed_systems()
+    {
+        var travel = new TravelMarks { Jumps = [Tama, Perimeter, Hidden, Jita] };
+        Assert.NotEmpty(ReachLayer.Lines(_geometry, MapTheme.Dark, travel));
+        Assert.Equal(9, ReachLayer.Items(_geometry, MapTheme.Dark, _atlas, travel).Length);
+        byte[] empty = Draw();
+        _navigator.Travel = travel;
+        Assert.NotEqual(empty, Draw());
+    }
+
+    [Fact]
     public void The_route_is_seen_in_every_lens_and_its_dots_move()
     {
         byte[] empty = Draw();
