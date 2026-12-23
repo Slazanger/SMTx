@@ -15,6 +15,9 @@ internal sealed class FakeWeb : HttpMessageHandler
     /// <summary>The computer has no connection.</summary>
     public bool IsDown { get; set; }
 
+    /// <summary>Until when an answer from an address holds, for servers that say so. Null for one that does not.</summary>
+    public Func<string, DateTimeOffset?>? Expires { get; set; }
+
     public int Count(string part) => Requests.Count(request => request.Address.Contains(part, StringComparison.Ordinal));
 
     /// <param name="address">With or without the "https://" and the server; the end has to match.</param>
@@ -46,8 +49,18 @@ internal sealed class FakeWeb : HttpMessageHandler
         using var reader = new StreamReader(request.Content?.ReadAsStream(cancellationToken) ?? Stream.Null);
         Requests.Add(new Asked(request.Method.Method, address, reader.ReadToEnd(), request.Headers.ToDictionary(header => header.Key, header => string.Join(' ', header.Value))));
         return IsDown ? throw new HttpRequestException("No connection.")
-            : _pages.FirstOrDefault(page => address.EndsWith(page.Key, StringComparison.Ordinal)).Value is { } page ? page(request)
+            : _pages.FirstOrDefault(page => address.EndsWith(page.Key, StringComparison.Ordinal)).Value is { } page ? Dated(page(request), address)
             : Answer("""{"error":"Not found"}""", HttpStatusCode.NotFound);
+    }
+
+    private HttpResponseMessage Dated(HttpResponseMessage answer, string address)
+    {
+        if (Expires?.Invoke(address) is { } until)
+        {
+            answer.Content.Headers.Expires = until;
+        }
+
+        return answer;
     }
 
     protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
