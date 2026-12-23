@@ -13,11 +13,15 @@ public sealed class JumpPlanner
     private readonly ImmutableArray<SolarSystem> _targets;
     private readonly Dictionary<SystemId, int> _indexes;
 
+    // In light years, side by side in memory: planning compares millions of distances.
+    private readonly double[] _x, _y, _z;
+
     public JumpPlanner(MapData map)
     {
         _map = map;
         _targets = [.. map.Systems.Where(CanJumpInto).OrderBy(system => system.Name.English, StringComparer.Ordinal)];
         _indexes = _targets.Select((system, index) => (system.Id, index)).ToDictionary(pair => pair.Id, pair => pair.index);
+        (_x, _y, _z) = ([.. _targets.Select(system => Years(system.Position.X))], [.. _targets.Select(system => Years(system.Position.Y))], [.. _targets.Select(system => Years(system.Position.Z))]);
     }
 
     /// <summary>Nobody can light a beacon in high security, in Pochven or in Zarzakh.</summary>
@@ -81,6 +85,8 @@ public sealed class JumpPlanner
 
     public double Distance(SystemId a, SystemId b) => _map[a].Position.LightYearsTo(_map[b].Position);
 
+    private static double Years(double metres) => metres / SpacePosition.MetresPerLightYear;
+
     private List<SystemId>? Leg(SystemId from, SystemId to, double range, IReadOnlySet<SystemId> avoided)
     {
         if (!_indexes.TryGetValue(to, out int end))
@@ -93,6 +99,7 @@ public sealed class JumpPlanner
         var (costs, before, done) = (new double[start + 1], new int[start + 1], new bool[start + 1]);
         Array.Fill(costs, double.MaxValue);
         costs[start] = 0;
+        double furthest = range * range;
         var open = new PriorityQueue<int, (double Cost, int Rank)>();
         open.Enqueue(start, (0, 0));
         while (open.TryDequeue(out int current, out _) && current != end)
@@ -104,14 +111,16 @@ public sealed class JumpPlanner
 
             done[current] = true;
             var place = (current == start ? _map[from] : _targets[current]).Position;
+            var (x, y, z) = (Years(place.X), Years(place.Y), Years(place.Z));
             for (int next = 0; next < start; next++)
             {
-                double distance;
-                if (done[next] || (distance = place.LightYearsTo(_targets[next].Position)) > range || _targets[next].Id == from)
+                double dx = _x[next] - x, square = dx * dx;
+                if (square > furthest || (square += ((_y[next] - y) * (_y[next] - y)) + ((_z[next] - z) * (_z[next] - z))) > furthest || done[next] || _targets[next].Id == from)
                 {
                     continue;
                 }
 
+                double distance = Math.Sqrt(square);
                 double cost = costs[current] + distance + CostOfJump + (next != end && avoided.Contains(_targets[next].Id) ? CostOfAvoided : 0);
                 if (cost < costs[next])
                 {

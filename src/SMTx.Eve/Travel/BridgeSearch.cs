@@ -1,0 +1,60 @@
+using System.Collections.Immutable;
+using System.Text.Json.Serialization;
+using SMTx.Core.Maps;
+using SMTx.Core.Routes;
+using SMTx.Eve.Esi;
+using SMTx.Eve.Web;
+
+namespace SMTx.Eve.Travel;
+
+/// <summary>Finds the jump bridges that a character may see. ESI has no list of them, but the name of each says where it leads.</summary>
+public sealed class BridgeSearch(EsiClient esi, SystemNames names)
+{
+    /// <param name="Unread">Structures that did not let the character see them, or have a name that does not say where they lead.</param>
+    public sealed record Found(ImmutableArray<BridgeEnd> Ends, ImmutableArray<long> Unread);
+
+    public async Task<Found> FindAsync(EsiSession session, CancellationToken cancel)
+    {
+        // At least three letters, as ESI wants, and the same in every language.
+        string search = Uri.EscapeDataString($" {JumpBridges.Sign} ");
+        var answer = await esi.GetAsync($"/characters/{session.Character}/search?categories=structure&search={search}&strict=false", TravelJson.Default.StructureSearchRecord, cancel, session).ConfigureAwait(false);
+        var ends = ImmutableArray.CreateBuilder<BridgeEnd>();
+        var unread = ImmutableArray.CreateBuilder<long>();
+        foreach (long id in answer.Value.Structure ?? [])
+        {
+            try
+            {
+                var structure = (await esi.GetAsync($"/universe/structures/{id}", TravelJson.Default.StructureRecord, cancel, session).ConfigureAwait(false)).Value;
+                if (structure.TypeId != RouteText.AnsiblexType)
+                {
+                    continue;
+                }
+
+                // Where it stands is a fact. Only the other end has to come from the name.
+                if (JumpBridges.OfName(structure.Name, names) is var (_, to) && to != new SystemId(structure.SolarSystemId))
+                {
+                    ends.Add(new BridgeEnd(new(structure.SolarSystemId), to, id));
+                }
+                else
+                {
+                    unread.Add(id);
+                }
+            }
+            catch (SourceException error) when (error.Status is System.Net.HttpStatusCode.Forbidden or System.Net.HttpStatusCode.NotFound)
+            {
+                unread.Add(id);
+            }
+        }
+
+        return new Found(ends.ToImmutable(), unread.ToImmutable());
+    }
+}
+
+internal sealed record StructureSearchRecord(long[]? Structure);
+
+internal sealed record StructureRecord([property: JsonRequired] string Name, [property: JsonRequired] int SolarSystemId, int? TypeId);
+
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower)]
+[JsonSerializable(typeof(StructureSearchRecord))]
+[JsonSerializable(typeof(StructureRecord))]
+internal sealed partial class TravelJson : JsonSerializerContext;

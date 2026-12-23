@@ -1,0 +1,72 @@
+using System.Collections.Immutable;
+using SMTx.Core.Maps;
+using SMTx.Core.Routes;
+using SMTx.Tests.Shared;
+using static SMTx.Core.Tests.Routes.SmtRoutes;
+
+namespace SMTx.Core.Tests.Routes;
+
+public sealed class JumpBridgeTests
+{
+    private const long First = 1040000000001, Second = 1040000000002;
+    private static readonly MapData Map = ShippedMap.Load();
+    private static readonly SystemNames Names = new(Map);
+    private static readonly SystemId Delve = Id("1DQ1-A"), Next = Id("T5ZI-S"), Star = Id("Old Man Star"), Hed = Id("HED-GP");
+
+    [Fact]
+    public void Reads_every_form_that_players_pass_around()
+    {
+        var ends = JumpBridges.Read(
+            $"""
+            # Delve
+            {First} 1DQ1-A --> T5ZI-S
+            0 T5ZI-S --> 1DQ1-A
+
+            Bridges: <url=showinfo:35841//{Second}>Old Man Star » HED-GP - Example Gate</url> <url=showinfo:35841//5>HED-GP » Old Man Star - It - Works</url>
+              1dq1-a » T5ZI-S - no ID here
+            {First} 1DQ1-A --> Nowhere
+            Just a sentence.
+            <url=showinfo:5//30004759>1DQ1-A</url>
+            """, Names, out int unread);
+
+        Assert.Equal([new(Star, Hed, Second), new(Hed, Star, 5), new(Delve, Next, First), new(Next, Delve, null), new(Delve, Next, null)], ends);
+        Assert.Equal(1, unread);
+        Assert.Empty(JumpBridges.Read("", Names, out _));
+    }
+
+    [Fact]
+    public void Two_ends_are_one_bridge_and_nothing_known_is_lost()
+    {
+        ImmutableArray<JumpBridge> bridges = [];
+        bridges = bridges.With(new(Delve, Next, null)).With(new(Next, Delve, Second)).With(new(Delve, Next, First)).With(new(Delve, Next, null));
+        Assert.Equal(new JumpBridge(Delve, Next, First, Second), Assert.Single(bridges));
+
+        // One that is switched off stays so, until it leads somewhere else.
+        bridges = [bridges[0] with { IsOff = true }];
+        Assert.Equal(bridges, bridges.With(new(Next, Delve, Second)));
+        Assert.Empty(bridges.Links());
+        bridges = bridges.With(new(Delve, Hed, First));
+        Assert.Equal(new JumpBridge(Delve, Hed, First), Assert.Single(bridges));
+        Assert.Equal([new(Delve, Hed, LinkKind.Ansiblex, First), new(Hed, Delve, LinkKind.Ansiblex)], bridges.Links());
+    }
+
+    [Fact]
+    public void What_is_written_can_be_read_again()
+    {
+        ImmutableArray<JumpBridge> bridges = [new(Delve, Next, First, Second), new(Star, Hed)];
+        string text = JumpBridges.Write(bridges, Map);
+        Assert.Contains($"# Delve\n{First} 1DQ1-A --> T5ZI-S\n", text, StringComparison.Ordinal);
+        var again = JumpBridges.Read(text, Names, out int unread).Aggregate(ImmutableArray<JumpBridge>.Empty, (all, end) => all.With(end));
+        Assert.Equal((2, 0), (again.Length, unread));
+        Assert.Contains(again, bridge => bridge.IsComplete && bridge.Touches(Delve));
+        Assert.Contains(again, bridge => !bridge.IsComplete && bridge.Touches(Star));
+    }
+
+    [Fact]
+    public void Only_names_of_jump_bridges_count()
+    {
+        Assert.Equal((Delve, Next), JumpBridges.OfName("1DQ1-A » T5ZI-S - Example", Names));
+        Assert.Null(JumpBridges.OfName("1DQ1-A - Keepstar", Names));
+        Assert.Null(JumpBridges.OfName("1DQ1-A » 1DQ1-A - Example", Names));
+    }
+}

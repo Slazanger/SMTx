@@ -74,6 +74,9 @@ public sealed partial class EsiClient(WebSender web, TimeProvider time)
         return Read(answer.Body, type, path);
     }
 
+    /// <summary>Tells ESI to do something as a character. There is no answer but that it is done.</summary>
+    internal Task PostAsync(string path, EsiSession session, CancellationToken cancel) => SendAsync(HttpMethod.Post, path, null, session, null, cancel);
+
     /// <summary>Forgets what was asked as a character that is signed out.</summary>
     internal void Forget(EsiSession session)
     {
@@ -98,7 +101,7 @@ public sealed partial class EsiClient(WebSender web, TimeProvider time)
 
     private async Task<WebAnswer> SendAsync(HttpMethod method, string path, string? body, EsiSession? session, string? etag, CancellationToken cancel)
     {
-        string who = session?.Character.ToString() ?? "", route = Ids().Replace(path, "/{}");
+        string who = session?.Character.ToString() ?? "", route = Ids().Replace(path.Split('?')[0], "/{}");
         await _few.WaitAsync(cancel).ConfigureAwait(false);
         try
         {

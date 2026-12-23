@@ -14,13 +14,21 @@ public sealed record SsoTokens(CharacterId Character, string Name, string Access
     public override string ToString() => $"Tokens of character {Character}";
 }
 
-/// <summary>What the app may be allowed to read. It asks only for what a feature uses, and never to change anything.</summary>
+/// <summary>What the app may be allowed to do. It asks only for what a feature uses. Everything but <see cref="Waypoints"/> only reads.</summary>
 public static class Scopes
 {
     public const string Location = "esi-location.read_location.v1", Online = "esi-location.read_online.v1",
-        Contacts = "esi-characters.read_contacts.v1", CorporationContacts = "esi-corporations.read_contacts.v1", AllianceContacts = "esi-alliances.read_contacts.v1";
+        Contacts = "esi-characters.read_contacts.v1", CorporationContacts = "esi-corporations.read_contacts.v1", AllianceContacts = "esi-alliances.read_contacts.v1",
+        Waypoints = "esi-ui.write_waypoint.v1", SearchStructures = "esi-search.search_structures.v1", ReadStructures = "esi-universe.read_structures.v1";
 
-    public static ImmutableArray<string> All { get; } = [Location, Online, Contacts, CorporationContacts, AllianceContacts];
+    /// <summary>Where the character is and whether the client runs. Without these a sign-in has no use.</summary>
+    public static ImmutableArray<string> Always { get; } = [Location, Online];
+
+    /// <summary>Whom the character likes.</summary>
+    public static ImmutableArray<string> Standings { get; } = [Contacts, CorporationContacts, AllianceContacts];
+
+    /// <summary>Which structures the character may see, to find jump bridges.</summary>
+    public static ImmutableArray<string> Structures { get; } = [SearchStructures, ReadStructures];
 }
 
 internal sealed record MetadataRecord(
