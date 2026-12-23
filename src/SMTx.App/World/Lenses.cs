@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using System.Globalization;
 using SkiaSharp;
+using SMTx.App.Alerts;
 using SMTx.App.Live;
 using SMTx.App.Maps;
 using SMTx.App.Resources;
@@ -20,6 +21,13 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
 {
     /// <summary>Muted, so that names and marks stay readable on it.</summary>
     private const byte Weak = 55, Strong = 100;
+
+    /// <summary>Every subject, by its name in the player's language.</summary>
+    public static IReadOnlyList<Choice<LensKind>> Kinds =>
+    [
+        new(LensKind.Security, Strings.LensSecurity), new(LensKind.Intel, Strings.LensIntel), new(LensKind.Ratting, Strings.LensRatting), new(LensKind.Travel, Strings.LensTravel),
+        new(LensKind.Sovereignty, Strings.LensSovereignty), new(LensKind.War, Strings.LensWar), new(LensKind.Insurgency, Strings.LensInsurgency),
+    ];
 
     /// <summary>What has to be known for a look.</summary>
     public WorldParts Needs(MapLook look) => look.Lens switch

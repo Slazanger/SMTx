@@ -26,6 +26,24 @@ public sealed class IntelLogTests
     }
 
     [Fact]
+    public void An_earlier_moment_knows_only_what_was_said_until_then()
+    {
+        var start = _now;
+        Say("Jita  Example Hostile");
+        _now += TimeSpan.FromSeconds(20);
+        Say("+4 in sabres");
+        _now += TimeSpan.FromMinutes(5);
+        Say("Jita clear");
+
+        Assert.Empty(_log.State.At(start.AddSeconds(-1)).Reports);
+        Assert.Equal((null, false), At(start));
+        Assert.Equal((5, false), At(start.AddSeconds(20)));
+        Assert.Equal((null, true), At(_now));
+
+        (int? Hostiles, bool IsClear) At(DateTimeOffset moment) => _log.State.At(moment).Systems.Single() is var system ? (system.Hostiles, system.IsClear) : default;
+    }
+
+    [Fact]
     public void More_from_the_same_player_adds_to_the_report()
     {
         var first = Say("Jita  Example Hostile")!;

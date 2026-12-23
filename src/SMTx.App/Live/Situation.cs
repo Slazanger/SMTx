@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using SMTx.App.Settings;
+using SMTx.App.World;
 using SMTx.Core.Kills;
 using SMTx.Core.Organisations;
 using SMTx.Map;
@@ -34,6 +35,7 @@ public sealed class Situation : IDisposable
         live.Ticked += OnTicked;
         settings.Changed += OnSettingsChanged;
         LookAtKills();
+        MakeMarks();
     }
 
     /// <summary>The kills of the last while are others, or the moment is.</summary>
@@ -163,6 +165,11 @@ public sealed class Situation : IDisposable
         {
             LookAtKills();
         }
+
+        if (before.Bookmarks != _settings.Current.Bookmarks)
+        {
+            MakeMarks();
+        }
     }
 
     private void LookAtKills()
@@ -184,12 +191,13 @@ public sealed class Situation : IDisposable
         ImmutableArray<KillMark> kills = [.. Kills.Systems.Select(system => new KillMark(system.Key, system.Value.All)).OrderBy(mark => mark.System.Value)];
         ImmutableArray<CampMark> camps = [.. Kills.Camps.Select(camp => new CampMark(camp.System, camp.Gate))];
         ImmutableArray<GangMark> gangs = [.. Kills.Gangs.Select(gang => new GangMark([.. gang.Path.Select(stop => stop.System)], gang.Pilots))];
+        ImmutableArray<BookmarkMark> bookmarks = [.. _settings.All().Select(bookmark => new BookmarkMark(bookmark.Id, bookmark.ColourOf()))];
         var marks = _live.Marks with
         {
             Kills = Marks.Kills.SequenceEqual(kills) ? Marks.Kills : kills,
             Camps = Marks.Camps.SequenceEqual(camps) ? Marks.Camps : camps,
             Gangs = Marks.Gangs.Length == gangs.Length && Marks.Gangs.Zip(gangs).All(pair => pair.First.Pilots == pair.Second.Pilots && pair.First.Path.SequenceEqual(pair.Second.Path)) ? Marks.Gangs : gangs,
-            Bookmarks = Marks.Bookmarks,
+            Bookmarks = Marks.Bookmarks.SequenceEqual(bookmarks) ? Marks.Bookmarks : bookmarks,
         };
         if (marks != Marks)
         {

@@ -3,6 +3,7 @@
              xmlns:details="using:SMTx.App.Details"
              xmlns:res="using:SMTx.App.Resources"
              xmlns:app="using:SMTx.App"
+             xmlns:panels="using:SMTx.App.Panels"
              x:Class="SMTx.App.Details.DetailsView"
              x:DataType="details:DetailsViewModel">
   <ScrollViewer>
@@ -22,7 +23,16 @@
           <Button Content="{x:Static res:Strings.CopyInGameLink}" ToolTip.Tip="{x:Static res:Strings.CopyInGameLinkHint}" Command="{Binding Actions.CopyInGameLinkCommand}" />
           <Button Content="{x:Static res:Strings.OpenDotlan}" Command="{Binding Actions.OpenDotlanCommand}" />
           <Button Content="{x:Static res:Strings.OpenZKillboard}" Command="{Binding Actions.OpenZKillboardCommand}" />
+          <Button Name="BookmarkButton" Content="{Binding Actions.BookmarkText}" Command="{Binding Actions.ToggleBookmarkCommand}" />
         </WrapPanel>
+        <StackPanel Name="BookmarkBox" Spacing="6" IsVisible="{Binding HasBookmark}">
+          <WrapPanel ItemSpacing="8" LineSpacing="4">
+            <Path Data="{x:Static panels:Icons.Bookmarks}" Width="14" Height="18" Stretch="Uniform" VerticalAlignment="Center" Fill="{Binding BookmarkPaint, Converter={x:Static app:Converters.Brush}}" />
+            <ComboBox ItemsSource="{Binding BookmarkColours}" SelectedItem="{Binding BookmarkColour}" AutomationProperties.Name="{x:Static res:Strings.BookmarkColour}" />
+            <CheckBox IsChecked="{Binding BookmarkAlerts}"><TextBlock Text="{x:Static res:Strings.BookmarkAlerts}" TextWrapping="Wrap" /></CheckBox>
+          </WrapPanel>
+          <TextBox Name="NoteBox" Text="{Binding BookmarkNote}" PlaceholderText="{x:Static res:Strings.BookmarkNote}" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{x:Static res:Strings.BookmarkNote}" />
+        </StackPanel>
         <StackPanel Spacing="4" IsVisible="{Binding HasReports}">
           <TextBlock Text="{x:Static res:Strings.PanelIntel}" FontWeight="SemiBold" />
           <ItemsControl Name="ReportList" ItemsSource="{Binding Reports}">

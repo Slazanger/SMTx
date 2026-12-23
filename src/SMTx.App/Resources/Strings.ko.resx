@@ -1191,4 +1191,82 @@
   <data name="SourceSignIn" xml:space="preserve">
     <value>로그인한 캐릭터</value>
   </data>
+  <data name="PanelBookmarks" xml:space="preserve">
+    <value>북마크</value>
+  </data>
+  <data name="NoBookmarks" xml:space="preserve">
+    <value>아직 북마크가 없습니다. 지도에서 항성계 메뉴 또는 항성계 패널에서 추가하세요.</value>
+  </data>
+  <data name="AddBookmark" xml:space="preserve">
+    <value>북마크 추가</value>
+  </data>
+  <data name="RemoveBookmark" xml:space="preserve">
+    <value>북마크 제거</value>
+  </data>
+  <data name="BookmarkColour" xml:space="preserve">
+    <value>색</value>
+  </data>
+  <data name="BookmarkNote" xml:space="preserve">
+    <value>메모</value>
+  </data>
+  <data name="BookmarkAlerts" xml:space="preserve">
+    <value>이곳의 보고와 킬을 알림</value>
+  </data>
+  <data name="BookmarkAlertsOn" xml:space="preserve">
+    <value>알림 켜짐</value>
+  </data>
+  <data name="ColourYellow" xml:space="preserve">
+    <value>노랑</value>
+  </data>
+  <data name="ColourGreen" xml:space="preserve">
+    <value>초록</value>
+  </data>
+  <data name="ColourBlue" xml:space="preserve">
+    <value>파랑</value>
+  </data>
+  <data name="ColourRed" xml:space="preserve">
+    <value>빨강</value>
+  </data>
+  <data name="ColourPurple" xml:space="preserve">
+    <value>보라</value>
+  </data>
+  <data name="ColourWhite" xml:space="preserve">
+    <value>흰색</value>
+  </data>
+  <data name="TriggerKill" xml:space="preserve">
+    <value>함선이 파괴됨</value>
+  </data>
+  <data name="AreaBookmarks" xml:space="preserve">
+    <value>알림을 켠 북마크 항성계</value>
+  </data>
+  <data name="AlertKill" xml:space="preserve">
+    <value>{0}에서 킬</value>
+  </data>
+  <data name="AlertKillText" xml:space="preserve">
+    <value>{0}, 공격자: {1}</value>
+  </data>
+  <data name="Rewind" xml:space="preserve">
+    <value>지난 1시간</value>
+  </data>
+  <data name="RewindHint" xml:space="preserve">
+    <value>지난 1시간의 보고와 킬 다시 보기</value>
+  </data>
+  <data name="RewindPlay" xml:space="preserve">
+    <value>재생</value>
+  </data>
+  <data name="RewindPause" xml:space="preserve">
+    <value>일시정지</value>
+  </data>
+  <data name="RewindShows" xml:space="preserve">
+    <value>지도는 {0}(EVE 시간), {1} 전 상태입니다</value>
+  </data>
+  <data name="RewindNow" xml:space="preserve">
+    <value>지도는 현재 상태입니다</value>
+  </data>
+  <data name="RewindClose" xml:space="preserve">
+    <value>현재로 돌아가기</value>
+  </data>
+  <data name="ShowLens" xml:space="preserve">
+    <value>지도에 표시: {0}</value>
+  </data>
 </root>

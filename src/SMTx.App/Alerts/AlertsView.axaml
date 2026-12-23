@@ -31,7 +31,7 @@
                   <StackPanel Spacing="8">
                     <TextBlock Text="{x:Static res:Strings.RuleWhen}" TextWrapping="Wrap" />
                     <ComboBox ItemsSource="{Binding Triggers}" SelectedItem="{Binding Trigger}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.RuleWhen}" />
-                    <StackPanel Spacing="8" IsVisible="{Binding IsReport}">
+                    <StackPanel Spacing="8" IsVisible="{Binding HasPlace}">
                       <TextBlock Text="{x:Static res:Strings.RuleWhere}" TextWrapping="Wrap" />
                       <ComboBox ItemsSource="{Binding Areas}" SelectedItem="{Binding Area}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.RuleWhere}" />
                       <NumericUpDown Value="{Binding Jumps}" Minimum="0" Maximum="50" FormatString="0" HorizontalAlignment="Left" MinWidth="140" IsVisible="{Binding HasJumps}"
@@ -48,8 +48,8 @@
                     <TextBlock Text="{x:Static res:Strings.QuietSeconds}" TextWrapping="Wrap" />
                     <NumericUpDown Value="{Binding QuietSeconds}" Minimum="0" Maximum="3600" Increment="5" FormatString="0" HorizontalAlignment="Left" MinWidth="140"
                                    AutomationProperties.Name="{x:Static res:Strings.QuietSeconds}" />
-                    <TextBlock Text="{x:Static res:Strings.RuleTexts}" TextWrapping="Wrap" />
-                    <TextBox Text="{Binding Texts, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True" AutomationProperties.Name="{x:Static res:Strings.RuleTexts}" />
+                    <TextBlock Text="{x:Static res:Strings.RuleTexts}" TextWrapping="Wrap" IsVisible="{Binding HasTexts}" />
+                    <TextBox Text="{Binding Texts, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True" IsVisible="{Binding HasTexts}" AutomationProperties.Name="{x:Static res:Strings.RuleTexts}" />
                     <TextBlock Text="{x:Static res:Strings.RuleCharacters}" TextWrapping="Wrap" />
                     <TextBox Text="{Binding Characters, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True" AutomationProperties.Name="{x:Static res:Strings.RuleCharacters}" />
                     <Button Content="{x:Static res:Strings.RemoveRule}" Command="{Binding RemoveCommand}" />

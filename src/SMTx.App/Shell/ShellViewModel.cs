@@ -33,7 +33,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Navigation = navigation;
         bool hasLogs = platform.Device.HasFlag(Capabilities.ClientLogs);
         Sources = new SourcesViewModel(live, world, signIn, hasLogs, OpenSetup, () => navigation.ShowPanel(CharactersViewModel.PanelId), text => Notice = text);
-        var actions = _actions = new SystemActions(maps, navigation, services, text => Notice = text);
+        Rewind = new RewindViewModel(situation, live);
+        var actions = _actions = new SystemActions(maps, navigation, settings, services, text => Notice = text);
         Panels = new PanelSet(
             [
                 MapViewModel.Info(maps, live, world, situation, actions, hasLogs),
@@ -43,6 +44,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 KillsViewModel.Info(live, world, situation, maps, navigation, settings, services),
                 SovereigntyViewModel.Info(live, world, maps, navigation),
                 ConflictsViewModel.Info(world, maps, navigation),
+                BookmarksViewModel.Info(live, maps, navigation, settings),
                 CharactersViewModel.Info(live, world, signIn, maps, navigation, settings, services),
                 GameLogViewModel.Info(live, settings),
                 AlertsViewModel.Info(alerts, settings),
@@ -58,6 +60,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             new(Strings.UseGeographic, () => SwitchLayout(LayoutKind.Geographic)),
             new(Strings.ShowAll, () => maps.Map(maps.Active).ShowAll()),
             .. PanelMenu.Select(panel => new AppCommand(panel.Name, () => panel.Show.Execute(null))),
+            .. World.Lenses.Kinds.Select(kind => new AppCommand(Strings.Format(Strings.ShowLens, kind.Name), () => SwitchLens(kind.Value))),
+            new(Strings.Rewind, () => Rewind.ToggleCommand.Execute(null)),
             new(Strings.NewMap, NewMap),
             new(Strings.FullScreen, ToggleFullScreen),
             new(Strings.LargerText, LargerText),
@@ -65,6 +69,14 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             new(Strings.NormalText, NormalText),
             new(Strings.ResetLayout, ResetLayout),
         ]);
+
+        void SwitchLens(LensKind kind)
+        {
+            if (Panels.Find(maps.Active)?.Content is MapViewModel map)
+            {
+                map.Lens = map.LensChoices.First(choice => choice.Value == kind);
+            }
+        }
 
         void SwitchLayout(LayoutKind kind)
         {
@@ -90,6 +102,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     public Navigation Navigation { get; }
 
     public FindViewModel Find { get; }
+
+    /// <summary>The last hour, to look at again.</summary>
+    public RewindViewModel Rewind { get; }
 
     /// <summary>How the sources of live data are doing.</summary>
     public SourcesViewModel Sources { get; }
@@ -120,6 +135,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     {
         Panels.Dispose();
         Sources.Dispose();
+        Rewind.Dispose();
         _actions.Dispose();
     }
 

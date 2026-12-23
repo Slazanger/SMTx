@@ -1,6 +1,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.Input;
 using SkiaSharp;
+using SMTx.App.Alerts;
 using SMTx.App.Intel;
 using SMTx.App.Live;
 using SMTx.App.Maps;
@@ -68,7 +69,17 @@ public sealed partial class DetailsViewModel : PanelViewModel
         }
 
         void OnSelectionChanged() => OnPropertyChanged(string.Empty);
-        void OnSettingsChanged(AppSettings before) => OnPropertyChanged(nameof(Neighbours));
+        void OnSettingsChanged(AppSettings before)
+        {
+            OnPropertyChanged(nameof(Neighbours));
+            if (before.Bookmarks != settings.Current.Bookmarks)
+            {
+                foreach (string name in new[] { nameof(HasBookmark), nameof(BookmarkColour), nameof(BookmarkPaint), nameof(BookmarkNote), nameof(BookmarkAlerts) })
+                {
+                    OnPropertyChanged(name);
+                }
+            }
+        }
     }
 
     public static PanelInfo Info(MapWorkspace maps, LiveData live, WorldData world, Situation situation, Navigation navigation, SettingsService settings, SystemActions actions) => new(
@@ -100,6 +111,50 @@ public sealed partial class DetailsViewModel : PanelViewModel
                 new RelayCommand(() => _navigation.ShowSystem(other.Id)));
         }),
     ];
+
+    public bool HasBookmark => Bookmark is not null;
+
+    public IReadOnlyList<Choice<string>> BookmarkColours { get; } = Bookmarks.Colours;
+
+    public Choice<string>? BookmarkColour
+    {
+        get => BookmarkColours.FirstOrDefault(choice => choice.Value == Bookmark?.Colour);
+        set
+        {
+            if (value is not null && Bookmark is { } bookmark)
+            {
+                _settings.Put(bookmark with { Colour = value.Value });
+            }
+        }
+    }
+
+    public SKColor BookmarkPaint => Bookmark?.ColourOf() ?? default;
+
+    public string BookmarkNote
+    {
+        get => Bookmark?.Note ?? "";
+        set
+        {
+            if (Bookmark is { } bookmark)
+            {
+                _settings.Put(bookmark with { Note = string.IsNullOrWhiteSpace(value) ? null : value });
+            }
+        }
+    }
+
+    public bool BookmarkAlerts
+    {
+        get => Bookmark?.Alerts == true;
+        set
+        {
+            if (Bookmark is { } bookmark)
+            {
+                _settings.Put(bookmark with { Alerts = value });
+            }
+        }
+    }
+
+    private Bookmark? Bookmark => System is { } system ? _settings.Find(system.Id) : null;
 
     /// <summary>What was said about this system in the last hour, the newest first.</summary>
     public IReadOnlyList<Fact> Reports => _navigation.Selected is not { } id ? [] :

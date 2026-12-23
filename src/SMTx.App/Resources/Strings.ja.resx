@@ -1191,4 +1191,82 @@
   <data name="SourceSignIn" xml:space="preserve">
     <value>サインイン済みキャラクター</value>
   </data>
+  <data name="PanelBookmarks" xml:space="preserve">
+    <value>ブックマーク</value>
+  </data>
+  <data name="NoBookmarks" xml:space="preserve">
+    <value>ブックマークはまだありません。マップ上のシステムのメニューか、システムパネルから追加できます。</value>
+  </data>
+  <data name="AddBookmark" xml:space="preserve">
+    <value>ブックマークを追加</value>
+  </data>
+  <data name="RemoveBookmark" xml:space="preserve">
+    <value>ブックマークを削除</value>
+  </data>
+  <data name="BookmarkColour" xml:space="preserve">
+    <value>色</value>
+  </data>
+  <data name="BookmarkNote" xml:space="preserve">
+    <value>メモ</value>
+  </data>
+  <data name="BookmarkAlerts" xml:space="preserve">
+    <value>ここでの報告とキルを通知する</value>
+  </data>
+  <data name="BookmarkAlertsOn" xml:space="preserve">
+    <value>通知オン</value>
+  </data>
+  <data name="ColourYellow" xml:space="preserve">
+    <value>黄</value>
+  </data>
+  <data name="ColourGreen" xml:space="preserve">
+    <value>緑</value>
+  </data>
+  <data name="ColourBlue" xml:space="preserve">
+    <value>青</value>
+  </data>
+  <data name="ColourRed" xml:space="preserve">
+    <value>赤</value>
+  </data>
+  <data name="ColourPurple" xml:space="preserve">
+    <value>紫</value>
+  </data>
+  <data name="ColourWhite" xml:space="preserve">
+    <value>白</value>
+  </data>
+  <data name="TriggerKill" xml:space="preserve">
+    <value>艦船が撃沈された</value>
+  </data>
+  <data name="AreaBookmarks" xml:space="preserve">
+    <value>通知付きブックマークのシステム</value>
+  </data>
+  <data name="AlertKill" xml:space="preserve">
+    <value>{0} でキル</value>
+  </data>
+  <data name="AlertKillText" xml:space="preserve">
+    <value>{0}、攻撃者: {1}</value>
+  </data>
+  <data name="Rewind" xml:space="preserve">
+    <value>過去1時間</value>
+  </data>
+  <data name="RewindHint" xml:space="preserve">
+    <value>過去1時間の報告とキルをもう一度見る</value>
+  </data>
+  <data name="RewindPlay" xml:space="preserve">
+    <value>再生</value>
+  </data>
+  <data name="RewindPause" xml:space="preserve">
+    <value>一時停止</value>
+  </data>
+  <data name="RewindShows" xml:space="preserve">
+    <value>マップは {0}（EVE時間）、{1}前の状態です</value>
+  </data>
+  <data name="RewindNow" xml:space="preserve">
+    <value>マップは現在の状態です</value>
+  </data>
+  <data name="RewindClose" xml:space="preserve">
+    <value>現在に戻る</value>
+  </data>
+  <data name="ShowLens" xml:space="preserve">
+    <value>マップに表示: {0}</value>
+  </data>
 </root>

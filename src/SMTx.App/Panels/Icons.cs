@@ -11,6 +11,7 @@ public static class Icons
     public const string Kills = "M12 2 C17 2 21 5.5 21 10 C21 13 19.5 15 17.5 16.2 V21 H6.5 V16.2 C4.5 15 3 13 3 10 C3 5.5 7 2 12 2 Z M8.5 8.5 A2 2 0 1 0 8.51 8.5 Z M15.5 8.5 A2 2 0 1 0 15.51 8.5 Z";
     public const string Sovereignty = "M4 2 H6 V4 H21 L17 9 L21 14 H6 V22 H4 Z";
     public const string Conflicts = "M3 2 L6 2 L13 9 L11 11 L3 5 Z M21 2 L21 5 L8 17 L10 19 L8.5 20.5 L6.5 18.5 L4 21 L3 20 L5.5 17.5 L3.5 15.5 L5 14 L7 16 L18 2 Z M14 13 L16.5 15.5 L19 14 L20.5 15.5 L18.5 17.5 L21 20 L20 21 L17.5 18.5 L15.5 20.5 L14 19 L15.5 16.8 L12.5 14.5 Z";
+    public const string Bookmarks = "M5 2 H19 V22 L12 16.5 L5 22 Z";
     public const string Characters = "M12 3 A4.5 4.5 0 1 1 11.99 3 Z M3 21 C3 15.5 7 13.5 12 13.5 C17 13.5 21 15.5 21 21 Z";
     public const string GameLog = "M4 3 H20 V21 H4 Z M7 7 V8.6 H17 V7 Z M7 11.2 V12.8 H17 V11.2 Z M7 15.4 V17 H13 V15.4 Z";
     public const string Alerts = "M12 2 L23 21 H1 Z M11 9 V15 H13 V9 Z M11 16.5 V18.5 H13 V16.5 Z";

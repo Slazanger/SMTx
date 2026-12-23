@@ -1191,4 +1191,82 @@
   <data name="SourceSignIn" xml:space="preserve">
     <value>Персонажи с выполненным входом</value>
   </data>
+  <data name="PanelBookmarks" xml:space="preserve">
+    <value>Закладки</value>
+  </data>
+  <data name="NoBookmarks" xml:space="preserve">
+    <value>Закладок пока нет. Добавьте её в меню системы на карте или на панели системы.</value>
+  </data>
+  <data name="AddBookmark" xml:space="preserve">
+    <value>Добавить закладку</value>
+  </data>
+  <data name="RemoveBookmark" xml:space="preserve">
+    <value>Удалить закладку</value>
+  </data>
+  <data name="BookmarkColour" xml:space="preserve">
+    <value>Цвет</value>
+  </data>
+  <data name="BookmarkNote" xml:space="preserve">
+    <value>Ваша заметка</value>
+  </data>
+  <data name="BookmarkAlerts" xml:space="preserve">
+    <value>Предупреждать о сообщениях и убийствах здесь</value>
+  </data>
+  <data name="BookmarkAlertsOn" xml:space="preserve">
+    <value>Предупреждения включены</value>
+  </data>
+  <data name="ColourYellow" xml:space="preserve">
+    <value>Жёлтый</value>
+  </data>
+  <data name="ColourGreen" xml:space="preserve">
+    <value>Зелёный</value>
+  </data>
+  <data name="ColourBlue" xml:space="preserve">
+    <value>Синий</value>
+  </data>
+  <data name="ColourRed" xml:space="preserve">
+    <value>Красный</value>
+  </data>
+  <data name="ColourPurple" xml:space="preserve">
+    <value>Фиолетовый</value>
+  </data>
+  <data name="ColourWhite" xml:space="preserve">
+    <value>Белый</value>
+  </data>
+  <data name="TriggerKill" xml:space="preserve">
+    <value>Уничтожен корабль</value>
+  </data>
+  <data name="AreaBookmarks" xml:space="preserve">
+    <value>В системах с закладкой и предупреждениями</value>
+  </data>
+  <data name="AlertKill" xml:space="preserve">
+    <value>Убийство в {0}</value>
+  </data>
+  <data name="AlertKillText" xml:space="preserve">
+    <value>{0}, нападавших: {1}</value>
+  </data>
+  <data name="Rewind" xml:space="preserve">
+    <value>Последний час</value>
+  </data>
+  <data name="RewindHint" xml:space="preserve">
+    <value>Снова посмотреть сообщения и убийства за последний час</value>
+  </data>
+  <data name="RewindPlay" xml:space="preserve">
+    <value>Воспроизвести</value>
+  </data>
+  <data name="RewindPause" xml:space="preserve">
+    <value>Пауза</value>
+  </data>
+  <data name="RewindShows" xml:space="preserve">
+    <value>Карта показывает {0} (время EVE), {1} назад</value>
+  </data>
+  <data name="RewindNow" xml:space="preserve">
+    <value>Карта показывает текущий момент</value>
+  </data>
+  <data name="RewindClose" xml:space="preserve">
+    <value>Вернуться к настоящему</value>
+  </data>
+  <data name="ShowLens" xml:space="preserve">
+    <value>На карте: {0}</value>
+  </data>
 </root>

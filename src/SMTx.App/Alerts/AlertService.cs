@@ -2,9 +2,11 @@ using System.Globalization;
 using SMTx.App.Live;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
+using SMTx.App.World;
 using SMTx.Core.Alerts;
 using SMTx.Core.ClientLogs;
 using SMTx.Core.Intel;
+using SMTx.Core.Kills;
 using SMTx.Core.Maps;
 
 namespace SMTx.App.Alerts;
@@ -20,20 +22,24 @@ public interface INotifier
 public sealed class AlertService : IDisposable
 {
     private readonly LiveData _live;
+    private readonly WorldData _world;
     private readonly SettingsService _settings;
     private readonly Platform _platform;
     private readonly INotifier? _notifier;
     private readonly Navigation _navigation;
     private readonly Func<SystemId, string> _nameOf;
+    private readonly Func<Kill, string> _shipOf;
     private readonly Func<nint> _window;
     private readonly AlertEngine _engine = new();
 
     /// <param name="nameOf">The name of a system in the player's language.</param>
+    /// <param name="shipOf">What the victim flew, in the player's language.</param>
     /// <param name="window">The main window, for flashing. 0 if there is none.</param>
     public AlertService(
-        LiveData live, SettingsService settings, Platform platform, INotifier? notifier, Navigation navigation, Func<SystemId, string> nameOf, Func<nint> window)
+        LiveData live, WorldData world, SettingsService settings, Platform platform, INotifier? notifier, Navigation navigation, Func<SystemId, string> nameOf, Func<Kill, string> shipOf, Func<nint> window)
     {
-        (_live, _settings, _platform, _notifier, _navigation, _nameOf, _window) = (live, settings, platform, notifier, navigation, nameOf, window);
+        (_live, _world, _settings, _platform, _notifier, _navigation, _nameOf, _shipOf, _window) = (live, world, settings, platform, notifier, navigation, nameOf, shipOf, window);
+        world.Killed += OnKilled;
         live.Reported += OnReported;
         live.GameEvent += OnGameEvent;
     }
@@ -51,17 +57,21 @@ public sealed class AlertService : IDisposable
 
     public void Dispose()
     {
+        _world.Killed -= OnKilled;
         _live.Reported -= OnReported;
         _live.GameEvent -= OnGameEvent;
     }
 
-    private void OnReported(IntelReport report)
-    {
-        var online = _live.Characters.Where(character => character.IsOnline).Select(character => new AlertCharacter(
+    private void OnReported(IntelReport report) => CarryOut(_engine.On(report, Settings.ActiveRules, Online(), _live.Now, Marked()));
+
+    private void OnKilled(Kill kill) => CarryOut(_engine.On(kill, Settings.ActiveRules, Online(), _live.Now, Marked()));
+
+    private HashSet<SystemId> Marked() => [.. _settings.All().Where(bookmark => bookmark.Alerts).Select(bookmark => bookmark.Id)];
+
+    private List<AlertCharacter> Online() =>
+        _live.Characters.Where(character => character.IsOnline).Select(character => new AlertCharacter(
             character.Name, character.System, _live.SettingsOf(character.Name) is { DangerZone: true } settings ? settings.DangerJumps : null,
             system => _live.JumpsBetween(character.System, system))).ToList();
-        CarryOut(_engine.On(report, Settings.ActiveRules, online, _live.Now));
-    }
 
     private void OnGameEvent(GameLine line)
     {
@@ -82,7 +92,7 @@ public sealed class AlertService : IDisposable
             return;
         }
 
-        var text = AlertText.Of(alert, _nameOf);
+        var text = AlertText.Of(alert, _nameOf, _shipOf);
         bool aloud = !Settings.Muted && Settings.Volume > 0;
         bool spoken = aloud && alert.Actions.HasFlag(AlertActions.Speech) && _platform.Speaker?.Speak(text.Speech, Settings.Volume, Strings.Culture ?? CultureInfo.CurrentUICulture) == true;
 
@@ -99,7 +109,7 @@ public sealed class AlertService : IDisposable
 
         if (alert.Actions.HasFlag(AlertActions.Notification))
         {
-            _notifier?.Notify(text.Title, text.Text, alert.Trigger != AlertTrigger.Report, () => Open(alert));
+            _notifier?.Notify(text.Title, text.Text, alert.Trigger is not (AlertTrigger.Report or AlertTrigger.Kill), () => Open(alert));
         }
 
         Alerted?.Invoke(alert);

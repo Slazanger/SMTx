@@ -17,6 +17,9 @@ public enum AlertTrigger
 
     /// <summary>A character takes damage. Once for each fight.</summary>
     UnderAttack,
+
+    /// <summary>A ship was destroyed.</summary>
+    Kill,
 }
 
 public enum AlertArea
@@ -28,6 +31,9 @@ public enum AlertArea
 
     /// <summary>In the danger zone of a character, which has its own size for each.</summary>
     DangerZone,
+
+    /// <summary>In a system that the player marked, and wants to hear about.</summary>
+    Bookmarks,
 }
 
 [Flags]
@@ -72,5 +78,13 @@ public sealed record AlertRule(
         new("gate", AlertTrigger.DecloakedByGate, Actions: AlertActions.Sound | AlertActions.Notification, Sound: "alarm"),
         new("decloak", AlertTrigger.Decloaked, Actions: AlertActions.Sound | AlertActions.Notification, Sound: "alarm"),
         new("attack", AlertTrigger.UnderAttack, IsOn: false, Actions: AlertActions.Sound | AlertActions.Notification, Sound: "alarm", QuietSeconds: 60),
+        .. ForBookmarks,
+    ];
+
+    /// <summary>Those that came with bookmarks. They say nothing until the player asks for alerts at one.</summary>
+    public static IReadOnlyList<AlertRule> ForBookmarks =>
+    [
+        new("bookmark-report", AlertTrigger.Report, Actions: AlertActions.Sound | AlertActions.Notification, Area: AlertArea.Bookmarks, AlsoUnknown: false),
+        new("bookmark-kill", AlertTrigger.Kill, Actions: AlertActions.Sound | AlertActions.Notification, Area: AlertArea.Bookmarks, AlsoUnknown: false, QuietSeconds: 60),
     ];
 }

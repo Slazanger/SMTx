@@ -31,7 +31,7 @@ public sealed class MainWindowTests
 
         var map = window.FindDescendantOfType<MapView>();
         Assert.True(((MapViewModel?)map?.DataContext)?.Navigator.View.Width > 0);
-        Assert.Equal(["characters", "details", "map", "regions"], Layout(window).OpenPanels.Order());
+        Assert.Equal(["characters", "details", "kills", "map", "regions"], Layout(window).OpenPanels.Order());
         window.Close();
     }
 
@@ -55,16 +55,16 @@ public sealed class MainWindowTests
         shell.Navigation.ShowPanel("preferences");
         shell.NewMapCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(["characters", "details", "map", "map-2", "preferences", "regions"], Layout(window).OpenPanels.Order());
+        Assert.Equal(["characters", "details", "kills", "map", "map-2", "preferences", "regions"], Layout(window).OpenPanels.Order());
         window.Close();
 
         var (again, second) = Open();
         await LoadAsync(second);
-        Assert.Equal(["characters", "details", "map", "map-2", "preferences", "regions"], Layout(again).OpenPanels.Order());
+        Assert.Equal(["characters", "details", "kills", "map", "map-2", "preferences", "regions"], Layout(again).OpenPanels.Order());
 
         second.Shell!.ResetLayoutCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(["characters", "details", "map", "regions"], Layout(again).OpenPanels.Order());
+        Assert.Equal(["characters", "details", "kills", "map", "regions"], Layout(again).OpenPanels.Order());
         again.Close();
     }
 

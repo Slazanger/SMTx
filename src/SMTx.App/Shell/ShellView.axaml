@@ -8,7 +8,8 @@
              xmlns:app="using:SMTx.App"
              xmlns:panels="using:SMTx.App.Panels"
              x:Class="SMTx.App.Shell.ShellView"
-             x:DataType="shell:ShellViewModel">
+             x:DataType="shell:ShellViewModel"
+             Name="ShellRoot">
   <Panel>
     <DockPanel>
       <DockPanel DockPanel.Dock="Top">
@@ -58,9 +59,23 @@
           <SelectableTextBlock Name="NoticeText" Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center" />
         </DockPanel>
       </Border>
+      <!-- Above the state of the sources, so that it is always clear that the map is not of now. -->
+      <Border Name="RewindBar" DockPanel.Dock="Bottom" Padding="12,4" Background="{DynamicResource SystemControlBackgroundListLowBrush}" DataContext="{Binding Rewind}" IsVisible="{Binding IsOpen}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.RewindClose}" Command="{Binding ToggleCommand}" Margin="8,0,0,0" />
+          <WrapPanel DockPanel.Dock="Left" ItemSpacing="8" LineSpacing="4">
+            <Button Name="PlayButton" Content="{Binding PlayText}" Command="{Binding PlayCommand}" MinWidth="90" />
+            <TextBlock Name="RewindText" Text="{Binding Text}" TextWrapping="Wrap" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="190" />
+          </WrapPanel>
+          <Slider Name="RewindSlider" Minimum="{Binding Shortest}" Maximum="0" Value="{Binding Position}" SmallChange="1" LargeChange="5" Margin="12,0" VerticalAlignment="Center"
+                  AutomationProperties.Name="{x:Static res:Strings.Rewind}" />
+        </DockPanel>
+      </Border>
       <Border Name="SourcesBar" DockPanel.Dock="Bottom" Padding="6,2" DataContext="{Binding Sources}">
         <DockPanel>
           <WrapPanel DockPanel.Dock="Right" ItemSpacing="14" VerticalAlignment="Center" Margin="8,0">
+            <Button Name="RewindButton" Content="{x:Static res:Strings.Rewind}" ToolTip.Tip="{x:Static res:Strings.RewindHint}" Background="Transparent" Padding="6,1"
+                    Command="{Binding #ShellRoot.((shell:ShellViewModel)DataContext).Rewind.ToggleCommand}" />
             <TextBlock Name="ServerText" Text="{Binding Server}" ToolTip.Tip="{Binding ServerHint}" IsVisible="{Binding Server, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <TextBlock Name="EveTimeText" Text="{Binding EveTime}" ToolTip.Tip="{x:Static res:Strings.EveTimeHint}" FontWeight="SemiBold" />
           </WrapPanel>

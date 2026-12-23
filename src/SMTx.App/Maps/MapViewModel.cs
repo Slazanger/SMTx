@@ -98,11 +98,7 @@ public sealed partial class MapViewModel : PanelViewModel
         set => IsSchematic = !value;
     }
 
-    public IReadOnlyList<Choice<LensKind>> LensChoices { get; } =
-    [
-        new(LensKind.Security, Strings.LensSecurity), new(LensKind.Intel, Strings.LensIntel), new(LensKind.Ratting, Strings.LensRatting), new(LensKind.Travel, Strings.LensTravel),
-        new(LensKind.Sovereignty, Strings.LensSovereignty), new(LensKind.War, Strings.LensWar), new(LensKind.Insurgency, Strings.LensInsurgency),
-    ];
+    public IReadOnlyList<Choice<LensKind>> LensChoices { get; } = Lenses.Kinds;
 
     public IReadOnlyList<Choice<GroundKind>> GroundChoices { get; } =
     [

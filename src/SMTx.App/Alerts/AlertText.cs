@@ -1,5 +1,6 @@
 using SMTx.App.Resources;
 using SMTx.Core.Alerts;
+using SMTx.Core.Kills;
 using SMTx.Core.Maps;
 
 namespace SMTx.App.Alerts;
@@ -10,12 +11,19 @@ namespace SMTx.App.Alerts;
 /// <param name="Speech">To be read out. Short, because the player is busy.</param>
 public sealed record AlertText(string Title, string Text, string Speech)
 {
-    public static AlertText Of(Alert alert, Func<SystemId, string> nameOf)
+    public static AlertText Of(Alert alert, Func<SystemId, string> nameOf, Func<Kill, string> shipOf)
     {
         string? place = alert.System is { } system ? nameOf(system) : null;
+        string distance = alert.Jumps is { } jumps ? Strings.Format(Strings.AlertJumps, jumps, alert.Character) : "";
+        if (alert.Kill is { } kill)
+        {
+            string lost = Strings.Format(Strings.AlertKill, place);
+            string where = distance.Length > 0 ? $"{lost}, {distance}" : lost;
+            return new AlertText(where, Strings.Format(Strings.AlertKillText, shipOf(kill), kill.Attackers), where);
+        }
+
         if (alert.Report is { } report)
         {
-            string distance = alert.Jumps is { } jumps ? Strings.Format(Strings.AlertJumps, jumps, alert.Character) : "";
             string what = place is null ? Strings.AlertReportUnknown : Strings.Format(report.Hostiles is null ? Strings.AlertReport : Strings.AlertReportCount, place, report.Hostiles);
             string title = distance.Length > 0 ? $"{what}, {distance}" : what;
             return new AlertText(title, $"{report.Sender}: {report.Latest.Text}", title);

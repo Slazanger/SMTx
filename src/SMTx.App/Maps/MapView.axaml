@@ -33,6 +33,7 @@
           <MenuItem Header="{x:Static res:Strings.OpenDotlan}" Command="{Binding Actions.OpenDotlanCommand}" />
           <MenuItem Header="{x:Static res:Strings.OpenZKillboard}" Command="{Binding Actions.OpenZKillboardCommand}" />
           <Separator />
+          <MenuItem Header="{Binding Actions.BookmarkText}" Command="{Binding Actions.ToggleBookmarkCommand}" />
           <MenuItem Header="{x:Static res:Strings.ShowOnMap}" Command="{Binding Actions.ShowOnMapCommand}" />
           <MenuItem Header="{x:Static res:Strings.ShowInUniverse}" Command="{Binding Actions.ShowInUniverseCommand}" />
         </MenuFlyout>

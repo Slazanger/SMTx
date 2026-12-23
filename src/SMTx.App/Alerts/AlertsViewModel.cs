@@ -22,6 +22,7 @@ public sealed partial class RuleItem(AlertRule rule, AlertService alerts, Action
     public IReadOnlyList<Choice<AlertTrigger>> Triggers { get; } =
     [
         new(AlertTrigger.Report, Strings.TriggerReport),
+        new(AlertTrigger.Kill, Strings.TriggerKill),
         new(AlertTrigger.DecloakedByObservatory, Strings.TriggerObservatory),
         new(AlertTrigger.DecloakedByGate, Strings.TriggerGate),
         new(AlertTrigger.Decloaked, Strings.TriggerDecloaked),
@@ -29,7 +30,7 @@ public sealed partial class RuleItem(AlertRule rule, AlertService alerts, Action
     ];
 
     public IReadOnlyList<Choice<AlertArea>> Areas { get; } =
-        [new(AlertArea.Anywhere, Strings.AnyDistance), new(AlertArea.Jumps, Strings.AreaJumps), new(AlertArea.DangerZone, Strings.AreaDangerZone)];
+        [new(AlertArea.Anywhere, Strings.AnyDistance), new(AlertArea.Jumps, Strings.AreaJumps), new(AlertArea.DangerZone, Strings.AreaDangerZone), new(AlertArea.Bookmarks, Strings.AreaBookmarks)];
 
     public IReadOnlyList<Choice<string>> SoundChoices { get; } = [.. Sounds.All.Select(sound => new Choice<string>(sound.Id, sound.Name()))];
 
@@ -92,11 +93,15 @@ public sealed partial class RuleItem(AlertRule rule, AlertService alerts, Action
     /// <summary>Speech falls back to the sound, so it needs one too.</summary>
     public bool NeedsSound => CanPlaySound && (PlaysSound || Speaks);
 
-    public bool IsReport => Rule.Trigger == AlertTrigger.Report;
+    /// <summary>It happens at a place, which can be near or far.</summary>
+    public bool HasPlace => Rule.Trigger is AlertTrigger.Report or AlertTrigger.Kill;
 
-    public bool HasArea => IsReport && Rule.Area != AlertArea.Anywhere;
+    /// <summary>A kill says nothing.</summary>
+    public bool HasTexts => Rule.Trigger != AlertTrigger.Kill;
 
-    public bool HasJumps => IsReport && Rule.Area == AlertArea.Jumps;
+    public bool HasArea => HasPlace && Rule.Area != AlertArea.Anywhere;
+
+    public bool HasJumps => HasPlace && Rule.Area == AlertArea.Jumps;
 
     public decimal? Jumps
     {
@@ -172,7 +177,7 @@ public sealed partial class AlertsViewModel : PanelViewModel
     }
 
     public static PanelInfo Info(AlertService alerts, SettingsService settings) => new(
-        "alerts", () => Strings.PanelAlerts, Icons.Alerts, id => new AlertsViewModel(id, alerts, settings), Capabilities.ClientLogs);
+        "alerts", () => Strings.PanelAlerts, Icons.Alerts, id => new AlertsViewModel(id, alerts, settings));
 
     [ObservableProperty]
     public partial ImmutableArray<RuleItem> Rules { get; private set; }
@@ -219,5 +224,5 @@ public sealed partial class AlertsViewModel : PanelViewModel
         Save();
     });
 
-    private void Save() => _settings.Change(s => s with { Alerts = Settings with { Rules = [.. Rules.Select(item => item.Rule)] } });
+    private void Save() => _settings.Change(s => s with { Alerts = Settings with { Rules = [.. Rules.Select(item => item.Rule)], Version = AlertSettings.CurrentVersion } });
 }

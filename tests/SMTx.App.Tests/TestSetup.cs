@@ -78,8 +78,9 @@ internal sealed class TestApp
         Live = new LiveData(Maps.Data, Ships, Settings, platform ?? Platform.Nothing, Time, run => run());
         Situation = new Situation(Live, World, Settings);
         Situation.MarksChanged += () => Maps.Show(Situation.Marks);
+        Maps.Show(Situation.Marks);
         Live.CharactersChanged += () => Maps.Follow(Live.ActiveCharacter?.System);
-        Alerts = new AlertService(Live, Settings, platform ?? Platform.Nothing, notifier, Navigation, system => Maps.Data[system].Name.English, () => 1);
+        Alerts = new AlertService(Live, World, Settings, platform ?? Platform.Nothing, notifier, Navigation, system => Maps.Data[system].Name.English, kill => App.World.WorldText.Ship(kill, Maps, World), () => 1);
         SignIn = new SignInService(Maps.Data, Live, World, Situation, Settings, Services, tokens, Time, run => run(), CallbackPort);
         Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, SignIn, Navigation, Settings, Services, platform ?? Platform.Nothing);
     }

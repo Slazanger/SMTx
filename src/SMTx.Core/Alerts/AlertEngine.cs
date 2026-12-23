@@ -1,5 +1,6 @@
 using SMTx.Core.ClientLogs;
 using SMTx.Core.Intel;
+using SMTx.Core.Kills;
 using SMTx.Core.Maps;
 
 namespace SMTx.Core.Alerts;
@@ -11,8 +12,10 @@ namespace SMTx.Core.Alerts;
 /// <param name="Jumps">How far away it is from that character.</param>
 /// <param name="Report">For reports.</param>
 /// <param name="Line">For what a game log said.</param>
+/// <param name="Kill">For kills.</param>
 public sealed record Alert(
-    AlertTrigger Trigger, AlertActions Actions, string Sound, DateTimeOffset Time, SystemId? System, string? Character, int? Jumps, IntelReport? Report = null, GameLine? Line = null);
+    AlertTrigger Trigger, AlertActions Actions, string Sound, DateTimeOffset Time, SystemId? System, string? Character, int? Jumps, IntelReport? Report = null, GameLine? Line = null,
+    Kill? Kill = null);
 
 /// <summary>A character, as far as alerts are concerned.</summary>
 /// <param name="JumpsTo">How far it is to a system, or null if there is no way.</param>
@@ -24,10 +27,14 @@ public sealed class AlertEngine
 {
     private const string Decloaked = "Your cloak deactivates due to ", PulseFromObservatory = "cloak deactivates due to a pulse from a Mobile Observatory";
 
+    /// <summary>Kills can arrive late. One of a while ago is no news.</summary>
+    public static readonly TimeSpan KillsHold = TimeSpan.FromMinutes(10);
+
     private readonly Dictionary<(string Rule, string Subject), DateTimeOffset> _last = [];
 
     /// <summary>What a new report, or a new message in one, means. Null for nothing.</summary>
-    public Alert? On(IntelReport report, IReadOnlyList<AlertRule> rules, IReadOnlyCollection<AlertCharacter> online, DateTimeOffset now)
+    /// <param name="marked">The systems with a bookmark that the player wants to hear about.</param>
+    public Alert? On(IntelReport report, IReadOnlyList<AlertRule> rules, IReadOnlyCollection<AlertCharacter> online, DateTimeOffset now, IReadOnlySet<SystemId>? marked = null)
     {
         if (report.IsOld || report.Latest.IsQuestion || report.IsClear)
         {
@@ -35,31 +42,13 @@ public sealed class AlertEngine
         }
 
         var places = report.Places.Where(place => !place.IsClear).Select(place => place.System!.Value).ToList();
-        var chosen = new List<(AlertRule Rule, (SystemId? System, string? Character, int? Jumps) Nearest)>();
-        foreach (var rule in rules)
-        {
-            if (!rule.IsOn || rule.Trigger != AlertTrigger.Report || !HasText(rule, report.Sender, report.Latest.Text))
-            {
-                continue;
-            }
-
-            var characters = online.Where(character => IsFor(rule, character.Name)).ToList();
-            var near = Nearest(places, characters);
-            bool isNear = rule.Area switch
-            {
-                AlertArea.Jumps => near.Jumps is { } jumps ? jumps <= rule.Jumps : rule.AlsoUnknown,
-                AlertArea.DangerZone => near.Jumps is null ? rule.AlsoUnknown
-                    : characters.Any(character => character.DangerJumps is { } reach && places.Any(place => character.JumpsTo(place) <= reach)),
-                _ => true,
-            };
-            if (isNear && IsTimeFor(rule, places.Count > 0 ? string.Join(',', places) : "", now))
-            {
-                chosen.Add((rule, near));
-            }
-        }
-
-        return chosen.Count == 0 ? null : Join(AlertTrigger.Report, [.. chosen.Select(choice => choice.Rule)], report.Time, chosen[0].Nearest) with { Report = report };
+        return Near(AlertTrigger.Report, [.. rules.Where(rule => HasText(rule, report.Sender, report.Latest.Text))], places, report.Time, online, marked, now) is { } alert ? alert with { Report = report } : null;
     }
+
+    /// <summary>What a kill means. Null for nothing.</summary>
+    /// <param name="marked">The systems with a bookmark that the player wants to hear about.</param>
+    public Alert? On(Kill kill, IReadOnlyList<AlertRule> rules, IReadOnlyCollection<AlertCharacter> online, DateTimeOffset now, IReadOnlySet<SystemId>? marked = null) =>
+        now - kill.Time > KillsHold || kill.IsNpc ? null : Near(AlertTrigger.Kill, rules, [kill.System], kill.Time, online, marked, now) is { } alert ? alert with { Kill = kill } : null;
 
     /// <summary>What a line of a game log means. Null for nothing.</summary>
     /// <param name="system">Where the character is.</param>
@@ -92,6 +81,34 @@ public sealed class AlertEngine
         return !line.Text.Contains(Decloaked, StringComparison.OrdinalIgnoreCase) ? null
             : line.Text.Contains("Stargate", StringComparison.OrdinalIgnoreCase) ? AlertTrigger.DecloakedByGate
             : AlertTrigger.Decloaked;
+    }
+
+    /// <summary>An alert about some systems, from the rules that find them near enough.</summary>
+    private Alert? Near(
+        AlertTrigger trigger, IReadOnlyList<AlertRule> rules, List<SystemId> places, DateTimeOffset time, IReadOnlyCollection<AlertCharacter> online, IReadOnlySet<SystemId>? marked, DateTimeOffset now)
+    {
+        var chosen = new List<(AlertRule Rule, (SystemId? System, string? Character, int? Jumps) Nearest)>();
+        foreach (var rule in rules.Where(rule => rule.IsOn && rule.Trigger == trigger))
+        {
+            // Of several systems, the marked one is what the alert is about.
+            var about = rule.Area == AlertArea.Bookmarks && marked is not null && places.Any(marked.Contains) ? [.. places.Where(marked.Contains)] : places;
+            var characters = online.Where(character => IsFor(rule, character.Name)).ToList();
+            var near = Nearest(about, characters);
+            bool isNear = rule.Area switch
+            {
+                AlertArea.Jumps => near.Jumps is { } jumps ? jumps <= rule.Jumps : rule.AlsoUnknown,
+                AlertArea.DangerZone => near.Jumps is null ? rule.AlsoUnknown
+                    : characters.Any(character => character.DangerJumps is { } reach && about.Any(place => character.JumpsTo(place) <= reach)),
+                AlertArea.Bookmarks => about.Count == 0 ? rule.AlsoUnknown : marked?.Contains(about[0]) == true,
+                _ => true,
+            };
+            if (isNear && IsTimeFor(rule, about.Count > 0 ? string.Join(',', about) : "", now))
+            {
+                chosen.Add((rule, near));
+            }
+        }
+
+        return chosen.Count == 0 ? null : Join(trigger, [.. chosen.Select(choice => choice.Rule)], time, chosen[0].Nearest);
     }
 
     private static bool HasText(AlertRule rule, string from, string text) =>

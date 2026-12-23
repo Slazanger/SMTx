@@ -287,14 +287,19 @@ public sealed class LiveTests
     [InlineData("eve-logs")]
     [InlineData("preferences")]
     [InlineData("details")]
+    [InlineData("bookmarks")]
+    [InlineData("kills")]
+    [InlineData("sovereignty")]
+    [InlineData("conflicts")]
     public void Every_panel_can_be_shown_at_phone_width(string id)
     {
-        using var session = new LiveSession();
+        using var session = new LiveSession(World.FakeNewEden.Make(), new AppSettings { Bookmarks = [new(Perimeter.Value, Note: "A note that is long enough to need more than one line here", Alerts: true)] });
         session.App.Navigation.Select(Perimeter);
         session.Say("Perimeter Example Hostile +3 https://example.com/scan");
         session.Happen("notify", "Your cloak deactivates due to proximity to a nearby Stargate.");
         var window = new Window { Width = 360, Height = 800, Content = session.App.Shell.Panels.Find(id)!.Content, FontSize = 28 };
         window.Show();
+        session.App.Time.Advance(2);
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
         Assert.All(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<TextBlock>().Where(text => text.IsEffectivelyVisible && text.Bounds.Width > 0), text =>
             Assert.True(text.Bounds.Width <= 360, $"\"{text.Text}\" is {text.Bounds.Width} wide"));

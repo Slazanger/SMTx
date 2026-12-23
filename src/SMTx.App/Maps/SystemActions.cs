@@ -1,6 +1,8 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SMTx.App.Resources;
+using SMTx.App.Settings;
+using SMTx.App.World;
 using SMTx.Core.Maps;
 
 namespace SMTx.App.Maps;
@@ -13,17 +15,22 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
 {
     private readonly MapWorkspace _maps;
     private readonly Navigation _navigation;
+    private readonly SettingsService _settings;
     private readonly ISystemServices _services;
     private readonly Action<string> _notify;
 
-    public SystemActions(MapWorkspace maps, Navigation navigation, ISystemServices services, Action<string> notify)
+    public SystemActions(MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services, Action<string> notify)
     {
-        (_maps, _navigation, _services, _notify) = (maps, navigation, services, notify);
+        (_maps, _navigation, _settings, _services, _notify) = (maps, navigation, settings, services, notify);
         navigation.SelectionChanged += OnSelectionChanged;
+        settings.Changed += OnSettingsChanged;
     }
 
     /// <summary>The name of the selected system, or an empty text.</summary>
     public string Name => System?.Name.In(_maps.Language) ?? "";
+
+    /// <summary>What <see cref="ToggleBookmarkCommand"/> would do.</summary>
+    public string BookmarkText => System is { } system && _settings.Find(system.Id) is not null ? Strings.RemoveBookmark : Strings.AddBookmark;
 
     private SolarSystem? System => _navigation.Selected is { } id ? _maps.Data.Find(id) : null;
 
@@ -48,12 +55,32 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(HasSystem))]
     private void ShowInUniverse() => _navigation.ShowInUniverse(System!.Id);
 
-    public void Dispose() => _navigation.SelectionChanged -= OnSelectionChanged;
+    [RelayCommand(CanExecute = nameof(HasSystem))]
+    private void ToggleBookmark()
+    {
+        if (_settings.Find(System!.Id) is null)
+        {
+            _settings.Put(new Bookmark(System.Id.Value));
+        }
+        else
+        {
+            _settings.Remove(System.Id);
+        }
+    }
+
+    public void Dispose()
+    {
+        _navigation.SelectionChanged -= OnSelectionChanged;
+        _settings.Changed -= OnSettingsChanged;
+    }
+
+    private void OnSettingsChanged(AppSettings before) => OnPropertyChanged(nameof(BookmarkText));
 
     private void OnSelectionChanged()
     {
         OnPropertyChanged(nameof(Name));
-        foreach (var command in new IRelayCommand[] { CopyNameCommand, CopyInGameLinkCommand, OpenDotlanCommand, OpenZKillboardCommand, ShowOnMapCommand, ShowInUniverseCommand })
+        OnPropertyChanged(nameof(BookmarkText));
+        foreach (var command in new IRelayCommand[] { CopyNameCommand, CopyInGameLinkCommand, OpenDotlanCommand, OpenZKillboardCommand, ShowOnMapCommand, ShowInUniverseCommand, ToggleBookmarkCommand })
         {
             command.NotifyCanExecuteChanged();
         }

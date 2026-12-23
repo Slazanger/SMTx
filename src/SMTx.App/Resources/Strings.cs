@@ -804,6 +804,58 @@ public static class Strings
 
     public static string SourceSignIn => Get();
 
+    public static string PanelBookmarks => Get();
+
+    public static string NoBookmarks => Get();
+
+    public static string AddBookmark => Get();
+
+    public static string RemoveBookmark => Get();
+
+    public static string BookmarkColour => Get();
+
+    public static string BookmarkNote => Get();
+
+    public static string BookmarkAlerts => Get();
+
+    public static string BookmarkAlertsOn => Get();
+
+    public static string ColourYellow => Get();
+
+    public static string ColourGreen => Get();
+
+    public static string ColourBlue => Get();
+
+    public static string ColourRed => Get();
+
+    public static string ColourPurple => Get();
+
+    public static string ColourWhite => Get();
+
+    public static string TriggerKill => Get();
+
+    public static string AreaBookmarks => Get();
+
+    public static string AlertKill => Get();
+
+    public static string AlertKillText => Get();
+
+    public static string Rewind => Get();
+
+    public static string RewindHint => Get();
+
+    public static string RewindPlay => Get();
+
+    public static string RewindPause => Get();
+
+    public static string RewindShows => Get();
+
+    public static string RewindNow => Get();
+
+    public static string RewindClose => Get();
+
+    public static string ShowLens => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

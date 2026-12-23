@@ -1191,4 +1191,82 @@
   <data name="SourceSignIn" xml:space="preserve">
     <value>已登录的角色</value>
   </data>
+  <data name="PanelBookmarks" xml:space="preserve">
+    <value>书签</value>
+  </data>
+  <data name="NoBookmarks" xml:space="preserve">
+    <value>还没有书签。可在地图上星系的菜单或星系面板中添加。</value>
+  </data>
+  <data name="AddBookmark" xml:space="preserve">
+    <value>添加书签</value>
+  </data>
+  <data name="RemoveBookmark" xml:space="preserve">
+    <value>移除书签</value>
+  </data>
+  <data name="BookmarkColour" xml:space="preserve">
+    <value>颜色</value>
+  </data>
+  <data name="BookmarkNote" xml:space="preserve">
+    <value>你的备注</value>
+  </data>
+  <data name="BookmarkAlerts" xml:space="preserve">
+    <value>此处有报告和击杀时提醒我</value>
+  </data>
+  <data name="BookmarkAlertsOn" xml:space="preserve">
+    <value>提醒已开启</value>
+  </data>
+  <data name="ColourYellow" xml:space="preserve">
+    <value>黄色</value>
+  </data>
+  <data name="ColourGreen" xml:space="preserve">
+    <value>绿色</value>
+  </data>
+  <data name="ColourBlue" xml:space="preserve">
+    <value>蓝色</value>
+  </data>
+  <data name="ColourRed" xml:space="preserve">
+    <value>红色</value>
+  </data>
+  <data name="ColourPurple" xml:space="preserve">
+    <value>紫色</value>
+  </data>
+  <data name="ColourWhite" xml:space="preserve">
+    <value>白色</value>
+  </data>
+  <data name="TriggerKill" xml:space="preserve">
+    <value>有舰船被击毁</value>
+  </data>
+  <data name="AreaBookmarks" xml:space="preserve">
+    <value>在开启提醒的书签星系中</value>
+  </data>
+  <data name="AlertKill" xml:space="preserve">
+    <value>{0} 发生击杀</value>
+  </data>
+  <data name="AlertKillText" xml:space="preserve">
+    <value>{0}，攻击者：{1}</value>
+  </data>
+  <data name="Rewind" xml:space="preserve">
+    <value>过去一小时</value>
+  </data>
+  <data name="RewindHint" xml:space="preserve">
+    <value>回看过去一小时的报告和击杀</value>
+  </data>
+  <data name="RewindPlay" xml:space="preserve">
+    <value>播放</value>
+  </data>
+  <data name="RewindPause" xml:space="preserve">
+    <value>暂停</value>
+  </data>
+  <data name="RewindShows" xml:space="preserve">
+    <value>地图显示 {0}（EVE 时间），{1}前</value>
+  </data>
+  <data name="RewindNow" xml:space="preserve">
+    <value>地图显示当前状态</value>
+  </data>
+  <data name="RewindClose" xml:space="preserve">
+    <value>回到现在</value>
+  </data>
+  <data name="ShowLens" xml:space="preserve">
+    <value>在地图上：{0}</value>
+  </data>
 </root>

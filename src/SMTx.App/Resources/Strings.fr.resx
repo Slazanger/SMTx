@@ -1191,4 +1191,82 @@
   <data name="SourceSignIn" xml:space="preserve">
     <value>Personnages connectés</value>
   </data>
+  <data name="PanelBookmarks" xml:space="preserve">
+    <value>Signets</value>
+  </data>
+  <data name="NoBookmarks" xml:space="preserve">
+    <value>Aucun signet pour le moment. Ajoutez-en un depuis le menu d'un système sur la carte ou dans le panneau du système.</value>
+  </data>
+  <data name="AddBookmark" xml:space="preserve">
+    <value>Ajouter un signet</value>
+  </data>
+  <data name="RemoveBookmark" xml:space="preserve">
+    <value>Supprimer le signet</value>
+  </data>
+  <data name="BookmarkColour" xml:space="preserve">
+    <value>Couleur</value>
+  </data>
+  <data name="BookmarkNote" xml:space="preserve">
+    <value>Votre note</value>
+  </data>
+  <data name="BookmarkAlerts" xml:space="preserve">
+    <value>M'alerter des rapports et destructions ici</value>
+  </data>
+  <data name="BookmarkAlertsOn" xml:space="preserve">
+    <value>Alertes activées</value>
+  </data>
+  <data name="ColourYellow" xml:space="preserve">
+    <value>Jaune</value>
+  </data>
+  <data name="ColourGreen" xml:space="preserve">
+    <value>Vert</value>
+  </data>
+  <data name="ColourBlue" xml:space="preserve">
+    <value>Bleu</value>
+  </data>
+  <data name="ColourRed" xml:space="preserve">
+    <value>Rouge</value>
+  </data>
+  <data name="ColourPurple" xml:space="preserve">
+    <value>Violet</value>
+  </data>
+  <data name="ColourWhite" xml:space="preserve">
+    <value>Blanc</value>
+  </data>
+  <data name="TriggerKill" xml:space="preserve">
+    <value>Un vaisseau a été détruit</value>
+  </data>
+  <data name="AreaBookmarks" xml:space="preserve">
+    <value>Dans les systèmes avec signet et alertes</value>
+  </data>
+  <data name="AlertKill" xml:space="preserve">
+    <value>Destruction à {0}</value>
+  </data>
+  <data name="AlertKillText" xml:space="preserve">
+    <value>{0}, attaquants : {1}</value>
+  </data>
+  <data name="Rewind" xml:space="preserve">
+    <value>Dernière heure</value>
+  </data>
+  <data name="RewindHint" xml:space="preserve">
+    <value>Revoir les rapports et destructions de la dernière heure</value>
+  </data>
+  <data name="RewindPlay" xml:space="preserve">
+    <value>Lire</value>
+  </data>
+  <data name="RewindPause" xml:space="preserve">
+    <value>Pause</value>
+  </data>
+  <data name="RewindShows" xml:space="preserve">
+    <value>La carte montre {0} (heure d'EVE), il y a {1}</value>
+  </data>
+  <data name="RewindNow" xml:space="preserve">
+    <value>La carte montre le moment présent</value>
+  </data>
+  <data name="RewindClose" xml:space="preserve">
+    <value>Revenir au présent</value>
+  </data>
+  <data name="ShowLens" xml:space="preserve">
+    <value>Sur la carte : {0}</value>
+  </data>
 </root>

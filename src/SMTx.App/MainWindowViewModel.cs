@@ -72,8 +72,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             _live = new LiveData(_maps.Data, ships, _settings, _platform, TimeProvider.System, _onUiThread);
             _situation = new Situation(_live, _world, _settings);
             _situation.MarksChanged += () => _maps.Show(_situation.Marks);
+            _maps.Show(_situation.Marks); // the bookmarks are there at once
             _live.CharactersChanged += () => _maps.Follow(_live.ActiveCharacter?.System);
-            _alerts = new AlertService(_live, _settings, _platform, _notifier, _navigation, system => _maps.Data.Find(system)?.Name.In(_maps.Language) ?? "", _window);
+            _alerts = new AlertService(_live, _world, _settings, _platform, _notifier, _navigation, system => _maps.Data.Find(system)?.Name.In(_maps.Language) ?? "", kill => World.WorldText.Ship(kill, _maps, _world), _window);
             _signIn = new SignInService(_maps.Data, _live, _world, _situation, _settings, _services, _platform.Tokens, TimeProvider.System, _onUiThread);
             Shell = MakeShell(_maps, _live, _world, _situation, _alerts, _signIn);
             Shell.Notice = _settings.LoadProblem;

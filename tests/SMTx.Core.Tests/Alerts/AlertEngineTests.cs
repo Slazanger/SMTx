@@ -1,6 +1,7 @@
 using SMTx.Core.Alerts;
 using SMTx.Core.ClientLogs;
 using SMTx.Core.Intel;
+using SMTx.Core.Kills;
 using SMTx.Core.Maps;
 using SMTx.Core.Ships;
 using SMTx.Tests.Shared;
@@ -44,6 +45,23 @@ public sealed class AlertEngineTests
         Assert.NotNull(Hear("Perimeter +1"));
         _now += TimeSpan.FromSeconds(4);
         Assert.NotNull(Hear("Jita loki"));
+    }
+
+    [Fact]
+    public void Kills_alert_by_the_same_areas_as_reports()
+    {
+        AlertRule near = new("near", AlertTrigger.Kill, Area: AlertArea.Jumps, Jumps: 1, AlsoUnknown: false), marked = new("marked", AlertTrigger.Kill, Area: AlertArea.Bookmarks);
+        Assert.Equal((Perimeter, 1), On(Perimeter, near) is { } alert ? (alert.System!.Value, alert.Jumps!.Value) : default);
+        Assert.Null(On(Perimeter, near)); // too soon
+        Assert.Null(On(Amarr, near));
+        Assert.NotNull(On(Amarr, marked));
+        Assert.Null(On(Jita, marked));
+        Assert.Null(On(Jita, near, minutesAgo: 11));
+        Assert.Null(On(Jita, near, traits: KillTraits.Npc));
+        Assert.Null(On(Jita, new AlertRule("report", AlertTrigger.Report)));
+
+        Alert? On(SystemId system, AlertRule rule, double minutesAgo = 0, KillTraits traits = KillTraits.None) => _engine.On(
+            new Kill(1, _now.AddMinutes(-minutesAgo), system, null, new KillParty(null, null, null, null, null), null, [], 1, 1, traits), [rule], _online, _now, new HashSet<SystemId> { Amarr });
     }
 
     [Fact]

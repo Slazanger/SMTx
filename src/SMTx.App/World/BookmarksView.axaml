@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:world="using:SMTx.App.World"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.World.BookmarksView"
+             x:DataType="world:BookmarksViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="0,8">
+      <TextBlock Margin="12" Text="{x:Static res:Strings.NoBookmarks}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding IsEmpty}" />
+      <world:RowList Name="BookmarkList" Items="{Binding Items}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
