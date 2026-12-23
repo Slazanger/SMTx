@@ -1,3 +1,4 @@
+using SMTx.App.World;
 using SMTx.Core.Intel;
 
 namespace SMTx.App.Live;
@@ -18,8 +19,9 @@ public sealed record LogSettings(
 /// <summary>What the lists of reports and game events show.</summary>
 /// <param name="Jumps">Only reports within this many jumps of a character. Null for all.</param>
 /// <param name="HideQuiet">Leave out questions and "clear".</param>
+/// <param name="Kills">Put kills near a character between the reports.</param>
 /// <param name="ShowCombat">For the game log.</param>
-public sealed record FeedSettings(int? Jumps = null, bool NearestFirst = false, bool HideQuiet = false, bool ShowCombat = true);
+public sealed record FeedSettings(int? Jumps = null, bool NearestFirst = false, bool HideQuiet = false, bool ShowCombat = true, bool Kills = true);
 
 /// <summary>How reports and characters look on the map.</summary>
 public sealed record LiveMapSettings(
@@ -34,8 +36,10 @@ public sealed record LiveMapSettings(
 
 /// <summary>What the app asks from the internet.</summary>
 /// <param name="Kills">Read every kill from zKillboard.</param>
-/// <param name="KillMinutes">How long a kill counts on the map.</param>
-public sealed record WorldSettings(bool Kills = true, int KillMinutes = WorldSettings.UsualMinutes)
+/// <param name="KillMinutes">How long a kill counts on the map and in the list.</param>
+/// <param name="Scope">Which kills are in the list.</param>
+/// <param name="Pods">Lists escape pods too.</param>
+public sealed record WorldSettings(bool Kills = true, int KillMinutes = WorldSettings.UsualMinutes, KillScope Scope = KillScope.Region, bool Pods = true)
 {
     public const int UsualMinutes = 30, FewestMinutes = 5, MostMinutes = 60;
 }

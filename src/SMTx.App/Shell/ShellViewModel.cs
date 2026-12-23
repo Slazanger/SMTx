@@ -14,6 +14,7 @@ using SMTx.App.Regions;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.Setup;
+using SMTx.App.World;
 using SMTx.Map;
 
 namespace SMTx.App.Shell;
@@ -26,7 +27,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly SettingsService _settings;
     private readonly SystemActions _actions;
 
-    public ShellViewModel(MapWorkspace maps, LiveData live, WorldData world, AlertService alerts, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform)
+    public ShellViewModel(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform)
     {
         _settings = settings;
         Navigation = navigation;
@@ -35,10 +36,13 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         var actions = _actions = new SystemActions(maps, navigation, services, text => Notice = text);
         Panels = new PanelSet(
             [
-                MapViewModel.Info(maps, actions, hasLogs),
+                MapViewModel.Info(maps, live, world, situation, actions, hasLogs),
                 RegionsViewModel.Info(maps, navigation),
-                DetailsViewModel.Info(maps, live, navigation, settings, actions),
-                IntelViewModel.Info(live, maps, navigation, settings, services),
+                DetailsViewModel.Info(maps, live, world, situation, navigation, settings, actions),
+                IntelViewModel.Info(live, world, situation, maps, navigation, settings, services),
+                KillsViewModel.Info(live, world, situation, maps, navigation, settings, services),
+                SovereigntyViewModel.Info(live, world, maps, navigation),
+                ConflictsViewModel.Info(world, maps, navigation),
                 CharactersViewModel.Info(live, maps, navigation, settings),
                 GameLogViewModel.Info(live, settings),
                 AlertsViewModel.Info(alerts, settings),

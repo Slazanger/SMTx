@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:world="using:SMTx.App.World"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.World.KillsView"
+             x:DataType="world:KillsViewModel">
+  <DockPanel>
+    <WrapPanel DockPanel.Dock="Top" Margin="8" ItemSpacing="8" LineSpacing="4">
+      <CheckBox Name="OnBox" IsChecked="{Binding IsOn}"><TextBlock Text="{x:Static res:Strings.KillsOn}" TextWrapping="Wrap" /></CheckBox>
+      <ComboBox Name="ScopeBox" ItemsSource="{Binding Scopes}" SelectedItem="{Binding Scope}" AutomationProperties.Name="{x:Static res:Strings.RuleWhere}" />
+      <CheckBox Name="PodBox" IsChecked="{Binding ShowPods}"><TextBlock Text="{x:Static res:Strings.KillsPods}" TextWrapping="Wrap" /></CheckBox>
+      <StackPanel Orientation="Horizontal" Spacing="6">
+        <TextBlock Text="{x:Static res:Strings.KillMinutes}" VerticalAlignment="Center" TextWrapping="Wrap" />
+        <NumericUpDown Value="{Binding Minutes}" Minimum="{x:Static world:KillsViewModel.FewestMinutes}" Maximum="{x:Static world:KillsViewModel.MostMinutes}" Increment="5" FormatString="0" MinWidth="120"
+                       AutomationProperties.Name="{x:Static res:Strings.KillMinutes}" />
+      </StackPanel>
+    </WrapPanel>
+    <ScrollViewer>
+      <StackPanel Spacing="4">
+        <StackPanel IsVisible="{Binding HasGuesses}" Spacing="2" Margin="0,0,0,8">
+          <TextBlock Text="{x:Static res:Strings.KillGuesses}" Opacity="0.7" TextWrapping="Wrap" Margin="12,0" />
+          <world:RowList Name="GuessList" Items="{Binding Guesses}" />
+        </StackPanel>
+        <TextBlock Name="EmptyText" Margin="12" Text="{Binding Empty}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <world:RowList Name="KillList" Items="{Binding Items}" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

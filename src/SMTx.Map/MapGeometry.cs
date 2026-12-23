@@ -10,7 +10,8 @@ public readonly record struct Mark(SKRect Box, float From, float Until)
 }
 
 /// <summary>An area's name, and where it stands in the layout.</summary>
-public readonly record struct AreaName(string Text, SKPoint Place, Mark Mark);
+/// <param name="Constellation">Null for a region.</param>
+public readonly record struct AreaName(string Text, SKPoint Place, Mark Mark, ConstellationId? Constellation = null);
 
 /// <summary>
 /// A label at a system whose gate leads far across the map to another region. It says where the gate goes, so that nobody has
@@ -98,6 +99,7 @@ public sealed class MapGeometry
         foreach (int i in order)
         {
             badges.Add(i, BadgeBox(i, pill), 0);
+            badges.Add(i, KillBox(pill), 0);
         }
 
         // Then away from where a neighbour's hostiles would show, if that costs no name anything. Being there comes first.
@@ -121,10 +123,13 @@ public sealed class MapGeometry
         var inRegion = Enumerable.Range(0, count).ToLookup(i => scene.Systems[i].Region);
         var language = text.Language;
         LocalConstellationNames = LocalNames(beside, constellations.Select(c => (c.Name.In(language), inConstellation[c.Id].ToArray())), close);
-        ConstellationNames = AreaNames(constellations.Select(c => (c.Name.In(language), inConstellation[c.Id].ToArray())), TextStyle.ConstellationName,
-            DetailLevels.StartOf(DetailLevel.WideRegion, Layout), region);
-        RegionNames = AreaNames(scene.Data.Regions.Where(r => !r.Hidden).Select(r => (r.Name.In(language), inRegion[r.Id].ToArray())), TextStyle.RegionName,
-            0.2f / Layout.Spacing, DetailLevels.StartOf(DetailLevel.WideRegion, Layout) * 1.25f);
+
+        // With room for a total behind each name.
+        float total = text.Measure("99.9k", TextStyle.Value).Width + 5;
+        ConstellationNames = AreaNames(constellations.Select(c => (c.Name.In(language), (ConstellationId?)c.Id, inConstellation[c.Id].ToArray())), TextStyle.ConstellationName,
+            DetailLevels.StartOf(DetailLevel.WideRegion, Layout), region, total);
+        RegionNames = AreaNames(scene.Data.Regions.Where(r => !r.Hidden).Select(r => (r.Name.In(language), (ConstellationId?)null, inRegion[r.Id].ToArray())), TextStyle.RegionName,
+            0.2f / Layout.Spacing, DetailLevels.StartOf(DetailLevel.WideRegion, Layout) * 1.25f, 0);
     }
 
     public MapScene Scene { get; }
@@ -193,6 +198,23 @@ public sealed class MapGeometry
         float over = Math.Min(body.Width / 4, 4), down = Math.Min(body.Height / 4, 3);
         bool nameAbove = Names[system].Box is { Height: > 0 } name && name.Bottom <= -PillSize.Height / 2 && body.Height < CardSize.Height;
         return SKRect.Create(body.Right - over, nameAbove ? -BadgeSize.Height / 2 : body.Top - BadgeSize.Height + down, BadgeSize.Width, BadgeSize.Height);
+    }
+
+    /// <summary>Where kills are shown: on the top left corner of a body.</summary>
+    public SKRect KillBox(SKRect body)
+    {
+        float over = Math.Min(body.Width / 4, 4), down = Math.Min(body.Height / 4, 3);
+        return SKRect.Create(body.Left + over - BadgeSize.Width, body.Top - BadgeSize.Height + down, BadgeSize.Width, BadgeSize.Height);
+    }
+
+    /// <summary>Where the size of a gang is shown: on the bottom left corner of a body.</summary>
+    public SKRect GangBox(SKRect body) => KillBox(body) with { Top = body.Bottom - 3, Bottom = body.Bottom - 3 + BadgeSize.Height };
+
+    /// <summary>Where the player's own flag stands: on the bottom right corner of a body.</summary>
+    public SKRect FlagBox(SKRect body)
+    {
+        float size = (body.Width <= DotRadius * 2 ? 9 : 12) * Text.Size;
+        return SKRect.Create(body.Right - 3, body.Bottom - (size / 2), size, size);
     }
 
     /// <summary>The boxes that stand for a system, each with the scales at which it does.</summary>
@@ -406,7 +428,7 @@ public sealed class MapGeometry
     }
 
     /// <summary>Puts each name on the middle of its area. The names only avoid each other.</summary>
-    private AreaName[] AreaNames(IEnumerable<(string Text, int[] Systems)> areas, TextStyle style, float earliest, float until)
+    private AreaName[] AreaNames(IEnumerable<(string Text, ConstellationId? Constellation, int[] Systems)> areas, TextStyle style, float earliest, float until, float after)
     {
         var all = areas.OrderByDescending(area => area.Systems.Length).ToArray();
         var places = new MapLayout(Layout.Kind, [.. all.Select(area => Middle(area.Systems))]);
@@ -415,8 +437,8 @@ public sealed class MapGeometry
         {
             var size = Text.Measure(area.Text, style);
             var placed = declutter.Place(i, [.. new[] { 0, -0.8f, 0.8f, -1.6f, 1.6f }.Select(lines =>
-                SKRect.Create(-size.Width / 2, (size.Height * lines) - (size.Height / 2), size.Width, size.Height))]);
-            return new AreaName(area.Text, places.Points[i], new Mark(placed.Box, placed.From, until));
+                SKRect.Create(-size.Width / 2, (size.Height * lines) - (size.Height / 2), size.Width + after, size.Height))]);
+            return new AreaName(area.Text, places.Points[i], new Mark(placed.Box with { Right = placed.Box.Right - after }, placed.From, until), area.Constellation);
         })];
     }
 }

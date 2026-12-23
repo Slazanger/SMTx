@@ -7,7 +7,9 @@ using SMTx.App.Maps;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
+using SMTx.App.World;
 using SMTx.Core.Maps;
+using SMTx.Core.Organisations;
 using SMTx.Map;
 
 namespace SMTx.App.Details;
@@ -23,22 +25,41 @@ public sealed partial class DetailsViewModel : PanelViewModel
 {
     private readonly MapWorkspace _maps;
     private readonly LiveData _live;
+    private readonly WorldData _world;
+    private readonly Situation _situation;
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
 
-    public DetailsViewModel(string id, MapWorkspace maps, LiveData live, Navigation navigation, SettingsService settings, SystemActions actions)
+    public DetailsViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, Situation situation, Navigation navigation, SettingsService settings, SystemActions actions)
         : base(id)
     {
-        (_maps, _live, _navigation, _settings, Actions) = (maps, live, navigation, settings, actions);
+        (_maps, _live, _world, _situation, _navigation, _settings, Actions) = (maps, live, world, situation, navigation, settings, actions);
+        world.Changed += OnWorldChanged;
+        situation.KillsChanged += TellNews;
+        situation.StandingsChanged += TellNews;
         navigation.SelectionChanged += OnSelectionChanged;
         settings.Changed += OnSettingsChanged;
         live.IntelChanged += OnIntelChanged;
         OnDispose(() =>
         {
+            world.Changed -= OnWorldChanged;
+            situation.KillsChanged -= TellNews;
+            situation.StandingsChanged -= TellNews;
             navigation.SelectionChanged -= OnSelectionChanged;
             settings.Changed -= OnSettingsChanged;
             live.IntelChanged -= OnIntelChanged;
         });
+
+        void OnWorldChanged(WorldParts parts) => TellNews();
+
+        void TellNews()
+        {
+            if (IsShown)
+            {
+                OnPropertyChanged(nameof(News));
+                OnPropertyChanged(nameof(HasNews));
+            }
+        }
 
         void OnIntelChanged()
         {
@@ -50,8 +71,8 @@ public sealed partial class DetailsViewModel : PanelViewModel
         void OnSettingsChanged(AppSettings before) => OnPropertyChanged(nameof(Neighbours));
     }
 
-    public static PanelInfo Info(MapWorkspace maps, LiveData live, Navigation navigation, SettingsService settings, SystemActions actions) => new(
-        "details", () => Strings.PanelDetails, Icons.Details, id => new DetailsViewModel(id, maps, live, navigation, settings, actions));
+    public static PanelInfo Info(MapWorkspace maps, LiveData live, WorldData world, Situation situation, Navigation navigation, SettingsService settings, SystemActions actions) => new(
+        "details", () => Strings.PanelDetails, Icons.Details, id => new DetailsViewModel(id, maps, live, world, situation, navigation, settings, actions));
 
     public SystemActions Actions { get; }
 
@@ -63,6 +84,11 @@ public sealed partial class DetailsViewModel : PanelViewModel
     public string? OtherName => System is { } system && Name != system.Name.English ? system.Name.English : null;
 
     public IReadOnlyList<Fact> Facts => System is { } system ? [.. FactsOf(system)] : [];
+
+    /// <summary>What goes on there, as far as it is known.</summary>
+    public IReadOnlyList<Fact> News => System is { } system ? [.. NewsOf(system)] : [];
+
+    public bool HasNews => News.Count > 0;
 
     public IReadOnlyList<Neighbour> Neighbours => System is not { } system ? [] :
     [
@@ -135,6 +161,81 @@ public sealed partial class DetailsViewModel : PanelViewModel
         foreach (var point in _maps.Data.PointsOfInterest.Where(point => point.System == system.Id))
         {
             yield return new(point.Kind == PointOfInterestKind.MarketHub ? Strings.MarketHub : Strings.PointOfInterest, Text(point.Description));
+        }
+    }
+
+    protected override IDisposable? Lease() =>
+        _world.Use(WorldParts.Activity | WorldParts.Sovereignty | WorldParts.Campaigns | WorldParts.War | WorldParts.Incursions | WorldParts.Insurgencies);
+
+    protected override void OnShown() => OnPropertyChanged(string.Empty);
+
+    private IEnumerable<Fact> NewsOf(SolarSystem system)
+    {
+        var now = _situation.Moment;
+        if (_world.Activity is { } activity)
+        {
+            var hour = activity[system.Id];
+            yield return new(Strings.LastHour, string.Join('\n', new[]
+            {
+                Strings.Format(Strings.JumpsCount, hour.Jumps.ToString("N0", Strings.Culture)),
+                Strings.Format(Strings.ShipsAndPods, hour.ShipKills, hour.PodKills),
+                Strings.Format(Strings.NpcKillsCount, hour.NpcKills.ToString("N0", Strings.Culture)) + (_world.NpcChange?.GetValueOrDefault(system.Id) is { } change ? $" ({WorldText.Signed(change)})" : ""),
+            }));
+        }
+
+        if (_situation.Kills.Systems.TryGetValue(system.Id, out var kills))
+        {
+            yield return new(Strings.LensIntel, $"{Strings.Format(Strings.ShipsAndPods, kills.Ships, kills.Pods)} · {kills.Last.ToLocalTime().ToString("t", Strings.Culture)}");
+        }
+
+        foreach (var camp in _situation.Kills.Camps.Where(camp => camp.System == system.Id))
+        {
+            string dangers = WorldText.Dangers(camp);
+            yield return new(Strings.PossibleCamp, $"{_maps.Name(camp.Gate)}: {Strings.Format(Strings.CampSays, camp.Victims, camp.Pilots)}{(dangers.Length > 0 ? $" · {dangers}" : "")}");
+        }
+
+        if (_world.Sovereignty?.Find(system.Id) is { } claim)
+        {
+            if (WorldText.Owner(claim, _maps, _world) is { } owner)
+            {
+                yield return new(Strings.GroundOwner, owner + (claim.IsCapital ? $"\n{Strings.OwnerCapital}" : ""));
+            }
+
+            if (claim.Alliance is not null && _situation.Standings is { } standings)
+            {
+                double? standing = standings.Of(claim.Alliance, claim.Corporation);
+                yield return new(Strings.GroundStandings, $"{WorldText.Of(Standings.LevelOf(standing))}{(standing is { } value ? $" ({value.ToString("+0.#;−0.#;0", Strings.Culture)})" : "")}");
+            }
+
+            if (claim.Defence is { } defence)
+            {
+                yield return new(Strings.Defence, $"{defence.ToString("0.0", Strings.Culture)}\n{Strings.Format(Strings.DefenceLevels, claim.Strategic, claim.Military, claim.Industrial)}");
+            }
+
+            if (WorldText.Timer(claim, now) is { } timer)
+            {
+                yield return new(Strings.Vulnerable, timer);
+            }
+        }
+
+        foreach (var campaign in (_world.Campaigns?.Campaigns ?? []).Where(campaign => campaign.System == system.Id))
+        {
+            yield return new(Strings.Campaign, $"{WorldText.Of(campaign.Kind)}\n{WorldText.State(campaign, now)}");
+        }
+
+        if (_world.War?.Systems.GetValueOrDefault(system.Id) is { } war)
+        {
+            yield return new(Strings.LensWar, $"{_maps.Name(war.Occupier)} · {(war.Contest == Core.Factions.Contest.Vulnerable ? Strings.WarVulnerable : WorldText.Of(war.Position))}\n{Strings.Format(Strings.WarProgress, WorldText.Percent(war.Progress))}");
+        }
+
+        foreach (var incursion in (_world.Incursions?.Incursions ?? []).Where(incursion => incursion.Systems.Contains(system.Id)))
+        {
+            yield return new(Strings.Incursions, $"{WorldText.Of(incursion.State)} · {Strings.Format(Strings.IncursionInfluence, WorldText.Percent(incursion.Influence))}\n{Strings.Format(Strings.IncursionStaging, _maps.Name(incursion.Staging))}");
+        }
+
+        foreach (var insurgency in (_world.Insurgencies?.Insurgencies ?? []).SelectMany(insurgency => insurgency.Systems.Where(place => place.System == system.Id).Select(place => (insurgency.Pirates, Place: place))))
+        {
+            yield return new(Strings.Insurgencies, $"{_maps.Name(insurgency.Pirates)}\n{Strings.Format(Strings.CorruptionAndSuppression, WorldText.Percent(insurgency.Place.Corruption / 100), insurgency.Place.CorruptionStage, WorldText.Percent(insurgency.Place.Suppression / 100), insurgency.Place.SuppressionStage)}");
         }
     }
 

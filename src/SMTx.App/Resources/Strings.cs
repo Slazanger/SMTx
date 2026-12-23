@@ -532,6 +532,232 @@ public static class Strings
 
     public static string ServerHint => Get();
 
+    public static string ColourKill => Get();
+
+    public static string IskBillions => Get();
+
+    public static string IskMillions => Get();
+
+    public static string DaysHours => Get();
+
+    public static string HoursMinutes => Get();
+
+    public static string Minutes => Get();
+
+    public static string UnknownName => Get();
+
+    public static string UnknownShip => Get();
+
+    public static string Pod => Get();
+
+    public static string VulnerableNow => Get();
+
+    public static string VulnerableLater => Get();
+
+    public static string CampaignHub => Get();
+
+    public static string CampaignClaim => Get();
+
+    public static string CampaignStation => Get();
+
+    public static string CampaignFreeport => Get();
+
+    public static string CampaignOther => Get();
+
+    public static string StartsIn => Get();
+
+    public static string CampaignScore => Get();
+
+    public static string CampaignRunning => Get();
+
+    public static string IncursionEstablished => Get();
+
+    public static string IncursionMobilizing => Get();
+
+    public static string IncursionWithdrawing => Get();
+
+    public static string WarFrontline => Get();
+
+    public static string WarCommand => Get();
+
+    public static string WarRearguard => Get();
+
+    public static string WarVulnerable => Get();
+
+    public static string StandingTerrible => Get();
+
+    public static string StandingBad => Get();
+
+    public static string StandingNeutral => Get();
+
+    public static string StandingGood => Get();
+
+    public static string StandingExcellent => Get();
+
+    public static string Smartbombs => Get();
+
+    public static string Bubbles => Get();
+
+    public static string LensNoInternet => Get();
+
+    public static string LensWaiting => Get();
+
+    public static string LensNeedsSignIn => Get();
+
+    public static string LensNeedsHour => Get();
+
+    public static string ShipsAndPods => Get();
+
+    public static string ChangeShort => Get();
+
+    public static string SuppressionShort => Get();
+
+    public static string PanelKills => Get();
+
+    public static string PanelSovereignty => Get();
+
+    public static string PanelConflicts => Get();
+
+    public static string KillsInRegion => Get();
+
+    public static string KillsEverywhere => Get();
+
+    public static string KillsOff => Get();
+
+    public static string KillsNothingYet => Get();
+
+    public static string KillsAllHidden => Get();
+
+    public static string KilledBy => Get();
+
+    public static string CampAt => Get();
+
+    public static string CampSays => Get();
+
+    public static string GangIn => Get();
+
+    public static string GangSays => Get();
+
+    public static string KillGuesses => Get();
+
+    public static string KillsOn => Get();
+
+    public static string KillsPods => Get();
+
+    public static string KillMinutes => Get();
+
+    public static string NoCampaigns => Get();
+
+    public static string Defender => Get();
+
+    public static string NothingNow => Get();
+
+    public static string Incursions => Get();
+
+    public static string Insurgencies => Get();
+
+    public static string MilitiaSays => Get();
+
+    public static string WarProgress => Get();
+
+    public static string WarContested => Get();
+
+    public static string IncursionInfluence => Get();
+
+    public static string IncursionStaging => Get();
+
+    public static string IncursionBoss => Get();
+
+    public static string InsurgencyCorruption => Get();
+
+    public static string InsurgencySuppression => Get();
+
+    public static string LensName => Get();
+
+    public static string GroundName => Get();
+
+    public static string LensSecurity => Get();
+
+    public static string LensIntel => Get();
+
+    public static string LensRatting => Get();
+
+    public static string LensTravel => Get();
+
+    public static string LensSovereignty => Get();
+
+    public static string LensWar => Get();
+
+    public static string LensInsurgency => Get();
+
+    public static string LensSecurityHint => Get();
+
+    public static string LensIntelHint => Get();
+
+    public static string LensRattingHint => Get();
+
+    public static string LensTravelHint => Get();
+
+    public static string LensSovereigntyHint => Get();
+
+    public static string LensWarHint => Get();
+
+    public static string LensInsurgencyHint => Get();
+
+    public static string GroundNone => Get();
+
+    public static string GroundOwner => Get();
+
+    public static string GroundStandings => Get();
+
+    public static string GroundTimers => Get();
+
+    public static string GroundIncursions => Get();
+
+    public static string GroundNpcChange => Get();
+
+    public static string GroundOccupier => Get();
+
+    public static string GroundNoneHint => Get();
+
+    public static string GroundOwnerHint => Get();
+
+    public static string GroundStandingsHint => Get();
+
+    public static string GroundTimersHint => Get();
+
+    public static string GroundIncursionsHint => Get();
+
+    public static string GroundNpcChangeHint => Get();
+
+    public static string GroundOccupierHint => Get();
+
+    public static string LastHour => Get();
+
+    public static string JumpsCount => Get();
+
+    public static string NpcKillsCount => Get();
+
+    public static string PossibleCamp => Get();
+
+    public static string OwnerCapital => Get();
+
+    public static string Defence => Get();
+
+    public static string DefenceLevels => Get();
+
+    public static string Vulnerable => Get();
+
+    public static string Campaign => Get();
+
+    public static string CorruptionAndSuppression => Get();
+
+    public static string PodKill => Get();
+
+    public static string ShipKill => Get();
+
+    public static string FeedKills => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

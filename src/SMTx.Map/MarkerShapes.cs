@@ -3,6 +3,9 @@ namespace SMTx.Map;
 /// <summary>The outline of each marker as SVG path data in a box of 24 by 24, so that menus can show the same pictures as the map.</summary>
 public static class MarkerShapes
 {
+    /// <summary>A ribbon with a notch, for what the player marked.</summary>
+    public const string Bookmark = "M4 1 H20 V23 L12 16.5 L4 23 Z";
+
     public static string PathOf(MarkerIcon icon) => icon switch
     {
         // A star.

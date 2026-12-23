@@ -10,7 +10,7 @@ internal sealed class SpriteAtlas : IDisposable
 
     /// <summary>Every graphics card that can run the app has textures of this size. Larger ones may be refused.</summary>
     public const int MostWidth = 8192, MostHeight = 6144;
-    private const int UsualWidth = 4096;
+    private const int UsualWidth = 4096, OwnWidth = 2048;
     private const float IconPixels = 12;
 
     private readonly Dictionary<(string, TextStyle, uint), SKRect> _texts = [];
@@ -20,6 +20,8 @@ internal sealed class SpriteAtlas : IDisposable
     private bool _onGpu;
     private readonly int _width;
     private float _x, _y, _row;
+
+    private SpriteAtlas(float pixelScale, int width) => (PixelScale, _width) = (pixelScale, width);
 
     private SpriteAtlas(MapGeometrySet geometries, MapTheme theme, float pixelScale, int width)
     {
@@ -48,9 +50,15 @@ internal sealed class SpriteAtlas : IDisposable
         AddPill(Shapes.SquarePill, 2);
         foreach (var icon in Enum.GetValues<MarkerIcon>())
         {
-            AddShape(Shapes.Icon(icon), IconPixels * text.Size, IconPixels * text.Size, (canvas, box, paint) =>
+            AddPicture(Shapes.Icon(icon), IconPixels * text.Size, MarkerShapes.PathOf(icon));
+        }
+
+        // White with a dark edge, to be coloured when drawn.
+        void AddPicture(string name, float size, string outline)
+        {
+            AddShape(name, size, size, (canvas, box, paint) =>
             {
-                using var path = SKPath.ParseSvgPathData(MarkerShapes.PathOf(icon));
+                using var path = SKPath.ParseSvgPathData(outline);
                 box.Inflate(-pixelScale, -pixelScale);
                 canvas.Save();
                 canvas.Translate(box.Left, box.Top);
@@ -116,6 +124,8 @@ internal sealed class SpriteAtlas : IDisposable
 
         AddBadge(Shapes.Badge, SKColors.White, null);
         AddBadge(Shapes.HollowBadge, new SKColor(0xFF202020), null);
+        AddBadge(Shapes.KillBadge, SKColors.White, null, 3);
+        AddBadge(Shapes.HollowKillBadge, new SKColor(0xFF202020), null, 3);
         AddBadge(Shapes.ClearBadge, SKColors.White, "M7 12.5 L10.5 16 L17 8.5");
 
         // Softer towards the edge, so that it is seen as light and not as another mark.
@@ -129,11 +139,13 @@ internal sealed class SpriteAtlas : IDisposable
             paint.Shader.Dispose();
             canvas.Restore();
         });
+        AddPicture(Shapes.Camp, 13, "M12 3 A9 9 0 1 1 11.99 3 Z M12 6 A6 6 0 1 0 12.01 6 Z M12 10 A2 2 0 1 1 11.99 10 Z M10.9 0 H13.1 V5 H10.9 Z M10.9 19 H13.1 V24 H10.9 Z M0 10.9 H5 V13.1 H0 Z M19 10.9 H24 V13.1 H19 Z");
+        AddPicture(Shapes.Flag, 12, MarkerShapes.Bookmark);
         AddShape(Shapes.Ground, 48, 32, (canvas, box, paint) => canvas.DrawRoundRect(box, 9 * pixelScale, 9 * pixelScale, paint));
 
-        void AddBadge(string name, SKColor fill, string? sign) => AddShape(name, geometry.BadgeSize.Width, geometry.BadgeSize.Height, (canvas, box, paint) =>
+        void AddBadge(string name, SKColor fill, string? sign, float? round = null) => AddShape(name, geometry.BadgeSize.Width, geometry.BadgeSize.Height, (canvas, box, paint) =>
         {
-            float corner = box.Height / 2;
+            float corner = round * pixelScale ?? box.Height / 2;
             paint.Color = SKColors.Black;
             canvas.DrawRoundRect(box, corner, corner, paint);
             box.Inflate(-pixelScale, -pixelScale);
@@ -143,7 +155,7 @@ internal sealed class SpriteAtlas : IDisposable
             {
                 box.Inflate(-1.3f * pixelScale, -1.3f * pixelScale);
                 paint.Color = fill;
-                canvas.DrawRoundRect(box, corner - (2.3f * pixelScale), corner - (2.3f * pixelScale), paint);
+                canvas.DrawRoundRect(box, Math.Max(corner - (2.3f * pixelScale), 0), Math.Max(corner - (2.3f * pixelScale), 0), paint);
             }
 
             if (sign is not null)
@@ -212,7 +224,32 @@ internal sealed class SpriteAtlas : IDisposable
         return atlas;
     }
 
+    /// <summary>Only some texts, for what is not known when the map is made.</summary>
+    /// <param name="texts">With the colour of the text and of its edge.</param>
+    public static SpriteAtlas OfTexts(MapText fonts, float pixelScale, IReadOnlyList<(string Text, TextStyle Style, SKColor Colour, SKColor? Halo)> texts)
+    {
+        SpriteAtlas atlas;
+        float scale = pixelScale;
+        do
+        {
+            atlas = new SpriteAtlas(scale, OwnWidth);
+            foreach (var (text, style, colour, halo) in texts)
+            {
+                atlas.AddText(fonts, text, style, colour, halo);
+            }
+
+            scale *= 0.85f;
+        }
+        while (atlas.Height > MostHeight);
+
+        atlas.Paint();
+        return atlas;
+    }
+
     public int Height => (int)(_y + _row);
+
+    /// <summary>Where the picture was uploaded to. Null if the processor draws.</summary>
+    public GRContext? Gpu { get; private set; }
 
     /// <summary>Pixels of the image for each device-independent pixel.</summary>
     public float PixelScale { get; }
@@ -225,6 +262,7 @@ internal sealed class SpriteAtlas : IDisposable
     /// <summary>A shader over the image. Uploads it on first use: a plain image would be copied to the GPU on every frame.</summary>
     public SKShader CreateShader(GRContext? gpu)
     {
+        Gpu = gpu;
         if (gpu is not null && !_onGpu)
         {
             var uploaded = _image!.ToTextureImage(gpu, false);
@@ -304,7 +342,7 @@ internal sealed class SpriteAtlas : IDisposable
 
     private void Paint()
     {
-        using var surface = SKSurface.Create(new SKImageInfo(_width, Height, SKImageInfo.PlatformColorType, SKAlphaType.Premul));
+        using var surface = SKSurface.Create(new SKImageInfo(_width, Math.Max(Height, 1), SKImageInfo.PlatformColorType, SKAlphaType.Premul));
         surface.Canvas.Clear(SKColors.Transparent);
         foreach (var (place, draw) in _pending)
         {
@@ -318,7 +356,8 @@ internal sealed class SpriteAtlas : IDisposable
     public static class Shapes
     {
         public const string Dot = "dot", SquareDot = "square dot", Pill = "pill", SquarePill = "square pill", Card = "card", CardBar = "card bar",
-            Badge = "badge", HollowBadge = "hollow badge", ClearBadge = "clear badge", Glow = "glow", Ground = "ground";
+            Badge = "badge", HollowBadge = "hollow badge", ClearBadge = "clear badge", Glow = "glow", Ground = "ground",
+            KillBadge = "kill badge", HollowKillBadge = "hollow kill badge", Camp = "camp", Flag = "flag";
 
         public static string Icon(MarkerIcon icon) => $"icon {icon}";
 

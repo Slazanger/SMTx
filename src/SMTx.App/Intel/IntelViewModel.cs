@@ -6,7 +6,10 @@ using SMTx.App.Maps;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
+using SMTx.App.World;
+using SMTx.Core.Characters;
 using SMTx.Core.Intel;
+using SMTx.Core.Kills;
 using SMTx.Core.Maps;
 
 namespace SMTx.App.Intel;
@@ -27,38 +30,57 @@ public sealed record IntelItem(
     ImmutableArray<ImmutableArray<IntelWord>> Lines, IRelayCommand Show, IAsyncRelayCommand? OpenLink)
 {
     public bool HasLink => OpenLink is not null;
+
+    public bool IsKill { get; init; }
 }
 
 /// <summary>What the intel channels said, with the newest or the nearest first.</summary>
 public sealed partial class IntelViewModel : PanelViewModel
 {
+    /// <summary>With no distance chosen, kills are only of interest this near.</summary>
+    private const int KillJumps = 5;
+
     private const int Most = 250;
 
     private readonly LiveData _live;
+    private readonly WorldData _world;
+    private readonly Situation _situation;
     private readonly MapWorkspace _maps;
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
     private readonly ISystemServices _services;
 
-    public IntelViewModel(string id, LiveData live, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services)
+    public IntelViewModel(string id, LiveData live, WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services)
         : base(id)
     {
-        (_live, _maps, _navigation, _settings, _services) = (live, maps, navigation, settings, services);
+        (_live, _world, _situation, _maps, _navigation, _settings, _services) = (live, world, situation, maps, navigation, settings, services);
         Distances = [new(null, Strings.AnyDistance), .. new[] { 0, 2, 5, 10, 20 }.Select(jumps => new DistanceChoice(jumps, Strings.Format(Strings.WithinJumps, jumps)))];
         live.IntelChanged += Refresh;
         live.CharactersChanged += Refresh;
         live.StatusChanged += Refresh;
+        situation.KillsChanged += Refresh;
+        world.Changed += OnWorldChanged;
         OnDispose(() =>
         {
             live.IntelChanged -= Refresh;
             live.CharactersChanged -= Refresh;
             live.StatusChanged -= Refresh;
+            situation.KillsChanged -= Refresh;
+            world.Changed -= OnWorldChanged;
         });
         Refresh();
+
+        void OnWorldChanged(WorldParts parts)
+        {
+            if (parts.HasFlag(WorldParts.Names) && ShowKills)
+            {
+                Refresh();
+            }
+        }
     }
 
-    public static PanelInfo Info(LiveData live, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services) => new(
-        "intel", () => Strings.PanelIntel, Icons.Intel, id => new IntelViewModel(id, live, maps, navigation, settings, services), Capabilities.ClientLogs);
+    public static PanelInfo Info(LiveData live, WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services) => new(
+        "intel", () => Strings.PanelIntel, Icons.Intel, id => new IntelViewModel(id, live, world, situation, maps, navigation, settings, services), Capabilities.ClientLogs);
 
     [ObservableProperty]
     public partial IReadOnlyList<IntelItem> Items { get; private set; } = [];
@@ -93,6 +115,13 @@ public sealed partial class IntelViewModel : PanelViewModel
         set => Change(Feed with { HideQuiet = value });
     }
 
+    /// <summary>Kills near a character, between the reports.</summary>
+    public bool ShowKills
+    {
+        get => Feed.Kills;
+        set => Change(Feed with { Kills = value });
+    }
+
     private FeedSettings Feed => _settings.Current.Feed ?? new();
 
     /// <summary>What to say about a report in a word or two.</summary>
@@ -120,15 +149,33 @@ public sealed partial class IntelViewModel : PanelViewModel
         var shown = all.Select(report => (Report: report, Near: NearestTo(report)))
             .Where(item => Feed.Jumps is not { } most || item.Near is null || item.Near.Value.Jumps <= most)
             .Where(item => !Feed.HideQuiet || !(item.Report.IsQuestion || item.Report.IsClear))
-            .OrderByDescending(item => item.Report.Time).ThenByDescending(item => item.Report.Id);
+            .Select(item => (item.Report.Time, item.Near, Make: (Func<IntelItem>)(() => Make(item)))).Concat(NearKills()).OrderByDescending(item => item.Time);
 
         // Within the same distance the newest stays first. What nobody can place comes last.
-        Items = [.. (Feed.NearestFirst ? shown.OrderBy(item => item.Near?.Jumps ?? int.MaxValue) : (IEnumerable<(IntelReport Report, (string Name, int Jumps)? Near)>)shown).Take(Most).Select(Make)];
+        Items = [.. (Feed.NearestFirst ? shown.OrderBy(item => item.Near?.Jumps ?? int.MaxValue) : (IEnumerable<(DateTimeOffset Time, (string Name, int Jumps)? Near, Func<IntelItem> Make)>)shown).Take(Most).Select(item => item.Make())];
         Empty = Items.Count > 0 ? null
             : !all.IsEmpty ? Strings.IntelAllHidden
             : _live.Status.State == Core.Sources.SourceState.Live ? Strings.IntelNothingYet
             : SourcesViewModel.TextOf(_live.Status);
     }
+
+    private IEnumerable<(DateTimeOffset Time, (string Name, int Jumps)? Near, Func<IntelItem> Make)> NearKills()
+    {
+        foreach (var kill in Feed.Kills ? _situation.Kills.Kills : [])
+        {
+            if (_live.NearestTo(kill.System) is { } near && near.Jumps <= (Feed.Jumps ?? KillJumps))
+            {
+                yield return (kill.Time, (near.Character.Name, near.Jumps), () => Make(kill, near));
+            }
+        }
+    }
+
+    private IntelItem Make(Kill kill, (Character Character, int Jumps) near) => new(
+        -kill.Id, kill.Time.ToLocalTime().ToString("t", Strings.Culture), Strings.SourceKills, WorldText.Of(kill.Victim, _maps, _world), NameOf(kill.System),
+        Strings.Format(Strings.JumpsFrom, near.Jumps, near.Character.Name), kill.IsPod ? Strings.PodKill : Strings.ShipKill, IsHostile: false, IsClear: false, IsOld: false,
+        [[new IntelWord(WorldText.Ship(kill, _maps, _world), IntelPartKind.Ship, false), new IntelWord($" · {WorldText.Isk(kill.Value)}", IntelPartKind.Text, false)]],
+        new RelayCommand(() => Show(kill.System)), new AsyncRelayCommand(() => _services.OpenAsync(KillsViewModel.PageOf(kill))))
+    { IsKill = true };
 
     private (string Name, int Jumps)? NearestTo(IntelReport report)
     {

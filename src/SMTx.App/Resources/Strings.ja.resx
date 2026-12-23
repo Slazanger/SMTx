@@ -783,4 +783,343 @@
   <data name="ServerHint" xml:space="preserve">
     <value>Tranquility、バージョン {0}、{1} から稼働中 (EVE時間)</value>
   </data>
+  <data name="ColourKill" xml:space="preserve">
+    <value>キル、キャンプ、ギャング</value>
+  </data>
+  <data name="IskBillions" xml:space="preserve">
+    <value>{0} B ISK</value>
+  </data>
+  <data name="IskMillions" xml:space="preserve">
+    <value>{0} M ISK</value>
+  </data>
+  <data name="DaysHours" xml:space="preserve">
+    <value>{0}日{1}時間</value>
+  </data>
+  <data name="HoursMinutes" xml:space="preserve">
+    <value>{0}時間{1}分</value>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>{0}分</value>
+  </data>
+  <data name="UnknownName" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="UnknownShip" xml:space="preserve">
+    <value>艦船以外</value>
+  </data>
+  <data name="Pod" xml:space="preserve">
+    <value>カプセル</value>
+  </data>
+  <data name="VulnerableNow" xml:space="preserve">
+    <value>現在、{0} まで (EVE時間)、残り {1}</value>
+  </data>
+  <data name="VulnerableLater" xml:space="preserve">
+    <value>{0} から {1} (EVE時間)、あと {2}</value>
+  </data>
+  <data name="CampaignHub" xml:space="preserve">
+    <value>領有権ハブ</value>
+  </data>
+  <data name="CampaignClaim" xml:space="preserve">
+    <value>領有権主張ユニット</value>
+  </data>
+  <data name="CampaignStation" xml:space="preserve">
+    <value>ステーション防衛</value>
+  </data>
+  <data name="CampaignFreeport" xml:space="preserve">
+    <value>ステーション自由港</value>
+  </data>
+  <data name="CampaignOther" xml:space="preserve">
+    <value>ストラクチャーをめぐる戦い</value>
+  </data>
+  <data name="StartsIn" xml:space="preserve">
+    <value>{0}後に開始、{1} (EVE時間)</value>
+  </data>
+  <data name="CampaignScore" xml:space="preserve">
+    <value>進行中。防衛側 {0}</value>
+  </data>
+  <data name="CampaignRunning" xml:space="preserve">
+    <value>進行中</value>
+  </data>
+  <data name="IncursionEstablished" xml:space="preserve">
+    <value>確立</value>
+  </data>
+  <data name="IncursionMobilizing" xml:space="preserve">
+    <value>動員中</value>
+  </data>
+  <data name="IncursionWithdrawing" xml:space="preserve">
+    <value>撤退中</value>
+  </data>
+  <data name="WarFrontline" xml:space="preserve">
+    <value>最前線</value>
+  </data>
+  <data name="WarCommand" xml:space="preserve">
+    <value>指揮作戦</value>
+  </data>
+  <data name="WarRearguard" xml:space="preserve">
+    <value>後衛</value>
+  </data>
+  <data name="WarVulnerable" xml:space="preserve">
+    <value>脆弱</value>
+  </data>
+  <data name="StandingTerrible" xml:space="preserve">
+    <value>最悪</value>
+  </data>
+  <data name="StandingBad" xml:space="preserve">
+    <value>悪い</value>
+  </data>
+  <data name="StandingNeutral" xml:space="preserve">
+    <value>中立</value>
+  </data>
+  <data name="StandingGood" xml:space="preserve">
+    <value>良好</value>
+  </data>
+  <data name="StandingExcellent" xml:space="preserve">
+    <value>最高</value>
+  </data>
+  <data name="Smartbombs" xml:space="preserve">
+    <value>スマートボム</value>
+  </data>
+  <data name="Bubbles" xml:space="preserve">
+    <value>ワープバブル</value>
+  </data>
+  <data name="LensNoInternet" xml:space="preserve">
+    <value>インターネットに接続できません</value>
+  </data>
+  <data name="LensWaiting" xml:space="preserve">
+    <value>データを待っています</value>
+  </data>
+  <data name="LensNeedsSignIn" xml:space="preserve">
+    <value>スタンディングにはログインしたキャラクターが必要です</value>
+  </data>
+  <data name="LensNeedsHour" xml:space="preserve">
+    <value>EVEの集計は1時間ごとです。2回目の集計後に変化が分かります</value>
+  </data>
+  <data name="ShipsAndPods" xml:space="preserve">
+    <value>艦船 {0}、ポッド {1}</value>
+  </data>
+  <data name="ChangeShort" xml:space="preserve">
+    <value>1時間で {0}</value>
+  </data>
+  <data name="SuppressionShort" xml:space="preserve">
+    <value>鎮圧 {0}</value>
+  </data>
+  <data name="PanelKills" xml:space="preserve">
+    <value>キル</value>
+  </data>
+  <data name="PanelSovereignty" xml:space="preserve">
+    <value>領有権戦</value>
+  </data>
+  <data name="PanelConflicts" xml:space="preserve">
+    <value>紛争</value>
+  </data>
+  <data name="KillsInRegion" xml:space="preserve">
+    <value>地図のリージョン内</value>
+  </data>
+  <data name="KillsEverywhere" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="KillsOff" xml:space="preserve">
+    <value>キルの読み込みはオフです</value>
+  </data>
+  <data name="KillsNothingYet" xml:space="preserve">
+    <value>まだキルはありません。発生すると表示されます</value>
+  </data>
+  <data name="KillsAllHidden" xml:space="preserve">
+    <value>キルはありますが、上で選んだ範囲にはありません</value>
+  </data>
+  <data name="KilledBy" xml:space="preserve">
+    <value>{0} による。攻撃者: {1}</value>
+  </data>
+  <data name="CampAt" xml:space="preserve">
+    <value>キャンプの可能性: {0}、{1} 行きゲート</value>
+  </data>
+  <data name="CampSays" xml:space="preserve">
+    <value>被害 {0}、パイロット {1}</value>
+  </data>
+  <data name="GangIn" xml:space="preserve">
+    <value>ギャングの可能性、最後の場所 {0}</value>
+  </data>
+  <data name="GangSays" xml:space="preserve">
+    <value>パイロット {0}、キル {1}、{2} など</value>
+  </data>
+  <data name="KillGuesses" xml:space="preserve">
+    <value>キルからの推測なので、間違いの可能性があります</value>
+  </data>
+  <data name="KillsOn" xml:space="preserve">
+    <value>zKillboardからキルを読む</value>
+  </data>
+  <data name="KillsPods" xml:space="preserve">
+    <value>ポッドも</value>
+  </data>
+  <data name="KillMinutes" xml:space="preserve">
+    <value>キルを表示する分数</value>
+  </data>
+  <data name="NoCampaigns" xml:space="preserve">
+    <value>現在、領有権戦はありません</value>
+  </data>
+  <data name="Defender" xml:space="preserve">
+    <value>防衛側: {0}</value>
+  </data>
+  <data name="NothingNow" xml:space="preserve">
+    <value>現在はありません</value>
+  </data>
+  <data name="Incursions" xml:space="preserve">
+    <value>インカージョン</value>
+  </data>
+  <data name="Insurgencies" xml:space="preserve">
+    <value>反乱</value>
+  </data>
+  <data name="MilitiaSays" xml:space="preserve">
+    <value>システム {0}、最前線 {1}、敵から奪取 {2}</value>
+  </data>
+  <data name="WarProgress" xml:space="preserve">
+    <value>争奪度: {0}</value>
+  </data>
+  <data name="WarContested" xml:space="preserve">
+    <value>最も争われているシステム</value>
+  </data>
+  <data name="IncursionInfluence" xml:space="preserve">
+    <value>影響度 {0}</value>
+  </data>
+  <data name="IncursionStaging" xml:space="preserve">
+    <value>拠点 {0}</value>
+  </data>
+  <data name="IncursionBoss" xml:space="preserve">
+    <value>ボス出現中</value>
+  </data>
+  <data name="InsurgencyCorruption" xml:space="preserve">
+    <value>完全に腐敗: {0}/{1}</value>
+  </data>
+  <data name="InsurgencySuppression" xml:space="preserve">
+    <value>完全に鎮圧: {0}/{1}</value>
+  </data>
+  <data name="LensName" xml:space="preserve">
+    <value>各システムの値</value>
+  </data>
+  <data name="GroundName" xml:space="preserve">
+    <value>背景</value>
+  </data>
+  <data name="LensSecurity" xml:space="preserve">
+    <value>セキュリティ</value>
+  </data>
+  <data name="LensIntel" xml:space="preserve">
+    <value>最近のキル</value>
+  </data>
+  <data name="LensRatting" xml:space="preserve">
+    <value>NPCキル</value>
+  </data>
+  <data name="LensTravel" xml:space="preserve">
+    <value>ジャンプ</value>
+  </data>
+  <data name="LensSovereignty" xml:space="preserve">
+    <value>領有権 (ADM)</value>
+  </data>
+  <data name="LensWar" xml:space="preserve">
+    <value>勢力戦争</value>
+  </data>
+  <data name="LensInsurgency" xml:space="preserve">
+    <value>腐敗</value>
+  </data>
+  <data name="LensSecurityHint" xml:space="preserve">
+    <value>セキュリティステータス</value>
+  </data>
+  <data name="LensIntelHint" xml:space="preserve">
+    <value>最近失われた艦船とポッド。損失のないシステムは灰色</value>
+  </data>
+  <data name="LensRattingHint" xml:space="preserve">
+    <value>EVEが最後に集計した1時間に倒されたNPC</value>
+  </data>
+  <data name="LensTravelHint" xml:space="preserve">
+    <value>EVEが最後に集計した1時間にゲートを通った艦船</value>
+  </data>
+  <data name="LensSovereigntyHint" xml:space="preserve">
+    <value>システムの防御度。1 (緑、攻めやすい) から 6 (赤)</value>
+  </data>
+  <data name="LensWarHint" xml:space="preserve">
+    <value>システムの争奪度 (%)。色は占領勢力</value>
+  </data>
+  <data name="LensInsurgencyHint" xml:space="preserve">
+    <value>海賊によるシステムの腐敗度 (%)</value>
+  </data>
+  <data name="GroundNone" xml:space="preserve">
+    <value>背景なし</value>
+  </data>
+  <data name="GroundOwner" xml:space="preserve">
+    <value>所有者</value>
+  </data>
+  <data name="GroundStandings" xml:space="preserve">
+    <value>スタンディング</value>
+  </data>
+  <data name="GroundTimers" xml:space="preserve">
+    <value>タイマーと攻防戦</value>
+  </data>
+  <data name="GroundIncursions" xml:space="preserve">
+    <value>インカージョン</value>
+  </data>
+  <data name="GroundNpcChange" xml:space="preserve">
+    <value>NPCキルの変化</value>
+  </data>
+  <data name="GroundOccupier" xml:space="preserve">
+    <value>勢力戦争の陣営</value>
+  </data>
+  <data name="GroundNoneHint" xml:space="preserve">
+    <value>システムの背景に何も表示しない</value>
+  </data>
+  <data name="GroundOwnerHint" xml:space="preserve">
+    <value>アライアンスや勢力ごとの色。名前はシステムパネルに表示</value>
+  </data>
+  <data name="GroundStandingsHint" xml:space="preserve">
+    <value>アクティブキャラクターから見た所有者。赤と橙は悪い、青は良い、灰色は中立</value>
+  </data>
+  <data name="GroundTimersHint" xml:space="preserve">
+    <value>赤は今攻撃可能、橙は30分以内。紫は進行中または間もなく始まる戦い</value>
+  </data>
+  <data name="GroundIncursionsHint" xml:space="preserve">
+    <value>インカージョン中のコンステレーション。拠点は濃い色</value>
+  </data>
+  <data name="GroundNpcChangeHint" xml:space="preserve">
+    <value>青は1時間前より増加、橙は減少。濃いほど変化が大きい</value>
+  </data>
+  <data name="GroundOccupierHint" xml:space="preserve">
+    <value>勢力戦争で各システムを占領している側。最前線は濃い色</value>
+  </data>
+  <data name="LastHour" xml:space="preserve">
+    <value>最後に集計された1時間</value>
+  </data>
+  <data name="JumpsCount" xml:space="preserve">
+    <value>ジャンプ: {0}</value>
+  </data>
+  <data name="NpcKillsCount" xml:space="preserve">
+    <value>NPCキル: {0}</value>
+  </data>
+  <data name="PossibleCamp" xml:space="preserve">
+    <value>ゲートキャンプの可能性</value>
+  </data>
+  <data name="OwnerCapital" xml:space="preserve">
+    <value>首都システム</value>
+  </data>
+  <data name="Defence" xml:space="preserve">
+    <value>防御 (ADM)</value>
+  </data>
+  <data name="DefenceLevels" xml:space="preserve">
+    <value>戦略 {0}、軍事 {1}、産業 {2}</value>
+  </data>
+  <data name="Vulnerable" xml:space="preserve">
+    <value>攻撃可能時間</value>
+  </data>
+  <data name="Campaign" xml:space="preserve">
+    <value>領有権戦</value>
+  </data>
+  <data name="CorruptionAndSuppression" xml:space="preserve">
+    <value>腐敗 {0} (段階 {1})、鎮圧 {2} (段階 {3})</value>
+  </data>
+  <data name="PodKill" xml:space="preserve">
+    <value>ポッド損失</value>
+  </data>
+  <data name="ShipKill" xml:space="preserve">
+    <value>艦船損失</value>
+  </data>
+  <data name="FeedKills" xml:space="preserve">
+    <value>近くのキル</value>
+  </data>
 </root>

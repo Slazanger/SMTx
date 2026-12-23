@@ -32,6 +32,7 @@ public sealed class LiveData : IDisposable
     private readonly Dictionary<SystemId, Dictionary<SystemId, int>> _distances = [];
     private readonly ITimer _timer;
     private IntelFilters _filters;
+    private DateTimeOffset? _moment;
     private int _untilSearch;
     private bool _searching, _disposed;
 
@@ -166,6 +167,16 @@ public sealed class LiveData : IDisposable
     /// <summary>Finds logs that can go. Deletes nothing.</summary>
     public Task<OldLogs?> FindOldLogsAsync(int days, CancellationToken cancel) =>
         Folder is { } folder ? Task.Run<OldLogs?>(() => OldLogs.Find(folder, TimeSpan.FromDays(days), Now), cancel) : Task.FromResult<OldLogs?>(null);
+
+    /// <summary>Shows the reports as they were at an earlier moment. Null for now. Characters stay where they are, because their way is not kept.</summary>
+    public void LookAt(DateTimeOffset? moment)
+    {
+        if (_moment != moment)
+        {
+            _moment = moment;
+            MakeMarks();
+        }
+    }
 
     /// <summary>Forgets every report.</summary>
     public void ClearIntel()
@@ -401,10 +412,10 @@ public sealed class LiveData : IDisposable
     /// <summary>Makes the marks of the map again, but keeps every part that is still the same, so that it is not drawn again.</summary>
     private void MakeMarks()
     {
-        var (ages, now, look) = (Look.ToAges(), Now, Look);
+        var (ages, now, look) = (Look.ToAges(), _moment ?? Now, Look);
         ImmutableArray<HostileMark> hostiles =
         [
-            .. Intel.Systems.Select(intel => (Intel: intel, Age: ages.Of(now - intel.Time))).Where(system => system.Age is not null)
+            .. (_moment is { } past ? Intel.At(past) : Intel).Systems.Select(intel => (Intel: intel, Age: ages.Of(now - intel.Time))).Where(system => system.Age is not null)
                 .Select(system => new HostileMark(system.Intel.System, system.Age!.Value, system.Intel.Hostiles, system.Intel.IsClear, system.Intel.IsGuess)),
         ];
         ImmutableArray<CharacterMark> characters =

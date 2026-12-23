@@ -42,6 +42,7 @@ public sealed record MapTheme
         Clear = new(0xFF2E9E4F),
         Character = new(0xFF00708A),
         DangerZone = new(0xFFE08A00),
+        Kill = new(0xFF8A2BE2),
         Selection = new(0xFF10161D),
         Hover = new(0xFF5C6B7C),
     };
@@ -84,6 +85,9 @@ public sealed record MapTheme
     public SKColor Character { get; init; } = new(0xFF3FE3F0);
 
     public SKColor DangerZone { get; init; } = new(0xFFFFA62B);
+
+    /// <summary>Destroyed ships, camps and gangs.</summary>
+    public SKColor Kill { get; init; } = new(0xFFBE7CFF);
 
     // From -1.0 and 0.0 up to 1.0: the colours that SMT uses.
     private static readonly SKColor[] Security =

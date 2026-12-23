@@ -1,0 +1,203 @@
+using SkiaSharp;
+
+namespace SMTx.Map;
+
+/// <summary>The ground under systems, in the colour of whoever holds them or of what goes on there. Neighbours of one colour join.</summary>
+internal sealed class GroundLayer : MapLayer
+{
+    private const float Reach = 11, ReachOfDot = 5;
+    private LineMesh? _gates;
+    private SpriteMesh? _places;
+
+    public static (Line[] Gates, Sprite[] Places) Items(MapGeometry geometry, SpriteAtlas atlas, LensView lens)
+    {
+        if (lens.Ground.IsEmpty)
+        {
+            return ([], []);
+        }
+
+        var colours = new Dictionary<int, SKColor>();
+        foreach (var mark in lens.Ground)
+        {
+            if (geometry.Scene.IndexOf(mark.System) is >= 0 and var i)
+            {
+                colours[i] = mark.Colour;
+            }
+        }
+
+        var layout = geometry.Layout;
+        var gates = geometry.Scene.Gates.Where(gate => colours.TryGetValue(gate.A, out var a) && colours.TryGetValue(gate.B, out var b) && a == b && !geometry.IsFar(gate))
+            .Select(gate => new Line(layout.Points[gate.A], layout.Points[gate.B], colours[gate.A], Reach));
+        var places = colours.SelectMany(place => geometry.Bodies(place.Key).Select(body =>
+        {
+            var box = body.Box;
+            float reach = body.From > 0 ? Reach : ReachOfDot;
+            box.Inflate(reach, reach);
+            return new Sprite(layout.Points[place.Key], box, atlas.Shape(SpriteAtlas.Shapes.Ground), place.Value, body.From, body.Until);
+        }));
+        return ([.. gates], [.. places]);
+    }
+
+    public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain)
+    {
+        _gates?.Draw(canvas, plain);
+        _places?.Draw(canvas, atlas);
+    }
+
+    protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Lens.Ground != now.Lens.Ground;
+
+    protected override void MakeItems(MapFrame frame, SpriteAtlas atlas)
+    {
+        var (gates, places) = Items(frame.Geometry, atlas, frame.Lens);
+        (_gates, _places) = (new LineMesh(gates), new SpriteMesh(places));
+    }
+
+    protected override void Build(MapFrame frame, bool snap)
+    {
+        _gates!.Build(frame.Camera.Scale, frame.PixelScale);
+        _places!.Build(frame.Camera.Scale, frame.PixelScale, snap: false, resting: snap);
+    }
+
+    protected override void DisposeMeshes()
+    {
+        _gates?.Dispose();
+        _places?.Dispose();
+    }
+}
+
+/// <summary>
+/// What a map says about each system: the dot, the pill and the bar of the card in the colour of the value, with the value on them. The texts of a lens are not
+/// known when the atlas is made, so it has a small one of its own.
+/// </summary>
+internal sealed class ValueLayer : MapLayer
+{
+    private readonly SKPaint _textPaint = new();
+    private SpriteMesh? _dots, _marks, _texts;
+    private SpriteAtlas? _own;
+
+    /// <param name="own">Holds the texts of the lens. Null for security, whose texts are in the usual atlas.</param>
+    public static (Sprite[] Dots, Sprite[] Marks, Sprite[] Texts) Items(MapGeometry geometry, MapTheme theme, SpriteAtlas atlas, LensView lens, SpriteAtlas? own)
+    {
+        var systems = geometry.Scene.Systems;
+        var points = geometry.Layout.Points;
+        var dots = new Sprite[systems.Length];
+        var marks = new List<Sprite>(systems.Length * 5);
+        var texts = new List<Sprite>();
+        var values = lens.Values.DistinctBy(value => value.System).ToDictionary(value => value.System);
+        var quiet = QuietColour(theme);
+        for (int i = 0; i < systems.Length; i++)
+        {
+            var system = systems[i];
+            var place = points[i];
+            LensValue? value = own is not null && values.TryGetValue(system.Id, out var known) ? known : null;
+            var colour = own is null ? MapTheme.Of(system.Security, geometry.Options) : value?.Colour ?? quiet;
+            bool stations = system.NpcStations > 0;
+
+            var dot = geometry.Dots[i];
+            var dotBox = dot.Box;
+            dotBox.Inflate(1, 1);
+            dots[i] = new Sprite(place, dotBox, atlas.Shape(stations ? SpriteAtlas.Shapes.SquareDot : SpriteAtlas.Shapes.Dot), colour, dot.From, dot.Until);
+
+            var pill = geometry.Pills[i];
+            var card = geometry.Cards[i];
+            var bar = card.Box with { Right = card.Box.Left + geometry.CardBar };
+            marks.Add(new Sprite(place, pill.Box, atlas.Shape(stations ? SpriteAtlas.Shapes.SquarePill : SpriteAtlas.Shapes.Pill), colour, pill.From, pill.Until));
+            marks.Add(new Sprite(place, bar, atlas.Shape(SpriteAtlas.Shapes.CardBar), colour, card.From, card.Until));
+            if (own is null || value is { Text.Length: > 0 })
+            {
+                string text = value?.Text ?? system.Security.ToShortText();
+                var size = geometry.Text.Measure(text, TextStyle.Value);
+                var (from, target) = own is null ? (atlas, marks) : (own, texts);
+                target.Add(TextSprite(from, place, Around(pill.Box, size), text, TextStyle.Value, MapTheme.TextOn(colour), pill.From, pill.Until));
+                target.Add(TextSprite(from, place, Around(bar, size), text, TextStyle.Value, MapTheme.TextOn(colour), card.From, card.Until));
+            }
+
+            // Below the name on the card.
+            string detail = value?.Extra ?? geometry.Scene.Data[system.Constellation].Name.In(geometry.Text.Language);
+            var detailSize = geometry.Text.Measure(detail, TextStyle.CardDetail);
+            var detailBox = SKRect.Create(bar.Right + 6, card.Box.Top + 5 + geometry.Text.LineHeight(TextStyle.SystemName), detailSize.Width, detailSize.Height);
+            if (value?.Extra is null)
+            {
+                marks.Add(TextSprite(atlas, place, detailBox, detail, TextStyle.CardDetail, theme.ConstellationName, card.From, card.Until));
+            }
+            else
+            {
+                texts.Add(TextSprite(own!, place, detailBox, detail, TextStyle.CardDetail, theme.SystemName, card.From, card.Until));
+            }
+        }
+
+        if (own is not null)
+        {
+            var totals = lens.Totals.DistinctBy(total => total.Constellation).ToDictionary(total => total.Constellation, total => total.Text);
+            foreach (var area in geometry.ConstellationNames)
+            {
+                if (totals.TryGetValue(area.Constellation!.Value, out string? text))
+                {
+                    var size = geometry.Text.Measure(text, TextStyle.Value);
+                    var box = SKRect.Create(area.Mark.Box.Right + 5, area.Mark.Box.MidY - (size.Height / 2), size.Width, size.Height);
+                    texts.Add(TextSprite(own, area.Place, box, text, TextStyle.Value, theme.SystemName, area.Mark.From, area.Mark.Until));
+                }
+            }
+        }
+
+        return (dots, [.. marks], [.. texts]);
+    }
+
+    /// <summary>For systems of which a lens says nothing.</summary>
+    public static SKColor QuietColour(MapTheme theme) => MapTheme.Mix(theme.Background, theme.ConstellationName, 0.4f);
+
+    /// <summary>The texts of a lens, each once. Null for security.</summary>
+    public static SpriteAtlas? AtlasFor(MapGeometry geometry, MapTheme theme, LensView lens, float pixelScale) => lens.Kind == LensKind.Security ? null
+        : SpriteAtlas.OfTexts(geometry.Text, pixelScale,
+        [
+            .. lens.Values.Select(value => (value.Text, TextStyle.Value, MapTheme.TextOn(value.Colour), (SKColor?)null)),
+            .. lens.Values.Where(value => value.Extra is not null).Select(value => (value.Extra!, TextStyle.CardDetail, theme.SystemName, (SKColor?)null)),
+            .. lens.Totals.Select(total => (total.Text, TextStyle.Value, theme.SystemName, (SKColor?)theme.Background)),
+        ]);
+
+    public override void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain)
+    {
+        _dots?.Draw(canvas, atlas);
+        _marks?.Draw(canvas, atlas);
+        if (_own is not null)
+        {
+            _texts?.Draw(canvas, _textPaint);
+        }
+    }
+
+    public override void Dispose()
+    {
+        base.Dispose();
+        _textPaint.Dispose();
+    }
+
+    protected override bool NeedsItems(MapFrame before, MapFrame now) =>
+        base.NeedsItems(before, now) || before.Lens.Kind != now.Lens.Kind || before.Lens.Values != now.Lens.Values || before.Lens.Totals != now.Lens.Totals;
+
+    protected override void MakeItems(MapFrame frame, SpriteAtlas atlas)
+    {
+        _own = AtlasFor(frame.Geometry, frame.Theme, frame.Lens, frame.PixelScale);
+        _textPaint.Shader = _own?.CreateShader(atlas.Gpu);
+        var (dots, marks, texts) = Items(frame.Geometry, frame.Theme, atlas, frame.Lens, _own);
+        (_dots, _marks, _texts) = (new SpriteMesh(dots), new SpriteMesh(marks), new SpriteMesh(texts));
+    }
+
+    protected override void Build(MapFrame frame, bool snap)
+    {
+        float scale = frame.Camera.Scale;
+        _dots!.Build(scale, frame.PixelScale, snap: false, resting: snap, frame.Geometry.DotGrowth(scale));
+        _marks!.Build(scale, frame.PixelScale, snap, resting: snap);
+        _texts!.Build(scale, frame.PixelScale, snap, resting: snap);
+    }
+
+    protected override void DisposeMeshes()
+    {
+        _dots?.Dispose();
+        _marks?.Dispose();
+        _texts?.Dispose();
+        _textPaint.Shader?.Dispose();
+        _textPaint.Shader = null;
+        _own?.Dispose();
+        _own = null;
+    }
+}

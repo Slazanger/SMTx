@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using SkiaSharp;
 using SMTx.Core.Intel;
 using SMTx.Core.Maps;
 
@@ -14,6 +15,20 @@ public readonly record struct HostileMark(SystemId System, IntelAge Age, int? Co
 /// <param name="HasWarning">Something happened to them that the player should look at.</param>
 public readonly record struct CharacterMark(SystemId System, string Name, bool IsOnline = true, bool IsActive = false, bool HasWarning = false);
 
+/// <param name="Count">Ships and pods that were destroyed lately.</param>
+public readonly record struct KillMark(SystemId System, int Count);
+
+/// <summary>Somebody probably waits at a gate.</summary>
+/// <param name="Gate">The system the gate leads to.</param>
+public readonly record struct CampMark(SystemId System, SystemId Gate);
+
+/// <summary>A group that moves around.</summary>
+/// <param name="Path">Where it was, the last place at the end. Compared by the array, like the marks themselves.</param>
+public readonly record struct GangMark(ImmutableArray<SystemId> Path, int Pilots);
+
+/// <summary>A system that the player marked.</summary>
+public readonly record struct BookmarkMark(SystemId System, SKColor Colour);
+
 /// <summary>
 /// What changes while the player watches. Never changes once made. Each part is compared by the array it is in, so keep the same array while
 /// it holds the same marks: only the layers whose array is another are made again.
@@ -21,5 +36,13 @@ public readonly record struct CharacterMark(SystemId System, string Name, bool I
 /// <param name="Danger">Every system in the danger zone of a character.</param>
 public sealed record LiveMarks(ImmutableArray<HostileMark> Hostiles, ImmutableArray<CharacterMark> Characters, ImmutableArray<SystemId> Danger)
 {
+    public ImmutableArray<KillMark> Kills { get; init; } = [];
+
+    public ImmutableArray<CampMark> Camps { get; init; } = [];
+
+    public ImmutableArray<GangMark> Gangs { get; init; } = [];
+
+    public ImmutableArray<BookmarkMark> Bookmarks { get; init; } = [];
+
     public static LiveMarks None { get; } = new([], [], []);
 }

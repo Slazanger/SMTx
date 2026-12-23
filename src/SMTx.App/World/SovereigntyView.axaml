@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:world="using:SMTx.App.World"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.World.SovereigntyView"
+             x:DataType="world:SovereigntyViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="0,8">
+      <TextBlock Name="EmptyText" Margin="12" Text="{Binding Empty}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <world:RowList Name="CampaignList" Items="{Binding Items}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

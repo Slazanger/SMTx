@@ -11,7 +11,7 @@ namespace SMTx.App.Settings;
 public sealed record SavedScheme(string Id, string Name, IReadOnlyDictionary<string, string> Colours);
 
 /// <summary>How one map panel was left. Without a scale it shows everything.</summary>
-public sealed record SavedMap(LayoutKind Layout, float X = 0, float Y = 0, float Scale = 0, bool Follow = false);
+public sealed record SavedMap(LayoutKind Layout, float X = 0, float Y = 0, float Scale = 0, bool Follow = false, LensKind Lens = LensKind.Security, GroundKind Ground = GroundKind.None);
 
 /// <summary>Size of the main window when it is not maximised.</summary>
 public sealed record SavedWindowSize(double Width, double Height, bool Maximised);

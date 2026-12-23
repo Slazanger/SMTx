@@ -24,6 +24,23 @@ internal static class LiveSample
                 new(near[Math.Min(6, near.Length - 1)], "Third Example", HasWarning: true),
                 new(near[Math.Min(9, near.Length - 1)], "Sleeping Example", IsOnline: false),
             ],
-            [.. jumps.Within(near[0], 3).Keys]);
+            [.. jumps.Within(near[0], 3).Keys])
+        {
+            Kills = [.. Enumerable.Range(0, Math.Min(reports, near.Length / 2)).Select(i => new KillMark(near[i * 2], (i % 5) switch { 0 => 14, 1 => 120, _ => i % 4 + 1 }))],
+            Camps = [.. data.Gates.Where(gate => gate.A == near[0]).Take(2).Select(gate => new CampMark(gate.A, gate.B))],
+            Gangs = [new([near[0], near[1], near[Math.Min(5, near.Length - 1)]], 12)],
+            Bookmarks = [.. near.Skip(3).Where((_, i) => i % 6 == 0).Take(10).Select((system, i) => new BookmarkMark(system, i % 2 == 0 ? new(0xFFFFD84D) : new(0xFF5FD38D)))],
+        };
     }
+
+    /// <summary>A value, one more text and a ground for every system, which is more than any subject has.</summary>
+    /// <param name="turn">Another one gives other values.</param>
+    public static LensView Lens(MapData data, LensKind kind, int turn = 0) => new(
+        kind,
+        [
+            .. data.Systems.Where(system => system.Id.Value % 7 != 0).Select(system => (system.Id, Number: ((system.Id.Value * 31) + turn) % 60)).Select(system => new LensValue(
+                system.Id, kind == LensKind.Sovereignty ? $"{1 + (system.Number / 10)}.{system.Number % 10}" : $"{system.Number * system.Number / 7}", LensColours.Of(kind, system.Number / 60.0), $"EXMPL · {system.Number % 24:00}:{system.Number:00}")),
+        ],
+        [.. data.Constellations.Select(constellation => new ConstellationTotal(constellation.Id, $"{constellation.Id.Value % 900}"))],
+        [.. data.Systems.Select(system => new GroundMark(system.Id, LensColours.OfOwner(system.Constellation.Value / 3).WithAlpha(55)))]);
 }

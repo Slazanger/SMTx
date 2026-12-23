@@ -72,10 +72,11 @@ internal sealed class TestApp
         Maps = new MapWorkspace(Geometries, Settings, Navigation);
         World = new WorldData(Maps.Data, Ships, Settings, Time, run => run(), web is null ? null : new HttpMessageInvoker(web), "1.2.3", null);
         Live = new LiveData(Maps.Data, Ships, Settings, platform ?? Platform.Nothing, Time, run => run());
-        Live.MarksChanged += () => Maps.Show(Live.Marks);
+        Situation = new Situation(Live, World, Settings);
+        Situation.MarksChanged += () => Maps.Show(Situation.Marks);
         Live.CharactersChanged += () => Maps.Follow(Live.ActiveCharacter?.System);
         Alerts = new AlertService(Live, Settings, platform ?? Platform.Nothing, notifier, Navigation, system => Maps.Data[system].Name.English, () => 1);
-        Shell = new ShellViewModel(Maps, Live, World, Alerts, Navigation, Settings, Services, platform ?? Platform.Nothing);
+        Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, Navigation, Settings, Services, platform ?? Platform.Nothing);
     }
 
     public static SystemId Jita { get; } = new(30000142);
@@ -91,6 +92,8 @@ internal sealed class TestApp
     public LiveData Live { get; }
 
     public WorldData World { get; }
+
+    public Situation Situation { get; }
 
     public AlertService Alerts { get; }
 

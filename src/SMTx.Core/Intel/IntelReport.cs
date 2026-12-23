@@ -93,6 +93,13 @@ public sealed record IntelState(ImmutableArray<IntelReport> Reports)
     /// <summary>The newest word on each system. Something clear replaces what was reported before it.</summary>
     public ImmutableArray<SystemIntel> Systems { get; } = Summarise(Reports);
 
+    /// <summary>What was known at an earlier moment.</summary>
+    public IntelState At(DateTimeOffset moment) => new(
+    [
+        .. Reports.Select(report => (Report: report, Messages: report.Messages.RemoveAll(message => message.Time > moment))).Where(report => !report.Messages.IsEmpty)
+            .Select(report => new IntelReport(report.Report.Id, report.Report.Channel, report.Messages, report.Report.IsOld)),
+    ]);
+
     private static ImmutableArray<SystemIntel> Summarise(ImmutableArray<IntelReport> reports)
     {
         var newest = new Dictionary<SystemId, SystemIntel>();

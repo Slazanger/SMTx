@@ -11,7 +11,13 @@ public readonly record struct FrameTimes(double Prepare, double Rebuild, double 
 /// <summary>Draws the map with Skia. Belongs to one map view, and is used from the render thread only.</summary>
 public sealed class MapRenderer : IDisposable
 {
-    private readonly MapLayer[] _layers = [new ConstellationLayer(), new GateLayer(), new DangerLayer(), new SystemLayer(), new NameLayer(), new CharacterLayer(), new IntelLayer()];
+    // The ground of the first is under that of the others, and so with the marks.
+    private readonly MapLayer[] _layers =
+    [
+        new GroundLayer(), new ConstellationLayer(), new GateLayer(), new DangerLayer(), new CardLayer(), new ValueLayer(), new IconLayer(), new NameLayer(),
+        new BookmarkLayer(), new CharacterLayer(), new KillLayer(), new IntelLayer(),
+    ];
+
     private readonly SKPaint _atlasPaint = new(), _plainPaint = new() { Color = SKColors.White };
     private readonly SKPaint _ring = new() { IsAntialias = true, Style = SKPaintStyle.Stroke };
     private SpriteAtlas? _atlas;

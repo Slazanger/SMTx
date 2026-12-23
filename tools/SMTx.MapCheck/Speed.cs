@@ -32,7 +32,7 @@ internal static class Speed
     private static float s_fit;
     private static bool s_live;
 
-    /// <param name="live">With 60 reports, characters and a danger zone, some of which change four times a second.</param>
+    /// <param name="live">With 60 reports and as many kills, characters and a danger zone, some of which change four times a second, and every value of a lens, which change every second.</param>
     public static int Run(bool live)
     {
         s_live = live;
@@ -65,6 +65,7 @@ internal static class Speed
     private sealed class SpeedApp : Application
     {
         private LiveMarks[] _marks = [];
+        private LensView[] _lenses = [];
 
         public override void Initialize() => Styles.Add(new FluentTheme());
 
@@ -79,6 +80,7 @@ internal static class Speed
             if (s_live)
             {
                 var marks = LiveSample.Around(data, LiveSample.Jita, 60);
+                _lenses = [LiveSample.Lens(data, LensKind.Sovereignty), LiveSample.Lens(data, LensKind.Sovereignty, 1)];
                 _marks = [marks, marks with { Hostiles = [.. marks.Hostiles.Skip(1)] }];
             }
 
@@ -105,7 +107,7 @@ internal static class Speed
                 }
             };
             Console.WriteLine($"System: {RuntimeInformation.OSDescription}, {Environment.ProcessorCount} threads, .NET {Environment.Version}");
-            Console.WriteLine("| Case | Frames/s | Slowest 5% of frames | Rebuilding, usual / slowest 5% | Drawing, usual / slowest 5% | Preparing, longest |");
+            Console.WriteLine("| Case | Frames/s | Slowest 5% of frames | Rebuilding, usual / slowest 5% / longest | Drawing, usual / slowest 5% | Preparing, longest |");
             Console.WriteLine("|---|---|---|---|---|---|");
             Next();
             window.RequestAnimationFrame(Tick);
@@ -144,6 +146,7 @@ internal static class Speed
                 if (_marks.Length > 0)
                 {
                     navigator.Live = _marks[(int)(time * 4) % 2];
+                    navigator.Lens = _lenses[(int)time % 2];
                 }
 
                 Cases[current].Move(navigator, time);
@@ -164,7 +167,7 @@ internal static class Speed
                 double[] rebuild = [.. all.Select(f => f.Times.Rebuild).Order()];
                 double[] draw = [.. all.Select(f => f.Times.Draw).Order()];
                 Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                    $"| {Cases[current].Name} | {1000 / gaps.Average():0} | {At(gaps, 0.95):0.0} ms | {At(rebuild, 0.5):0.00} / {At(rebuild, 0.95):0.00} ms | {At(draw, 0.5):0.00} / {At(draw, 0.95):0.00} ms | {all.Max(f => f.Times.Prepare):0.0} ms |"));
+                    $"| {Cases[current].Name} | {1000 / gaps.Average():0} | {At(gaps, 0.95):0.0} ms | {At(rebuild, 0.5):0.00} / {At(rebuild, 0.95):0.00} / {rebuild[^1]:0.00} ms | {At(draw, 0.5):0.00} / {At(draw, 0.95):0.00} ms | {all.Max(f => f.Times.Prepare):0.0} ms |"));
             }
 
             static double At(double[] sorted, double part) => sorted[(int)((sorted.Length - 1) * part)];

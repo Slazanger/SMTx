@@ -17,6 +17,9 @@
       <Button Content="{x:Static res:Strings.ShowAll}" Command="{Binding ShowAllCommand}" />
       <CheckBox Name="FollowBox" Content="{x:Static res:Strings.Follow}" IsChecked="{Binding IsFollowing}" IsVisible="{Binding CanFollow}"
                     ToolTip.Tip="{x:Static res:Strings.FollowHint}" />
+      <ComboBox Name="LensBox" ItemsSource="{Binding LensChoices}" SelectedItem="{Binding Lens}" ToolTip.Tip="{Binding LensHint}" AutomationProperties.Name="{x:Static res:Strings.LensName}" />
+      <ComboBox Name="GroundBox" ItemsSource="{Binding GroundChoices}" SelectedItem="{Binding Ground}" ToolTip.Tip="{Binding GroundHint}" AutomationProperties.Name="{x:Static res:Strings.GroundName}" />
+      <TextBlock Name="ProblemText" Text="{Binding Problem}" Opacity="0.8" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Name="RegionText" Text="{Binding #Map.RegionName}" FontWeight="SemiBold" VerticalAlignment="Center" />
     </WrapPanel>
     <maps:MapControl Name="Map" Navigator="{Binding Navigator}" MapTheme="{Binding Theme}">

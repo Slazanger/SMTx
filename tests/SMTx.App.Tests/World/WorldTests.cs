@@ -33,7 +33,7 @@ public sealed class WorldTests
     {
         var web = new FakeWeb();
         web.Put("/status", Status);
-        var app = new TestApp(web: web);
+        var app = new TestApp(new AppSettings { World = new WorldSettings(Kills: false) }, web: web);
         app.Time.Advance(1);
         Assert.Equal(["EVE data (ESI)", "zKillboard: off"], Texts());
 

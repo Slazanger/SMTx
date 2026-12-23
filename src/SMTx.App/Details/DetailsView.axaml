@@ -36,6 +36,17 @@
             </ItemsControl.ItemTemplate>
           </ItemsControl>
         </StackPanel>
+        <ItemsControl Name="NewsList" IsVisible="{Binding HasNews}" ItemsSource="{Binding News}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="details:Fact">
+              <!-- The value goes below its label where there is no room beside it. -->
+              <WrapPanel Margin="0,2" ItemSpacing="8">
+                <TextBlock Text="{Binding Label}" Opacity="0.7" TextWrapping="Wrap" MinWidth="130" />
+                <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+              </WrapPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
         <ItemsControl Name="FactList" ItemsSource="{Binding Facts}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="details:Fact">

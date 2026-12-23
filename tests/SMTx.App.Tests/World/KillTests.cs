@@ -1,0 +1,184 @@
+using SMTx.App.Intel;
+using SMTx.App.Live;
+using SMTx.App.Maps;
+using SMTx.App.Resources;
+using SMTx.App.Settings;
+using SMTx.App.Tests.Live;
+using SMTx.App.World;
+using SMTx.Map;
+using SMTx.Tests.Shared;
+
+namespace SMTx.App.Tests.World;
+
+public sealed class KillTests
+{
+    private readonly FakeWeb _web = FakeNewEden.Make();
+
+    [Fact]
+    public void A_kill_gets_from_zKillboard_to_the_map_and_the_list_and_leaves_again()
+    {
+        var app = new TestApp(web: _web);
+        var kills = app.Panel<KillsViewModel>("kills");
+        kills.Appear(true);
+        Assert.Equal(Strings.KillsNothingYet, kills.Empty);
+        _web.Kill(app, 1000, FakeNewEden.Jita, minutesAgo: 2);
+        _web.Kill(app, 1001, FakeNewEden.Jita, minutesAgo: 1, ship: 670);
+        app.Time.Advance(10);
+
+        Assert.Equal(new KillMark(FakeNewEden.Jita, 2), Assert.Single(app.Maps.Map("map").Live.Kills));
+        Assert.Equal(["Jita · Capsule", "Jita · Rifter"], kills.Items.Select(item => item.Title));
+        Assert.Equal("Example Victim (Example Alliance)\nBy Example Attacker (Other Alliance). Attackers: 1 · 125 M ISK", kills.Items[0].Text);
+        kills.Items[1].Open!.Execute(null);
+        Assert.Equal("https://zkillboard.com/kill/1000/", app.Services.Opened?.ToString());
+        kills.Items[0].Show.Execute(null);
+        Assert.Equal(FakeNewEden.Jita, app.Navigation.Selected);
+
+        kills.ShowPods = false;
+        Assert.Equal(["Jita · Rifter"], kills.Items.Select(item => item.Title));
+        app.Time.Advance(31 * 60);
+        Assert.Empty(app.Maps.Map("map").Live.Kills);
+        Assert.Equal(Strings.KillsNothingYet, kills.Empty);
+    }
+
+    [Fact]
+    public void The_list_is_about_the_region_on_the_map_or_the_surroundings_of_a_character()
+    {
+        using var session = new LiveSession(_web);
+        var app = session.App;
+        var kills = app.Panel<KillsViewModel>("kills");
+        kills.Appear(true);
+        _web.Kill(app, 1000, FakeNewEden.Perimeter);
+        _web.Kill(app, 1001, FakeNewEden.Claimed, victim: 90000009);
+        app.Time.Advance(10);
+        Assert.Equal(2, kills.Items.Count); // the map shows everything
+
+        app.Maps.Map("map").Resize(new(800, 600));
+        app.Maps.Map("map").ShowRegion(app.Maps.Data[FakeNewEden.Claimed].Region, animate: false);
+        app.Time.Advance(1);
+        Assert.StartsWith("1DQ1-A", Assert.Single(kills.Items).Title, StringComparison.Ordinal);
+
+        kills.Scope = kills.Scopes.Single(scope => scope.Value == KillScope.Jumps5);
+        Assert.StartsWith("Perimeter", Assert.Single(kills.Items).Title, StringComparison.Ordinal);
+        Assert.Contains($"Jumps: 1 ({FakeLogs.Pilot})", kills.Items[0].Side, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Kills_near_a_character_are_between_the_reports()
+    {
+        using var session = new LiveSession(_web);
+        var intel = session.App.Panel<IntelViewModel>("intel");
+        session.Say("Perimeter +3");
+        _web.Kill(session.App, 1000, FakeNewEden.Perimeter, minutesAgo: 0);
+        _web.Kill(session.App, 1001, FakeNewEden.Claimed, minutesAgo: 0, victim: 90000009);
+        session.App.Time.Advance(10);
+
+        Assert.Equal([(true, "Perimeter"), (false, "Perimeter")], intel.Items.Select(item => (item.IsKill, item.Place!)));
+        intel.Items[0].OpenLink!.Execute(null);
+        Assert.Equal("https://zkillboard.com/kill/1000/", session.App.Services.Opened?.ToString());
+        intel.ShowKills = false;
+        Assert.False(Assert.Single(intel.Items).IsKill);
+    }
+
+    [Fact]
+    public void Camps_and_gangs_are_marked_and_called_a_guess()
+    {
+        var app = new TestApp(web: _web);
+        var kills = app.Panel<KillsViewModel>("kills");
+        kills.Appear(true);
+        _web.Kill(app, 1000, FakeNewEden.Jita, minutesAgo: 9, pilots: 5, gate: FakeNewEden.Perimeter);
+        _web.Kill(app, 1001, FakeNewEden.Perimeter, minutesAgo: 3, pilots: 5, victim: 90000009);
+        app.Time.Advance(10);
+
+        var live = app.Maps.Map("map").Live;
+        Assert.Equal(new CampMark(FakeNewEden.Jita, FakeNewEden.Perimeter), Assert.Single(live.Camps));
+        Assert.Equal([FakeNewEden.Jita, FakeNewEden.Perimeter], Assert.Single(live.Gangs).Path);
+        Assert.Equal(["Possible camp: Jita, gate to Perimeter", "Possible gang, last in Perimeter"], kills.Guesses.Select(guess => guess.Title));
+        Assert.Contains("Jita → Perimeter", kills.Guesses[1].Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Turned_off_nothing_is_read_and_the_map_uses_the_hourly_counts()
+    {
+        var app = new TestApp(new AppSettings { World = new WorldSettings(Kills: false) }, web: _web);
+        var (map, kills) = (app.Panel<MapViewModel>("map"), app.Panel<KillsViewModel>("kills"));
+        map.Appear(true);
+        kills.Appear(true);
+        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Intel);
+        app.Time.Advance(10);
+        Assert.Equal(0, _web.Count("zkillboard"));
+        Assert.Equal(Strings.KillsOff, kills.Empty);
+        Assert.Equal("15", Assert.Single(map.Navigator.Lens.Values).Text);
+
+        kills.IsOn = true;
+        _web.Kill(app, 1000, FakeNewEden.Perimeter);
+        app.Time.Advance(10);
+        Assert.Equal((FakeNewEden.Perimeter, "1"), (map.Navigator.Lens.Values.Single().System, map.Navigator.Lens.Values.Single().Text));
+    }
+
+    [Fact]
+    public void The_last_hour_can_be_looked_at_again()
+    {
+        using var session = new LiveSession(_web);
+        var (app, map) = (session.App, session.App.Maps.Map("map"));
+        app.Settings.Change(s => s with { World = new WorldSettings(KillMinutes: 5) });
+        session.Say("Perimeter +3");
+        _web.Kill(app, 1000, FakeNewEden.Jita, minutesAgo: 0);
+        app.Time.Advance(1500);
+        session.Say("Perimeter clear");
+        app.Time.Advance(900);
+        Assert.Empty(map.Live.Kills);
+        Assert.Empty(map.Live.Hostiles);
+
+        app.Situation.LookBack(TimeSpan.FromMinutes(39));
+        Assert.Equal((FakeNewEden.Perimeter, 3, false), (map.Live.Hostiles[0].System, map.Live.Hostiles[0].Count, map.Live.Hostiles[0].IsClear));
+        Assert.Equal(new KillMark(FakeNewEden.Jita, 1), Assert.Single(map.Live.Kills));
+        app.Situation.LookBack(TimeSpan.FromMinutes(14.5));
+        Assert.True(Assert.Single(map.Live.Hostiles).IsClear);
+
+        app.Situation.Play();
+        app.Time.Advance(5);
+        Assert.InRange((app.Time.GetUtcNow() - app.Situation.Moment).TotalMinutes, 8.5, 10.5);
+        app.Time.Advance(15);
+        Assert.Equal((null, false), (app.Situation.Past, app.Situation.IsPlaying));
+        Assert.Empty(map.Live.Hostiles);
+
+        // A moment that is left alone does not go further back than an hour.
+        app.Situation.LookBack(TimeSpan.FromMinutes(59));
+        app.Time.Advance(180);
+        Assert.Equal(60, (app.Time.GetUtcNow() - app.Situation.Moment).TotalMinutes, 1);
+        app.Situation.LookBack(TimeSpan.Zero);
+        Assert.Null(app.Situation.Past);
+    }
+
+    [Fact]
+    public void Fights_over_sovereignty_are_listed_with_those_that_run_first()
+    {
+        var app = new TestApp(web: _web);
+        var panel = app.Panel<SovereigntyViewModel>("sovereignty");
+        Assert.Equal(0, _web.Count("campaigns"));
+        panel.Appear(true);
+        app.Time.Advance(3);
+        Assert.Equal(2, panel.Items.Count);
+        Assert.Equal(("Running. The defender has 60%\nDefender: Example Alliance", 0.6), (panel.Items[0].Text, panel.Items[0].Progress));
+        Assert.StartsWith("Starts in 1 d 1 h, at 19:30 (EVE time)", panel.Items[1].Text, StringComparison.Ordinal);
+
+        _web.Put("/sovereignty/campaigns", "[]");
+        app.Time.Advance(31);
+        Assert.Equal((0, Strings.NoCampaigns), (panel.Items.Count, panel.Empty));
+    }
+
+    [Fact]
+    public void Conflicts_lists_what_the_factions_do()
+    {
+        var app = new TestApp(web: _web);
+        var panel = app.Panel<ConflictsViewModel>("conflicts");
+        panel.Appear(true);
+        app.Time.Advance(1);
+        Assert.Equal("Kimotoro, The Forge", Assert.Single(panel.Incursions).Title);
+        Assert.Contains("the boss is there", panel.Incursions[0].Text, StringComparison.Ordinal);
+        Assert.Contains("Tama", Assert.Single(panel.Insurgencies).Title, StringComparison.Ordinal);
+        Assert.Equal("Systems: 1, on the frontline: 0, taken from the enemy: 1", Assert.Single(panel.Militias).Text);
+        Assert.Equal(0.45, Assert.Single(panel.Contested).Progress);
+        Assert.Equal((null, null, null), (panel.NoIncursions, panel.NoInsurgencies, panel.NoWar));
+    }
+}

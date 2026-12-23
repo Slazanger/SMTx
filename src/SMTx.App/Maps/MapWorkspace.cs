@@ -1,4 +1,5 @@
 using SMTx.App.Settings;
+using SMTx.App.World;
 using SMTx.Core.Maps;
 using SMTx.Map;
 
@@ -10,6 +11,7 @@ public sealed class MapWorkspace
     public const string PanelId = "map";
 
     private readonly Dictionary<string, MapNavigator> _maps = [];
+    private readonly Dictionary<string, MapLook> _looks = [];
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
     private MapGeometrySet _geometries;
@@ -103,7 +105,13 @@ public sealed class MapWorkspace
     public string Active => _active;
 
     public void SaveViews() => _settings.Change(settings => _maps.Aggregate(settings, (current, map) =>
-        current.WithMap(map.Key, new SavedMap(map.Value.LayoutKind, map.Value.Camera.Centre.X, map.Value.Camera.Centre.Y, map.Value.IsPlaced ? map.Value.Camera.Scale : 0, map.Value.IsFollowing))));
+        current.WithMap(map.Key, new SavedMap(map.Value.LayoutKind, map.Value.Camera.Centre.X, map.Value.Camera.Centre.Y, map.Value.IsPlaced ? map.Value.Camera.Scale : 0, map.Value.IsFollowing,
+            LookOf(map.Key).Lens, LookOf(map.Key).Ground))));
+
+    /// <summary>What the player chose to see on a map.</summary>
+    public MapLook LookOf(string id) => _looks.TryGetValue(id, out var look) ? look : _settings.Current.Map(id) is var saved ? new MapLook(saved.Lens, saved.Ground) : default;
+
+    public void SetLook(string id, MapLook look) => _looks[id] = look;
 
     /// <summary>Takes over changed settings. Maps keep showing the old layout until the new one is ready.</summary>
     public async Task ApplyAsync(NameLanguage language)

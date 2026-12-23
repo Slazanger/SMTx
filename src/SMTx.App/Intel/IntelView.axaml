@@ -11,6 +11,7 @@
                 AutomationProperties.Name="{x:Static res:Strings.AnyDistance}" />
       <CheckBox Name="NearestBox" IsChecked="{Binding NearestFirst}"><TextBlock Text="{x:Static res:Strings.NearestFirst}" TextWrapping="Wrap" /></CheckBox>
       <CheckBox Name="QuietBox" IsChecked="{Binding HideQuiet}"><TextBlock Text="{x:Static res:Strings.HideQuiet}" TextWrapping="Wrap" /></CheckBox>
+      <CheckBox Name="KillsBox" IsChecked="{Binding ShowKills}"><TextBlock Text="{x:Static res:Strings.FeedKills}" TextWrapping="Wrap" /></CheckBox>
       <Button Content="{x:Static res:Strings.ClearList}" Command="{Binding ClearCommand}" ToolTip.Tip="{x:Static res:Strings.ClearIntelHint}" />
     </WrapPanel>
     <Panel>
@@ -22,7 +23,7 @@
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="intel:IntelItem">
               <Button Command="{Binding Show}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="Transparent" Padding="8,5"
-                      Classes.hostile="{Binding IsHostile}" Classes.clear="{Binding IsClear}" Classes.old="{Binding IsOld}" BorderThickness="3,0,0,0">
+                      Classes.hostile="{Binding IsHostile}" Classes.clear="{Binding IsClear}" Classes.old="{Binding IsOld}" Classes.kill="{Binding IsKill}" BorderThickness="3,0,0,0">
                 <StackPanel Spacing="2">
                   <WrapPanel ItemSpacing="8">
                     <TextBlock Text="{Binding Time}" Opacity="0.7" />
@@ -48,6 +49,7 @@
           <ItemsControl.Styles>
             <Style Selector="Button.hostile"><Setter Property="BorderBrush" Value="#FFFF4B4B" /></Style>
             <Style Selector="Button.clear"><Setter Property="BorderBrush" Value="#FF4CC76A" /></Style>
+            <Style Selector="Button.kill"><Setter Property="BorderBrush" Value="#FFBE7CFF" /></Style>
             <Style Selector="Button.old"><Setter Property="Opacity" Value="0.7" /></Style>
             <Style Selector="Button:disabled /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" /></Style>
           </ItemsControl.Styles>

@@ -783,4 +783,343 @@
   <data name="ServerHint" xml:space="preserve">
     <value>Tranquility, версия {0}, работает с {1} (время EVE)</value>
   </data>
+  <data name="ColourKill" xml:space="preserve">
+    <value>Убийства, засады и банды</value>
+  </data>
+  <data name="IskBillions" xml:space="preserve">
+    <value>{0} млрд ISK</value>
+  </data>
+  <data name="IskMillions" xml:space="preserve">
+    <value>{0} млн ISK</value>
+  </data>
+  <data name="DaysHours" xml:space="preserve">
+    <value>{0} д {1} ч</value>
+  </data>
+  <data name="HoursMinutes" xml:space="preserve">
+    <value>{0} ч {1} мин</value>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>{0} мин</value>
+  </data>
+  <data name="UnknownName" xml:space="preserve">
+    <value>неизвестно</value>
+  </data>
+  <data name="UnknownShip" xml:space="preserve">
+    <value>Не корабль</value>
+  </data>
+  <data name="Pod" xml:space="preserve">
+    <value>Капсула</value>
+  </data>
+  <data name="VulnerableNow" xml:space="preserve">
+    <value>Сейчас, до {0} (время EVE), ещё {1}</value>
+  </data>
+  <data name="VulnerableLater" xml:space="preserve">
+    <value>С {0} до {1} (время EVE), через {2}</value>
+  </data>
+  <data name="CampaignHub" xml:space="preserve">
+    <value>Узел суверенитета</value>
+  </data>
+  <data name="CampaignClaim" xml:space="preserve">
+    <value>Блок территориальных притязаний</value>
+  </data>
+  <data name="CampaignStation" xml:space="preserve">
+    <value>Оборона станции</value>
+  </data>
+  <data name="CampaignFreeport" xml:space="preserve">
+    <value>Вольный порт станции</value>
+  </data>
+  <data name="CampaignOther" xml:space="preserve">
+    <value>Бой за сооружение</value>
+  </data>
+  <data name="StartsIn" xml:space="preserve">
+    <value>Начнётся через {0}, в {1} (время EVE)</value>
+  </data>
+  <data name="CampaignScore" xml:space="preserve">
+    <value>Идёт. У защитника {0}</value>
+  </data>
+  <data name="CampaignRunning" xml:space="preserve">
+    <value>Идёт</value>
+  </data>
+  <data name="IncursionEstablished" xml:space="preserve">
+    <value>Закрепились</value>
+  </data>
+  <data name="IncursionMobilizing" xml:space="preserve">
+    <value>Мобилизация</value>
+  </data>
+  <data name="IncursionWithdrawing" xml:space="preserve">
+    <value>Отступают</value>
+  </data>
+  <data name="WarFrontline" xml:space="preserve">
+    <value>Передовая</value>
+  </data>
+  <data name="WarCommand" xml:space="preserve">
+    <value>Командные операции</value>
+  </data>
+  <data name="WarRearguard" xml:space="preserve">
+    <value>Арьергард</value>
+  </data>
+  <data name="WarVulnerable" xml:space="preserve">
+    <value>Уязвима</value>
+  </data>
+  <data name="StandingTerrible" xml:space="preserve">
+    <value>Ужасные</value>
+  </data>
+  <data name="StandingBad" xml:space="preserve">
+    <value>Плохие</value>
+  </data>
+  <data name="StandingNeutral" xml:space="preserve">
+    <value>Нейтральные</value>
+  </data>
+  <data name="StandingGood" xml:space="preserve">
+    <value>Хорошие</value>
+  </data>
+  <data name="StandingExcellent" xml:space="preserve">
+    <value>Отличные</value>
+  </data>
+  <data name="Smartbombs" xml:space="preserve">
+    <value>смартбомбы</value>
+  </data>
+  <data name="Bubbles" xml:space="preserve">
+    <value>варп-пузыри</value>
+  </data>
+  <data name="LensNoInternet" xml:space="preserve">
+    <value>Нет доступа к интернету</value>
+  </data>
+  <data name="LensWaiting" xml:space="preserve">
+    <value>Ожидание данных</value>
+  </data>
+  <data name="LensNeedsSignIn" xml:space="preserve">
+    <value>Для отношений нужен персонаж, вошедший в систему</value>
+  </data>
+  <data name="LensNeedsHour" xml:space="preserve">
+    <value>EVE считает раз в час. Изменение известно после двух подсчётов</value>
+  </data>
+  <data name="ShipsAndPods" xml:space="preserve">
+    <value>Кораблей: {0}, капсул: {1}</value>
+  </data>
+  <data name="ChangeShort" xml:space="preserve">
+    <value>{0} за час</value>
+  </data>
+  <data name="SuppressionShort" xml:space="preserve">
+    <value>Подавление {0}</value>
+  </data>
+  <data name="PanelKills" xml:space="preserve">
+    <value>Убийства</value>
+  </data>
+  <data name="PanelSovereignty" xml:space="preserve">
+    <value>Бои за суверенитет</value>
+  </data>
+  <data name="PanelConflicts" xml:space="preserve">
+    <value>Конфликты</value>
+  </data>
+  <data name="KillsInRegion" xml:space="preserve">
+    <value>В регионе на карте</value>
+  </data>
+  <data name="KillsEverywhere" xml:space="preserve">
+    <value>Везде</value>
+  </data>
+  <data name="KillsOff" xml:space="preserve">
+    <value>Чтение убийств выключено</value>
+  </data>
+  <data name="KillsNothingYet" xml:space="preserve">
+    <value>Убийств пока нет. Они появляются по мере событий</value>
+  </data>
+  <data name="KillsAllHidden" xml:space="preserve">
+    <value>Убийства есть, но не в выбранном месте</value>
+  </data>
+  <data name="KilledBy" xml:space="preserve">
+    <value>{0}. Нападавших: {1}</value>
+  </data>
+  <data name="CampAt" xml:space="preserve">
+    <value>Возможная засада: {0}, врата в {1}</value>
+  </data>
+  <data name="CampSays" xml:space="preserve">
+    <value>Жертв: {0}, пилотов: {1}</value>
+  </data>
+  <data name="GangIn" xml:space="preserve">
+    <value>Возможная банда, последний раз в {0}</value>
+  </data>
+  <data name="GangSays" xml:space="preserve">
+    <value>Пилотов: {0}, убийств: {1}, среди них {2}</value>
+  </data>
+  <data name="KillGuesses" xml:space="preserve">
+    <value>Выведено из убийств, может быть ошибкой</value>
+  </data>
+  <data name="KillsOn" xml:space="preserve">
+    <value>Читать убийства с zKillboard</value>
+  </data>
+  <data name="KillsPods" xml:space="preserve">
+    <value>И капсулы</value>
+  </data>
+  <data name="KillMinutes" xml:space="preserve">
+    <value>Сколько минут учитывать убийство</value>
+  </data>
+  <data name="NoCampaigns" xml:space="preserve">
+    <value>Сейчас боёв за суверенитет нет</value>
+  </data>
+  <data name="Defender" xml:space="preserve">
+    <value>Защитник: {0}</value>
+  </data>
+  <data name="NothingNow" xml:space="preserve">
+    <value>Сейчас нет</value>
+  </data>
+  <data name="Incursions" xml:space="preserve">
+    <value>Вторжение</value>
+  </data>
+  <data name="Insurgencies" xml:space="preserve">
+    <value>Мятеж</value>
+  </data>
+  <data name="MilitiaSays" xml:space="preserve">
+    <value>Систем: {0}, на передовой: {1}, отбито у врага: {2}</value>
+  </data>
+  <data name="WarProgress" xml:space="preserve">
+    <value>Оспорено: {0}</value>
+  </data>
+  <data name="WarContested" xml:space="preserve">
+    <value>Самые оспариваемые</value>
+  </data>
+  <data name="IncursionInfluence" xml:space="preserve">
+    <value>влияние {0}</value>
+  </data>
+  <data name="IncursionStaging" xml:space="preserve">
+    <value>база в {0}</value>
+  </data>
+  <data name="IncursionBoss" xml:space="preserve">
+    <value>босс появился</value>
+  </data>
+  <data name="InsurgencyCorruption" xml:space="preserve">
+    <value>Полностью разложены: {0} из {1} нужных</value>
+  </data>
+  <data name="InsurgencySuppression" xml:space="preserve">
+    <value>Полностью подавлены: {0} из {1} нужных</value>
+  </data>
+  <data name="LensName" xml:space="preserve">
+    <value>Значение на системах</value>
+  </data>
+  <data name="GroundName" xml:space="preserve">
+    <value>Фон</value>
+  </data>
+  <data name="LensSecurity" xml:space="preserve">
+    <value>Безопасность</value>
+  </data>
+  <data name="LensIntel" xml:space="preserve">
+    <value>Недавние убийства</value>
+  </data>
+  <data name="LensRatting" xml:space="preserve">
+    <value>Убийства NPC</value>
+  </data>
+  <data name="LensTravel" xml:space="preserve">
+    <value>Прыжки</value>
+  </data>
+  <data name="LensSovereignty" xml:space="preserve">
+    <value>Суверенитет (ADM)</value>
+  </data>
+  <data name="LensWar" xml:space="preserve">
+    <value>Война фракций</value>
+  </data>
+  <data name="LensInsurgency" xml:space="preserve">
+    <value>Разложение</value>
+  </data>
+  <data name="LensSecurityHint" xml:space="preserve">
+    <value>Статус безопасности</value>
+  </data>
+  <data name="LensIntelHint" xml:space="preserve">
+    <value>Недавно потерянные корабли и капсулы. Системы без потерь серые</value>
+  </data>
+  <data name="LensRattingHint" xml:space="preserve">
+    <value>Пираты и другие NPC, убитые за последний посчитанный час</value>
+  </data>
+  <data name="LensTravelHint" xml:space="preserve">
+    <value>Корабли через врата за последний посчитанный час</value>
+  </data>
+  <data name="LensSovereigntyHint" xml:space="preserve">
+    <value>Насколько защищена система: от 1 (зелёный, легко атаковать) до 6 (красный)</value>
+  </data>
+  <data name="LensWarHint" xml:space="preserve">
+    <value>Насколько оспорена система, в процентах, цветом владельца</value>
+  </data>
+  <data name="LensInsurgencyHint" xml:space="preserve">
+    <value>Насколько пираты разложили систему, в процентах</value>
+  </data>
+  <data name="GroundNone" xml:space="preserve">
+    <value>Без фона</value>
+  </data>
+  <data name="GroundOwner" xml:space="preserve">
+    <value>Владелец</value>
+  </data>
+  <data name="GroundStandings" xml:space="preserve">
+    <value>Отношения</value>
+  </data>
+  <data name="GroundTimers" xml:space="preserve">
+    <value>Таймеры и кампании</value>
+  </data>
+  <data name="GroundIncursions" xml:space="preserve">
+    <value>Вторжения</value>
+  </data>
+  <data name="GroundNpcChange" xml:space="preserve">
+    <value>Изменение убийств NPC</value>
+  </data>
+  <data name="GroundOccupier" xml:space="preserve">
+    <value>Стороны войны фракций</value>
+  </data>
+  <data name="GroundNoneHint" xml:space="preserve">
+    <value>За системами ничего нет</value>
+  </data>
+  <data name="GroundOwnerHint" xml:space="preserve">
+    <value>Свой цвет у каждого альянса или фракции. Имя — в панели системы</value>
+  </data>
+  <data name="GroundStandingsHint" xml:space="preserve">
+    <value>Как активный персонаж относится к владельцу: красный и оранжевый — плохо, синий — хорошо, серый — нейтрально</value>
+  </data>
+  <data name="GroundTimersHint" xml:space="preserve">
+    <value>Красный можно атаковать сейчас, оранжевый — в течение получаса. Фиолетовый — бой идёт или скоро начнётся</value>
+  </data>
+  <data name="GroundIncursionsHint" xml:space="preserve">
+    <value>Созвездия со вторжением. Система-база ярче</value>
+  </data>
+  <data name="GroundNpcChangeHint" xml:space="preserve">
+    <value>Синий — больше, чем часом раньше, оранжевый — меньше. Чем ярче, тем сильнее изменение</value>
+  </data>
+  <data name="GroundOccupierHint" xml:space="preserve">
+    <value>Кто держит систему в войне фракций. Передовая ярче</value>
+  </data>
+  <data name="LastHour" xml:space="preserve">
+    <value>За последний посчитанный час</value>
+  </data>
+  <data name="JumpsCount" xml:space="preserve">
+    <value>Прыжков: {0}</value>
+  </data>
+  <data name="NpcKillsCount" xml:space="preserve">
+    <value>Убито NPC: {0}</value>
+  </data>
+  <data name="PossibleCamp" xml:space="preserve">
+    <value>Возможная засада у врат</value>
+  </data>
+  <data name="OwnerCapital" xml:space="preserve">
+    <value>Столичная система</value>
+  </data>
+  <data name="Defence" xml:space="preserve">
+    <value>Защита (ADM)</value>
+  </data>
+  <data name="DefenceLevels" xml:space="preserve">
+    <value>Стратегический {0}, военный {1}, промышленный {2}</value>
+  </data>
+  <data name="Vulnerable" xml:space="preserve">
+    <value>Уязвима</value>
+  </data>
+  <data name="Campaign" xml:space="preserve">
+    <value>Бой за суверенитет</value>
+  </data>
+  <data name="CorruptionAndSuppression" xml:space="preserve">
+    <value>Разложение {0} (стадия {1}), подавление {2} (стадия {3})</value>
+  </data>
+  <data name="PodKill" xml:space="preserve">
+    <value>Потеряна капсула</value>
+  </data>
+  <data name="ShipKill" xml:space="preserve">
+    <value>Потерян корабль</value>
+  </data>
+  <data name="FeedKills" xml:space="preserve">
+    <value>Убийства рядом</value>
+  </data>
 </root>

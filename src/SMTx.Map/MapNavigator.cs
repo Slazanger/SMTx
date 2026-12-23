@@ -68,6 +68,21 @@ public sealed class MapNavigator
     }
         = LiveMarks.None;
 
+    /// <summary>What this map says about its systems.</summary>
+    public LensView Lens
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                Changed?.Invoke();
+            }
+        }
+    }
+        = LensView.Security;
+
     /// <summary>The map moves along with a character. It stops when the player looks somewhere else.</summary>
     public bool IsFollowing
     {
@@ -297,7 +312,7 @@ public sealed class MapNavigator
     }
 
     public MapFrame CreateFrame(MapTheme theme, float pixelScale) =>
-        new(_geometries, LayoutKind, theme, Camera, pixelScale, Moving, SelectedIndex, HoveredIndex) { Live = Live };
+        new(_geometries, LayoutKind, theme, Camera, pixelScale, Moving, SelectedIndex, HoveredIndex) { Live = Live, Lens = Lens };
 
     /// <summary>A map in a panel that has never been shown has no size yet. What it was asked to show then waits.</summary>
     private bool WaitForSize(Action show)

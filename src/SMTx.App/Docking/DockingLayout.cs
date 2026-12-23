@@ -39,7 +39,15 @@ public sealed class DockingLayout : UserControl
 
     /// <summary>What the player sees inside a dock. For the application's templates.</summary>
     public static IDataTemplate PanelTemplate { get; } =
-        new FuncDataTemplate<IPanelDockable>((dockable, _) => dockable is null ? null : new ContentControl { Content = dockable.Panel.Content });
+        new FuncDataTemplate<IPanelDockable>((dockable, _) => dockable is null ? null : Host(dockable.Panel.Content));
+
+    private static ContentControl Host(PanelViewModel panel)
+    {
+        var host = new ContentControl { Content = panel };
+        host.AttachedToVisualTree += (_, _) => panel.Appear(true);
+        host.DetachedFromVisualTree += (_, _) => panel.Appear(false);
+        return host;
+    }
 
     /// <summary>Remembers where everything is. Splitters say nothing when they move, so call this before closing.</summary>
     public void Save()

@@ -783,4 +783,343 @@
   <data name="ServerHint" xml:space="preserve">
     <value>Tranquility, versión {0}, en marcha desde {1} (hora de EVE)</value>
   </data>
+  <data name="ColourKill" xml:space="preserve">
+    <value>Bajas, campamentos y bandas</value>
+  </data>
+  <data name="IskBillions" xml:space="preserve">
+    <value>{0} mil M ISK</value>
+  </data>
+  <data name="IskMillions" xml:space="preserve">
+    <value>{0} M ISK</value>
+  </data>
+  <data name="DaysHours" xml:space="preserve">
+    <value>{0} d {1} h</value>
+  </data>
+  <data name="HoursMinutes" xml:space="preserve">
+    <value>{0} h {1} min</value>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="UnknownName" xml:space="preserve">
+    <value>desconocido</value>
+  </data>
+  <data name="UnknownShip" xml:space="preserve">
+    <value>Algo que no es una nave</value>
+  </data>
+  <data name="Pod" xml:space="preserve">
+    <value>Cápsula</value>
+  </data>
+  <data name="VulnerableNow" xml:space="preserve">
+    <value>Ahora, hasta las {0} (hora de EVE), quedan {1}</value>
+  </data>
+  <data name="VulnerableLater" xml:space="preserve">
+    <value>De {0} a {1} (hora de EVE), en {2}</value>
+  </data>
+  <data name="CampaignHub" xml:space="preserve">
+    <value>Centro de soberanía</value>
+  </data>
+  <data name="CampaignClaim" xml:space="preserve">
+    <value>Unidad de reclamación territorial</value>
+  </data>
+  <data name="CampaignStation" xml:space="preserve">
+    <value>Defensa de estación</value>
+  </data>
+  <data name="CampaignFreeport" xml:space="preserve">
+    <value>Puerto franco de estación</value>
+  </data>
+  <data name="CampaignOther" xml:space="preserve">
+    <value>Lucha por una estructura</value>
+  </data>
+  <data name="StartsIn" xml:space="preserve">
+    <value>Empieza en {0}, a las {1} (hora de EVE)</value>
+  </data>
+  <data name="CampaignScore" xml:space="preserve">
+    <value>En curso. El defensor tiene {0}</value>
+  </data>
+  <data name="CampaignRunning" xml:space="preserve">
+    <value>En curso</value>
+  </data>
+  <data name="IncursionEstablished" xml:space="preserve">
+    <value>Establecida</value>
+  </data>
+  <data name="IncursionMobilizing" xml:space="preserve">
+    <value>Movilizándose</value>
+  </data>
+  <data name="IncursionWithdrawing" xml:space="preserve">
+    <value>Retirándose</value>
+  </data>
+  <data name="WarFrontline" xml:space="preserve">
+    <value>Primera línea</value>
+  </data>
+  <data name="WarCommand" xml:space="preserve">
+    <value>Operaciones de mando</value>
+  </data>
+  <data name="WarRearguard" xml:space="preserve">
+    <value>Retaguardia</value>
+  </data>
+  <data name="WarVulnerable" xml:space="preserve">
+    <value>Vulnerable</value>
+  </data>
+  <data name="StandingTerrible" xml:space="preserve">
+    <value>Terrible</value>
+  </data>
+  <data name="StandingBad" xml:space="preserve">
+    <value>Mala</value>
+  </data>
+  <data name="StandingNeutral" xml:space="preserve">
+    <value>Neutral</value>
+  </data>
+  <data name="StandingGood" xml:space="preserve">
+    <value>Buena</value>
+  </data>
+  <data name="StandingExcellent" xml:space="preserve">
+    <value>Excelente</value>
+  </data>
+  <data name="Smartbombs" xml:space="preserve">
+    <value>bombas inteligentes</value>
+  </data>
+  <data name="Bubbles" xml:space="preserve">
+    <value>burbujas de warp</value>
+  </data>
+  <data name="LensNoInternet" xml:space="preserve">
+    <value>No hay acceso a internet</value>
+  </data>
+  <data name="LensWaiting" xml:space="preserve">
+    <value>Esperando los datos</value>
+  </data>
+  <data name="LensNeedsSignIn" xml:space="preserve">
+    <value>La reputación necesita un personaje que haya iniciado sesión</value>
+  </data>
+  <data name="LensNeedsHour" xml:space="preserve">
+    <value>EVE cuenta una vez por hora. El cambio se conoce tras dos recuentos</value>
+  </data>
+  <data name="ShipsAndPods" xml:space="preserve">
+    <value>Naves perdidas: {0}, cápsulas: {1}</value>
+  </data>
+  <data name="ChangeShort" xml:space="preserve">
+    <value>{0} en una hora</value>
+  </data>
+  <data name="SuppressionShort" xml:space="preserve">
+    <value>Supresión {0}</value>
+  </data>
+  <data name="PanelKills" xml:space="preserve">
+    <value>Bajas</value>
+  </data>
+  <data name="PanelSovereignty" xml:space="preserve">
+    <value>Luchas por la soberanía</value>
+  </data>
+  <data name="PanelConflicts" xml:space="preserve">
+    <value>Conflictos</value>
+  </data>
+  <data name="KillsInRegion" xml:space="preserve">
+    <value>En la región del mapa</value>
+  </data>
+  <data name="KillsEverywhere" xml:space="preserve">
+    <value>En todas partes</value>
+  </data>
+  <data name="KillsOff" xml:space="preserve">
+    <value>La lectura de bajas está desactivada</value>
+  </data>
+  <data name="KillsNothingYet" xml:space="preserve">
+    <value>Aún no hay bajas. Llegan según ocurren</value>
+  </data>
+  <data name="KillsAllHidden" xml:space="preserve">
+    <value>Hay bajas, pero ninguna en el lugar elegido arriba</value>
+  </data>
+  <data name="KilledBy" xml:space="preserve">
+    <value>Por {0}. Atacantes: {1}</value>
+  </data>
+  <data name="CampAt" xml:space="preserve">
+    <value>Posible campamento: {0}, puerta a {1}</value>
+  </data>
+  <data name="CampSays" xml:space="preserve">
+    <value>Víctimas: {0}, pilotos: {1}</value>
+  </data>
+  <data name="GangIn" xml:space="preserve">
+    <value>Posible banda, vista en {0}</value>
+  </data>
+  <data name="GangSays" xml:space="preserve">
+    <value>Pilotos: {0}, bajas: {1}, con {2}</value>
+  </data>
+  <data name="KillGuesses" xml:space="preserve">
+    <value>Deducido de las bajas, puede ser erróneo</value>
+  </data>
+  <data name="KillsOn" xml:space="preserve">
+    <value>Leer bajas de zKillboard</value>
+  </data>
+  <data name="KillsPods" xml:space="preserve">
+    <value>También cápsulas</value>
+  </data>
+  <data name="KillMinutes" xml:space="preserve">
+    <value>Minutos que cuenta una baja</value>
+  </data>
+  <data name="NoCampaigns" xml:space="preserve">
+    <value>Ahora no hay luchas por la soberanía</value>
+  </data>
+  <data name="Defender" xml:space="preserve">
+    <value>Defensor: {0}</value>
+  </data>
+  <data name="NothingNow" xml:space="preserve">
+    <value>Ninguna ahora</value>
+  </data>
+  <data name="Incursions" xml:space="preserve">
+    <value>Incursión</value>
+  </data>
+  <data name="Insurgencies" xml:space="preserve">
+    <value>Insurgencia</value>
+  </data>
+  <data name="MilitiaSays" xml:space="preserve">
+    <value>Sistemas: {0}, en primera línea: {1}, tomados al enemigo: {2}</value>
+  </data>
+  <data name="WarProgress" xml:space="preserve">
+    <value>Disputado: {0}</value>
+  </data>
+  <data name="WarContested" xml:space="preserve">
+    <value>Más disputados</value>
+  </data>
+  <data name="IncursionInfluence" xml:space="preserve">
+    <value>influencia {0}</value>
+  </data>
+  <data name="IncursionStaging" xml:space="preserve">
+    <value>base en {0}</value>
+  </data>
+  <data name="IncursionBoss" xml:space="preserve">
+    <value>el jefe está allí</value>
+  </data>
+  <data name="InsurgencyCorruption" xml:space="preserve">
+    <value>Corrompidos por completo: {0} de {1} necesarios</value>
+  </data>
+  <data name="InsurgencySuppression" xml:space="preserve">
+    <value>Suprimidos por completo: {0} de {1} necesarios</value>
+  </data>
+  <data name="LensName" xml:space="preserve">
+    <value>Valor en cada sistema</value>
+  </data>
+  <data name="GroundName" xml:space="preserve">
+    <value>Fondo</value>
+  </data>
+  <data name="LensSecurity" xml:space="preserve">
+    <value>Seguridad</value>
+  </data>
+  <data name="LensIntel" xml:space="preserve">
+    <value>Bajas recientes</value>
+  </data>
+  <data name="LensRatting" xml:space="preserve">
+    <value>Bajas de PNJ</value>
+  </data>
+  <data name="LensTravel" xml:space="preserve">
+    <value>Saltos</value>
+  </data>
+  <data name="LensSovereignty" xml:space="preserve">
+    <value>Soberanía (ADM)</value>
+  </data>
+  <data name="LensWar" xml:space="preserve">
+    <value>Guerra de facciones</value>
+  </data>
+  <data name="LensInsurgency" xml:space="preserve">
+    <value>Corrupción</value>
+  </data>
+  <data name="LensSecurityHint" xml:space="preserve">
+    <value>El estado de seguridad</value>
+  </data>
+  <data name="LensIntelHint" xml:space="preserve">
+    <value>Naves y cápsulas perdidas hace poco. Los sistemas sin bajas están en gris</value>
+  </data>
+  <data name="LensRattingHint" xml:space="preserve">
+    <value>Piratas y otros PNJ abatidos en la última hora contada por EVE</value>
+  </data>
+  <data name="LensTravelHint" xml:space="preserve">
+    <value>Naves por las puertas en la última hora contada por EVE</value>
+  </data>
+  <data name="LensSovereigntyHint" xml:space="preserve">
+    <value>Lo defendido que está un sistema, de 1 (verde, fácil de atacar) a 6 (rojo)</value>
+  </data>
+  <data name="LensWarHint" xml:space="preserve">
+    <value>Lo disputado que está un sistema, en porcentaje, con el color de quien lo ocupa</value>
+  </data>
+  <data name="LensInsurgencyHint" xml:space="preserve">
+    <value>Lo corrompido que está un sistema por los piratas, en porcentaje</value>
+  </data>
+  <data name="GroundNone" xml:space="preserve">
+    <value>Fondo liso</value>
+  </data>
+  <data name="GroundOwner" xml:space="preserve">
+    <value>Propietario</value>
+  </data>
+  <data name="GroundStandings" xml:space="preserve">
+    <value>Reputación</value>
+  </data>
+  <data name="GroundTimers" xml:space="preserve">
+    <value>Temporizadores y campañas</value>
+  </data>
+  <data name="GroundIncursions" xml:space="preserve">
+    <value>Incursiones</value>
+  </data>
+  <data name="GroundNpcChange" xml:space="preserve">
+    <value>Cambio en bajas de PNJ</value>
+  </data>
+  <data name="GroundOccupier" xml:space="preserve">
+    <value>Bandos de la guerra de facciones</value>
+  </data>
+  <data name="GroundNoneHint" xml:space="preserve">
+    <value>Nada detrás de los sistemas</value>
+  </data>
+  <data name="GroundOwnerHint" xml:space="preserve">
+    <value>Un color por alianza o facción. El panel del sistema tiene el nombre</value>
+  </data>
+  <data name="GroundStandingsHint" xml:space="preserve">
+    <value>Lo que tu personaje activo opina del propietario: rojo y naranja, malo; azul, bueno; gris, neutral</value>
+  </data>
+  <data name="GroundTimersHint" xml:space="preserve">
+    <value>Rojo se puede atacar ahora, naranja en media hora. Morado es una lucha en curso o a punto de empezar</value>
+  </data>
+  <data name="GroundIncursionsHint" xml:space="preserve">
+    <value>Constelaciones con una incursión. El sistema base resalta más</value>
+  </data>
+  <data name="GroundNpcChangeHint" xml:space="preserve">
+    <value>Azul si hay más que una hora antes, naranja si hay menos. Cuanto más intenso, mayor el cambio</value>
+  </data>
+  <data name="GroundOccupierHint" xml:space="preserve">
+    <value>Quién ocupa cada sistema en la guerra de facciones. La primera línea resalta más</value>
+  </data>
+  <data name="LastHour" xml:space="preserve">
+    <value>En la última hora contada</value>
+  </data>
+  <data name="JumpsCount" xml:space="preserve">
+    <value>Saltos: {0}</value>
+  </data>
+  <data name="NpcKillsCount" xml:space="preserve">
+    <value>PNJ abatidos: {0}</value>
+  </data>
+  <data name="PossibleCamp" xml:space="preserve">
+    <value>Posible campamento en la puerta</value>
+  </data>
+  <data name="OwnerCapital" xml:space="preserve">
+    <value>Sistema capital</value>
+  </data>
+  <data name="Defence" xml:space="preserve">
+    <value>Defensa (ADM)</value>
+  </data>
+  <data name="DefenceLevels" xml:space="preserve">
+    <value>Estratégico {0}, militar {1}, industrial {2}</value>
+  </data>
+  <data name="Vulnerable" xml:space="preserve">
+    <value>Vulnerable</value>
+  </data>
+  <data name="Campaign" xml:space="preserve">
+    <value>Lucha por la soberanía</value>
+  </data>
+  <data name="CorruptionAndSuppression" xml:space="preserve">
+    <value>Corrupción {0} (fase {1}), supresión {2} (fase {3})</value>
+  </data>
+  <data name="PodKill" xml:space="preserve">
+    <value>Cápsula perdida</value>
+  </data>
+  <data name="ShipKill" xml:space="preserve">
+    <value>Nave perdida</value>
+  </data>
+  <data name="FeedKills" xml:space="preserve">
+    <value>Bajas cercanas</value>
+  </data>
 </root>

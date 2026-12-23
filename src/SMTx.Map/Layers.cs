@@ -10,6 +10,8 @@ public sealed record MapFrame(
 {
     public LiveMarks Live { get; init; } = LiveMarks.None;
 
+    public LensView Lens { get; init; } = LensView.Security;
+
     public MapGeometry Geometry => Geometries[Layout];
 }
 
@@ -72,6 +74,9 @@ internal abstract class MapLayer : IDisposable
         box.Inflate(SpriteAtlas.Halo, SpriteAtlas.Halo);
         return new Sprite(place, box, atlas.Text(text, style, colour), SKColors.White, from, until);
     }
+
+    protected static SKRect Around(SKRect box, SKSize size) =>
+        SKRect.Create(box.MidX - (size.Width / 2), box.MidY - (size.Height / 2), size.Width, size.Height);
 }
 
 /// <summary>Stargates. Gates that leave a constellation or region differ in width as well as colour.</summary>
@@ -220,57 +225,61 @@ internal sealed class ConstellationLayer : MapLayer
     private static int Chosen(MapFrame frame) => frame.Selected < 0 ? -1 : frame.Geometry.ConstellationOf[frame.Selected];
 }
 
-/// <summary>The systems themselves: dots, pills with a value, then cards.</summary>
-internal sealed class SystemLayer : MapLayer
+/// <summary>The cards of systems, for what every lens has: the ground and the name. The value goes on top of it.</summary>
+internal sealed class CardLayer : MapLayer
 {
-    private SpriteMesh? _dots, _marks;
+    private SpriteMesh? _cards;
 
-    public static (Sprite[] Dots, Sprite[] Marks) Items(MapGeometry geometry, MapTheme theme, SpriteAtlas atlas)
+    public static Sprite[] Items(MapGeometry geometry, MapTheme theme, SpriteAtlas atlas)
     {
         var systems = geometry.Scene.Systems;
-        var points = geometry.Layout.Points;
-        var dots = new Sprite[systems.Length];
-        var marks = new List<Sprite>(systems.Length * 9);
+        var marks = new List<Sprite>(systems.Length * 2);
         for (int i = 0; i < systems.Length; i++)
         {
-            var system = systems[i];
-            var place = points[i];
-            var colour = MapTheme.Of(system.Security, geometry.Options);
-            bool stations = system.NpcStations > 0;
-            var valueColour = MapTheme.TextOn(colour);
-            string value = system.Security.ToShortText();
-            var valueSize = geometry.Text.Measure(value, TextStyle.Value);
-
-            var dot = geometry.Dots[i];
-            var dotBox = dot.Box;
-            dotBox.Inflate(1, 1);
-            dots[i] = new Sprite(place, dotBox, atlas.Shape(stations ? SpriteAtlas.Shapes.SquareDot : SpriteAtlas.Shapes.Dot), colour, dot.From, dot.Until);
-
-            var pill = geometry.Pills[i];
-            marks.Add(new Sprite(place, pill.Box, atlas.Shape(stations ? SpriteAtlas.Shapes.SquarePill : SpriteAtlas.Shapes.Pill), colour, pill.From, pill.Until));
-            marks.Add(TextSprite(atlas, place, Around(pill.Box, valueSize), value, TextStyle.Value, valueColour, pill.From, pill.Until));
-
-            var card = geometry.Cards[i];
-            var bar = card.Box with { Right = card.Box.Left + geometry.CardBar };
+            var (place, card) = (geometry.Layout.Points[i], geometry.Cards[i]);
             marks.Add(new Sprite(place, card.Box, atlas.Shape(SpriteAtlas.Shapes.Card), SKColors.White, card.From, card.Until));
-            marks.Add(new Sprite(place, bar, atlas.Shape(SpriteAtlas.Shapes.CardBar), colour, card.From, card.Until));
-            marks.Add(TextSprite(atlas, place, Around(bar, valueSize), value, TextStyle.Value, valueColour, card.From, card.Until));
-
-            AddIcons(marks, geometry, theme, atlas, place, geometry.Icons[i], pill);
-
-            string name = system.Name.In(geometry.Text.Language);
-            string constellation = geometry.Scene.Data[system.Constellation].Name.In(geometry.Text.Language);
-            var nameSize = geometry.Text.Measure(name, TextStyle.SystemName);
-            var detailSize = geometry.Text.Measure(constellation, TextStyle.CardDetail);
-            var nameBox = SKRect.Create(bar.Right + 6, card.Box.Top + 5, nameSize.Width, nameSize.Height);
-            var detailBox = SKRect.Create(bar.Right + 6, nameBox.Bottom, detailSize.Width, detailSize.Height);
-            marks.Add(TextSprite(atlas, place, nameBox, name, TextStyle.SystemName, theme.SystemName, card.From, card.Until));
-            marks.Add(TextSprite(atlas, place, detailBox, constellation, TextStyle.CardDetail, theme.ConstellationName, card.From, card.Until));
-            AddIcons(marks, geometry, theme, atlas, place, geometry.Icons[i], card);
+            string name = systems[i].Name.In(geometry.Text.Language);
+            var size = geometry.Text.Measure(name, TextStyle.SystemName);
+            var box = SKRect.Create(card.Box.Left + geometry.CardBar + 6, card.Box.Top + 5, size.Width, size.Height);
+            marks.Add(TextSprite(atlas, place, box, name, TextStyle.SystemName, theme.SystemName, card.From, card.Until));
         }
 
-        return (dots, [.. marks]);
+        return [.. marks];
     }
+
+    public override void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _cards?.Draw(canvas, atlas);
+
+    protected override void MakeItems(MapFrame frame, SpriteAtlas atlas) => _cards = new SpriteMesh(Items(frame.Geometry, frame.Theme, atlas));
+
+    protected override void Build(MapFrame frame, bool snap) => _cards!.Build(frame.Camera.Scale, frame.PixelScale, snap, resting: snap);
+
+    protected override void DisposeMeshes() => _cards?.Dispose();
+}
+
+/// <summary>Permanent things on the bottom edge of systems.</summary>
+internal sealed class IconLayer : MapLayer
+{
+    private SpriteMesh? _icons;
+
+    public static Sprite[] Items(MapGeometry geometry, MapTheme theme, SpriteAtlas atlas)
+    {
+        var marks = new List<Sprite>();
+        for (int i = 0; i < geometry.Icons.Length; i++)
+        {
+            AddIcons(marks, geometry, theme, atlas, geometry.Layout.Points[i], geometry.Icons[i], geometry.Pills[i]);
+            AddIcons(marks, geometry, theme, atlas, geometry.Layout.Points[i], geometry.Icons[i], geometry.Cards[i]);
+        }
+
+        return [.. marks];
+    }
+
+    public override void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _icons?.Draw(canvas, atlas);
+
+    protected override void MakeItems(MapFrame frame, SpriteAtlas atlas) => _icons = new SpriteMesh(Items(frame.Geometry, frame.Theme, atlas));
+
+    protected override void Build(MapFrame frame, bool snap) => _icons!.Build(frame.Camera.Scale, frame.PixelScale, snap, resting: snap);
+
+    protected override void DisposeMeshes() => _icons?.Dispose();
 
     private static void AddIcons(List<Sprite> marks, MapGeometry geometry, MapTheme theme, SpriteAtlas atlas, SKPoint place, MarkerIcon[] icons, Mark body)
     {
@@ -291,34 +300,6 @@ internal sealed class SystemLayer : MapLayer
             }
         }
     }
-
-    public override void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain)
-    {
-        _dots?.Draw(canvas, atlas);
-        _marks?.Draw(canvas, atlas);
-    }
-
-    protected override void MakeItems(MapFrame frame, SpriteAtlas atlas)
-    {
-        var (dots, marks) = Items(frame.Geometry, frame.Theme, atlas);
-        (_dots, _marks) = (new SpriteMesh(dots), new SpriteMesh(marks));
-    }
-
-    protected override void Build(MapFrame frame, bool snap)
-    {
-        float scale = frame.Camera.Scale;
-        _dots!.Build(scale, frame.PixelScale, snap: false, resting: snap, frame.Geometry.DotGrowth(scale));
-        _marks!.Build(scale, frame.PixelScale, snap, resting: snap);
-    }
-
-    protected override void DisposeMeshes()
-    {
-        _dots?.Dispose();
-        _marks?.Dispose();
-    }
-
-    private static SKRect Around(SKRect box, SKSize size) =>
-        SKRect.Create(box.MidX - (size.Width / 2), box.MidY - (size.Height / 2), size.Width, size.Height);
 }
 
 /// <summary>Names of systems, constellations and regions, each at the zoom level where it helps.</summary>

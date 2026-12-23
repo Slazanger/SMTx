@@ -31,11 +31,37 @@ public sealed record PanelInfo(
 public abstract class PanelViewModel(string id) : ObservableObject, IDisposable
 {
     private Action? _release;
+    private IDisposable? _lease;
+    private int _places;
 
     public string Id { get; } = id;
 
+    /// <summary>The player can see it. Data from the internet is only asked for then.</summary>
+    public bool IsShown => _places > 0;
+
+    /// <summary>It came into view somewhere, or left. A panel that is moved is in two places for a moment.</summary>
+    public void Appear(bool isThere)
+    {
+        bool before = IsShown;
+        _places += isThere ? 1 : -1;
+        if (IsShown == before)
+        {
+            return;
+        }
+
+        _lease?.Dispose();
+        _lease = null;
+        if (IsShown)
+        {
+            _lease = Lease();
+            OnShown();
+        }
+    }
+
     public void Dispose()
     {
+        _lease?.Dispose();
+        _lease = null;
         _release?.Invoke();
         _release = null;
         GC.SuppressFinalize(this);
@@ -43,6 +69,25 @@ public abstract class PanelViewModel(string id) : ObservableObject, IDisposable
 
     /// <summary>What to undo when the panel is no longer used: above all, handlers of events of the map, settings and navigation, which live on.</summary>
     protected void OnDispose(Action release) => _release += release;
+
+    /// <summary>Asks for the data the panel needs. It is let go when nobody sees the panel any more.</summary>
+    protected virtual IDisposable? Lease() => null;
+
+    protected virtual void OnShown()
+    {
+    }
+
+    /// <summary>What it needs has changed.</summary>
+    protected void RenewLease()
+    {
+        if (IsShown)
+        {
+            // The new one first, so that what both need is not stopped in between.
+            var lease = Lease();
+            _lease?.Dispose();
+            _lease = lease;
+        }
+    }
 }
 
 /// <summary>A panel in use.</summary>

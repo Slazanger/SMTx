@@ -1,0 +1,25 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:world="using:SMTx.App.World"
+             xmlns:app="using:SMTx.App"
+             x:Class="SMTx.App.World.RowList"
+             Name="Root">
+  <ItemsControl Name="Rows" ItemsSource="{Binding #Root.Items}">
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="world:Row">
+        <Button Command="{Binding Show}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="Transparent" Padding="8,5"
+                BorderThickness="3,0,0,0" BorderBrush="{Binding Colour, Converter={x:Static app:Converters.Brush}}">
+          <StackPanel Spacing="2">
+            <WrapPanel ItemSpacing="8">
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding Side}" Opacity="0.7" TextWrapping="Wrap" IsVisible="{Binding Side, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </WrapPanel>
+            <TextBlock Text="{Binding Text}" TextWrapping="Wrap" IsVisible="{Binding Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <ProgressBar Value="{Binding ProgressValue, Mode=OneWay}" Maximum="1" IsVisible="{Binding HasProgress}" Margin="0,2" AutomationProperties.Name="{Binding Text}" />
+            <Button Content="{Binding OpenName}" Command="{Binding Open}" IsVisible="{Binding HasOpen}" Padding="6,1" />
+          </StackPanel>
+        </Button>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>

@@ -24,6 +24,7 @@ internal static class Pictures
         start = Stopwatch.GetTimestamp();
         var navigator = new MapNavigator(new MapGeometrySet(new MapScene(data), new MapText(NameLanguage.English, 1), new MapOptions()));
         navigator.Live = live ? LiveSample.Around(data, LiveSample.Jita, 30) : LiveMarks.None;
+        navigator.Lens = live ? LiveSample.Lens(data, LensKind.Sovereignty) : LensView.Security;
         Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"Reading the map: {read:0} ms. Placing every mark in both layouts: {Stopwatch.GetElapsedTime(start).TotalMilliseconds:0} ms."));
 

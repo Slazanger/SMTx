@@ -1,0 +1,186 @@
+using System.Collections.Immutable;
+using SMTx.App.Settings;
+using SMTx.Core.Kills;
+using SMTx.Core.Organisations;
+using SMTx.Map;
+
+namespace SMTx.App.Live;
+
+/// <summary>
+/// Puts the logs and the internet together: what goes on right now, or what went on at a moment of the last hour that the player looks back to. It outlives the
+/// shell. Use it on the UI thread.
+/// </summary>
+public sealed class Situation : IDisposable
+{
+    public static readonly TimeSpan Furthest = TimeSpan.FromHours(1);
+
+    /// <summary>How much time passes in each second while the last hour is played.</summary>
+    public static readonly TimeSpan PlayStep = TimeSpan.FromMinutes(1);
+
+    private const int SecondsBetweenLooks = 10;
+
+    private readonly LiveData _live;
+    private readonly WorldData _world;
+    private readonly SettingsService _settings;
+    private readonly IDisposable _use;
+    private int _untilLook;
+
+    public Situation(LiveData live, WorldData world, SettingsService settings)
+    {
+        (_live, _world, _settings) = (live, world, settings);
+        _use = world.Use(WorldParts.Kills);
+        world.Changed += OnWorldChanged;
+        live.MarksChanged += MakeMarks;
+        live.Ticked += OnTicked;
+        settings.Changed += OnSettingsChanged;
+        LookAtKills();
+    }
+
+    /// <summary>The kills of the last while are others, or the moment is.</summary>
+    public event Action? KillsChanged;
+
+    public event Action? MarksChanged;
+
+    /// <summary>The player looks at another moment, or stopped doing so.</summary>
+    public event Action? RewindChanged;
+
+    /// <summary>The active character thinks differently of others, or another character is active.</summary>
+    public event Action? StandingsChanged;
+
+    public KillPicture Kills { get; private set; } = KillPicture.Empty;
+
+    /// <summary>Everything that maps show on top of their systems.</summary>
+    public LiveMarks Marks { get; private set; } = LiveMarks.None;
+
+    /// <summary>The moment the player looks back to. Null for now.</summary>
+    public DateTimeOffset? Past { get; private set; }
+
+    /// <summary>The last hour goes by, faster than it did.</summary>
+    public bool IsPlaying { get; private set; }
+
+    public DateTimeOffset Moment => Past ?? _live.Now;
+
+    /// <summary>What the active character thinks of others. Null without one that is signed in.</summary>
+    public Standings? Standings
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                StandingsChanged?.Invoke();
+            }
+        }
+    }
+
+    /// <summary>Kills come from zKillboard. Otherwise only the counts of EVE itself are known.</summary>
+    public bool HasKills => World.Kills && _world.HasInternet;
+
+    private WorldSettings World => _settings.Current.World ?? new();
+
+    /// <summary>Shows how it was some time ago. Zero or less goes back to now.</summary>
+    public void LookBack(TimeSpan ago)
+    {
+        IsPlaying = false;
+        GoTo(ago <= TimeSpan.Zero ? null : _live.Now - (ago < Furthest ? ago : Furthest));
+    }
+
+    /// <summary>Plays from the moment the player looks at, or the whole hour, until now.</summary>
+    public void Play()
+    {
+        IsPlaying = true;
+        GoTo(Past ?? _live.Now - Furthest);
+    }
+
+    public void Pause()
+    {
+        IsPlaying = false;
+        RewindChanged?.Invoke();
+    }
+
+    public void Dispose()
+    {
+        _use.Dispose();
+        _world.Changed -= OnWorldChanged;
+        _live.MarksChanged -= MakeMarks;
+        _live.Ticked -= OnTicked;
+        _settings.Changed -= OnSettingsChanged;
+    }
+
+    private void GoTo(DateTimeOffset? moment)
+    {
+        if (moment >= _live.Now)
+        {
+            (moment, IsPlaying) = (null, false);
+        }
+
+        Past = moment;
+        _live.LookAt(moment);
+        LookAtKills();
+        RewindChanged?.Invoke();
+    }
+
+    private void OnTicked()
+    {
+        if (Past is { } past)
+        {
+            // A moment that is left alone gets older, and at some time nothing is known about it any more.
+            var next = IsPlaying ? past + PlayStep : past;
+            GoTo(_live.Now - next > Furthest ? _live.Now - Furthest : next);
+        }
+        else if (--_untilLook <= 0)
+        {
+            LookAtKills();
+        }
+    }
+
+    private void OnWorldChanged(WorldParts parts)
+    {
+        if (parts.HasFlag(WorldParts.Kills))
+        {
+            LookAtKills();
+        }
+    }
+
+    private void OnSettingsChanged(AppSettings before)
+    {
+        if (before.World != _settings.Current.World)
+        {
+            LookAtKills();
+        }
+    }
+
+    private void LookAtKills()
+    {
+        _untilLook = SecondsBetweenLooks;
+        var kills = KillPicture.Create(_world.Kills, Moment, TimeSpan.FromMinutes(Math.Clamp(World.KillMinutes, WorldSettings.FewestMinutes, WorldSettings.MostMinutes)));
+        bool isSame = kills.Kills.SequenceEqual(Kills.Kills) && kills.Camps.SequenceEqual(Kills.Camps) && kills.Gangs.Select(gang => gang.Last).SequenceEqual(Kills.Gangs.Select(gang => gang.Last));
+        if (!isSame)
+        {
+            Kills = kills;
+            KillsChanged?.Invoke();
+            MakeMarks();
+        }
+    }
+
+    /// <summary>Keeps every part that is still the same, so that it is not drawn again.</summary>
+    private void MakeMarks()
+    {
+        ImmutableArray<KillMark> kills = [.. Kills.Systems.Select(system => new KillMark(system.Key, system.Value.All)).OrderBy(mark => mark.System.Value)];
+        ImmutableArray<CampMark> camps = [.. Kills.Camps.Select(camp => new CampMark(camp.System, camp.Gate))];
+        ImmutableArray<GangMark> gangs = [.. Kills.Gangs.Select(gang => new GangMark([.. gang.Path.Select(stop => stop.System)], gang.Pilots))];
+        var marks = _live.Marks with
+        {
+            Kills = Marks.Kills.SequenceEqual(kills) ? Marks.Kills : kills,
+            Camps = Marks.Camps.SequenceEqual(camps) ? Marks.Camps : camps,
+            Gangs = Marks.Gangs.Length == gangs.Length && Marks.Gangs.Zip(gangs).All(pair => pair.First.Pilots == pair.Second.Pilots && pair.First.Path.SequenceEqual(pair.Second.Path)) ? Marks.Gangs : gangs,
+            Bookmarks = Marks.Bookmarks,
+        };
+        if (marks != Marks)
+        {
+            Marks = marks;
+            MarksChanged?.Invoke();
+        }
+    }
+}

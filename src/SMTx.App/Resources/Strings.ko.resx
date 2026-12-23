@@ -783,4 +783,343 @@
   <data name="ServerHint" xml:space="preserve">
     <value>Tranquility, 버전 {0}, {1}부터 가동 중 (EVE 시간)</value>
   </data>
+  <data name="ColourKill" xml:space="preserve">
+    <value>킬, 캠프, 갱</value>
+  </data>
+  <data name="IskBillions" xml:space="preserve">
+    <value>{0} B ISK</value>
+  </data>
+  <data name="IskMillions" xml:space="preserve">
+    <value>{0} M ISK</value>
+  </data>
+  <data name="DaysHours" xml:space="preserve">
+    <value>{0}일 {1}시간</value>
+  </data>
+  <data name="HoursMinutes" xml:space="preserve">
+    <value>{0}시간 {1}분</value>
+  </data>
+  <data name="Minutes" xml:space="preserve">
+    <value>{0}분</value>
+  </data>
+  <data name="UnknownName" xml:space="preserve">
+    <value>알 수 없음</value>
+  </data>
+  <data name="UnknownShip" xml:space="preserve">
+    <value>함선이 아닌 것</value>
+  </data>
+  <data name="Pod" xml:space="preserve">
+    <value>캡슐</value>
+  </data>
+  <data name="VulnerableNow" xml:space="preserve">
+    <value>지금, {0}까지 (EVE 시간), {1} 남음</value>
+  </data>
+  <data name="VulnerableLater" xml:space="preserve">
+    <value>{0}~{1} (EVE 시간), {2} 후</value>
+  </data>
+  <data name="CampaignHub" xml:space="preserve">
+    <value>소버린티 허브</value>
+  </data>
+  <data name="CampaignClaim" xml:space="preserve">
+    <value>영토 권리 주장 장치</value>
+  </data>
+  <data name="CampaignStation" xml:space="preserve">
+    <value>정거장 방어</value>
+  </data>
+  <data name="CampaignFreeport" xml:space="preserve">
+    <value>정거장 자유항</value>
+  </data>
+  <data name="CampaignOther" xml:space="preserve">
+    <value>구조물 쟁탈전</value>
+  </data>
+  <data name="StartsIn" xml:space="preserve">
+    <value>{0} 후 시작, {1} (EVE 시간)</value>
+  </data>
+  <data name="CampaignScore" xml:space="preserve">
+    <value>진행 중. 방어 측 {0}</value>
+  </data>
+  <data name="CampaignRunning" xml:space="preserve">
+    <value>진행 중</value>
+  </data>
+  <data name="IncursionEstablished" xml:space="preserve">
+    <value>확립됨</value>
+  </data>
+  <data name="IncursionMobilizing" xml:space="preserve">
+    <value>동원 중</value>
+  </data>
+  <data name="IncursionWithdrawing" xml:space="preserve">
+    <value>철수 중</value>
+  </data>
+  <data name="WarFrontline" xml:space="preserve">
+    <value>최전선</value>
+  </data>
+  <data name="WarCommand" xml:space="preserve">
+    <value>지휘 작전</value>
+  </data>
+  <data name="WarRearguard" xml:space="preserve">
+    <value>후방</value>
+  </data>
+  <data name="WarVulnerable" xml:space="preserve">
+    <value>취약</value>
+  </data>
+  <data name="StandingTerrible" xml:space="preserve">
+    <value>최악</value>
+  </data>
+  <data name="StandingBad" xml:space="preserve">
+    <value>나쁨</value>
+  </data>
+  <data name="StandingNeutral" xml:space="preserve">
+    <value>중립</value>
+  </data>
+  <data name="StandingGood" xml:space="preserve">
+    <value>좋음</value>
+  </data>
+  <data name="StandingExcellent" xml:space="preserve">
+    <value>최상</value>
+  </data>
+  <data name="Smartbombs" xml:space="preserve">
+    <value>스마트폭탄</value>
+  </data>
+  <data name="Bubbles" xml:space="preserve">
+    <value>워프 방해 버블</value>
+  </data>
+  <data name="LensNoInternet" xml:space="preserve">
+    <value>인터넷에 연결할 수 없습니다</value>
+  </data>
+  <data name="LensWaiting" xml:space="preserve">
+    <value>데이터를 기다리는 중</value>
+  </data>
+  <data name="LensNeedsSignIn" xml:space="preserve">
+    <value>스탠딩을 보려면 로그인한 캐릭터가 필요합니다</value>
+  </data>
+  <data name="LensNeedsHour" xml:space="preserve">
+    <value>EVE는 한 시간마다 집계합니다. 두 번 집계된 뒤에 변화를 알 수 있습니다</value>
+  </data>
+  <data name="ShipsAndPods" xml:space="preserve">
+    <value>함선 {0}, 캡슐 {1}</value>
+  </data>
+  <data name="ChangeShort" xml:space="preserve">
+    <value>1시간에 {0}</value>
+  </data>
+  <data name="SuppressionShort" xml:space="preserve">
+    <value>진압 {0}</value>
+  </data>
+  <data name="PanelKills" xml:space="preserve">
+    <value>킬</value>
+  </data>
+  <data name="PanelSovereignty" xml:space="preserve">
+    <value>소버린티 전투</value>
+  </data>
+  <data name="PanelConflicts" xml:space="preserve">
+    <value>분쟁</value>
+  </data>
+  <data name="KillsInRegion" xml:space="preserve">
+    <value>지도에 보이는 지역</value>
+  </data>
+  <data name="KillsEverywhere" xml:space="preserve">
+    <value>모든 곳</value>
+  </data>
+  <data name="KillsOff" xml:space="preserve">
+    <value>킬 읽기가 꺼져 있습니다</value>
+  </data>
+  <data name="KillsNothingYet" xml:space="preserve">
+    <value>아직 킬이 없습니다. 발생하는 대로 표시됩니다</value>
+  </data>
+  <data name="KillsAllHidden" xml:space="preserve">
+    <value>킬이 있지만 위에서 고른 범위에는 없습니다</value>
+  </data>
+  <data name="KilledBy" xml:space="preserve">
+    <value>{0}. 공격자: {1}</value>
+  </data>
+  <data name="CampAt" xml:space="preserve">
+    <value>캠프 가능성: {0}, {1} 방면 게이트</value>
+  </data>
+  <data name="CampSays" xml:space="preserve">
+    <value>피해자 {0}, 파일럿 {1}</value>
+  </data>
+  <data name="GangIn" xml:space="preserve">
+    <value>갱 가능성, 마지막 위치 {0}</value>
+  </data>
+  <data name="GangSays" xml:space="preserve">
+    <value>파일럿 {0}, 킬 {1}, {2} 포함</value>
+  </data>
+  <data name="KillGuesses" xml:space="preserve">
+    <value>킬에서 추정한 것이라 틀릴 수 있습니다</value>
+  </data>
+  <data name="KillsOn" xml:space="preserve">
+    <value>zKillboard에서 킬 읽기</value>
+  </data>
+  <data name="KillsPods" xml:space="preserve">
+    <value>캡슐도</value>
+  </data>
+  <data name="KillMinutes" xml:space="preserve">
+    <value>킬을 표시할 시간(분)</value>
+  </data>
+  <data name="NoCampaigns" xml:space="preserve">
+    <value>지금은 소버린티 전투가 없습니다</value>
+  </data>
+  <data name="Defender" xml:space="preserve">
+    <value>방어 측: {0}</value>
+  </data>
+  <data name="NothingNow" xml:space="preserve">
+    <value>지금은 없음</value>
+  </data>
+  <data name="Incursions" xml:space="preserve">
+    <value>인커전</value>
+  </data>
+  <data name="Insurgencies" xml:space="preserve">
+    <value>반란</value>
+  </data>
+  <data name="MilitiaSays" xml:space="preserve">
+    <value>성계 {0}, 최전선 {1}, 적에게서 점령 {2}</value>
+  </data>
+  <data name="WarProgress" xml:space="preserve">
+    <value>분쟁도: {0}</value>
+  </data>
+  <data name="WarContested" xml:space="preserve">
+    <value>가장 치열한 성계</value>
+  </data>
+  <data name="IncursionInfluence" xml:space="preserve">
+    <value>영향력 {0}</value>
+  </data>
+  <data name="IncursionStaging" xml:space="preserve">
+    <value>거점 {0}</value>
+  </data>
+  <data name="IncursionBoss" xml:space="preserve">
+    <value>보스 출현</value>
+  </data>
+  <data name="InsurgencyCorruption" xml:space="preserve">
+    <value>완전 부패: {0}/{1} 필요</value>
+  </data>
+  <data name="InsurgencySuppression" xml:space="preserve">
+    <value>완전 진압: {0}/{1} 필요</value>
+  </data>
+  <data name="LensName" xml:space="preserve">
+    <value>각 성계의 값</value>
+  </data>
+  <data name="GroundName" xml:space="preserve">
+    <value>배경</value>
+  </data>
+  <data name="LensSecurity" xml:space="preserve">
+    <value>보안</value>
+  </data>
+  <data name="LensIntel" xml:space="preserve">
+    <value>최근 킬</value>
+  </data>
+  <data name="LensRatting" xml:space="preserve">
+    <value>NPC 킬</value>
+  </data>
+  <data name="LensTravel" xml:space="preserve">
+    <value>점프</value>
+  </data>
+  <data name="LensSovereignty" xml:space="preserve">
+    <value>소버린티 (ADM)</value>
+  </data>
+  <data name="LensWar" xml:space="preserve">
+    <value>팩션 전쟁</value>
+  </data>
+  <data name="LensInsurgency" xml:space="preserve">
+    <value>부패</value>
+  </data>
+  <data name="LensSecurityHint" xml:space="preserve">
+    <value>보안 등급</value>
+  </data>
+  <data name="LensIntelHint" xml:space="preserve">
+    <value>최근 잃은 함선과 캡슐. 손실이 없는 성계는 회색</value>
+  </data>
+  <data name="LensRattingHint" xml:space="preserve">
+    <value>EVE가 마지막으로 집계한 한 시간 동안 처치된 NPC</value>
+  </data>
+  <data name="LensTravelHint" xml:space="preserve">
+    <value>EVE가 마지막으로 집계한 한 시간 동안 게이트를 지난 함선</value>
+  </data>
+  <data name="LensSovereigntyHint" xml:space="preserve">
+    <value>성계 방어 수준. 1(녹색, 공격하기 쉬움)~6(빨강)</value>
+  </data>
+  <data name="LensWarHint" xml:space="preserve">
+    <value>성계의 분쟁도(%). 색은 점령 세력</value>
+  </data>
+  <data name="LensInsurgencyHint" xml:space="preserve">
+    <value>해적에 의한 성계 부패도(%)</value>
+  </data>
+  <data name="GroundNone" xml:space="preserve">
+    <value>배경 없음</value>
+  </data>
+  <data name="GroundOwner" xml:space="preserve">
+    <value>소유자</value>
+  </data>
+  <data name="GroundStandings" xml:space="preserve">
+    <value>스탠딩</value>
+  </data>
+  <data name="GroundTimers" xml:space="preserve">
+    <value>타이머와 캠페인</value>
+  </data>
+  <data name="GroundIncursions" xml:space="preserve">
+    <value>인커전</value>
+  </data>
+  <data name="GroundNpcChange" xml:space="preserve">
+    <value>NPC 킬 변화</value>
+  </data>
+  <data name="GroundOccupier" xml:space="preserve">
+    <value>팩션 전쟁 진영</value>
+  </data>
+  <data name="GroundNoneHint" xml:space="preserve">
+    <value>성계 뒤에 아무것도 표시하지 않음</value>
+  </data>
+  <data name="GroundOwnerHint" xml:space="preserve">
+    <value>얼라이언스나 팩션마다 한 색. 이름은 성계 패널에 표시</value>
+  </data>
+  <data name="GroundStandingsHint" xml:space="preserve">
+    <value>활성 캐릭터가 보는 소유자: 빨강·주황은 나쁨, 파랑은 좋음, 회색은 중립</value>
+  </data>
+  <data name="GroundTimersHint" xml:space="preserve">
+    <value>빨강은 지금 공격 가능, 주황은 30분 이내. 보라는 진행 중이거나 곧 시작할 전투</value>
+  </data>
+  <data name="GroundIncursionsHint" xml:space="preserve">
+    <value>인커전이 있는 별자리. 거점 성계는 더 진하게</value>
+  </data>
+  <data name="GroundNpcChangeHint" xml:space="preserve">
+    <value>파랑은 한 시간 전보다 증가, 주황은 감소. 진할수록 변화가 큼</value>
+  </data>
+  <data name="GroundOccupierHint" xml:space="preserve">
+    <value>팩션 전쟁에서 각 성계를 점령한 쪽. 최전선은 더 진하게</value>
+  </data>
+  <data name="LastHour" xml:space="preserve">
+    <value>마지막으로 집계된 한 시간</value>
+  </data>
+  <data name="JumpsCount" xml:space="preserve">
+    <value>점프: {0}</value>
+  </data>
+  <data name="NpcKillsCount" xml:space="preserve">
+    <value>NPC 처치: {0}</value>
+  </data>
+  <data name="PossibleCamp" xml:space="preserve">
+    <value>게이트 캠프 가능성</value>
+  </data>
+  <data name="OwnerCapital" xml:space="preserve">
+    <value>수도 성계</value>
+  </data>
+  <data name="Defence" xml:space="preserve">
+    <value>방어 (ADM)</value>
+  </data>
+  <data name="DefenceLevels" xml:space="preserve">
+    <value>전략 {0}, 군사 {1}, 산업 {2}</value>
+  </data>
+  <data name="Vulnerable" xml:space="preserve">
+    <value>공격 가능 시간</value>
+  </data>
+  <data name="Campaign" xml:space="preserve">
+    <value>소버린티 전투</value>
+  </data>
+  <data name="CorruptionAndSuppression" xml:space="preserve">
+    <value>부패 {0} ({1}단계), 진압 {2} ({3}단계)</value>
+  </data>
+  <data name="PodKill" xml:space="preserve">
+    <value>캡슐 손실</value>
+  </data>
+  <data name="ShipKill" xml:space="preserve">
+    <value>함선 손실</value>
+  </data>
+  <data name="FeedKills" xml:space="preserve">
+    <value>근처 킬</value>
+  </data>
 </root>

@@ -12,10 +12,15 @@ namespace SMTx.App.Tests.Live;
 internal sealed class LiveSession : IDisposable
 {
     public LiveSession(AppSettings? settings = null, params AlertRule[] rules)
+        : this(null, settings, rules)
+    {
+    }
+
+    public LiveSession(FakeWeb? web, AppSettings? settings = null, params AlertRule[] rules)
     {
         // The app makes its own clock, so the logs have to use that one.
         var alerts = rules.Length > 0 ? new AlertSettings(Rules: rules) : null;
-        App = new TestApp((settings ?? new AppSettings()) with { Alerts = alerts }, new Platform(Capabilities.ClientLogs, null, Windows, Sounds, Speaker, Flasher), Notifier);
+        App = new TestApp((settings ?? new AppSettings()) with { Alerts = alerts }, new Platform(Capabilities.ClientLogs, null, Windows, Sounds, Speaker, Flasher), Notifier, web);
         Logs = new FakeLogs(App.Time);
         Local = Logs.Join("Local");
         SecondLocal = Logs.Join("Local", FakeLogs.Other, FakeLogs.OtherId);

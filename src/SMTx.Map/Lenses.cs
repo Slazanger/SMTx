@@ -1,0 +1,118 @@
+using System.Collections.Immutable;
+using SkiaSharp;
+using SMTx.Core.Maps;
+
+namespace SMTx.Map;
+
+/// <summary>What the value on each system is about (decision 0004). Saved with each map, so never rename one.</summary>
+public enum LensKind
+{
+    Security,
+
+    /// <summary>Kills of the last while.</summary>
+    Intel,
+
+    /// <summary>Killed computer players.</summary>
+    Ratting,
+
+    /// <summary>The activity defence multiplier.</summary>
+    Sovereignty,
+
+    /// <summary>Jumps.</summary>
+    Travel,
+
+    /// <summary>Faction warfare: how far the attackers are.</summary>
+    War,
+
+    /// <summary>How corrupted a system is.</summary>
+    Insurgency,
+}
+
+/// <summary>What the ground under the systems says. One at a time, and muted. Saved with each map, so never rename one.</summary>
+public enum GroundKind
+{
+    None,
+    Owner,
+    Standings,
+
+    /// <summary>Hubs that can be attacked now or soon, and fights over them.</summary>
+    Timers,
+    Incursions,
+
+    /// <summary>More or fewer killed computer players than an hour ago.</summary>
+    NpcChange,
+
+    /// <summary>Who holds a system in faction warfare, stronger at the front.</summary>
+    Occupier,
+}
+
+/// <param name="Text">Short enough for a pill: four characters.</param>
+/// <param name="Extra">One more value, shown on the card. Null for the name of the constellation.</param>
+public readonly record struct LensValue(SystemId System, string Text, SKColor Colour, string? Extra = null);
+
+/// <param name="Colour">With its strength in the alpha.</param>
+public readonly record struct GroundMark(SystemId System, SKColor Colour);
+
+public readonly record struct ConstellationTotal(ConstellationId Constellation, string Text);
+
+/// <summary>
+/// What one map shows about its systems instead of their security. Never changes once made. Systems without a value are muted, because zero and normal are left out.
+/// </summary>
+public sealed record LensView(LensKind Kind, ImmutableArray<LensValue> Values, ImmutableArray<ConstellationTotal> Totals, ImmutableArray<GroundMark> Ground)
+{
+    public static LensView Security { get; } = new(LensKind.Security, [], [], []);
+}
+
+/// <summary>
+/// The colours of lens values. Like those of security they are not part of a scheme. The number is always there as well, so no colour has to be told from another.
+/// </summary>
+public static class LensColours
+{
+    public static readonly SKColor Soon = new(0xFFFFA62B), Now = new(0xFFFF4B4B), Campaign = new(0xFFE04BD8), Incursion = new(0xFFE0B040), More = new(0xFF3E9BFF), Fewer = new(0xFFFF8A3D);
+
+    /// <param name="level">From 0 to 1.</param>
+    public static SKColor Of(LensKind kind, double level)
+    {
+        float part = (float)Math.Clamp(level, 0, 1);
+        return kind switch
+        {
+            LensKind.Intel => MapTheme.Mix(new(0xFFE8C547), new(0xFFE03131), part),
+            LensKind.Ratting => MapTheme.Mix(new(0xFF2B6B57), new(0xFF4BE8A0), part),
+            LensKind.Travel => MapTheme.Mix(new(0xFF34588C), new(0xFF8FD0FF), part),
+
+            // As in SMT: green is easy to attack.
+            LensKind.Sovereignty => part < 0.5f ? MapTheme.Mix(new(0xFF3FB05A), new(0xFFE3C93A), part * 2) : MapTheme.Mix(new(0xFFE3C93A), new(0xFFD23B3B), (part * 2) - 1),
+            LensKind.Insurgency => MapTheme.Mix(new(0xFF6E5A8A), new(0xFFE05CC0), part),
+            _ => new(0xFF7A8A9C),
+        };
+    }
+
+    /// <summary>A colour for an owner. Always the same one, and those of neighbours are usually far apart.</summary>
+    public static SKColor OfOwner(long id)
+    {
+        // Steps of the golden angle spread any row of numbers over the circle.
+        double turn = (id * 0.6180339887498949) % 1;
+        return SKColor.FromHsl((float)(turn * 360), 62 + (id % 3 * 12), 52 + (id % 5 * 3));
+    }
+
+    /// <summary>The four empires of faction warfare, near the colours of their own pages.</summary>
+    public static SKColor OfFaction(FactionId faction) => faction.Value switch
+    {
+        500001 => new(0xFF4A9BD9),
+        500002 => new(0xFFC4553B),
+        500003 => new(0xFFD9B23A),
+        500004 => new(0xFF4FAE6B),
+        _ => OfOwner(faction.Value),
+    };
+
+    /// <summary>From the worst enemy to the best friend: the colours that EVE uses.</summary>
+    /// <param name="level">From -2 to 2.</param>
+    public static SKColor OfStanding(int level) => level switch
+    {
+        <= -2 => new(0xFFC01616),
+        -1 => new(0xFFFF7A1A),
+        0 => new(0xFF8A94A0),
+        1 => new(0xFF4C9AFF),
+        _ => new(0xFF1D3FBF),
+    };
+}

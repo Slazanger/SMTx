@@ -1,0 +1,209 @@
+using System.Net;
+using SkiaSharp;
+using SMTx.App.Details;
+using SMTx.App.Live;
+using SMTx.App.Maps;
+using SMTx.App.Resources;
+using SMTx.App.Settings;
+using SMTx.App.World;
+using SMTx.Core.Maps;
+using SMTx.Core.Organisations;
+using SMTx.Map;
+using SMTx.Tests.Shared;
+
+namespace SMTx.App.Tests.World;
+
+public sealed class LensTests
+{
+    private readonly FakeWeb _web = FakeNewEden.Make();
+
+    [Theory]
+    [InlineData(LensKind.Ratting, 30004759, "1.5k", null)]
+    [InlineData(LensKind.Travel, 30000142, "2.0k", "Ships lost: 12, pods: 3")]
+    [InlineData(LensKind.Travel, 30000144, "12k", null)]
+    [InlineData(LensKind.Sovereignty, 30004759, "5.8", "EXMPL · 18:20")]
+    [InlineData(LensKind.War, 30002813, "45", "Rearguard")]
+    [InlineData(LensKind.Insurgency, 30002813, "42", "Suppression 10")]
+    public void Each_subject_puts_its_value_on_the_systems(LensKind kind, int system, string text, string? extra)
+    {
+        var app = new TestApp(web: _web);
+        var map = Show(app, new MapLook(kind));
+        app.Time.Advance(5);
+
+        Assert.Equal((kind, null), (map.Navigator.Lens.Kind, map.Problem));
+        Assert.Equal((text, extra), Assert.Single(map.Navigator.Lens.Values, value => value.System == new SystemId(system)) is var found ? (found.Text, found.Extra) : default);
+        Assert.DoesNotContain(map.Navigator.Lens.Values, value => value.Text == "0");
+    }
+
+    [Theory]
+    [InlineData(GroundKind.Owner, 3)]
+    [InlineData(GroundKind.Incursions, 2)]
+    [InlineData(GroundKind.Occupier, 1)]
+    public void The_ground_covers_the_systems_it_is_about(GroundKind kind, int systems)
+    {
+        var app = new TestApp(web: _web);
+        var map = Show(app, new MapLook(LensKind.Security, kind));
+        app.Time.Advance(1);
+        Assert.Equal(systems, map.Navigator.Lens.Ground.Length);
+        Assert.All(map.Navigator.Lens.Ground, mark => Assert.InRange(mark.Colour.Alpha, 1, 200));
+    }
+
+    [Fact]
+    public void Constellations_get_the_total_and_for_sovereignty_the_owner_of_most_systems()
+    {
+        var app = new TestApp(web: _web);
+        var map = Show(app, new MapLook(LensKind.Travel));
+        app.Time.Advance(1);
+        var kimotoro = app.Maps.Data[FakeNewEden.Jita].Constellation;
+        Assert.Equal("14k", Assert.Single(map.Navigator.Lens.Totals, total => total.Constellation == kimotoro).Text);
+
+        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Sovereignty);
+        app.Time.Advance(5);
+        Assert.Contains(map.Navigator.Lens.Totals, total => total.Text == "EXMPL");
+    }
+
+    [Fact]
+    public void Timers_start_and_end_without_any_news()
+    {
+        var app = new TestApp(web: _web);
+        var map = Show(app, new MapLook(LensKind.Security, GroundKind.Timers));
+        app.Time.Advance(1);
+        Assert.Equal(LensColours.Soon, ColourAt(FakeNewEden.Claimed));
+        Assert.Equal(LensColours.Campaign, ColourAt(FakeNewEden.Next));
+
+        app.Time.Advance(21 * 60);
+        Assert.Equal(LensColours.Now, ColourAt(FakeNewEden.Claimed));
+
+        // Over, although the server says nothing new: the constellation of the fight is all that is left there.
+        app.Time.Advance(4 * 3600);
+        Assert.Equal(LensColours.Campaign, ColourAt(FakeNewEden.Claimed));
+
+        SKColor ColourAt(SystemId system) => map.Navigator.Lens.Ground.Single(mark => mark.System == system).Colour.WithAlpha(255);
+    }
+
+    [Fact]
+    public void Standings_need_a_signed_in_character()
+    {
+        var app = new TestApp(web: _web);
+        var map = Show(app, new MapLook(LensKind.Security, GroundKind.Standings));
+        app.Time.Advance(1);
+        Assert.Equal(Strings.LensNeedsSignIn, map.Problem);
+        Assert.Empty(map.Navigator.Lens.Ground);
+
+        app.Situation.Standings = new Standings(new Affiliation(new(98000009), new AllianceId(99000001)), [], [new Contact(99000002, -10)], []);
+        Assert.Null(map.Problem);
+        Assert.Equal([LensColours.OfStanding(2), LensColours.OfStanding(-2)], new[] { FakeNewEden.Claimed, FakeNewEden.Next }.Select(system => map.Navigator.Lens.Ground.Single(mark => mark.System == system).Colour.WithAlpha(255)));
+    }
+
+    [Fact]
+    public void The_change_of_NPC_kills_shows_after_two_counts()
+    {
+        var app = new TestApp(web: _web);
+        _web.Put("/universe/system_kills", """[{"system_id":30000142,"ship_kills":0,"pod_kills":0,"npc_kills":40},{"system_id":30004759,"ship_kills":0,"pod_kills":0,"npc_kills":1540}]""", HttpStatusCode.OK, $"Expires: {app.Time.GetUtcNow().AddHours(1):R}");
+        _web.Put("/universe/system_jumps", "[]", HttpStatusCode.OK, $"Expires: {app.Time.GetUtcNow().AddHours(1):R}");
+        var map = Show(app, new MapLook(LensKind.Ratting, GroundKind.NpcChange));
+        app.Time.Advance(1);
+        Assert.Equal(Strings.LensNeedsHour, map.Problem);
+
+        _web.Put("/universe/system_kills", """[{"system_id":30000142,"ship_kills":0,"pod_kills":0,"npc_kills":240}]""", HttpStatusCode.OK, $"Expires: {app.Time.GetUtcNow().AddHours(2):R}");
+        app.Time.Advance(3700);
+        Assert.Null(map.Problem);
+        Assert.Equal([LensColours.More, LensColours.Fewer], new[] { FakeNewEden.Jita, FakeNewEden.Claimed }.Select(system => map.Navigator.Lens.Ground.Single(mark => mark.System == system).Colour.WithAlpha(255)));
+        Assert.Equal("+200 in an hour", map.Navigator.Lens.Values.Single(value => value.System == FakeNewEden.Jita).Extra);
+    }
+
+    [Fact]
+    public void Only_a_map_that_is_seen_asks_for_data()
+    {
+        var app = new TestApp(web: _web);
+        var map = app.Panel<MapViewModel>("map");
+        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.War);
+        app.Time.Advance(10);
+        Assert.Equal((0, Strings.LensWaiting), (_web.Count("/fw/systems"), map.Problem));
+
+        map.Appear(true);
+        app.Time.Advance(1);
+        Assert.Equal((1, null), (_web.Count("/fw/systems"), map.Problem));
+        map.Appear(true); // it was moved: the new place comes before the old one goes
+        map.Appear(false);
+        Assert.True(map.IsShown);
+        map.Appear(false);
+        app.Time.Advance(7200);
+        Assert.Equal(1, _web.Count("/fw/systems"));
+    }
+
+    [Fact]
+    public void The_same_data_again_draws_nothing_again()
+    {
+        var app = new TestApp(web: _web);
+        var map = Show(app, new MapLook(LensKind.Sovereignty, GroundKind.Owner));
+        app.Time.Advance(5);
+        var before = map.Navigator.Lens;
+        app.Time.Advance(301);
+        Assert.True(_web.Count("/sovereignty/systems") > 1);
+        Assert.Same(before, map.Navigator.Lens);
+    }
+
+    [Fact]
+    public void Each_map_remembers_its_own_subject()
+    {
+        var app = new TestApp(web: _web);
+        Show(app, new MapLook(LensKind.Travel, GroundKind.Owner));
+        Assert.Equal(LensKind.Security, app.Panel<MapViewModel>("map-2").Lens.Value);
+        app.Maps.SaveViews();
+        Assert.Equal((LensKind.Travel, GroundKind.Owner), (app.Settings.Current.Map("map").Lens, app.Settings.Current.Map("map").Ground));
+
+        var next = new TestApp(app.Settings.Current);
+        Assert.Equal((LensKind.Travel, GroundKind.Owner), (next.Panel<MapViewModel>("map").Lens.Value, next.Panel<MapViewModel>("map").Ground.Value));
+        Assert.Equal(Strings.LensNoInternet, next.Panel<MapViewModel>("map").Problem);
+    }
+
+    [Fact]
+    public void The_system_panel_says_everything_that_is_known()
+    {
+        var app = new TestApp(web: _web);
+        var details = app.Panel<DetailsViewModel>("details");
+        details.Appear(true);
+        app.Navigation.Select(FakeNewEden.Claimed);
+        app.Time.Advance(1);
+        _ = details.News; // asks for the names
+        app.Time.Advance(2);
+
+        var news = details.News.ToDictionary(fact => fact.Label, fact => fact.Value);
+        Assert.Equal("Example Alliance\nCapital system", news[Strings.GroundOwner]);
+        Assert.Equal("5.8\nStrategic 4, military 5, industrial 2", news[Strings.Defence]);
+        Assert.Equal("18:20 to 21:30 (EVE time), in 20 min", news[Strings.Vulnerable]);
+        Assert.Equal("Station freeport\nStarts in 1 d 1 h, at 19:30 (EVE time)", news[Strings.Campaign]);
+        Assert.Equal("Jumps: 0\nShips lost: 0, pods: 0\nNPCs killed: 1,540", news[Strings.LastHour]);
+
+        app.Navigation.Select(FakeNewEden.Tama);
+        news = details.News.ToDictionary(fact => fact.Label, fact => fact.Value);
+        Assert.Equal("Caldari State · Rearguard\nContested: 45%", news[Strings.LensWar]);
+        Assert.Contains("Corruption 42", news[Strings.Insurgencies], StringComparison.Ordinal);
+        app.Navigation.Select(FakeNewEden.Jita);
+        Assert.Contains(details.News, fact => fact.Label == Strings.Incursions && fact.Value.Contains("influence 35%", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(7, "7")]
+    [InlineData(999, "999")]
+    [InlineData(1000, "1.0k")]
+    [InlineData(9949, "9.9k")]
+    [InlineData(9950, "10k")]
+    [InlineData(123456, "123k")]
+    [InlineData(999_600, "1M")]
+    public void Numbers_fit_on_a_system(int number, string text)
+    {
+        Assert.Equal(text, WorldText.Short(number));
+        Assert.InRange(text.Length, 1, 4);
+    }
+
+    private static MapViewModel Show(TestApp app, MapLook look)
+    {
+        var map = app.Panel<MapViewModel>("map");
+        map.Appear(true);
+        map.Lens = map.LensChoices.Single(choice => choice.Value == look.Lens);
+        map.Ground = map.GroundChoices.Single(choice => choice.Value == look.Ground);
+        return map;
+    }
+}

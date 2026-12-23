@@ -1,0 +1,140 @@
+using SkiaSharp;
+using SMTx.Core.Maps;
+
+namespace SMTx.Map.Tests;
+
+public sealed class LensLayerTests : IDisposable
+{
+    private static readonly SystemId Jita = new(30000142), Perimeter = new(30000144);
+    private static readonly SKSize View = new(640, 480);
+    private static readonly SKColor Colour = new(0xFF336699);
+    private readonly MapGeometry _geometry = Shared.Geometry(LayoutKind.Schematic);
+    private readonly SpriteAtlas _atlas = SpriteAtlas.Create(Shared.Geometries, MapTheme.Dark, 1);
+
+    public void Dispose() => _atlas.Dispose();
+
+    [Fact]
+    public void A_lens_colours_and_names_the_systems_it_knows_and_mutes_the_others()
+    {
+        var lens = Lens(new LensValue(Jita, "1.2k", Colour, "extra"));
+        using var own = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, lens, 1);
+        var (dots, _, texts) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, lens, own);
+
+        int jita = Shared.Scene.IndexOf(Jita);
+        Assert.Equal(Colour, dots[jita].Tint);
+        Assert.All(dots.Where((_, i) => i != jita), dot => Assert.Equal(ValueLayer.QuietColour(MapTheme.Dark), dot.Tint));
+        Assert.Equal(3, texts.Length); // on the pill, on the card and below the name on the card
+    }
+
+    [Fact]
+    public void Security_needs_no_texts_of_its_own() => Assert.Null(ValueLayer.AtlasFor(_geometry, MapTheme.Dark, LensView.Security, 1));
+
+    [Fact]
+    public void A_value_without_a_text_still_has_its_colour()
+    {
+        var lens = Lens(new LensValue(Jita, "", Colour));
+        using var own = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, lens, 1);
+        var (dots, _, texts) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, lens, own);
+        Assert.Equal(Colour, dots[Shared.Scene.IndexOf(Jita)].Tint);
+        Assert.Empty(texts);
+    }
+
+    [Fact]
+    public void A_total_stands_behind_the_name_of_its_constellation_and_covers_no_other()
+    {
+        var totals = Shared.Scene.Data.Constellations.Select(constellation => new ConstellationTotal(constellation.Id, "99.9k")).ToArray();
+        var lens = LensView.Security with { Kind = LensKind.Travel, Totals = [.. totals] };
+        using var own = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, lens, 1);
+        var (_, _, texts) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, lens, own);
+        Assert.Equal(_geometry.ConstellationNames.Length, texts.Length);
+
+        float scale = DetailLevels.StartOf(DetailLevel.WideRegion, _geometry.Layout) * 1.5f;
+        var names = _geometry.ConstellationNames.Where(name => name.Mark.IsShownAt(scale)).Select(name => At(name.Place, name.Mark.Box, scale)).ToList();
+        Assert.NotEmpty(names);
+        foreach (var text in texts.Where(text => scale >= text.From && scale < text.Until))
+        {
+            var box = At(text.Place, text.Box, scale);
+            box.Inflate(-SpriteAtlas.Halo - 1, -SpriteAtlas.Halo - 3);
+            Assert.DoesNotContain(names, name => name.IntersectsWith(box));
+        }
+    }
+
+    [Fact]
+    public void Neighbours_with_one_ground_join_and_others_do_not()
+    {
+        var (joined, places) = GroundLayer.Items(_geometry, _atlas, Ground(Colour, Colour));
+        Assert.Single(joined);
+        Assert.Equal(6, places.Length); // three zoom levels each
+        Assert.Empty(GroundLayer.Items(_geometry, _atlas, Ground(Colour, SKColors.Red)).Gates);
+        Assert.Empty(GroundLayer.Items(_geometry, _atlas, LensView.Security).Places);
+
+        static LensView Ground(SKColor a, SKColor b) => LensView.Security with { Ground = [new(Jita, a), new(Perimeter, b)] };
+    }
+
+    [Fact]
+    public void Kills_camps_gangs_and_flags_have_places_that_hostiles_do_not_use()
+    {
+        for (int i = 0; i < Shared.Scene.Systems.Length; i++)
+        {
+            foreach (var body in new[] { _geometry.Pills[i].Box, _geometry.Cards[i].Box })
+            {
+                var hostiles = _geometry.BadgeBox(i, body);
+                Assert.False(hostiles.IntersectsWith(_geometry.KillBox(body)));
+                Assert.False(hostiles.IntersectsWith(_geometry.GangBox(body)));
+                Assert.False(_geometry.KillBox(body).IntersectsWith(_geometry.GangBox(body)));
+                Assert.False(_geometry.GangBox(body).IntersectsWith(_geometry.FlagBox(body)));
+            }
+        }
+    }
+
+    [Fact]
+    public void Kills_show_at_every_level_and_a_gang_along_its_way()
+    {
+        var marks = LiveMarks.None with { Kills = [new(Jita, 3)], Camps = [new(Jita, Perimeter)], Gangs = [new([Perimeter, Jita], 7)] };
+        var (ways, glows, badges) = KillLayer.Items(_geometry, MapTheme.Dark, _atlas, marks, showCounts: true);
+        Assert.Single(ways);
+        Assert.Single(glows);
+        Assert.Equal(4 + 3 + 4, badges.Length); // the count and the size on pill and card, with their numbers, and the camp at three levels
+
+        // Where the value of the systems is the number of kills, it is not said twice.
+        Assert.Equal(3 + 4, KillLayer.Items(_geometry, MapTheme.Dark, _atlas, marks, showCounts: false).Badges.Length);
+    }
+
+    [Fact]
+    public void A_bookmark_shows_once_at_every_zoom()
+    {
+        var flags = BookmarkLayer.Items(_geometry, _atlas, LiveMarks.None with { Bookmarks = [new(Jita, Colour), new(new(1), Colour)] });
+        Assert.All(flags, flag => Assert.Equal(Colour, flag.Tint));
+        Assert.All(new[] { 0.001f, 1, 3, 100 }.Select(times => times * DetailLevels.StartOf(DetailLevel.Region, _geometry.Layout)), scale => Assert.Single(flags, flag => scale >= flag.From && scale < flag.Until));
+    }
+
+    [Fact]
+    public void Another_lens_rebuilds_only_what_depends_on_it()
+    {
+        using var renderer = new MapRenderer();
+        using var surface = SKSurface.Create(new SKImageInfo(640, 480));
+        var navigator = new MapNavigator(Shared.Geometries);
+        navigator.Resize(View);
+        Draw();
+        navigator.Lens = Lens(new LensValue(Jita, "5", Colour));
+        Draw();
+        Assert.Equal([nameof(ValueLayer), nameof(KillLayer)], Remade(2));
+        navigator.Lens = navigator.Lens with { Ground = [new(Jita, Colour)] };
+        Draw();
+        Assert.Equal([nameof(GroundLayer), nameof(ValueLayer), nameof(KillLayer)], Remade(2));
+        navigator.Live = navigator.Live with { Kills = [new(Jita, 1)] };
+        Draw();
+        Assert.Equal([nameof(KillLayer)], Remade(3));
+
+        void Draw() => renderer.Draw(surface.Canvas, null, navigator.CreateFrame(MapTheme.Dark, 1), View);
+        IEnumerable<string> Remade(int times) => renderer.Layers.Where(layer => layer.ItemsMade == times).Select(layer => layer.GetType().Name);
+    }
+
+    private static LensView Lens(params LensValue[] values) => LensView.Security with { Kind = LensKind.Ratting, Values = [.. values] };
+
+    private static SKRect At(SKPoint place, SKRect box, float scale)
+    {
+        box.Offset(place.X * scale, place.Y * scale);
+        return box;
+    }
+}
