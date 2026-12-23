@@ -75,6 +75,6 @@ Nothing was set in a real game, because that needs the player:
 ## Not checked
 
 - Everything in the list above: waypoints and the bridge search were tested against made-up servers only.
-- The app's window on macOS and Linux. All tests pass on Ubuntu 22.04 in WSL, except those for the credential stores of Windows and macOS.
+- The app's window on macOS and Linux. All tests pass on Ubuntu 22.04 in WSL. Four are skipped there, because they are for Windows or macOS.
 - Whether the prices of dangers fit. They are guesses: a camp counts as 30 jumps, a gang or reported hostiles as 15.
 - The new texts in seven languages have not been read by native speakers.
