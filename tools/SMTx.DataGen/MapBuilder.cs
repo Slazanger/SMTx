@@ -64,7 +64,9 @@ internal static class MapBuilder
                 authored.Invasion.GetValueOrDefault(s.Id).Outcome,
                 Math.Round(s.Radius / MetresPerAu, 1))),
             Gates(export, systemNames),
-            authored.PointsOfInterest.Select(p => new PointOfInterest(new(p.System), p.Kind, p.Text)));
+            authored.PointsOfInterest.Select(p => new PointOfInterest(new(p.System), p.Kind, p.Text)),
+            export.Stargates.Select(g => new Stargate(new(g.System), new(g.Destination.System), new(g.Position.X, g.Position.Y, g.Position.Z))),
+            export.Factions.Select(f => new Faction(new(f.Id), Name(f.Name))));
         return (map, notes);
 
         LocalizedName? Faction(ExportRegion region) =>

@@ -1,0 +1,351 @@
+using System.Collections.Frozen;
+using System.Collections.Immutable;
+using SMTx.App.Settings;
+using SMTx.Core.Factions;
+using SMTx.Core.Kills;
+using SMTx.Core.Maps;
+using SMTx.Core.Organisations;
+using SMTx.Core.Ships;
+using SMTx.Core.Sources;
+using SMTx.Core.Sovereignty;
+using SMTx.Core.Universe;
+using SMTx.Eve.Esi;
+using SMTx.Eve.Insurgencies;
+using SMTx.Eve.Web;
+using SMTx.Eve.ZKillboard;
+
+namespace SMTx.App.Live;
+
+/// <summary>What the app knows about New Eden from the internet. Each part is asked for only while something uses it.</summary>
+[Flags]
+public enum WorldParts
+{
+    None = 0,
+    Server = 1,
+    Activity = 2,
+    Sovereignty = 4,
+    Campaigns = 8,
+    War = 16,
+    Incursions = 32,
+    Insurgencies = 64,
+
+    /// <summary>From zKillboard. The setting decides whether they are read, not who uses them.</summary>
+    Kills = 128,
+
+    /// <summary>Of alliances, corporations and characters. Asked for one by one as they are needed.</summary>
+    Names = 256,
+    All = 511,
+}
+
+/// <summary>
+/// Everything that comes from the internet for everybody. It outlives the shell. Use it on the UI thread; the requests run on others, and each source can fail
+/// without the others.
+/// </summary>
+public sealed class WorldData : IDisposable
+{
+    private static readonly TimeSpan BetweenSaves = TimeSpan.FromMinutes(5), BetweenLooks = TimeSpan.FromSeconds(10);
+
+    private readonly SettingsService _settings;
+    private readonly TimeProvider _time;
+    private readonly Action<Action> _onUiThread;
+    private readonly WorldCacheFile _cache;
+    private readonly KillLog _kills = new();
+    private readonly NpcKillHistory _npcKills = new();
+    private readonly Dictionary<WorldParts, int> _uses = [];
+    private readonly PublicData? _public;
+    private readonly Poll<InsurgencyList>? _insurgencies;
+    private readonly KillFeed? _feed;
+    private readonly NameService? _names;
+    private readonly ITimer _timer;
+    private DateTimeOffset _saved;
+    private bool _disposed;
+
+    /// <param name="http">Null for no internet at all.</param>
+    /// <param name="folder">Where to keep what is worth keeping. Null keeps nothing.</param>
+    /// <param name="onUiThread">Runs something on the UI thread, soon.</param>
+    public WorldData(MapData map, ShipData ships, SettingsService settings, TimeProvider time, Action<Action> onUiThread, HttpMessageInvoker? http, string version, string? folder)
+    {
+        (_settings, _time, _onUiThread, _cache, _saved) = (settings, time, onUiThread, new WorldCacheFile(folder), time.GetUtcNow());
+        Ships = new ShipKinds(ships);
+        if (http is not null)
+        {
+            Web = new WebSender(http, version, time);
+            Esi = new EsiClient(Web, time);
+            _public = new PublicData(Esi, map, time);
+            _insurgencies = new InsurgencySource(Web, time).CreatePoll();
+            _feed = new KillFeed(Web, map, Ships, time);
+            _names = new NameService(Esi, time);
+            Remember();
+            _public.Server.Changed += () => Tell(WorldParts.Server);
+            _public.Activity.Changed += () => Tell(WorldParts.Activity);
+            _public.Sovereignty.Changed += () => Tell(WorldParts.Sovereignty);
+            _public.Campaigns.Changed += () => Tell(WorldParts.Campaigns);
+            _public.War.Changed += () => Tell(WorldParts.War);
+            _public.Incursions.Changed += () => Tell(WorldParts.Incursions);
+            _insurgencies.Changed += () => Tell(WorldParts.Insurgencies);
+            _names.Changed += () => Tell(WorldParts.Names);
+            _feed.StatusChanged += () => _onUiThread(() => StatusChanged?.Invoke());
+            _feed.Arrived += kills => _onUiThread(() => Take(kills));
+        }
+
+        settings.Changed += OnSettingsChanged;
+        _timer = time.CreateTimer(_ => _onUiThread(Tick), null, BetweenLooks, BetweenLooks);
+    }
+
+    /// <summary>One or more parts are new. Also raised when a part stops being available.</summary>
+    public event Action<WorldParts>? Changed;
+
+    /// <summary>A kill came in that happened a moment ago, for alerts.</summary>
+    public event Action<Kill>? Killed;
+
+    /// <summary>One of the sources started, stopped or failed.</summary>
+    public event Action? StatusChanged;
+
+    public bool HasInternet => _public is not null;
+
+    internal WebSender? Web { get; }
+
+    internal EsiClient? Esi { get; }
+
+    public ShipKinds Ships { get; }
+
+    public DateTimeOffset Now => _time.GetUtcNow();
+
+    /// <summary>Null while it is not known, which includes a server that does not answer.</summary>
+    public ServerStatus? Server => _public?.Server is { Status.State: SourceState.Live } server ? server.Value : null;
+
+    public ActivitySnapshot? Activity => _public?.Activity.Value;
+
+    /// <summary>How the kills of computer players changed within an hour. Null until that is known.</summary>
+    public FrozenDictionary<SystemId, int>? NpcChange => _npcKills.Change;
+
+    public SovereigntyMap? Sovereignty => _public?.Sovereignty.Value;
+
+    public CampaignList? Campaigns => _public?.Campaigns.Value;
+
+    public FactionWar? War => _public?.War.Value;
+
+    public IncursionList? Incursions => _public?.Incursions.Value;
+
+    public InsurgencyList? Insurgencies => _insurgencies?.Value;
+
+    /// <summary>Of the last two hours, the newest last.</summary>
+    public ImmutableArray<Kill> Kills => _kills.All;
+
+    private WorldSettings Settings => _settings.Current.World ?? new();
+
+    /// <summary>The name of an alliance, corporation or character, or null while it is not known.</summary>
+    public string? NameOf(long id) => _names?.Find(id);
+
+    public string? NameOf(AllianceId? alliance) => alliance is { } id ? NameOf(id.Value) : null;
+
+    public string? TickerOf(AllianceId alliance) => _names?.FindTicker(alliance.Value);
+
+    /// <summary>How ESI is doing: as badly as the worst part that is in use.</summary>
+    public SourceStatus EsiStatus => _public is null ? new(SourceState.Off)
+        : Worst(_public.Server.Status, _public.Activity.Status, _public.Sovereignty.Status, _public.Campaigns.Status, _public.War.Status, _public.Incursions.Status);
+
+    public SourceStatus KillStatus => _feed?.Status ?? new(SourceState.Off);
+
+    public SourceStatus InsurgencyStatus => _insurgencies?.Status ?? new(SourceState.Off);
+
+    /// <summary>Asks for some parts until the result is disposed.</summary>
+    public IDisposable Use(WorldParts parts)
+    {
+        Count(parts, 1);
+        return new Usage(() => Count(parts, -1));
+    }
+
+    /// <summary>Tries again now what failed.</summary>
+    public void Hurry()
+    {
+        _public?.Server.Hurry();
+        _public?.Activity.Hurry();
+        _public?.Sovereignty.Hurry();
+        _public?.Campaigns.Hurry();
+        _public?.War.Hurry();
+        _public?.Incursions.Hurry();
+        _insurgencies?.Hurry();
+    }
+
+    public void Dispose()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        _disposed = true;
+        _settings.Changed -= OnSettingsChanged;
+        _timer.Dispose();
+        if (_names is not null)
+        {
+            _cache.Save(Snapshot());
+        }
+
+        _public?.Dispose();
+        _insurgencies?.Dispose();
+        _feed?.Dispose();
+        _names?.Dispose();
+    }
+
+    private static SourceStatus Worst(params IReadOnlyList<SourceStatus> all)
+    {
+        var used = all.Where(status => status.State != SourceState.Off).ToList();
+        if (used.Count == 0)
+        {
+            return new(SourceState.Off);
+        }
+
+        string problems = string.Join('\n', used.Select(status => status.Problem).OfType<string>().Distinct());
+        return new(
+            used.Any(status => status.State == SourceState.Unavailable) ? SourceState.Unavailable : used.Any(status => status.State == SourceState.Stale) ? SourceState.Stale : SourceState.Live,
+            used.Max(status => status.LastNews), problems.Length > 0 ? problems : null);
+    }
+
+    private void Count(WorldParts parts, int change)
+    {
+        foreach (var part in Enum.GetValues<WorldParts>().Where(part => part is not WorldParts.None and not WorldParts.All && parts.HasFlag(part)))
+        {
+            int uses = _uses[part] = _uses.GetValueOrDefault(part) + change;
+            Want(part, uses > 0);
+        }
+    }
+
+    private void Want(WorldParts part, bool wanted)
+    {
+        if (_public is null || _disposed)
+        {
+            return;
+        }
+
+        switch (part)
+        {
+            case WorldParts.Server:
+                _public.Server.Want(wanted);
+                break;
+            case WorldParts.Activity:
+                _public.Activity.Want(wanted);
+                break;
+            case WorldParts.Sovereignty:
+                _public.Sovereignty.Want(wanted);
+                break;
+            case WorldParts.Campaigns:
+                _public.Campaigns.Want(wanted);
+                break;
+            case WorldParts.War:
+                _public.War.Want(wanted);
+                break;
+            case WorldParts.Incursions:
+                _public.Incursions.Want(wanted);
+                break;
+            case WorldParts.Insurgencies:
+                _insurgencies!.Want(wanted);
+                break;
+            case WorldParts.Kills:
+                _feed!.Want(wanted && Settings.Kills);
+                break;
+        }
+    }
+
+    private void Tell(WorldParts part) => _onUiThread(() =>
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (part == WorldParts.Activity && Activity is { } activity)
+        {
+            _npcKills.Add(new NpcKillSample(activity.Time, activity.Systems.Where(system => system.Value.NpcKills > 0).ToFrozenDictionary(system => system.Key, system => system.Value.NpcKills)));
+        }
+
+        Changed?.Invoke(part);
+        StatusChanged?.Invoke();
+    });
+
+    private void Take(IReadOnlyList<Kill> kills)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        var added = _kills.Add(kills, Now);
+        if (added.Count == 0)
+        {
+            return;
+        }
+
+        Changed?.Invoke(WorldParts.Kills);
+        foreach (var kill in added)
+        {
+            Killed?.Invoke(kill);
+        }
+    }
+
+    private void Tick()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        if (_kills.Forget(Now))
+        {
+            Changed?.Invoke(WorldParts.Kills);
+        }
+
+        if (_names is not null && Now - _saved > BetweenSaves)
+        {
+            _saved = Now;
+            var snapshot = Snapshot();
+            _ = Task.Run(() => _cache.Save(snapshot));
+        }
+    }
+
+    private void OnSettingsChanged(AppSettings before)
+    {
+        if ((before.World ?? new()) != Settings)
+        {
+            Want(WorldParts.Kills, _uses.GetValueOrDefault(WorldParts.Kills) > 0);
+            if (!Settings.Kills)
+            {
+                _kills.Clear();
+            }
+
+            Changed?.Invoke(WorldParts.Kills);
+        }
+    }
+
+    private void Remember()
+    {
+        var cache = _cache.Load();
+        _names!.Remember(cache.Names ?? new Dictionary<long, KnownName>());
+        foreach (var sample in cache.NpcKills ?? [])
+        {
+            _npcKills.Add(new NpcKillSample(sample.Time, sample.Kills.ToFrozenDictionary(system => new SystemId(system.Key), system => system.Value)));
+        }
+
+        if (cache.Feed is { } position && Settings.Kills)
+        {
+            _kills.Add(cache.Kills ?? [], Now);
+            _feed!.Resume(position);
+        }
+    }
+
+    private WorldCache Snapshot() => new(
+        WorldCache.CurrentVersion, _names!.Known.ToDictionary(), [.. _npcKills.Samples.Select(sample => new SavedNpcKills(sample.Time, sample.Kills.ToDictionary(system => system.Key.Value, system => system.Value)))],
+        _feed!.Position, _kills.All);
+
+    private sealed class Usage(Action release) : IDisposable
+    {
+        private Action? _release = release;
+
+        public void Dispose()
+        {
+            _release?.Invoke();
+            _release = null;
+        }
+    }
+}

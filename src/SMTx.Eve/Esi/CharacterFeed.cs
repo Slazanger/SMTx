@@ -1,0 +1,120 @@
+using System.Diagnostics;
+using System.Globalization;
+using System.Net;
+using SMTx.Core.Maps;
+using SMTx.Core.Organisations;
+using SMTx.Eve.SignIn;
+using SMTx.Eve.Web;
+
+namespace SMTx.Eve.Esi;
+
+public sealed record CharacterPlace(SystemId System);
+
+public sealed record CharacterPresence(bool IsOnline);
+
+/// <summary>What ESI tells about one signed-in character.</summary>
+public sealed class CharacterFeed : IDisposable
+{
+    private static readonly TimeSpan BetweenPresence = TimeSpan.FromMinutes(1), OnTheMove = TimeSpan.FromSeconds(5), WithLogs = TimeSpan.FromSeconds(30), WhileOffline = TimeSpan.FromMinutes(10),
+        BetweenStandings = TimeSpan.FromMinutes(10);
+
+    private readonly EsiClient _esi;
+    private readonly TimeProvider _time;
+    private readonly Func<bool> _hasLogs;
+
+    /// <param name="hasLogs">Whether the logs already tell where this character is. Then ESI is asked less often. Called from any thread.</param>
+    public CharacterFeed(EsiClient esi, EsiSession session, TimeProvider time, Func<bool> hasLogs)
+    {
+        (_esi, Session, _time, _hasLogs) = (esi, session, time, hasLogs);
+        Location = new(LoadLocationAsync, time, TimeSpan.FromHours(1));
+        Presence = new(LoadPresenceAsync, time, TimeSpan.FromHours(24));
+        Standings = new(LoadStandingsAsync, time, TimeSpan.FromHours(6));
+        Presence.Changed += () =>
+        {
+            // Somebody who has just logged in may be anywhere.
+            if (Presence.Value is { IsOnline: true } && !_wasOnline)
+            {
+                Location.Ask();
+            }
+
+            _wasOnline = Presence.Value is { IsOnline: true };
+        };
+    }
+
+    private volatile bool _wasOnline;
+
+    public EsiSession Session { get; }
+
+    public Poll<CharacterPlace> Location { get; }
+
+    public Poll<CharacterPresence> Presence { get; }
+
+    public Poll<Standings> Standings { get; }
+
+    public void Dispose()
+    {
+        Location.Dispose();
+        Presence.Dispose();
+        Standings.Dispose();
+        _esi.Forget(Session);
+        Session.Dispose();
+    }
+
+    private string Path => $"/characters/{Session.Character}";
+
+    private async Task<Loaded<CharacterPlace>> LoadLocationAsync(CancellationToken cancel)
+    {
+        var answer = await _esi.GetAsync($"{Path}/location", EsiJson.Default.LocationRecord, cancel, Session).ConfigureAwait(false);
+        var wait = Presence.Value is not { IsOnline: true } ? WhileOffline : _hasLogs() ? WithLogs : OnTheMove;
+        return new(new CharacterPlace(new(answer.Value.SolarSystemId)), answer.Time, Later(answer.Expires, _time.GetUtcNow() + wait));
+    }
+
+    private async Task<Loaded<CharacterPresence>> LoadPresenceAsync(CancellationToken cancel)
+    {
+        var answer = await _esi.GetAsync($"{Path}/online", EsiJson.Default.OnlineRecord, cancel, Session).ConfigureAwait(false);
+        return new(new CharacterPresence(answer.Value.Online), answer.Time, Later(answer.Expires, _time.GetUtcNow() + BetweenPresence));
+    }
+
+    private async Task<Loaded<Standings>> LoadStandingsAsync(CancellationToken cancel)
+    {
+        var found = await _esi.PostAsync("/characters/affiliation", [Session.Character.Value], EsiJson.Default.Int64Array, EsiJson.Default.AffiliationRecordArray, cancel).ConfigureAwait(false);
+        if (found is not [var own, ..])
+        {
+            throw new SourceException("ESI /characters/affiliation: the list is empty.");
+        }
+
+        var personal = await ContactsAsync(Path, Scopes.Contacts, cancel).ConfigureAwait(false);
+        var corporation = await ContactsAsync($"/corporations/{own.CorporationId.ToString(CultureInfo.InvariantCulture)}", Scopes.CorporationContacts, cancel).ConfigureAwait(false);
+        var alliance = own.AllianceId is { } id ? await ContactsAsync($"/alliances/{id.ToString(CultureInfo.InvariantCulture)}", Scopes.AllianceContacts, cancel).ConfigureAwait(false) : [];
+        var now = _time.GetUtcNow();
+        return new(new Standings(new Affiliation(new(own.CorporationId), own.AllianceId is { } a ? new(a) : null), personal, corporation, alliance), now, now + BetweenStandings);
+    }
+
+    private async Task<List<Contact>> ContactsAsync(string owner, string scope, CancellationToken cancel)
+    {
+        var contacts = new List<Contact>();
+        try
+        {
+            for (int page = 1, pages = 1; page <= pages; page++)
+            {
+                if (Session.Allowed?.Contains(scope) == false)
+                {
+                    break;
+                }
+
+                var answer = await _esi.GetAsync($"{owner}/contacts{(page > 1 ? $"?page={page}" : "")}", EsiJson.Default.ContactRecordArray, cancel, Session).ConfigureAwait(false);
+                pages = answer.Pages;
+                contacts.AddRange(answer.Value.Select(contact => new Contact(contact.ContactId, contact.Standing)));
+            }
+        }
+        catch (SourceException error) when (error.Status == HttpStatusCode.Forbidden)
+        {
+            // Changed the corporation a moment ago, or did not allow it. The other lists still count.
+            Trace.TraceWarning(error.Message);
+        }
+
+        return contacts;
+    }
+
+    private static DateTimeOffset Later(DateTimeOffset a, DateTimeOffset b) => a > b ? a : b;
+}

@@ -57,6 +57,12 @@ public sealed record SolarSystem(
 /// <summary>Two systems joined by stargates. Always both ways; <see cref="A"/> has the lower ID.</summary>
 public readonly record struct Gate(SystemId A, SystemId B);
 
+/// <summary>One of the two ends of a gate, where kills happen.</summary>
+/// <param name="Position">In metres from the star of its system.</param>
+public readonly record struct Stargate(SystemId System, SystemId Destination, SpacePosition Position);
+
+public sealed record Faction(FactionId Id, LocalizedName Name);
+
 public sealed record PointOfInterest(SystemId System, PointOfInterestKind Kind, LocalizedName Description);
 
 /// <summary>Everything about New Eden that does not change while the app runs.</summary>
@@ -65,6 +71,8 @@ public sealed class MapData
     private readonly FrozenDictionary<RegionId, Region> _regions;
     private readonly FrozenDictionary<ConstellationId, Constellation> _constellations;
     private readonly FrozenDictionary<SystemId, SolarSystem> _systems;
+    private readonly FrozenDictionary<FactionId, Faction> _factions;
+    private readonly ILookup<SystemId, Stargate> _stargates;
 
     public MapData(
         MapDataSource source,
@@ -72,7 +80,9 @@ public sealed class MapData
         IEnumerable<Constellation> constellations,
         IEnumerable<SolarSystem> systems,
         IEnumerable<Gate> gates,
-        IEnumerable<PointOfInterest> pointsOfInterest)
+        IEnumerable<PointOfInterest> pointsOfInterest,
+        IEnumerable<Stargate>? stargates = null,
+        IEnumerable<Faction>? factions = null)
     {
         Source = source;
         Regions = [.. regions];
@@ -80,10 +90,14 @@ public sealed class MapData
         Systems = [.. systems];
         Gates = [.. gates];
         PointsOfInterest = [.. pointsOfInterest];
+        Stargates = [.. stargates ?? []];
+        Factions = [.. factions ?? []];
 
         _regions = Regions.ToFrozenDictionary(region => region.Id);
         _constellations = Constellations.ToFrozenDictionary(constellation => constellation.Id);
         _systems = Systems.ToFrozenDictionary(system => system.Id);
+        _factions = Factions.ToFrozenDictionary(faction => faction.Id);
+        _stargates = Stargates.ToLookup(gate => gate.System);
         CheckReferences();
     }
 
@@ -99,6 +113,10 @@ public sealed class MapData
 
     public ImmutableArray<PointOfInterest> PointsOfInterest { get; }
 
+    public ImmutableArray<Stargate> Stargates { get; }
+
+    public ImmutableArray<Faction> Factions { get; }
+
     public Region this[RegionId id] => _regions[id];
 
     public Constellation this[ConstellationId id] => _constellations[id];
@@ -112,6 +130,12 @@ public sealed class MapData
         .OrderBy(system => system.Name.English, StringComparer.Ordinal);
 
     public SolarSystem? Find(SystemId id) => _systems.GetValueOrDefault(id);
+
+    public Constellation? Find(ConstellationId id) => _constellations.GetValueOrDefault(id);
+
+    public Faction? Find(FactionId id) => _factions.GetValueOrDefault(id);
+
+    public IEnumerable<Stargate> StargatesIn(SystemId id) => _stargates[id];
 
     private void CheckReferences()
     {
@@ -130,6 +154,11 @@ public sealed class MapData
         {
             Require(gate.A.Value < gate.B.Value && _systems.ContainsKey(gate.A) && _systems.ContainsKey(gate.B),
                 $"Gate {gate.A} to {gate.B} is out of order or leads to an unknown system.");
+        }
+
+        foreach (var gate in Stargates)
+        {
+            Require(_systems.ContainsKey(gate.System) && _systems.ContainsKey(gate.Destination), $"A stargate from {gate.System} to {gate.Destination} is in or leads to an unknown system.");
         }
 
         foreach (var point in PointsOfInterest)

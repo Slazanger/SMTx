@@ -4,4 +4,8 @@
     <ProjectReference Include="../SMTx.Core/SMTx.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="SMTx.Eve.Tests" />
+  </ItemGroup>
+
 </Project>

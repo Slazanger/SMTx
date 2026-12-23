@@ -39,7 +39,8 @@ public sealed record AppSettings(
     LiveMapSettings? Live = null,
     IReadOnlyDictionary<string, CharacterSettings>? Characters = null,
     AlertSettings? Alerts = null,
-    FeedSettings? Feed = null)
+    FeedSettings? Feed = null,
+    WorldSettings? World = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 1;

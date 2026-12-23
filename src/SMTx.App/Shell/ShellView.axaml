@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:shell="using:SMTx.App.Shell"
+             xmlns:live="using:SMTx.App.Live"
              xmlns:docking="using:SMTx.App.Docking"
              xmlns:find="using:SMTx.App.Find"
              xmlns:res="using:SMTx.App.Resources"
@@ -57,14 +58,27 @@
           <SelectableTextBlock Name="NoticeText" Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center" />
         </DockPanel>
       </Border>
-      <Border DockPanel.Dock="Bottom" Padding="10,3" IsVisible="{Binding Sources, Converter={x:Static ObjectConverters.IsNotNull}}">
-        <Button Command="{Binding OpenSetupCommand}" Background="Transparent" Padding="4,1" HorizontalAlignment="Left">
-        <StackPanel Orientation="Horizontal" Spacing="6" DataContext="{Binding Sources}" Name="SourcesBar" ToolTip.Tip="{Binding Hint}">
-          <Path Width="10" Height="10" Stretch="Uniform" VerticalAlignment="Center" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}"
-                Fill="{Binding Colour, Converter={x:Static app:Converters.Brush}}" />
-          <TextBlock Name="SourcesText" Text="{Binding Text}" />
-        </StackPanel>
-        </Button>
+      <Border Name="SourcesBar" DockPanel.Dock="Bottom" Padding="6,2" DataContext="{Binding Sources}">
+        <DockPanel>
+          <WrapPanel DockPanel.Dock="Right" ItemSpacing="14" VerticalAlignment="Center" Margin="8,0">
+            <TextBlock Name="ServerText" Text="{Binding Server}" ToolTip.Tip="{Binding ServerHint}" IsVisible="{Binding Server, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Name="EveTimeText" Text="{Binding EveTime}" ToolTip.Tip="{x:Static res:Strings.EveTimeHint}" FontWeight="SemiBold" />
+          </WrapPanel>
+          <ItemsControl Name="SourceList" ItemsSource="{Binding Items}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="live:SourceItem">
+                <Button Command="{Binding Open}" Background="Transparent" Padding="6,1" ToolTip.Tip="{Binding Hint}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Path Width="10" Height="10" Stretch="Uniform" VerticalAlignment="Center" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}"
+                          Fill="{Binding Colour, Converter={x:Static app:Converters.Brush}}" />
+                    <TextBlock Text="{Binding Text}" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </DockPanel>
       </Border>
       <docking:DockingLayout Name="Layout" />
     </DockPanel>

@@ -735,4 +735,52 @@
   <data name="OldLogsKept" xml:space="preserve">
     <value>Некоторые файлы не удалось удалить: {0}</value>
   </data>
+  <data name="SourceLogs" xml:space="preserve">
+    <value>Журналы EVE</value>
+  </data>
+  <data name="SourceEsi" xml:space="preserve">
+    <value>Данные EVE (ESI)</value>
+  </data>
+  <data name="SourceKills" xml:space="preserve">
+    <value>zKillboard</value>
+  </data>
+  <data name="SourceInsurgencies" xml:space="preserve">
+    <value>Мятежи (eveonline.com)</value>
+  </data>
+  <data name="SourceStateLive" xml:space="preserve">
+    <value>обновляется</value>
+  </data>
+  <data name="SourceStateStale" xml:space="preserve">
+    <value>устарело</value>
+  </data>
+  <data name="SourceStateUnavailable" xml:space="preserve">
+    <value>недоступно</value>
+  </data>
+  <data name="SourceStateOff" xml:space="preserve">
+    <value>выключено</value>
+  </data>
+  <data name="SourceSays" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="SourceLastNews" xml:space="preserve">
+    <value>Последние данные: {0} (время EVE)</value>
+  </data>
+  <data name="EveTime" xml:space="preserve">
+    <value>EVE {0}</value>
+  </data>
+  <data name="EveTimeHint" xml:space="preserve">
+    <value>Время EVE, то есть UTC</value>
+  </data>
+  <data name="ServerPlayers" xml:space="preserve">
+    <value>Игроков онлайн: {0}</value>
+  </data>
+  <data name="ServerVip" xml:space="preserve">
+    <value>Сервер: вход только для CCP</value>
+  </data>
+  <data name="ServerUnknown" xml:space="preserve">
+    <value>Сервер: нет ответа</value>
+  </data>
+  <data name="ServerHint" xml:space="preserve">
+    <value>Tranquility, версия {0}, работает с {1} (время EVE)</value>
+  </data>
 </root>

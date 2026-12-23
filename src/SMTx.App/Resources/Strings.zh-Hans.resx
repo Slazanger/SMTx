@@ -735,4 +735,52 @@
   <data name="OldLogsKept" xml:space="preserve">
     <value>部分文件无法删除：{0}</value>
   </data>
+  <data name="SourceLogs" xml:space="preserve">
+    <value>EVE 日志</value>
+  </data>
+  <data name="SourceEsi" xml:space="preserve">
+    <value>EVE 数据 (ESI)</value>
+  </data>
+  <data name="SourceKills" xml:space="preserve">
+    <value>zKillboard</value>
+  </data>
+  <data name="SourceInsurgencies" xml:space="preserve">
+    <value>叛乱 (eveonline.com)</value>
+  </data>
+  <data name="SourceStateLive" xml:space="preserve">
+    <value>最新</value>
+  </data>
+  <data name="SourceStateStale" xml:space="preserve">
+    <value>已过时</value>
+  </data>
+  <data name="SourceStateUnavailable" xml:space="preserve">
+    <value>不可用</value>
+  </data>
+  <data name="SourceStateOff" xml:space="preserve">
+    <value>已关闭</value>
+  </data>
+  <data name="SourceSays" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="SourceLastNews" xml:space="preserve">
+    <value>最后更新：{0}（EVE 时间）</value>
+  </data>
+  <data name="EveTime" xml:space="preserve">
+    <value>EVE {0}</value>
+  </data>
+  <data name="EveTimeHint" xml:space="preserve">
+    <value>EVE 时间，即 UTC</value>
+  </data>
+  <data name="ServerPlayers" xml:space="preserve">
+    <value>{0} 名玩家在线</value>
+  </data>
+  <data name="ServerVip" xml:space="preserve">
+    <value>服务器：仅限 CCP 登录</value>
+  </data>
+  <data name="ServerUnknown" xml:space="preserve">
+    <value>服务器：无响应</value>
+  </data>
+  <data name="ServerHint" xml:space="preserve">
+    <value>Tranquility，版本 {0}，自 {1} 起运行（EVE 时间）</value>
+  </data>
 </root>

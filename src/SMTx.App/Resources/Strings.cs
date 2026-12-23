@@ -500,6 +500,38 @@ public static class Strings
 
     public static string OldLogsKept => Get();
 
+    public static string SourceLogs => Get();
+
+    public static string SourceEsi => Get();
+
+    public static string SourceKills => Get();
+
+    public static string SourceInsurgencies => Get();
+
+    public static string SourceStateLive => Get();
+
+    public static string SourceStateStale => Get();
+
+    public static string SourceStateUnavailable => Get();
+
+    public static string SourceStateOff => Get();
+
+    public static string SourceSays => Get();
+
+    public static string SourceLastNews => Get();
+
+    public static string EveTime => Get();
+
+    public static string EveTimeHint => Get();
+
+    public static string ServerPlayers => Get();
+
+    public static string ServerVip => Get();
+
+    public static string ServerUnknown => Get();
+
+    public static string ServerHint => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

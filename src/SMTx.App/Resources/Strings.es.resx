@@ -735,4 +735,52 @@
   <data name="OldLogsKept" xml:space="preserve">
     <value>Algunos archivos no se pudieron borrar: {0}</value>
   </data>
+  <data name="SourceLogs" xml:space="preserve">
+    <value>Registros de EVE</value>
+  </data>
+  <data name="SourceEsi" xml:space="preserve">
+    <value>Datos de EVE (ESI)</value>
+  </data>
+  <data name="SourceKills" xml:space="preserve">
+    <value>zKillboard</value>
+  </data>
+  <data name="SourceInsurgencies" xml:space="preserve">
+    <value>Insurgencias (eveonline.com)</value>
+  </data>
+  <data name="SourceStateLive" xml:space="preserve">
+    <value>al día</value>
+  </data>
+  <data name="SourceStateStale" xml:space="preserve">
+    <value>desactualizado</value>
+  </data>
+  <data name="SourceStateUnavailable" xml:space="preserve">
+    <value>no disponible</value>
+  </data>
+  <data name="SourceStateOff" xml:space="preserve">
+    <value>desactivado</value>
+  </data>
+  <data name="SourceSays" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="SourceLastNews" xml:space="preserve">
+    <value>Últimos datos: {0} (hora de EVE)</value>
+  </data>
+  <data name="EveTime" xml:space="preserve">
+    <value>EVE {0}</value>
+  </data>
+  <data name="EveTimeHint" xml:space="preserve">
+    <value>Hora de EVE, que es UTC</value>
+  </data>
+  <data name="ServerPlayers" xml:space="preserve">
+    <value>{0} jugadores en línea</value>
+  </data>
+  <data name="ServerVip" xml:space="preserve">
+    <value>Servidor: solo puede entrar CCP</value>
+  </data>
+  <data name="ServerUnknown" xml:space="preserve">
+    <value>Servidor: sin respuesta</value>
+  </data>
+  <data name="ServerHint" xml:space="preserve">
+    <value>Tranquility, versión {0}, en marcha desde {1} (hora de EVE)</value>
+  </data>
 </root>

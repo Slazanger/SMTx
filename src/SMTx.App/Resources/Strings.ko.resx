@@ -735,4 +735,52 @@
   <data name="OldLogsKept" xml:space="preserve">
     <value>일부 파일을 삭제하지 못했습니다: {0}</value>
   </data>
+  <data name="SourceLogs" xml:space="preserve">
+    <value>EVE 로그</value>
+  </data>
+  <data name="SourceEsi" xml:space="preserve">
+    <value>EVE 데이터 (ESI)</value>
+  </data>
+  <data name="SourceKills" xml:space="preserve">
+    <value>zKillboard</value>
+  </data>
+  <data name="SourceInsurgencies" xml:space="preserve">
+    <value>반란 (eveonline.com)</value>
+  </data>
+  <data name="SourceStateLive" xml:space="preserve">
+    <value>최신</value>
+  </data>
+  <data name="SourceStateStale" xml:space="preserve">
+    <value>오래됨</value>
+  </data>
+  <data name="SourceStateUnavailable" xml:space="preserve">
+    <value>사용할 수 없음</value>
+  </data>
+  <data name="SourceStateOff" xml:space="preserve">
+    <value>꺼짐</value>
+  </data>
+  <data name="SourceSays" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="SourceLastNews" xml:space="preserve">
+    <value>마지막 데이터: {0} (EVE 시간)</value>
+  </data>
+  <data name="EveTime" xml:space="preserve">
+    <value>EVE {0}</value>
+  </data>
+  <data name="EveTimeHint" xml:space="preserve">
+    <value>EVE 시간 (UTC)</value>
+  </data>
+  <data name="ServerPlayers" xml:space="preserve">
+    <value>{0}명 접속 중</value>
+  </data>
+  <data name="ServerVip" xml:space="preserve">
+    <value>서버: CCP만 접속 가능</value>
+  </data>
+  <data name="ServerUnknown" xml:space="preserve">
+    <value>서버: 응답 없음</value>
+  </data>
+  <data name="ServerHint" xml:space="preserve">
+    <value>Tranquility, 버전 {0}, {1}부터 가동 중 (EVE 시간)</value>
+  </data>
 </root>

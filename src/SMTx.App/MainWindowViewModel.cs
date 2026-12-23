@@ -21,17 +21,21 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private readonly Action<Action> _onUiThread;
     private readonly INotifier? _notifier;
     private readonly Func<nint> _window;
+    private readonly HttpMessageInvoker? _http;
     private readonly CultureInfo _systemLanguage = CultureInfo.CurrentUICulture;
     private readonly Navigation _navigation = new();
     private MapWorkspace? _maps;
     private LiveData? _live;
+    private WorldData? _world;
     private AlertService? _alerts;
 
     /// <param name="onUiThread">Runs something on the UI thread, soon.</param>
-    public MainWindowViewModel(string version, SettingsService settings, ISystemServices services, Platform platform, Action<Action> onUiThread, INotifier? notifier = null, Func<nint>? window = null)
+    /// <param name="http">The way to the internet. Null for none.</param>
+    public MainWindowViewModel(string version, SettingsService settings, ISystemServices services, Platform platform, Action<Action> onUiThread, INotifier? notifier = null, Func<nint>? window = null, HttpMessageInvoker? http = null)
     {
         (Version, _settings, _services, _platform, _onUiThread) = (version, settings, services, platform, onUiThread);
         (_notifier, _window) = (notifier, window ?? (() => 0));
+        _http = http;
         UseLanguage();
         Message = Strings.Loading;
         settings.Changed += OnSettingsChanged;
@@ -61,11 +65,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             var (settings, language) = (_settings.Current, Names);
             var (geometries, ships) = await Task.Run(() => (MapWorkspace.Prepare(load(), settings, language), ShippedMapData.LoadShips()), cancel);
             _maps = new MapWorkspace(geometries, _settings, _navigation);
+            _world = new WorldData(_maps.Data, ships, _settings, TimeProvider.System, _onUiThread, _http, Version, _settings.Folder);
             _live = new LiveData(_maps.Data, ships, _settings, _platform, TimeProvider.System, _onUiThread);
             _live.MarksChanged += () => _maps.Show(_live.Marks);
             _live.CharactersChanged += () => _maps.Follow(_live.ActiveCharacter?.System);
             _alerts = new AlertService(_live, _settings, _platform, _notifier, _navigation, system => _maps.Data.Find(system)?.Name.In(_maps.Language) ?? "", _window);
-            Shell = MakeShell(_maps, _live, _alerts);
+            Shell = MakeShell(_maps, _live, _world, _alerts);
             Shell.Notice = _settings.LoadProblem;
             Message = "";
 
@@ -93,18 +98,20 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         _alerts?.Dispose();
         _live?.Dispose();
+        _world?.Dispose();
+        _http?.Dispose();
     }
 
     private NameLanguage Names => AppLanguage.Choose(_settings.Current.Language, _systemLanguage).Names;
 
-    private ShellViewModel MakeShell(MapWorkspace maps, LiveData live, AlertService alerts) => new(maps, live, alerts, _navigation, _settings, _services, _platform);
+    private ShellViewModel MakeShell(MapWorkspace maps, LiveData live, WorldData world, AlertService alerts) => new(maps, live, world, alerts, _navigation, _settings, _services, _platform);
 
     private void UseLanguage() =>
         Strings.Culture = AppLanguage.Choose(_settings.Current.Language, _systemLanguage).Culture;
 
     private async void OnSettingsChanged(AppSettings before)
     {
-        if (_maps is null || _live is null || _alerts is null)
+        if (_maps is null || _live is null || _world is null || _alerts is null)
         {
             return;
         }
@@ -120,7 +127,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             // The texts of a view are read once, so make all of them again.
             old.SaveLayout();
-            var shell = MakeShell(_maps, _live, _alerts);
+            var shell = MakeShell(_maps, _live, _world, _alerts);
             shell.Notice = old.Notice;
             Shell = shell;
             old.Dispose();

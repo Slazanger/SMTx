@@ -18,17 +18,19 @@ public sealed class MapBuilderTests
             new(30_000_002, 20, 10, new("Beta"), -0.2, new(4, 5, 6), 1, new(8e15, 5e15)),
             new(31_000_001, 21, 11, new("J000001"), -1, new(0, 0, 0), 1),
         ],
-        [new(30_000_002, new(30_000_001)), new(30_000_001, new(30_000_002))],
+        [new(30_000_002, new(30_000_001), new(7, 8, 9)), new(30_000_001, new(30_000_002), new(1, 1, 1))],
         [new(30_000_001), new(30_000_001)],
         [new(30_000_001, 6), new(30_000_002, 3801), new(31_000_001, 3801)],
         [new(500, new("Us", Zh: "我们"))],
-        [new(25, 6, new("Frigate")), new(18, 25, new("Rock"))],
-        [new(587, 25, new("Rifter", Zh: "裂谷级"), true), new(588, 25, new("Unfinished"), false), new(34, 18, new("Ore"), true)]);
+        [new(25, 6, new("Frigate")), new(18, 25, new("Rock")), new(72, 7, new("Smart Bomb"))],
+        [new(587, 25, new("Rifter", Zh: "裂谷级"), true), new(588, 25, new("Unfinished"), false), new(34, 18, new("Ore"), true), new(3977, 72, new("Small Bomb"), true)]);
 
     [Fact]
     public void Ships_are_the_published_types_of_the_ship_category()
     {
-        var ship = Assert.Single(ShipBuilder.Build(SmallExport, NoAuthored with { ShipNicknames = [(587, "Rifter", "rifty")] }).Ships);
+        var data = ShipBuilder.Build(SmallExport, NoAuthored with { ShipNicknames = [(587, "Rifter", "rifty")] });
+        var ship = Assert.Single(data.Ships);
+        Assert.Equal([3977], data.Smartbombs);
 
         Assert.Equal(("Rifter", "裂谷级", "Frigate"), (ship.Name.English, ship.Name.In(NameLanguage.Chinese), ship.Class.English));
         Assert.Equal(["rifty"], ship.Nicknames);
@@ -85,8 +87,17 @@ public sealed class MapBuilderTests
         Assert.Equal(new Gate(new(30_000_001), new(30_000_002)), Assert.Single(MapBuilder.Build(SmallExport, NoAuthored).Map.Gates));
 
     [Fact]
+    public void Each_end_of_a_gate_has_its_place()
+    {
+        var map = MapBuilder.Build(SmallExport, NoAuthored).Map;
+
+        Assert.Equal(new Stargate(new(30_000_002), new(30_000_001), new(7, 8, 9)), Assert.Single(map.StargatesIn(new(30_000_002))));
+        Assert.Equal("我们", map.Find(new FactionId(500))?.Name.In(NameLanguage.Chinese));
+    }
+
+    [Fact]
     public void A_stargate_with_no_way_back_is_an_error() =>
-        Assert.Throws<DataGenException>(() => MapBuilder.Build(SmallExport with { Stargates = [new(30_000_002, new(30_000_001))] }, NoAuthored));
+        Assert.Throws<DataGenException>(() => MapBuilder.Build(SmallExport with { Stargates = [new(30_000_002, new(30_000_001), new(7, 8, 9))] }, NoAuthored));
 
     [Fact]
     public void An_authored_ID_that_is_not_on_the_map_is_an_error()

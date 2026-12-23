@@ -72,6 +72,9 @@ public sealed class LiveData : IDisposable
 
     public event Action? StatusChanged;
 
+    /// <summary>A second has passed.</summary>
+    public event Action? Ticked;
+
     public IntelState Intel => _intel.State;
 
     public ImmutableArray<Character> Characters => _characters.All;
@@ -300,6 +303,7 @@ public sealed class LiveData : IDisposable
         }
 
         SearchIfNeeded();
+        Ticked?.Invoke();
         var before = (_characters.All, Active);
         RefreshCharacters();
         if ((_characters.All, Active) != before)

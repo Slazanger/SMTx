@@ -61,7 +61,7 @@ internal sealed class TestApp
 
     private static readonly ShipData Ships = ShippedMapData.LoadShips();
 
-    public TestApp(AppSettings? settings = null, Platform? platform = null, INotifier? notifier = null)
+    public TestApp(AppSettings? settings = null, Platform? platform = null, INotifier? notifier = null, FakeWeb? web = null)
     {
         Strings.Culture = CultureInfo.GetCultureInfo("en");
         if (settings is not null)
@@ -70,11 +70,12 @@ internal sealed class TestApp
         }
 
         Maps = new MapWorkspace(Geometries, Settings, Navigation);
+        World = new WorldData(Maps.Data, Ships, Settings, Time, run => run(), web is null ? null : new HttpMessageInvoker(web), "1.2.3", null);
         Live = new LiveData(Maps.Data, Ships, Settings, platform ?? Platform.Nothing, Time, run => run());
         Live.MarksChanged += () => Maps.Show(Live.Marks);
         Live.CharactersChanged += () => Maps.Follow(Live.ActiveCharacter?.System);
         Alerts = new AlertService(Live, Settings, platform ?? Platform.Nothing, notifier, Navigation, system => Maps.Data[system].Name.English, () => 1);
-        Shell = new ShellViewModel(Maps, Live, Alerts, Navigation, Settings, Services, platform ?? Platform.Nothing);
+        Shell = new ShellViewModel(Maps, Live, World, Alerts, Navigation, Settings, Services, platform ?? Platform.Nothing);
     }
 
     public static SystemId Jita { get; } = new(30000142);
@@ -88,6 +89,8 @@ internal sealed class TestApp
     public ManualTime Time { get; } = new();
 
     public LiveData Live { get; }
+
+    public WorldData World { get; }
 
     public AlertService Alerts { get; }
 

@@ -94,7 +94,8 @@ internal sealed record ExportDestination([property: JsonRequired, JsonPropertyNa
 
 internal sealed record ExportStargate(
     [property: JsonRequired, JsonPropertyName("solarSystemID")] int System,
-    [property: JsonRequired] ExportDestination Destination);
+    [property: JsonRequired] ExportDestination Destination,
+    [property: JsonRequired] ExportPoint3 Position);
 
 internal sealed record ExportStation([property: JsonRequired, JsonPropertyName("solarSystemID")] int System);
 

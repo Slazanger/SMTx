@@ -6,7 +6,7 @@ namespace SMTx.DataGen;
 /// <summary>Picks the ships out of CCP's list of everything.</summary>
 internal static class ShipBuilder
 {
-    private const int ShipCategory = 6;
+    private const int ShipCategory = 6, SmartbombGroup = 72;
 
     public static ShipData Build(Export export, AuthoredData authored)
     {
@@ -23,8 +23,14 @@ internal static class ShipBuilder
             }
         }
 
+        int[] smartbombs = [.. export.Types.Where(type => type.Published && type.Group == SmartbombGroup).Select(type => type.Id)];
+        if (smartbombs.Length == 0)
+        {
+            throw new DataGenException($"The export has no smartbombs in group {SmartbombGroup}. CCP may have changed its groups.");
+        }
+
         return ships.Count > 0
-            ? new ShipData(new MapDataSource(export.Release, export.Build), [.. ships])
+            ? new ShipData(new MapDataSource(export.Release, export.Build), [.. ships], [.. smartbombs])
             : throw new DataGenException($"The export has no ships in category {ShipCategory}. CCP may have changed its categories.");
     }
 

@@ -26,12 +26,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly SettingsService _settings;
     private readonly SystemActions _actions;
 
-    public ShellViewModel(MapWorkspace maps, LiveData live, AlertService alerts, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform)
+    public ShellViewModel(MapWorkspace maps, LiveData live, WorldData world, AlertService alerts, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform)
     {
         _settings = settings;
         Navigation = navigation;
         bool hasLogs = platform.Device.HasFlag(Capabilities.ClientLogs);
-        Sources = hasLogs ? new SourcesViewModel(live) : null;
+        Sources = new SourcesViewModel(live, world, hasLogs, OpenSetup, text => Notice = text);
         var actions = _actions = new SystemActions(maps, navigation, services, text => Notice = text);
         Panels = new PanelSet(
             [
@@ -87,8 +87,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     public FindViewModel Find { get; }
 
-    /// <summary>How the sources of live data are doing. Null where there are none.</summary>
-    public SourcesViewModel? Sources { get; }
+    /// <summary>How the sources of live data are doing.</summary>
+    public SourcesViewModel Sources { get; }
 
     public IReadOnlyList<PanelMenuItem> PanelMenu { get; }
 
@@ -115,7 +115,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         Panels.Dispose();
-        Sources?.Dispose();
+        Sources.Dispose();
         _actions.Dispose();
     }
 

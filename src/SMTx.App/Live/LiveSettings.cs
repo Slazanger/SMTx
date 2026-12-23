@@ -32,6 +32,14 @@ public sealed record LiveMapSettings(
     private static TimeSpan Seconds(int seconds) => TimeSpan.FromSeconds(Math.Clamp(seconds, 0, LongestSeconds));
 }
 
+/// <summary>What the app asks from the internet.</summary>
+/// <param name="Kills">Read every kill from zKillboard.</param>
+/// <param name="KillMinutes">How long a kill counts on the map.</param>
+public sealed record WorldSettings(bool Kills = true, int KillMinutes = WorldSettings.UsualMinutes)
+{
+    public const int UsualMinutes = 30, FewestMinutes = 5, MostMinutes = 60;
+}
+
 /// <summary>What the player chose for one character.</summary>
 /// <param name="DangerZone">Show the systems around them on the map.</param>
 /// <param name="DangerJumps">How far that goes, in gate jumps.</param>

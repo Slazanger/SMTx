@@ -39,7 +39,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Sovereignty campaigns | 3 | - |
 | Faction warfare (a map filter, replacing SMT's two warzone maps) and incursions | 3 | - |
 | zKillboard feed, panel and map markers | 3 | - |
-| Server status and EVE time | 3 | - |
+| Server status and EVE time | 3 | done: with each source's own state beside it |
 | **Navigation** | | |
 | Gate routes with waypoints and three modes | 4 | - |
 | Set destination and waypoints in game, one or all characters | 4 | - |
@@ -76,7 +76,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Feature | Phase | Status |
 |---|---|---|
 | Quick command box: one shortcut to find a system, change lens or set a destination. Commands arrive with their features | 1 on | wip: finds places, opens panels, layout and text size |
-| Data status: whether logs, ESI, zKillboard and EVE-Scout are working, and how old their data is | 2, grows with each source | done for the logs |
+| Data status: whether logs, ESI, zKillboard and EVE-Scout are working, and how old their data is | 2, grows with each source | done for the logs, ESI, zKillboard and insurgencies |
 | First-run setup: find the log folder, choose intel channels, and test that a message arrives | 2 | done |
 | Spoken alerts, such as "three hostiles, two jumps" | 2 | done on Windows, in languages that have a voice installed. Untested on macOS and Linux |
 | Alert rules: what happened, how near to which characters, what to do (sound, notification), and how long before repeating | 2 | done |

@@ -37,7 +37,9 @@ public static class MapDataFile
                     | (s.BlueStar ? SystemFeatures.BlueStar : 0),
                 s.Invasion, s.Radius)),
             file.Gates.Select(g => new Gate(new((int)At(g, 0, 2)), new((int)At(g, 1, 2)))),
-            file.PointsOfInterest.Select(p => new PointOfInterest(new(p.System), p.Kind, new(p.Text, p.Texts))));
+            file.PointsOfInterest.Select(p => new PointOfInterest(new(p.System), p.Kind, new(p.Text, p.Texts))),
+            (file.Stargates ?? []).Select(g => new Stargate(new((int)At(g, 0, 5)), new((int)At(g, 1, 5)), new(At(g, 2, 5), At(g, 3, 5), At(g, 4, 5)))),
+            (file.Factions ?? []).Select(f => new Faction(new(f.Id), new(f.Name, f.Names))));
     }
 
     public static void Write(Stream stream, MapData data)
@@ -57,6 +59,10 @@ public static class MapDataFile
                 s.Features.HasFlag(SystemFeatures.JoveGate), s.Features.HasFlag(SystemFeatures.BlueStar), s.Invasion, s.RadiusAu)), MapDataJson.Readable.SystemRecord);
         WriteList(writer, "gates", data.Gates.OrderBy(g => g.A.Value).ThenBy(g => g.B.Value)
             .Select(g => new double[] { g.A.Value, g.B.Value }), MapDataJson.Readable.DoubleArray);
+        WriteList(writer, "stargates", data.Stargates.OrderBy(g => g.System.Value).ThenBy(g => g.Destination.Value)
+            .Select(g => new double[] { g.System.Value, g.Destination.Value, g.Position.X, g.Position.Y, g.Position.Z }), MapDataJson.Readable.DoubleArray);
+        WriteList(writer, "factions", data.Factions.OrderBy(f => f.Id.Value)
+            .Select(f => new FactionRecord(f.Id.Value, f.Name.English, f.Name.Others)), MapDataJson.Readable.FactionRecord);
         WriteList(writer, "pointsOfInterest", data.PointsOfInterest.OrderBy(p => p.System.Value).ThenBy(p => p.Description.English, StringComparer.Ordinal)
             .Select(p => new PointRecord(p.System.Value, p.Kind, p.Description.English, p.Description.Others)), MapDataJson.Readable.PointRecord, last: true);
         writer.WriteLine("}");
@@ -82,7 +88,10 @@ public static class MapDataFile
 
 internal sealed record FileRecord(
     int Format, string Release, int Build,
-    RegionRecord[] Regions, ConstellationRecord[] Constellations, SystemRecord[] Systems, double[][] Gates, PointRecord[] PointsOfInterest);
+    RegionRecord[] Regions, ConstellationRecord[] Constellations, SystemRecord[] Systems, double[][] Gates, PointRecord[] PointsOfInterest,
+    double[][]? Stargates = null, FactionRecord[]? Factions = null);
+
+internal sealed record FactionRecord(int Id, string Name, Translations? Names);
 
 internal sealed record RegionRecord(int Id, string Name, Translations? Names, bool Hidden, string? Faction, Translations? FactionNames);
 
@@ -103,6 +112,7 @@ internal sealed record PointRecord(int System, PointOfInterestKind Kind, string 
 [JsonSerializable(typeof(ConstellationRecord))]
 [JsonSerializable(typeof(SystemRecord))]
 [JsonSerializable(typeof(PointRecord))]
+[JsonSerializable(typeof(FactionRecord))]
 [JsonSerializable(typeof(double[]))]
 [JsonSerializable(typeof(string))]
 internal sealed partial class MapDataJson : JsonSerializerContext

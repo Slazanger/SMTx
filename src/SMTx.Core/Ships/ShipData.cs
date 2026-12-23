@@ -15,7 +15,8 @@ public readonly record struct ShipId(int Value);
 public sealed record Ship(ShipId Id, LocalizedName Name, LocalizedName Class, ImmutableArray<string> Nicknames);
 
 /// <summary>Every ship that players can meet, for recognising their names in chat. Shipped as <c>data/ships.json</c>, made like the map data.</summary>
-public sealed record ShipData(MapDataSource Source, ImmutableArray<Ship> Ships)
+/// <param name="Smartbombs">The type IDs of the weapons that hit everything around a ship.</param>
+public sealed record ShipData(MapDataSource Source, ImmutableArray<Ship> Ships, ImmutableArray<int> Smartbombs)
 {
     /// <summary>Goes up when an older app could no longer read the file correctly.</summary>
     public const int FormatVersion = 1;
@@ -29,7 +30,7 @@ public sealed record ShipData(MapDataSource Source, ImmutableArray<Ship> Ships)
         }
 
         var classes = file.Classes.ToDictionary(c => c.Id, c => new LocalizedName(c.Name, c.Names));
-        return new ShipData(new(file.Release, file.Build), [.. file.Ships.Select(s => new Ship(new(s.Id), new(s.Name, s.Names), classes[s.Class], [.. s.Nicknames ?? []]))]);
+        return new ShipData(new(file.Release, file.Build), [.. file.Ships.Select(s => new Ship(new(s.Id), new(s.Name, s.Names), classes[s.Class], [.. s.Nicknames ?? []]))], [.. file.Smartbombs ?? []]);
     }
 
     /// <summary>One record on each line, so that git shows which ships changed.</summary>
@@ -41,14 +42,14 @@ public sealed record ShipData(MapDataSource Source, ImmutableArray<Ship> Ships)
         writer.WriteLine(FormattableString.Invariant($"{{\"format\":{FormatVersion},\"release\":\"{Source.Release}\",\"build\":{Source.Build},"));
         writer.WriteLine("\"classes\":[");
         writer.WriteLine(string.Join(",\n", classes.Select(c => JsonSerializer.Serialize(new(c.Id, c.Name.English, c.Name.Others), ShipDataJson.Readable.ClassRecord))));
-        writer.WriteLine("],\n\"ships\":[");
+        writer.WriteLine($"],\n\"smartbombs\":[{string.Join(',', Smartbombs.Order())}],\n\"ships\":[");
         writer.WriteLine(string.Join(",\n", Ships.OrderBy(ship => ship.Id.Value)
             .Select(s => JsonSerializer.Serialize(new(s.Id.Value, s.Name.English, s.Name.Others, numbers[s.Class.English], s.Nicknames.IsEmpty ? null : [.. s.Nicknames]), ShipDataJson.Readable.ShipRecord))));
         writer.WriteLine("]}");
     }
 }
 
-internal sealed record ShipFile(int Format, string Release, int Build, ClassRecord[] Classes, ShipRecord[] Ships);
+internal sealed record ShipFile(int Format, string Release, int Build, ClassRecord[] Classes, int[]? Smartbombs, ShipRecord[] Ships);
 
 internal sealed record ClassRecord(int Id, string Name, Translations? Names);
 

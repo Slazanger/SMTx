@@ -735,4 +735,52 @@
   <data name="OldLogsKept" xml:space="preserve">
     <value>削除できなかったファイルがあります：{0}</value>
   </data>
+  <data name="SourceLogs" xml:space="preserve">
+    <value>EVEログ</value>
+  </data>
+  <data name="SourceEsi" xml:space="preserve">
+    <value>EVEデータ (ESI)</value>
+  </data>
+  <data name="SourceKills" xml:space="preserve">
+    <value>zKillboard</value>
+  </data>
+  <data name="SourceInsurgencies" xml:space="preserve">
+    <value>反乱 (eveonline.com)</value>
+  </data>
+  <data name="SourceStateLive" xml:space="preserve">
+    <value>最新</value>
+  </data>
+  <data name="SourceStateStale" xml:space="preserve">
+    <value>古い情報</value>
+  </data>
+  <data name="SourceStateUnavailable" xml:space="preserve">
+    <value>利用不可</value>
+  </data>
+  <data name="SourceStateOff" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="SourceSays" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="SourceLastNews" xml:space="preserve">
+    <value>最終取得: {0} (EVE時間)</value>
+  </data>
+  <data name="EveTime" xml:space="preserve">
+    <value>EVE {0}</value>
+  </data>
+  <data name="EveTimeHint" xml:space="preserve">
+    <value>EVE時間 (UTC)</value>
+  </data>
+  <data name="ServerPlayers" xml:space="preserve">
+    <value>オンライン {0} 人</value>
+  </data>
+  <data name="ServerVip" xml:space="preserve">
+    <value>サーバー: CCPのみログイン可</value>
+  </data>
+  <data name="ServerUnknown" xml:space="preserve">
+    <value>サーバー: 応答なし</value>
+  </data>
+  <data name="ServerHint" xml:space="preserve">
+    <value>Tranquility、バージョン {0}、{1} から稼働中 (EVE時間)</value>
+  </data>
 </root>

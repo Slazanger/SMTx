@@ -17,10 +17,14 @@ public sealed class SettingsService : IDisposable
     /// <param name="folder">Where settings.json is. Null keeps everything in memory.</param>
     public SettingsService(string? folder, TimeProvider time)
     {
+        Folder = folder;
         _path = folder is null ? null : Path.Combine(folder, "settings.json");
         _current = _saved = Load();
         _timer = time.CreateTimer(_ => Save(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
+
+    /// <summary>Where the app keeps its files. Null if it keeps nothing.</summary>
+    public string? Folder { get; }
 
     /// <summary>Raised after a change, with the settings before it.</summary>
     public event Action<AppSettings>? Changed;
