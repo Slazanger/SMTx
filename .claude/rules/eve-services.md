@@ -39,6 +39,9 @@ CCP can ban an app that ignores these. Check the current docs before changing re
 - zKillboard: read its current rules through the `zkillboard` MCP server, which serves documentation only. On a 404 at the live edge, wait at least six
   seconds and retry the same sequence. Read `sequence.json` only to start. Repeated 404s get the player's IP address blocked.
 - EVE-Scout: signatures for Thera and Turnur, observations for storms. Follow its `Cache-Control`.
+- Insurgencies: `https://www.eveonline.com/api/warzone/insurgency` is EVE's website, not ESI, and is undocumented. Give it its own folder, poll it rarely,
+  and expect its format to change without notice.
+- Gate camps and roaming gangs are calculated in Core from kills already received. They never cause extra requests, and are shown as estimates.
 - zKillboard, EVE-Scout and similar are run by volunteers. Honour `Retry-After` and cache headers, and identify the app honestly.
   No browser User-Agent strings and no HTML scraping without the site owner's agreement (SMT does both).
 - Every source can disappear. Its failure must leave the rest of the app working and mark its data as stale.

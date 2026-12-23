@@ -76,29 +76,31 @@ static markers, colour schemes, both languages. The panel rules and the docking 
 
 ### 2. Live intel (first milestone)
 
-Log reading, characters and locations from Local, intel parsing and filters, danger zone, alerts, game log panel.
+Log reading, characters and locations from Local, structured intel and filters, danger zone, alert rules, a feed of nearby intel, game log panel.
 
 *Done when:* it has been used beside SMT for a real session and reported the same intel, apart from fixes we chose.
 
 ### 3. EVE sign-in and live data
 
-SSO, token storage, the ESI pipeline, kills and jumps, sovereignty, faction warfare, incursions, zKillboard.
+SSO, token storage, the ESI pipeline, kills and jumps, sovereignty, faction warfare, insurgencies, incursions, zKillboard. Gate camps and roaming
+gangs worked out from live kills. Bookmarks.
 
 *Done when:* a long session with several characters stays inside ESI's limits.
 
 ### 4. Navigation
 
-Gate routing, Ansiblex network, Thera, Turnur and Zarzakh, jump ranges, capital planner, in-game waypoints.
+Gate routing, Ansiblex network, Thera, Turnur and Zarzakh, jump ranges, capital planner with jump waits and fatigue, in-game waypoints.
+Danger along the route, a safer alternative, and avoiding whole regions or constellations.
 
 *Done when:* a fixed set of routes matches SMT, or differs for a written reason.
 
 ### 5. Overlay
 
-Hunter and gatherer modes, per-character windows, click-through and hotkey, within the limits found in phase 0.
+Hunter and gatherer modes, per-character windows, a route strip, click-through and hotkey, within the limits found in phase 0.
 
 ### 6. Remaining features and moving over from SMT
 
-Signatures, fleet, storms, hub upgrades, tray behaviour, importing SMT settings.
+Signatures, pasted local lists and d-scans, fleet, storms, hub upgrades, tray behaviour, importing SMT settings.
 
 *Done when:* every row in [feature-parity.md](feature-parity.md) is done or deliberately dropped.
 

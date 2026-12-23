@@ -10,7 +10,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Switch between schematic and geographic layouts, per map panel (new) | 1 | - |
 | Exits to neighbouring regions | 1 | - |
 | Zoom levels, with a fixed place for each kind of mark (new) | 1 | - |
-| Lenses: intel (2), ratting and sovereignty (3), travel (4), saved custom lenses (new) | 2-4 | - |
+| Lenses: intel (2), ratting and sovereignty (3), travel (4), saved custom lenses, extra value as text or background colour (new) | 2-4 | - |
 | Constellation layer: names, borders, highlight, search and totals (new) | 1, totals 3 | - |
 | Yasna Zakh map | 1 | - |
 | Regions overview | 1 | - |
@@ -63,3 +63,26 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Import settings from SMT | 6 | - |
 | Update check | 7 | - |
 | In-app universe map editing | question 6 in the plan | - |
+
+## New, not in SMT
+
+
+| Feature | Phase | Status |
+|---|---|---|
+| Alert rules: what happened, how near to which characters, what to do (sound, notification), and how long before repeating | 2 | - |
+| Structured intel: pilots, ships, gates, counts, "clear" and "no visual", following a report across several messages | 2 | - |
+| Nearby feed: intel and kills near the player's characters in one list, with sorting and filters | 2, kills 3 | - |
+| Gate camps: marked from recent kills at one gate, noting smartbombs and bubbles | 3 | - |
+| Roaming gangs: the same pilots across several kills, drawn as a path | 3 | - |
+| Bookmarks: the player's own colour and note on a system, with optional alerts | 3 | - |
+| Insurgencies: corruption and suppression per system | 3 | - |
+| Danger on routes: camps, gangs and busy systems along the way, and a safer route beside the shortest | 4 | - |
+| Capital jump waits and fatigue on arrival | 4 | - |
+| Avoid whole regions and constellations, as well as systems | 4 | - |
+| Route strip on the overlay: the route as a row of dots, coloured by danger ahead | 5 | - |
+| Paste a local list (pilots by corporation and alliance) or a d-scan (ship summary) | 6 | - |
+| Pilot details for a pasted local list: danger, usual ships, likely cyno. Only when asked, because it needs many zKillboard requests | 6 | - |
+
+Starting point for a gate camp, to be tuned with real kills: two kills at one gate within 30 minutes, or one kill by four or more pilots within 15.
+
+Considered and left out: preferring jump stops where the player can dock.

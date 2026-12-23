@@ -14,8 +14,8 @@ SMT can show more about a system than fits on it, and most of it competes for th
 
 ## Decision
 
-**1. Lenses.** The player picks a subject, which decides the colour and the one number on each system. One optional extra value can be added. Lenses are set
-per map panel, and players can save their own.
+**1. Lenses.** The player picks a subject, which decides the colour and the one number on each system. One optional extra value can be added, as text or as
+the background colour around each system. Lenses are set per map panel, and players can save their own.
 
 | Lens | Main value | Also shown |
 |---|---|---|
@@ -40,7 +40,8 @@ as Jove observatories. At most three small icons, then "+2".
 
 - Hostiles, the player's characters and the active route show in every lens and at every level.
 - Leave out zeros and normal values. Fade old intel.
-- Background shading is for areas: sovereignty, standings and incursions. Constellations use border lines.
+- The background shows one thing at a time, chosen by the player: sovereignty, standings, incursions, the extra value, or nothing. Its colours stay muted so
+  that names and marks remain readable, and the exact number is one hover or tap away. Constellations use border lines, which work over any background.
 - Selecting a system shows everything about it in the details panel.
 
 ## Constellations
@@ -62,4 +63,5 @@ in the geographic one. So borders are drawn only in the schematic layout, built 
 - A lens hides things. The extra value and a second map panel are the answers for players who want two subjects at once.
 - Zoom levels, fixed places and constellations shape the drawing code, so they come in phase 1. Each lens arrives with its data.
 - The four lenses are a first guess. Check them against the combinations SMT players really use.
+- Showing the extra value as a background colour has not been tried with our layouts.
 - Only a sketch with made-up values exists. Test early on crowded regions such as Domain and Stain.
