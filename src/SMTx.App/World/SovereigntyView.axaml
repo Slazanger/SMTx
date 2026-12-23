@@ -6,6 +6,11 @@
              x:DataType="world:SovereigntyViewModel">
   <ScrollViewer>
     <StackPanel Margin="0,8">
+      <StackPanel IsVisible="{Binding HasOwners}" Spacing="4" Margin="0,0,0,12">
+        <TextBlock Margin="12,0" Text="{Binding OwnersTitle}" TextWrapping="Wrap" FontWeight="SemiBold" />
+        <world:RowList Name="OwnerList" Items="{Binding Owners}" />
+      </StackPanel>
+      <CheckBox Name="RegionBox" Margin="12,0" IsChecked="{Binding IsRegionOnly}"><TextBlock Text="{x:Static res:Strings.FightsInRegion}" TextWrapping="Wrap" /></CheckBox>
       <TextBlock Name="EmptyText" Margin="12" Text="{Binding Empty}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <world:RowList Name="CampaignList" Items="{Binding Items}" />
     </StackPanel>

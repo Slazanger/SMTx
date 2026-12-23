@@ -907,7 +907,7 @@
     <value>킬</value>
   </data>
   <data name="PanelSovereignty" xml:space="preserve">
-    <value>소버린티 전투</value>
+    <value>소버린티</value>
   </data>
   <data name="PanelConflicts" xml:space="preserve">
     <value>분쟁</value>
@@ -1072,7 +1072,7 @@
     <value>활성 캐릭터가 보는 소유자: 빨강·주황은 나쁨, 파랑은 좋음, 회색은 중립</value>
   </data>
   <data name="GroundTimersHint" xml:space="preserve">
-    <value>빨강은 지금 공격 가능, 주황은 30분 이내. 보라는 진행 중이거나 곧 시작할 전투</value>
+    <value>빨강은 지금 공격 가능, 주황은 30분 이내. 보라는 진행 중이거나 곧 시작할 전투, 옅은 보라는 나중에 시작할 전투</value>
   </data>
   <data name="GroundIncursionsHint" xml:space="preserve">
     <value>인커전이 있는 별자리. 거점 성계는 더 진하게</value>
@@ -1271,5 +1271,20 @@
   </data>
   <data name="SignInNeedsClient" xml:space="preserve">
     <value>먼저 아래에 EVE 애플리케이션의 클라이언트 ID를 입력하세요</value>
+  </data>
+  <data name="OwnersOf" xml:space="preserve">
+    <value>{0} 보유자</value>
+  </data>
+  <data name="SystemCount" xml:space="preserve">
+    <value>항성계: {0}</value>
+  </data>
+  <data name="FightsInRegion" xml:space="preserve">
+    <value>지도에 있는 지역의 전투만</value>
+  </data>
+  <data name="FightsElsewhere" xml:space="preserve">
+    <value>전투가 있지만 이 지역에는 없습니다</value>
+  </data>
+  <data name="LensKillsMissing" xml:space="preserve">
+    <value>zKillboard가 응답하지 않아 최근 킬이 빠져 있습니다</value>
   </data>
 </root>

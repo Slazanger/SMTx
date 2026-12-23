@@ -9,6 +9,8 @@ using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.Core.Kills;
 using SMTx.Core.Maps;
+using SMTx.Core.Organisations;
+using SMTx.Map;
 
 namespace SMTx.App.World;
 
@@ -45,12 +47,14 @@ public sealed partial class KillsViewModel : PanelViewModel
         situation.KillsChanged += Refresh;
         world.Changed += OnWorldChanged;
         live.CharactersChanged += Refresh;
+        situation.StandingsChanged += Refresh;
         live.Ticked += OnTicked;
         OnDispose(() =>
         {
             situation.KillsChanged -= Refresh;
             world.Changed -= OnWorldChanged;
             live.CharactersChanged -= Refresh;
+            situation.StandingsChanged -= Refresh;
             live.Ticked -= OnTicked;
         });
 
@@ -184,10 +188,15 @@ public sealed partial class KillsViewModel : PanelViewModel
 
     private static string Side(DateTimeOffset time, string? distance) => time.ToLocalTime().ToString("t", Strings.Culture) + (distance is null ? "" : $" · {distance}");
 
-    private Row Make(Kill kill) => new(
-        $"{_maps.Name(kill.System)} · {WorldText.Ship(kill, _maps, _world)}",
-        $"{WorldText.Of(kill.Victim, _maps, _world)}\n{Strings.Format(Strings.KilledBy, WorldText.Of(kill.FinalBlow, _maps, _world), kill.Attackers)} · {WorldText.Isk(kill.Value)}",
-        kill.IsPod ? Pod : Loss, Show(kill.System), Side(kill.Time, DistanceTo(kill.System)), Strings.OpenZKillboard, new AsyncRelayCommand(() => _services.OpenAsync(PageOf(kill))));
+    private Row Make(Kill kill)
+    {
+        var level = Standings.LevelOf(_situation.Standings?.Of(kill.Victim.Alliance, kill.Victim.Corporation));
+        string standing = level == StandingLevel.Neutral ? "" : $" · {Strings.GroundStandings}: {WorldText.Of(level)}";
+        return new(
+            $"{_maps.Name(kill.System)} · {WorldText.Ship(kill, _maps, _world)}",
+            $"{WorldText.Of(kill.Victim, _maps, _world)}{standing}\n{Strings.Format(Strings.KilledBy, WorldText.Of(kill.FinalBlow, _maps, _world), kill.Attackers)} · {WorldText.Isk(kill.Value)}",
+            level != StandingLevel.Neutral ? LensColours.OfStanding(level - StandingLevel.Neutral) : kill.IsPod ? Pod : Loss, Show(kill.System), Side(kill.Time, DistanceTo(kill.System)), Strings.OpenZKillboard, new AsyncRelayCommand(() => _services.OpenAsync(PageOf(kill))));
+    }
 
     private Row Make(GateCamp camp) => new(
         Strings.Format(Strings.CampAt, _maps.Name(camp.System), _maps.Name(camp.Gate)),

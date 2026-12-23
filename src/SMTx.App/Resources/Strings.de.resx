@@ -907,7 +907,7 @@
     <value>Abschüsse</value>
   </data>
   <data name="PanelSovereignty" xml:space="preserve">
-    <value>Kämpfe um Souveränität</value>
+    <value>Souveränität</value>
   </data>
   <data name="PanelConflicts" xml:space="preserve">
     <value>Konflikte</value>
@@ -1072,7 +1072,7 @@
     <value>Was dein aktiver Charakter vom Besitzer hält: Rot und Orange sind schlecht, Blau ist gut, Grau neutral</value>
   </data>
   <data name="GroundTimersHint" xml:space="preserve">
-    <value>Rot ist jetzt angreifbar, Orange innerhalb einer halben Stunde. Violett ist ein laufender oder bald beginnender Kampf</value>
+    <value>Rot kann jetzt angegriffen werden, Orange innerhalb einer halben Stunde. Lila ist ein Kampf, der läuft oder gleich beginnt, blasses Lila einer, der später beginnt</value>
   </data>
   <data name="GroundIncursionsHint" xml:space="preserve">
     <value>Konstellationen mit einer Inkursion. Das Basissystem ist kräftiger</value>
@@ -1271,5 +1271,20 @@
   </data>
   <data name="SignInNeedsClient" xml:space="preserve">
     <value>Gib zuerst unten die Client-ID deiner EVE-Anwendung ein</value>
+  </data>
+  <data name="OwnersOf" xml:space="preserve">
+    <value>Wem {0} gehört</value>
+  </data>
+  <data name="SystemCount" xml:space="preserve">
+    <value>Systeme: {0}</value>
+  </data>
+  <data name="FightsInRegion" xml:space="preserve">
+    <value>Nur Kämpfe in der Region auf der Karte</value>
+  </data>
+  <data name="FightsElsewhere" xml:space="preserve">
+    <value>Es gibt Kämpfe, aber keine in dieser Region</value>
+  </data>
+  <data name="LensKillsMissing" xml:space="preserve">
+    <value>zKillboard antwortet nicht, daher fehlen neue Abschüsse</value>
   </data>
 </root>

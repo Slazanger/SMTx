@@ -39,7 +39,8 @@ public sealed record LiveMapSettings(
 /// <param name="KillMinutes">How long a kill counts on the map and in the list.</param>
 /// <param name="Scope">Which kills are in the list.</param>
 /// <param name="Pods">Lists escape pods too.</param>
-public sealed record WorldSettings(bool Kills = true, int KillMinutes = WorldSettings.UsualMinutes, KillScope Scope = KillScope.Region, bool Pods = true)
+/// <param name="FightsInRegion">Lists only the fights over sovereignty in the region on the map.</param>
+public sealed record WorldSettings(bool Kills = true, int KillMinutes = WorldSettings.UsualMinutes, KillScope Scope = KillScope.Region, bool Pods = true, bool FightsInRegion = false)
 {
     public const int UsualMinutes = 30, FewestMinutes = 5, MostMinutes = 60;
 }

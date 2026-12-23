@@ -163,6 +163,26 @@ public sealed class PublicDataTests : IDisposable
         Assert.Equal(("Example Pilot", "EXMPL"), (next.Find(90000001), next.FindTicker(99000001)));
     }
 
+    [Fact]
+    public void One_wrong_number_does_not_hide_the_other_names()
+    {
+        using var names = new NameService(_esi, _time);
+        _web.Put("/universe/names", _ =>
+        {
+            long[] ids = System.Text.Json.JsonSerializer.Deserialize<long[]>(_web.Requests[^1].Body)!;
+            return ids.Contains(90000037) ? FakeWeb.Answer("""{"error":"Ensure all IDs are valid before resolving."}""", System.Net.HttpStatusCode.NotFound)
+                : FakeWeb.Answer($"[{string.Join(',', ids.Select(id => $$"""{"id":{{id}},"name":"Example {{id}}","category":"character"}"""))}]");
+        });
+        long[] all = [.. Enumerable.Range(90000001, 100).Select(i => (long)i)];
+        Assert.All(all, id => Assert.Null(names.Find(id)));
+        _time.Advance(30);
+        Assert.Equal([90000037L], all.Where(id => names.Find(id) is null));
+        int asked = _web.Requests.Count;
+        Assert.InRange(asked, 5, 25);
+        _time.Advance(30);
+        Assert.Equal(asked, _web.Requests.Count);
+    }
+
     private T Load<T>(Poll<T> poll)
         where T : class
     {

@@ -1,7 +1,7 @@
 # SMTx plan
 
 Status: 2026-12-23. Phase 0 is built. Its tests still have gaps on macOS, Linux and in the browser: [results](phase-0-results.md).
-Phase 1 is built, and checked on Windows only ([results](phase-1-results.md)).
+Phase 1 is built, and checked on Windows only ([results](phase-1-results.md)). Phase 3 is built, but nobody has signed in with a real character yet ([results](phase-3-results.md)).
 
 ## Goal
 
@@ -52,7 +52,7 @@ SMTx.Core       domain types, map data, routing, intel rules
   Names come from the export, the app's own texts from one resource file per language.
 - **Settings.** Versioned JSON, with the docked layout in our own form: [decision 0008](decisions/0008-saved-layout.md). Tokens go in the operating system's credential store.
 
-Main packages: Avalonia 12, SkiaSharp, CommunityToolkit.Mvvm, Dock.Avalonia, EVEStandard (already used by SMT), xUnit v3.
+Main packages: Avalonia 12, SkiaSharp, CommunityToolkit.Mvvm, Dock.Avalonia, xUnit v3. ESI has a small client of our own ([decision 0010](decisions/0010-own-esi-client.md)).
 Reasons and rejected options: [decision 0001](decisions/0001-stack-and-approach.md).
 
 ## Phases
@@ -95,6 +95,8 @@ SSO, token storage, the ESI pipeline, kills and jumps, sovereignty, faction warf
 gangs worked out from live kills. Bookmarks. Rewind for the last hour of intel and kills.
 
 *Done when:* a long session with several characters stays inside ESI's limits.
+
+Built. A simulated session stays far inside them; a real one is still to be done: [phase 3 results](phase-3-results.md#with-real-characters) says how.
 
 ### 4. Navigation
 
@@ -139,7 +141,7 @@ The plan uses the default until you decide.
 | # | Question | Default | Needed by |
 |---|---|---|---|
 | 1 | **Platform order.** Desktop first, mobile and browser as companions later? | Yes | Phase 0 |
-| 2 | **EVE application.** Register a separate one for SMTx, so its tokens and limits are not mixed with SMT's? You have to do this at developers.eveonline.com | Yes, separate | Phase 3 |
+| 2 | **EVE application.** Register a separate one for SMTx, so its tokens and limits are not mixed with SMT's? You have to do this at developers.eveonline.com | Yes, separate. Done; its client ID is not in the repository | Phase 3 |
 | 3 | **Pochven.** CCP's layout differs most from SMT's here. Keep CCP's, or move its systems in the corrections file? | Keep CCP's. Built that way | Phase 1 |
-| 4 | **NPC kill change.** Calculate it from ESI history instead of calling Dotlan? | Calculate it | Phase 3 |
+| 4 | **NPC kill change.** Calculate it from ESI history instead of calling Dotlan? | Calculate it. Built that way | Phase 3 |
 | 5 | **Universe map editing.** Drop it, now that layouts come from CCP and corrections are a small file? | Drop it. Built that way | Phase 1 |

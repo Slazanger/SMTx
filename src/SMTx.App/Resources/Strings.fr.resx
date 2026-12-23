@@ -907,7 +907,7 @@
     <value>Destructions</value>
   </data>
   <data name="PanelSovereignty" xml:space="preserve">
-    <value>Combats de souveraineté</value>
+    <value>Souveraineté</value>
   </data>
   <data name="PanelConflicts" xml:space="preserve">
     <value>Conflits</value>
@@ -1072,7 +1072,7 @@
     <value>Ce que votre personnage actif pense du propriétaire : rouge et orange mauvais, bleu bon, gris neutre</value>
   </data>
   <data name="GroundTimersHint" xml:space="preserve">
-    <value>Rouge attaquable maintenant, orange d'ici une demi-heure. Violet : combat en cours ou imminent</value>
+    <value>Rouge : attaquable maintenant ; orange : d'ici une demi-heure. Violet : combat en cours ou imminent ; violet pâle : combat prévu plus tard</value>
   </data>
   <data name="GroundIncursionsHint" xml:space="preserve">
     <value>Constellations en incursion. Le système de base est plus marqué</value>
@@ -1271,5 +1271,20 @@
   </data>
   <data name="SignInNeedsClient" xml:space="preserve">
     <value>Entrez d’abord ci-dessous l’ID client de votre application EVE</value>
+  </data>
+  <data name="OwnersOf" xml:space="preserve">
+    <value>Qui détient {0}</value>
+  </data>
+  <data name="SystemCount" xml:space="preserve">
+    <value>Systèmes : {0}</value>
+  </data>
+  <data name="FightsInRegion" xml:space="preserve">
+    <value>Seulement les combats de la région affichée</value>
+  </data>
+  <data name="FightsElsewhere" xml:space="preserve">
+    <value>Il y a des combats, mais aucun dans cette région</value>
+  </data>
+  <data name="LensKillsMissing" xml:space="preserve">
+    <value>zKillboard ne répond pas : les destructions récentes manquent</value>
   </data>
 </root>

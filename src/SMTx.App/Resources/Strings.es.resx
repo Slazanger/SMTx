@@ -907,7 +907,7 @@
     <value>Bajas</value>
   </data>
   <data name="PanelSovereignty" xml:space="preserve">
-    <value>Luchas por la soberanía</value>
+    <value>Soberanía</value>
   </data>
   <data name="PanelConflicts" xml:space="preserve">
     <value>Conflictos</value>
@@ -1072,7 +1072,7 @@
     <value>Lo que tu personaje activo opina del propietario: rojo y naranja, malo; azul, bueno; gris, neutral</value>
   </data>
   <data name="GroundTimersHint" xml:space="preserve">
-    <value>Rojo se puede atacar ahora, naranja en media hora. Morado es una lucha en curso o a punto de empezar</value>
+    <value>Rojo se puede atacar ahora, naranja en media hora. Morado es un combate en curso o a punto de empezar, morado pálido uno que empieza más tarde</value>
   </data>
   <data name="GroundIncursionsHint" xml:space="preserve">
     <value>Constelaciones con una incursión. El sistema base resalta más</value>
@@ -1271,5 +1271,20 @@
   </data>
   <data name="SignInNeedsClient" xml:space="preserve">
     <value>Introduce primero abajo el ID de cliente de tu aplicación de EVE</value>
+  </data>
+  <data name="OwnersOf" xml:space="preserve">
+    <value>Quién controla {0}</value>
+  </data>
+  <data name="SystemCount" xml:space="preserve">
+    <value>Sistemas: {0}</value>
+  </data>
+  <data name="FightsInRegion" xml:space="preserve">
+    <value>Solo combates en la región del mapa</value>
+  </data>
+  <data name="FightsElsewhere" xml:space="preserve">
+    <value>Hay combates, pero ninguno en esta región</value>
+  </data>
+  <data name="LensKillsMissing" xml:space="preserve">
+    <value>zKillboard no responde, así que faltan bajas recientes</value>
   </data>
 </root>

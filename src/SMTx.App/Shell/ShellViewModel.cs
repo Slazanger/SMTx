@@ -42,7 +42,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 DetailsViewModel.Info(maps, live, world, situation, navigation, settings, actions),
                 IntelViewModel.Info(live, world, situation, maps, navigation, settings, services),
                 KillsViewModel.Info(live, world, situation, maps, navigation, settings, services),
-                SovereigntyViewModel.Info(live, world, maps, navigation),
+                SovereigntyViewModel.Info(live, world, situation, maps, navigation, settings, services),
                 ConflictsViewModel.Info(world, maps, navigation),
                 BookmarksViewModel.Info(live, maps, navigation, settings),
                 CharactersViewModel.Info(live, world, signIn, maps, navigation, settings, services),

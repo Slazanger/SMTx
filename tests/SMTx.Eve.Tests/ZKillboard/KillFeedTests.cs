@@ -127,6 +127,48 @@ public sealed class KillFeedTests : IDisposable
     }
 
     [Fact]
+    public void Reads_what_was_missed_while_there_was_no_connection()
+    {
+        Kill(1000, minutesAgo: 0);
+        _feed.Want(true);
+        _time.Advance(1);
+        _web.IsDown = true;
+        _time.Advance(720);
+        for (int i = 1001; i <= 1130; i++)
+        {
+            Kill(i, minutesAgo: (1130 - i) / 11.0);
+        }
+
+        _web.Put("sequence.json", """{"sequence":1130}""");
+        _web.IsDown = false;
+        _time.Advance(600); // the pause after so many failures, and then the reading
+        Assert.Equal(Enumerable.Range(1000, 131).Select(i => (long)i), _kills.Select(kill => kill.Id).Order());
+        Assert.Equal((SourceState.Live, 1130), (_feed.Status.State, _feed.Position!.Sequence));
+    }
+
+    [Fact]
+    public void Reads_the_last_half_hour_again_after_it_was_off_or_closed_too_soon()
+    {
+        for (int i = 990; i <= 1000; i++)
+        {
+            Kill(i, minutesAgo: 1000 - i);
+        }
+
+        _feed.Want(true);
+        _time.Advance(0.7);
+        Assert.NotNull(_feed.Position);
+        Assert.Null(_feed.Safe);
+        _time.Advance(10);
+        Assert.Equal(1000, _feed.Safe!.Sequence);
+        _feed.Want(false);
+        _feed.Forget();
+        _kills.Clear();
+        _feed.Want(true);
+        _time.Advance(10);
+        Assert.Equal(11, _kills.Count);
+    }
+
+    [Fact]
     public void Off_means_off()
     {
         Kill(1000, minutesAgo: 0);

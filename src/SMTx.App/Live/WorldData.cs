@@ -330,6 +330,7 @@ public sealed class WorldData : IDisposable
             if (!Settings.Kills)
             {
                 _kills.Clear();
+                _feed?.Forget();
             }
 
             Changed?.Invoke(WorldParts.Kills);
@@ -354,7 +355,7 @@ public sealed class WorldData : IDisposable
 
     private WorldCache Snapshot() => new(
         WorldCache.CurrentVersion, _names!.Known.ToDictionary(), [.. _npcKills.Samples.Select(sample => new SavedNpcKills(sample.Time, sample.Kills.ToDictionary(system => system.Key.Value, system => system.Value)))],
-        _feed!.Position, _kills.All);
+        _feed!.Safe, _kills.All);
 
     private sealed class Usage(Action release) : IDisposable
     {

@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Net;
 using SMTx.Eve.Web;
 
 namespace SMTx.Eve.Esi;
@@ -25,6 +26,7 @@ public sealed class NameService : IDisposable
     private readonly HashSet<long> _wanted = [], _tickers = [], _unknown = [];
     private readonly CancellationTokenSource _closing = new();
     private bool _busy;
+    private int _most = MostAtOnce;
 
     public NameService(EsiClient esi, TimeProvider time)
     {
@@ -112,13 +114,14 @@ public sealed class NameService : IDisposable
         {
             lock (_lock)
             {
-                ids = [.. _wanted.Take(MostAtOnce)];
+                ids = [.. _wanted.Take(_most)];
                 tickers = [.. _tickers.Take(1)];
             }
 
             if (ids.Length > 0)
             {
                 await AskForNamesAsync(ids, cancel).ConfigureAwait(false);
+                _most = Math.Min(_most * 2, MostAtOnce);
                 found = true;
             }
             else if (tickers.Length > 0)
@@ -132,9 +135,15 @@ public sealed class NameService : IDisposable
         {
             return;
         }
-        catch (SourceException error) when (error.IsRefusal)
+        catch (SourceException error) when (error.Status is HttpStatusCode.NotFound or HttpStatusCode.BadRequest && ids.Length > 1)
         {
-            // ESI refuses all of them if one is wrong. The places in the lists stay empty, which the player sees as a number.
+            // ESI refuses all of them if one is wrong. Smaller and smaller parts find that one.
+            _most = ids.Length / 2;
+            ids = [];
+            tickers = [];
+        }
+        catch (SourceException error) when (error.Status is HttpStatusCode.NotFound or HttpStatusCode.BadRequest)
+        {
             lock (_lock)
             {
                 _unknown.UnionWith(ids.Length > 0 ? ids : tickers);

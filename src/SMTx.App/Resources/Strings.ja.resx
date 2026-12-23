@@ -907,7 +907,7 @@
     <value>キル</value>
   </data>
   <data name="PanelSovereignty" xml:space="preserve">
-    <value>領有権戦</value>
+    <value>領有権</value>
   </data>
   <data name="PanelConflicts" xml:space="preserve">
     <value>紛争</value>
@@ -1072,7 +1072,7 @@
     <value>アクティブキャラクターから見た所有者。赤と橙は悪い、青は良い、灰色は中立</value>
   </data>
   <data name="GroundTimersHint" xml:space="preserve">
-    <value>赤は今攻撃可能、橙は30分以内。紫は進行中または間もなく始まる戦い</value>
+    <value>赤は今攻撃可能、オレンジは30分以内。紫は進行中または間もなく始まる戦闘、薄い紫は後で始まる戦闘</value>
   </data>
   <data name="GroundIncursionsHint" xml:space="preserve">
     <value>インカージョン中のコンステレーション。拠点は濃い色</value>
@@ -1271,5 +1271,20 @@
   </data>
   <data name="SignInNeedsClient" xml:space="preserve">
     <value>先に下のEVEアプリケーションのクライアントIDを入力してください</value>
+  </data>
+  <data name="OwnersOf" xml:space="preserve">
+    <value>{0} の領有者</value>
+  </data>
+  <data name="SystemCount" xml:space="preserve">
+    <value>システム: {0}</value>
+  </data>
+  <data name="FightsInRegion" xml:space="preserve">
+    <value>マップ上のリージョンの戦闘のみ</value>
+  </data>
+  <data name="FightsElsewhere" xml:space="preserve">
+    <value>戦闘はありますが、このリージョンにはありません</value>
+  </data>
+  <data name="LensKillsMissing" xml:space="preserve">
+    <value>zKillboardが応答しないため、最近のキルが表示されません</value>
   </data>
 </root>

@@ -210,11 +210,11 @@ public sealed class MapGeometry
     /// <summary>Where the size of a gang is shown: on the bottom left corner of a body.</summary>
     public SKRect GangBox(SKRect body) => KillBox(body) with { Top = body.Bottom - 3, Bottom = body.Bottom - 3 + BadgeSize.Height };
 
-    /// <summary>Where the player's own flag stands: on the bottom right corner of a body.</summary>
-    public SKRect FlagBox(SKRect body)
+    /// <summary>Where the player's own flag stands: on the bottom right corner of a body, below the place for hostiles.</summary>
+    public SKRect FlagBox(int system, SKRect body)
     {
         float size = (body.Width <= DotRadius * 2 ? 9 : 12) * Text.Size;
-        return SKRect.Create(body.Right - 3, body.Bottom - (size / 2), size, size);
+        return SKRect.Create(body.Right - 3, Math.Max(body.Bottom - (size / 2), BadgeBox(system, body).Bottom), size, size);
     }
 
     /// <summary>The boxes that stand for a system, each with the scales at which it does.</summary>

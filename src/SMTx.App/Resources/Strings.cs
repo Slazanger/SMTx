@@ -858,6 +858,16 @@ public static class Strings
 
     public static string SignInNeedsClient => Get();
 
+    public static string OwnersOf => Get();
+
+    public static string SystemCount => Get();
+
+    public static string FightsInRegion => Get();
+
+    public static string FightsElsewhere => Get();
+
+    public static string LensKillsMissing => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

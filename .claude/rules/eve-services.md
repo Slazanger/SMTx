@@ -27,6 +27,7 @@ CCP can ban an app that ignores these. Check the current docs before changing re
 - PKCE only; there is no client secret in this app. Verify `state`, and validate the token's `iss`, `aud` and `exp`.
 - Store whatever refresh token each response returns: it may have changed.
 - Tokens are stored through `ITokenStore`, backed by the operating system's credential store. Never in settings or plain files.
+- The client ID is not in the source. The player enters it, and it is in the settings ([decision 0011](../../docs/decisions/0011-sign-in.md)).
 - Ask for a scope only when a feature that needs it is turned on.
 
 ## Every source
@@ -38,6 +39,7 @@ CCP can ban an app that ignores these. Check the current docs before changing re
 
 - zKillboard: read its current rules through the `zkillboard` MCP server, which serves documentation only. On a 404 at the live edge, wait at least six
   seconds and retry the same sequence. Read `sequence.json` only to start. Repeated 404s get the player's IP address blocked.
+- After a gap, the kill feed reads the newest kills first and then back to where it stopped, half an hour at most.
 - EVE-Scout: signatures for Thera and Turnur, observations for storms. Follow its `Cache-Control`.
 - Insurgencies: `https://www.eveonline.com/api/warzone/insurgency` is EVE's website, not ESI, and is undocumented. Give it its own folder, poll it rarely,
   and expect its format to change without notice.

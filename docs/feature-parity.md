@@ -31,14 +31,14 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Game log panel; decloak and combat notifications | 2 | done: one alert for each fight, for damage taken only. Decloaking is only recognised in English, as in SMT |
 | Clear old EVE logs | 2 | done: asks first, with a choice of age |
 | **Live data** | | |
-| EVE sign-in, several characters, portraits | 3 | - |
-| Location and online status from ESI | 3 | - |
-| Kills, pods, NPC kills and jumps on the map | 3 | - |
-| NPC kill change | 3 | - |
-| Sovereignty owner, standings, ADM, vulnerability timers | 3 | - |
-| Sovereignty campaigns | 3 | - |
-| Faction warfare (a map filter, replacing SMT's two warzone maps) and incursions | 3 | - |
-| zKillboard feed, panel and map markers | 3 | - |
+| EVE sign-in, several characters, portraits | 3 | wip: built and tested against a made-up sign-in server, not yet with a real character. Needs a client ID, which the player enters ([decision 0011](decisions/0011-sign-in.md)) |
+| Location and online status from ESI | 3 | wip: built, works beside the logs, not yet tried with a real character. Logs count first because they are quicker |
+| Kills, pods, NPC kills and jumps on the map | 3 | done: as lenses, with totals for each constellation. One value at a time ([decision 0004](decisions/0004-map-information-density.md)) |
+| NPC kill change | 3 | done: from ESI's own hours instead of Dotlan, so it needs the app to have run for an hour |
+| Sovereignty owner, standings, ADM, vulnerability timers | 3 | done, standings not yet tried with a real character. The list of owners is in the sovereignty panel instead of on the map. Open: highlighting all systems of an alliance, and the average standing of a region in the regions overview |
+| Sovereignty campaigns | 3 | done. Left out: nodes still needed by each side, which SMT works out from the score |
+| Faction warfare (a map filter, replacing SMT's two warzone maps) and incursions | 3 | done |
+| zKillboard feed, panel and map markers | 3 | done. Losses to computer players are left out, because they say nothing about danger from players. SMT shows them |
 | Server status and EVE time | 3 | done: with each source's own state beside it |
 | **Navigation** | | |
 | Gate routes with waypoints and three modes | 4 | - |
@@ -75,18 +75,18 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 
 | Feature | Phase | Status |
 |---|---|---|
-| Quick command box: one shortcut to find a system, change lens or set a destination. Commands arrive with their features | 1 on | wip: finds places, opens panels, layout and text size |
+| Quick command box: one shortcut to find a system, change lens or set a destination. Commands arrive with their features | 1 on | wip: finds places, opens panels, changes lens, layout and text size |
 | Data status: whether logs, ESI, zKillboard and EVE-Scout are working, and how old their data is | 2, grows with each source | done for the logs, ESI, zKillboard and insurgencies |
 | First-run setup: find the log folder, choose intel channels, and test that a message arrives | 2 | done |
 | Spoken alerts, such as "three hostiles, two jumps" | 2 | done on Windows, in languages that have a voice installed. Untested on macOS and Linux |
 | Alert rules: what happened, how near to which characters, what to do (sound, notification), and how long before repeating | 2 | done |
 | Structured intel: pilots, ships, gates, counts, "clear" and "no visual", following a report across several messages | 2 | done |
-| Nearby feed: intel and kills near the player's characters in one list, with sorting and filters | 2, kills 3 | done for intel |
-| Gate camps: marked from recent kills at one gate, noting smartbombs and bubbles | 3 | - |
-| Roaming gangs: the same pilots across several kills, drawn as a path | 3 | - |
-| Bookmarks: the player's own colour and note on a system, with optional alerts | 3 | - |
-| Rewind: replay the last hour of intel and kills on the map | 3 | - |
-| Insurgencies: corruption and suppression per system | 3 | - |
+| Nearby feed: intel and kills near the player's characters in one list, with sorting and filters | 2, kills 3 | done |
+| Gate camps: marked from recent kills at one gate, noting smartbombs and bubbles | 3 | done, and called a guess. The rule below has not been tuned beside a real camp |
+| Roaming gangs: the same pilots across several kills, drawn as a path | 3 | done, and called a guess |
+| Bookmarks: the player's own colour and note on a system, with optional alerts | 3 | done |
+| Rewind: replay the last hour of intel and kills on the map | 3 | done. Characters and hourly data stay as they are now |
+| Insurgencies: corruption and suppression per system | 3 | done: from an undocumented address of EVE's website, so it can stop working |
 | Danger on routes: camps, gangs and busy systems along the way, and a safer route beside the shortest | 4 | - |
 | Capital jump waits and fatigue on arrival | 4 | - |
 | Avoid whole regions and constellations, as well as systems | 4 | - |

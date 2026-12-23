@@ -8,7 +8,8 @@ It combines the two sources below ([decision 0007](../docs/decisions/0007-map-da
 - `authored/`: what the export does not have. Each row starts with an ID; the name beside it is for the reader. An unknown ID stops the build, and a changed
   name is reported. Texts cannot contain commas.
 
-`ships.json` holds the names and classes of ships, for reading intel. It is built by the same command from the same export.
+`map.json` also holds the position of each stargate, to tell a kill at a gate from one elsewhere, and the factions. `ships.json` holds the names and classes of ships, for reading intel, and which
+weapons are smartbombs. It is built by the same command from the same export.
 
 Names are in every language of the export (`en`, `de`, `es`, `fr`, `ja`, `ko`, `ru`, `zh`). `map.json` holds only the ones that differ from English. The build stops if CCP drops
 a language or adds one.

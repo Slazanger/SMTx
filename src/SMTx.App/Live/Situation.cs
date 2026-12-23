@@ -164,6 +164,12 @@ public sealed class Situation : IDisposable
         if (before.World != _settings.Current.World)
         {
             LookAtKills();
+
+            // The maps use other data then, even if the list was empty before and after.
+            if ((before.World ?? new()).Kills != World.Kills)
+            {
+                KillsChanged?.Invoke();
+            }
         }
 
         if (before.Bookmarks != _settings.Current.Bookmarks)

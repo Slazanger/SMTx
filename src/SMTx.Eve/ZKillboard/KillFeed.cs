@@ -43,6 +43,7 @@ public sealed class KillFeed : IDisposable
     private CancellationTokenSource? _wanted;
     private bool _busy;
     private long? _next, _back;
+    private long _floor;
     private int _backRead, _misses, _failures, _blocks;
     private DateTimeOffset _started, _moved, _forwardAt, _allAt;
 
@@ -62,6 +63,9 @@ public sealed class KillFeed : IDisposable
     /// <summary>Where the feed is, to go on from there after a restart. Null before the first kill.</summary>
     public FeedPosition? Position { get; private set; }
 
+    /// <summary>What to save. Null while older kills are still read, because a restart has to read those again.</summary>
+    public FeedPosition? Safe => _back is null ? Position : null;
+
     /// <summary>How many requests were sent.</summary>
     public long Requests { get; private set; }
 
@@ -71,6 +75,15 @@ public sealed class KillFeed : IDisposable
         if (_time.GetUtcNow() - position.Time < Before)
         {
             (Position, _next, _moved) = (position, position.Sequence + 1, _time.GetUtcNow());
+        }
+    }
+
+    /// <summary>What was read is not kept, so the next start reads the last half hour again. Call it while the feed is off.</summary>
+    public void Forget()
+    {
+        lock (_lock)
+        {
+            (_next, _back, Position) = (null, null, null);
         }
     }
 
@@ -192,11 +205,13 @@ public sealed class KillFeed : IDisposable
             _moved = now;
             if (_next is null)
             {
-                (_next, _back, _backRead) = (newest, newest - 1, 0);
+                (_next, _back, _backRead, _floor) = (newest, newest - 1, 0, 0);
             }
             else if (newest > _next)
             {
-                _next = newest;
+                // After an outage or a sleeping computer: the newest first, then back to where it stopped. An unfinished way back goes on to its own end.
+                _floor = _back is null ? _next.Value : 0;
+                (_next, _back, _backRead, _started) = (newest, newest - 1, 0, now);
             }
 
             return null;
@@ -219,7 +234,7 @@ public sealed class KillFeed : IDisposable
         {
             var answer = await AskAsync(back.ToString(CultureInfo.InvariantCulture), cancel).ConfigureAwait(false);
             var read = answer is null ? null : ReadKill(answer);
-            _back = answer is null || ++_backRead >= MostBack || read?.Uploaded < _started - Before ? null : back - 1;
+            _back = answer is null || back <= _floor || ++_backRead >= MostBack || read?.Uploaded < _started - Before ? null : back - 1;
             return read?.Kill;
         }
 

@@ -12,6 +12,14 @@ Read from SMT at commit `8eebc98` (version 1.50). Line numbers refer to that com
 | `EveManager.cs:3646` | A word matches a system if either is a prefix of the other, from three characters up. "the" matches Thera. |
 | `MainWindow.Debug.cs:47`, `:67` | Deletes every text file over a day old from the default folder, without asking and even if another folder was chosen. |
 | `MainWindow.Characters.cs:149` | The active character is read from the window title. It compares names exactly after cutting six characters, so any other title format fails silently. |
+| `EveManager.cs:4072`, `:4098` | Systems that are missing from a new answer keep their old kills and jumps. Quiet systems are missing, so they never get quiet. |
+| `EveManager.cs:4050`, `:4251`, `:4299` | Incursions that ended, and owners, ADM and timers that were lost, are never cleared. |
+| `RegionControl.xaml.cs:1614` | "Vulnerable soon" also shows after the window has ended. The setting for the minutes is not used. |
+| `RegionControl.xaml.cs:965` | Overlays change only when the whole map is drawn again, and countdowns stand still. |
+| `EveManager.cs:2209` | A new sign-in has no standings or portrait until its token expires. Standings are loaded once and never again. A denied sign-in says "Character Added". |
+| `LocalCharacter.cs:759` | One failed refresh of a token holds up everything for 20 seconds. |
+| `ZKillRedisQ.cs:211`, `:230` | A kill that cannot be read is asked for again and again. Turned off, the feed runs again after a restart. Paused, old kills never leave. |
+| Sovereignty windows | Start and end are compared in local time, though ESI gives UTC. |
 
 ## Log files
 
@@ -64,6 +72,13 @@ Read from SMT at commit `8eebc98` (version 1.50). Line numbers refer to that com
 - Refresh tokens are saved in plain XML (`Characters_NN.dat`).
 - Settings live in `%APPDATA%\SMT`: jump bridges, cyno beacons, intel channels and the filter lists are worth importing. Refresh
   tokens belong to SMT's client ID, so players must sign in again if SMTx has its own.
+
+## Live data
+
+- SMT asks ESI every 20 minutes and keeps zKillboard's kills for 30 minutes (5 to 120).
+- Standings are those of the active character's corporation and alliance. Its own alliance counts as +10.
+- ADM goes from green at 1 over yellow at 3.5 to red at 6. A system is "soon" vulnerable within 30 minutes.
+- ESI's `/sovereignty/map` and `/sovereignty/structures`, which SMT uses, no longer exist. `/sovereignty/systems` has both.
 
 ## Clipboard formats
 

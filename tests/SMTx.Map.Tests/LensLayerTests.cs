@@ -82,7 +82,8 @@ public sealed class LensLayerTests : IDisposable
                 Assert.False(hostiles.IntersectsWith(_geometry.KillBox(body)));
                 Assert.False(hostiles.IntersectsWith(_geometry.GangBox(body)));
                 Assert.False(_geometry.KillBox(body).IntersectsWith(_geometry.GangBox(body)));
-                Assert.False(_geometry.GangBox(body).IntersectsWith(_geometry.FlagBox(body)));
+                Assert.False(_geometry.GangBox(body).IntersectsWith(_geometry.FlagBox(i, body)));
+                Assert.False(hostiles.IntersectsWith(_geometry.FlagBox(i, body)));
             }
         }
     }

@@ -907,7 +907,7 @@
     <value>Убийства</value>
   </data>
   <data name="PanelSovereignty" xml:space="preserve">
-    <value>Бои за суверенитет</value>
+    <value>Суверенитет</value>
   </data>
   <data name="PanelConflicts" xml:space="preserve">
     <value>Конфликты</value>
@@ -1072,7 +1072,7 @@
     <value>Как активный персонаж относится к владельцу: красный и оранжевый — плохо, синий — хорошо, серый — нейтрально</value>
   </data>
   <data name="GroundTimersHint" xml:space="preserve">
-    <value>Красный можно атаковать сейчас, оранжевый — в течение получаса. Фиолетовый — бой идёт или скоро начнётся</value>
+    <value>Красный — можно атаковать сейчас, оранжевый — в течение получаса. Фиолетовый — бой идёт или скоро начнётся, бледно-фиолетовый — начнётся позже</value>
   </data>
   <data name="GroundIncursionsHint" xml:space="preserve">
     <value>Созвездия со вторжением. Система-база ярче</value>
@@ -1271,5 +1271,20 @@
   </data>
   <data name="SignInNeedsClient" xml:space="preserve">
     <value>Сначала введите ниже Client ID вашего приложения EVE</value>
+  </data>
+  <data name="OwnersOf" xml:space="preserve">
+    <value>Кто владеет: {0}</value>
+  </data>
+  <data name="SystemCount" xml:space="preserve">
+    <value>Систем: {0}</value>
+  </data>
+  <data name="FightsInRegion" xml:space="preserve">
+    <value>Только бои в регионе на карте</value>
+  </data>
+  <data name="FightsElsewhere" xml:space="preserve">
+    <value>Бои есть, но не в этом регионе</value>
+  </data>
+  <data name="LensKillsMissing" xml:space="preserve">
+    <value>zKillboard не отвечает, поэтому последних убийств нет</value>
   </data>
 </root>

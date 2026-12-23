@@ -8,6 +8,7 @@ using SMTx.App.Resources;
 using SMTx.Core.Factions;
 using SMTx.Core.Maps;
 using SMTx.Core.Organisations;
+using SMTx.Core.Sources;
 using SMTx.Core.Sovereignty;
 using SMTx.Map;
 
@@ -59,6 +60,7 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
             || (needs.HasFlag(WorldParts.Incursions) && world.Incursions is null) || (needs.HasFlag(WorldParts.Insurgencies) && world.Insurgencies is null) ? Strings.LensWaiting
             : look.Ground == GroundKind.Standings && situation.Standings is null ? situation.HasSignedIn ? Strings.LensWaiting : Strings.LensNeedsSignIn
             : look.Ground == GroundKind.NpcChange && world.NpcChange is null ? Strings.LensNeedsHour
+            : look.Lens == LensKind.Intel && situation.HasKills && world.KillStatus.State == SourceState.Unavailable ? Strings.LensKillsMissing
             : null;
     }
 
@@ -136,11 +138,11 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
             GroundKind.Standings when situation.Standings is { } standings => claims.Where(claim => claim.Alliance is not null)
                 .Select(claim => (claim.System, Level: Standings.LevelOf(standings.Of(claim.Alliance, claim.Corporation))))
                 .Select(claim => new GroundMark(claim.System, LensColours.OfStanding(claim.Level - StandingLevel.Neutral).WithAlpha(claim.Level is StandingLevel.Terrible or StandingLevel.Excellent ? Strong : Weak))),
-            // The first one counts where several are about one system: a fight, then a timer, and the constellation of a fight last.
+            // The first one counts where several are about one system: a fight, then a timer, then the constellation of a fight, and those of later days last.
             GroundKind.Timers => Fights(now)
                 .Concat(claims.Select(claim => (claim.System, State: claim.VulnerabilityAt(now))).Where(claim => claim.State != Vulnerability.No)
                     .Select(claim => new GroundMark(claim.System, (claim.State == Vulnerability.Now ? LensColours.Now : LensColours.Soon).WithAlpha(Strong))))
-                .Concat(AroundFights(now)),
+                .Concat(AroundFights(now)).Concat(LaterFights(now)),
             GroundKind.Incursions => (world.Incursions?.Incursions ?? []).SelectMany(incursion => incursion.Systems.Select(system =>
                 new GroundMark(system, LensColours.Incursion.WithAlpha(system == incursion.Staging ? (byte)150 : Weak)))),
             GroundKind.NpcChange => (world.NpcChange ?? System.Collections.Frozen.FrozenDictionary<SystemId, int>.Empty)
@@ -153,6 +155,9 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
 
     private IEnumerable<GroundMark> Fights(DateTimeOffset now) => (world.Campaigns?.Campaigns ?? []).Where(campaign => campaign.Start - now <= SystemClaim.SoonIs)
         .Select(campaign => new GroundMark(campaign.System, LensColours.Campaign.WithAlpha(campaign.HasStarted(now) ? (byte)160 : Strong)));
+
+    private IEnumerable<GroundMark> LaterFights(DateTimeOffset now) => (world.Campaigns?.Campaigns ?? []).Where(campaign => campaign.Start - now > SystemClaim.SoonIs)
+        .Select(campaign => new GroundMark(campaign.System, LensColours.Campaign.WithAlpha(Weak)));
 
     /// <summary>The nodes of a fight can be anywhere in its constellation.</summary>
     private IEnumerable<GroundMark> AroundFights(DateTimeOffset now)

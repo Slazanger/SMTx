@@ -907,7 +907,7 @@
     <value>Kills</value>
   </data>
   <data name="PanelSovereignty" xml:space="preserve">
-    <value>Sovereignty fights</value>
+    <value>Sovereignty</value>
   </data>
   <data name="PanelConflicts" xml:space="preserve">
     <value>Conflicts</value>
@@ -1072,7 +1072,7 @@
     <value>What your active character thinks of the owner: red and orange are bad, blue is good, grey is neutral</value>
   </data>
   <data name="GroundTimersHint" xml:space="preserve">
-    <value>Red can be attacked now, orange within half an hour. Purple is a fight that runs or is about to start</value>
+    <value>Red can be attacked now, orange within half an hour. Purple is a fight that runs or is about to start, pale purple one that starts later</value>
   </data>
   <data name="GroundIncursionsHint" xml:space="preserve">
     <value>Constellations with an incursion. The staging system is stronger</value>
@@ -1271,5 +1271,20 @@
   </data>
   <data name="SignInNeedsClient" xml:space="preserve">
     <value>Enter the client ID of your EVE application below first</value>
+  </data>
+  <data name="OwnersOf" xml:space="preserve">
+    <value>Who holds {0}</value>
+  </data>
+  <data name="SystemCount" xml:space="preserve">
+    <value>Systems: {0}</value>
+  </data>
+  <data name="FightsInRegion" xml:space="preserve">
+    <value>Only fights in the region on the map</value>
+  </data>
+  <data name="FightsElsewhere" xml:space="preserve">
+    <value>There are fights, but none in this region</value>
+  </data>
+  <data name="LensKillsMissing" xml:space="preserve">
+    <value>zKillboard does not answer, so recent kills are missing</value>
   </data>
 </root>

@@ -116,6 +116,76 @@ public sealed class KillTests
     }
 
     [Fact]
+    public void The_map_says_when_zKillboard_is_gone_and_uses_the_hourly_counts_once_it_is_off()
+    {
+        _web.Put("sequence.json", "{}", System.Net.HttpStatusCode.InternalServerError);
+        var app = new TestApp(web: _web);
+        var map = app.Panel<MapViewModel>("map");
+        map.Appear(true);
+        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Intel);
+        app.Time.Advance(30);
+        Assert.Equal(Strings.LensKillsMissing, map.Problem);
+
+        app.Settings.Change(s => s with { World = new WorldSettings(Kills: false) });
+        app.Time.Advance(5);
+        Assert.Null(map.Problem);
+        Assert.Equal("15", Assert.Single(map.Navigator.Lens.Values).Text);
+    }
+
+    [Fact]
+    public void Kills_are_back_after_they_were_off_for_a_moment()
+    {
+        var app = new TestApp(web: _web);
+        _web.Kill(app, 999, FakeNewEden.Perimeter, minutesAgo: 9, victim: 90000009);
+        _web.Kill(app, 1000, FakeNewEden.Jita);
+        app.Time.Advance(10);
+        Assert.Equal(2, app.World.Kills.Count());
+        app.Settings.Change(s => s with { World = new WorldSettings(Kills: false) });
+        Assert.Empty(app.World.Kills);
+        app.Settings.Change(s => s with { World = new WorldSettings() });
+        app.Time.Advance(10);
+        Assert.Equal(2, app.World.Kills.Count());
+    }
+
+    [Fact]
+    public void The_list_says_what_the_active_character_thinks_of_the_victim()
+    {
+        var app = new TestApp(web: _web);
+        var kills = app.Panel<KillsViewModel>("kills");
+        kills.Appear(true);
+        _web.Kill(app, 1000, FakeNewEden.Jita);
+        app.Time.Advance(10);
+        app.Situation.Standings = new(new(new(98000009), null), [new(99000001, -10)], [], []);
+        Assert.Equal(LensColours.OfStanding(-2), kills.Items[0].Colour);
+        Assert.Contains($"(Example Alliance) · Standings: {Strings.StandingTerrible}", kills.Items[0].Text, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_owners_of_the_region_are_listed_in_the_colours_of_the_map()
+    {
+        var app = new TestApp(web: _web);
+        var panel = app.Panel<SovereigntyViewModel>("sovereignty");
+        panel.Appear(true);
+        app.Time.Advance(3);
+        Assert.False(panel.HasOwners);
+        app.Maps.Map("map").Resize(new(800, 600));
+        app.Maps.Map("map").ShowRegion(app.Maps.Data[FakeNewEden.Claimed].Region, animate: false);
+        app.Situation.Standings = new(new(new(98000009), new(99000001)), [], [], []);
+        app.Time.Advance(3);
+
+        Assert.Equal(("Who holds Delve", 2), (panel.OwnersTitle, panel.Owners.Count));
+        var owner = panel.Owners.Single(row => row.Title == "[EXMPL] Example Alliance");
+        Assert.Equal((LensColours.OfOwner(99000001), "Systems: 1", $"Standings: {Strings.StandingExcellent}"), (owner.Colour, owner.Side, owner.Text));
+        owner.Open!.Execute(null);
+        Assert.Equal("https://zkillboard.com/alliance/99000001/", app.Services.Opened?.ToString());
+
+        app.Maps.Map("map").ShowRegion(app.Maps.Data[FakeNewEden.Jita].Region, animate: false);
+        panel.IsRegionOnly = true;
+        app.Time.Advance(1);
+        Assert.Equal((0, Strings.FightsElsewhere), (panel.Items.Count, panel.Empty));
+    }
+
+    [Fact]
     public void The_last_hour_can_be_looked_at_again()
     {
         using var session = new LiveSession(_web);

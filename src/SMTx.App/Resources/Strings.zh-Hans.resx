@@ -907,7 +907,7 @@
     <value>击杀</value>
   </data>
   <data name="PanelSovereignty" xml:space="preserve">
-    <value>主权争夺</value>
+    <value>主权</value>
   </data>
   <data name="PanelConflicts" xml:space="preserve">
     <value>冲突</value>
@@ -1072,7 +1072,7 @@
     <value>当前角色对所有者的声望：红橙为差，蓝为好，灰为中立</value>
   </data>
   <data name="GroundTimersHint" xml:space="preserve">
-    <value>红色现在可攻击，橙色半小时内可攻击，紫色为进行中或即将开始的战斗</value>
+    <value>红色现在可攻击，橙色半小时内可攻击。紫色为正在进行或即将开始的争夺，浅紫色为稍后开始的争夺</value>
   </data>
   <data name="GroundIncursionsHint" xml:space="preserve">
     <value>有入侵的星座，集结星系颜色更深</value>
@@ -1271,5 +1271,20 @@
   </data>
   <data name="SignInNeedsClient" xml:space="preserve">
     <value>请先在下方输入你的 EVE 应用的客户端 ID</value>
+  </data>
+  <data name="OwnersOf" xml:space="preserve">
+    <value>{0} 的主权归属</value>
+  </data>
+  <data name="SystemCount" xml:space="preserve">
+    <value>星系：{0}</value>
+  </data>
+  <data name="FightsInRegion" xml:space="preserve">
+    <value>仅显示地图所示星域的争夺</value>
+  </data>
+  <data name="FightsElsewhere" xml:space="preserve">
+    <value>有争夺战，但不在此星域</value>
+  </data>
+  <data name="LensKillsMissing" xml:space="preserve">
+    <value>zKillboard 没有响应，因此缺少最近的击杀</value>
   </data>
 </root>

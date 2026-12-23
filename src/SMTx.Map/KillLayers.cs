@@ -149,7 +149,7 @@ internal sealed class BookmarkLayer : MapLayer
     [
         .. live.Bookmarks.Select(mark => (System: geometry.Scene.IndexOf(mark.System), mark.Colour)).Where(mark => mark.System >= 0)
             .SelectMany(mark => geometry.Bodies(mark.System).Select(body => new Sprite(
-                geometry.Layout.Points[mark.System], geometry.FlagBox(body.Box), atlas.Shape(SpriteAtlas.Shapes.Flag), mark.Colour, body.From, body.Until))),
+                geometry.Layout.Points[mark.System], geometry.FlagBox(mark.System, body.Box), atlas.Shape(SpriteAtlas.Shapes.Flag), mark.Colour, body.From, body.Until))),
     ];
 
     public override void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _flags?.Draw(canvas, atlas);

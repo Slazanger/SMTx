@@ -11,7 +11,8 @@ intel companion for EVE Online. SMT is a Windows-only WPF app. SMTx keeps its id
 ## Status
 
 Phase 1, the map, is built: the map with both layouts, docking panels, search, details, colour schemes and eight languages. Phase 2, live intel, is built: log reading, characters, structured intel on the map, alerts, and the panels for them. Both have only been checked on Windows, and phase 2 not yet
-beside a running EVE client. Phase 3, live data, is next. Measurements and gaps: [phase 0](docs/phase-0-results.md), [phase 1](docs/phase-1-results.md), [phase 2](docs/phase-2-results.md).
+beside a running EVE client. Phase 3, live data, is built: ESI, zKillboard, sign-in, bookmarks and looking back at the last hour. Nobody has signed in with a real character yet.
+Phase 4, navigation, is next. Measurements and gaps: [phase 0](docs/phase-0-results.md), [phase 1](docs/phase-1-results.md), [phase 2](docs/phase-2-results.md), [phase 3](docs/phase-3-results.md).
 
 ## Commands
 

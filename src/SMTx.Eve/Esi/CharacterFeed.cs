@@ -72,7 +72,8 @@ public sealed class CharacterFeed : IDisposable
     private async Task<Loaded<CharacterPresence>> LoadPresenceAsync(CancellationToken cancel)
     {
         var answer = await _esi.GetAsync($"{Path}/online", EsiJson.Default.OnlineRecord, cancel, Session).ConfigureAwait(false);
-        return new(new CharacterPresence(answer.Value.Online), answer.Time, Later(answer.Expires, _time.GetUtcNow() + BetweenPresence));
+        // It holds from now on. ESI may keep the time of the last change, and an hour later the character would seem to be gone.
+        return new(new CharacterPresence(answer.Value.Online), _time.GetUtcNow(), Later(answer.Expires, _time.GetUtcNow() + BetweenPresence));
     }
 
     private async Task<Loaded<Standings>> LoadStandingsAsync(CancellationToken cancel)
