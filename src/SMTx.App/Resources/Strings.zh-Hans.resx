@@ -1594,7 +1594,7 @@
     <value>在地图上选择星系即可从该处显示</value>
   </data>
   <data name="JumpReach" xml:space="preserve">
-    <value>可到达星系：{0}。并非每个所选地点都能到达的星系在地图上显示较淡。</value>
+    <value>可到达星系：{0}。选择多个地点时，仅有一个地点能到达的星系在地图上显示较淡。</value>
   </data>
   <data name="AddJumpStop" xml:space="preserve">
     <value>加入跳跃计划</value>

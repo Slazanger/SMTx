@@ -49,6 +49,7 @@ internal static class LiveSample
             Gateways = [.. near.Where((_, i) => i % 11 == 4).Take(20).SelectMany((system, i) => i % 3 == 0 ? new GatewayMark[] { new(system, GatewayKind.Thera), new(system, GatewayKind.Cyno) } : [new(system, (GatewayKind)(i % 3))])],
             Reach = [.. planner.Within(middle, 6).Select((found, i) => new ReachMark(found.System, i % 3 != 0))],
             Origins = [middle],
+            Jumps = [.. planner.Plan(middle, [new(30002813), new(30002537)], JumpDrive.Of(JumpClass.Capital, 5), new HashSet<SystemId>()).Steps.Select(step => step.System)],
             MovesRoute = true,
             MovesBridges = true,
         };

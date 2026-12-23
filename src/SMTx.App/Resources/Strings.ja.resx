@@ -1594,7 +1594,7 @@
     <value>マップでシステムを選ぶと、そこから表示できます</value>
   </data>
   <data name="JumpReach" xml:space="preserve">
-    <value>到達可能なシステム：{0}。選んだすべての場所から届くわけではないものは、マップで薄く表示されます。</value>
+    <value>到達可能なシステム：{0}。複数の場所を選ぶと、1か所からしか届かないものはマップで薄く表示されます。</value>
   </data>
   <data name="AddJumpStop" xml:space="preserve">
     <value>ジャンプ計画に追加</value>

@@ -1594,7 +1594,7 @@
     <value>Sélectionnez un système sur la carte pour l’afficher depuis là</value>
   </data>
   <data name="JumpReach" xml:space="preserve">
-    <value>Systèmes à portée : {0}. Ceux que chaque lieu choisi n’atteint pas sont plus pâles sur la carte.</value>
+    <value>Systèmes à portée : {0}. Avec plusieurs lieux, ceux qu’un seul atteint sont plus pâles sur la carte.</value>
   </data>
   <data name="AddJumpStop" xml:space="preserve">
     <value>Ajouter au plan de sauts</value>

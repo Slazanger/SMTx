@@ -1594,7 +1594,7 @@
     <value>Ein System auf der Karte auswählen, um es von dort zu zeigen</value>
   </data>
   <data name="JumpReach" xml:space="preserve">
-    <value>Systeme in Reichweite: {0}. Was nicht jeder gewählte Ort erreicht, ist auf der Karte blasser.</value>
+    <value>Systeme in Reichweite: {0}. Bei mehreren Orten ist auf der Karte blasser, was nur einer davon erreicht.</value>
   </data>
   <data name="AddJumpStop" xml:space="preserve">
     <value>Zum Sprungplan hinzufügen</value>

@@ -11,6 +11,7 @@
              xmlns:alerts="using:SMTx.App.Alerts"
              xmlns:setup="using:SMTx.App.Setup"
              xmlns:prefs="using:SMTx.App.Preferences"
+             xmlns:travel="using:SMTx.App.Travel"
              xmlns:world="using:SMTx.App.World"
              x:Class="SMTx.App.SmtxApplication"
              Name="SMTx"
@@ -23,6 +24,10 @@
     <DataTemplate DataType="world:KillsViewModel"><world:KillsView /></DataTemplate>
     <DataTemplate DataType="world:SovereigntyViewModel"><world:SovereigntyView /></DataTemplate>
     <DataTemplate DataType="world:ConflictsViewModel"><world:ConflictsView /></DataTemplate>
+    <DataTemplate DataType="world:BookmarksViewModel"><world:BookmarksView /></DataTemplate>
+    <DataTemplate DataType="travel:RouteViewModel"><travel:RouteView /></DataTemplate>
+    <DataTemplate DataType="travel:ConnectionsViewModel"><travel:ConnectionsView /></DataTemplate>
+    <DataTemplate DataType="travel:JumpsViewModel"><travel:JumpsView /></DataTemplate>
     <DataTemplate DataType="chars:CharactersViewModel"><chars:CharactersView /></DataTemplate>
     <DataTemplate DataType="log:GameLogViewModel"><log:GameLogView /></DataTemplate>
     <DataTemplate DataType="alerts:AlertsViewModel"><alerts:AlertsView /></DataTemplate>

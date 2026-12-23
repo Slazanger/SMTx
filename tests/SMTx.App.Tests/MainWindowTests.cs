@@ -219,6 +219,23 @@ public sealed class MainWindowTests
         }
     }
 
+    [AvaloniaFact]
+    public async Task Every_panel_has_a_view()
+    {
+        var (window, main) = Open();
+        await LoadAsync(main);
+        foreach (var info in main.Shell!.Panels.Available)
+        {
+            var place = new Window { Width = 400, Height = 600, Content = main.Shell.Panels.Find(info.Id)!.Content };
+            place.Show();
+            Dispatcher.UIThread.RunJobs();
+            Assert.True(place.GetVisualDescendants().OfType<UserControl>().Any(), $"{info.Id} shows only the name of its class");
+            place.Close();
+        }
+
+        window.Close();
+    }
+
     // German and Russian have the longest texts.
     public static TheoryData<string, string> SmallPanels => new MatrixTheoryData<string, string>(["details", "preferences", "map", "route", "connections", "jumps"], ["en", "de", "ru"]);
 

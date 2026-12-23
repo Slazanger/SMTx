@@ -1594,7 +1594,7 @@
     <value>Select a system on the map to show it from there</value>
   </data>
   <data name="JumpReach" xml:space="preserve">
-    <value>Systems in reach: {0}. Those that not every chosen place reaches are fainter on the map.</value>
+    <value>Systems in reach: {0}. With several places, those that only one of them reaches are fainter on the map.</value>
   </data>
   <data name="AddJumpStop" xml:space="preserve">
     <value>Add to the jump plan</value>

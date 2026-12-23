@@ -1594,7 +1594,7 @@
     <value>Selecciona un sistema en el mapa para mostrarlo desde allí</value>
   </data>
   <data name="JumpReach" xml:space="preserve">
-    <value>Sistemas al alcance: {0}. Los que no alcanza cada lugar elegido se ven más tenues en el mapa.</value>
+    <value>Sistemas al alcance: {0}. Con varios lugares, los que solo alcanza uno se ven más tenues en el mapa.</value>
   </data>
   <data name="AddJumpStop" xml:space="preserve">
     <value>Añadir al plan de saltos</value>

@@ -1594,7 +1594,7 @@
     <value>지도에서 항성계를 선택하면 그곳에서 표시합니다</value>
   </data>
   <data name="JumpReach" xml:space="preserve">
-    <value>도달 가능한 항성계: {0}. 선택한 모든 곳에서 닿지는 않는 항성계는 지도에서 흐리게 보입니다.</value>
+    <value>도달 가능한 항성계: {0}. 여러 곳을 선택하면 한 곳에서만 닿는 항성계는 지도에서 흐리게 보입니다.</value>
   </data>
   <data name="AddJumpStop" xml:space="preserve">
     <value>점프 계획에 추가</value>
