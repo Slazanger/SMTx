@@ -13,12 +13,12 @@ namespace SMTx.Eve.Tests.SignIn;
 
 public sealed class SsoTests : IDisposable
 {
-    private const string App = "example-client", Issuer = "https://login.eveonline.com";
+    private const string App = FakeSso.Client;
     private static readonly SignInPages Pages = new("Done.", "Failed.");
 
     private readonly ManualTime _time = new();
     private readonly FakeWeb _web = new();
-    private readonly RSA _key = RSA.Create(2048);
+    private readonly FakeSso _eve;
     private readonly SsoClient _sso;
     private readonly WebSender _sender;
 
@@ -26,20 +26,15 @@ public sealed class SsoTests : IDisposable
     {
         _sender = new WebSender(new HttpMessageInvoker(_web), "1.2.3", _time);
         _sso = new SsoClient(_sender, _time);
-        _web.Put("/.well-known/oauth-authorization-server", """
-            {"issuer":"https://login.eveonline.com","authorization_endpoint":"https://login.eveonline.com/v2/oauth/authorize","token_endpoint":"https://login.eveonline.com/v2/oauth/token",
-             "revocation_endpoint":"https://login.eveonline.com/v2/oauth/revoke","jwks_uri":"https://login.eveonline.com/oauth/jwks"}
-            """);
-        var key = _key.ExportParameters(false);
-        _web.Put("/oauth/jwks", $$"""{"keys":[{"alg":"RS256","kid":"JWT-Signature-Key","kty":"RSA","use":"sig","e":"{{Base64Url.EncodeToString(key.Exponent)}}","n":"{{Base64Url.EncodeToString(key.Modulus)}}"}],"SkipUnresolvedJsonWebKeys":true}""");
+        _eve = new FakeSso(_web, _time);
     }
 
-    public void Dispose() => _key.Dispose();
+    public void Dispose() => _eve.Dispose();
 
     [Fact]
     public async Task Reads_who_signed_in_from_a_token_that_EVE_made()
     {
-        Answer(Token());
+        _eve.Answer(_eve.Token());
         var tokens = await Refresh();
 
         Assert.Equal((new CharacterId(90000001), "Example Pilot", "refresh-2"), (tokens.Character, tokens.Name, tokens.RefreshToken));
@@ -47,7 +42,7 @@ public sealed class SsoTests : IDisposable
         Assert.Equal("grant_type=refresh_token&refresh_token=refresh-1&client_id=example-client", _web.Requests.Single(request => request.Method == "POST").Body);
         Assert.DoesNotContain("refresh-2", tokens.ToString(), StringComparison.Ordinal);
 
-        Answer(Token(scopes: "\"esi-location.read_location.v1\"", issuer: "login.eveonline.com")); // one alone is no list
+        _eve.Answer(_eve.Token(scopes: "\"esi-location.read_location.v1\"", issuer: "login.eveonline.com")); // one alone is no list
         Assert.Equal([Scopes.Location], (await Refresh()).Scopes);
     }
 
@@ -55,16 +50,16 @@ public sealed class SsoTests : IDisposable
     public async Task Refuses_every_token_that_is_not_right()
     {
         using var stranger = RSA.Create(2048);
-        string good = Token();
+        string good = _eve.Token();
         string[] parts = good.Split('.');
-        string other = Token(id: 90000002);
+        string other = _eve.Token(id: 90000002);
         foreach (string bad in new[]
         {
-            Token(issuer: "https://login.example.com"), Token(audience: """["another-client","EVE Online"]"""), Token(audience: $"\"{App}\""), Token(seconds: -1), Token(key: stranger),
-            Token(algorithm: "none"), Token(algorithm: "HS256"), Token(keyId: "Other"), $"{other.Split('.')[0]}.{other.Split('.')[1]}.{parts[2]}", $"{parts[0]}.{parts[1]}.", "nonsense",
+            _eve.Token(issuer: "https://login.example.com"), _eve.Token(audience: """["another-client","EVE Online"]"""), _eve.Token(audience: $"\"{App}\""), _eve.Token(seconds: -1), _eve.Token(key: stranger),
+            _eve.Token(algorithm: "none"), _eve.Token(algorithm: "HS256"), _eve.Token(keyId: "Other"), $"{other.Split('.')[0]}.{other.Split('.')[1]}.{parts[2]}", $"{parts[0]}.{parts[1]}.", "nonsense",
         })
         {
-            Answer(bad);
+            _eve.Answer(bad);
             var error = await Assert.ThrowsAsync<SourceException>(Refresh);
             Assert.DoesNotContain(bad, error.Message, StringComparison.Ordinal);
         }
@@ -76,14 +71,14 @@ public sealed class SsoTests : IDisposable
         var saved = new List<string>();
         using var session = new EsiSession(_sso, _time, App, new(90000001), "refresh-1");
         session.Renewed += saved.Add;
-        Answer(Token());
+        _eve.Answer(_eve.Token());
         string first = await session.TokenAsync(TestContext.Current.CancellationToken);
         _time.Advance(1200 - 61);
         Assert.Equal(first, await session.TokenAsync(TestContext.Current.CancellationToken));
         Assert.Equal(1, _web.Count("/token"));
 
         _time.Advance(2);
-        Answer(Token(), "refresh-3");
+        _eve.Answer(_eve.Token(), "refresh-3");
         Assert.NotEqual(first, await session.TokenAsync(TestContext.Current.CancellationToken));
         Assert.Equal(["refresh-2", "refresh-3"], saved);
         Assert.Contains("refresh_token=refresh-2", _web.Requests[^1].Body, StringComparison.Ordinal);
@@ -110,7 +105,7 @@ public sealed class SsoTests : IDisposable
     [Fact]
     public async Task A_character_is_located_with_its_own_token()
     {
-        Answer(Token());
+        _eve.Answer(_eve.Token());
         _web.Put("/characters/90000001/online", """{"online":true,"logins":5}""");
         _web.Put("/characters/90000001/location", """{"solar_system_id":30000142,"station_id":60003760}""");
         bool logs = false;
@@ -136,7 +131,7 @@ public sealed class SsoTests : IDisposable
     [Fact]
     public void Standings_come_from_all_pages_and_a_refused_list_does_not_hide_the_others()
     {
-        Answer(Token(scopes: $"""["{Scopes.Contacts}","{Scopes.CorporationContacts}","{Scopes.AllianceContacts}"]"""));
+        _eve.Answer(_eve.Token(scopes: $"""["{Scopes.Contacts}","{Scopes.CorporationContacts}","{Scopes.AllianceContacts}"]"""));
         _web.Put("/characters/affiliation", """[{"character_id":90000001,"corporation_id":98000001,"alliance_id":99000001}]""");
         _web.Put("/characters/90000001/contacts", """[{"contact_id":99000002,"contact_type":"alliance","standing":-10}]""");
         _web.Put("/corporations/98000001/contacts", """[{"contact_id":99000003,"contact_type":"alliance","standing":5}]""", HttpStatusCode.OK, "X-Pages: 2");
@@ -152,14 +147,15 @@ public sealed class SsoTests : IDisposable
     [Fact]
     public async Task Signing_in_goes_through_the_browser_and_proves_who_asked()
     {
-        Answer(Token());
+        _eve.Answer(_eve.Token());
         Uri? page = null;
-        string shown = "";
-        var signIn = _sso.SignInAsync(App, [Scopes.Location, Scopes.Online], async uri =>
+        Task<string>? shown = null;
+        var signIn = _sso.SignInAsync(App, [Scopes.Location, Scopes.Online], uri =>
         {
             page = uri;
             var asked = Query(uri);
-            shown = await VisitAsync($"/callback/?code=the-code&state={asked["state"]}");
+            shown = VisitAsync($"/callback/?code=the-code&state={asked["state"]}"); // the listener answers only once somebody waits for it
+            return Task.CompletedTask;
         }, Pages, TestContext.Current.CancellationToken);
         var tokens = await signIn.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
 
@@ -170,7 +166,7 @@ public sealed class SsoTests : IDisposable
         string verifier = sent.Split("code_verifier=")[1];
         Assert.Equal(query["code_challenge"], Base64Url.EncodeToString(SHA256.HashData(Encoding.ASCII.GetBytes(verifier))));
         Assert.Contains("code=the-code", sent, StringComparison.Ordinal);
-        Assert.Contains("Done.", shown, StringComparison.Ordinal);
+        Assert.Contains("<p>Done.</p>", await shown!, StringComparison.Ordinal);
         Assert.Equal("Example Pilot", tokens.Name);
     }
 
@@ -192,22 +188,9 @@ public sealed class SsoTests : IDisposable
         using var client = new TcpClient();
         await client.ConnectAsync(IPAddress.Loopback, CallbackListener.Port, TestContext.Current.CancellationToken);
         await client.GetStream().WriteAsync(Encoding.ASCII.GetBytes($"GET {path} HTTP/1.1\r\nHost: localhost\r\n\r\n"), TestContext.Current.CancellationToken);
-        _ = Task.CompletedTask;
-        return "Done."; // the listener answers only once somebody waits for it
+        using var reader = new StreamReader(client.GetStream());
+        return await reader.ReadToEndAsync(TestContext.Current.CancellationToken);
     }
 
     private Task<SsoTokens> Refresh() => _sso.RefreshAsync(App, "refresh-1", TestContext.Current.CancellationToken);
-
-    private void Answer(string token, string refresh = "refresh-2") => _web.Put("/v2/oauth/token", $$"""{"access_token":"{{token}}","expires_in":1199,"token_type":"Bearer","refresh_token":"{{refresh}}"}""");
-
-    private string Token(
-        long id = 90000001, string issuer = Issuer, string audience = $"""["{App}","EVE Online"]""", double seconds = 1200, string algorithm = "RS256", string keyId = "JWT-Signature-Key", RSA? key = null,
-        string scopes = $"""["{Scopes.Location}","{Scopes.Online}"]""")
-    {
-        string head = Encode($$"""{"alg":"{{algorithm}}","kid":"{{keyId}}","typ":"JWT"}""");
-        string claims = Encode($$"""{"scp":{{scopes}},"sub":"CHARACTER:EVE:{{id}}","name":"Example Pilot","aud":{{audience}},"iss":"{{issuer}}","exp":{{_time.GetUtcNow().AddSeconds(seconds).ToUnixTimeSeconds()}}}""");
-        return $"{head}.{claims}.{Base64Url.EncodeToString((key ?? _key).SignData(Encoding.ASCII.GetBytes($"{head}.{claims}"), HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1))}";
-
-        static string Encode(string text) => Base64Url.EncodeToString(Encoding.UTF8.GetBytes(text));
-    }
 }

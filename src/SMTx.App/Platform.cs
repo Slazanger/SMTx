@@ -1,5 +1,6 @@
 using System.Globalization;
 using SMTx.App.Panels;
+using SMTx.Core.Characters;
 
 namespace SMTx.App;
 
@@ -11,10 +12,29 @@ public sealed record Platform(
     IEveWindows? EveWindows = null,
     ISoundPlayer? Sounds = null,
     ISpeaker? Speaker = null,
-    IWindowFlasher? Flasher = null)
+    IWindowFlasher? Flasher = null,
+    ITokenStore? Tokens = null)
 {
     public static Platform Nothing { get; } = new();
 }
+
+/// <summary>Keeps the refresh token of each signed-in character where the operating system keeps passwords. Safe for several threads.</summary>
+public interface ITokenStore
+{
+    /// <summary>Null if there is none.</summary>
+    /// <exception cref="TokenStoreException">The store is locked or broken.</exception>
+    Task<string?> LoadAsync(CharacterId character, CancellationToken cancel);
+
+    /// <exception cref="TokenStoreException">The store is locked or broken.</exception>
+    Task SaveAsync(CharacterId character, string token, CancellationToken cancel);
+
+    /// <summary>Does nothing if there is none.</summary>
+    /// <exception cref="TokenStoreException">The store is locked or broken.</exception>
+    Task DeleteAsync(CharacterId character, CancellationToken cancel);
+}
+
+/// <summary>The credential store does not work. The message never holds a token.</summary>
+public sealed class TokenStoreException(string message) : Exception(message);
 
 public interface ISoundPlayer
 {

@@ -595,7 +595,7 @@
     <value>Ubicación desconocida</value>
   </data>
   <data name="NoCharacters" xml:space="preserve">
-    <value>Aún no hay personajes. Aparecen cuando su cliente de EVE entra en Local.</value>
+    <value>Aún no hay personajes. Aparecen cuando su cliente de EVE entra en Local o cuando inicias sesión con ellos.</value>
   </data>
   <data name="FollowOnMap" xml:space="preserve">
     <value>Seguir en el mapa</value>
@@ -1121,5 +1121,74 @@
   </data>
   <data name="FeedKills" xml:space="preserve">
     <value>Bajas cercanas</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Iniciar sesión con un personaje</value>
+  </data>
+  <data name="CancelSignIn" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="SignInWaiting" xml:space="preserve">
+    <value>Termina de iniciar sesión en la página de EVE en tu navegador</value>
+  </data>
+  <data name="SignedIn" xml:space="preserve">
+    <value>Sesión iniciada</value>
+  </data>
+  <data name="SignInAgain" xml:space="preserve">
+    <value>Debe iniciar sesión de nuevo</value>
+  </data>
+  <data name="SignInLost" xml:space="preserve">
+    <value>{0} debe iniciar sesión de nuevo</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>Cerrar sesión</value>
+  </data>
+  <data name="SignInTitle" xml:space="preserve">
+    <value>Inicio de sesión en EVE</value>
+  </data>
+  <data name="SignInAbout" xml:space="preserve">
+    <value>Así la aplicación sabe dónde está un personaje y si está conectado, incluso sin archivos de registro. Inicias sesión en la página de EVE: esta aplicación nunca ve tu contraseña y solo puede leer.</value>
+  </data>
+  <data name="SignInContacts" xml:space="preserve">
+    <value>Leer también los contactos, para las posturas en el mapa. Se aplica la próxima vez que inicies sesión.</value>
+  </data>
+  <data name="ClientId" xml:space="preserve">
+    <value>ID de cliente de tu aplicación de EVE</value>
+  </data>
+  <data name="ClientHint" xml:space="preserve">
+    <value>Crea una aplicación en la página de EVE para desarrolladores, con {0} como callback, y copia aquí su ID de cliente. Nunca introduzcas su clave secreta.</value>
+  </data>
+  <data name="OpenDevelopers" xml:space="preserve">
+    <value>Abrir la página de EVE para desarrolladores</value>
+  </data>
+  <data name="SignInPageDone" xml:space="preserve">
+    <value>Listo. Puedes cerrar esta página y volver a SMTx.</value>
+  </data>
+  <data name="SignInPageFailed" xml:space="preserve">
+    <value>No has iniciado sesión. Cierra esta página e inténtalo de nuevo en SMTx.</value>
+  </data>
+  <data name="SignInDenied" xml:space="preserve">
+    <value>La página de EVE dice que no lo permitiste</value>
+  </data>
+  <data name="SignInFailed" xml:space="preserve">
+    <value>No se pudo iniciar sesión: {0}</value>
+  </data>
+  <data name="SignInNotSaved" xml:space="preserve">
+    <value>La sesión no se ha guardado y termina con la aplicación: {0}</value>
+  </data>
+  <data name="SignInNotRead" xml:space="preserve">
+    <value>No se puede leer la sesión guardada: {0}</value>
+  </data>
+  <data name="SignOutNotForgotten" xml:space="preserve">
+    <value>No se pudo quitar la sesión guardada de este equipo: {0}</value>
+  </data>
+  <data name="SignOutNotTold" xml:space="preserve">
+    <value>Sesión cerrada aquí, pero no se pudo avisar a EVE: {0}</value>
+  </data>
+  <data name="NoTokenStore" xml:space="preserve">
+    <value>este equipo no tiene un almacén de contraseñas que la aplicación pueda usar</value>
+  </data>
+  <data name="SourceSignIn" xml:space="preserve">
+    <value>Personajes con sesión iniciada</value>
   </data>
 </root>

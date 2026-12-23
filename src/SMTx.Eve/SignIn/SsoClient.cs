@@ -15,8 +15,14 @@ namespace SMTx.Eve.SignIn;
 /// Signs characters in on EVE's own website. The app never sees a password. It is a public client: instead of a client secret it proves with a one-time code
 /// (PKCE) that the one who asked is the one who gets the answer.
 /// </summary>
-public sealed class SsoClient(WebSender web, TimeProvider time)
+/// <param name="port">Where the browser comes back to. EVE only accepts the callback that is registered for the app, so only tests use another one.</param>
+public sealed class SsoClient(WebSender web, TimeProvider time, int port = SsoClient.UsualPort)
 {
+    public const int UsualPort = CallbackListener.Port;
+
+    /// <summary>What the player has to register as the callback of the app.</summary>
+    public const string Callback = "http://localhost:8763/callback/";
+
     private const string Metadata = "https://login.eveonline.com/.well-known/oauth-authorization-server";
 
     private MetadataRecord? _metadata;
@@ -29,7 +35,7 @@ public sealed class SsoClient(WebSender web, TimeProvider time)
     {
         var metadata = await MetadataAsync(cancel).ConfigureAwait(false);
         string state = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(24)), verifier = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
-        using var listener = new CallbackListener(state, pages);
+        using var listener = new CallbackListener(state, pages, port);
         await open(PageFor(metadata, clientId, scopes, state, verifier, listener.Address)).ConfigureAwait(false);
         string code = await listener.WaitAsync(cancel).ConfigureAwait(false);
         return await AskAsync(clientId, new() { ["grant_type"] = "authorization_code", ["code"] = code, ["client_id"] = clientId, ["code_verifier"] = verifier }, null, cancel).ConfigureAwait(false);

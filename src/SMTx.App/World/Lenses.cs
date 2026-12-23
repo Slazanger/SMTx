@@ -32,7 +32,8 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
         _ => WorldParts.None,
     } | look.Ground switch
     {
-        GroundKind.Owner or GroundKind.Standings => WorldParts.Sovereignty,
+        GroundKind.Owner => WorldParts.Sovereignty,
+        GroundKind.Standings => WorldParts.Sovereignty | WorldParts.Standings,
         GroundKind.Timers => WorldParts.Sovereignty | WorldParts.Campaigns,
         GroundKind.Incursions => WorldParts.Incursions,
         GroundKind.NpcChange => WorldParts.Activity,
@@ -48,7 +49,7 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
             : (needs.HasFlag(WorldParts.Activity) && world.Activity is null) || (needs.HasFlag(WorldParts.Sovereignty) && world.Sovereignty is null)
             || (needs.HasFlag(WorldParts.Campaigns) && world.Campaigns is null) || (needs.HasFlag(WorldParts.War) && world.War is null)
             || (needs.HasFlag(WorldParts.Incursions) && world.Incursions is null) || (needs.HasFlag(WorldParts.Insurgencies) && world.Insurgencies is null) ? Strings.LensWaiting
-            : look.Ground == GroundKind.Standings && situation.Standings is null ? Strings.LensNeedsSignIn
+            : look.Ground == GroundKind.Standings && situation.Standings is null ? situation.HasSignedIn ? Strings.LensWaiting : Strings.LensNeedsSignIn
             : look.Ground == GroundKind.NpcChange && world.NpcChange is null ? Strings.LensNeedsHour
             : null;
     }

@@ -595,7 +595,7 @@
     <value>位置未知</value>
   </data>
   <data name="NoCharacters" xml:space="preserve">
-    <value>还没有角色。当其 EVE 客户端进入本地频道时会显示。</value>
+    <value>还没有角色。当其 EVE 客户端加入本地频道或你登录角色后会显示。</value>
   </data>
   <data name="FollowOnMap" xml:space="preserve">
     <value>在地图上跟随</value>
@@ -1121,5 +1121,74 @@
   </data>
   <data name="FeedKills" xml:space="preserve">
     <value>附近的击杀</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>登录角色</value>
+  </data>
+  <data name="CancelSignIn" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="SignInWaiting" xml:space="preserve">
+    <value>请在浏览器的 EVE 页面上完成登录</value>
+  </data>
+  <data name="SignedIn" xml:space="preserve">
+    <value>已登录</value>
+  </data>
+  <data name="SignInAgain" xml:space="preserve">
+    <value>需要重新登录</value>
+  </data>
+  <data name="SignInLost" xml:space="preserve">
+    <value>{0} 需要重新登录</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>退出登录</value>
+  </data>
+  <data name="SignInTitle" xml:space="preserve">
+    <value>登录 EVE</value>
+  </data>
+  <data name="SignInAbout" xml:space="preserve">
+    <value>这样即使没有日志文件，应用也能知道角色的位置和是否在线。你在 EVE 自己的页面上登录：本应用不会看到你的密码，并且只能读取数据。</value>
+  </data>
+  <data name="SignInContacts" xml:space="preserve">
+    <value>同时读取联系人，用于在地图上显示声望。下次登录时生效。</value>
+  </data>
+  <data name="ClientId" xml:space="preserve">
+    <value>你的 EVE 应用的客户端 ID</value>
+  </data>
+  <data name="ClientHint" xml:space="preserve">
+    <value>在 EVE 开发者页面创建一个应用，回调地址设为 {0}，然后把它的客户端 ID 复制到这里。切勿输入密钥。</value>
+  </data>
+  <data name="OpenDevelopers" xml:space="preserve">
+    <value>打开 EVE 开发者页面</value>
+  </data>
+  <data name="SignInPageDone" xml:space="preserve">
+    <value>完成。你可以关闭此页面并返回 SMTx。</value>
+  </data>
+  <data name="SignInPageFailed" xml:space="preserve">
+    <value>未登录。请关闭此页面，并在 SMTx 中重试。</value>
+  </data>
+  <data name="SignInDenied" xml:space="preserve">
+    <value>EVE 页面显示你没有授权</value>
+  </data>
+  <data name="SignInFailed" xml:space="preserve">
+    <value>登录失败：{0}</value>
+  </data>
+  <data name="SignInNotSaved" xml:space="preserve">
+    <value>登录未保存，关闭应用后失效：{0}</value>
+  </data>
+  <data name="SignInNotRead" xml:space="preserve">
+    <value>无法读取已保存的登录：{0}</value>
+  </data>
+  <data name="SignOutNotForgotten" xml:space="preserve">
+    <value>无法从此电脑移除已保存的登录：{0}</value>
+  </data>
+  <data name="SignOutNotTold" xml:space="preserve">
+    <value>已在此处退出，但无法通知 EVE：{0}</value>
+  </data>
+  <data name="NoTokenStore" xml:space="preserve">
+    <value>此电脑没有应用可用的密码存储</value>
+  </data>
+  <data name="SourceSignIn" xml:space="preserve">
+    <value>已登录的角色</value>
   </data>
 </root>

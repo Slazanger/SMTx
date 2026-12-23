@@ -93,6 +93,10 @@ public sealed class LiveData : IDisposable
 
     public LiveMarks Marks { get; private set; } = LiveMarks.None;
 
+    /// <summary>Whether the logs tell where a character is right now. Safe for every thread.</summary>
+    public bool HasLogsOf(CharacterId id) =>
+        Status.State == SourceState.Live && _characters.All.Any(character => character.Id == id && Now - character.LastSeen < CharacterTracker.Quiet);
+
     /// <summary>How the logs are doing.</summary>
     public SourceStatus Status { get; private set; } = new(SourceState.Off);
 
@@ -136,6 +140,21 @@ public sealed class LiveData : IDisposable
             TellCharacters();
         }
     }
+
+    /// <summary>The player signed a character in, or out.</summary>
+    public void SignedIn(string name, CharacterId id, bool isSignedIn) => Update(() => _characters.SignedIn(name, id, isSignedIn));
+
+    /// <summary>EVE's web service says where a character is.</summary>
+    public void Located(CharacterId id, SystemId? system, string? place, DateTimeOffset time) => Update(() =>
+    {
+        if (_characters.Located(id, system, place, time) && _characters.All.FirstOrDefault(character => character.Id == id) is { } moved)
+        {
+            _warnings.Remove(moved.Name);
+        }
+    });
+
+    /// <summary>EVE's web service says whether a character is in the game.</summary>
+    public void Present(CharacterId id, bool isOnline, DateTimeOffset time) => Update(() => _characters.Present(id, isOnline, time));
 
     /// <summary>Marks a character on the map until they move or the player clears it.</summary>
     public void Warn(string character)
@@ -328,6 +347,22 @@ public sealed class LiveData : IDisposable
         }
 
         MakeMarks();
+    }
+
+    private void Update(Action change)
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        var before = (_characters.All, Active);
+        change();
+        RefreshCharacters();
+        if ((_characters.All, Active) != before)
+        {
+            TellCharacters();
+        }
     }
 
     private void RefreshCharacters()

@@ -136,7 +136,7 @@ internal sealed class LineMesh : IDisposable
     }
 
     /// <param name="farStrength">How visible lines that go far are, from 0 to 1.</param>
-    public void Build(float scale, float pixelScale, float farStrength = 1)
+    public void Build(float scale, float pixelScale, float farStrength = 1, float growth = 1)
     {
         float place = scale * pixelScale;
         for (int i = 0, v = 0; i < _lines.Length; i++)
@@ -144,7 +144,7 @@ internal sealed class LineMesh : IDisposable
             ref readonly var line = ref _lines[i];
             var a = new SKPoint(line.A.X * place, line.A.Y * place);
             var b = new SKPoint(line.B.X * place, line.B.Y * place);
-            float half = line.Width * pixelScale;
+            float half = line.Width * growth * pixelScale;
             var side = new SKPoint(_normals[i].X * half, _normals[i].Y * half);
             var colour = line.Far ? line.Colour.WithAlpha((byte)(line.Colour.Alpha * farStrength)) : line.Colour;
             var clear = colour.WithAlpha(0);

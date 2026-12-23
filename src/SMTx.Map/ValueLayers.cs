@@ -54,8 +54,10 @@ internal sealed class GroundLayer : MapLayer
 
     protected override void Build(MapFrame frame, bool snap)
     {
-        _gates!.Build(frame.Camera.Scale, frame.PixelScale);
-        _places!.Build(frame.Camera.Scale, frame.PixelScale, snap: false, resting: snap);
+        _gates!.Build(frame.Camera.Scale, frame.PixelScale, growth: frame.Geometry.DotGrowth(frame.Camera.Scale));
+
+        // Smaller together with the dots. Otherwise neighbours cover each other far away, and the ground is no longer muted.
+        _places!.Build(frame.Camera.Scale, frame.PixelScale, snap: false, resting: snap, frame.Geometry.DotGrowth(frame.Camera.Scale));
     }
 
     protected override void DisposeMeshes()

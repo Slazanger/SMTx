@@ -1,0 +1,247 @@
+using System.Collections.Concurrent;
+using System.Net.Sockets;
+using System.Text;
+using SMTx.App.Characters;
+using SMTx.App.Live;
+using SMTx.App.Maps;
+using SMTx.App.Resources;
+using SMTx.App.Settings;
+using SMTx.App.Tests.Live;
+using SMTx.Core.Characters;
+using SMTx.Map;
+using SMTx.Tests.Shared;
+
+namespace SMTx.App.Tests.World;
+
+public sealed class SignInTests
+{
+    private const string Pilot = FakeLogs.Pilot, Other = FakeLogs.Other;
+
+    private readonly FakeWeb _web = FakeNewEden.Make();
+    private readonly Store _store = new();
+
+    [Fact]
+    public void Characters_from_the_last_start_are_found_without_any_log()
+    {
+        var app = Start();
+        var panel = app.Panel<CharactersViewModel>("characters");
+        app.Time.Advance(2);
+
+        Assert.Equal([(Pilot, "Jita · client running", true, false), (Other, "Perimeter · client closed", true, false)], panel.Items.Select(item => (item.Name, item.Place, item.IsSignedIn, item.IsLost)));
+        Assert.Equal(Pilot, app.Live.Active);
+        Assert.Equal(2, app.Maps.Map("map").Live.Characters.Length);
+        Assert.Contains(app.Shell.Sources.Items, item => item.Text == Strings.SourceSignIn);
+
+        Place(FakeLogs.PilotId, FakeNewEden.Perimeter.Value);
+        app.Time.Advance(6);
+        Assert.Equal("Perimeter · client running", panel.Items[0].Place);
+    }
+
+    [Fact]
+    public void A_wormhole_has_no_place_on_the_map_but_a_name()
+    {
+        _web.Put("/universe/names", """[{"id":31000005,"name":"Thera","category":"solar_system"}]""");
+        Place(FakeLogs.PilotId, 31000005);
+        var app = Start();
+        Place(FakeLogs.PilotId, 31000005);
+        app.Time.Advance(12);
+        Assert.Equal((null, "Thera"), (app.Live.Characters[0].System, app.Live.Characters[0].Place));
+        Assert.DoesNotContain(app.Maps.Map("map").Live.Characters, mark => mark.Name == Pilot);
+    }
+
+    [Fact]
+    public void The_logs_are_faster_than_the_server()
+    {
+        var app = Start(logs: true, out var session);
+        using (session)
+        {
+            app.Time.Advance(35);
+            session!.Local.Arrive("Tama");
+            app.Time.Advance(1);
+            Assert.Equal(FakeNewEden.Tama, app.Live.Characters[0].System);
+            app.Time.Advance(5); // the server still says Jita
+            Assert.Equal(FakeNewEden.Tama, app.Live.Characters[0].System);
+            Assert.Equal(2, app.Live.Characters.Length);
+            Assert.All(app.Live.Characters, character => Assert.True(character.IsSignedIn));
+        }
+    }
+
+    [Fact]
+    public void Standings_follow_the_active_character_and_are_asked_for_only_when_shown()
+    {
+        _web.Put("/characters/affiliation", _ => FakeWeb.Answer(_web.Requests[^1].Body.Contains("90000001", StringComparison.Ordinal)
+            ? """[{"character_id":90000001,"corporation_id":98000009,"alliance_id":99000001}]""" : """[{"character_id":90000002,"corporation_id":98000009,"alliance_id":99000002}]"""));
+        var app = Start();
+        app.Time.Advance(5);
+        Assert.Equal(0, _web.Count("/affiliation"));
+        var map = app.Panel<MapViewModel>("map");
+        map.Appear(true);
+        map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.Standings);
+        app.Time.Advance(2);
+        Assert.Null(map.Problem);
+        Assert.Equal(FakeNewEden.Claimed, map.Navigator.Lens.Ground.MaxBy(mark => mark.Colour.Alpha).System);
+
+        app.Live.Activate(Other);
+        app.Time.Advance(2);
+        Assert.Equal(FakeNewEden.Next, map.Navigator.Lens.Ground.MaxBy(mark => mark.Colour.Alpha).System);
+    }
+
+    [Fact]
+    public async Task Signing_out_forgets_everything()
+    {
+        var app = Start();
+        app.Time.Advance(2);
+        await app.SignIn.SignOutAsync(new(FakeLogs.PilotId));
+
+        Assert.Equal([Other], app.Live.Characters.Select(character => character.Name));
+        Assert.Equal([FakeLogs.OtherId], _store.Tokens.Keys.Select(id => id.Value));
+        Assert.Equal([FakeLogs.OtherId], app.Settings.Current.SignIn!.Characters!.Select(saved => saved.Id));
+        Assert.Contains("token=refresh-1&", Assert.Single(_web.Requests, request => request.Address.EndsWith("/revoke", StringComparison.Ordinal)).Body, StringComparison.Ordinal);
+        Assert.StartsWith("Signed out here, but EVE could not be told", app.SignIn.Problem, StringComparison.Ordinal); // this one has no such page
+        int asked = _web.Count("/characters/90000001/");
+        app.Time.Advance(600);
+        Assert.Equal(asked, _web.Count("/characters/90000001/"));
+    }
+
+    [Fact]
+    public void A_sign_in_that_EVE_ended_is_said_and_asked_no_more()
+    {
+        var app = Start(known: [("refresh-2", FakeLogs.OtherId, Other)]);
+        app.Time.Advance(2);
+        var item = app.Panel<CharactersViewModel>("characters").Items[0];
+        Assert.Equal((true, Strings.SignInAgain), (item.IsLost, item.SignInText));
+        var source = app.Shell.Sources.Items.Single(source => source.Text.StartsWith(Strings.SourceSignIn, StringComparison.Ordinal));
+        Assert.Contains($"{Pilot} has to sign in again", source.Hint, StringComparison.Ordinal);
+        int asked = _web.Count("/token");
+        app.Time.Advance(1000);
+        Assert.Equal(asked, _web.Count("/token"));
+    }
+
+    [Fact]
+    public void A_store_that_is_locked_or_missing_is_said()
+    {
+        _store.IsLocked = true;
+        var app = Start();
+        app.Time.Advance(1);
+        Assert.Equal("The saved sign-in cannot be read: Locked.", app.SignIn.Problem);
+        Assert.True(app.SignIn.IsLost(new(FakeLogs.PilotId)));
+    }
+
+    [Fact]
+    public async Task The_whole_way_through_the_browser()
+    {
+        var app = Start(known: [], characters: []);
+        var panel = app.Panel<CharactersViewModel>("characters");
+        Assert.False(panel.CanSignIn);
+        panel.Client = $" {FakeSso.Client} ";
+        Assert.True(panel.CanSignIn);
+        _eve!.Answer(_eve.Token(FakeLogs.PilotId, Pilot), "refresh-9");
+
+        var signIn = app.SignIn.SignInAsync();
+        Assert.True(panel.IsWaiting);
+        string query = (await UntilAsync(() => app.Services.Opened)).Query;
+        Assert.Contains("read_contacts", query, StringComparison.Ordinal);
+        string state = query.Split("state=")[1].Split('&')[0];
+        using (var browser = new TcpClient("127.0.0.1", TestApp.CallbackPort))
+        {
+            await browser.GetStream().WriteAsync(Encoding.ASCII.GetBytes($"GET /callback/?code=a&state={state} HTTP/1.1\r\n\r\n"), TestContext.Current.CancellationToken);
+            await signIn.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+        }
+
+        Assert.Equal((false, null), (panel.IsWaiting, app.SignIn.Problem));
+        Assert.Equal("refresh-9", _store.Tokens[new(FakeLogs.PilotId)]);
+        Assert.Equal(new SavedSignIn(FakeLogs.PilotId, Pilot, FakeSso.Client), Assert.Single(app.Settings.Current.SignIn!.Characters!));
+        app.Time.Advance(2);
+        Assert.Equal("Jita · client running", Assert.Single(panel.Items).Place);
+        string saved = System.Text.Json.JsonSerializer.Serialize(app.Settings.Current, SettingsJson.Default.AppSettings);
+        Assert.DoesNotContain("refresh-9", saved, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_player_can_change_their_mind()
+    {
+        var app = Start(known: [], characters: []);
+        app.Settings.Change(s => s with { SignIn = new SignInSettings(FakeSso.Client, Contacts: false) });
+        var signIn = app.SignIn.SignInAsync();
+        Assert.DoesNotContain("contacts", (await UntilAsync(() => app.Services.Opened)).Query, StringComparison.Ordinal);
+        app.SignIn.Cancel();
+        await signIn.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+        Assert.Equal((false, null, 0), (app.SignIn.IsWaiting, app.SignIn.Problem, app.Live.Characters.Length));
+    }
+
+    private FakeSso? _eve;
+
+    private static async Task<Uri> UntilAsync(Func<Uri?> look)
+    {
+        for (int i = 0; i < 1000; i++)
+        {
+            if (look() is { } found)
+            {
+                return found;
+            }
+
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+
+        throw new TimeoutException();
+    }
+
+    private TestApp Start((string, long, string)[]? known = null, SavedSignIn[]? characters = null) => Start(false, out _, known, characters);
+
+    /// <summary>Two characters are signed in: one online in Jita, the other offline in Perimeter.</summary>
+    private TestApp Start(bool logs, out LiveSession? session, (string, long, string)[]? known = null, SavedSignIn[]? characters = null)
+    {
+        Presence(FakeLogs.PilotId, true);
+        Presence(FakeLogs.OtherId, false);
+        if (!_placed)
+        {
+            Place(FakeLogs.PilotId, FakeNewEden.Jita.Value);
+        }
+
+        Place(FakeLogs.OtherId, FakeNewEden.Perimeter.Value);
+        characters ??= [new(FakeLogs.PilotId, Pilot, FakeSso.Client), new(FakeLogs.OtherId, Other, FakeSso.Client)];
+        foreach (var (saved, i) in characters.Select((saved, i) => (saved, i)))
+        {
+            _store.Tokens[new(saved.Id)] = $"refresh-{i + 1}";
+        }
+
+        // The tokens are checked against the clock, which every fake starts at the same moment.
+        _eve = new FakeSso(_web, new ManualTime());
+        var settings = new AppSettings { SignIn = characters.Length > 0 ? new SignInSettings(FakeSso.Client, true, characters) : null };
+        _eve.Know(known ?? [("refresh-1", FakeLogs.PilotId, Pilot), ("refresh-2", FakeLogs.OtherId, Other)]);
+        session = logs ? new LiveSession(_web, settings, _store) : null;
+        return session?.App ?? new TestApp(settings, web: _web, tokens: _store);
+    }
+
+    private bool _placed;
+
+    private void Presence(long id, bool isOnline) => _web.Put($"/characters/{id}/online", $$"""{"online":{{(isOnline ? "true" : "false")}} }""");
+
+    private void Place(long id, int system)
+    {
+        _placed |= id == FakeLogs.PilotId;
+        _web.Put($"/characters/{id}/location", $$"""{"solar_system_id":{{system}} }""");
+    }
+
+    private sealed class Store : ITokenStore
+    {
+        public ConcurrentDictionary<CharacterId, string> Tokens { get; } = [];
+
+        public bool IsLocked { get; set; }
+
+        public Task<string?> LoadAsync(CharacterId character, CancellationToken cancel) =>
+            IsLocked ? Task.FromException<string?>(new TokenStoreException("Locked.")) : Task.FromResult(Tokens.GetValueOrDefault(character));
+
+        public Task SaveAsync(CharacterId character, string token, CancellationToken cancel)
+        {
+            Tokens[character] = token;
+            return Task.CompletedTask;
+        }
+
+        public Task DeleteAsync(CharacterId character, CancellationToken cancel)
+        {
+            Tokens.TryRemove(character, out _);
+            return Task.CompletedTask;
+        }
+    }
+}

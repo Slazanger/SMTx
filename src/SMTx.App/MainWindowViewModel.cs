@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using SMTx.App.Alerts;
+using SMTx.App.Characters;
 using SMTx.App.Live;
 using SMTx.App.Maps;
 using SMTx.App.Panels;
@@ -29,6 +30,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private WorldData? _world;
     private Situation? _situation;
     private AlertService? _alerts;
+    private SignInService? _signIn;
 
     /// <param name="onUiThread">Runs something on the UI thread, soon.</param>
     /// <param name="http">The way to the internet. Null for none.</param>
@@ -72,7 +74,8 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             _situation.MarksChanged += () => _maps.Show(_situation.Marks);
             _live.CharactersChanged += () => _maps.Follow(_live.ActiveCharacter?.System);
             _alerts = new AlertService(_live, _settings, _platform, _notifier, _navigation, system => _maps.Data.Find(system)?.Name.In(_maps.Language) ?? "", _window);
-            Shell = MakeShell(_maps, _live, _world, _situation, _alerts);
+            _signIn = new SignInService(_maps.Data, _live, _world, _situation, _settings, _services, _platform.Tokens, TimeProvider.System, _onUiThread);
+            Shell = MakeShell(_maps, _live, _world, _situation, _alerts, _signIn);
             Shell.Notice = _settings.LoadProblem;
             Message = "";
 
@@ -98,6 +101,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     public void Dispose()
     {
+        _signIn?.Dispose();
         _alerts?.Dispose();
         _situation?.Dispose();
         _live?.Dispose();
@@ -107,14 +111,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private NameLanguage Names => AppLanguage.Choose(_settings.Current.Language, _systemLanguage).Names;
 
-    private ShellViewModel MakeShell(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts) => new(maps, live, world, situation, alerts, _navigation, _settings, _services, _platform);
+    private ShellViewModel MakeShell(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn) => new(maps, live, world, situation, alerts, signIn, _navigation, _settings, _services, _platform);
 
     private void UseLanguage() =>
         Strings.Culture = AppLanguage.Choose(_settings.Current.Language, _systemLanguage).Culture;
 
     private async void OnSettingsChanged(AppSettings before)
     {
-        if (_maps is null || _live is null || _world is null || _situation is null || _alerts is null)
+        if (_maps is null || _live is null || _world is null || _situation is null || _alerts is null || _signIn is null)
         {
             return;
         }
@@ -130,7 +134,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             // The texts of a view are read once, so make all of them again.
             old.SaveLayout();
-            var shell = MakeShell(_maps, _live, _world, _situation, _alerts);
+            var shell = MakeShell(_maps, _live, _world, _situation, _alerts, _signIn);
             shell.Notice = old.Notice;
             Shell = shell;
             old.Dispose();

@@ -74,6 +74,20 @@ public sealed class Situation : IDisposable
         }
     }
 
+    /// <summary>The active character is signed in, so its standings can be known.</summary>
+    public bool HasSignedIn
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                StandingsChanged?.Invoke();
+            }
+        }
+    }
+
     /// <summary>Kills come from zKillboard. Otherwise only the counts of EVE itself are known.</summary>
     public bool HasKills => World.Kills && _world.HasInternet;
 

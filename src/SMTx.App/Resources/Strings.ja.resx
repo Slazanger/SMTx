@@ -595,7 +595,7 @@
     <value>位置不明</value>
   </data>
   <data name="NoCharacters" xml:space="preserve">
-    <value>まだキャラクターがいません。EVEクライアントがローカルに入ると表示されます。</value>
+    <value>キャラクターはまだありません。EVEクライアントがローカルに参加するか、サインインすると表示されます。</value>
   </data>
   <data name="FollowOnMap" xml:space="preserve">
     <value>マップで追う</value>
@@ -1121,5 +1121,74 @@
   </data>
   <data name="FeedKills" xml:space="preserve">
     <value>近くのキル</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>キャラクターでサインイン</value>
+  </data>
+  <data name="CancelSignIn" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="SignInWaiting" xml:space="preserve">
+    <value>ブラウザのEVEのページでサインインを完了してください</value>
+  </data>
+  <data name="SignedIn" xml:space="preserve">
+    <value>サインイン済み</value>
+  </data>
+  <data name="SignInAgain" xml:space="preserve">
+    <value>再度サインインが必要</value>
+  </data>
+  <data name="SignInLost" xml:space="preserve">
+    <value>{0} は再度サインインが必要です</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>サインアウト</value>
+  </data>
+  <data name="SignInTitle" xml:space="preserve">
+    <value>EVEへのサインイン</value>
+  </data>
+  <data name="SignInAbout" xml:space="preserve">
+    <value>ログファイルがなくても、キャラクターの位置とオンライン状態がわかります。サインインはEVE自身のページで行います。このアプリはパスワードを見ることはなく、読み取りしかできません。</value>
+  </data>
+  <data name="SignInContacts" xml:space="preserve">
+    <value>マップにスタンディングを表示するため、コンタクトも読み取る。次回のサインインから有効です。</value>
+  </data>
+  <data name="ClientId" xml:space="preserve">
+    <value>EVEアプリケーションのクライアントID</value>
+  </data>
+  <data name="ClientHint" xml:space="preserve">
+    <value>EVEの開発者ページで、コールバックを {0} にしたアプリケーションを作成し、そのクライアントIDをここに貼り付けてください。シークレットキーは絶対に入力しないでください。</value>
+  </data>
+  <data name="OpenDevelopers" xml:space="preserve">
+    <value>EVEの開発者ページを開く</value>
+  </data>
+  <data name="SignInPageDone" xml:space="preserve">
+    <value>完了しました。このページを閉じてSMTxに戻ってください。</value>
+  </data>
+  <data name="SignInPageFailed" xml:space="preserve">
+    <value>サインインできませんでした。このページを閉じて、SMTxでもう一度お試しください。</value>
+  </data>
+  <data name="SignInDenied" xml:space="preserve">
+    <value>EVEのページで許可されませんでした</value>
+  </data>
+  <data name="SignInFailed" xml:space="preserve">
+    <value>サインインできませんでした: {0}</value>
+  </data>
+  <data name="SignInNotSaved" xml:space="preserve">
+    <value>サインインは保存されず、アプリを閉じると終了します: {0}</value>
+  </data>
+  <data name="SignInNotRead" xml:space="preserve">
+    <value>保存されたサインインを読み取れません: {0}</value>
+  </data>
+  <data name="SignOutNotForgotten" xml:space="preserve">
+    <value>保存されたサインインをこのコンピューターから削除できませんでした: {0}</value>
+  </data>
+  <data name="SignOutNotTold" xml:space="preserve">
+    <value>ここではサインアウトしましたが、EVEに通知できませんでした: {0}</value>
+  </data>
+  <data name="NoTokenStore" xml:space="preserve">
+    <value>このコンピューターには、アプリが使えるパスワード保管場所がありません</value>
+  </data>
+  <data name="SourceSignIn" xml:space="preserve">
+    <value>サインイン済みキャラクター</value>
   </data>
 </root>

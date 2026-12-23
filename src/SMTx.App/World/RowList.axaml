@@ -15,7 +15,7 @@
               <TextBlock Text="{Binding Side}" Opacity="0.7" TextWrapping="Wrap" IsVisible="{Binding Side, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </WrapPanel>
             <TextBlock Text="{Binding Text}" TextWrapping="Wrap" IsVisible="{Binding Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-            <ProgressBar Value="{Binding ProgressValue, Mode=OneWay}" Maximum="1" IsVisible="{Binding HasProgress}" Margin="0,2" AutomationProperties.Name="{Binding Text}" />
+            <ProgressBar Value="{Binding ProgressValue, Mode=OneWay}" Maximum="1" IsVisible="{Binding HasProgress}" Foreground="{Binding Colour, Converter={x:Static app:Converters.Brush}}" Margin="0,2" AutomationProperties.Name="{Binding Text}" />
             <Button Content="{Binding OpenName}" Command="{Binding Open}" IsVisible="{Binding HasOpen}" Padding="6,1" />
           </StackPanel>
         </Button>

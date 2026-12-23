@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using SMTx.App.Settings;
+using SMTx.Core.Characters;
 using SMTx.Core.Factions;
 using SMTx.Core.Kills;
 using SMTx.Core.Maps;
@@ -10,6 +11,7 @@ using SMTx.Core.Sources;
 using SMTx.Core.Sovereignty;
 using SMTx.Core.Universe;
 using SMTx.Eve.Esi;
+using SMTx.Eve.Images;
 using SMTx.Eve.Insurgencies;
 using SMTx.Eve.Web;
 using SMTx.Eve.ZKillboard;
@@ -34,7 +36,9 @@ public enum WorldParts
 
     /// <summary>Of alliances, corporations and characters. Asked for one by one as they are needed.</summary>
     Names = 256,
-    All = 511,
+    /// <summary>What the active character thinks of others. Asked for by the sign-in, not from here.</summary>
+    Standings = 512,
+    All = 1023,
 }
 
 /// <summary>
@@ -56,6 +60,7 @@ public sealed class WorldData : IDisposable
     private readonly Poll<InsurgencyList>? _insurgencies;
     private readonly KillFeed? _feed;
     private readonly NameService? _names;
+    private readonly PortraitSource? _portraits;
     private readonly ITimer _timer;
     private DateTimeOffset _saved;
     private bool _disposed;
@@ -75,7 +80,9 @@ public sealed class WorldData : IDisposable
             _insurgencies = new InsurgencySource(Web, time).CreatePoll();
             _feed = new KillFeed(Web, map, Ships, time);
             _names = new NameService(Esi, time);
+            _portraits = new PortraitSource(Web, time);
             Remember();
+            _portraits.Changed += () => Tell(WorldParts.Names);
             _public.Server.Changed += () => Tell(WorldParts.Server);
             _public.Activity.Changed += () => Tell(WorldParts.Activity);
             _public.Sovereignty.Changed += () => Tell(WorldParts.Sovereignty);
@@ -100,6 +107,9 @@ public sealed class WorldData : IDisposable
 
     /// <summary>One of the sources started, stopped or failed.</summary>
     public event Action? StatusChanged;
+
+    /// <summary>Something else is used than before.</summary>
+    public event Action? UsesChanged;
 
     public bool HasInternet => _public is not null;
 
@@ -149,6 +159,11 @@ public sealed class WorldData : IDisposable
 
     public SourceStatus InsurgencyStatus => _insurgencies?.Status ?? new(SourceState.Off);
 
+    public bool IsUsed(WorldParts part) => _uses.GetValueOrDefault(part) > 0;
+
+    /// <summary>The portrait of a character as an image file, or null while there is none.</summary>
+    public byte[]? PortraitOf(CharacterId character) => _portraits?.Find(character);
+
     /// <summary>Asks for some parts until the result is disposed.</summary>
     public IDisposable Use(WorldParts parts)
     {
@@ -187,9 +202,10 @@ public sealed class WorldData : IDisposable
         _insurgencies?.Dispose();
         _feed?.Dispose();
         _names?.Dispose();
+        _portraits?.Dispose();
     }
 
-    private static SourceStatus Worst(params IReadOnlyList<SourceStatus> all)
+    internal static SourceStatus Worst(params IReadOnlyList<SourceStatus> all)
     {
         var used = all.Where(status => status.State != SourceState.Off).ToList();
         if (used.Count == 0)
@@ -210,6 +226,8 @@ public sealed class WorldData : IDisposable
             int uses = _uses[part] = _uses.GetValueOrDefault(part) + change;
             Want(part, uses > 0);
         }
+
+        UsesChanged?.Invoke();
     }
 
     private void Want(WorldParts part, bool wanted)

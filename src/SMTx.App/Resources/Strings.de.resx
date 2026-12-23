@@ -595,7 +595,7 @@
     <value>Ort unbekannt</value>
   </data>
   <data name="NoCharacters" xml:space="preserve">
-    <value>Noch keine Charaktere. Sie erscheinen, sobald ihr EVE-Client Lokal beitritt.</value>
+    <value>Noch keine Charaktere. Sie erscheinen, wenn ihr EVE-Client Lokal beitritt oder wenn du sie anmeldest.</value>
   </data>
   <data name="FollowOnMap" xml:space="preserve">
     <value>Auf der Karte folgen</value>
@@ -1121,5 +1121,74 @@
   </data>
   <data name="FeedKills" xml:space="preserve">
     <value>Abschüsse in der Nähe</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Charakter anmelden</value>
+  </data>
+  <data name="CancelSignIn" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="SignInWaiting" xml:space="preserve">
+    <value>Schließe die Anmeldung auf der Seite von EVE in deinem Browser ab</value>
+  </data>
+  <data name="SignedIn" xml:space="preserve">
+    <value>Angemeldet</value>
+  </data>
+  <data name="SignInAgain" xml:space="preserve">
+    <value>Muss sich neu anmelden</value>
+  </data>
+  <data name="SignInLost" xml:space="preserve">
+    <value>{0} muss sich neu anmelden</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>Abmelden</value>
+  </data>
+  <data name="SignInTitle" xml:space="preserve">
+    <value>Anmeldung bei EVE</value>
+  </data>
+  <data name="SignInAbout" xml:space="preserve">
+    <value>Damit weiß die App, wo ein Charakter ist und ob er online ist, auch ohne Logdateien. Du meldest dich auf der Seite von EVE an: Diese App sieht dein Passwort nie und kann nur lesen.</value>
+  </data>
+  <data name="SignInContacts" xml:space="preserve">
+    <value>Auch Kontakte lesen, für Ansehen auf der Karte. Gilt ab der nächsten Anmeldung.</value>
+  </data>
+  <data name="ClientId" xml:space="preserve">
+    <value>Client-ID deiner EVE-Anwendung</value>
+  </data>
+  <data name="ClientHint" xml:space="preserve">
+    <value>Lege auf der Entwicklerseite von EVE eine Anwendung mit dem Callback {0} an und kopiere ihre Client-ID hierher. Gib niemals ihren geheimen Schlüssel ein.</value>
+  </data>
+  <data name="OpenDevelopers" xml:space="preserve">
+    <value>Entwicklerseite von EVE öffnen</value>
+  </data>
+  <data name="SignInPageDone" xml:space="preserve">
+    <value>Fertig. Du kannst diese Seite schließen und zu SMTx zurückkehren.</value>
+  </data>
+  <data name="SignInPageFailed" xml:space="preserve">
+    <value>Du bist nicht angemeldet. Schließe diese Seite und versuche es in SMTx noch einmal.</value>
+  </data>
+  <data name="SignInDenied" xml:space="preserve">
+    <value>Laut der Seite von EVE hast du es nicht erlaubt</value>
+  </data>
+  <data name="SignInFailed" xml:space="preserve">
+    <value>Die Anmeldung hat nicht funktioniert: {0}</value>
+  </data>
+  <data name="SignInNotSaved" xml:space="preserve">
+    <value>Die Anmeldung ist nicht gespeichert und endet mit der App: {0}</value>
+  </data>
+  <data name="SignInNotRead" xml:space="preserve">
+    <value>Die gespeicherte Anmeldung kann nicht gelesen werden: {0}</value>
+  </data>
+  <data name="SignOutNotForgotten" xml:space="preserve">
+    <value>Die gespeicherte Anmeldung konnte nicht von diesem Computer entfernt werden: {0}</value>
+  </data>
+  <data name="SignOutNotTold" xml:space="preserve">
+    <value>Hier abgemeldet, aber EVE konnte nicht benachrichtigt werden: {0}</value>
+  </data>
+  <data name="NoTokenStore" xml:space="preserve">
+    <value>dieser Computer hat keinen Passwortspeicher, den die App nutzen kann</value>
+  </data>
+  <data name="SourceSignIn" xml:space="preserve">
+    <value>Angemeldete Charaktere</value>
   </data>
 </root>

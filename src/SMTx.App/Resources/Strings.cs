@@ -758,6 +758,52 @@ public static class Strings
 
     public static string FeedKills => Get();
 
+    public static string SignIn => Get();
+
+    public static string CancelSignIn => Get();
+
+    public static string SignInWaiting => Get();
+
+    public static string SignedIn => Get();
+
+    public static string SignInAgain => Get();
+
+    public static string SignInLost => Get();
+
+    public static string SignOut => Get();
+
+    public static string SignInTitle => Get();
+
+    public static string SignInAbout => Get();
+
+    public static string SignInContacts => Get();
+
+    public static string ClientId => Get();
+
+    public static string ClientHint => Get();
+
+    public static string OpenDevelopers => Get();
+
+    public static string SignInPageDone => Get();
+
+    public static string SignInPageFailed => Get();
+
+    public static string SignInDenied => Get();
+
+    public static string SignInFailed => Get();
+
+    public static string SignInNotSaved => Get();
+
+    public static string SignInNotRead => Get();
+
+    public static string SignOutNotForgotten => Get();
+
+    public static string SignOutNotTold => Get();
+
+    public static string NoTokenStore => Get();
+
+    public static string SourceSignIn => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

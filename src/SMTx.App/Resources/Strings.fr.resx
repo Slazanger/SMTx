@@ -595,7 +595,7 @@
     <value>Position inconnue</value>
   </data>
   <data name="NoCharacters" xml:space="preserve">
-    <value>Pas encore de personnages. Ils apparaissent quand leur client EVE rejoint Local.</value>
+    <value>Aucun personnage pour le moment. Ils apparaissent quand leur client EVE rejoint Local ou quand vous les connectez.</value>
   </data>
   <data name="FollowOnMap" xml:space="preserve">
     <value>Suivre sur la carte</value>
@@ -1121,5 +1121,74 @@
   </data>
   <data name="FeedKills" xml:space="preserve">
     <value>Destructions proches</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Connecter un personnage</value>
+  </data>
+  <data name="CancelSignIn" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="SignInWaiting" xml:space="preserve">
+    <value>Terminez la connexion sur la page d'EVE dans votre navigateur</value>
+  </data>
+  <data name="SignedIn" xml:space="preserve">
+    <value>Connecté</value>
+  </data>
+  <data name="SignInAgain" xml:space="preserve">
+    <value>Doit se reconnecter</value>
+  </data>
+  <data name="SignInLost" xml:space="preserve">
+    <value>{0} doit se reconnecter</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>Déconnecter</value>
+  </data>
+  <data name="SignInTitle" xml:space="preserve">
+    <value>Connexion à EVE</value>
+  </data>
+  <data name="SignInAbout" xml:space="preserve">
+    <value>L'application sait ainsi où se trouve un personnage et s'il est en ligne, même sans journaux. Vous vous connectez sur la page d'EVE : cette application ne voit jamais votre mot de passe et ne peut que lire.</value>
+  </data>
+  <data name="SignInContacts" xml:space="preserve">
+    <value>Lire aussi les contacts, pour les réputations sur la carte. S'applique à la prochaine connexion.</value>
+  </data>
+  <data name="ClientId" xml:space="preserve">
+    <value>ID client de votre application EVE</value>
+  </data>
+  <data name="ClientHint" xml:space="preserve">
+    <value>Créez une application sur la page d'EVE pour les développeurs, avec {0} comme callback, et copiez ici son ID client. N'entrez jamais sa clé secrète.</value>
+  </data>
+  <data name="OpenDevelopers" xml:space="preserve">
+    <value>Ouvrir la page d'EVE pour les développeurs</value>
+  </data>
+  <data name="SignInPageDone" xml:space="preserve">
+    <value>Terminé. Vous pouvez fermer cette page et revenir à SMTx.</value>
+  </data>
+  <data name="SignInPageFailed" xml:space="preserve">
+    <value>Vous n'êtes pas connecté. Fermez cette page et réessayez dans SMTx.</value>
+  </data>
+  <data name="SignInDenied" xml:space="preserve">
+    <value>La page d'EVE indique que vous ne l'avez pas autorisé</value>
+  </data>
+  <data name="SignInFailed" xml:space="preserve">
+    <value>La connexion a échoué : {0}</value>
+  </data>
+  <data name="SignInNotSaved" xml:space="preserve">
+    <value>La connexion n'est pas enregistrée et prend fin avec l'application : {0}</value>
+  </data>
+  <data name="SignInNotRead" xml:space="preserve">
+    <value>La connexion enregistrée est illisible : {0}</value>
+  </data>
+  <data name="SignOutNotForgotten" xml:space="preserve">
+    <value>La connexion enregistrée n'a pas pu être supprimée de cet ordinateur : {0}</value>
+  </data>
+  <data name="SignOutNotTold" xml:space="preserve">
+    <value>Déconnecté ici, mais EVE n'a pas pu être prévenu : {0}</value>
+  </data>
+  <data name="NoTokenStore" xml:space="preserve">
+    <value>cet ordinateur n'a pas de coffre à mots de passe utilisable par l'application</value>
+  </data>
+  <data name="SourceSignIn" xml:space="preserve">
+    <value>Personnages connectés</value>
   </data>
 </root>

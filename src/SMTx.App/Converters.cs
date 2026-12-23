@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
 using Avalonia.Media.Immutable;
 using SkiaSharp;
 
@@ -13,6 +14,20 @@ public static class Converters
 
     public static IValueConverter Brush { get; } = new FuncValueConverter<SKColor, IBrush>(colour =>
         new ImmutableSolidColorBrush(Color.FromArgb(colour.Alpha, colour.Red, colour.Green, colour.Blue)));
+
+    /// <summary>An image file, such as a portrait.</summary>
+    public static IValueConverter Image { get; } = new FuncValueConverter<byte[]?, IImage?>(file =>
+    {
+        try
+        {
+            return file is null ? null : new Bitmap(new MemoryStream(file));
+        }
+        catch (Exception error) when (error is ArgumentException or InvalidOperationException)
+        {
+            System.Diagnostics.Trace.TraceWarning($"A picture cannot be read: {error.Message}");
+            return null;
+        }
+    });
 
     public static IValueConverter Icon { get; } = new FuncValueConverter<string?, Geometry?>(path =>
         path is null ? null : Shapes.GetOrAdd(path, Geometry.Parse));

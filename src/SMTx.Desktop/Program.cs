@@ -26,12 +26,12 @@ internal static class Program
         IReadOnlyList<string> FindLogs() => LogFolders.Find(system, home, documents);
         if (OperatingSystem.IsWindows())
         {
-            return new Platform(Capabilities.ClientLogs, FindLogs, new WindowsEveWindows(), new WindowsSoundPlayer(), new WindowsSpeaker(), new WindowsFlasher());
+            return new Platform(Capabilities.ClientLogs, FindLogs, new WindowsEveWindows(), new WindowsSoundPlayer(), new WindowsSpeaker(), new WindowsFlasher(), new WindowsTokenStore());
         }
 
         return OperatingSystem.IsMacOS()
-            ? new Platform(Capabilities.ClientLogs, FindLogs, Sounds: CommandSoundPlayer.Find("afplay"), Speaker: CommandSpeaker.ForMac())
-            : new Platform(Capabilities.ClientLogs, FindLogs, Sounds: CommandSoundPlayer.Find("pw-play", "paplay", "aplay"), Speaker: CommandSpeaker.ForLinux());
+            ? new Platform(Capabilities.ClientLogs, FindLogs, Sounds: CommandSoundPlayer.Find("afplay"), Speaker: CommandSpeaker.ForMac(), Tokens: new MacTokenStore())
+            : new Platform(Capabilities.ClientLogs, FindLogs, Sounds: CommandSoundPlayer.Find("pw-play", "paplay", "aplay"), Speaker: CommandSpeaker.ForLinux(), Tokens: LinuxTokenStore.Find());
     }
 
     // Used by the Avalonia previewer, which finds it by name.

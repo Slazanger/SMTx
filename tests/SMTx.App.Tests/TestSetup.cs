@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Headless;
 using SMTx.App.Alerts;
+using SMTx.App.Characters;
 using SMTx.App.Live;
 using SMTx.App.Maps;
 using SMTx.App.Panels;
@@ -57,11 +58,14 @@ internal sealed class FakeServices : ISystemServices
 /// <summary>The app without a window, on the real map.</summary>
 internal sealed class TestApp
 {
+    /// <summary>Not the usual one, because the tests of SMTx.Eve use that at the same time.</summary>
+    public const int CallbackPort = 8764;
+
     private static readonly MapGeometrySet Geometries = MapWorkspace.Prepare(ShippedMapData.Load(), new AppSettings(), NameLanguage.English);
 
     private static readonly ShipData Ships = ShippedMapData.LoadShips();
 
-    public TestApp(AppSettings? settings = null, Platform? platform = null, INotifier? notifier = null, FakeWeb? web = null)
+    public TestApp(AppSettings? settings = null, Platform? platform = null, INotifier? notifier = null, FakeWeb? web = null, ITokenStore? tokens = null)
     {
         Strings.Culture = CultureInfo.GetCultureInfo("en");
         if (settings is not null)
@@ -76,7 +80,8 @@ internal sealed class TestApp
         Situation.MarksChanged += () => Maps.Show(Situation.Marks);
         Live.CharactersChanged += () => Maps.Follow(Live.ActiveCharacter?.System);
         Alerts = new AlertService(Live, Settings, platform ?? Platform.Nothing, notifier, Navigation, system => Maps.Data[system].Name.English, () => 1);
-        Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, Navigation, Settings, Services, platform ?? Platform.Nothing);
+        SignIn = new SignInService(Maps.Data, Live, World, Situation, Settings, Services, tokens, Time, run => run(), CallbackPort);
+        Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, SignIn, Navigation, Settings, Services, platform ?? Platform.Nothing);
     }
 
     public static SystemId Jita { get; } = new(30000142);
@@ -96,6 +101,8 @@ internal sealed class TestApp
     public Situation Situation { get; }
 
     public AlertService Alerts { get; }
+
+    public SignInService SignIn { get; }
 
     public MapWorkspace Maps { get; }
 

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using SMTx.App.Alerts;
+using SMTx.App.Characters;
 using SMTx.App.Live;
 using SMTx.App.Panels;
 using SMTx.Map;
@@ -40,7 +41,8 @@ public sealed record AppSettings(
     IReadOnlyDictionary<string, CharacterSettings>? Characters = null,
     AlertSettings? Alerts = null,
     FeedSettings? Feed = null,
-    WorldSettings? World = null)
+    WorldSettings? World = null,
+    SignInSettings? SignIn = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 1;

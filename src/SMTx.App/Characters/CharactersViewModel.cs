@@ -7,11 +7,12 @@ using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.Core.Characters;
+using SMTx.Eve.SignIn;
 
 namespace SMTx.App.Characters;
 
 /// <summary>One of the player's characters.</summary>
-public sealed partial class CharacterItem(Character character, LiveData live, MapWorkspace maps, Navigation navigation, SettingsService settings) : ObservableObject
+public sealed partial class CharacterItem(Character character, LiveData live, WorldData world, SignInService signIn, MapWorkspace maps, Navigation navigation, SettingsService settings) : ObservableObject
 {
     private Character _now = character;
 
@@ -19,6 +20,16 @@ public sealed partial class CharacterItem(Character character, LiveData live, Ma
 
     /// <summary>Where they are, and whether their client runs.</summary>
     public string Place => $"{PlaceName} · {(_now.IsOnline ? Strings.Online : Strings.Offline)}";
+
+    /// <summary>Null while there is none, or for somebody whose number is not known.</summary>
+    public byte[]? Portrait => _now.Id is { } id ? world.PortraitOf(id) : null;
+
+    public bool IsSignedIn => signIn.IsSignedIn(_now.Id);
+
+    /// <summary>EVE no longer accepts the sign-in.</summary>
+    public bool IsLost => signIn.IsLost(_now.Id);
+
+    public string SignInText => IsLost ? Strings.SignInAgain : Strings.SignedIn;
 
     public bool IsActive => live.Active == Name;
 
@@ -71,6 +82,9 @@ public sealed partial class CharacterItem(Character character, LiveData live, Ma
     [RelayCommand]
     private void ClearWarning() => live.ClearWarning(Name);
 
+    [RelayCommand]
+    private Task SignOut() => _now.Id is { } id ? signIn.SignOutAsync(id) : Task.CompletedTask;
+
     private void Change(CharacterSettings changed)
     {
         if (changed != Settings)
@@ -81,30 +95,97 @@ public sealed partial class CharacterItem(Character character, LiveData live, Ma
     }
 }
 
-/// <summary>Every character whose client was seen, with the danger zone of each.</summary>
+/// <summary>Every character whose client was seen or that signed in, with the danger zone of each.</summary>
 public sealed partial class CharactersViewModel : PanelViewModel
 {
+    public const string PanelId = "characters";
+
     private readonly LiveData _live;
+    private readonly SignInService _signIn;
+    private readonly SettingsService _settings;
+    private readonly ISystemServices _services;
     private readonly Func<Character, CharacterItem> _make;
 
-    public CharactersViewModel(string id, LiveData live, MapWorkspace maps, Navigation navigation, SettingsService settings)
+    public CharactersViewModel(string id, LiveData live, WorldData world, SignInService signIn, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services)
         : base(id)
     {
-        _live = live;
-        _make = character => new CharacterItem(character, live, maps, navigation, settings);
+        (_live, _signIn, _settings, _services) = (live, signIn, settings, services);
+        _make = character => new CharacterItem(character, live, world, signIn, maps, navigation, settings);
         live.CharactersChanged += Refresh;
-        OnDispose(() => live.CharactersChanged -= Refresh);
+        signIn.Changed += Refresh;
+        world.Changed += OnWorldChanged;
+        OnDispose(() =>
+        {
+            live.CharactersChanged -= Refresh;
+            signIn.Changed -= Refresh;
+            world.Changed -= OnWorldChanged;
+        });
         Refresh();
     }
 
-    public static PanelInfo Info(LiveData live, MapWorkspace maps, Navigation navigation, SettingsService settings) => new(
-        "characters", () => Strings.PanelCharacters, Icons.Characters, id => new CharactersViewModel(id, live, maps, navigation, settings), Capabilities.ClientLogs);
+    public static PanelInfo Info(LiveData live, WorldData world, SignInService signIn, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services) => new(
+        PanelId, () => Strings.PanelCharacters, Icons.Characters, id => new CharactersViewModel(id, live, world, signIn, maps, navigation, settings, services));
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
     public partial ImmutableArray<CharacterItem> Items { get; private set; } = [];
 
     public bool IsEmpty => Items.IsEmpty;
+
+    public bool HasInternet => _signIn.HasInternet;
+
+    public bool HasClient => _signIn.HasClient;
+
+    public bool CanSignIn => HasInternet && HasClient && !IsWaiting;
+
+    /// <summary>The player is in the browser now.</summary>
+    public bool IsWaiting => _signIn.IsWaiting;
+
+    public string? Problem => _signIn.Problem;
+
+    /// <summary>What EVE has to know about the player's application.</summary>
+    public static string ClientHint => Strings.Format(Strings.ClientHint, SsoClient.Callback);
+
+    public string Client
+    {
+        get => SignIn.Client ?? "";
+        set => Change(SignIn with { Client = string.IsNullOrWhiteSpace(value) ? null : value.Trim() });
+    }
+
+    public bool Contacts
+    {
+        get => SignIn.Contacts;
+        set => Change(SignIn with { Contacts = value });
+    }
+
+    private SignInSettings SignIn => _settings.Current.SignIn ?? new();
+
+    [RelayCommand]
+    private Task StartSignIn() => _signIn.SignInAsync();
+
+    [RelayCommand]
+    private void CancelSignIn() => _signIn.Cancel();
+
+    [RelayCommand]
+    private Task OpenDevelopers() => _services.OpenAsync(new Uri("https://developers.eveonline.com/applications"));
+
+    private void Change(SignInSettings changed)
+    {
+        if (changed != SignIn)
+        {
+            _settings.Change(s => s with { SignIn = changed });
+            OnPropertyChanged(string.Empty);
+        }
+    }
+
+    private void OnWorldChanged(WorldParts parts)
+    {
+        // Portraits come with the names.
+        if (IsShown && parts.HasFlag(WorldParts.Names))
+        {
+            Refresh();
+        }
+    }
 
     private void Refresh()
     {
@@ -119,5 +200,7 @@ public sealed partial class CharactersViewModel : PanelViewModel
         {
             item.Update(character);
         }
+
+        OnPropertyChanged(string.Empty);
     }
 }

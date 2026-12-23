@@ -27,12 +27,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly SettingsService _settings;
     private readonly SystemActions _actions;
 
-    public ShellViewModel(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform)
+    public ShellViewModel(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform)
     {
         _settings = settings;
         Navigation = navigation;
         bool hasLogs = platform.Device.HasFlag(Capabilities.ClientLogs);
-        Sources = new SourcesViewModel(live, world, hasLogs, OpenSetup, text => Notice = text);
+        Sources = new SourcesViewModel(live, world, signIn, hasLogs, OpenSetup, () => navigation.ShowPanel(CharactersViewModel.PanelId), text => Notice = text);
         var actions = _actions = new SystemActions(maps, navigation, services, text => Notice = text);
         Panels = new PanelSet(
             [
@@ -43,7 +43,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 KillsViewModel.Info(live, world, situation, maps, navigation, settings, services),
                 SovereigntyViewModel.Info(live, world, maps, navigation),
                 ConflictsViewModel.Info(world, maps, navigation),
-                CharactersViewModel.Info(live, maps, navigation, settings),
+                CharactersViewModel.Info(live, world, signIn, maps, navigation, settings, services),
                 GameLogViewModel.Info(live, settings),
                 AlertsViewModel.Info(alerts, settings),
                 SetupViewModel.Info(live, settings, services),

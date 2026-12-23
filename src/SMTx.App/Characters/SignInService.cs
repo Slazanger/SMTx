@@ -1,0 +1,407 @@
+using System.Collections.Immutable;
+using System.Diagnostics;
+using SMTx.App.Live;
+using SMTx.App.Resources;
+using SMTx.App.Settings;
+using SMTx.Core.Characters;
+using SMTx.Core.Maps;
+using SMTx.Core.Sources;
+using SMTx.Eve.Esi;
+using SMTx.Eve.SignIn;
+using SMTx.Eve.Web;
+
+namespace SMTx.App.Characters;
+
+/// <summary>
+/// The characters that the player signed in, and what EVE tells about them. It outlives the shell. Use it on the UI thread. Tokens go only to EVE and to the
+/// operating system's credential store.
+/// </summary>
+public sealed class SignInService : IDisposable
+{
+    /// <summary>After this, nobody comes back from the browser any more.</summary>
+    private static readonly TimeSpan Patience = TimeSpan.FromMinutes(10);
+
+    private readonly MapData _map;
+    private readonly LiveData _live;
+    private readonly WorldData _world;
+    private readonly Situation _situation;
+    private readonly SettingsService _settings;
+    private readonly ISystemServices _services;
+    private readonly ITokenStore? _store;
+    private readonly TimeProvider _time;
+    private readonly Action<Action> _onUiThread;
+    private readonly SsoClient? _sso;
+    private readonly Dictionary<CharacterId, SignedIn> _characters = [];
+    private CancellationTokenSource? _signingIn;
+    private bool _disposed;
+
+    /// <param name="store">Null if this computer has none. Then the player signs in again after each start.</param>
+    /// <param name="onUiThread">Runs something on the UI thread, soon.</param>
+    /// <param name="port">Where the browser comes back to. Only tests use another one.</param>
+    public SignInService(
+        MapData map, LiveData live, WorldData world, Situation situation, SettingsService settings, ISystemServices services, ITokenStore? store, TimeProvider time, Action<Action> onUiThread,
+        int port = SsoClient.UsualPort)
+    {
+        (_map, _live, _world, _situation, _settings, _services, _store, _time, _onUiThread) = (map, live, world, situation, settings, services, store, time, onUiThread);
+        _sso = world.Web is { } web ? new SsoClient(web, time, port) : null;
+        world.Changed += OnWorldChanged;
+        world.UsesChanged += Refresh;
+        live.CharactersChanged += Refresh;
+        foreach (var saved in Settings.Characters ?? [])
+        {
+            Restore(saved);
+        }
+    }
+
+    /// <summary>Somebody signed in or out, or something went wrong or right again.</summary>
+    public event Action? Changed;
+
+    public bool HasInternet => _sso is not null;
+
+    /// <summary>The player is in the browser now.</summary>
+    public bool IsWaiting => _signingIn is not null;
+
+    /// <summary>What went wrong with the last thing the player asked for. Null if nothing did.</summary>
+    public string? Problem { get; private set; }
+
+    /// <summary>Whether EVE knows an application to sign in to.</summary>
+    public bool HasClient => !string.IsNullOrWhiteSpace(Settings.Client);
+
+    /// <summary>How EVE answers about these characters: as badly as for the worst of them.</summary>
+    public SourceStatus Status
+    {
+        get
+        {
+            if (_characters.Count == 0)
+            {
+                return new(SourceState.Off);
+            }
+
+            var problems = _characters.Values.Where(character => character.IsLost).Select(character => Strings.Format(Strings.SignInLost, character.Name)).ToList();
+            var status = WorldData.Worst([.. _characters.Values.Where(character => character.Feed is not null).SelectMany(character => new[] { character.Feed!.Presence.Status, character.Feed.Location.Status, character.Feed.Standings.Status })]);
+            return problems.Count == 0 ? status : status with { State = SourceState.Unavailable, Problem = string.Join('\n', problems.Append(status.Problem).OfType<string>()) };
+        }
+    }
+
+    private SignInSettings Settings => _settings.Current.SignIn ?? new();
+
+    public bool IsSignedIn(CharacterId? id) => id is { } character && _characters.ContainsKey(character);
+
+    /// <summary>EVE no longer accepts the sign-in, or it could not be read, so the player has to do it again.</summary>
+    public bool IsLost(CharacterId? id) => id is { } character && _characters.TryGetValue(character, out var found) && found.IsLost;
+
+    /// <summary>Sends the player to EVE's page, and waits until they come back.</summary>
+    public async Task SignInAsync()
+    {
+        if (_sso is null || !HasClient || IsWaiting || _disposed)
+        {
+            return;
+        }
+
+        string client = Settings.Client!.Trim();
+        string[] scopes = Settings.Contacts ? [.. Scopes.All] : [Scopes.Location, Scopes.Online];
+        var pages = new SignInPages(Strings.SignInPageDone, Strings.SignInPageFailed);
+        using var cancel = _signingIn = new CancellationTokenSource(Patience, _time);
+        Problem = null;
+        Tell();
+        try
+        {
+            var tokens = await _sso.SignInAsync(client, scopes, OpenAsync, pages, cancel.Token);
+            OnUi(() => Take(client, tokens));
+        }
+        catch (OperationCanceledException)
+        {
+            // The player, or the end of the patience.
+        }
+        catch (SourceException error)
+        {
+            OnUi(() => Problem = error.Code == "denied" ? Strings.SignInDenied : Strings.Format(Strings.SignInFailed, error.Message));
+        }
+        finally
+        {
+            OnUi(() =>
+            {
+                _signingIn = null;
+                Tell();
+            });
+        }
+    }
+
+    public void Cancel() => _signingIn?.Cancel();
+
+    /// <summary>Forgets a character here and at EVE.</summary>
+    public async Task SignOutAsync(CharacterId id)
+    {
+        if (!_characters.Remove(id, out var character))
+        {
+            return;
+        }
+
+        character.IsGone = true;
+        Problem = null;
+        _settings.Change(s => s with { SignIn = (s.SignIn ?? new()) with { Characters = [.. (s.SignIn?.Characters ?? []).Where(saved => saved.Id != id.Value)] } });
+        _live.SignedIn(character.Name, id, false);
+        Refresh();
+        Tell();
+        string? problem = null;
+        try
+        {
+            if (_store is not null)
+            {
+                await _store.DeleteAsync(id, CancellationToken.None);
+            }
+        }
+        catch (TokenStoreException error)
+        {
+            problem = Strings.Format(Strings.SignOutNotForgotten, error.Message);
+        }
+
+        try
+        {
+            if (character is { Feed.Session: { } session, IsLost: false })
+            {
+                await session.RevokeAsync(CancellationToken.None);
+            }
+        }
+        catch (SourceException error)
+        {
+            problem ??= Strings.Format(Strings.SignOutNotTold, error.Message);
+        }
+
+        character.Feed?.Dispose();
+        if (problem is not null)
+        {
+            OnUi(() =>
+            {
+                Problem = problem;
+                Tell();
+            });
+        }
+    }
+
+    public void Dispose()
+    {
+        _disposed = true;
+        _signingIn?.Cancel();
+        _world.Changed -= OnWorldChanged;
+        _world.UsesChanged -= Refresh;
+        _live.CharactersChanged -= Refresh;
+        foreach (var character in _characters.Values)
+        {
+            character.IsGone = true;
+            character.Feed?.Dispose();
+        }
+    }
+
+    /// <summary>The browser has to be opened on the UI thread, and this is asked from another.</summary>
+    private Task OpenAsync(Uri page)
+    {
+        var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        _onUiThread(async () =>
+        {
+            try
+            {
+                if (await _services.OpenAsync(page))
+                {
+                    opened.SetResult();
+                }
+                else
+                {
+                    opened.SetException(new SourceException(Strings.PageNotOpened));
+                }
+            }
+            catch (Exception error)
+            {
+                opened.SetException(new SourceException(error.Message, inner: error));
+            }
+        });
+        return opened.Task;
+    }
+
+    private void Take(string client, SsoTokens tokens)
+    {
+        var (id, name) = (tokens.Character, tokens.Name);
+        if (_characters.Remove(id, out var before))
+        {
+            before.IsGone = true;
+            before.Feed?.Dispose();
+        }
+
+        var character = new SignedIn(id, name);
+        _characters[id] = character;
+        _live.SignedIn(name, id, true);
+        Start(character, EsiSession.Start(_sso!, _time, client, tokens));
+        var saved = new SavedSignIn(id.Value, name, client);
+        _settings.Change(s => s with { SignIn = (s.SignIn ?? new()) with { Characters = [.. (s.SignIn?.Characters ?? []).Where(other => other.Id != id.Value), saved] } });
+        _ = SaveAsync(character, tokens.RefreshToken);
+    }
+
+    /// <summary>Goes on with a character from an earlier start.</summary>
+    private async void Restore(SavedSignIn saved)
+    {
+        var id = new CharacterId(saved.Id);
+        var character = _characters[id] = new SignedIn(id, saved.Name);
+        _live.SignedIn(saved.Name, id, true);
+        string? token = null;
+        try
+        {
+            token = _store is null ? null : await _store.LoadAsync(id, CancellationToken.None);
+        }
+        catch (TokenStoreException error)
+        {
+            Problem = Strings.Format(Strings.SignInNotRead, error.Message);
+        }
+
+        if (character.IsGone)
+        {
+            return;
+        }
+
+        if (token is null)
+        {
+            character.IsLost = true;
+        }
+        else if (_sso is not null)
+        {
+            Start(character, new EsiSession(_sso, _time, saved.Client, id, token));
+        }
+
+        Tell();
+    }
+
+    private void Start(SignedIn character, EsiSession session)
+    {
+        var feed = character.Feed = new CharacterFeed(_world.Esi!, session, _time, () => _live.HasLogsOf(character.Id));
+
+        // At once and not on the UI thread: this can be the only refresh token that still works.
+        session.Renewed += token => _ = SaveAsync(character, token);
+        session.Lost += () => OnUi(() =>
+        {
+            character.IsLost = true;
+            feed.Presence.Want(false);
+            feed.Location.Want(false);
+            Refresh();
+            Tell();
+        });
+        feed.Presence.Changed += () => OnUi(() => Look(character, feed));
+        feed.Location.Changed += () => OnUi(() => Look(character, feed));
+        feed.Standings.Changed += () => OnUi(() => Look(character, feed));
+        feed.Presence.Want(true);
+        feed.Location.Want(true);
+        Refresh();
+    }
+
+    private void Look(SignedIn character, CharacterFeed feed)
+    {
+        if (character.IsGone)
+        {
+            return;
+        }
+
+        if (feed.Presence is { Status.State: SourceState.Live, Last: { } presence })
+        {
+            _live.Present(character.Id, presence.Value.IsOnline, presence.Time);
+        }
+
+        Locate(character);
+        Refresh();
+        Tell();
+    }
+
+    private void Locate(SignedIn character)
+    {
+        if (character.Feed?.Location.Last is { } location)
+        {
+            // Wormholes and the like are not on the map, but they have a name.
+            var system = location.Value.System;
+            bool isOnMap = _map.Find(system) is not null;
+            _live.Located(character.Id, isOnMap ? system : null, isOnMap ? _map[system].Name.English : _world.NameOf(system.Value), location.Time);
+        }
+    }
+
+    /// <summary>Contacts are asked for the active character only, and only while a map shows standings.</summary>
+    private void Refresh()
+    {
+        if (_disposed)
+        {
+            return;
+        }
+
+        var active = _live.ActiveCharacter?.Id is { } id ? _characters.GetValueOrDefault(id) : null;
+        bool wanted = _world.IsUsed(WorldParts.Standings);
+        foreach (var character in _characters.Values)
+        {
+            character.Feed?.Standings.Want(wanted && character == active && !character.IsLost);
+        }
+
+        _situation.HasSignedIn = active is { IsLost: false };
+        _situation.Standings = active is { IsLost: false } ? active.Feed?.Standings.Value : null;
+    }
+
+    private async Task SaveAsync(SignedIn character, string token)
+    {
+        try
+        {
+            if (_store is null)
+            {
+                throw new TokenStoreException(Strings.NoTokenStore);
+            }
+
+            if (!character.IsGone)
+            {
+                await _store.SaveAsync(character.Id, token, CancellationToken.None).ConfigureAwait(false);
+            }
+        }
+        catch (TokenStoreException error)
+        {
+            Trace.TraceWarning($"A sign-in was not saved: {error.Message}");
+            OnUi(() =>
+            {
+                Problem = Strings.Format(Strings.SignInNotSaved, error.Message);
+                Tell();
+            });
+        }
+    }
+
+    private void OnWorldChanged(WorldParts parts)
+    {
+        if (parts.HasFlag(WorldParts.Names))
+        {
+            foreach (var character in _characters.Values)
+            {
+                Locate(character);
+            }
+        }
+    }
+
+    private void OnUi(Action action) => _onUiThread(() =>
+    {
+        if (!_disposed)
+        {
+            action();
+        }
+    });
+
+    private void Tell() => Changed?.Invoke();
+
+    private sealed class SignedIn(CharacterId id, string name)
+    {
+        // Read by other threads.
+        private volatile bool _isGone;
+
+        public CharacterId Id => id;
+
+        public string Name => name;
+
+        public CharacterFeed? Feed { get; set; }
+
+        public bool IsLost { get; set; }
+
+        /// <summary>Signed out, or signed in once more. Nothing may be saved for it any longer.</summary>
+        public bool IsGone
+        {
+            get => _isGone;
+            set => _isGone = value;
+        }
+    }
+}

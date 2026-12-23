@@ -595,7 +595,7 @@
     <value>Местоположение неизвестно</value>
   </data>
   <data name="NoCharacters" xml:space="preserve">
-    <value>Персонажей пока нет. Они появятся, когда их клиент EVE войдёт в локальный канал.</value>
+    <value>Персонажей пока нет. Они появятся, когда их клиент EVE войдёт в локальный канал или когда вы выполните вход.</value>
   </data>
   <data name="FollowOnMap" xml:space="preserve">
     <value>Следить на карте</value>
@@ -1121,5 +1121,74 @@
   </data>
   <data name="FeedKills" xml:space="preserve">
     <value>Убийства рядом</value>
+  </data>
+  <data name="SignIn" xml:space="preserve">
+    <value>Войти персонажем</value>
+  </data>
+  <data name="CancelSignIn" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="SignInWaiting" xml:space="preserve">
+    <value>Завершите вход на странице EVE в браузере</value>
+  </data>
+  <data name="SignedIn" xml:space="preserve">
+    <value>Вход выполнен</value>
+  </data>
+  <data name="SignInAgain" xml:space="preserve">
+    <value>Нужно войти снова</value>
+  </data>
+  <data name="SignInLost" xml:space="preserve">
+    <value>{0}: нужно войти снова</value>
+  </data>
+  <data name="SignOut" xml:space="preserve">
+    <value>Выйти</value>
+  </data>
+  <data name="SignInTitle" xml:space="preserve">
+    <value>Вход в EVE</value>
+  </data>
+  <data name="SignInAbout" xml:space="preserve">
+    <value>Так приложение знает, где персонаж и в сети ли он, даже без файлов журналов. Вход выполняется на странице самой EVE: приложение не видит ваш пароль и может только читать данные.</value>
+  </data>
+  <data name="SignInContacts" xml:space="preserve">
+    <value>Читать и контакты, чтобы показывать отношения на карте. Действует со следующего входа.</value>
+  </data>
+  <data name="ClientId" xml:space="preserve">
+    <value>Client ID вашего приложения EVE</value>
+  </data>
+  <data name="ClientHint" xml:space="preserve">
+    <value>Создайте приложение на странице EVE для разработчиков, указав callback {0}, и скопируйте сюда его Client ID. Никогда не вводите секретный ключ.</value>
+  </data>
+  <data name="OpenDevelopers" xml:space="preserve">
+    <value>Открыть страницу EVE для разработчиков</value>
+  </data>
+  <data name="SignInPageDone" xml:space="preserve">
+    <value>Готово. Можно закрыть эту страницу и вернуться в SMTx.</value>
+  </data>
+  <data name="SignInPageFailed" xml:space="preserve">
+    <value>Вход не выполнен. Закройте эту страницу и попробуйте снова в SMTx.</value>
+  </data>
+  <data name="SignInDenied" xml:space="preserve">
+    <value>Страница EVE сообщает, что вы не дали разрешения</value>
+  </data>
+  <data name="SignInFailed" xml:space="preserve">
+    <value>Не удалось войти: {0}</value>
+  </data>
+  <data name="SignInNotSaved" xml:space="preserve">
+    <value>Вход не сохранён и закончится вместе с приложением: {0}</value>
+  </data>
+  <data name="SignInNotRead" xml:space="preserve">
+    <value>Не удалось прочитать сохранённый вход: {0}</value>
+  </data>
+  <data name="SignOutNotForgotten" xml:space="preserve">
+    <value>Не удалось удалить сохранённый вход с этого компьютера: {0}</value>
+  </data>
+  <data name="SignOutNotTold" xml:space="preserve">
+    <value>Здесь выход выполнен, но сообщить EVE не удалось: {0}</value>
+  </data>
+  <data name="NoTokenStore" xml:space="preserve">
+    <value>на этом компьютере нет хранилища паролей, доступного приложению</value>
+  </data>
+  <data name="SourceSignIn" xml:space="preserve">
+    <value>Персонажи с выполненным входом</value>
   </data>
 </root>

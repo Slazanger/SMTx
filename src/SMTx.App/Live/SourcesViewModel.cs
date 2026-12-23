@@ -3,6 +3,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SkiaSharp;
+using SMTx.App.Characters;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.Core.Sources;
@@ -20,21 +21,24 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
 {
     private readonly LiveData _live;
     private readonly WorldData _world;
+    private readonly SignInService _signIn;
     private readonly bool _hasLogs;
-    private readonly Action _openSetup;
+    private readonly Action _openSetup, _openCharacters;
     private readonly Action<string> _notify;
     private readonly IDisposable _use;
     private string _time = "";
 
     /// <param name="hasLogs">Whether this device can have EVE's log files.</param>
     /// <param name="openSetup">Where the player chooses the logs.</param>
-    public SourcesViewModel(LiveData live, WorldData world, bool hasLogs, Action openSetup, Action<string> notify)
+    /// <param name="openCharacters">Where the player signs in.</param>
+    public SourcesViewModel(LiveData live, WorldData world, SignInService signIn, bool hasLogs, Action openSetup, Action openCharacters, Action<string> notify)
     {
-        (_live, _world, _hasLogs, _openSetup, _notify) = (live, world, hasLogs, openSetup, notify);
+        (_live, _world, _signIn, _hasLogs, _openSetup, _openCharacters, _notify) = (live, world, signIn, hasLogs, openSetup, openCharacters, notify);
         _use = world.Use(WorldParts.Server);
         live.StatusChanged += Refresh;
         live.Ticked += OnTicked;
         world.StatusChanged += Refresh;
+        signIn.Changed += Refresh;
         Refresh();
         OnTicked();
     }
@@ -66,6 +70,7 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
         _live.StatusChanged -= Refresh;
         _live.Ticked -= OnTicked;
         _world.StatusChanged -= Refresh;
+        _signIn.Changed -= Refresh;
     }
 
     private void Refresh()
@@ -79,10 +84,11 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
         Add(Strings.SourceEsi, _world.EsiStatus, hideOff: true);
         Add(Strings.SourceKills, _world.KillStatus, hideOff: !_world.HasInternet);
         Add(Strings.SourceInsurgencies, _world.InsurgencyStatus, hideOff: true);
+        Add(Strings.SourceSignIn, _signIn.Status, hideOff: true, _openCharacters);
         Items = [.. items];
         OnPropertyChanged(string.Empty);
 
-        void Add(string name, SourceStatus status, bool hideOff)
+        void Add(string name, SourceStatus status, bool hideOff, Action? open = null)
         {
             if (status.State != SourceState.Off || !hideOff)
             {
@@ -93,7 +99,7 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
                     SourceState.Unavailable => Strings.SourceStateUnavailable,
                     _ => Strings.SourceStateOff,
                 });
-                items.Add(Make(status.State == SourceState.Live ? name : text, status, text, null));
+                items.Add(Make(status.State == SourceState.Live ? name : text, status, text, open));
             }
         }
     }

@@ -29,6 +29,9 @@ public sealed class CharacterTracker
 
     private readonly Dictionary<CharacterId, (bool IsOnline, DateTimeOffset Time)> _presence = [];
 
+    /// <summary>The last word on where they are came from ESI, so no log is ahead of it.</summary>
+    private readonly HashSet<string> _byEsi = [];
+
     /// <summary>In the order in which they were first seen.</summary>
     public ImmutableArray<Character> All { get; private set; } = [];
 
@@ -49,6 +52,7 @@ public sealed class CharacterTracker
             }
 
             moved = true;
+            _byEsi.Remove(character.Name);
             return character with { System = line.System, Place = line.Name, Since = line.Time };
         });
         return moved;
@@ -80,11 +84,12 @@ public sealed class CharacterTracker
     public bool Located(CharacterId id, SystemId? system, string? place, DateTimeOffset time)
     {
         if (All.FirstOrDefault(character => character.Id == id) is not { } character
-            || (time < character.Since + Ahead && !(time == character.Since && character.Place is null)) || (character.System == system && character.Place == place))
+            || time < character.Since + (_byEsi.Contains(character.Name) ? TimeSpan.Zero : Ahead) || (character.System == system && character.Place == place))
         {
             return false;
         }
 
+        _byEsi.Add(character.Name);
         All = All.Replace(character, character with { System = system, Place = place, Since = time });
         return character.System != system || character.System is null;
     }
