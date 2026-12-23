@@ -213,6 +213,9 @@
   <data name="RadiusValue" xml:space="preserve">
     <value>{0} AE</value>
   </data>
+  <data name="BlueStar" xml:space="preserve">
+    <value>Blauer Stern (A0)</value>
+  </data>
   <data name="IceBelt" xml:space="preserve">
     <value>Eisgürtel</value>
   </data>
@@ -317,6 +320,9 @@
   </data>
   <data name="MarkerObservatories" xml:space="preserve">
     <value>Jove-Observatorien</value>
+  </data>
+  <data name="MarkerBlueStars" xml:space="preserve">
+    <value>Blaue Sterne (A0)</value>
   </data>
   <data name="MarkerIce" xml:space="preserve">
     <value>Eisgürtel</value>

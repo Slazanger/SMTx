@@ -10,6 +10,9 @@ public enum SystemFeatures
     IceBelt = 1,
     JoveObservatory = 2,
     JoveGate = 4,
+
+    /// <summary>A star of the type "Sun A0 (Blue Small)".</summary>
+    BlueStar = 8,
 }
 
 /// <summary>How the Triglavian invasion of 2020 ended. Systems lost entirely are in Pochven, which is a region.</summary>

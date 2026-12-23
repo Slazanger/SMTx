@@ -9,7 +9,7 @@ public sealed class MapDataFileTests
     public void Everything_survives_being_written_and_read()
     {
         var system = new SolarSystem(new(3), new("Älpha", new Translations("Alfa", "Alfa-es", "Alpha-fr", "アルファ", "알파", "Альфа", "吉他")), new(2), new(1), new(-0.123456), new(-8.851079259998058e16, 2, 3), new(6.985, -7.19),
-            4, SystemFeatures.IceBelt | SystemFeatures.JoveGate, InvasionOutcome.EdencomFortress);
+            4, SystemFeatures.IceBelt | SystemFeatures.JoveGate | SystemFeatures.BlueStar, InvasionOutcome.EdencomFortress);
         var before = new MapData(
             new("20260101T000000Z", 42),
             [new Region(new(1), new("Home", new Translations(Chinese: "家")), Hidden: true)],

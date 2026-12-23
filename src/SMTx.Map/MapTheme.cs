@@ -102,6 +102,7 @@ public sealed record MapTheme
         MarkerIcon.Triglavian => new(0xFFFF5A4A),
         MarkerIcon.Edencom => new(0xFF6FA8FF),
         MarkerIcon.JoveObservatory => new(0xFF4FE0C0),
+        MarkerIcon.BlueStar => new(0xFF58B8FF),
         _ => new(0xFFBDEBFF),
     };
 

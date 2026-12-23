@@ -13,9 +13,10 @@ internal sealed record Export(
     IReadOnlyList<ExportSystem> Systems,
     IReadOnlyList<ExportStargate> Stargates,
     IReadOnlyList<ExportStation> Stations,
+    IReadOnlyList<ExportStar> Stars,
     IReadOnlyList<ExportFaction> Factions)
 {
-    public static readonly string[] Tables = ["factions", "mapConstellations", "mapRegions", "mapSolarSystems", "mapStargates", "npcStations"];
+    public static readonly string[] Tables = ["factions", "mapConstellations", "mapRegions", "mapSolarSystems", "mapStargates", "mapStars", "npcStations"];
 
     public static Export Load(string folder, string release, int build) => new(
         release,
@@ -25,6 +26,7 @@ internal sealed record Export(
         Read(folder, "mapSolarSystems", TablesJson.Default.ExportSystem),
         Read(folder, "mapStargates", TablesJson.Default.ExportStargate),
         Read(folder, "npcStations", TablesJson.Default.ExportStation),
+        Read(folder, "mapStars", TablesJson.Default.ExportStar),
         Read(folder, "factions", TablesJson.Default.ExportFaction));
 
     private static List<T> Read<T>(string folder, string table, JsonTypeInfo<T> type)
@@ -92,11 +94,16 @@ internal sealed record ExportStargate(
 
 internal sealed record ExportStation([property: JsonRequired, JsonPropertyName("solarSystemID")] int System);
 
+internal sealed record ExportStar(
+    [property: JsonRequired, JsonPropertyName("solarSystemID")] int System,
+    [property: JsonRequired, JsonPropertyName("typeID")] int Type);
+
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(ExportRegion))]
 [JsonSerializable(typeof(ExportConstellation))]
 [JsonSerializable(typeof(ExportSystem))]
 [JsonSerializable(typeof(ExportStargate))]
 [JsonSerializable(typeof(ExportStation))]
+[JsonSerializable(typeof(ExportStar))]
 [JsonSerializable(typeof(ExportFaction))]
 internal sealed partial class TablesJson : JsonSerializerContext;

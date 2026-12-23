@@ -17,7 +17,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Security colouring, true security, simple view | 1 | done |
 | Static markers: stations, ice belts, Jove observatories, points of interest, Triglavian and EDENCOM systems | 1 | done |
 | System details: everything about the selected system, in a panel (SMT has a popup) | 1, grows with each phase | done for phase 1 |
-| Marker for blue A0 stars | - | open: needs the star table of CCP's export. SMT's own list is not in its source |
+| Marker for blue A0 stars | 1 | done: from CCP's export, which gives the same systems as SMT's list |
 | Map legend | - | open: the preferences show every marker with its meaning |
 | Right-click menu: copy name, in-game link, Dotlan, zKillboard, show in universe | 1 | done: also selects the system |
 | Custom colour schemes | 1 | done: several of the player's own |

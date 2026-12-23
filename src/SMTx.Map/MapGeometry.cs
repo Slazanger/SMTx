@@ -239,6 +239,7 @@ public sealed class MapGeometry
             Add(SystemMarkers.Invasion, system.Invasion == InvasionOutcome.TriglavianMinorVictory, MarkerIcon.Triglavian);
             Add(SystemMarkers.Invasion, system.Invasion is InvasionOutcome.EdencomFortress or InvasionOutcome.EdencomMinorVictory, MarkerIcon.Edencom);
             Add(SystemMarkers.JoveObservatories, system.Features.HasFlag(SystemFeatures.JoveObservatory), MarkerIcon.JoveObservatory);
+            Add(SystemMarkers.BlueStars, system.Features.HasFlag(SystemFeatures.BlueStar), MarkerIcon.BlueStar);
             Add(SystemMarkers.IceBelts, system.Features.HasFlag(SystemFeatures.IceBelt), MarkerIcon.IceBelt);
             return icons.ToArray();
 

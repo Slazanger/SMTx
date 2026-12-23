@@ -207,7 +207,7 @@ public sealed class PanelTests
         var preferences = _app.Panel<PreferencesViewModel>("preferences");
         var map = _app.Panel<MapViewModel>("map");
 
-        preferences.Markers[3].IsOn = false;
+        preferences.Markers.Single(marker => marker.Name == Strings.MarkerIce).IsOn = false;
         await _app.Maps.ApplyAsync(NameLanguage.English);
         Assert.DoesNotContain(map.Navigator.Geometry.Icons, icons => icons.Contains(MarkerIcon.IceBelt));
 

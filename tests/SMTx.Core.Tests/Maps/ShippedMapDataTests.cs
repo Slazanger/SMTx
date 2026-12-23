@@ -43,4 +43,11 @@ public sealed class ShippedMapDataTests
     [Fact]
     public void A_system_renamed_by_CCP_keeps_its_observatory() =>
         Assert.True(Map[new SystemId(30002960)].Features.HasFlag(SystemFeatures.JoveObservatory));
+
+    [Fact]
+    public void Blue_stars_are_where_SMT_has_them()
+    {
+        Assert.Equal(167, Map.Systems.Count(s => s.Features.HasFlag(SystemFeatures.BlueStar)));
+        Assert.True(Map.Systems.Single(s => s.Name.English == "0-HDC8").Features.HasFlag(SystemFeatures.BlueStar));
+    }
 }

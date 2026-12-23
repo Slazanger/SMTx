@@ -213,6 +213,9 @@
   <data name="RadiusValue" xml:space="preserve">
     <value>{0} AU</value>
   </data>
+  <data name="BlueStar" xml:space="preserve">
+    <value>青色の恒星 (A0)</value>
+  </data>
   <data name="IceBelt" xml:space="preserve">
     <value>アイスベルト</value>
   </data>
@@ -317,6 +320,9 @@
   </data>
   <data name="MarkerObservatories" xml:space="preserve">
     <value>ジョヴ観測所</value>
+  </data>
+  <data name="MarkerBlueStars" xml:space="preserve">
+    <value>青色の恒星 (A0)</value>
   </data>
   <data name="MarkerIce" xml:space="preserve">
     <value>アイスベルト</value>

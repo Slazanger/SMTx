@@ -50,6 +50,7 @@ the area in view. Every map layer works in both.
 | Gates | SDE (now has all 6 that SMT added by hand) |
 | Both layouts | SDE |
 | Pochven membership | SDE |
+| Blue A0 stars | SDE: star type 3801 gives exactly SMT's list |
 | Storms | EVE-Scout `/v2/public/observations` |
 | Jove observatories | Authored. DataGen reports differences from EVE-Scout's `/v2/public/systems` |
 | Other Triglavian and EDENCOM systems | Authored: the SDE marks only the 27 Pochven systems |

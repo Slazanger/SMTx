@@ -11,6 +11,12 @@ internal static class MapBuilder
     /// <summary>CCP's 2D positions are in the order of 1e17. Dividing leaves handy numbers: neighbours are about 6 apart.</summary>
     private const double PlaneUnit = 1e15;
 
+    /// <summary>
+    /// CCP's type "Sun A0 (Blue Small)". The spectral class in the export says something else. Turnur, Zarzakh and the systems the
+    /// Triglavians changed have A0 stars of other types, which SMT does not mark either.
+    /// </summary>
+    private const int BlueStarType = 3801;
+
     private const double MetresPerAu = 149_597_870_700;
 
     public static (MapData Map, IReadOnlyList<string> Notes) Build(Export export, AuthoredData authored)
@@ -34,6 +40,12 @@ internal static class MapBuilder
 
         var factions = export.Factions.ToDictionary(f => f.Id, f => Name(f.Name));
         var stations = export.Stations.CountBy(s => s.System).ToDictionary();
+        var blueStars = export.Stars.Where(s => s.Type == BlueStarType).Select(s => s.System).ToHashSet();
+        if (blueStars.Count == 0)
+        {
+            throw new DataGenException($"No star has type {BlueStarType}. CCP may have changed its star types.");
+        }
+
         var map = new MapData(
             new MapDataSource(export.Release, export.Build),
             export.Regions.Where(r => regionIds.Contains(r.Id))
@@ -47,7 +59,8 @@ internal static class MapBuilder
                 stations.GetValueOrDefault(s.Id),
                 (authored.IceBelts.ContainsKey(s.Id) ? SystemFeatures.IceBelt : 0)
                     | (authored.JoveObservatories.ContainsKey(s.Id) ? SystemFeatures.JoveObservatory : 0)
-                    | (authored.JoveGates.ContainsKey(s.Id) ? SystemFeatures.JoveGate : 0),
+                    | (authored.JoveGates.ContainsKey(s.Id) ? SystemFeatures.JoveGate : 0)
+                    | (blueStars.Contains(s.Id) ? SystemFeatures.BlueStar : 0),
                 authored.Invasion.GetValueOrDefault(s.Id).Outcome,
                 Math.Round(s.Radius / MetresPerAu, 1))),
             Gates(export, systemNames),

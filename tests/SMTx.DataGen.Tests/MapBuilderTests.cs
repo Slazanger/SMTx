@@ -20,6 +20,7 @@ public sealed class MapBuilderTests
         ],
         [new(30_000_002, new(30_000_001)), new(30_000_001, new(30_000_002))],
         [new(30_000_001), new(30_000_001)],
+        [new(30_000_001, 6), new(30_000_002, 3801), new(31_000_001, 3801)],
         [new(500, new("Us", Zh: "我们"))]);
 
     [Fact]
@@ -55,6 +56,15 @@ public sealed class MapBuilderTests
         var export = SmallExport with { Factions = [.. SmallExport.Factions, new(501, new("Them"))] };
         Assert.Equal("Them", MapBuilder.Build(export, corrected).Map.Regions[0].Faction?.English);
         Assert.Throws<DataGenException>(() => MapBuilder.Build(SmallExport, corrected));
+    }
+
+    [Fact]
+    public void Blue_stars_are_known_by_their_type()
+    {
+        var map = MapBuilder.Build(SmallExport, NoAuthored).Map;
+
+        Assert.Equal([SystemFeatures.None, SystemFeatures.BlueStar], map.Systems.Select(s => s.Features));
+        Assert.Throws<DataGenException>(() => MapBuilder.Build(SmallExport with { Stars = [new(30_000_001, 6)] }, NoAuthored));
     }
 
     [Fact]

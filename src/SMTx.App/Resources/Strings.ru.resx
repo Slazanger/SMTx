@@ -213,6 +213,9 @@
   <data name="RadiusValue" xml:space="preserve">
     <value>{0} а. е.</value>
   </data>
+  <data name="BlueStar" xml:space="preserve">
+    <value>Голубая звезда (A0)</value>
+  </data>
   <data name="IceBelt" xml:space="preserve">
     <value>Ледяной пояс</value>
   </data>
@@ -317,6 +320,9 @@
   </data>
   <data name="MarkerObservatories" xml:space="preserve">
     <value>Джовианские обсерватории</value>
+  </data>
+  <data name="MarkerBlueStars" xml:space="preserve">
+    <value>Голубые звёзды (A0)</value>
   </data>
   <data name="MarkerIce" xml:space="preserve">
     <value>Ледяные пояса</value>

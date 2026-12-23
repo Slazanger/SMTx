@@ -105,7 +105,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
 
         string[] also = [.. new[]
         {
-            (SystemFeatures.IceBelt, Strings.IceBelt), (SystemFeatures.JoveObservatory, Strings.JoveObservatory), (SystemFeatures.JoveGate, Strings.JoveGate),
+            (SystemFeatures.BlueStar, Strings.BlueStar), (SystemFeatures.IceBelt, Strings.IceBelt), (SystemFeatures.JoveObservatory, Strings.JoveObservatory), (SystemFeatures.JoveGate, Strings.JoveGate),
         }.Where(feature => system.Features.HasFlag(feature.Item1)).Select(feature => feature.Item2)];
         if (also.Length > 0)
         {

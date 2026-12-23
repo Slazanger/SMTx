@@ -33,7 +33,8 @@ public static class MapDataFile
                 new(At(s.Position, 0, 3), At(s.Position, 1, 3), At(s.Position, 2, 3)),
                 new(At(s.Schematic, 0, 2), At(s.Schematic, 1, 2)),
                 s.Stations,
-                (s.Ice ? SystemFeatures.IceBelt : 0) | (s.Observatory ? SystemFeatures.JoveObservatory : 0) | (s.JoveGate ? SystemFeatures.JoveGate : 0),
+                (s.Ice ? SystemFeatures.IceBelt : 0) | (s.Observatory ? SystemFeatures.JoveObservatory : 0) | (s.JoveGate ? SystemFeatures.JoveGate : 0)
+                    | (s.BlueStar ? SystemFeatures.BlueStar : 0),
                 s.Invasion, s.Radius)),
             file.Gates.Select(g => new Gate(new((int)At(g, 0, 2)), new((int)At(g, 1, 2)))),
             file.PointsOfInterest.Select(p => new PointOfInterest(new(p.System), p.Kind, new(p.Text, p.Texts))));
@@ -53,7 +54,7 @@ public static class MapDataFile
                 s.Id.Value, s.Name.English, s.Name.Others, s.Constellation.Value, s.Region.Value, s.Security.Exact,
                 [s.Position.X, s.Position.Y, s.Position.Z], [s.Schematic.X, s.Schematic.Y], s.NpcStations,
                 s.Features.HasFlag(SystemFeatures.IceBelt), s.Features.HasFlag(SystemFeatures.JoveObservatory),
-                s.Features.HasFlag(SystemFeatures.JoveGate), s.Invasion, s.RadiusAu)), MapDataJson.Readable.SystemRecord);
+                s.Features.HasFlag(SystemFeatures.JoveGate), s.Features.HasFlag(SystemFeatures.BlueStar), s.Invasion, s.RadiusAu)), MapDataJson.Readable.SystemRecord);
         WriteList(writer, "gates", data.Gates.OrderBy(g => g.A.Value).ThenBy(g => g.B.Value)
             .Select(g => new double[] { g.A.Value, g.B.Value }), MapDataJson.Readable.DoubleArray);
         WriteList(writer, "pointsOfInterest", data.PointsOfInterest.OrderBy(p => p.System.Value).ThenBy(p => p.Description.English, StringComparer.Ordinal)
@@ -89,7 +90,7 @@ internal sealed record ConstellationRecord(int Id, string Name, Translations? Na
 
 internal sealed record SystemRecord(
     int Id, string Name, Translations? Names, int Constellation, int Region, double Security, double[] Position, double[] Schematic,
-    int Stations, bool Ice, bool Observatory, bool JoveGate, InvasionOutcome Invasion, double Radius);
+    int Stations, bool Ice, bool Observatory, bool JoveGate, bool BlueStar, InvasionOutcome Invasion, double Radius);
 
 internal sealed record PointRecord(int System, PointOfInterestKind Kind, string Text, Translations? Texts);
 

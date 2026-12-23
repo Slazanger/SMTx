@@ -9,7 +9,8 @@ public enum SystemMarkers
     JoveObservatories = 2,
     PointsOfInterest = 4,
     Invasion = 8,
-    All = IceBelts | JoveObservatories | PointsOfInterest | Invasion,
+    BlueStars = 16,
+    All = IceBelts | JoveObservatories | PointsOfInterest | Invasion | BlueStars,
 }
 
 /// <summary>A small picture on the bottom edge of a system, the most telling first.</summary>
@@ -21,6 +22,7 @@ public enum MarkerIcon
     Triglavian,
     Edencom,
     JoveObservatory,
+    BlueStar,
     IceBelt,
 }
 

@@ -152,6 +152,8 @@ public static class Strings
 
     public static string RadiusValue => Get();
 
+    public static string BlueStar => Get();
+
     public static string IceBelt => Get();
 
     public static string JoveObservatory => Get();
@@ -221,6 +223,8 @@ public static class Strings
     public static string MarkerInvasion => Get();
 
     public static string MarkerObservatories => Get();
+
+    public static string MarkerBlueStars => Get();
 
     public static string MarkerIce => Get();
 
