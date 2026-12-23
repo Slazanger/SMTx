@@ -1,6 +1,11 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
+    <!-- SkiaSharp brings its library for Windows and macOS only. In the app, Avalonia adds this one. -->
+    <PackageReference Include="SkiaSharp.NativeAssets.Linux" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../../src/SMTx.Map/SMTx.Map.csproj" />
   </ItemGroup>
 

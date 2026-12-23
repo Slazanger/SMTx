@@ -31,6 +31,9 @@ Each region opened at its default size in the schematic layout, with a 1280 x 80
 - 62 of 67 regions show every name in English.
 - Domain leaves out 11 of 189 names, Vale of the Silent 6 of 118, Stain 1 of 132, Sinq Laison 2 of 107 and Metropolis 2 of 158. In Japanese Domain leaves out
   14, in Korean 12. All appear by 1.6 times closer (twice, for one name in Japanese), and on hovering over the system.
+- That is with the font of Windows. The map uses each system's own font, and others are wider. Domain, the most crowded region, then leaves out 13 of 189 on
+  macOS (30 in Japanese) and 25 on Ubuntu. Even with text 20% wider, no other region leaves out more than 12%, and all names appear by twice the scale.
+  Shipping one font would make every system the same.
 - No shown name covers another name or another system, in either layout. Names can still lie across gate lines.
 - The geographic layout is much denser. Domain opens there with constellation names, and system names appear on zooming in.
 
@@ -38,4 +41,4 @@ Each region opened at its default size in the schematic layout, with a 1280 x 80
 
 macOS and Linux windows, integrated graphics, more than one screen, very large text on a screen at 200% (the map's image is then made less
 sharp to stay within what graphics cards accept; only its size is tested), touch, and a screen reader. The app's own texts in the seven languages other than English have not been
-read by a native speaker. Tests have only been run on Windows so far.
+read by a native speaker. The tests also run on macOS and Ubuntu, but draw no window on a screen there.

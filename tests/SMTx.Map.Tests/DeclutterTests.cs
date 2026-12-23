@@ -59,7 +59,9 @@ public sealed class DeclutterTests
         }
     }
 
-    // The done test of phase 1: every region SMT shows is readable in the schematic layout.
+    // The done test of phase 1: every region SMT shows is readable in the schematic layout. The map uses the font of the system, and
+    // the limits were measured with the one of Windows. Others are wider, which Domain feels most: it
+    // leaves out up to 16% on macOS and 13% on Ubuntu. See docs/phase-1-results.md.
     [Theory]
     [InlineData(NameLanguage.English, 0.06, 1.6f)]
     [InlineData(NameLanguage.Japanese, 0.08, 2f)] // longer names
@@ -71,6 +73,13 @@ public sealed class DeclutterTests
             ? Shared.Geometries
             : new MapGeometrySet(Shared.Scene, new MapText(language, 1), new MapOptions()));
         navigator.Resize(new SKSize(1280, 800));
+        double limit = mostLeftOut;
+        if (!OperatingSystem.IsWindows())
+        {
+            (limit, closer) = (0.2, 2);
+        }
+
+        var problems = new List<string>();
         foreach (var region in Shared.Scene.Data.Regions.Where(r => !r.Hidden))
         {
             navigator.ShowRegion(region.Id, animate: false);
@@ -78,9 +87,20 @@ public sealed class DeclutterTests
             int[] systems = [.. Enumerable.Range(0, Shared.Scene.Systems.Length).Where(i => Shared.Scene.Systems[i].Region == region.Id)];
             int Unnamed(float at) => systems.Count(i => !navigator.Geometry.Names[i].IsShownAt(at) && !navigator.Geometry.Cards[i].IsShownAt(at));
 
-            Assert.True(navigator.Level >= DetailLevel.Region, $"{region.Name} opens at {navigator.Level}");
-            Assert.True(Unnamed(scale) <= systems.Length * mostLeftOut, $"{region.Name} leaves out {Unnamed(scale)} of {systems.Length} names");
-            Assert.True(Unnamed(scale * closer) == 0, $"{region.Name} still leaves out {Unnamed(scale * closer)} names one zoom step closer");
+            Check(navigator.Level >= DetailLevel.Region, $"{region.Name} opens at {navigator.Level}");
+            Check(Unnamed(scale) <= systems.Length * limit, $"{region.Name} leaves out {Unnamed(scale)} of {systems.Length} names");
+            Check(Unnamed(scale * closer) == 0, $"{region.Name} still leaves out {Unnamed(scale * closer)} names one zoom step closer");
+        }
+
+        // All at once, because the other systems are usually only seen in the build log.
+        Assert.True(problems.Count == 0, string.Join('\n', problems));
+
+        void Check(bool good, string problem)
+        {
+            if (!good)
+            {
+                problems.Add(problem);
+            }
         }
     }
 }
