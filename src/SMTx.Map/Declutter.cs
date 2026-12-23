@@ -59,6 +59,29 @@ public sealed class Declutter(MapLayout layout, float earliest, SKSize reach)
         return best;
     }
 
+    /// <summary>True if nothing is in the way of a box soon after the earliest scale.</summary>
+    public bool IsFree(int system, SKRect box) => FitsFrom(system, box, float.PositiveInfinity) <= earliest * 1.3f;
+
+    /// <summary>Moves a placed mark to the first box that is better and can be shown just as soon. It stays where it is if there is none.</summary>
+    public Placed Move(int system, SKRect from, ReadOnlySpan<SKRect> boxes, Func<SKRect, bool> isBetter)
+    {
+        var own = _placed[system]!;
+        int at = own.FindIndex(mark => mark.Box == from);
+        var before = own[at];
+        own.RemoveAt(at);
+        foreach (var box in boxes)
+        {
+            if (isBetter(box) && FitsFrom(system, box, float.PositiveInfinity) <= before.From)
+            {
+                before = before with { Box = box };
+                break;
+            }
+        }
+
+        own.Add(before);
+        return before;
+    }
+
     public Placed Place(int system, params ReadOnlySpan<SKRect> boxes)
     {
         var candidates = new (int, SKRect)[boxes.Length];

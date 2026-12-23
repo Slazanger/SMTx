@@ -1,13 +1,19 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SMTx.App.Alerts;
+using SMTx.App.Characters;
 using SMTx.App.Details;
 using SMTx.App.Find;
+using SMTx.App.GameLog;
+using SMTx.App.Intel;
+using SMTx.App.Live;
 using SMTx.App.Maps;
 using SMTx.App.Panels;
 using SMTx.App.Preferences;
 using SMTx.App.Regions;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
+using SMTx.App.Setup;
 using SMTx.Map;
 
 namespace SMTx.App.Shell;
@@ -20,19 +26,27 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly SettingsService _settings;
     private readonly SystemActions _actions;
 
-    public ShellViewModel(MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services, Capabilities device)
+    public ShellViewModel(MapWorkspace maps, LiveData live, AlertService alerts, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform)
     {
         _settings = settings;
         Navigation = navigation;
+        bool hasLogs = platform.Device.HasFlag(Capabilities.ClientLogs);
+        Sources = hasLogs ? new SourcesViewModel(live) : null;
         var actions = _actions = new SystemActions(maps, navigation, services, text => Notice = text);
         Panels = new PanelSet(
             [
-                MapViewModel.Info(maps, actions),
+                MapViewModel.Info(maps, actions, hasLogs),
                 RegionsViewModel.Info(maps, navigation),
-                DetailsViewModel.Info(maps, navigation, settings, actions),
-                PreferencesViewModel.Info(settings),
+                DetailsViewModel.Info(maps, live, navigation, settings, actions),
+                IntelViewModel.Info(live, maps, navigation, settings, services),
+                CharactersViewModel.Info(live, maps, navigation, settings),
+                GameLogViewModel.Info(live, settings),
+                AlertsViewModel.Info(alerts, settings),
+                SetupViewModel.Info(live, settings, services),
+                PreferencesViewModel.Info(settings, hasLogs),
             ],
-            device);
+            platform.Device);
+        NeedsSetup = hasLogs && settings.Current.Logs?.IsSetUp != true;
         PanelMenu = [.. Panels.Available.Select(panel => new PanelMenuItem(panel.Name(), panel.Icon, new RelayCommand(() => navigation.ShowPanel(panel.Id))))];
         Find = new FindViewModel(maps, navigation,
         [
@@ -73,7 +87,14 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     public FindViewModel Find { get; }
 
+    /// <summary>How the sources of live data are doing. Null where there are none.</summary>
+    public SourcesViewModel? Sources { get; }
+
     public IReadOnlyList<PanelMenuItem> PanelMenu { get; }
+
+    /// <summary>Nobody has chosen the logs and channels yet.</summary>
+    [ObservableProperty]
+    public partial bool NeedsSetup { get; private set; }
 
     [ObservableProperty]
     public partial bool IsFullScreen { get; set; }
@@ -94,6 +115,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         Panels.Dispose();
+        Sources?.Dispose();
         _actions.Dispose();
     }
 
@@ -114,6 +136,21 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void NormalText() => _settings.Change(s => s with { TextSize = 1 });
+
+    /// <summary>Opens the setup, where the player also finds it later.</summary>
+    [RelayCommand]
+    private void OpenSetup()
+    {
+        SkipSetup();
+        Navigation.ShowPanel(SetupViewModel.PanelId);
+    }
+
+    [RelayCommand]
+    private void SkipSetup()
+    {
+        NeedsSetup = false;
+        _settings.Change(s => s with { Logs = (s.Logs ?? new()) with { IsSetUp = true } });
+    }
 
     [RelayCommand]
     private void DismissNotice() => Notice = null;

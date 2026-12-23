@@ -43,12 +43,28 @@
           </DockPanel>
         </Button>
       </DockPanel>
+      <Border Name="SetupBar" DockPanel.Dock="Top" Padding="12,6" Background="{DynamicResource SystemControlBackgroundListLowBrush}" IsVisible="{Binding NeedsSetup}">
+        <WrapPanel ItemSpacing="8" LineSpacing="4">
+          <TextBlock Text="{x:Static res:Strings.SetupInvitation}" TextWrapping="Wrap" VerticalAlignment="Center" />
+          <Button Content="{x:Static res:Strings.SetupOpen}" Command="{Binding OpenSetupCommand}" />
+          <Button Content="{x:Static res:Strings.SetupLater}" Command="{Binding SkipSetupCommand}" />
+        </WrapPanel>
+      </Border>
       <Border DockPanel.Dock="Top" Padding="12,6" Background="{DynamicResource SystemControlBackgroundListLowBrush}" BorderThickness="0,0,0,2" BorderBrush="Orange"
               IsVisible="{Binding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
         <DockPanel>
           <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.Dismiss}" Command="{Binding DismissNoticeCommand}" />
           <SelectableTextBlock Name="NoticeText" Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center" />
         </DockPanel>
+      </Border>
+      <Border DockPanel.Dock="Bottom" Padding="10,3" IsVisible="{Binding Sources, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <Button Command="{Binding OpenSetupCommand}" Background="Transparent" Padding="4,1" HorizontalAlignment="Left">
+        <StackPanel Orientation="Horizontal" Spacing="6" DataContext="{Binding Sources}" Name="SourcesBar" ToolTip.Tip="{Binding Hint}">
+          <Path Width="10" Height="10" Stretch="Uniform" VerticalAlignment="Center" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}"
+                Fill="{Binding Colour, Converter={x:Static app:Converters.Brush}}" />
+          <TextBlock Name="SourcesText" Text="{Binding Text}" />
+        </StackPanel>
+        </Button>
       </Border>
       <docking:DockingLayout Name="Layout" />
     </DockPanel>

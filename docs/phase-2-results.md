@@ -1,0 +1,69 @@
+# Phase 2 results
+
+Measured on 23 December 2026 on the computer of [phase 1](phase-1-results.md): Windows 11, 60 Hz screen.
+
+## Speed of the map
+
+`dotnet run -c Release --project tools/SMTx.MapCheck -- speed`, 2400 x 1350 pixels, OpenGL, with 60 reports, four characters and a danger zone, one report coming
+and going four times a second. `speed-without-intel` is the same on an empty map.
+
+| | Frames/s | Slowest 5% of frames | Rebuilding, usual / slowest 5% | Without intel |
+|---|---|---|---|---|
+| Pan: whole map, region or close | 60 | 17.5 ms | 0.00 / 0.13 ms | none |
+| Zoom from the whole map to close and back | 60 | 17.4 ms | 1.9 / 3.0 ms | 2.0 / 3.1 ms |
+| The same, geographic | 60 | 17.5 ms | 0.7 / 2.0 ms | 0.7 / 1.7 ms |
+| Switching layout four times a second | 60 | 24.1 ms | 8.1 ms for each switch | 8.8 ms |
+
+A new report rebuilds the intel marks only, about 0.1 ms. Drawing takes 0.02 to 0.06 ms, 0.02 to 0.03 without intel.
+
+## Reading logs
+
+- With a real folder, the first look took about 90 ms and following 59 files took 0.3 to 1 ms per look, four times a second. The folders are listed only when they
+  change, and every 30 seconds to be sure. Listing them every second had cost 50 to 90 ms and 25 MB each time.
+- The parser was compared with SMT's rule on 14,100 different messages from real intel channels. They agree on most. The differences looked at were mostly words that SMT takes for systems.
+  None of those messages are in this repository.
+
+The whole app, following a folder in which nothing new was written, used 47 and 63 ms of processor time over five seconds and 280 MB of memory.
+
+## Readability
+
+If every system had a report at once, the badge of a neighbour would touch 4% of the names in the region view on Windows, and 11% with the wider font of Ubuntu. A system's own badge never covers its name.
+Shipping one font would make every system the same.
+
+## Made-up sessions
+
+`dotnet run --project tools/SMTx.MapCheck -- fake-session <new folder>` writes the logs of two invented characters. Choose that folder under "EVE logs and channels". It shows the whole way from a line in a
+log to the map, the feed and an alert, without EVE, on every system.
+
+## Beside SMT
+
+The test that ends this phase: a real session with SMT and SMTx reporting the same intel. It has not been done, because it needs EVE.
+
+1. Start SMT and SMTx. In SMTx, open Panels > EVE logs and channels. It must say "EVE logs: reading" and name the right folder.
+2. Give both the same channel filters. Under "Test", a message from the channel must appear.
+3. Fly for half an hour or more. Compare the intel lists and the marks on the map, and jump between systems with two characters.
+
+Expected differences: SMTx removes older marks after "clear", does not mark questions, and does not take ordinary words for systems.
+Write down any message that only one of them understood.
+
+## Chosen differences from SMT
+
+- Reports about the same system within five seconds sound once. Reports that name no system count as one place for this. The time can be set for each rule.
+- A rule for the danger zone also alerts when a report's distance is unknown, for example while the character is in a wormhole. It can be switched off in the rule.
+- A report without a known system plays the sound but does not flash the window, as SMT does. Flashing can be switched on in the rule.
+- A character found in the Local logs of the last 26 hours is listed as offline at its last place. SMT leaves out sessions from before downtime.
+- The details panel lists the reports about the selected system. SMT highlights them in its list while the mouse is over a system.
+- Characters cannot be removed from the list by hand.
+
+The comparison with SMT's source also found six faults, now fixed and most of them with a test: hostiles reported right after "clear" by the same player were lost, channels with a character such as ":" in
+the name were not read, filters did not look at the sender, short forms failed while no character had a place on the map, combat was marked on the map only if a rule alerted, and a log that failed to open twice was read again as new.
+
+## Not checked
+
+- A live EVE client: window titles, following the focused window, and the delay until an alert.
+- macOS and Linux desktops: finding the folder was tested on made-up folders only. Sound and speech there were never played. Without a list of windows, a character counts as online while the client wrote
+  something in the last hour, and the map does not follow the focused window.
+- Messages above EVE itself. Exclusive full screen will hide them.
+- Speech in languages other than English: this computer has English voices only, and the sound played instead.
+- Decloak alerts on clients in other languages: only the English texts are known.
+- The app's new texts in seven languages have not been read by native speakers.

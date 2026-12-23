@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="../../data/map.json" LogicalName="map.json" />
+    <EmbeddedResource Include="../../data/ships.json" LogicalName="ships.json" />
   </ItemGroup>
 
   <ItemGroup>

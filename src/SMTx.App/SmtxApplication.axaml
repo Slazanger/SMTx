@@ -5,6 +5,11 @@
              xmlns:maps="using:SMTx.App.Maps"
              xmlns:regions="using:SMTx.App.Regions"
              xmlns:details="using:SMTx.App.Details"
+             xmlns:intel="using:SMTx.App.Intel"
+             xmlns:chars="using:SMTx.App.Characters"
+             xmlns:log="using:SMTx.App.GameLog"
+             xmlns:alerts="using:SMTx.App.Alerts"
+             xmlns:setup="using:SMTx.App.Setup"
              xmlns:prefs="using:SMTx.App.Preferences"
              x:Class="SMTx.App.SmtxApplication"
              Name="SMTx"
@@ -13,6 +18,11 @@
     <DataTemplate DataType="maps:MapViewModel"><maps:MapView /></DataTemplate>
     <DataTemplate DataType="regions:RegionsViewModel"><regions:RegionsView /></DataTemplate>
     <DataTemplate DataType="details:DetailsViewModel"><details:DetailsView /></DataTemplate>
+    <DataTemplate DataType="intel:IntelViewModel"><intel:IntelView /></DataTemplate>
+    <DataTemplate DataType="chars:CharactersViewModel"><chars:CharactersView /></DataTemplate>
+    <DataTemplate DataType="log:GameLogViewModel"><log:GameLogView /></DataTemplate>
+    <DataTemplate DataType="alerts:AlertsViewModel"><alerts:AlertsView /></DataTemplate>
+    <DataTemplate DataType="setup:SetupViewModel"><setup:SetupView /></DataTemplate>
     <DataTemplate DataType="prefs:PreferencesViewModel"><prefs:PreferencesView /></DataTemplate>
   </Application.DataTemplates>
   <Application.Styles>

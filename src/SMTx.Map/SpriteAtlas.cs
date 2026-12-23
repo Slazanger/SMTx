@@ -114,6 +114,60 @@ internal sealed class SpriteAtlas : IDisposable
             canvas.Restore();
         });
 
+        AddBadge(Shapes.Badge, SKColors.White, null);
+        AddBadge(Shapes.HollowBadge, new SKColor(0xFF202020), null);
+        AddBadge(Shapes.ClearBadge, SKColors.White, "M7 12.5 L10.5 16 L17 8.5");
+
+        // Softer towards the edge, so that it is seen as light and not as another mark.
+        AddShape(Shapes.Glow, 48, 40, (canvas, box, paint) =>
+        {
+            canvas.Save();
+            canvas.Translate(box.MidX, box.MidY);
+            canvas.Scale(box.Width / 2, box.Height / 2);
+            paint.Shader = SKShader.CreateRadialGradient(default, 1, [SKColors.White, SKColors.White.WithAlpha(190), SKColors.White.WithAlpha(0)], [0, 0.45f, 1], SKShaderTileMode.Clamp);
+            canvas.DrawCircle(0, 0, 1, paint);
+            paint.Shader.Dispose();
+            canvas.Restore();
+        });
+        AddShape(Shapes.Ground, 48, 32, (canvas, box, paint) => canvas.DrawRoundRect(box, 9 * pixelScale, 9 * pixelScale, paint));
+
+        void AddBadge(string name, SKColor fill, string? sign) => AddShape(name, geometry.BadgeSize.Width, geometry.BadgeSize.Height, (canvas, box, paint) =>
+        {
+            float corner = box.Height / 2;
+            paint.Color = SKColors.Black;
+            canvas.DrawRoundRect(box, corner, corner, paint);
+            box.Inflate(-pixelScale, -pixelScale);
+            paint.Color = SKColors.White;
+            canvas.DrawRoundRect(box, corner - pixelScale, corner - pixelScale, paint);
+            if (fill != SKColors.White)
+            {
+                box.Inflate(-1.3f * pixelScale, -1.3f * pixelScale);
+                paint.Color = fill;
+                canvas.DrawRoundRect(box, corner - (2.3f * pixelScale), corner - (2.3f * pixelScale), paint);
+            }
+
+            if (sign is not null)
+            {
+                using var path = SKPath.ParseSvgPathData(sign);
+                canvas.Save();
+                canvas.Translate(box.MidX, box.MidY);
+                canvas.Scale(box.Height / 17);
+                canvas.Translate(-12, -12);
+                paint.Color = SKColors.Black;
+                paint.Style = SKPaintStyle.Stroke;
+                paint.StrokeWidth = 2.6f;
+                paint.StrokeCap = SKStrokeCap.Round;
+                canvas.DrawPath(path, paint);
+                canvas.Restore();
+            }
+        });
+
+        // Coloured when drawn, because the same number is needed on filled and on hollow badges.
+        foreach (string count in Enumerable.Range(1, MapGeometry.LargestCount).Select(n => $"{n}").Concat(["!", "?", $"{MapGeometry.LargestCount}+"]))
+        {
+            AddText(text, count, TextStyle.Value, SKColors.White, null);
+        }
+
         foreach (var system in geometry.Scene.Systems)
         {
             var colour = MapTheme.Of(system.Security, geometry.Options);
@@ -263,7 +317,8 @@ internal sealed class SpriteAtlas : IDisposable
 
     public static class Shapes
     {
-        public const string Dot = "dot", SquareDot = "square dot", Pill = "pill", SquarePill = "square pill", Card = "card", CardBar = "card bar";
+        public const string Dot = "dot", SquareDot = "square dot", Pill = "pill", SquarePill = "square pill", Card = "card", CardBar = "card bar",
+            Badge = "badge", HollowBadge = "hollow badge", ClearBadge = "clear badge", Glow = "glow", Ground = "ground";
 
         public static string Icon(MarkerIcon icon) => $"icon {icon}";
 

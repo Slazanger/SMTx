@@ -1,0 +1,121 @@
+using System.Globalization;
+using SMTx.App.Live;
+using SMTx.App.Resources;
+using SMTx.App.Settings;
+using SMTx.Core.Alerts;
+using SMTx.Core.ClientLogs;
+using SMTx.Core.Intel;
+using SMTx.Core.Maps;
+
+namespace SMTx.App.Alerts;
+
+/// <summary>Shows a message over other windows, also over a game in a window.</summary>
+public interface INotifier
+{
+    /// <param name="open">What to do when the player clicks it.</param>
+    void Notify(string title, string text, bool isUrgent, Action open);
+}
+
+/// <summary>Turns news into sounds, messages, flashing and speech, as the player's rules say. Use it on the UI thread.</summary>
+public sealed class AlertService : IDisposable
+{
+    private readonly LiveData _live;
+    private readonly SettingsService _settings;
+    private readonly Platform _platform;
+    private readonly INotifier? _notifier;
+    private readonly Navigation _navigation;
+    private readonly Func<SystemId, string> _nameOf;
+    private readonly Func<nint> _window;
+    private readonly AlertEngine _engine = new();
+
+    /// <param name="nameOf">The name of a system in the player's language.</param>
+    /// <param name="window">The main window, for flashing. 0 if there is none.</param>
+    public AlertService(
+        LiveData live, SettingsService settings, Platform platform, INotifier? notifier, Navigation navigation, Func<SystemId, string> nameOf, Func<nint> window)
+    {
+        (_live, _settings, _platform, _notifier, _navigation, _nameOf, _window) = (live, settings, platform, notifier, navigation, nameOf, window);
+        live.Reported += OnReported;
+        live.GameEvent += OnGameEvent;
+    }
+
+    /// <summary>Raised for every alert, after it was carried out.</summary>
+    public event Action<Alert>? Alerted;
+
+    /// <summary>What this device can do. Actions that are missing here are not offered.</summary>
+    public AlertActions Possible => (_platform.Sounds is null ? 0 : AlertActions.Sound) | (_notifier is null ? 0 : AlertActions.Notification)
+        | (_platform.Flasher is null ? 0 : AlertActions.Flash) | (_platform.Speaker is null ? 0 : AlertActions.Speech);
+
+    private AlertSettings Settings => _settings.Current.Alerts ?? new();
+
+    public void PlaySound(string sound) => _platform.Sounds?.Play(Sounds.Make(sound, Settings.Volume));
+
+    public void Dispose()
+    {
+        _live.Reported -= OnReported;
+        _live.GameEvent -= OnGameEvent;
+    }
+
+    private void OnReported(IntelReport report)
+    {
+        var online = _live.Characters.Where(character => character.IsOnline).Select(character => new AlertCharacter(
+            character.Name, character.System, _live.SettingsOf(character.Name) is { DangerZone: true } settings ? settings.DangerJumps : null,
+            system => _live.JumpsBetween(character.System, system))).ToList();
+        CarryOut(_engine.On(report, Settings.ActiveRules, online, _live.Now));
+    }
+
+    private void OnGameEvent(GameLine line)
+    {
+        var alert = _engine.On(line, Settings.ActiveRules, _live.Characters.FirstOrDefault(character => character.Name == line.Listener)?.System, _live.Now);
+        // The mark on the map does not wait for a rule: it is there when the player looks.
+        if (!line.IsOld && AlertEngine.TriggerOf(line) is not null)
+        {
+            _live.Warn(line.Listener);
+        }
+
+        CarryOut(alert);
+    }
+
+    private void CarryOut(Alert? alert)
+    {
+        if (alert is null)
+        {
+            return;
+        }
+
+        var text = AlertText.Of(alert, _nameOf);
+        bool aloud = !Settings.Muted && Settings.Volume > 0;
+        bool spoken = aloud && alert.Actions.HasFlag(AlertActions.Speech) && _platform.Speaker?.Speak(text.Speech, Settings.Volume, Strings.Culture ?? CultureInfo.CurrentUICulture) == true;
+
+        // Where nothing can speak, a sound is better than silence.
+        if (aloud && (alert.Actions.HasFlag(AlertActions.Sound) || (alert.Actions.HasFlag(AlertActions.Speech) && !spoken)))
+        {
+            PlaySound(alert.Sound);
+        }
+
+        if (alert.Actions.HasFlag(AlertActions.Flash) && _window() is not 0 and var window)
+        {
+            _platform.Flasher?.Flash(window);
+        }
+
+        if (alert.Actions.HasFlag(AlertActions.Notification))
+        {
+            _notifier?.Notify(text.Title, text.Text, alert.Trigger != AlertTrigger.Report, () => Open(alert));
+        }
+
+        Alerted?.Invoke(alert);
+    }
+
+    private void Open(Alert alert)
+    {
+        if (alert.Line is { } line)
+        {
+            _live.Activate(line.Listener);
+            _live.ClearWarning(line.Listener);
+        }
+
+        if (alert.System is { } system)
+        {
+            _navigation.ShowSystem(system);
+        }
+    }
+}

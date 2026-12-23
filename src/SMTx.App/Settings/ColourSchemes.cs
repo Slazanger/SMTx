@@ -25,6 +25,10 @@ public static class ThemeColours
         new("constellationHighlight", () => Strings.ColourConstellationHighlight, t => t.ConstellationHighlight, (t, c) => t with { ConstellationHighlight = c }),
         new("card", () => Strings.ColourCard, t => t.CardFill, (t, c) => t with { CardFill = c }),
         new("cardOutline", () => Strings.ColourCardOutline, t => t.CardOutline, (t, c) => t with { CardOutline = c }),
+        new("hostile", () => Strings.ColourHostile, t => t.Hostile, (t, c) => t with { Hostile = c }),
+        new("clear", () => Strings.ColourClear, t => t.Clear, (t, c) => t with { Clear = c }),
+        new("character", () => Strings.ColourCharacter, t => t.Character, (t, c) => t with { Character = c }),
+        new("dangerZone", () => Strings.ColourDangerZone, t => t.DangerZone, (t, c) => t with { DangerZone = c }),
         new("selection", () => Strings.ColourSelection, t => t.Selection, (t, c) => t with { Selection = c }),
         new("hover", () => Strings.ColourHover, t => t.Hover, (t, c) => t with { Hover = c }),
     ];

@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:chars="using:SMTx.App.Characters"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Characters.CharactersView"
+             x:DataType="chars:CharactersViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="12" Spacing="8">
+      <TextBlock Text="{x:Static res:Strings.NoCharacters}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding IsEmpty}" />
+      <ItemsControl Name="CharacterList" ItemsSource="{Binding Items}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="chars:CharacterItem">
+            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SystemControlBackgroundBaseLowBrush}" Padding="0,8">
+              <StackPanel Spacing="6">
+                <WrapPanel ItemSpacing="8">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Text="{x:Static res:Strings.ActiveCharacter}" IsVisible="{Binding IsActive}" />
+                  <TextBlock Text="{Binding Place}" Opacity="0.7" TextWrapping="Wrap" />
+                </WrapPanel>
+                <WrapPanel ItemSpacing="8" LineSpacing="4">
+                  <Button Content="{x:Static res:Strings.FollowOnMap}" Command="{Binding FollowCommand}" />
+                  <Button Content="{x:Static res:Strings.ClearWarning}" Command="{Binding ClearWarningCommand}" IsVisible="{Binding HasWarning}" />
+                </WrapPanel>
+                <WrapPanel ItemSpacing="8" LineSpacing="4">
+                  <CheckBox IsChecked="{Binding DangerZone}"><TextBlock Text="{x:Static res:Strings.DangerZoneJumps}" TextWrapping="Wrap" /></CheckBox>
+                  <NumericUpDown Value="{Binding DangerJumps}" Minimum="0" Maximum="{x:Static chars:CharacterItem.MostJumps}" Increment="1" FormatString="0" Width="120"
+                                 IsEnabled="{Binding DangerZone}" AutomationProperties.Name="{x:Static res:Strings.DangerZoneJumps}" />
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

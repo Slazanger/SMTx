@@ -1,6 +1,8 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.Input;
 using SkiaSharp;
+using SMTx.App.Intel;
+using SMTx.App.Live;
 using SMTx.App.Maps;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
@@ -20,27 +22,36 @@ public sealed record Neighbour(string Name, string Security, SKColor Colour, SKC
 public sealed partial class DetailsViewModel : PanelViewModel
 {
     private readonly MapWorkspace _maps;
+    private readonly LiveData _live;
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
 
-    public DetailsViewModel(string id, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions)
+    public DetailsViewModel(string id, MapWorkspace maps, LiveData live, Navigation navigation, SettingsService settings, SystemActions actions)
         : base(id)
     {
-        (_maps, _navigation, _settings, Actions) = (maps, navigation, settings, actions);
+        (_maps, _live, _navigation, _settings, Actions) = (maps, live, navigation, settings, actions);
         navigation.SelectionChanged += OnSelectionChanged;
         settings.Changed += OnSettingsChanged;
+        live.IntelChanged += OnIntelChanged;
         OnDispose(() =>
         {
             navigation.SelectionChanged -= OnSelectionChanged;
             settings.Changed -= OnSettingsChanged;
+            live.IntelChanged -= OnIntelChanged;
         });
+
+        void OnIntelChanged()
+        {
+            OnPropertyChanged(nameof(Reports));
+            OnPropertyChanged(nameof(HasReports));
+        }
 
         void OnSelectionChanged() => OnPropertyChanged(string.Empty);
         void OnSettingsChanged(AppSettings before) => OnPropertyChanged(nameof(Neighbours));
     }
 
-    public static PanelInfo Info(MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions) => new(
-        "details", () => Strings.PanelDetails, Icons.Details, id => new DetailsViewModel(id, maps, navigation, settings, actions));
+    public static PanelInfo Info(MapWorkspace maps, LiveData live, Navigation navigation, SettingsService settings, SystemActions actions) => new(
+        "details", () => Strings.PanelDetails, Icons.Details, id => new DetailsViewModel(id, maps, live, navigation, settings, actions));
 
     public SystemActions Actions { get; }
 
@@ -63,6 +74,15 @@ public sealed partial class DetailsViewModel : PanelViewModel
                 new RelayCommand(() => _navigation.ShowSystem(other.Id)));
         }),
     ];
+
+    /// <summary>What was said about this system in the last hour, the newest first.</summary>
+    public IReadOnlyList<Fact> Reports => _navigation.Selected is not { } id ? [] :
+    [
+        .. _live.Intel.Reports.Where(report => report.Places.Any(place => place.System == id)).Reverse()
+            .Select(report => new Fact($"{report.Time.ToLocalTime().ToString("t", Strings.Culture)} · {IntelViewModel.StateOf(report)}", string.Join("\n", report.Messages.Select(message => message.Text)))),
+    ];
+
+    public bool HasReports => Reports.Count > 0;
 
     private SolarSystem? System => _navigation.Selected is { } id ? _maps.Data.Find(id) : null;
 

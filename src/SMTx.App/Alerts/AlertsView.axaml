@@ -1,0 +1,69 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:alerts="using:SMTx.App.Alerts"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Alerts.AlertsView"
+             x:DataType="alerts:AlertsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="12" Spacing="10" MaxWidth="560" HorizontalAlignment="Stretch">
+      <TextBlock Text="{x:Static res:Strings.Volume}" TextWrapping="Wrap" />
+      <Slider Name="VolumeSlider" Minimum="0" Maximum="100" Value="{Binding Volume}" AutomationProperties.Name="{x:Static res:Strings.Volume}" />
+      <WrapPanel ItemSpacing="8" LineSpacing="4">
+        <Button Content="{x:Static res:Strings.TrySound}" Command="{Binding TrySoundCommand}" />
+        <CheckBox IsChecked="{Binding Muted}"><TextBlock Text="{x:Static res:Strings.Mute}" TextWrapping="Wrap" /></CheckBox>
+      </WrapPanel>
+      <ItemsControl Name="RuleList" ItemsSource="{Binding Rules}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="alerts:RuleItem">
+            <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource SystemControlBackgroundBaseLowBrush}" Padding="0,8" Margin="0,4">
+              <StackPanel Spacing="6">
+                <DockPanel>
+                  <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding IsOn}" OnContent="" OffContent="" AutomationProperties.Name="{Binding Trigger.Name}" />
+                  <TextBlock Text="{Binding Trigger.Name}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </DockPanel>
+                <WrapPanel ItemSpacing="12" IsVisible="{Binding IsOn}">
+                  <CheckBox IsChecked="{Binding PlaysSound}" IsVisible="{Binding CanPlaySound}"><TextBlock Text="{x:Static res:Strings.ActionSound}" TextWrapping="Wrap" /></CheckBox>
+                  <CheckBox IsChecked="{Binding Notifies}" IsVisible="{Binding CanNotify}"><TextBlock Text="{x:Static res:Strings.ActionNotification}" TextWrapping="Wrap" /></CheckBox>
+                  <CheckBox IsChecked="{Binding Flashes}" IsVisible="{Binding CanFlash}"><TextBlock Text="{x:Static res:Strings.ActionFlash}" TextWrapping="Wrap" /></CheckBox>
+                  <CheckBox IsChecked="{Binding Speaks}" IsVisible="{Binding CanSpeak}"><TextBlock Text="{x:Static res:Strings.ActionSpeech}" TextWrapping="Wrap" /></CheckBox>
+                </WrapPanel>
+                <Expander Header="{x:Static res:Strings.RuleDetails}" HorizontalAlignment="Stretch" IsVisible="{Binding IsOn}">
+                  <StackPanel Spacing="8">
+                    <TextBlock Text="{x:Static res:Strings.RuleWhen}" TextWrapping="Wrap" />
+                    <ComboBox ItemsSource="{Binding Triggers}" SelectedItem="{Binding Trigger}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.RuleWhen}" />
+                    <StackPanel Spacing="8" IsVisible="{Binding IsReport}">
+                      <TextBlock Text="{x:Static res:Strings.RuleWhere}" TextWrapping="Wrap" />
+                      <ComboBox ItemsSource="{Binding Areas}" SelectedItem="{Binding Area}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.RuleWhere}" />
+                      <NumericUpDown Value="{Binding Jumps}" Minimum="0" Maximum="50" FormatString="0" HorizontalAlignment="Left" MinWidth="140" IsVisible="{Binding HasJumps}"
+                                     AutomationProperties.Name="{x:Static res:Strings.AreaJumps}" />
+                      <CheckBox IsChecked="{Binding AlsoUnknown}" IsVisible="{Binding HasArea}"><TextBlock Text="{x:Static res:Strings.AlsoUnknown}" TextWrapping="Wrap" /></CheckBox>
+                    </StackPanel>
+                    <StackPanel Spacing="8" IsVisible="{Binding NeedsSound}">
+                      <TextBlock Text="{x:Static res:Strings.ActionSound}" TextWrapping="Wrap" />
+                      <WrapPanel ItemSpacing="8" LineSpacing="4">
+                        <ComboBox ItemsSource="{Binding SoundChoices}" SelectedItem="{Binding Sound}" MinWidth="140" AutomationProperties.Name="{x:Static res:Strings.ActionSound}" />
+                        <Button Content="{x:Static res:Strings.TrySound}" Command="{Binding TryCommand}" />
+                      </WrapPanel>
+                    </StackPanel>
+                    <TextBlock Text="{x:Static res:Strings.QuietSeconds}" TextWrapping="Wrap" />
+                    <NumericUpDown Value="{Binding QuietSeconds}" Minimum="0" Maximum="3600" Increment="5" FormatString="0" HorizontalAlignment="Left" MinWidth="140"
+                                   AutomationProperties.Name="{x:Static res:Strings.QuietSeconds}" />
+                    <TextBlock Text="{x:Static res:Strings.RuleTexts}" TextWrapping="Wrap" />
+                    <TextBox Text="{Binding Texts, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True" AutomationProperties.Name="{x:Static res:Strings.RuleTexts}" />
+                    <TextBlock Text="{x:Static res:Strings.RuleCharacters}" TextWrapping="Wrap" />
+                    <TextBox Text="{Binding Characters, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True" AutomationProperties.Name="{x:Static res:Strings.RuleCharacters}" />
+                    <Button Content="{x:Static res:Strings.RemoveRule}" Command="{Binding RemoveCommand}" />
+                  </StackPanel>
+                </Expander>
+              </StackPanel>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+      <WrapPanel ItemSpacing="8" LineSpacing="4">
+        <Button Content="{x:Static res:Strings.AddRule}" Command="{Binding AddRuleCommand}" />
+        <Button Content="{x:Static res:Strings.ResetRules}" Command="{Binding ResetRulesCommand}" ToolTip.Tip="{x:Static res:Strings.ResetRulesHint}" />
+      </WrapPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -8,6 +8,8 @@ It combines the two sources below ([decision 0007](../docs/decisions/0007-map-da
 - `authored/`: what the export does not have. Each row starts with an ID; the name beside it is for the reader. An unknown ID stops the build, and a changed
   name is reported. Texts cannot contain commas.
 
+`ships.json` holds the names and classes of ships, for reading intel. It is built by the same command from the same export.
+
 Names are in every language of the export (`en`, `de`, `es`, `fr`, `ja`, `ko`, `ru`, `zh`). `map.json` holds only the ones that differ from English. The build stops if CCP drops
 a language or adds one.
 
@@ -18,4 +20,5 @@ a language or adds one.
 | `points-of-interest.csv` | Trade hubs, monuments and landmarks | SMT `8eebc98`, with spelling corrected. Translations: SMTx, not checked by native speakers |
 | `hidden-regions.csv` | Regions in the export that players cannot enter | SMTx |
 | `region-factions.csv` | The faction of a region where the export has none or the wrong one | SMT `8eebc98` and the owners of the NPC stations there |
+| `ship-nicknames.csv` | What players call ships in chat | SMTx |
 | `layout-corrections.csv` | Systems to move in the schematic layout, in the units of `map.json` | SMTx. Empty so far |

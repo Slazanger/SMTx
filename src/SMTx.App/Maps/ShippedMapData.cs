@@ -1,14 +1,23 @@
 using SMTx.Core.Maps;
+using SMTx.Core.Ships;
 
 namespace SMTx.App.Maps;
 
-/// <summary>The map data that is built into the app.</summary>
+/// <summary>The map and ship data that is built into the app.</summary>
 public static class ShippedMapData
 {
     public static MapData Load()
     {
-        using var stream = typeof(ShippedMapData).Assembly.GetManifestResourceStream("map.json")
-            ?? throw new InvalidDataException("The app was built without its map data.");
+        using var stream = Open("map.json");
         return MapDataFile.Read(stream);
     }
+
+    public static ShipData LoadShips()
+    {
+        using var stream = Open("ships.json");
+        return ShipData.Read(stream);
+    }
+
+    private static Stream Open(string name) =>
+        typeof(ShippedMapData).Assembly.GetManifestResourceStream(name) ?? throw new InvalidDataException($"The app was built without {name}.");
 }

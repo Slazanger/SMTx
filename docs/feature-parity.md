@@ -9,7 +9,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Universe map | 1 | done |
 | Switch between schematic and geographic layouts, per map panel (new) | 1 | done |
 | Exits to neighbouring regions | 1 | done: labels at the gate instead of the neighbour's systems |
-| Zoom levels, with a fixed place for each kind of mark (new) | 1 | done for the marks that exist. Places for hostiles and characters come with phase 2 |
+| Zoom levels, with a fixed place for each kind of mark (new) | 1 | done for the marks that exist |
 | Lenses: intel (2), ratting and sovereignty (3), travel (4), saved custom lenses, extra value as text or background colour (new) | 2-4 | - |
 | Constellation layer: names, borders, highlight, search and totals (new) | 1, totals 3 | done, without totals |
 | Yasna Zakh map | 1 | done: a region like the others |
@@ -22,14 +22,14 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Right-click menu: copy name, in-game link, Dotlan, zKillboard, show in universe | 1 | done: also selects the system |
 | Custom colour schemes | 1 | done: several of the player's own |
 | **Characters and intel** | | |
-| Characters and location from Local chat logs | 2 | - |
-| Follow the active character; switch with the focused EVE window | 2 | - |
-| Intel channels, clear, ignore and alert filters | 2 | - |
-| Intel on the map with fresh, stale and historic ages | 2 | - |
-| Danger zone per character | 2 | - |
-| Alert sound, volume and window flash | 2 | - |
-| Game log panel; decloak and combat notifications | 2 | - |
-| Clear old EVE logs | 2 | - |
+| Characters and location from Local chat logs | 2 | done. Online means an open EVE window on Windows, and a log written in the last hour elsewhere |
+| Follow the active character; switch with the focused EVE window | 2 | done on Windows. Switching with the window is open on macOS (needs the screen recording permission) and Linux (Wayland does not allow it). On from the start, unlike SMT |
+| Intel channels, clear, ignore and alert filters | 2 | done: "clear" also ends older reports, and questions such as "status" show in the feed but do not alert |
+| Intel on the map with fresh, stale and historic ages | 2 | done: with the number of hostiles |
+| Danger zone per character | 2 | done |
+| Alert sound, volume and window flash | 2 | done on Windows. Three sounds of its own. Sound is untested on macOS and Linux, and flashing is open there |
+| Game log panel; decloak and combat notifications | 2 | done: one alert for each fight, for damage taken only. Decloaking is only recognised in English, as in SMT |
+| Clear old EVE logs | 2 | done: asks first, with a choice of age |
 | **Live data** | | |
 | EVE sign-in, several characters, portraits | 3 | - |
 | Location and online status from ESI | 3 | - |
@@ -62,7 +62,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | **App** | | |
 | Dockable panels, saved layout, reset | 1 | done |
 | Every language of CCP's export: English, German, Spanish, French, Japanese, Korean, Russian, Simplified Chinese (SMT has two) | 1, then with each feature | done. The app's own texts still need checking by native speakers |
-| Preferences | 1 on, with each feature | wip: map, colours, text size and language |
+| Preferences | 1 on, with each feature | wip: map, reports and characters, colours, text size and language |
 | Text size; turn off route and jump bridge animations | 1, animations 4 | wip: text size |
 | Full screen | 1 | done |
 | Always on top, minimise and close to tray | 6 | - |
@@ -76,12 +76,12 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Feature | Phase | Status |
 |---|---|---|
 | Quick command box: one shortcut to find a system, change lens or set a destination. Commands arrive with their features | 1 on | wip: finds places, opens panels, layout and text size |
-| Data status: whether logs, ESI, zKillboard and EVE-Scout are working, and how old their data is | 2, grows with each source | - |
-| First-run setup: find the log folder, choose intel channels, and test that a message arrives | 2 | - |
-| Spoken alerts, such as "three hostiles, two jumps" | 2 | - |
-| Alert rules: what happened, how near to which characters, what to do (sound, notification), and how long before repeating | 2 | - |
-| Structured intel: pilots, ships, gates, counts, "clear" and "no visual", following a report across several messages | 2 | - |
-| Nearby feed: intel and kills near the player's characters in one list, with sorting and filters | 2, kills 3 | - |
+| Data status: whether logs, ESI, zKillboard and EVE-Scout are working, and how old their data is | 2, grows with each source | done for the logs |
+| First-run setup: find the log folder, choose intel channels, and test that a message arrives | 2 | done |
+| Spoken alerts, such as "three hostiles, two jumps" | 2 | done on Windows, in languages that have a voice installed. Untested on macOS and Linux |
+| Alert rules: what happened, how near to which characters, what to do (sound, notification), and how long before repeating | 2 | done |
+| Structured intel: pilots, ships, gates, counts, "clear" and "no visual", following a report across several messages | 2 | done |
+| Nearby feed: intel and kills near the player's characters in one list, with sorting and filters | 2, kills 3 | done for intel |
 | Gate camps: marked from recent kills at one gate, noting smartbombs and bubbles | 3 | - |
 | Roaming gangs: the same pilots across several kills, drawn as a path | 3 | - |
 | Bookmarks: the player's own colour and note on a system, with optional alerts | 3 | - |

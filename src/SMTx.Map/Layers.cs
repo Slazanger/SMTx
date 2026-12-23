@@ -8,6 +8,8 @@ namespace SMTx.Map;
 public sealed record MapFrame(
     MapGeometrySet Geometries, LayoutKind Layout, MapTheme Theme, MapCamera Camera, float PixelScale, bool Zooming = false, int Selected = -1, int Hovered = -1)
 {
+    public LiveMarks Live { get; init; } = LiveMarks.None;
+
     public MapGeometry Geometry => Geometries[Layout];
 }
 
@@ -46,9 +48,16 @@ internal abstract class MapLayer : IDisposable
         _madeFrom = frame;
     }
 
-    public abstract void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain);
+    /// <summary>Draws what lies under every system.</summary>
+    public virtual void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain)
+    {
+    }
 
-    public void Dispose() => DisposeMeshes();
+    public virtual void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain)
+    {
+    }
+
+    public virtual void Dispose() => DisposeMeshes();
 
     protected virtual bool NeedsItems(MapFrame before, MapFrame now) => before.Geometry != now.Geometry || before.Theme != now.Theme;
 
@@ -115,7 +124,7 @@ internal sealed class GateLayer : MapLayer
         SKPoint At(int step) => new(a.X + ((b.X - a.X) * step / count), a.Y + ((b.Y - a.Y) * step / count));
     }
 
-    public override void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _mesh?.Draw(canvas, plain);
+    public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _mesh?.Draw(canvas, plain);
 
     protected override void MakeItems(MapFrame frame, SpriteAtlas atlas) => _mesh = new LineMesh(Items(frame.Geometry, frame.Theme));
 
@@ -171,7 +180,7 @@ internal sealed class ConstellationLayer : MapLayer
         return [.. lines];
     }
 
-    public override void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain)
+    public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain)
     {
         if (_bordersShown)
         {

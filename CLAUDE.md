@@ -10,8 +10,8 @@ intel companion for EVE Online. SMT is a Windows-only WPF app. SMTx keeps its id
 
 ## Status
 
-Phase 1, the map, is built: the map with both layouts, docking panels, search, details, colour schemes and eight languages. It has only been checked on Windows.
-Phase 2, live intel, is next. Measurements and gaps: [phase 0](docs/phase-0-results.md), [phase 1](docs/phase-1-results.md).
+Phase 1, the map, is built: the map with both layouts, docking panels, search, details, colour schemes and eight languages. Phase 2, live intel, is built: log reading, characters, structured intel on the map, alerts, and the panels for them. Both have only been checked on Windows, and phase 2 not yet
+beside a running EVE client. Phase 3, live data, is next. Measurements and gaps: [phase 0](docs/phase-0-results.md), [phase 1](docs/phase-1-results.md), [phase 2](docs/phase-2-results.md).
 
 ## Commands
 
@@ -27,6 +27,7 @@ dotnet run --project tools/SMTx.Build -- data --update    # the same, from CCP's
 
 dotnet run -c Release --project tools/SMTx.MapCheck -- pictures Domain Stain  # draws regions without a window
 dotnet run -c Release --project tools/SMTx.MapCheck -- speed                  # times the map in a window
+dotnet run -c Release --project tools/SMTx.MapCheck -- fake-session <folder>  # made-up EVE logs, to try live intel without EVE
 ```
 
 The SDK version is in `global.json`. Visual Studio needs to be 2026: 2022 cannot load that SDK. The tests and tools also need the .NET 10 runtime. After changing a package version, run `dotnet restore SMTx.slnx` and

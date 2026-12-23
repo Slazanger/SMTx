@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:intel="using:SMTx.App.Intel"
+             xmlns:imm="using:System.Collections.Immutable"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Intel.IntelView"
+             x:DataType="intel:IntelViewModel">
+  <DockPanel>
+    <WrapPanel DockPanel.Dock="Top" Margin="8" ItemSpacing="8" LineSpacing="4">
+      <ComboBox Name="DistanceBox" ItemsSource="{Binding Distances}" SelectedItem="{Binding Distance}" DisplayMemberBinding="{Binding Name}"
+                AutomationProperties.Name="{x:Static res:Strings.AnyDistance}" />
+      <CheckBox Name="NearestBox" IsChecked="{Binding NearestFirst}"><TextBlock Text="{x:Static res:Strings.NearestFirst}" TextWrapping="Wrap" /></CheckBox>
+      <CheckBox Name="QuietBox" IsChecked="{Binding HideQuiet}"><TextBlock Text="{x:Static res:Strings.HideQuiet}" TextWrapping="Wrap" /></CheckBox>
+      <Button Content="{x:Static res:Strings.ClearList}" Command="{Binding ClearCommand}" ToolTip.Tip="{x:Static res:Strings.ClearIntelHint}" />
+    </WrapPanel>
+    <Panel>
+      <TextBlock Name="EmptyText" Margin="12" Text="{Binding Empty}" TextWrapping="Wrap" Opacity="0.7"
+                 IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <ScrollViewer>
+        <ItemsControl Name="ReportList" ItemsSource="{Binding Items}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="intel:IntelItem">
+              <Button Command="{Binding Show}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="Transparent" Padding="8,5"
+                      Classes.hostile="{Binding IsHostile}" Classes.clear="{Binding IsClear}" Classes.old="{Binding IsOld}" BorderThickness="3,0,0,0">
+                <StackPanel Spacing="2">
+                  <WrapPanel ItemSpacing="8">
+                    <TextBlock Text="{Binding Time}" Opacity="0.7" />
+                    <TextBlock Text="{Binding Place}" FontWeight="Bold" TextWrapping="Wrap" IsVisible="{Binding Place, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Text="{Binding State}" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding Distance}" TextWrapping="Wrap" IsVisible="{Binding Distance, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  </WrapPanel>
+                  <ItemsControl ItemsSource="{Binding Lines}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="{x:Type imm:ImmutableArray, x:TypeArguments=intel:IntelWord}">
+                        <intel:IntelText Words="{Binding}" TextWrapping="Wrap" />
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <WrapPanel ItemSpacing="8">
+                    <TextBlock Opacity="0.6" TextWrapping="Wrap"><Run Text="{Binding Sender, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Channel, Mode=OneWay}" /></TextBlock>
+                    <Button Content="{x:Static res:Strings.OpenLink}" Command="{Binding OpenLink}" IsVisible="{Binding HasLink}" Padding="6,1" />
+                  </WrapPanel>
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+          <ItemsControl.Styles>
+            <Style Selector="Button.hostile"><Setter Property="BorderBrush" Value="#FFFF4B4B" /></Style>
+            <Style Selector="Button.clear"><Setter Property="BorderBrush" Value="#FF4CC76A" /></Style>
+            <Style Selector="Button.old"><Setter Property="Opacity" Value="0.7" /></Style>
+            <Style Selector="Button:disabled /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" /></Style>
+          </ItemsControl.Styles>
+        </ItemsControl>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>

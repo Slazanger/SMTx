@@ -34,6 +34,9 @@ public sealed class MapGeometry
     /// <summary>The room for the arrow at the start of an exit label. Drawn, because not every system font has arrows.</summary>
     public const float ExitArrow = 12;
 
+    /// <summary>With more hostiles than this, the badge only says that there are more.</summary>
+    public const int LargestCount = 99;
+
     internal const float Gap = 2;
     private const float FarGate = 4, IconSize = 10;
 
@@ -48,6 +51,7 @@ public sealed class MapGeometry
 
         float region = DetailLevels.StartOf(DetailLevel.Region, Layout), close = DetailLevels.StartOf(DetailLevel.Close, Layout);
         PillSize = new SKSize(MathF.Ceiling(text.Measure("-0.0", TextStyle.Value).Width) + 7, text.LineHeight(TextStyle.Value) + 2);
+        BadgeSize = new SKSize(MathF.Ceiling(text.Measure($"{LargestCount}", TextStyle.Value).Width) + 6, text.LineHeight(TextStyle.Value) + 1);
         CardBar = PillSize.Width + 2;
         CardSize = new SKSize(CardBar + (92 * text.Size), text.LineHeight(TextStyle.SystemName) + text.LineHeight(TextStyle.CardDetail) + 12);
         var pill = Centred(PillSize);
@@ -71,6 +75,7 @@ public sealed class MapGeometry
         var pills = new Declutter(Layout, region, reach);
         var cards = new Declutter(Layout, close, reach);
         var beside = new Declutter(Layout, region, reach);
+        var badges = new Declutter(Layout, region, reach);
         foreach (int i in order)
         {
             float cardFrom = cards.Place(i, card).From, pillFrom = Math.Min(pills.Place(i, pill).From, cardFrom);
@@ -78,12 +83,31 @@ public sealed class MapGeometry
             Pills[i] = new Mark(pill, pillFrom, cardFrom);
             Dots[i] = new Mark(dot, 0, pillFrom);
             beside.Add(i, WithIcons(i, pill), 0);
+
+            // Always kept free, so that nothing moves when a report comes in.
+            cards.Add(i, BadgeBox(i, card), cardFrom);
         }
 
         foreach (int i in order)
         {
+            // Away from where a neighbour's hostiles would show, but not at the price of a name that is not there at all.
             var name = beside.Place(i, NamePlaces(i, WithIcons(i, pill)));
             Names[i] = new Mark(name.Box, Math.Min(name.From, Cards[i].From), Cards[i].From);
+        }
+
+        foreach (int i in order)
+        {
+            badges.Add(i, BadgeBox(i, pill), 0);
+        }
+
+        // Then away from where a neighbour's hostiles would show, if that costs no name anything. Being there comes first.
+        foreach (int i in order)
+        {
+            if (!badges.IsFree(i, Names[i].Box) && Names[i].From < Cards[i].From)
+            {
+                var name = beside.Move(i, Names[i].Box, NamePlaces(i, WithIcons(i, pill)), box => badges.IsFree(i, box));
+                Names[i] = new Mark(name.Box, name.From, Cards[i].From);
+            }
         }
 
         Exits = FindExits(beside, cards, pill, card);
@@ -112,6 +136,9 @@ public sealed class MapGeometry
     public MapOptions Options { get; }
 
     public SKSize PillSize { get; }
+
+    /// <summary>The size of the badge with the number of hostiles.</summary>
+    public SKSize BadgeSize { get; }
 
     public SKSize CardSize { get; }
 
@@ -159,6 +186,17 @@ public sealed class MapGeometry
         float size = IconSize * Text.Size;
         return SKRect.Create(body.MidX - (shown * size / 2) + (index * size), body.Bottom - (size * 0.3f), size, size);
     }
+
+    /// <summary>Where hostiles are shown: on the top right corner of a body, or on its right side if the system's name is above it.</summary>
+    public SKRect BadgeBox(int system, SKRect body)
+    {
+        float over = Math.Min(body.Width / 4, 4), down = Math.Min(body.Height / 4, 3);
+        bool nameAbove = Names[system].Box is { Height: > 0 } name && name.Bottom <= -PillSize.Height / 2 && body.Height < CardSize.Height;
+        return SKRect.Create(body.Right - over, nameAbove ? -BadgeSize.Height / 2 : body.Top - BadgeSize.Height + down, BadgeSize.Width, BadgeSize.Height);
+    }
+
+    /// <summary>The boxes that stand for a system, each with the scales at which it does.</summary>
+    public IEnumerable<Mark> Bodies(int system) => [Dots[system], Pills[system], Cards[system]];
 
     /// <summary>The box that stands for the system itself at a scale.</summary>
     public SKRect BodyAt(int system, float scale)
@@ -227,6 +265,12 @@ public sealed class MapGeometry
 
     private SKRect WithIcons(int system, SKRect body) => Icons[system].Length == 0 ? body : body with { Bottom = IconBox(body, 0, 1).Bottom };
 
+    private SKRect WithBadge(int system, SKRect body)
+    {
+        var badge = BadgeBox(system, body);
+        return body with { Top = Math.Min(body.Top, badge.Top), Right = badge.Right };
+    }
+
     private MarkerIcon[][] FindIcons()
     {
         var points = Scene.Data.PointsOfInterest.ToLookup(p => p.System);
@@ -274,8 +318,8 @@ public sealed class MapGeometry
             var direction = Layout.Points[to] - Layout.Points[from];
             string shortText = region, longText = $"{system.Name.In(Text.Language)} ({region})";
             float cardFrom = Cards[from].From;
-            var near = beside.Place(from, ExitPlaces(WithIcons(from, pill), ExitSize(shortText), direction));
-            var far = cards.Place(from, ExitPlaces(WithIcons(from, card), ExitSize(longText), direction));
+            var near = beside.Place(from, ExitPlaces(WithBadge(from, WithIcons(from, pill)), ExitSize(shortText), direction));
+            var far = cards.Place(from, ExitPlaces(WithBadge(from, WithIcons(from, card)), ExitSize(longText), direction));
             exits.Add(new RegionExit(
                 from, to, ((int)MathF.Round(MathF.Atan2(direction.Y, direction.X) / (MathF.PI / 4)) + 8) % 8,
                 shortText, new Mark(near.Box, Math.Min(near.From, cardFrom), cardFrom),
@@ -314,7 +358,8 @@ public sealed class MapGeometry
     private SKRect[] NamePlaces(int system, SKRect body)
     {
         var size = Text.Measure(Scene.Systems[system].Name.In(Text.Language), TextStyle.SystemName);
-        float half = size.Width / 2, above = body.Top - size.Height, below = body.Bottom;
+        float half = size.Width / 2, below = body.Bottom, above = body.Top - size.Height;
+
         return
         [
             SKRect.Create(-half, below, size.Width, size.Height),

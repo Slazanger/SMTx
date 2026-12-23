@@ -10,6 +10,7 @@ Read from SMT at commit `8eebc98` (version 1.50). Line numbers refer to that com
 | `EveManager.cs:2624` | The default alert filter is an empty string, commented "alert on nothing". Every line contains an empty string, so on a first run with "Warning Sound on Alert" on, every intel line alerts. |
 | `EveManager.cs:3349` | When an Ansiblex is moved to a new destination, importing it again updates its structure ID but keeps the old destination. |
 | `EveManager.cs:3646` | A word matches a system if either is a prefix of the other, from three characters up. "the" matches Thera. |
+| `MainWindow.Debug.cs:47`, `:67` | Deletes every text file over a day old from the default folder, without asking and even if another folder was chosen. |
 | `MainWindow.Characters.cs:149` | The active character is read from the window title. It compares names exactly after cutting six characters, so any other title format fails silently. |
 
 ## Log files
@@ -32,7 +33,7 @@ Read from SMT at commit `8eebc98` (version 1.50). Line numbers refer to that com
 - Names dragged into chat on localised clients end in `*`. Strip it before matching.
 - Ages: fresh for 30 s, then stale for 120 s, then historic for 600 s. These are consecutive, not totals.
 - Danger zone: systems within a number of jumps of a character (default 5), only while that character is online. Online status comes from ESI,
-  so a character who is not signed in always counts as online. Phase 2 has no sign-in and needs a better signal, such as an active log file.
+  so a character who is not signed in always counts as online. SMTx uses open EVE windows and recent logs instead.
 
 ## Game log alerts
 

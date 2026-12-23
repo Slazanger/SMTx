@@ -4,7 +4,7 @@ using SMTx.DataGen;
 const string Usage = """
     Usage: dotnet run --project tools/SMTx.DataGen -- [--update]
 
-      (nothing)   Build data/map.json from the locked export and data/authored
+      (nothing)   Build data/map.json and data/ships.json from the locked export and data/authored
       --update    Lock the newest export first, then build
     """;
 
@@ -29,14 +29,9 @@ try
     var authored = AuthoredData.Load(Path.Combine(root, "data", "authored"));
     var (map, notes) = MapBuilder.Build(export, authored);
 
-    string output = Path.Combine(root, "data", "map.json");
-    using var bytes = new MemoryStream();
-    MapDataFile.Write(bytes, map);
-    bool changed = !File.Exists(output) || !File.ReadAllBytes(output).AsSpan().SequenceEqual(bytes.GetBuffer().AsSpan(0, (int)bytes.Length));
-    if (changed)
-    {
-        File.WriteAllBytes(output, bytes.ToArray());
-    }
+    var ships = ShipBuilder.Build(export, authored);
+    var (mapFile, mapNews) = Save("map.json", stream => MapDataFile.Write(stream, map));
+    var (shipFile, shipNews) = Save("ships.json", ships.Write);
 
     foreach (string note in notes)
     {
@@ -44,9 +39,25 @@ try
     }
 
     Console.WriteLine($"Export {map.Source.Release}, build {map.Source.Build}: {map.Regions.Length} regions, " +
-        $"{map.Constellations.Length} constellations, {map.Systems.Length} systems, {map.Gates.Length} gates.");
-    Console.WriteLine($"{output} ({bytes.Length / 1024} KB) {(changed ? "was updated" : "was already up to date")}.");
+        $"{map.Constellations.Length} constellations, {map.Systems.Length} systems, {map.Gates.Length} gates, {ships.Ships.Length} ships.");
+    Console.WriteLine($"{mapFile} {mapNews}.");
+    Console.WriteLine($"{shipFile} {shipNews}.");
     return 0;
+
+    (string Path, string News) Save(string name, Action<Stream> write)
+    {
+        string path = Path.Combine(root, "data", name);
+        using var bytes = new MemoryStream();
+        write(bytes);
+        byte[] made = bytes.ToArray();
+        bool changed = !File.Exists(path) || !File.ReadAllBytes(path).AsSpan().SequenceEqual(made);
+        if (changed)
+        {
+            File.WriteAllBytes(path, made);
+        }
+
+        return (path, $"({made.Length / 1024} KB) {(changed ? "was updated" : "was already up to date")}");
+    }
 }
 catch (DataGenException error)
 {

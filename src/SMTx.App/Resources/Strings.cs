@@ -276,6 +276,230 @@ public static class Strings
 
     public static string ColourHover => Get();
 
+    public static string ColourHostile => Get();
+
+    public static string ColourClear => Get();
+
+    public static string ColourCharacter => Get();
+
+    public static string ColourDangerZone => Get();
+
+    public static string Follow => Get();
+
+    public static string FollowHint => Get();
+
+    public static string LogsOff => Get();
+
+    public static string LogsLive => Get();
+
+    public static string LogsStale => Get();
+
+    public static string LogsUnavailable => Get();
+
+    public static string ActionSound => Get();
+
+    public static string ActionNotification => Get();
+
+    public static string ActionFlash => Get();
+
+    public static string ActionSpeech => Get();
+
+    public static string ActiveCharacter => Get();
+
+    public static string AddRule => Get();
+
+    public static string RemoveRule => Get();
+
+    public static string ResetRules => Get();
+
+    public static string ResetRulesHint => Get();
+
+    public static string RuleDetails => Get();
+
+    public static string RuleWhen => Get();
+
+    public static string RuleWhere => Get();
+
+    public static string RuleTexts => Get();
+
+    public static string RuleCharacters => Get();
+
+    public static string QuietSeconds => Get();
+
+    public static string TriggerReport => Get();
+
+    public static string TriggerObservatory => Get();
+
+    public static string TriggerGate => Get();
+
+    public static string TriggerDecloaked => Get();
+
+    public static string TriggerUnderAttack => Get();
+
+    public static string AnyDistance => Get();
+
+    public static string AreaJumps => Get();
+
+    public static string AreaDangerZone => Get();
+
+    public static string WithinJumps => Get();
+
+    public static string AlsoUnknown => Get();
+
+    public static string Volume => Get();
+
+    public static string Mute => Get();
+
+    public static string TrySound => Get();
+
+    public static string SoundWoop => Get();
+
+    public static string SoundPing => Get();
+
+    public static string SoundAlarm => Get();
+
+    public static string AlertReport => Get();
+
+    public static string AlertReportCount => Get();
+
+    public static string AlertReportUnknown => Get();
+
+    public static string AlertJumps => Get();
+
+    public static string AlertDecloaked => Get();
+
+    public static string AlertUnderAttack => Get();
+
+    public static string ShowCombat => Get();
+
+    public static string GameLogEmpty => Get();
+
+    public static string ClearList => Get();
+
+    public static string ClearIntelHint => Get();
+
+    public static string HideQuiet => Get();
+
+    public static string NearestFirst => Get();
+
+    public static string IntelQuestion => Get();
+
+    public static string IntelClear => Get();
+
+    public static string IntelHostiles => Get();
+
+    public static string IntelReport => Get();
+
+    public static string IntelNoSystem => Get();
+
+    public static string IntelAllHidden => Get();
+
+    public static string IntelNothingYet => Get();
+
+    public static string JumpsFrom => Get();
+
+    public static string OpenLink => Get();
+
+    public static string Online => Get();
+
+    public static string Offline => Get();
+
+    public static string PlaceUnknown => Get();
+
+    public static string NoCharacters => Get();
+
+    public static string FollowOnMap => Get();
+
+    public static string ClearWarning => Get();
+
+    public static string DangerZoneJumps => Get();
+
+    public static string LiveSection => Get();
+
+    public static string FreshSeconds => Get();
+
+    public static string StaleSeconds => Get();
+
+    public static string HistoricSeconds => Get();
+
+    public static string CharacterNames => Get();
+
+    public static string OfflineCharacters => Get();
+
+    public static string FollowWindow => Get();
+
+    public static string PanelIntel => Get();
+
+    public static string PanelCharacters => Get();
+
+    public static string PanelGameLog => Get();
+
+    public static string PanelAlerts => Get();
+
+    public static string PanelSetup => Get();
+
+    public static string SetupInvitation => Get();
+
+    public static string SetupOpen => Get();
+
+    public static string SetupLater => Get();
+
+    public static string SetupFolder => Get();
+
+    public static string SetupNoFolder => Get();
+
+    public static string SetupNoClient => Get();
+
+    public static string LastWritten => Get();
+
+    public static string ChooseFolder => Get();
+
+    public static string FindFolder => Get();
+
+    public static string FolderWithoutLogs => Get();
+
+    public static string SetupChannels => Get();
+
+    public static string ChannelTexts => Get();
+
+    public static string RecentChannels => Get();
+
+    public static string ChannelIsRead => Get();
+
+    public static string ReadChannel => Get();
+
+    public static string SetupTest => Get();
+
+    public static string TestWaiting => Get();
+
+    public static string TestHeard => Get();
+
+    public static string SetupFilters => Get();
+
+    public static string ClearWords => Get();
+
+    public static string IgnoredTexts => Get();
+
+    public static string OldLogs => Get();
+
+    public static string OldLogsHint => Get();
+
+    public static string OldLogsAge => Get();
+
+    public static string FindOldLogs => Get();
+
+    public static string OldLogsNone => Get();
+
+    public static string OldLogsFound => Get();
+
+    public static string DeleteOldLogs => Get();
+
+    public static string KeepOldLogs => Get();
+
+    public static string OldLogsDeleted => Get();
+
+    public static string OldLogsKept => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

@@ -1,0 +1,20 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:res="using:SMTx.App.Resources"
+        xmlns:app="using:SMTx.App"
+        xmlns:panels="using:SMTx.App.Panels"
+        x:Class="SMTx.App.Alerts.ToastWindow"
+        Width="340" SizeToContent="Height" CanResize="False" Topmost="True" ShowInTaskbar="False" ShowActivated="False"
+        WindowDecorations="None" WindowStartupLocation="Manual" Title="SMTx">
+  <Border BorderThickness="4,1,1,1" BorderBrush="#FFFF4B4B" Padding="10,8" Name="Body">
+    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+      <PathIcon Name="UrgentIcon" Width="18" Height="18" VerticalAlignment="Top" Foreground="#FFFF4B4B" Data="{x:Static panels:Icons.Alerts}" />
+      <StackPanel Grid.Column="1" Spacing="2">
+        <TextBlock Name="TitleText" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock Name="MessageText" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis" Opacity="0.85" />
+      </StackPanel>
+      <Button Grid.Column="2" Name="CloseButton" Content="✕" Padding="6,2" VerticalAlignment="Top" Background="Transparent" Focusable="False"
+              AutomationProperties.Name="{x:Static res:Strings.Dismiss}" />
+    </Grid>
+  </Border>
+</Window>

@@ -38,7 +38,7 @@ public sealed class MainWindowTests
     [AvaloniaFact]
     public async Task Broken_map_data_is_reported()
     {
-        var main = new MainWindowViewModel("1.2.3", _settings, new FakeServices(), Capabilities.None);
+        var main = new MainWindowViewModel("1.2.3", _settings, new FakeServices(), Platform.Nothing, run => run());
 
         await main.LoadAsync(() => throw new InvalidDataException("bad file"), TestContext.Current.CancellationToken);
 
@@ -292,7 +292,7 @@ public sealed class MainWindowTests
     private (MainWindow Window, MainWindowViewModel Main) Open(string language = "en")
     {
         _settings.Change(s => s with { Language = language });
-        var main = new MainWindowViewModel("1.2.3", _settings, new FakeServices(), Capabilities.None);
+        var main = new MainWindowViewModel("1.2.3", _settings, new FakeServices(), Platform.Nothing, run => run());
         var window = new MainWindow(main, _settings);
         window.Show();
         return (window, main);

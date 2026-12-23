@@ -12,4 +12,8 @@
     <ProjectReference Include="../../src/SMTx.App/SMTx.App.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Compile Include="../../tests/Shared/FakeLogs.cs" Link="FakeLogs.cs" />
+  </ItemGroup>
+
 </Project>

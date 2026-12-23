@@ -399,4 +399,340 @@
   <data name="ColourHover" xml:space="preserve">
     <value>System under the pointer</value>
   </data>
+  <data name="ColourHostile" xml:space="preserve">
+    <value>Reported hostiles</value>
+  </data>
+  <data name="ColourClear" xml:space="preserve">
+    <value>Reported clear</value>
+  </data>
+  <data name="ColourCharacter" xml:space="preserve">
+    <value>Your characters</value>
+  </data>
+  <data name="ColourDangerZone" xml:space="preserve">
+    <value>Danger zone</value>
+  </data>
+  <data name="Follow" xml:space="preserve">
+    <value>Follow character</value>
+  </data>
+  <data name="FollowHint" xml:space="preserve">
+    <value>The map moves along with your active character. It stops when you look somewhere else.</value>
+  </data>
+  <data name="LogsOff" xml:space="preserve">
+    <value>EVE logs: no folder</value>
+  </data>
+  <data name="LogsLive" xml:space="preserve">
+    <value>EVE logs: reading</value>
+  </data>
+  <data name="LogsStale" xml:space="preserve">
+    <value>EVE logs: no running client</value>
+  </data>
+  <data name="LogsUnavailable" xml:space="preserve">
+    <value>EVE logs: cannot be read</value>
+  </data>
+  <data name="ActionSound" xml:space="preserve">
+    <value>Sound</value>
+  </data>
+  <data name="ActionNotification" xml:space="preserve">
+    <value>Message on screen</value>
+  </data>
+  <data name="ActionFlash" xml:space="preserve">
+    <value>Flash the window</value>
+  </data>
+  <data name="ActionSpeech" xml:space="preserve">
+    <value>Read it out</value>
+  </data>
+  <data name="ActiveCharacter" xml:space="preserve">
+    <value>Active</value>
+  </data>
+  <data name="AddRule" xml:space="preserve">
+    <value>Add a rule</value>
+  </data>
+  <data name="RemoveRule" xml:space="preserve">
+    <value>Remove this rule</value>
+  </data>
+  <data name="ResetRules" xml:space="preserve">
+    <value>Default rules</value>
+  </data>
+  <data name="ResetRulesHint" xml:space="preserve">
+    <value>Replaces all rules with those of a new installation.</value>
+  </data>
+  <data name="RuleDetails" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="RuleWhen" xml:space="preserve">
+    <value>When</value>
+  </data>
+  <data name="RuleWhere" xml:space="preserve">
+    <value>Where</value>
+  </data>
+  <data name="RuleTexts" xml:space="preserve">
+    <value>Only messages with one of these texts, one on each line. Empty for all.</value>
+  </data>
+  <data name="RuleCharacters" xml:space="preserve">
+    <value>Only for these characters, one on each line. Empty for all.</value>
+  </data>
+  <data name="QuietSeconds" xml:space="preserve">
+    <value>Seconds until the same alert can repeat. For attacks: seconds without damage until a new fight begins.</value>
+  </data>
+  <data name="TriggerReport" xml:space="preserve">
+    <value>Hostiles reported</value>
+  </data>
+  <data name="TriggerObservatory" xml:space="preserve">
+    <value>Decloaked by a mobile observatory</value>
+  </data>
+  <data name="TriggerGate" xml:space="preserve">
+    <value>Decloaked by a stargate</value>
+  </data>
+  <data name="TriggerDecloaked" xml:space="preserve">
+    <value>Decloaked by something else</value>
+  </data>
+  <data name="TriggerUnderAttack" xml:space="preserve">
+    <value>A character takes damage</value>
+  </data>
+  <data name="AnyDistance" xml:space="preserve">
+    <value>Any distance</value>
+  </data>
+  <data name="AreaJumps" xml:space="preserve">
+    <value>Within a number of jumps</value>
+  </data>
+  <data name="AreaDangerZone" xml:space="preserve">
+    <value>In the danger zone of a character</value>
+  </data>
+  <data name="WithinJumps" xml:space="preserve">
+    <value>Jumps: {0} or fewer</value>
+  </data>
+  <data name="AlsoUnknown" xml:space="preserve">
+    <value>Also when the distance is not known</value>
+  </data>
+  <data name="Volume" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="Mute" xml:space="preserve">
+    <value>Mute all alerts</value>
+  </data>
+  <data name="TrySound" xml:space="preserve">
+    <value>Listen</value>
+  </data>
+  <data name="SoundWoop" xml:space="preserve">
+    <value>Woop</value>
+  </data>
+  <data name="SoundPing" xml:space="preserve">
+    <value>Ping</value>
+  </data>
+  <data name="SoundAlarm" xml:space="preserve">
+    <value>Alarm</value>
+  </data>
+  <data name="AlertReport" xml:space="preserve">
+    <value>{0}: hostiles</value>
+  </data>
+  <data name="AlertReportCount" xml:space="preserve">
+    <value>{0}: hostiles {1}</value>
+  </data>
+  <data name="AlertReportUnknown" xml:space="preserve">
+    <value>Report without a known system</value>
+  </data>
+  <data name="AlertJumps" xml:space="preserve">
+    <value>jumps {0} ({1})</value>
+  </data>
+  <data name="AlertDecloaked" xml:space="preserve">
+    <value>{0} decloaked</value>
+  </data>
+  <data name="AlertUnderAttack" xml:space="preserve">
+    <value>{0} is under attack</value>
+  </data>
+  <data name="ShowCombat" xml:space="preserve">
+    <value>Show combat</value>
+  </data>
+  <data name="GameLogEmpty" xml:space="preserve">
+    <value>Nothing in the game logs yet.</value>
+  </data>
+  <data name="ClearList" xml:space="preserve">
+    <value>Clear list</value>
+  </data>
+  <data name="ClearIntelHint" xml:space="preserve">
+    <value>Removes every report from this list and from the map.</value>
+  </data>
+  <data name="HideQuiet" xml:space="preserve">
+    <value>Hide questions and "clear"</value>
+  </data>
+  <data name="NearestFirst" xml:space="preserve">
+    <value>Nearest first</value>
+  </data>
+  <data name="IntelQuestion" xml:space="preserve">
+    <value>Question</value>
+  </data>
+  <data name="IntelClear" xml:space="preserve">
+    <value>Clear</value>
+  </data>
+  <data name="IntelHostiles" xml:space="preserve">
+    <value>Hostiles: {0}</value>
+  </data>
+  <data name="IntelReport" xml:space="preserve">
+    <value>Hostiles</value>
+  </data>
+  <data name="IntelNoSystem" xml:space="preserve">
+    <value>No known system</value>
+  </data>
+  <data name="IntelAllHidden" xml:space="preserve">
+    <value>There are reports, but the filters above hide all of them.</value>
+  </data>
+  <data name="IntelNothingYet" xml:space="preserve">
+    <value>The logs are being read. Nobody has reported anything in the last hour.</value>
+  </data>
+  <data name="JumpsFrom" xml:space="preserve">
+    <value>Jumps: {0} ({1})</value>
+  </data>
+  <data name="OpenLink" xml:space="preserve">
+    <value>Open link</value>
+  </data>
+  <data name="Online" xml:space="preserve">
+    <value>client running</value>
+  </data>
+  <data name="Offline" xml:space="preserve">
+    <value>client closed</value>
+  </data>
+  <data name="PlaceUnknown" xml:space="preserve">
+    <value>Location unknown</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>No characters yet. They appear when their EVE client joins Local.</value>
+  </data>
+  <data name="FollowOnMap" xml:space="preserve">
+    <value>Follow on the map</value>
+  </data>
+  <data name="ClearWarning" xml:space="preserve">
+    <value>Clear warning</value>
+  </data>
+  <data name="DangerZoneJumps" xml:space="preserve">
+    <value>Danger zone, in jumps</value>
+  </data>
+  <data name="LiveSection" xml:space="preserve">
+    <value>Reports and characters on the map</value>
+  </data>
+  <data name="FreshSeconds" xml:space="preserve">
+    <value>Seconds a report counts as new</value>
+  </data>
+  <data name="StaleSeconds" xml:space="preserve">
+    <value>Seconds after that until it counts as old</value>
+  </data>
+  <data name="HistoricSeconds" xml:space="preserve">
+    <value>Seconds after that until it leaves the map</value>
+  </data>
+  <data name="CharacterNames" xml:space="preserve">
+    <value>Show the names of characters</value>
+  </data>
+  <data name="OfflineCharacters" xml:space="preserve">
+    <value>Show characters whose client is closed</value>
+  </data>
+  <data name="FollowWindow" xml:space="preserve">
+    <value>Make the character active whose EVE window I use</value>
+  </data>
+  <data name="PanelIntel" xml:space="preserve">
+    <value>Intel</value>
+  </data>
+  <data name="PanelCharacters" xml:space="preserve">
+    <value>Characters</value>
+  </data>
+  <data name="PanelGameLog" xml:space="preserve">
+    <value>Game log</value>
+  </data>
+  <data name="PanelAlerts" xml:space="preserve">
+    <value>Alerts</value>
+  </data>
+  <data name="PanelSetup" xml:space="preserve">
+    <value>EVE logs and channels</value>
+  </data>
+  <data name="SetupInvitation" xml:space="preserve">
+    <value>SMTx reads EVE's chat and game logs to show intel and your characters.</value>
+  </data>
+  <data name="SetupOpen" xml:space="preserve">
+    <value>Choose channels</value>
+  </data>
+  <data name="SetupLater" xml:space="preserve">
+    <value>Not now</value>
+  </data>
+  <data name="SetupFolder" xml:space="preserve">
+    <value>Log folder</value>
+  </data>
+  <data name="SetupNoFolder" xml:space="preserve">
+    <value>No EVE logs were found on this computer. Turn on "Log chat to file" in EVE's chat settings, or choose the folder yourself.</value>
+  </data>
+  <data name="SetupNoClient" xml:space="preserve">
+    <value>The folder is right. New lines appear when an EVE client is running.</value>
+  </data>
+  <data name="LastWritten" xml:space="preserve">
+    <value>Last written: {0}</value>
+  </data>
+  <data name="ChooseFolder" xml:space="preserve">
+    <value>Choose the folder</value>
+  </data>
+  <data name="FindFolder" xml:space="preserve">
+    <value>Find it for me</value>
+  </data>
+  <data name="FolderWithoutLogs" xml:space="preserve">
+    <value>There are no EVE logs in {0}. Choose the folder that holds "Chatlogs" and "Gamelogs".</value>
+  </data>
+  <data name="SetupChannels" xml:space="preserve">
+    <value>Intel channels</value>
+  </data>
+  <data name="ChannelTexts" xml:space="preserve">
+    <value>Read channels with one of these in their name, one on each line.</value>
+  </data>
+  <data name="RecentChannels" xml:space="preserve">
+    <value>Channels with logs</value>
+  </data>
+  <data name="ChannelIsRead" xml:space="preserve">
+    <value>Read</value>
+  </data>
+  <data name="ReadChannel" xml:space="preserve">
+    <value>Read this one</value>
+  </data>
+  <data name="SetupTest" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="TestWaiting" xml:space="preserve">
+    <value>Waiting for a message in one of these channels.</value>
+  </data>
+  <data name="TestHeard" xml:space="preserve">
+    <value>It works. Last message in {0}, {1}: {2} &gt; {3}</value>
+  </data>
+  <data name="SetupFilters" xml:space="preserve">
+    <value>Words in messages</value>
+  </data>
+  <data name="ClearWords" xml:space="preserve">
+    <value>Words that mean a system is clear, one on each line.</value>
+  </data>
+  <data name="IgnoredTexts" xml:space="preserve">
+    <value>Leave out messages with one of these texts, one on each line.</value>
+  </data>
+  <data name="OldLogs" xml:space="preserve">
+    <value>Old log files</value>
+  </data>
+  <data name="OldLogsHint" xml:space="preserve">
+    <value>EVE never deletes its logs. You can delete old ones here. Nothing is deleted until you confirm.</value>
+  </data>
+  <data name="OldLogsAge" xml:space="preserve">
+    <value>Older than, in days</value>
+  </data>
+  <data name="FindOldLogs" xml:space="preserve">
+    <value>Find old logs</value>
+  </data>
+  <data name="OldLogsNone" xml:space="preserve">
+    <value>There are no logs that old.</value>
+  </data>
+  <data name="OldLogsFound" xml:space="preserve">
+    <value>Files found: {0} ({1} MB), last written before {2}, in {3}. Deleting them cannot be undone.</value>
+  </data>
+  <data name="DeleteOldLogs" xml:space="preserve">
+    <value>Delete these files for good</value>
+  </data>
+  <data name="KeepOldLogs" xml:space="preserve">
+    <value>Keep them</value>
+  </data>
+  <data name="OldLogsDeleted" xml:space="preserve">
+    <value>Files deleted: {0}</value>
+  </data>
+  <data name="OldLogsKept" xml:space="preserve">
+    <value>Some files could not be deleted: {0}</value>
+  </data>
 </root>

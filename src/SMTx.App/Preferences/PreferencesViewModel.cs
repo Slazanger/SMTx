@@ -3,6 +3,7 @@ using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SkiaSharp;
+using SMTx.App.Live;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
@@ -65,10 +66,11 @@ public sealed partial class PreferencesViewModel : PanelViewModel
 {
     private readonly SettingsService _settings;
 
-    public PreferencesViewModel(string id, SettingsService settings)
+    public PreferencesViewModel(string id, SettingsService settings, bool hasLogs)
         : base(id)
     {
         _settings = settings;
+        HasLogs = hasLogs;
         Languages = [new(null, Strings.LanguageSystem), .. AppLanguage.All.Select(language => new LanguageChoice(language.Code, language.Name))];
         Markers =
         [
@@ -83,8 +85,8 @@ public sealed partial class PreferencesViewModel : PanelViewModel
         OnDispose(() => settings.Changed -= OnSettingsChanged);
     }
 
-    public static PanelInfo Info(SettingsService settings) => new(
-        "preferences", () => Strings.PanelPreferences, Icons.Preferences, id => new PreferencesViewModel(id, settings));
+    public static PanelInfo Info(SettingsService settings, bool hasLogs) => new(
+        "preferences", () => Strings.PanelPreferences, Icons.Preferences, id => new PreferencesViewModel(id, settings, hasLogs));
 
     public IReadOnlyList<LanguageChoice> Languages { get; }
 
@@ -121,6 +123,49 @@ public sealed partial class PreferencesViewModel : PanelViewModel
         get => _settings.Current.SimpleSecurity;
         set => _settings.Change(s => s with { SimpleSecurity = value });
     }
+
+    /// <summary>Whether there can be reports and characters at all.</summary>
+    public bool HasLogs { get; }
+
+    public decimal? FreshSeconds
+    {
+        get => Live.FreshSeconds;
+        set => ChangeLive(value, (live, seconds) => live with { FreshSeconds = seconds });
+    }
+
+    public decimal? StaleSeconds
+    {
+        get => Live.StaleSeconds;
+        set => ChangeLive(value, (live, seconds) => live with { StaleSeconds = seconds });
+    }
+
+    public decimal? HistoricSeconds
+    {
+        get => Live.HistoricSeconds;
+        set => ChangeLive(value, (live, seconds) => live with { HistoricSeconds = seconds });
+    }
+
+    public static decimal LongestSeconds => LiveMapSettings.LongestSeconds;
+
+    public bool CharacterNames
+    {
+        get => Live.CharacterNames;
+        set => _settings.Change(s => s with { Live = Live with { CharacterNames = value } });
+    }
+
+    public bool OfflineCharacters
+    {
+        get => Live.OfflineCharacters;
+        set => _settings.Change(s => s with { Live = Live with { OfflineCharacters = value } });
+    }
+
+    public bool FollowWindow
+    {
+        get => Live.FollowWindow;
+        set => _settings.Change(s => s with { Live = Live with { FollowWindow = value } });
+    }
+
+    private LiveMapSettings Live => _settings.Current.Live ?? new();
 
     public IReadOnlyList<ColourScheme> Schemes => ColourSchemes.All(_settings.Current);
 
@@ -159,6 +204,15 @@ public sealed partial class PreferencesViewModel : PanelViewModel
     {
         string id = Scheme.Id;
         _settings.Change(s => s with { Schemes = [.. (s.Schemes ?? []).Where(scheme => scheme.Id != id)], Scheme = ColourSchemes.Default });
+    }
+
+    // A number box gives null while it is empty.
+    private void ChangeLive(decimal? value, Func<LiveMapSettings, int, LiveMapSettings> change)
+    {
+        if (value is { } seconds)
+        {
+            _settings.Change(s => s with { Live = change(Live, (int)Math.Clamp(seconds, 0, LiveMapSettings.LongestSeconds)) });
+        }
     }
 
     // A list box sets null while its items change. That is not a choice.

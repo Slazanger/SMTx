@@ -6,7 +6,7 @@ public sealed class MapBuilderTests
 {
     private static readonly AuthoredData NoAuthored = new(
         new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>(),
-        new Dictionary<int, (string, InvasionOutcome)>(), [], new Dictionary<int, (string, PlanePosition)>(), new Dictionary<int, (string, string)>());
+        new Dictionary<int, (string, InvasionOutcome)>(), [], new Dictionary<int, (string, PlanePosition)>(), new Dictionary<int, (string, string)>(), []);
 
     private static readonly Export SmallExport = new(
         "20260101T000000Z",
@@ -21,7 +21,20 @@ public sealed class MapBuilderTests
         [new(30_000_002, new(30_000_001)), new(30_000_001, new(30_000_002))],
         [new(30_000_001), new(30_000_001)],
         [new(30_000_001, 6), new(30_000_002, 3801), new(31_000_001, 3801)],
-        [new(500, new("Us", Zh: "我们"))]);
+        [new(500, new("Us", Zh: "我们"))],
+        [new(25, 6, new("Frigate")), new(18, 25, new("Rock"))],
+        [new(587, 25, new("Rifter", Zh: "裂谷级"), true), new(588, 25, new("Unfinished"), false), new(34, 18, new("Ore"), true)]);
+
+    [Fact]
+    public void Ships_are_the_published_types_of_the_ship_category()
+    {
+        var ship = Assert.Single(ShipBuilder.Build(SmallExport, NoAuthored with { ShipNicknames = [(587, "Rifter", "rifty")] }).Ships);
+
+        Assert.Equal(("Rifter", "裂谷级", "Frigate"), (ship.Name.English, ship.Name.In(NameLanguage.Chinese), ship.Class.English));
+        Assert.Equal(["rifty"], ship.Nicknames);
+        Assert.Throws<DataGenException>(() => ShipBuilder.Build(SmallExport with { Groups = [] }, NoAuthored));
+        Assert.Throws<DataGenException>(() => ShipBuilder.Build(SmallExport, NoAuthored with { ShipNicknames = [(587, "Slasher", "rifty")] }));
+    }
 
     [Fact]
     public void Wormhole_space_is_left_out()

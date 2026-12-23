@@ -87,6 +87,8 @@ First-run setup, and a clear status for each data source.
 
 *Done when:* it has been used beside SMT for a real session and reported the same intel, apart from fixes we chose.
 
+Built, but not yet used beside SMT: [phase 2 results](phase-2-results.md#beside-smt) says how.
+
 ### 3. EVE sign-in and live data
 
 SSO, token storage, the ESI pipeline, kills and jumps, sovereignty, faction warfare, insurgencies, incursions, zKillboard. Gate camps and roaming

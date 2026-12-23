@@ -11,7 +11,7 @@ internal static class Pictures
 {
     private static readonly SKSize View = new(1280, 800);
 
-    public static int Draw(string[] names)
+    public static int Draw(string[] names, bool live)
     {
         var start = Stopwatch.GetTimestamp();
         MapData data;
@@ -23,6 +23,7 @@ internal static class Pictures
         double read = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
         start = Stopwatch.GetTimestamp();
         var navigator = new MapNavigator(new MapGeometrySet(new MapScene(data), new MapText(NameLanguage.English, 1), new MapOptions()));
+        navigator.Live = live ? LiveSample.Around(data, LiveSample.Jita, 30) : LiveMarks.None;
         Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"Reading the map: {read:0} ms. Placing every mark in both layouts: {Stopwatch.GetElapsedTime(start).TotalMilliseconds:0} ms."));
 
@@ -38,6 +39,7 @@ internal static class Pictures
             foreach (var region in data.Regions.Where(r => !r.Hidden && (names.Length == 0 || names.Contains(r.Name.English))))
             {
                 navigator.ShowRegion(region.Id, animate: false);
+                navigator.Live = live ? LiveSample.Around(data, data.Systems.First(system => system.Region == region.Id).Id, 12) : LiveMarks.None;
                 Save(navigator, renderer, folder, $"{kind}-{region.Name.English}");
 
                 float scale = navigator.Camera.Scale;

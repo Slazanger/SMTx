@@ -1,6 +1,8 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Headless;
+using SMTx.App.Alerts;
+using SMTx.App.Live;
 using SMTx.App.Maps;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
@@ -8,7 +10,9 @@ using SMTx.App.Settings;
 using SMTx.App.Shell;
 using SMTx.App.Tests;
 using SMTx.Core.Maps;
+using SMTx.Core.Ships;
 using SMTx.Map;
+using SMTx.Tests.Shared;
 
 [assembly: AvaloniaTestApplication(typeof(TestAppBuilder))]
 [assembly: CollectionBehavior(DisableTestParallelization = true)] // the language of the texts is shared
@@ -38,6 +42,11 @@ internal sealed class FakeServices : ISystemServices
         return Task.FromResult(CanCopy);
     }
 
+    /// <summary>What the player chooses.</summary>
+    public string? Folder { get; set; }
+
+    public Task<string?> PickFolderAsync(string title, string? start) => Task.FromResult(Folder);
+
     public Task<bool> OpenAsync(Uri page)
     {
         Opened = page;
@@ -50,7 +59,9 @@ internal sealed class TestApp
 {
     private static readonly MapGeometrySet Geometries = MapWorkspace.Prepare(ShippedMapData.Load(), new AppSettings(), NameLanguage.English);
 
-    public TestApp(AppSettings? settings = null)
+    private static readonly ShipData Ships = ShippedMapData.LoadShips();
+
+    public TestApp(AppSettings? settings = null, Platform? platform = null, INotifier? notifier = null)
     {
         Strings.Culture = CultureInfo.GetCultureInfo("en");
         if (settings is not null)
@@ -59,7 +70,11 @@ internal sealed class TestApp
         }
 
         Maps = new MapWorkspace(Geometries, Settings, Navigation);
-        Shell = new ShellViewModel(Maps, Navigation, Settings, Services, Capabilities.None);
+        Live = new LiveData(Maps.Data, Ships, Settings, platform ?? Platform.Nothing, Time, run => run());
+        Live.MarksChanged += () => Maps.Show(Live.Marks);
+        Live.CharactersChanged += () => Maps.Follow(Live.ActiveCharacter?.System);
+        Alerts = new AlertService(Live, Settings, platform ?? Platform.Nothing, notifier, Navigation, system => Maps.Data[system].Name.English, () => 1);
+        Shell = new ShellViewModel(Maps, Live, Alerts, Navigation, Settings, Services, platform ?? Platform.Nothing);
     }
 
     public static SystemId Jita { get; } = new(30000142);
@@ -69,6 +84,12 @@ internal sealed class TestApp
     public Navigation Navigation { get; } = new();
 
     public FakeServices Services { get; } = new();
+
+    public ManualTime Time { get; } = new();
+
+    public LiveData Live { get; }
+
+    public AlertService Alerts { get; }
 
     public MapWorkspace Maps { get; }
 

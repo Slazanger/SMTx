@@ -48,6 +48,9 @@ public sealed class MapWorkspace
 
     public MapTheme Theme { get; private set; }
 
+    private LiveMarks _live = LiveMarks.None;
+    private SystemId? _followed;
+
     /// <summary>The first layout of everything. Takes a moment, so call it off the UI thread.</summary>
     public static MapGeometrySet Prepare(MapData data, AppSettings settings, NameLanguage language) =>
         new(new MapScene(data), new MapText(language, settings.TextSize), settings.MapOptions);
@@ -60,11 +63,38 @@ public sealed class MapWorkspace
             var saved = _settings.Current.Map(id);
             map = new MapNavigator(_geometries, saved.Layout, saved.Scale > 0 ? new MapCamera(new(saved.X, saved.Y), saved.Scale) : null);
             map.Select(_navigation.Selected);
+            map.Live = _live;
+            map.IsFollowing = saved.Follow;
+            Follow(map);
+            map.FollowingChanged += () => Follow(map);
             map.SelectionChanged += () => _navigation.Select(map.Selected);
             _maps.Add(id, map);
         }
 
         return map;
+    }
+
+    /// <summary>Shows new reports and characters on every map.</summary>
+    public void Show(LiveMarks live)
+    {
+        _live = live;
+        foreach (var map in _maps.Values)
+        {
+            map.Live = live;
+        }
+    }
+
+    /// <summary>Where the active character is now. Maps that follow go there.</summary>
+    public void Follow(SystemId? system)
+    {
+        if (system != _followed)
+        {
+            _followed = system;
+            foreach (var map in _maps.Values)
+            {
+                Follow(map);
+            }
+        }
     }
 
     /// <summary>The map that "show this system" moves: the last one that was used.</summary>
@@ -73,7 +103,7 @@ public sealed class MapWorkspace
     public string Active => _active;
 
     public void SaveViews() => _settings.Change(settings => _maps.Aggregate(settings, (current, map) =>
-        current.WithMap(map.Key, new SavedMap(map.Value.LayoutKind, map.Value.Camera.Centre.X, map.Value.Camera.Centre.Y, map.Value.IsPlaced ? map.Value.Camera.Scale : 0))));
+        current.WithMap(map.Key, new SavedMap(map.Value.LayoutKind, map.Value.Camera.Centre.X, map.Value.Camera.Centre.Y, map.Value.IsPlaced ? map.Value.Camera.Scale : 0, map.Value.IsFollowing))));
 
     /// <summary>Takes over changed settings. Maps keep showing the old layout until the new one is ready.</summary>
     public async Task ApplyAsync(NameLanguage language)
@@ -115,6 +145,15 @@ public sealed class MapWorkspace
             {
                 map.Replace(made);
             }
+        }
+    }
+
+    private void Follow(MapNavigator map)
+    {
+        if (map.IsFollowing && _followed is { } system)
+        {
+            map.Follow(system);
+            _navigation.Select(system);
         }
     }
 

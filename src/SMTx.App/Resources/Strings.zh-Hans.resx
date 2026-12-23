@@ -399,4 +399,340 @@
   <data name="ColourHover" xml:space="preserve">
     <value>指针下的星系</value>
   </data>
+  <data name="ColourHostile" xml:space="preserve">
+    <value>报告的敌对目标</value>
+  </data>
+  <data name="ColourClear" xml:space="preserve">
+    <value>报告为安全</value>
+  </data>
+  <data name="ColourCharacter" xml:space="preserve">
+    <value>你的角色</value>
+  </data>
+  <data name="ColourDangerZone" xml:space="preserve">
+    <value>危险区域</value>
+  </data>
+  <data name="Follow" xml:space="preserve">
+    <value>跟随角色</value>
+  </data>
+  <data name="FollowHint" xml:space="preserve">
+    <value>地图会跟随你当前的角色移动。当你查看其他位置时停止。</value>
+  </data>
+  <data name="LogsOff" xml:space="preserve">
+    <value>EVE 日志：无文件夹</value>
+  </data>
+  <data name="LogsLive" xml:space="preserve">
+    <value>EVE 日志：读取中</value>
+  </data>
+  <data name="LogsStale" xml:space="preserve">
+    <value>EVE 日志：没有运行中的客户端</value>
+  </data>
+  <data name="LogsUnavailable" xml:space="preserve">
+    <value>EVE 日志：无法读取</value>
+  </data>
+  <data name="ActionSound" xml:space="preserve">
+    <value>声音</value>
+  </data>
+  <data name="ActionNotification" xml:space="preserve">
+    <value>屏幕消息</value>
+  </data>
+  <data name="ActionFlash" xml:space="preserve">
+    <value>窗口闪烁</value>
+  </data>
+  <data name="ActionSpeech" xml:space="preserve">
+    <value>朗读</value>
+  </data>
+  <data name="ActiveCharacter" xml:space="preserve">
+    <value>当前</value>
+  </data>
+  <data name="AddRule" xml:space="preserve">
+    <value>添加规则</value>
+  </data>
+  <data name="RemoveRule" xml:space="preserve">
+    <value>删除此规则</value>
+  </data>
+  <data name="ResetRules" xml:space="preserve">
+    <value>默认规则</value>
+  </data>
+  <data name="ResetRulesHint" xml:space="preserve">
+    <value>将所有规则替换为初始规则。</value>
+  </data>
+  <data name="RuleDetails" xml:space="preserve">
+    <value>更多</value>
+  </data>
+  <data name="RuleWhen" xml:space="preserve">
+    <value>何时</value>
+  </data>
+  <data name="RuleWhere" xml:space="preserve">
+    <value>何处</value>
+  </data>
+  <data name="RuleTexts" xml:space="preserve">
+    <value>仅限包含以下任一文字的消息，每行一个。留空表示全部。</value>
+  </data>
+  <data name="RuleCharacters" xml:space="preserve">
+    <value>仅限以下角色，每行一个。留空表示全部。</value>
+  </data>
+  <data name="QuietSeconds" xml:space="preserve">
+    <value>同一警报可再次触发前的秒数。对于攻击：无伤害多少秒后算作新的战斗。</value>
+  </data>
+  <data name="TriggerReport" xml:space="preserve">
+    <value>报告敌对目标</value>
+  </data>
+  <data name="TriggerObservatory" xml:space="preserve">
+    <value>被移动天文台解除隐形</value>
+  </data>
+  <data name="TriggerGate" xml:space="preserve">
+    <value>被星门解除隐形</value>
+  </data>
+  <data name="TriggerDecloaked" xml:space="preserve">
+    <value>被其他物体解除隐形</value>
+  </data>
+  <data name="TriggerUnderAttack" xml:space="preserve">
+    <value>角色受到伤害</value>
+  </data>
+  <data name="AnyDistance" xml:space="preserve">
+    <value>任意距离</value>
+  </data>
+  <data name="AreaJumps" xml:space="preserve">
+    <value>在指定跳数内</value>
+  </data>
+  <data name="AreaDangerZone" xml:space="preserve">
+    <value>在角色的危险区域内</value>
+  </data>
+  <data name="WithinJumps" xml:space="preserve">
+    <value>{0} 跳以内</value>
+  </data>
+  <data name="AlsoUnknown" xml:space="preserve">
+    <value>距离未知时也触发</value>
+  </data>
+  <data name="Volume" xml:space="preserve">
+    <value>音量</value>
+  </data>
+  <data name="Mute" xml:space="preserve">
+    <value>所有警报静音</value>
+  </data>
+  <data name="TrySound" xml:space="preserve">
+    <value>试听</value>
+  </data>
+  <data name="SoundWoop" xml:space="preserve">
+    <value>呜噗</value>
+  </data>
+  <data name="SoundPing" xml:space="preserve">
+    <value>叮</value>
+  </data>
+  <data name="SoundAlarm" xml:space="preserve">
+    <value>警报</value>
+  </data>
+  <data name="AlertReport" xml:space="preserve">
+    <value>{0}：敌对目标</value>
+  </data>
+  <data name="AlertReportCount" xml:space="preserve">
+    <value>{0}：敌对目标 {1}</value>
+  </data>
+  <data name="AlertReportUnknown" xml:space="preserve">
+    <value>未识别星系的报告</value>
+  </data>
+  <data name="AlertJumps" xml:space="preserve">
+    <value>{0} 跳（{1}）</value>
+  </data>
+  <data name="AlertDecloaked" xml:space="preserve">
+    <value>{0} 隐形被解除</value>
+  </data>
+  <data name="AlertUnderAttack" xml:space="preserve">
+    <value>{0} 正受到攻击</value>
+  </data>
+  <data name="ShowCombat" xml:space="preserve">
+    <value>显示战斗</value>
+  </data>
+  <data name="GameLogEmpty" xml:space="preserve">
+    <value>游戏日志中暂无内容。</value>
+  </data>
+  <data name="ClearList" xml:space="preserve">
+    <value>清空列表</value>
+  </data>
+  <data name="ClearIntelHint" xml:space="preserve">
+    <value>从此列表和地图中移除所有报告。</value>
+  </data>
+  <data name="HideQuiet" xml:space="preserve">
+    <value>隐藏询问和“安全”</value>
+  </data>
+  <data name="NearestFirst" xml:space="preserve">
+    <value>最近的在前</value>
+  </data>
+  <data name="IntelQuestion" xml:space="preserve">
+    <value>询问</value>
+  </data>
+  <data name="IntelClear" xml:space="preserve">
+    <value>安全</value>
+  </data>
+  <data name="IntelHostiles" xml:space="preserve">
+    <value>敌对目标：{0}</value>
+  </data>
+  <data name="IntelReport" xml:space="preserve">
+    <value>敌对目标</value>
+  </data>
+  <data name="IntelNoSystem" xml:space="preserve">
+    <value>未识别星系</value>
+  </data>
+  <data name="IntelAllHidden" xml:space="preserve">
+    <value>有报告，但全部被上方的筛选隐藏了。</value>
+  </data>
+  <data name="IntelNothingYet" xml:space="preserve">
+    <value>正在读取日志。过去一小时内没有任何报告。</value>
+  </data>
+  <data name="JumpsFrom" xml:space="preserve">
+    <value>{0} 跳（{1}）</value>
+  </data>
+  <data name="OpenLink" xml:space="preserve">
+    <value>打开链接</value>
+  </data>
+  <data name="Online" xml:space="preserve">
+    <value>客户端运行中</value>
+  </data>
+  <data name="Offline" xml:space="preserve">
+    <value>客户端已关闭</value>
+  </data>
+  <data name="PlaceUnknown" xml:space="preserve">
+    <value>位置未知</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>还没有角色。当其 EVE 客户端进入本地频道时会显示。</value>
+  </data>
+  <data name="FollowOnMap" xml:space="preserve">
+    <value>在地图上跟随</value>
+  </data>
+  <data name="ClearWarning" xml:space="preserve">
+    <value>清除警告</value>
+  </data>
+  <data name="DangerZoneJumps" xml:space="preserve">
+    <value>危险区域（跳数）</value>
+  </data>
+  <data name="LiveSection" xml:space="preserve">
+    <value>地图上的报告和角色</value>
+  </data>
+  <data name="FreshSeconds" xml:space="preserve">
+    <value>报告视为最新的秒数</value>
+  </data>
+  <data name="StaleSeconds" xml:space="preserve">
+    <value>之后视为旧报告前的秒数</value>
+  </data>
+  <data name="HistoricSeconds" xml:space="preserve">
+    <value>之后从地图上消失前的秒数</value>
+  </data>
+  <data name="CharacterNames" xml:space="preserve">
+    <value>显示角色名称</value>
+  </data>
+  <data name="OfflineCharacters" xml:space="preserve">
+    <value>显示客户端已关闭的角色</value>
+  </data>
+  <data name="FollowWindow" xml:space="preserve">
+    <value>将我正在使用的 EVE 窗口的角色设为当前角色</value>
+  </data>
+  <data name="PanelIntel" xml:space="preserve">
+    <value>情报</value>
+  </data>
+  <data name="PanelCharacters" xml:space="preserve">
+    <value>角色</value>
+  </data>
+  <data name="PanelGameLog" xml:space="preserve">
+    <value>游戏日志</value>
+  </data>
+  <data name="PanelAlerts" xml:space="preserve">
+    <value>警报</value>
+  </data>
+  <data name="PanelSetup" xml:space="preserve">
+    <value>EVE 日志与频道</value>
+  </data>
+  <data name="SetupInvitation" xml:space="preserve">
+    <value>SMTx 读取 EVE 的聊天和游戏日志，以显示情报和你的角色。</value>
+  </data>
+  <data name="SetupOpen" xml:space="preserve">
+    <value>选择频道</value>
+  </data>
+  <data name="SetupLater" xml:space="preserve">
+    <value>暂不</value>
+  </data>
+  <data name="SetupFolder" xml:space="preserve">
+    <value>日志文件夹</value>
+  </data>
+  <data name="SetupNoFolder" xml:space="preserve">
+    <value>在此电脑上未找到 EVE 日志。请在 EVE 聊天设置中开启保存聊天记录到文件，或自行选择文件夹。</value>
+  </data>
+  <data name="SetupNoClient" xml:space="preserve">
+    <value>文件夹正确。EVE 客户端运行时会出现新内容。</value>
+  </data>
+  <data name="LastWritten" xml:space="preserve">
+    <value>最后写入：{0}</value>
+  </data>
+  <data name="ChooseFolder" xml:space="preserve">
+    <value>选择文件夹</value>
+  </data>
+  <data name="FindFolder" xml:space="preserve">
+    <value>自动查找</value>
+  </data>
+  <data name="FolderWithoutLogs" xml:space="preserve">
+    <value>{0} 中没有 EVE 日志。请选择包含“Chatlogs”和“Gamelogs”的文件夹。</value>
+  </data>
+  <data name="SetupChannels" xml:space="preserve">
+    <value>情报频道</value>
+  </data>
+  <data name="ChannelTexts" xml:space="preserve">
+    <value>读取名称中包含以下任一文字的频道，每行一个。</value>
+  </data>
+  <data name="RecentChannels" xml:space="preserve">
+    <value>有日志的频道</value>
+  </data>
+  <data name="ChannelIsRead" xml:space="preserve">
+    <value>正在读取</value>
+  </data>
+  <data name="ReadChannel" xml:space="preserve">
+    <value>读取此频道</value>
+  </data>
+  <data name="SetupTest" xml:space="preserve">
+    <value>测试</value>
+  </data>
+  <data name="TestWaiting" xml:space="preserve">
+    <value>正在等待这些频道中的消息。</value>
+  </data>
+  <data name="TestHeard" xml:space="preserve">
+    <value>工作正常。{0} 的最后一条消息，{1}：{2} &gt; {3}</value>
+  </data>
+  <data name="SetupFilters" xml:space="preserve">
+    <value>消息中的词语</value>
+  </data>
+  <data name="ClearWords" xml:space="preserve">
+    <value>表示星系安全的词语，每行一个。</value>
+  </data>
+  <data name="IgnoredTexts" xml:space="preserve">
+    <value>忽略包含以下任一文字的消息，每行一个。</value>
+  </data>
+  <data name="OldLogs" xml:space="preserve">
+    <value>旧日志文件</value>
+  </data>
+  <data name="OldLogsHint" xml:space="preserve">
+    <value>EVE 从不删除日志。你可以在此删除旧日志。确认之前不会删除任何内容。</value>
+  </data>
+  <data name="OldLogsAge" xml:space="preserve">
+    <value>早于（天）</value>
+  </data>
+  <data name="FindOldLogs" xml:space="preserve">
+    <value>查找旧日志</value>
+  </data>
+  <data name="OldLogsNone" xml:space="preserve">
+    <value>没有这么旧的日志。</value>
+  </data>
+  <data name="OldLogsFound" xml:space="preserve">
+    <value>找到文件：{0} 个（{1} MB），最后写入早于 {2}，位于 {3}。删除后无法恢复。</value>
+  </data>
+  <data name="DeleteOldLogs" xml:space="preserve">
+    <value>永久删除这些文件</value>
+  </data>
+  <data name="KeepOldLogs" xml:space="preserve">
+    <value>保留</value>
+  </data>
+  <data name="OldLogsDeleted" xml:space="preserve">
+    <value>已删除文件：{0} 个</value>
+  </data>
+  <data name="OldLogsKept" xml:space="preserve">
+    <value>部分文件无法删除：{0}</value>
+  </data>
 </root>

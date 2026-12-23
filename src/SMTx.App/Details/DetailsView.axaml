@@ -23,6 +23,19 @@
           <Button Content="{x:Static res:Strings.OpenDotlan}" Command="{Binding Actions.OpenDotlanCommand}" />
           <Button Content="{x:Static res:Strings.OpenZKillboard}" Command="{Binding Actions.OpenZKillboardCommand}" />
         </WrapPanel>
+        <StackPanel Spacing="4" IsVisible="{Binding HasReports}">
+          <TextBlock Text="{x:Static res:Strings.PanelIntel}" FontWeight="SemiBold" />
+          <ItemsControl Name="ReportList" ItemsSource="{Binding Reports}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="details:Fact">
+                <StackPanel Margin="0,2">
+                  <TextBlock Text="{Binding Label}" Opacity="0.7" TextWrapping="Wrap" />
+                  <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+                </StackPanel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
         <ItemsControl Name="FactList" ItemsSource="{Binding Facts}">
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="details:Fact">

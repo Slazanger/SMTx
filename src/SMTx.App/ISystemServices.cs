@@ -8,4 +8,7 @@ public interface ISystemServices
 
     /// <summary>Opens a page in the player's browser. False if that did not work.</summary>
     Task<bool> OpenAsync(Uri page);
+
+    /// <summary>Lets the player choose a folder. Null if they did not.</summary>
+    Task<string?> PickFolderAsync(string title, string? start);
 }

@@ -4,15 +4,25 @@ const string Usage = """
     Usage: dotnet run -c Release --project tools/SMTx.MapCheck -- <command>
 
       pictures [region ...]   Draw regions (all of them if none are named) in both layouts, into artifacts/map-pictures
-      speed                   Move around in a real window and print how long frames take (35 seconds)
+      live-pictures [...]     The same, with made-up intel and characters
+      fake-session <folder>   Write a made-up EVE log folder, as if two characters were playing, until Ctrl+C or for 10 minutes.
+                              Choose the folder in SMTx to see live intel without EVE
+      speed                   Move around in a real window with intel on the map and print how long frames take (35 seconds)
+      speed-without-intel     The same on an empty map, to compare
     """;
 
 switch (args)
 {
     case ["pictures", .. var regions]:
-        return Pictures.Draw(regions);
+        return Pictures.Draw(regions, live: false);
+    case ["live-pictures", .. var regions]:
+        return Pictures.Draw(regions, live: true);
+    case ["fake-session", var folder]:
+        return FakeSession.Run(folder);
     case ["speed"]:
-        return Speed.Run();
+        return Speed.Run(live: true);
+    case ["speed-without-intel"]:
+        return Speed.Run(live: false);
     default:
         Console.Error.WriteLine(Usage);
         return 2;

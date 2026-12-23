@@ -41,7 +41,7 @@ public sealed partial class MainWindow : Window
 
     // For the designer.
     public MainWindow()
-        : this(new MainWindowViewModel("", new SettingsService(null, TimeProvider.System), new SystemServices(), default), new SettingsService(null, TimeProvider.System))
+        : this(new MainWindowViewModel("", new SettingsService(null, TimeProvider.System), new SystemServices(), Platform.Nothing, run => run()), new SettingsService(null, TimeProvider.System))
     {
     }
 

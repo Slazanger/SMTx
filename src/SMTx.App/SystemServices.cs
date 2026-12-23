@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using Avalonia.Controls;
 using Avalonia.Input.Platform;
+using Avalonia.Platform.Storage;
 
 namespace SMTx.App;
 
@@ -26,6 +27,18 @@ public sealed class SystemServices : ISystemServices
         {
             return false;
         }
+    }
+
+    public async Task<string?> PickFolderAsync(string title, string? start)
+    {
+        if (Window?.StorageProvider is not { CanPickFolder: true } storage)
+        {
+            return null;
+        }
+
+        var from = start is null ? null : await storage.TryGetFolderFromPathAsync(start);
+        var picked = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title, SuggestedStartLocation = from });
+        return picked is [var folder, ..] ? folder.TryGetLocalPath() : null;
     }
 
     public async Task<bool> OpenAsync(Uri page) => Window is { } window && await window.Launcher.LaunchUriAsync(page);

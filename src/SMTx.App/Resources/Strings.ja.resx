@@ -399,4 +399,340 @@
   <data name="ColourHover" xml:space="preserve">
     <value>ポインターの下の星系</value>
   </data>
+  <data name="ColourHostile" xml:space="preserve">
+    <value>報告された敵</value>
+  </data>
+  <data name="ColourClear" xml:space="preserve">
+    <value>クリア報告</value>
+  </data>
+  <data name="ColourCharacter" xml:space="preserve">
+    <value>あなたのキャラクター</value>
+  </data>
+  <data name="ColourDangerZone" xml:space="preserve">
+    <value>危険区域</value>
+  </data>
+  <data name="Follow" xml:space="preserve">
+    <value>キャラクターを追う</value>
+  </data>
+  <data name="FollowHint" xml:space="preserve">
+    <value>マップがアクティブなキャラクターに合わせて動きます。ほかの場所を見ると止まります。</value>
+  </data>
+  <data name="LogsOff" xml:space="preserve">
+    <value>EVEログ：フォルダなし</value>
+  </data>
+  <data name="LogsLive" xml:space="preserve">
+    <value>EVEログ：読み込み中</value>
+  </data>
+  <data name="LogsStale" xml:space="preserve">
+    <value>EVEログ：起動中のクライアントなし</value>
+  </data>
+  <data name="LogsUnavailable" xml:space="preserve">
+    <value>EVEログ：読み込めません</value>
+  </data>
+  <data name="ActionSound" xml:space="preserve">
+    <value>サウンド</value>
+  </data>
+  <data name="ActionNotification" xml:space="preserve">
+    <value>画面にメッセージ</value>
+  </data>
+  <data name="ActionFlash" xml:space="preserve">
+    <value>ウィンドウを点滅</value>
+  </data>
+  <data name="ActionSpeech" xml:space="preserve">
+    <value>読み上げる</value>
+  </data>
+  <data name="ActiveCharacter" xml:space="preserve">
+    <value>アクティブ</value>
+  </data>
+  <data name="AddRule" xml:space="preserve">
+    <value>ルールを追加</value>
+  </data>
+  <data name="RemoveRule" xml:space="preserve">
+    <value>このルールを削除</value>
+  </data>
+  <data name="ResetRules" xml:space="preserve">
+    <value>既定のルール</value>
+  </data>
+  <data name="ResetRulesHint" xml:space="preserve">
+    <value>すべてのルールを初期状態に戻します。</value>
+  </data>
+  <data name="RuleDetails" xml:space="preserve">
+    <value>詳細</value>
+  </data>
+  <data name="RuleWhen" xml:space="preserve">
+    <value>いつ</value>
+  </data>
+  <data name="RuleWhere" xml:space="preserve">
+    <value>どこで</value>
+  </data>
+  <data name="RuleTexts" xml:space="preserve">
+    <value>これらの文字列のどれかを含むメッセージのみ（1行に1つ）。空ならすべて。</value>
+  </data>
+  <data name="RuleCharacters" xml:space="preserve">
+    <value>これらのキャラクターのみ（1行に1人）。空なら全員。</value>
+  </data>
+  <data name="QuietSeconds" xml:space="preserve">
+    <value>同じ警告を繰り返すまでの秒数。攻撃の場合：被害がなくなってから新しい戦闘とみなすまでの秒数。</value>
+  </data>
+  <data name="TriggerReport" xml:space="preserve">
+    <value>敵の報告</value>
+  </data>
+  <data name="TriggerObservatory" xml:space="preserve">
+    <value>移動式観測所による遮蔽解除</value>
+  </data>
+  <data name="TriggerGate" xml:space="preserve">
+    <value>スターゲートによる遮蔽解除</value>
+  </data>
+  <data name="TriggerDecloaked" xml:space="preserve">
+    <value>その他の原因による遮蔽解除</value>
+  </data>
+  <data name="TriggerUnderAttack" xml:space="preserve">
+    <value>キャラクターが被害を受けた</value>
+  </data>
+  <data name="AnyDistance" xml:space="preserve">
+    <value>距離を問わない</value>
+  </data>
+  <data name="AreaJumps" xml:space="preserve">
+    <value>指定ジャンプ数以内</value>
+  </data>
+  <data name="AreaDangerZone" xml:space="preserve">
+    <value>キャラクターの危険区域内</value>
+  </data>
+  <data name="WithinJumps" xml:space="preserve">
+    <value>{0}ジャンプ以内</value>
+  </data>
+  <data name="AlsoUnknown" xml:space="preserve">
+    <value>距離が不明な場合も</value>
+  </data>
+  <data name="Volume" xml:space="preserve">
+    <value>音量</value>
+  </data>
+  <data name="Mute" xml:space="preserve">
+    <value>すべての警告を消音</value>
+  </data>
+  <data name="TrySound" xml:space="preserve">
+    <value>試聴</value>
+  </data>
+  <data name="SoundWoop" xml:space="preserve">
+    <value>ウープ</value>
+  </data>
+  <data name="SoundPing" xml:space="preserve">
+    <value>ピン</value>
+  </data>
+  <data name="SoundAlarm" xml:space="preserve">
+    <value>アラーム</value>
+  </data>
+  <data name="AlertReport" xml:space="preserve">
+    <value>{0}：敵</value>
+  </data>
+  <data name="AlertReportCount" xml:space="preserve">
+    <value>{0}：敵{1}</value>
+  </data>
+  <data name="AlertReportUnknown" xml:space="preserve">
+    <value>システム不明の報告</value>
+  </data>
+  <data name="AlertJumps" xml:space="preserve">
+    <value>{0}ジャンプ（{1}）</value>
+  </data>
+  <data name="AlertDecloaked" xml:space="preserve">
+    <value>{0}の遮蔽が解除された</value>
+  </data>
+  <data name="AlertUnderAttack" xml:space="preserve">
+    <value>{0}が攻撃を受けている</value>
+  </data>
+  <data name="ShowCombat" xml:space="preserve">
+    <value>戦闘を表示</value>
+  </data>
+  <data name="GameLogEmpty" xml:space="preserve">
+    <value>ゲームログにはまだ何もありません。</value>
+  </data>
+  <data name="ClearList" xml:space="preserve">
+    <value>リストを消去</value>
+  </data>
+  <data name="ClearIntelHint" xml:space="preserve">
+    <value>このリストとマップからすべての報告を消します。</value>
+  </data>
+  <data name="HideQuiet" xml:space="preserve">
+    <value>質問と「クリア」を隠す</value>
+  </data>
+  <data name="NearestFirst" xml:space="preserve">
+    <value>近い順</value>
+  </data>
+  <data name="IntelQuestion" xml:space="preserve">
+    <value>質問</value>
+  </data>
+  <data name="IntelClear" xml:space="preserve">
+    <value>クリア</value>
+  </data>
+  <data name="IntelHostiles" xml:space="preserve">
+    <value>敵：{0}</value>
+  </data>
+  <data name="IntelReport" xml:space="preserve">
+    <value>敵</value>
+  </data>
+  <data name="IntelNoSystem" xml:space="preserve">
+    <value>システム不明</value>
+  </data>
+  <data name="IntelAllHidden" xml:space="preserve">
+    <value>報告はありますが、上のフィルターですべて隠れています。</value>
+  </data>
+  <data name="IntelNothingYet" xml:space="preserve">
+    <value>ログを読み込んでいます。この1時間に報告はありません。</value>
+  </data>
+  <data name="JumpsFrom" xml:space="preserve">
+    <value>{0}ジャンプ（{1}）</value>
+  </data>
+  <data name="OpenLink" xml:space="preserve">
+    <value>リンクを開く</value>
+  </data>
+  <data name="Online" xml:space="preserve">
+    <value>クライアント起動中</value>
+  </data>
+  <data name="Offline" xml:space="preserve">
+    <value>クライアント終了</value>
+  </data>
+  <data name="PlaceUnknown" xml:space="preserve">
+    <value>位置不明</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>まだキャラクターがいません。EVEクライアントがローカルに入ると表示されます。</value>
+  </data>
+  <data name="FollowOnMap" xml:space="preserve">
+    <value>マップで追う</value>
+  </data>
+  <data name="ClearWarning" xml:space="preserve">
+    <value>警告を消す</value>
+  </data>
+  <data name="DangerZoneJumps" xml:space="preserve">
+    <value>危険区域（ジャンプ数）</value>
+  </data>
+  <data name="LiveSection" xml:space="preserve">
+    <value>マップ上の報告とキャラクター</value>
+  </data>
+  <data name="FreshSeconds" xml:space="preserve">
+    <value>報告を新しいとみなす秒数</value>
+  </data>
+  <data name="StaleSeconds" xml:space="preserve">
+    <value>その後、古いとみなすまでの秒数</value>
+  </data>
+  <data name="HistoricSeconds" xml:space="preserve">
+    <value>その後、マップから消えるまでの秒数</value>
+  </data>
+  <data name="CharacterNames" xml:space="preserve">
+    <value>キャラクター名を表示</value>
+  </data>
+  <data name="OfflineCharacters" xml:space="preserve">
+    <value>クライアントを終了したキャラクターも表示</value>
+  </data>
+  <data name="FollowWindow" xml:space="preserve">
+    <value>使用中のEVEウィンドウのキャラクターをアクティブにする</value>
+  </data>
+  <data name="PanelIntel" xml:space="preserve">
+    <value>インテル</value>
+  </data>
+  <data name="PanelCharacters" xml:space="preserve">
+    <value>キャラクター</value>
+  </data>
+  <data name="PanelGameLog" xml:space="preserve">
+    <value>ゲームログ</value>
+  </data>
+  <data name="PanelAlerts" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="PanelSetup" xml:space="preserve">
+    <value>EVEログとチャンネル</value>
+  </data>
+  <data name="SetupInvitation" xml:space="preserve">
+    <value>SMTxはEVEのチャットログとゲームログを読み、インテルとキャラクターを表示します。</value>
+  </data>
+  <data name="SetupOpen" xml:space="preserve">
+    <value>チャンネルを選ぶ</value>
+  </data>
+  <data name="SetupLater" xml:space="preserve">
+    <value>後で</value>
+  </data>
+  <data name="SetupFolder" xml:space="preserve">
+    <value>ログフォルダ</value>
+  </data>
+  <data name="SetupNoFolder" xml:space="preserve">
+    <value>このコンピューターにEVEログが見つかりません。EVEのチャット設定でログのファイル保存を有効にするか、フォルダを選んでください。</value>
+  </data>
+  <data name="SetupNoClient" xml:space="preserve">
+    <value>フォルダは正しいです。EVEクライアントが起動すると新しい行が届きます。</value>
+  </data>
+  <data name="LastWritten" xml:space="preserve">
+    <value>最後の書き込み：{0}</value>
+  </data>
+  <data name="ChooseFolder" xml:space="preserve">
+    <value>フォルダを選ぶ</value>
+  </data>
+  <data name="FindFolder" xml:space="preserve">
+    <value>自動で探す</value>
+  </data>
+  <data name="FolderWithoutLogs" xml:space="preserve">
+    <value>{0}にEVEログがありません。「Chatlogs」と「Gamelogs」があるフォルダを選んでください。</value>
+  </data>
+  <data name="SetupChannels" xml:space="preserve">
+    <value>インテルチャンネル</value>
+  </data>
+  <data name="ChannelTexts" xml:space="preserve">
+    <value>名前にこれらのどれかを含むチャンネルを読む（1行に1つ）。</value>
+  </data>
+  <data name="RecentChannels" xml:space="preserve">
+    <value>ログのあるチャンネル</value>
+  </data>
+  <data name="ChannelIsRead" xml:space="preserve">
+    <value>読み込み対象</value>
+  </data>
+  <data name="ReadChannel" xml:space="preserve">
+    <value>これを読む</value>
+  </data>
+  <data name="SetupTest" xml:space="preserve">
+    <value>テスト</value>
+  </data>
+  <data name="TestWaiting" xml:space="preserve">
+    <value>これらのチャンネルのメッセージを待っています。</value>
+  </data>
+  <data name="TestHeard" xml:space="preserve">
+    <value>動作しています。{0}の最後のメッセージ、{1}：{2} &gt; {3}</value>
+  </data>
+  <data name="SetupFilters" xml:space="preserve">
+    <value>メッセージ中の言葉</value>
+  </data>
+  <data name="ClearWords" xml:space="preserve">
+    <value>システムがクリアであることを示す言葉（1行に1つ）。</value>
+  </data>
+  <data name="IgnoredTexts" xml:space="preserve">
+    <value>これらのどれかを含むメッセージを除く（1行に1つ）。</value>
+  </data>
+  <data name="OldLogs" xml:space="preserve">
+    <value>古いログファイル</value>
+  </data>
+  <data name="OldLogsHint" xml:space="preserve">
+    <value>EVEはログを削除しません。ここで古いログを削除できます。確認するまで何も削除されません。</value>
+  </data>
+  <data name="OldLogsAge" xml:space="preserve">
+    <value>次の日数より古い</value>
+  </data>
+  <data name="FindOldLogs" xml:space="preserve">
+    <value>古いログを探す</value>
+  </data>
+  <data name="OldLogsNone" xml:space="preserve">
+    <value>そこまで古いログはありません。</value>
+  </data>
+  <data name="OldLogsFound" xml:space="preserve">
+    <value>見つかったファイル：{0}個（{1} MB）、最終書き込みは{2}より前、場所は{3}。削除すると元に戻せません。</value>
+  </data>
+  <data name="DeleteOldLogs" xml:space="preserve">
+    <value>これらのファイルを完全に削除</value>
+  </data>
+  <data name="KeepOldLogs" xml:space="preserve">
+    <value>残す</value>
+  </data>
+  <data name="OldLogsDeleted" xml:space="preserve">
+    <value>削除したファイル：{0}個</value>
+  </data>
+  <data name="OldLogsKept" xml:space="preserve">
+    <value>削除できなかったファイルがあります：{0}</value>
+  </data>
 </root>

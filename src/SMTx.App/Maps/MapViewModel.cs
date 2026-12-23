@@ -12,20 +12,27 @@ public sealed partial class MapViewModel : PanelViewModel
     private const float ZoomStep = 1.6f;
     private readonly MapWorkspace _maps;
 
-    public MapViewModel(string id, MapWorkspace maps, SystemActions actions)
+    public MapViewModel(string id, MapWorkspace maps, SystemActions actions, bool canFollow)
         : base(id)
     {
         _maps = maps;
         Actions = actions;
+        CanFollow = canFollow;
         Navigator = maps.Map(id);
         maps.ThemeChanged += OnThemeChanged;
-        OnDispose(() => maps.ThemeChanged -= OnThemeChanged);
+        Navigator.FollowingChanged += OnFollowingChanged;
+        OnDispose(() =>
+        {
+            maps.ThemeChanged -= OnThemeChanged;
+            Navigator.FollowingChanged -= OnFollowingChanged;
+        });
 
+        void OnFollowingChanged() => OnPropertyChanged(nameof(IsFollowing));
         void OnThemeChanged() => OnPropertyChanged(nameof(Theme));
     }
 
-    public static PanelInfo Info(MapWorkspace maps, SystemActions actions) => new(
-        MapWorkspace.PanelId, () => Strings.PanelMap, Icons.Map, id => new MapViewModel(id, maps, actions), IsMain: true, CanHaveSeveral: true);
+    public static PanelInfo Info(MapWorkspace maps, SystemActions actions, bool canFollow) => new(
+        MapWorkspace.PanelId, () => Strings.PanelMap, Icons.Map, id => new MapViewModel(id, maps, actions, canFollow), IsMain: true, CanHaveSeveral: true);
 
     public MapNavigator Navigator { get; }
 
@@ -45,6 +52,16 @@ public sealed partial class MapViewModel : PanelViewModel
         get => !IsSchematic;
         set => IsSchematic = !value;
     }
+
+    /// <summary>The map moves along with the active character.</summary>
+    public bool IsFollowing
+    {
+        get => Navigator.IsFollowing;
+        set => Navigator.IsFollowing = value;
+    }
+
+    /// <summary>Only where the app can know where a character is.</summary>
+    public bool CanFollow { get; }
 
     /// <summary>The player used this map last.</summary>
     public bool IsActive => _maps.Active == Id;

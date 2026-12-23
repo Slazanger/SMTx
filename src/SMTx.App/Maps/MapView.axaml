@@ -15,6 +15,8 @@
       <Button Content="−" Command="{Binding ZoomOutCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomOut}" AutomationProperties.Name="{x:Static res:Strings.ZoomOut}" />
       <Button Content="+" Command="{Binding ZoomInCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomIn}" AutomationProperties.Name="{x:Static res:Strings.ZoomIn}" />
       <Button Content="{x:Static res:Strings.ShowAll}" Command="{Binding ShowAllCommand}" />
+      <CheckBox Name="FollowBox" Content="{x:Static res:Strings.Follow}" IsChecked="{Binding IsFollowing}" IsVisible="{Binding CanFollow}"
+                    ToolTip.Tip="{x:Static res:Strings.FollowHint}" />
       <TextBlock Name="RegionText" Text="{Binding #Map.RegionName}" FontWeight="SemiBold" VerticalAlignment="Center" />
     </WrapPanel>
     <maps:MapControl Name="Map" Navigator="{Binding Navigator}" MapTheme="{Binding Theme}">

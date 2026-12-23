@@ -1,0 +1,41 @@
+using SMTx.Core.Intel;
+
+namespace SMTx.App.Live;
+
+/// <summary>Where the logs are and what to read in them.</summary>
+/// <param name="Folder">Null for the folder that was found.</param>
+/// <param name="Channels">Parts of the names of intel channels. Null for the ones the app starts with, and so on.</param>
+/// <param name="IsSetUp">The player has seen the setup, or did not want it.</param>
+public sealed record LogSettings(
+    string? Folder = null, IReadOnlyList<string>? Channels = null, IReadOnlyList<string>? ClearWords = null, IReadOnlyList<string>? Ignored = null, bool IsSetUp = false)
+{
+    public IntelFilters ToFilters() => new(
+        Channels is null ? IntelFilters.Default.Channels : [.. Channels],
+        ClearWords is null ? IntelFilters.Default.ClearWords : [.. ClearWords],
+        Ignored is null ? IntelFilters.Default.Ignored : [.. Ignored]);
+}
+
+/// <summary>What the lists of reports and game events show.</summary>
+/// <param name="Jumps">Only reports within this many jumps of a character. Null for all.</param>
+/// <param name="HideQuiet">Leave out questions and "clear".</param>
+/// <param name="ShowCombat">For the game log.</param>
+public sealed record FeedSettings(int? Jumps = null, bool NearestFirst = false, bool HideQuiet = false, bool ShowCombat = true);
+
+/// <summary>How reports and characters look on the map.</summary>
+public sealed record LiveMapSettings(
+    int FreshSeconds = 30, int StaleSeconds = 120, int HistoricSeconds = 600, bool CharacterNames = true, bool OfflineCharacters = true, bool FollowWindow = true)
+{
+    public const int LongestSeconds = 3600;
+
+    public IntelAges ToAges() => new(Seconds(FreshSeconds), Seconds(StaleSeconds), Seconds(HistoricSeconds));
+
+    private static TimeSpan Seconds(int seconds) => TimeSpan.FromSeconds(Math.Clamp(seconds, 0, LongestSeconds));
+}
+
+/// <summary>What the player chose for one character.</summary>
+/// <param name="DangerZone">Show the systems around them on the map.</param>
+/// <param name="DangerJumps">How far that goes, in gate jumps.</param>
+public sealed record CharacterSettings(bool DangerZone = false, int DangerJumps = CharacterSettings.UsualJumps)
+{
+    public const int UsualJumps = 5, MostJumps = 10;
+}

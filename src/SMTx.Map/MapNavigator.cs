@@ -28,6 +28,8 @@ public sealed class MapNavigator
 
     public event Action? SelectionChanged;
 
+    public event Action? FollowingChanged;
+
     public MapScene Scene => _geometries.Scene;
 
     public LayoutKind LayoutKind { get; private set; }
@@ -50,6 +52,35 @@ public sealed class MapNavigator
     public int SelectedIndex => Selected is { } id ? Scene.IndexOf(id) : -1;
 
     public int HoveredIndex { get; private set; } = -1;
+
+    /// <summary>Reports, characters and danger zone. Shared by all maps.</summary>
+    public LiveMarks Live
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                Changed?.Invoke();
+            }
+        }
+    }
+        = LiveMarks.None;
+
+    /// <summary>The map moves along with a character. It stops when the player looks somewhere else.</summary>
+    public bool IsFollowing
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                FollowingChanged?.Invoke();
+            }
+        }
+    }
 
     private float SmallestScale => Math.Min(FitScale(Geometry.Layout.Bounds), DetailLevels.StartOf(DetailLevel.WideRegion, Geometry.Layout)) * 0.7f;
 
@@ -79,7 +110,7 @@ public sealed class MapNavigator
         }
         else if (view is { Width: > 0, Height: > 0 } && !IsPlaced)
         {
-            ShowAll(animate: false);
+            Show(Geometry.Layout.Bounds, animate: false);
         }
 
         Changed?.Invoke();
@@ -88,6 +119,7 @@ public sealed class MapNavigator
     public void PanBy(float x, float y)
     {
         Stop();
+        IsFollowing = false;
         var bounds = Geometry.Layout.Bounds;
         Camera = _target = Camera with
         {
@@ -105,7 +137,11 @@ public sealed class MapNavigator
         GoTo(Camera.ZoomedAround(around, scale, View), ZoomSeconds);
     }
 
-    public void ShowAll(bool animate = true) => Show(Geometry.Layout.Bounds, animate);
+    public void ShowAll(bool animate = true)
+    {
+        IsFollowing = false;
+        Show(Geometry.Layout.Bounds, animate);
+    }
 
     /// <summary>Selects a system and shows it from far away, with a good part of the map around it.</summary>
     public void ShowFromAfar(SystemId system)
@@ -117,6 +153,7 @@ public sealed class MapNavigator
         }
 
         Select(system);
+        IsFollowing = false;
         if (!WaitForSize(() => ShowFromAfar(system)))
         {
             GoTo(new MapCamera(Geometry.Layout.Points[index], FitScale(Geometry.Layout.Bounds) * 3), TravelSeconds);
@@ -143,6 +180,7 @@ public sealed class MapNavigator
 
         if (points.Count > 0)
         {
+            IsFollowing = false;
             Show(MapLayout.BoundsOf(points), animate);
         }
     }
@@ -157,6 +195,7 @@ public sealed class MapNavigator
         }
 
         Select(system);
+        IsFollowing = false;
         if (WaitForSize(() => ShowSystem(system)))
         {
             return;
@@ -164,6 +203,17 @@ public sealed class MapNavigator
 
         float readable = DetailLevels.StartOf(DetailLevel.Region, Geometry.Layout) * 1.6f;
         GoTo(new MapCamera(Geometry.Layout.Points[index], Math.Clamp(Math.Max(Camera.Scale, readable), SmallestScale, LargestScale)), TravelSeconds);
+    }
+
+    /// <summary>Brings a system to the middle without selecting it, and without coming closer unless names cannot be read.</summary>
+    public void Follow(SystemId system)
+    {
+        int index = Scene.IndexOf(system);
+        if (index >= 0 && !WaitForSize(() => Follow(system)))
+        {
+            float readable = DetailLevels.StartOf(DetailLevel.Region, Geometry.Layout) * 1.2f;
+            GoTo(new MapCamera(Geometry.Layout.Points[index], Math.Clamp(Math.Max(_target.Scale, readable), SmallestScale, LargestScale)), TravelSeconds);
+        }
     }
 
     /// <summary>The system that an exit label under a pixel leads to, or null.</summary>
@@ -195,7 +245,7 @@ public sealed class MapNavigator
         HoveredIndex = -1;
         if (whole)
         {
-            ShowAll(animate: false);
+            Show(Geometry.Layout.Bounds, animate: false);
             return;
         }
 
@@ -247,7 +297,7 @@ public sealed class MapNavigator
     }
 
     public MapFrame CreateFrame(MapTheme theme, float pixelScale) =>
-        new(_geometries, LayoutKind, theme, Camera, pixelScale, Moving, SelectedIndex, HoveredIndex);
+        new(_geometries, LayoutKind, theme, Camera, pixelScale, Moving, SelectedIndex, HoveredIndex) { Live = Live };
 
     /// <summary>A map in a panel that has never been shown has no size yet. What it was asked to show then waits.</summary>
     private bool WaitForSize(Action show)

@@ -20,6 +20,8 @@ The map is the product. It must stay smooth with every layer on.
   because over half of the outlines there would enclose other constellations' systems. Build borders from each system's own area, not one shape
   around the group. Borders are lines, not fills.
 - The background shows one thing at a time: sovereignty, standings, incursions or the lens's extra value. Keep it muted, and never the only way to read a value.
+- A hostile badge sits at the top right of its system, or lower at the right side when the system's own name is above it. Names make room for badges of neighbours only
+  where that costs no name.
 - Never create a UI control per star system. That is what made SMT's `RegionControl` 4,300 lines long.
 - Draw bulk items (systems, gates, names) as cached `SKVertices` meshes, textured from an atlas. Not one draw call per item, and not
   `DrawPoints`: both missed 60 fps on a high-end GPU. Numbers are in decision 0001.

@@ -1,6 +1,8 @@
 using System.Globalization;
 using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
+using SMTx.App.Alerts;
+using SMTx.App.Live;
 using SMTx.App.Maps;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
@@ -11,18 +13,25 @@ using SMTx.Core.Maps;
 namespace SMTx.App;
 
 /// <summary>Starts the app: reads the map, then makes the shell. Makes a new shell when the language changes.</summary>
-public sealed partial class MainWindowViewModel : ObservableObject
+public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 {
     private readonly SettingsService _settings;
     private readonly ISystemServices _services;
-    private readonly Capabilities _device;
+    private readonly Platform _platform;
+    private readonly Action<Action> _onUiThread;
+    private readonly INotifier? _notifier;
+    private readonly Func<nint> _window;
     private readonly CultureInfo _systemLanguage = CultureInfo.CurrentUICulture;
     private readonly Navigation _navigation = new();
     private MapWorkspace? _maps;
+    private LiveData? _live;
+    private AlertService? _alerts;
 
-    public MainWindowViewModel(string version, SettingsService settings, ISystemServices services, Capabilities device)
+    /// <param name="onUiThread">Runs something on the UI thread, soon.</param>
+    public MainWindowViewModel(string version, SettingsService settings, ISystemServices services, Platform platform, Action<Action> onUiThread, INotifier? notifier = null, Func<nint>? window = null)
     {
-        (Version, _settings, _services, _device) = (version, settings, services, device);
+        (Version, _settings, _services, _platform, _onUiThread) = (version, settings, services, platform, onUiThread);
+        (_notifier, _window) = (notifier, window ?? (() => 0));
         UseLanguage();
         Message = Strings.Loading;
         settings.Changed += OnSettingsChanged;
@@ -50,9 +59,13 @@ public sealed partial class MainWindowViewModel : ObservableObject
         try
         {
             var (settings, language) = (_settings.Current, Names);
-            var geometries = await Task.Run(() => MapWorkspace.Prepare(load(), settings, language), cancel);
+            var (geometries, ships) = await Task.Run(() => (MapWorkspace.Prepare(load(), settings, language), ShippedMapData.LoadShips()), cancel);
             _maps = new MapWorkspace(geometries, _settings, _navigation);
-            Shell = MakeShell(_maps);
+            _live = new LiveData(_maps.Data, ships, _settings, _platform, TimeProvider.System, _onUiThread);
+            _live.MarksChanged += () => _maps.Show(_live.Marks);
+            _live.CharactersChanged += () => _maps.Follow(_live.ActiveCharacter?.System);
+            _alerts = new AlertService(_live, _settings, _platform, _notifier, _navigation, system => _maps.Data.Find(system)?.Name.In(_maps.Language) ?? "", _window);
+            Shell = MakeShell(_maps, _live, _alerts);
             Shell.Notice = _settings.LoadProblem;
             Message = "";
 
@@ -76,16 +89,22 @@ public sealed partial class MainWindowViewModel : ObservableObject
     /// <summary>Remembers what every map shows. Call it before the app closes.</summary>
     public void SaveViews() => _maps?.SaveViews();
 
+    public void Dispose()
+    {
+        _alerts?.Dispose();
+        _live?.Dispose();
+    }
+
     private NameLanguage Names => AppLanguage.Choose(_settings.Current.Language, _systemLanguage).Names;
 
-    private ShellViewModel MakeShell(MapWorkspace maps) => new(maps, _navigation, _settings, _services, _device);
+    private ShellViewModel MakeShell(MapWorkspace maps, LiveData live, AlertService alerts) => new(maps, live, alerts, _navigation, _settings, _services, _platform);
 
     private void UseLanguage() =>
         Strings.Culture = AppLanguage.Choose(_settings.Current.Language, _systemLanguage).Culture;
 
     private async void OnSettingsChanged(AppSettings before)
     {
-        if (_maps is null)
+        if (_maps is null || _live is null || _alerts is null)
         {
             return;
         }
@@ -101,7 +120,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
         {
             // The texts of a view are read once, so make all of them again.
             old.SaveLayout();
-            var shell = MakeShell(_maps);
+            var shell = MakeShell(_maps, _live, _alerts);
             shell.Notice = old.Notice;
             Shell = shell;
             old.Dispose();

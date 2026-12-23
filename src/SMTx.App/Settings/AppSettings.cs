@@ -1,5 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using SMTx.App.Alerts;
+using SMTx.App.Live;
 using SMTx.App.Panels;
 using SMTx.Map;
 
@@ -9,7 +11,7 @@ namespace SMTx.App.Settings;
 public sealed record SavedScheme(string Id, string Name, IReadOnlyDictionary<string, string> Colours);
 
 /// <summary>How one map panel was left. Without a scale it shows everything.</summary>
-public sealed record SavedMap(LayoutKind Layout, float X = 0, float Y = 0, float Scale = 0);
+public sealed record SavedMap(LayoutKind Layout, float X = 0, float Y = 0, float Scale = 0, bool Follow = false);
 
 /// <summary>Size of the main window when it is not maximised.</summary>
 public sealed record SavedWindowSize(double Width, double Height, bool Maximised);
@@ -19,6 +21,7 @@ public sealed record SavedWindowSize(double Width, double Height, bool Maximised
 /// <param name="TextSize">1 is normal.</param>
 /// <param name="Scheme">The ID of a built-in or saved colour scheme.</param>
 /// <param name="Layout">Null for the layout the app comes with.</param>
+/// <param name="Characters">By name, because that is all the logs always say.</param>
 public sealed record AppSettings(
     int Version = AppSettings.CurrentVersion,
     string? Language = null,
@@ -31,7 +34,12 @@ public sealed record AppSettings(
     IReadOnlyList<SavedScheme>? Schemes = null,
     IReadOnlyDictionary<string, SavedMap>? Maps = null,
     SavedLayout? Layout = null,
-    SavedWindowSize? Window = null)
+    SavedWindowSize? Window = null,
+    LogSettings? Logs = null,
+    LiveMapSettings? Live = null,
+    IReadOnlyDictionary<string, CharacterSettings>? Characters = null,
+    AlertSettings? Alerts = null,
+    FeedSettings? Feed = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 1;

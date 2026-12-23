@@ -14,7 +14,11 @@ internal sealed class DockTree(Factory factory, PanelSet panels)
     public static SavedLayout Default { get; } = new(new SavedArea(AreaKind.Row, Areas:
     [
         new SavedArea(AreaKind.Tabs, 0.77, Panels: ["map", "regions"], Front: "map", IsMain: true),
-        new SavedArea(AreaKind.Tabs, 0.23, Panels: ["details"], Front: "details"),
+        new SavedArea(AreaKind.Column, 0.23, Areas:
+        [
+            new SavedArea(AreaKind.Tabs, 0.5, Panels: ["details", "characters"], Front: "details"),
+            new SavedArea(AreaKind.Tabs, 0.5, Panels: ["intel", "game-log"], Front: "intel"),
+        ]),
     ]));
 
     /// <summary>Makes everything in the main window. Follow it with <see cref="AddWindows"/>.</summary>

@@ -1,0 +1,60 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:setup="using:SMTx.App.Setup"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Setup.SetupView"
+             x:DataType="setup:SetupViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="12" Spacing="8" MaxWidth="560" HorizontalAlignment="Stretch">
+      <TextBlock Name="StatusText" Text="{Binding Status}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding StatusDetail}" TextWrapping="Wrap" Opacity="0.7" />
+
+      <TextBlock Text="{x:Static res:Strings.SetupFolder}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <SelectableTextBlock Name="FolderText" Text="{Binding Folder}" TextWrapping="Wrap" IsVisible="{Binding Folder, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Name="FolderProblemText" Text="{Binding FolderProblem}" TextWrapping="Wrap" FontWeight="SemiBold" IsVisible="{Binding FolderProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <WrapPanel ItemSpacing="8" LineSpacing="4">
+        <Button Content="{x:Static res:Strings.ChooseFolder}" Command="{Binding ChooseFolderCommand}" />
+        <Button Content="{x:Static res:Strings.FindFolder}" Command="{Binding FindFolderCommand}" IsVisible="{Binding IsOwnFolder}" />
+      </WrapPanel>
+
+      <TextBlock Text="{x:Static res:Strings.SetupChannels}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <TextBlock Text="{x:Static res:Strings.ChannelTexts}" TextWrapping="Wrap" />
+      <TextBox Name="ChannelTextsBox" Text="{Binding ChannelTexts, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True" AutomationProperties.Name="{x:Static res:Strings.ChannelTexts}" />
+      <TextBlock Text="{x:Static res:Strings.RecentChannels}" TextWrapping="Wrap" />
+      <ItemsControl Name="ChannelList" ItemsSource="{Binding Channels}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="setup:ChannelItem">
+            <WrapPanel ItemSpacing="8" Margin="0,2">
+              <TextBlock Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding LastUsed}" Opacity="0.7" VerticalAlignment="Center" />
+              <TextBlock Text="{x:Static res:Strings.ChannelIsRead}" FontWeight="SemiBold" VerticalAlignment="Center" IsVisible="{Binding IsRead}" />
+              <Button Content="{x:Static res:Strings.ReadChannel}" Command="{Binding Add}" Padding="6,1" IsVisible="{Binding IsNotRead}" />
+            </WrapPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Text="{x:Static res:Strings.SetupTest}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <TextBlock Name="TestText" Text="{Binding Test}" TextWrapping="Wrap" />
+
+      <TextBlock Text="{x:Static res:Strings.SetupFilters}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <TextBlock Text="{x:Static res:Strings.ClearWords}" TextWrapping="Wrap" />
+      <TextBox Name="ClearWordsBox" Text="{Binding ClearWords, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True" AutomationProperties.Name="{x:Static res:Strings.ClearWords}" />
+      <TextBlock Text="{x:Static res:Strings.IgnoredTexts}" TextWrapping="Wrap" />
+      <TextBox Name="IgnoredBox" Text="{Binding Ignored, UpdateSourceTrigger=LostFocus}" AcceptsReturn="True" AutomationProperties.Name="{x:Static res:Strings.IgnoredTexts}" />
+
+      <TextBlock Text="{x:Static res:Strings.OldLogs}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <TextBlock Text="{x:Static res:Strings.OldLogsHint}" TextWrapping="Wrap" Opacity="0.7" />
+      <WrapPanel ItemSpacing="8" LineSpacing="4">
+        <TextBlock Text="{x:Static res:Strings.OldLogsAge}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <ComboBox Name="AgeBox" ItemsSource="{Binding Ages}" SelectedItem="{Binding Age}" AutomationProperties.Name="{x:Static res:Strings.OldLogsAge}" />
+        <Button Content="{x:Static res:Strings.FindOldLogs}" Command="{Binding FindOldLogsCommand}" />
+      </WrapPanel>
+      <TextBlock Name="OldLogsText" Text="{Binding OldLogsText}" TextWrapping="Wrap" IsVisible="{Binding OldLogsText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <WrapPanel ItemSpacing="8" LineSpacing="4" IsVisible="{Binding IsAsking}">
+        <Button Name="DeleteButton" Content="{x:Static res:Strings.DeleteOldLogs}" Command="{Binding DeleteOldLogsCommand}" />
+        <Button Content="{x:Static res:Strings.KeepOldLogs}" Command="{Binding KeepOldLogsCommand}" />
+      </WrapPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

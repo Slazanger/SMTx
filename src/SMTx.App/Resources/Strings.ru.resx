@@ -399,4 +399,340 @@
   <data name="ColourHover" xml:space="preserve">
     <value>Система под указателем</value>
   </data>
+  <data name="ColourHostile" xml:space="preserve">
+    <value>Замеченные враги</value>
+  </data>
+  <data name="ColourClear" xml:space="preserve">
+    <value>Сообщено: чисто</value>
+  </data>
+  <data name="ColourCharacter" xml:space="preserve">
+    <value>Ваши персонажи</value>
+  </data>
+  <data name="ColourDangerZone" xml:space="preserve">
+    <value>Опасная зона</value>
+  </data>
+  <data name="Follow" xml:space="preserve">
+    <value>Следить за персонажем</value>
+  </data>
+  <data name="FollowHint" xml:space="preserve">
+    <value>Карта движется за активным персонажем. Она останавливается, когда вы смотрите в другое место.</value>
+  </data>
+  <data name="LogsOff" xml:space="preserve">
+    <value>Журналы EVE: нет папки</value>
+  </data>
+  <data name="LogsLive" xml:space="preserve">
+    <value>Журналы EVE: чтение</value>
+  </data>
+  <data name="LogsStale" xml:space="preserve">
+    <value>Журналы EVE: нет запущенного клиента</value>
+  </data>
+  <data name="LogsUnavailable" xml:space="preserve">
+    <value>Журналы EVE: не читаются</value>
+  </data>
+  <data name="ActionSound" xml:space="preserve">
+    <value>Звук</value>
+  </data>
+  <data name="ActionNotification" xml:space="preserve">
+    <value>Сообщение на экране</value>
+  </data>
+  <data name="ActionFlash" xml:space="preserve">
+    <value>Мигание окна</value>
+  </data>
+  <data name="ActionSpeech" xml:space="preserve">
+    <value>Прочитать вслух</value>
+  </data>
+  <data name="ActiveCharacter" xml:space="preserve">
+    <value>Активный</value>
+  </data>
+  <data name="AddRule" xml:space="preserve">
+    <value>Добавить правило</value>
+  </data>
+  <data name="RemoveRule" xml:space="preserve">
+    <value>Удалить это правило</value>
+  </data>
+  <data name="ResetRules" xml:space="preserve">
+    <value>Правила по умолчанию</value>
+  </data>
+  <data name="ResetRulesHint" xml:space="preserve">
+    <value>Заменяет все правила теми, что были при установке.</value>
+  </data>
+  <data name="RuleDetails" xml:space="preserve">
+    <value>Подробнее</value>
+  </data>
+  <data name="RuleWhen" xml:space="preserve">
+    <value>Когда</value>
+  </data>
+  <data name="RuleWhere" xml:space="preserve">
+    <value>Где</value>
+  </data>
+  <data name="RuleTexts" xml:space="preserve">
+    <value>Только сообщения с одним из этих текстов, по одному в строке. Пусто — все.</value>
+  </data>
+  <data name="RuleCharacters" xml:space="preserve">
+    <value>Только для этих персонажей, по одному в строке. Пусто — для всех.</value>
+  </data>
+  <data name="QuietSeconds" xml:space="preserve">
+    <value>Через сколько секунд тревога может повториться. Для атак: сколько секунд без урона до нового боя.</value>
+  </data>
+  <data name="TriggerReport" xml:space="preserve">
+    <value>Сообщение о врагах</value>
+  </data>
+  <data name="TriggerObservatory" xml:space="preserve">
+    <value>Маскировка снята мобильной обсерваторией</value>
+  </data>
+  <data name="TriggerGate" xml:space="preserve">
+    <value>Маскировка снята звёздными вратами</value>
+  </data>
+  <data name="TriggerDecloaked" xml:space="preserve">
+    <value>Маскировка снята чем-то другим</value>
+  </data>
+  <data name="TriggerUnderAttack" xml:space="preserve">
+    <value>Персонаж получает урон</value>
+  </data>
+  <data name="AnyDistance" xml:space="preserve">
+    <value>Любое расстояние</value>
+  </data>
+  <data name="AreaJumps" xml:space="preserve">
+    <value>В пределах числа прыжков</value>
+  </data>
+  <data name="AreaDangerZone" xml:space="preserve">
+    <value>В опасной зоне персонажа</value>
+  </data>
+  <data name="WithinJumps" xml:space="preserve">
+    <value>Прыжков: не более {0}</value>
+  </data>
+  <data name="AlsoUnknown" xml:space="preserve">
+    <value>Также когда расстояние неизвестно</value>
+  </data>
+  <data name="Volume" xml:space="preserve">
+    <value>Громкость</value>
+  </data>
+  <data name="Mute" xml:space="preserve">
+    <value>Отключить звук тревог</value>
+  </data>
+  <data name="TrySound" xml:space="preserve">
+    <value>Прослушать</value>
+  </data>
+  <data name="SoundWoop" xml:space="preserve">
+    <value>Вуп</value>
+  </data>
+  <data name="SoundPing" xml:space="preserve">
+    <value>Пинг</value>
+  </data>
+  <data name="SoundAlarm" xml:space="preserve">
+    <value>Сирена</value>
+  </data>
+  <data name="AlertReport" xml:space="preserve">
+    <value>{0}: враги</value>
+  </data>
+  <data name="AlertReportCount" xml:space="preserve">
+    <value>{0}: врагов {1}</value>
+  </data>
+  <data name="AlertReportUnknown" xml:space="preserve">
+    <value>Сообщение без известной системы</value>
+  </data>
+  <data name="AlertJumps" xml:space="preserve">
+    <value>прыжков {0} ({1})</value>
+  </data>
+  <data name="AlertDecloaked" xml:space="preserve">
+    <value>{0}: маскировка снята</value>
+  </data>
+  <data name="AlertUnderAttack" xml:space="preserve">
+    <value>{0}: атака</value>
+  </data>
+  <data name="ShowCombat" xml:space="preserve">
+    <value>Показывать бой</value>
+  </data>
+  <data name="GameLogEmpty" xml:space="preserve">
+    <value>В журналах игры пока ничего нет.</value>
+  </data>
+  <data name="ClearList" xml:space="preserve">
+    <value>Очистить список</value>
+  </data>
+  <data name="ClearIntelHint" xml:space="preserve">
+    <value>Убирает все сообщения из списка и с карты.</value>
+  </data>
+  <data name="HideQuiet" xml:space="preserve">
+    <value>Скрыть вопросы и «чисто»</value>
+  </data>
+  <data name="NearestFirst" xml:space="preserve">
+    <value>Сначала ближайшие</value>
+  </data>
+  <data name="IntelQuestion" xml:space="preserve">
+    <value>Вопрос</value>
+  </data>
+  <data name="IntelClear" xml:space="preserve">
+    <value>Чисто</value>
+  </data>
+  <data name="IntelHostiles" xml:space="preserve">
+    <value>Враги: {0}</value>
+  </data>
+  <data name="IntelReport" xml:space="preserve">
+    <value>Враги</value>
+  </data>
+  <data name="IntelNoSystem" xml:space="preserve">
+    <value>Система не распознана</value>
+  </data>
+  <data name="IntelAllHidden" xml:space="preserve">
+    <value>Сообщения есть, но фильтры выше скрывают их все.</value>
+  </data>
+  <data name="IntelNothingYet" xml:space="preserve">
+    <value>Журналы читаются. За последний час никто ничего не сообщил.</value>
+  </data>
+  <data name="JumpsFrom" xml:space="preserve">
+    <value>Прыжков: {0} ({1})</value>
+  </data>
+  <data name="OpenLink" xml:space="preserve">
+    <value>Открыть ссылку</value>
+  </data>
+  <data name="Online" xml:space="preserve">
+    <value>клиент запущен</value>
+  </data>
+  <data name="Offline" xml:space="preserve">
+    <value>клиент закрыт</value>
+  </data>
+  <data name="PlaceUnknown" xml:space="preserve">
+    <value>Местоположение неизвестно</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>Персонажей пока нет. Они появятся, когда их клиент EVE войдёт в локальный канал.</value>
+  </data>
+  <data name="FollowOnMap" xml:space="preserve">
+    <value>Следить на карте</value>
+  </data>
+  <data name="ClearWarning" xml:space="preserve">
+    <value>Убрать предупреждение</value>
+  </data>
+  <data name="DangerZoneJumps" xml:space="preserve">
+    <value>Опасная зона, в прыжках</value>
+  </data>
+  <data name="LiveSection" xml:space="preserve">
+    <value>Сообщения и персонажи на карте</value>
+  </data>
+  <data name="FreshSeconds" xml:space="preserve">
+    <value>Сколько секунд сообщение считается новым</value>
+  </data>
+  <data name="StaleSeconds" xml:space="preserve">
+    <value>Сколько секунд затем до устаревания</value>
+  </data>
+  <data name="HistoricSeconds" xml:space="preserve">
+    <value>Сколько секунд затем до исчезновения с карты</value>
+  </data>
+  <data name="CharacterNames" xml:space="preserve">
+    <value>Показывать имена персонажей</value>
+  </data>
+  <data name="OfflineCharacters" xml:space="preserve">
+    <value>Показывать персонажей с закрытым клиентом</value>
+  </data>
+  <data name="FollowWindow" xml:space="preserve">
+    <value>Делать активным персонажа, чьё окно EVE я использую</value>
+  </data>
+  <data name="PanelIntel" xml:space="preserve">
+    <value>Разведка</value>
+  </data>
+  <data name="PanelCharacters" xml:space="preserve">
+    <value>Персонажи</value>
+  </data>
+  <data name="PanelGameLog" xml:space="preserve">
+    <value>Журнал игры</value>
+  </data>
+  <data name="PanelAlerts" xml:space="preserve">
+    <value>Тревоги</value>
+  </data>
+  <data name="PanelSetup" xml:space="preserve">
+    <value>Журналы и каналы EVE</value>
+  </data>
+  <data name="SetupInvitation" xml:space="preserve">
+    <value>SMTx читает журналы чата и игры EVE, чтобы показывать разведку и ваших персонажей.</value>
+  </data>
+  <data name="SetupOpen" xml:space="preserve">
+    <value>Выбрать каналы</value>
+  </data>
+  <data name="SetupLater" xml:space="preserve">
+    <value>Не сейчас</value>
+  </data>
+  <data name="SetupFolder" xml:space="preserve">
+    <value>Папка журналов</value>
+  </data>
+  <data name="SetupNoFolder" xml:space="preserve">
+    <value>На этом компьютере не найдены журналы EVE. Включите запись чата в файл в настройках EVE или выберите папку сами.</value>
+  </data>
+  <data name="SetupNoClient" xml:space="preserve">
+    <value>Папка верна. Новые строки появятся, когда запустится клиент EVE.</value>
+  </data>
+  <data name="LastWritten" xml:space="preserve">
+    <value>Последняя запись: {0}</value>
+  </data>
+  <data name="ChooseFolder" xml:space="preserve">
+    <value>Выбрать папку</value>
+  </data>
+  <data name="FindFolder" xml:space="preserve">
+    <value>Найти автоматически</value>
+  </data>
+  <data name="FolderWithoutLogs" xml:space="preserve">
+    <value>В папке {0} нет журналов EVE. Выберите папку, где лежат «Chatlogs» и «Gamelogs».</value>
+  </data>
+  <data name="SetupChannels" xml:space="preserve">
+    <value>Каналы разведки</value>
+  </data>
+  <data name="ChannelTexts" xml:space="preserve">
+    <value>Читать каналы, в названии которых есть один из этих текстов, по одному в строке.</value>
+  </data>
+  <data name="RecentChannels" xml:space="preserve">
+    <value>Каналы с журналами</value>
+  </data>
+  <data name="ChannelIsRead" xml:space="preserve">
+    <value>Читается</value>
+  </data>
+  <data name="ReadChannel" xml:space="preserve">
+    <value>Читать этот</value>
+  </data>
+  <data name="SetupTest" xml:space="preserve">
+    <value>Проверка</value>
+  </data>
+  <data name="TestWaiting" xml:space="preserve">
+    <value>Ожидание сообщения в одном из этих каналов.</value>
+  </data>
+  <data name="TestHeard" xml:space="preserve">
+    <value>Работает. Последнее сообщение в {0}, {1}: {2} &gt; {3}</value>
+  </data>
+  <data name="SetupFilters" xml:space="preserve">
+    <value>Слова в сообщениях</value>
+  </data>
+  <data name="ClearWords" xml:space="preserve">
+    <value>Слова, означающие, что в системе чисто, по одному в строке.</value>
+  </data>
+  <data name="IgnoredTexts" xml:space="preserve">
+    <value>Пропускать сообщения с одним из этих текстов, по одному в строке.</value>
+  </data>
+  <data name="OldLogs" xml:space="preserve">
+    <value>Старые файлы журналов</value>
+  </data>
+  <data name="OldLogsHint" xml:space="preserve">
+    <value>EVE никогда не удаляет свои журналы. Здесь можно удалить старые. Без вашего подтверждения ничего не удаляется.</value>
+  </data>
+  <data name="OldLogsAge" xml:space="preserve">
+    <value>Старше, в днях</value>
+  </data>
+  <data name="FindOldLogs" xml:space="preserve">
+    <value>Найти старые журналы</value>
+  </data>
+  <data name="OldLogsNone" xml:space="preserve">
+    <value>Таких старых журналов нет.</value>
+  </data>
+  <data name="OldLogsFound" xml:space="preserve">
+    <value>Найдено файлов: {0} ({1} МБ), последняя запись до {2}, папка {3}. Удаление нельзя отменить.</value>
+  </data>
+  <data name="DeleteOldLogs" xml:space="preserve">
+    <value>Удалить эти файлы навсегда</value>
+  </data>
+  <data name="KeepOldLogs" xml:space="preserve">
+    <value>Оставить</value>
+  </data>
+  <data name="OldLogsDeleted" xml:space="preserve">
+    <value>Удалено файлов: {0}</value>
+  </data>
+  <data name="OldLogsKept" xml:space="preserve">
+    <value>Некоторые файлы не удалось удалить: {0}</value>
+  </data>
 </root>

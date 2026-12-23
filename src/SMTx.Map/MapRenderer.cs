@@ -11,7 +11,7 @@ public readonly record struct FrameTimes(double Prepare, double Rebuild, double 
 /// <summary>Draws the map with Skia. Belongs to one map view, and is used from the render thread only.</summary>
 public sealed class MapRenderer : IDisposable
 {
-    private readonly MapLayer[] _layers = [new ConstellationLayer(), new GateLayer(), new SystemLayer(), new NameLayer()];
+    private readonly MapLayer[] _layers = [new ConstellationLayer(), new GateLayer(), new DangerLayer(), new SystemLayer(), new NameLayer(), new CharacterLayer(), new IntelLayer()];
     private readonly SKPaint _atlasPaint = new(), _plainPaint = new() { Color = SKColors.White };
     private readonly SKPaint _ring = new() { IsAntialias = true, Style = SKPaintStyle.Stroke };
     private SpriteAtlas? _atlas;
@@ -53,6 +53,11 @@ public sealed class MapRenderer : IDisposable
         canvas.Clear(frame.Theme.Background);
         canvas.Save();
         canvas.Translate(frame.Zooming ? x : MathF.Round(x), frame.Zooming ? y : MathF.Round(y));
+        foreach (var layer in _layers)
+        {
+            layer.DrawGround(canvas, _atlasPaint, _plainPaint);
+        }
+
         foreach (var layer in _layers)
         {
             layer.Draw(canvas, _atlasPaint, _plainPaint);

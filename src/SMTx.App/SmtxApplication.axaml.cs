@@ -1,23 +1,25 @@
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Templates;
 using Avalonia.Markup.Xaml;
 using Avalonia.Styling;
+using Avalonia.Threading;
+using SMTx.App.Alerts;
 using SMTx.App.Docking;
 using SMTx.App.Maps;
-using SMTx.App.Panels;
 using SMTx.App.Settings;
 using SMTx.App.Shell;
 
 namespace SMTx.App;
 
 /// <param name="settingsFolder">Where to keep the player's settings. Null keeps nothing.</param>
-/// <param name="device">What this device can do.</param>
-public sealed partial class SmtxApplication(string? settingsFolder, Capabilities device) : Application
+/// <param name="platform">What this device can do.</param>
+public sealed partial class SmtxApplication(string? settingsFolder, Platform platform) : Application
 {
     // For the previewer and for tests, which make their own windows.
     public SmtxApplication()
-        : this(null, Capabilities.None)
+        : this(null, Platform.Nothing)
     {
     }
 
@@ -40,13 +42,17 @@ public sealed partial class SmtxApplication(string? settingsFolder, Capabilities
             settings.Changed += _ => ApplyLook(settings.Current);
 
             var services = new SystemServices();
-            var main = new MainWindowViewModel(MainWindowViewModel.ReadVersion(), settings, services, device);
+            var toasts = new ToastNotifier(() => services.Window as Window, TimeProvider.System);
+            var main = new MainWindowViewModel(MainWindowViewModel.ReadVersion(), settings, services, platform, run => Dispatcher.UIThread.Post(run),
+                toasts, () => services.Window?.TryGetPlatformHandle()?.Handle ?? 0);
             var window = new MainWindow(main, settings);
             services.Window = window;
             var closing = new CancellationTokenSource();
             desktop.Exit += (_, _) =>
             {
                 closing.Cancel();
+                main.Dispose();
+                toasts.Dispose();
                 settings.Dispose();
             };
             desktop.MainWindow = window;

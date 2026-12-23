@@ -30,8 +30,16 @@ internal static class Speed
     ];
 
     private static float s_fit;
+    private static bool s_live;
 
-    public static int Run() => AppBuilder.Configure<SpeedApp>().UsePlatformDetect().StartWithClassicDesktopLifetime([]);
+    /// <param name="live">With 60 reports, characters and a danger zone, some of which change four times a second.</param>
+    public static int Run(bool live)
+    {
+        s_live = live;
+        return Start();
+    }
+
+    private static int Start() => AppBuilder.Configure<SpeedApp>().UsePlatformDetect().StartWithClassicDesktopLifetime([]);
 
     private static void Pan(MapNavigator map, double time, float zoom)
     {
@@ -56,6 +64,8 @@ internal static class Speed
 
     private sealed class SpeedApp : Application
     {
+        private LiveMarks[] _marks = [];
+
         public override void Initialize() => Styles.Add(new FluentTheme());
 
         public override void OnFrameworkInitializationCompleted()
@@ -65,14 +75,21 @@ internal static class Speed
                 return;
             }
 
-            var navigator = new MapNavigator(new MapGeometrySet(new MapScene(ShippedMapData.Load()), new MapText(NameLanguage.English, 1), new MapOptions()));
+            var data = ShippedMapData.Load();
+            if (s_live)
+            {
+                var marks = LiveSample.Around(data, LiveSample.Jita, 60);
+                _marks = [marks, marks with { Hostiles = [.. marks.Hostiles.Skip(1)] }];
+            }
+
+            var navigator = new MapNavigator(new MapGeometrySet(new MapScene(data), new MapText(NameLanguage.English, 1), new MapOptions()));
             var control = new MapControl { Navigator = navigator };
             var window = new Window { Width = 1600, Height = 900, Title = "SMTx map check", Content = control };
             desktop.MainWindow = window;
             window.Opened += (_, _) => Start(window, control, navigator, () => desktop.Shutdown());
         }
 
-        private static void Start(Window window, MapControl control, MapNavigator navigator, Action finished)
+        private void Start(Window window, MapControl control, MapNavigator navigator, Action finished)
         {
             var clock = Stopwatch.StartNew();
             var gate = new Lock();
@@ -122,6 +139,11 @@ internal static class Speed
 
                     Next();
                     time = 0;
+                }
+
+                if (_marks.Length > 0)
+                {
+                    navigator.Live = _marks[(int)(time * 4) % 2];
                 }
 
                 Cases[current].Move(navigator, time);

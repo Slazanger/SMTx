@@ -38,6 +38,10 @@ public sealed record MapTheme
         CardFill = new(0xFFFFFFFF),
         CardOutline = new(0xFF9AA8B8),
         ExitText = new(0xFF7A5220),
+        Hostile = new(0xFFD0202C),
+        Clear = new(0xFF2E9E4F),
+        Character = new(0xFF00708A),
+        DangerZone = new(0xFFE08A00),
         Selection = new(0xFF10161D),
         Hover = new(0xFF5C6B7C),
     };
@@ -69,6 +73,17 @@ public sealed record MapTheme
     public SKColor Selection { get; init; } = new(0xFFFFFFFF);
 
     public SKColor Hover { get; init; } = new(0xFF9AA7B8);
+
+    /// <summary>Reports of hostiles.</summary>
+    public SKColor Hostile { get; init; } = new(0xFFFF3B3B);
+
+    /// <summary>Reports that nobody is there.</summary>
+    public SKColor Clear { get; init; } = new(0xFF4CC76A);
+
+    /// <summary>The player's own characters.</summary>
+    public SKColor Character { get; init; } = new(0xFF3FE3F0);
+
+    public SKColor DangerZone { get; init; } = new(0xFFFFA62B);
 
     // From -1.0 and 0.0 up to 1.0: the colours that SMT uses.
     private static readonly SKColor[] Security =

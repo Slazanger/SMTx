@@ -1,6 +1,7 @@
 using Avalonia;
 using SMTx.App;
 using SMTx.App.Panels;
+using SMTx.Eve.ClientLogs;
 
 namespace SMTx.Desktop;
 
@@ -15,7 +16,22 @@ internal static class Program
         string folder = option >= 0 && option + 1 < args.Length
             ? Path.GetFullPath(args[option + 1])
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "SMTx");
-        return Configure(AppBuilder.Configure(() => new SmtxApplication(folder, Capabilities.ClientLogs))).StartWithClassicDesktopLifetime(args);
+        return Configure(AppBuilder.Configure(() => new SmtxApplication(folder, MakePlatform()))).StartWithClassicDesktopLifetime(args);
+    }
+
+    private static Platform MakePlatform()
+    {
+        var system = OperatingSystem.IsWindows() ? DesktopSystem.Windows : OperatingSystem.IsMacOS() ? DesktopSystem.MacOS : DesktopSystem.Linux;
+        string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        IReadOnlyList<string> FindLogs() => LogFolders.Find(system, home, documents);
+        if (OperatingSystem.IsWindows())
+        {
+            return new Platform(Capabilities.ClientLogs, FindLogs, new WindowsEveWindows(), new WindowsSoundPlayer(), new WindowsSpeaker(), new WindowsFlasher());
+        }
+
+        return OperatingSystem.IsMacOS()
+            ? new Platform(Capabilities.ClientLogs, FindLogs, Sounds: CommandSoundPlayer.Find("afplay"), Speaker: CommandSpeaker.ForMac())
+            : new Platform(Capabilities.ClientLogs, FindLogs, Sounds: CommandSoundPlayer.Find("pw-play", "paplay", "aplay"), Speaker: CommandSpeaker.ForLinux());
     }
 
     // Used by the Avalonia previewer, which finds it by name.

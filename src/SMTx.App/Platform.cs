@@ -1,0 +1,52 @@
+using System.Globalization;
+using SMTx.App.Panels;
+
+namespace SMTx.App;
+
+/// <summary>What the device can do for the app, given by the entry-point project. Everything that is null does not exist there.</summary>
+/// <param name="FindLogFolders">Looks for EVE's "logs" folder. Can take a moment, so call it off the UI thread.</param>
+public sealed record Platform(
+    Capabilities Device = Capabilities.None,
+    Func<IReadOnlyList<string>>? FindLogFolders = null,
+    IEveWindows? EveWindows = null,
+    ISoundPlayer? Sounds = null,
+    ISpeaker? Speaker = null,
+    IWindowFlasher? Flasher = null)
+{
+    public static Platform Nothing { get; } = new();
+}
+
+public interface ISoundPlayer
+{
+    /// <summary>Starts to play a WAV file and returns at once. A sound that is still playing stops.</summary>
+    void Play(byte[] wav);
+}
+
+public interface ISpeaker
+{
+    /// <summary>Starts to read a text out and returns at once. False if there is no voice for the language.</summary>
+    /// <param name="volume">From 0 to 1.</param>
+    bool Speak(string text, double volume, CultureInfo language);
+}
+
+public interface IWindowFlasher
+{
+    /// <summary>Makes a window ask for attention a few times, unless the player is using it.</summary>
+    void Flash(nint window);
+}
+
+/// <summary>Sees the windows of running EVE clients. Their titles say which character is logged in.</summary>
+public interface IEveWindows
+{
+    EveWindows Look();
+}
+
+/// <param name="Characters">The characters with an open client.</param>
+/// <param name="Focused">The character whose client the player is using right now, or null.</param>
+public sealed record EveWindows(IReadOnlySet<string> Characters, string? Focused)
+{
+    private const string Start = "EVE - ";
+
+    /// <summary>The character in the title of an EVE window, or null for other windows.</summary>
+    public static string? CharacterIn(string title) => title.StartsWith(Start, StringComparison.Ordinal) && title.Length > Start.Length ? title[Start.Length..].Trim() : null;
+}
