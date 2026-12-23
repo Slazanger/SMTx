@@ -45,6 +45,7 @@ SMTx.Core       domain types, map data, routing, intel rules
   [decision 0003](decisions/0003-app-layouts.md).
 - **Map density.** The player picks a lens, detail follows zoom, and each kind of mark has a fixed place:
   [decision 0004](decisions/0004-map-information-density.md).
+- **Builds.** One build tool makes every package, both locally and in GitHub Actions: [decision 0005](decisions/0005-builds.md).
 - **Settings.** Versioned JSON. Tokens go in the operating system's credential store.
 
 Main packages: Avalonia 12, SkiaSharp, CommunityToolkit.Mvvm, Dock.Avalonia, EVEStandard (already used by SMT), xUnit v3.
@@ -56,7 +57,8 @@ Each phase ends with something usable, on all three desktop systems.
 
 ### 0. Foundations and risky questions
 
-- Solution, shared build settings, formatting, tests, and CI on Windows, macOS and Linux.
+- Solution, shared build settings, formatting and tests.
+- The build tool, with GitHub Actions that check every push on Windows, macOS and Linux and make unsigned packages on demand.
 - Three throwaway tests, each answering one question:
   1. **Map speed.** An early test on Windows drew the whole universe in about 1 ms with cached meshes
      ([numbers](decisions/0001-stack-and-approach.md#drawing-test)). Repeat it on macOS, Linux, integrated graphics and in the browser, and
@@ -64,7 +66,7 @@ Each phase ends with something usable, on all three desktop systems.
   2. **Overlay.** On each desktop system, can a window stay above EVE, be transparent, and let clicks through? Include Linux on X11 and Wayland.
   3. **Logs.** Do SMT's log-reading rules hold for the macOS client, and for EVE under Proton on Linux?
 
-*Done when:* CI is green on all three, and each question has a written answer.
+*Done when:* the checks pass on all three, the same command makes a package locally and in GitHub Actions, and each question has a written answer.
 
 ### 1. The map
 
@@ -106,7 +108,7 @@ Signatures, pasted local lists and d-scans, fleet, storms, hub upgrades, tray be
 
 ### 7. Desktop release
 
-Installers, updates, signing and notarisation, public beta.
+Installers, updates, signing and notarisation, the release workflow, public beta.
 
 ### 8. Android, iOS and browser
 

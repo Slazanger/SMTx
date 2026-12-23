@@ -30,6 +30,7 @@ dotnet run --project src/SMTx.Desktop
 | `src/SMTx.App` | Avalonia views, view models, settings, platform interfaces | Core, Eve, Map |
 | `src/SMTx.Desktop` | Desktop entry point and Windows/macOS/Linux services | App |
 | `tools/SMTx.DataGen` | Builds the shipped map data from CCP's static data export and `data/authored` | Core |
+| `tools/SMTx.Build` | Tests, map data and packages, run locally and by GitHub Actions | nothing |
 | `data/` | Hand-kept data keyed by ID, and the locked export build | |
 | `tests/` | One test project per `src` project | |
 
@@ -41,6 +42,7 @@ dotnet run --project src/SMTx.Desktop
 - **One map renderer** for every platform. A second one is a decision for the user, not an implementation detail.
 - **Finish slices.** A feature is done when it works end to end with real data and has tests. No mock data in the shipped UI.
 - **Platform code stays behind an interface** in `SMTx.App`, implemented in the entry-point project.
+- **Build steps live in `tools/SMTx.Build`**, never in workflow files, so that every build also works locally.
 - **Secrets:** never commit, log or print access tokens, refresh tokens or an SSO client secret.
 
 ## Reference code
