@@ -18,6 +18,19 @@ Most Avalonia examples online are for version 11. When unsure, check the
 - One view model per panel. `SMTx_old` put sign-in, camera, characters and tabs into one 1,100-line class.
 - Services raise changes on any thread; view models marshal to the UI thread. Batch bursts (intel, kills).
 - Every string the user sees comes from resources. SMT ships English and Simplified Chinese.
-- Every panel works at phone width or is explicitly desktop-only. Never signal something by colour alone.
+- Never signal something by colour alone.
+
+## Panels and layouts
+
+Desktop uses docking; other devices use fixed layouts with the same panels. Reasons are in decision 0003.
+
+- A panel declares its ID, name, icon, needed capabilities and whether it suits a small screen. It never knows where it is placed.
+- Only the docking layout may reference Dock.Avalonia types.
+- To move the player somewhere, ask for the action ("show this system") through the navigation service. Do not reach into another panel.
+- Panels that suit a small screen must work at phone width. Check them in a resized window.
+- Hover and right-click are only shortcuts. The same action must be reachable by tap.
+
+## Capabilities
+
 - Check `OperatingSystem.Is...()` only in entry-point projects. Views ask whether a capability is available
   (for example `IOverlayService.SupportsClickThrough`) and hide what is not.

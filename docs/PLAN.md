@@ -41,6 +41,8 @@ SMTx.Core       domain types, map data, routing, intel rules
 - **Services.** All ESI traffic goes through one pipeline for caching and rate limits. Each outside source can fail on its own.
 - **Static data.** `SMTx.DataGen` combines CCP's static data export, including its 2D map layout, with a few hand-kept files. The result is one versioned
   file shipped with the app. Sources and reasons: [decision 0002](decisions/0002-data-sources.md).
+- **Layouts.** Desktop uses docking; tablets, browsers and phones use fixed layouts. All show the same panels, which do not know where they are placed:
+  [decision 0003](decisions/0003-app-layouts.md).
 - **Settings.** Versioned JSON. Tokens go in the operating system's credential store.
 
 Main packages: Avalonia 12, SkiaSharp, CommunityToolkit.Mvvm, Dock.Avalonia, EVEStandard (already used by SMT), xUnit v3.
@@ -65,7 +67,7 @@ Each phase ends with something usable, on all three desktop systems.
 ### 1. The map
 
 Data generator, one map that zooms from the universe to a region, switching between schematic and geographic layouts, exits to neighbouring regions, labels that adapt to zoom, regions overview, search,
-static markers, colour schemes, dockable layout, both languages.
+static markers, colour schemes, both languages. The panel rules and the docking layout.
 
 *Done when:* every region SMT shows is readable in the schematic layout, and moving between regions or layouts feels immediate.
 
@@ -103,7 +105,7 @@ Installers, updates, signing and notarisation, public beta.
 
 ### 8. Android, iOS and browser
 
-Touch layouts and companion features. The first task is the browser result from phase 0. Building for iOS needs a Mac.
+The two-pane and single-pane layouts, touch controls and companion features. The first task is the browser result from phase 0. Building for iOS needs a Mac.
 
 ## Risks
 
