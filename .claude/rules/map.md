@@ -23,6 +23,7 @@ The map is the product. It must stay smooth with every layer on.
 - A hostile badge sits at the top right of its system, or lower at the right side when the system's own name is above it. Names make room for badges of neighbours only
   where that costs no name.
 - Kills sit at the top left, a gang at the bottom left, and the player's flag at the bottom right, below the place for hostiles.
+- The numbered pin of a stop stands above its system. Signs for wormholes and beacons are at the left. Jump ranges are corners around systems, never circles.
 - Never create a UI control per star system. That is what made SMT's `RegionControl` 4,300 lines long.
 - Draw bulk items (systems, gates, names) as cached `SKVertices` meshes, textured from an atlas. Not one draw call per item, and not
   `DrawPoints`: both missed 60 fps on a high-end GPU. Numbers are in decision 0001.

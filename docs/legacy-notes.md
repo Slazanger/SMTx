@@ -15,10 +15,11 @@ Read from SMT at commit `8eebc98` (version 1.50). Line numbers refer to that com
 | `EveManager.cs:4072`, `:4098` | Systems that are missing from a new answer keep their old kills and jumps. Quiet systems are missing, so they never get quiet. |
 | `EveManager.cs:4050`, `:4251`, `:4299` | Incursions that ended, and owners, ADM and timers that were lost, are never cleared. |
 | `RegionControl.xaml.cs:1614` | "Vulnerable soon" also shows after the window has ended. The setting for the minutes is not used. |
-| `RegionControl.xaml.cs:965` | Overlays change only when the whole map is drawn again, and countdowns stand still. |
 | `EveManager.cs:2209` | A new sign-in has no standings or portrait until its token expires. Standings are loaded once and never again. A denied sign-in says "Character Added". |
 | `LocalCharacter.cs:759` | One failed refresh of a token holds up everything for 20 seconds. |
 | `ZKillRedisQ.cs:211`, `:230` | A kill that cannot be read is asked for again and again. Turned off, the feed runs again after a restart. Paused, old kills never leave. |
+| `LocalCharacter.cs:883` | The number of jumps is one too high, because the start is counted. |
+| `JumpBridge.cs:37` | Bridges that were turned off are on again after a restart. |
 | Sovereignty windows | Start and end are compared in local time, though ESI gives UTC. |
 
 ## Log files
@@ -53,6 +54,8 @@ Read from SMT at commit `8eebc98` (version 1.50). Line numbers refer to that com
 - Costs: shortest is 1 per system. "Prefer low" charges 1000 to enter high security; "safest" charges 1000 to enter anything else.
 - High security means true security above 0.45, not 0.5.
 - Thera exits all link to each other as a single jump. So do Zarzakh gates. Turnur links only to and from Turnur.
+- SMT ignores the size of a wormhole, and keeps those that have closed until the next answer.
+- ESI cannot clear a route in the game. SMT sets one to where the character is, which comes to the same.
 - Capital jumps cannot land in high security, Pochven or Zarzakh. The avoid list applies to intermediate systems.
 - Jump ranges in light years with Jump Drive Calibration 5: supers and titans 6, dreads, carriers and FAX 7, command carriers 7.5,
   black ops 8, jump freighters and Rorquals 10. SMT uses 90% of that for calibration 4. Check these against current game data.

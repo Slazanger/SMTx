@@ -2,6 +2,7 @@
 
 Status: 2026-12-23. Phase 0 is built. Its tests still have gaps on macOS, Linux and in the browser: [results](phase-0-results.md).
 Phase 1 is built, and checked on Windows only ([results](phase-1-results.md)). Phase 3 is built, but nobody has signed in with a real character yet ([results](phase-3-results.md)).
+Phase 4 is built, but nothing was set in a real game yet ([results](phase-4-results.md)).
 
 ## Goal
 
@@ -104,6 +105,8 @@ Gate routing, Ansiblex network, Thera, Turnur and Zarzakh, jump ranges, capital 
 Danger along the route, a safer alternative, and avoiding whole regions or constellations.
 
 *Done when:* a fixed set of routes matches SMT, or differs for a written reason.
+
+Built, and the routes match: [phase 4 results](phase-4-results.md) has the reasons for the others, and says how to try it with real characters.
 
 ### 5. Overlay
 

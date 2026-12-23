@@ -10,7 +10,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Switch between schematic and geographic layouts, per map panel (new) | 1 | done |
 | Exits to neighbouring regions | 1 | done: labels at the gate instead of the neighbour's systems |
 | Zoom levels, with a fixed place for each kind of mark (new) | 1 | done for the marks that exist |
-| Lenses: intel (2), ratting and sovereignty (3), travel (4), saved custom lenses, extra value as text or background colour (new) | 2-4 | - |
+| Lenses: intel (2), ratting and sovereignty (3), travel (4), saved custom lenses, extra value as text or background colour (new) | 2-4 | wip: the lenses and the background. Saved custom lenses are left, and no phase after this one has them |
 | Constellation layer: names, borders, highlight, search and totals (new) | 1, totals 3 | done, without totals |
 | Yasna Zakh map | 1 | done: a region like the others |
 | Regions overview | 1 | done: one click opens a region |
@@ -41,14 +41,14 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | zKillboard feed, panel and map markers | 3 | done. Losses to computer players are left out, because they say nothing about danger from players. SMT shows them |
 | Server status and EVE time | 3 | done: with each source's own state beside it |
 | **Navigation** | | |
-| Gate routes with waypoints and three modes | 4 | - |
-| Set destination and waypoints in game, one or all characters | 4 | - |
-| Copy a route as text | 4 | - |
-| Ansiblex network: find, import, export, disable | 4 | - |
-| Thera, Turnur and Zarzakh connections | 4 | - |
-| Jump range display by ship class, in both layouts | 4 | - |
-| Capital jump planner: waypoints, avoid list, alternate mids | 4 | - |
-| Cyno beacons | 4 | - |
+| Gate routes with waypoints and three modes | 4 | done: the same ways as SMT, except through Thera. Options are shared by all characters |
+| Set destination and waypoints in game, one or all characters | 4 | done, tested with made-up servers only |
+| Copy a route as text | 4 | done, for jumps too |
+| Ansiblex network: find, import, export, disable | 4 | done: exports to the clipboard. Bridges that are off stay off after a restart. SMT's search letter by letter is left out |
+| Thera, Turnur and Zarzakh connections | 4 | done: with the size of the ship. Zarzakh is off by default, because its gates lock |
+| Jump range display by ship class, in both layouts | 4 | done: marks on the systems, no circles |
+| Capital jump planner: waypoints, avoid list, alternate mids | 4 | done: one avoid list with gate routes |
+| Cyno beacons | 4 | done |
 | **Overlay** | | |
 | Always-on-top overlay with opacity | 5 | - |
 | Click-through with global hotkey (Ctrl+Alt+Shift+T) | 5 | - |
@@ -63,7 +63,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Dockable panels, saved layout, reset | 1 | done |
 | Every language of CCP's export: English, German, Spanish, French, Japanese, Korean, Russian, Simplified Chinese (SMT has two) | 1, then with each feature | done. The app's own texts still need checking by native speakers |
 | Preferences | 1 on, with each feature | wip: map, reports and characters, colours, text size and language |
-| Text size; turn off route and jump bridge animations | 1, animations 4 | wip: text size |
+| Text size; turn off route and jump bridge animations | 1, animations 4 | done: the dots on jump bridges are off by default, so that the map can rest |
 | Full screen | 1 | done |
 | Always on top, minimise and close to tray | 6 | - |
 | Import settings from SMT | 6 | - |
@@ -87,9 +87,9 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Bookmarks: the player's own colour and note on a system, with optional alerts | 3 | done |
 | Rewind: replay the last hour of intel and kills on the map | 3 | done. Characters and hourly data stay as they are now |
 | Insurgencies: corruption and suppression per system | 3 | done: from an undocumented address of EVE's website, so it can stop working |
-| Danger on routes: camps, gangs and busy systems along the way, and a safer route beside the shortest | 4 | - |
-| Capital jump waits and fatigue on arrival | 4 | - |
-| Avoid whole regions and constellations, as well as systems | 4 | - |
+| Danger on routes: camps, gangs and busy systems along the way, and a safer route beside the shortest | 4 | done |
+| Capital jump waits and fatigue on arrival | 4 | done |
+| Avoid whole regions and constellations, as well as systems | 4 | done |
 | Route strip on the overlay: the route as a row of dots, coloured by danger ahead | 5 | - |
 | Paste a local list (pilots by corporation and alliance) or a d-scan (ship summary) | 6 | - |
 | Pilot details for a pasted local list: danger, usual ships, likely cyno. Only when asked, because it needs many zKillboard requests | 6 | - |
