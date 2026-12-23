@@ -1,0 +1,93 @@
+using System.Collections.Immutable;
+using SMTx.Core.Maps;
+
+namespace SMTx.Core.Routes;
+
+/// <summary>Ships whose jump drives reach equally far and tire their pilots equally.</summary>
+public enum JumpClass
+{
+    /// <summary>Titans and supercarriers.</summary>
+    Supercapital,
+
+    /// <summary>Dreadnoughts, carriers and force auxiliaries.</summary>
+    Capital,
+
+    CommandCarrier,
+    LancerDreadnought,
+    BlackOps,
+
+    /// <summary>Jump freighters and the Rorqual.</summary>
+    Industrial,
+}
+
+/// <summary>How far a ship jumps and how much that tires its pilot. The numbers are the attributes jumpDriveRange and jumpFatigueMultiplier of the ships in CCP's data.</summary>
+/// <param name="Range">In light years.</param>
+/// <param name="Fatigue">The part of the distance that counts for fatigue.</param>
+public readonly record struct JumpDrive(double Range, double Fatigue)
+{
+    /// <summary>The skill Jump Drive Calibration at its best.</summary>
+    public const int BestSkill = 5;
+
+    /// <summary>The furthest that two jump bridges can be apart, in light years.</summary>
+    public const double AnsiblexRange = 5;
+
+    /// <param name="skill">The level of Jump Drive Calibration: a fifth of the ship's own range for each.</param>
+    public static JumpDrive Of(JumpClass ship, int skill)
+    {
+        var (range, fatigue) = ship switch
+        {
+            JumpClass.Supercapital => (3.0, 1.0),
+            JumpClass.Capital => (3.5, 1.0),
+            JumpClass.CommandCarrier => (3.75, 1.0),
+            JumpClass.LancerDreadnought => (4.0, 1.0),
+            JumpClass.BlackOps => (4.0, 0.25),
+            _ => (5.0, 0.1),
+        };
+
+        // Rounded, because 3 times 1.6 must not be a bit less than 4.8.
+        return new JumpDrive(Math.Round(range * (1 + (0.2 * Math.Clamp(skill, 0, BestSkill))), 6), fatigue);
+    }
+}
+
+/// <summary>How tired a pilot is after a jump. Both run out while time goes by.</summary>
+/// <param name="Cooldown">Until the drive can be used again.</param>
+/// <param name="Fatigue">Makes the next waits longer while it lasts.</param>
+public readonly record struct JumpFatigue(TimeSpan Cooldown, TimeSpan Fatigue)
+{
+    private const double MostCooldown = 30, MostFatigue = 300;
+
+    /// <summary>
+    /// What a jump does: the wait is a tenth of the fatigue before it, or one minute and one more for each light year. The fatigue grows by one time for each light
+    /// year, from ten minutes at least.
+    /// </summary>
+    public JumpFatigue Jump(double lightYears, JumpDrive drive)
+    {
+        double distance = 1 + (lightYears * drive.Fatigue), before = Fatigue.TotalMinutes;
+        return new JumpFatigue(
+            TimeSpan.FromMinutes(Math.Min(Math.Max(before / 10, distance), MostCooldown)),
+            TimeSpan.FromMinutes(Math.Min(Math.Max(before, 10) * distance, MostFatigue)));
+    }
+
+    public JumpFatigue After(TimeSpan time) => new(Left(Cooldown, time), Left(Fatigue, time));
+
+    private static TimeSpan Left(TimeSpan before, TimeSpan time) => before > time ? before - time : TimeSpan.Zero;
+}
+
+/// <param name="LightYears">From the system before. 0 for the start.</param>
+/// <param name="Wait">Before this jump, until the drive is ready again after the last one.</param>
+/// <param name="Tired">Right after arriving.</param>
+public readonly record struct JumpStep(SystemId System, double LightYears, bool IsStop, TimeSpan Wait, JumpFatigue Tired);
+
+/// <summary>A way for a ship with a jump drive.</summary>
+/// <param name="Unreachable">The first stop that there is no way to. The steps end before it.</param>
+public sealed record JumpRoute(ImmutableArray<JumpStep> Steps, SystemId? Unreachable = null)
+{
+    public static JumpRoute None { get; } = new([]);
+
+    public int Jumps => Math.Max(Steps.Length - 1, 0);
+
+    public double LightYears => Steps.Sum(step => step.LightYears);
+
+    /// <summary>All waits on the way together, if every jump is made as soon as the drive is ready.</summary>
+    public TimeSpan Waits => Steps.Aggregate(TimeSpan.Zero, (sum, step) => sum + step.Wait);
+}

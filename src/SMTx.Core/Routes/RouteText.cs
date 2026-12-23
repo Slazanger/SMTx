@@ -1,0 +1,89 @@
+using System.Collections.Immutable;
+using System.Globalization;
+using System.Text;
+using SMTx.Core.Maps;
+
+namespace SMTx.Core.Routes;
+
+/// <summary>A route in the forms that the game understands.</summary>
+public static class RouteText
+{
+    /// <summary>The game's type of an Ansiblex Jump Bridge.</summary>
+    public const int AnsiblexType = 35841;
+
+    /// <summary>
+    /// For the game's chat, notes or a fleet's message of the day: every stop, and every jump that is not through a stargate, as links. English, because pilots of
+    /// every language read it.
+    /// </summary>
+    public static string InGame(Route route, MapData data)
+    {
+        var text = new StringBuilder("Waypoints\n==============\n");
+        for (int i = 0; i < route.Steps.Length; i++)
+        {
+            var step = route.Steps[i];
+            if (step.By is { Kind: not LinkKind.Stargate } link)
+            {
+                string way = $"{Name(data, link.From)} » {Name(data, link.To)}";
+                text.Append(link.Kind == LinkKind.Ansiblex ? "Ansiblex: " : "Wormhole: ");
+                text.Append(link is { Kind: LinkKind.Ansiblex, Structure: { } structure }
+                    ? string.Create(CultureInfo.InvariantCulture, $"<url=showinfo:{AnsiblexType}//{structure}>{way}</url>")
+                    : string.Create(CultureInfo.InvariantCulture, $"<url=showinfo:5//{link.From.Value}>{way}</url>"));
+                text.Append('\n');
+            }
+
+            if (step.IsStop && i > 0)
+            {
+                text.Append(string.Create(CultureInfo.InvariantCulture, $"<url=showinfo:5//{step.System.Value}>{Name(data, step.System)}</url>\n"));
+            }
+        }
+
+        return text.ToString();
+    }
+
+    /// <summary>
+    /// What to set as waypoints in the game: every stop, and every place where the game's own autopilot would not know the way: jump bridges, and systems with a
+    /// wormhole or with Zarzakh behind them.
+    /// </summary>
+    /// <param name="everySystem">Every system on the way, so that the game cannot take another one.</param>
+    public static ImmutableArray<long> GameWaypoints(Route route, bool everySystem = false)
+    {
+        var waypoints = ImmutableArray.CreateBuilder<long>();
+        for (int i = 0; i < route.Steps.Length; i++)
+        {
+            var step = route.Steps[i];
+            var next = i + 1 < route.Steps.Length ? route.Steps[i + 1].By : null;
+
+            // The game cannot fly to Thera, and it does not need to be told where the ship is.
+            bool isWanted = step.IsStop || everySystem || next is { Kind: LinkKind.Thera or LinkKind.Turnur } || step.System == RouteFinder.Zarzakh;
+            if (i > 0 && isWanted && step.System != RouteFinder.Thera)
+            {
+                Add(step.System.Value);
+            }
+
+            if (next is { Kind: LinkKind.Ansiblex } bridge)
+            {
+                // Without its ID, at least the system that it is in.
+                if (bridge.Structure is { } structure)
+                {
+                    Add(structure);
+                }
+                else if (i > 0)
+                {
+                    Add(step.System.Value);
+                }
+            }
+        }
+
+        return waypoints.ToImmutable();
+
+        void Add(long id)
+        {
+            if (waypoints.Count == 0 || waypoints[^1] != id)
+            {
+                waypoints.Add(id);
+            }
+        }
+    }
+
+    private static string Name(MapData data, SystemId system) => data.Find(system)?.Name.English ?? (system == RouteFinder.Thera ? "Thera" : system.ToString());
+}
