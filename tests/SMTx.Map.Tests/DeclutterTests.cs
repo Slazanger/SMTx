@@ -1,0 +1,97 @@
+using SkiaSharp;
+using SMTx.Core.Maps;
+using SMTx.Tests.Shared;
+
+namespace SMTx.Map.Tests;
+
+public sealed class DeclutterTests
+{
+    private static readonly SKRect Box = new(-10, -5, 10, 5);
+
+    [Fact]
+    public void Boxes_come_apart_on_the_axis_that_frees_them_first()
+    {
+        // Side by side, 2 apart: 20 pixels wide needs a scale of 10. Diagonal, height is enough at 5.
+        Assert.Equal(10, Declutter.ApartFrom(new(0, 0), Box, new(2, 0), Box));
+        Assert.Equal(5, Declutter.ApartFrom(new(0, 0), Box, new(2, 2), Box));
+        Assert.Equal(5, Declutter.ApartFrom(new(2, 2), Box, new(0, 0), Box));
+        Assert.Equal(float.PositiveInfinity, Declutter.ApartFrom(new(1, 1), Box, new(1, 1), Box));
+    }
+
+    [Theory]
+    [InlineData(LayoutKind.Schematic)]
+    [InlineData(LayoutKind.Geographic)]
+    public void No_shown_name_covers_another_name_or_a_system(LayoutKind kind)
+    {
+        var geometry = Shared.Geometry(kind);
+        var points = geometry.Layout.Points.ToArray();
+        SKRect Body(int i)
+        {
+            var pill = geometry.Pills[i].Box;
+            return geometry.Icons[i].Length == 0 ? pill : pill with { Bottom = geometry.IconBox(pill, 0, 1).Bottom };
+        }
+
+        float start = DetailLevels.StartOf(DetailLevel.Region, geometry.Layout);
+        foreach (float scale in new[] { start, start * 1.3f, start * 2, start * 4 })
+        {
+            int[] shown = [.. Enumerable.Range(0, points.Length).Where(i => geometry.Names[i].IsShownAt(scale))];
+            var near = new List<int>();
+            foreach (int i in shown)
+            {
+                var name = At(points[i], geometry.Names[i].Box, scale);
+                name.Inflate(-0.1f, -0.1f); // touching is fine
+                near.Clear();
+                geometry.Layout.Find(new SKRect(points[i].X - (250 / scale), points[i].Y - (60 / scale), points[i].X + (250 / scale), points[i].Y + (60 / scale)), near);
+                foreach (int j in near.Where(j => j != i))
+                {
+                    Assert.False(name.IntersectsWith(At(points[j], Body(j), scale)), $"{Name(i)} covers the system {Name(j)} at {scale}");
+                    Assert.False(geometry.Names[j].IsShownAt(scale) && name.IntersectsWith(At(points[j], geometry.Names[j].Box, scale)),
+                        $"{Name(i)} covers the name {Name(j)} at {scale}");
+                }
+            }
+        }
+
+        string Name(int i) => geometry.Scene.Systems[i].Name.English;
+        static SKRect At(SKPoint place, SKRect box, float scale)
+        {
+            box.Offset(place.X * scale, place.Y * scale);
+            return box;
+        }
+    }
+
+    // The done test of phase 1: every region SMT shows is readable in the schematic layout.
+    [Theory]
+    [InlineData(NameLanguage.English, 0.06, 1.6f)]
+    [InlineData(NameLanguage.Japanese, 0.08, 2f)] // longer names
+    [InlineData(NameLanguage.Korean, 0.08, 1.6f)]
+    [InlineData(NameLanguage.Chinese, 0.06, 1.6f)] // the others have English names for nearly every system
+    public void Every_region_is_readable_when_it_fills_the_window(NameLanguage language, double mostLeftOut, float closer)
+    {
+        var navigator = new MapNavigator(language == NameLanguage.English
+            ? Shared.Geometries
+            : new MapGeometrySet(Shared.Scene, new MapText(language, 1), new MapOptions()));
+        navigator.Resize(new SKSize(1280, 800));
+        foreach (var region in Shared.Scene.Data.Regions.Where(r => !r.Hidden))
+        {
+            navigator.ShowRegion(region.Id, animate: false);
+            float scale = navigator.Camera.Scale;
+            int[] systems = [.. Enumerable.Range(0, Shared.Scene.Systems.Length).Where(i => Shared.Scene.Systems[i].Region == region.Id)];
+            int Unnamed(float at) => systems.Count(i => !navigator.Geometry.Names[i].IsShownAt(at) && !navigator.Geometry.Cards[i].IsShownAt(at));
+
+            Assert.True(navigator.Level >= DetailLevel.Region, $"{region.Name} opens at {navigator.Level}");
+            Assert.True(Unnamed(scale) <= systems.Length * mostLeftOut, $"{region.Name} leaves out {Unnamed(scale)} of {systems.Length} names");
+            Assert.True(Unnamed(scale * closer) == 0, $"{region.Name} still leaves out {Unnamed(scale * closer)} names one zoom step closer");
+        }
+    }
+}
+
+internal static class Shared
+{
+    public static MapScene Scene { get; } = new(ShippedMap.Load());
+
+    public static MapText Text { get; } = new(NameLanguage.English, 1);
+
+    public static MapGeometrySet Geometries { get; } = new(Scene, Text, new MapOptions());
+
+    public static MapGeometry Geometry(LayoutKind kind) => Geometries[kind];
+}

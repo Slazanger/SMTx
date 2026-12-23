@@ -3,10 +3,11 @@
         xmlns:app="using:SMTx.App"
         x:Class="SMTx.App.MainWindow"
         x:DataType="app:MainWindowViewModel"
-        Title="{Binding Product}"
-        Width="1280" Height="800">
-  <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
-    <TextBlock Text="{Binding Product}" FontSize="32" HorizontalAlignment="Center" />
-    <TextBlock Name="VersionText" Text="{Binding Version}" Opacity="0.7" HorizontalAlignment="Center" />
-  </StackPanel>
+        Title="{Binding Title}"
+        Width="1400" Height="900" MinWidth="360" MinHeight="300">
+  <Panel>
+    <TextBlock Name="MessageText" Text="{Binding Message}" TextWrapping="Wrap" Margin="24"
+               HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0.7" />
+    <ContentControl Name="ShellHost" Content="{Binding Shell}" />
+  </Panel>
 </Window>

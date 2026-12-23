@@ -2,13 +2,27 @@
 
   <ItemGroup>
     <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Skia" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" />
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Dock.Avalonia" />
+    <PackageReference Include="Dock.Avalonia.Themes.Fluent" />
+    <PackageReference Include="Dock.Model.Mvvm" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="../../data/map.json" LogicalName="map.json" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="../SMTx.Core/SMTx.Core.csproj" />
     <ProjectReference Include="../SMTx.Eve/SMTx.Eve.csproj" />
     <ProjectReference Include="../SMTx.Map/SMTx.Map.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SMTx.App.Tests" />
   </ItemGroup>
 
 </Project>

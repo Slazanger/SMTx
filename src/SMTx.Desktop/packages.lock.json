@@ -67,17 +67,6 @@
         "resolved": "12.2.2",
         "contentHash": "B9GkI3TUEINRPs+zUWSZP9Qw2U9GWRb4KYNgcvy/V5s4yuPUDRfWGFwc/eq72oYAAaWjOGO0LgXYZE7zoEyvgw=="
       },
-      "Avalonia.Skia": {
-        "type": "Transitive",
-        "resolved": "12.2.2",
-        "contentHash": "6WOPZDozQJRd+HL+fKrFUMartftxMfx+1ArS0V3V+Hfc2XdKNS9lImk7VY4OoahJQUdANpW/3/gkaUg5ZCJE4g==",
-        "dependencies": {
-          "Avalonia": "12.2.2",
-          "SkiaSharp": "3.119.4",
-          "SkiaSharp.NativeAssets.Linux": "3.119.4",
-          "SkiaSharp.NativeAssets.WebAssembly": "3.119.4"
-        }
-      },
       "Avalonia.Win32": {
         "type": "Transitive",
         "resolved": "12.2.2",
@@ -96,6 +85,61 @@
           "Avalonia.FreeDesktop": "12.2.2",
           "Avalonia.FreeDesktop.AtSpi": "12.2.2",
           "Avalonia.Skia": "12.2.2"
+        }
+      },
+      "Dock.Controls.DeferredContentControl": {
+        "type": "Transitive",
+        "resolved": "12.2.0",
+        "contentHash": "CNgLlQRQeaVdN6YYOxRfGuFKQP4fa3YZy9E1NIJd3cpwhxewXwJ+5C4/7A022EyId+e6gWKRI4hU0QaPDUyAWg==",
+        "dependencies": {
+          "Avalonia": "12.2.0"
+        }
+      },
+      "Dock.Controls.ProportionalStackPanel": {
+        "type": "Transitive",
+        "resolved": "12.2.0",
+        "contentHash": "9evqYEgWcnMWTSSYPB9DcLBibtjwLWou+vQhWaghJRthuU9sj4ffmqZPxO6lum+AQyosGoj4pzN1Y36EdGs+cw==",
+        "dependencies": {
+          "Avalonia": "12.2.0"
+        }
+      },
+      "Dock.Controls.Recycling": {
+        "type": "Transitive",
+        "resolved": "12.2.0",
+        "contentHash": "GPFMzReKjqlq3JGPsmtrfBzncKfZ0Magd1ArX5VIY4kotfNE4O7sPP58wG4eXjcLovfEw6/buIQZC2bbovLu9w==",
+        "dependencies": {
+          "Avalonia": "12.2.0",
+          "Dock.Controls.Recycling.Model": "12.2.0"
+        }
+      },
+      "Dock.Controls.Recycling.Model": {
+        "type": "Transitive",
+        "resolved": "12.2.0",
+        "contentHash": "yBe1Ms1C5oo2mg1jcRsKqw+X0uR9Bc7wkfNwFFUGMaWNMbakTC2LV+Ozn1S3h/+LIyBgGRyK3VUtOh/YqCPU6Q=="
+      },
+      "Dock.MarkupExtension": {
+        "type": "Transitive",
+        "resolved": "12.2.0",
+        "contentHash": "hpwO7OqiDuYTqLk6mSik808jI5mVp+RNNQ4jsN/TGca8jkMkFpqddR88BbIqJ7LF8RHdEqUgqsDZbA51iGPF8w==",
+        "dependencies": {
+          "Avalonia": "12.2.0"
+        }
+      },
+      "Dock.Model": {
+        "type": "Transitive",
+        "resolved": "12.2.0",
+        "contentHash": "flDHrJl7WsNdwoGUJnhe06IhT2mEQDYOQmpfma6FNRoM/G8mythB/QkUzIsP0zCw7ayfdL8RPXnVq0K6DsP4pQ==",
+        "dependencies": {
+          "Dock.Controls.Recycling.Model": "12.2.0"
+        }
+      },
+      "Dock.Settings": {
+        "type": "Transitive",
+        "resolved": "12.2.0",
+        "contentHash": "NDwd20jHsaMFmQQPy+Ts+JpwIcwrHJjUFX0M+EPL8pETIFFeWZqaXXWDb3oULmEDbAdhd0zVD3DOdCmFhbuwLg==",
+        "dependencies": {
+          "Avalonia": "12.2.0",
+          "Dock.Model": "12.2.0"
         }
       },
       "HarfBuzzSharp": {
@@ -161,7 +205,13 @@
         "type": "Project",
         "dependencies": {
           "Avalonia": "[12.2.2, )",
+          "Avalonia.Controls.ColorPicker": "[12.2.2, )",
+          "Avalonia.Skia": "[12.2.2, )",
           "Avalonia.Themes.Fluent": "[12.2.2, )",
+          "CommunityToolkit.Mvvm": "[8.4.2, )",
+          "Dock.Avalonia": "[12.2.0, )",
+          "Dock.Avalonia.Themes.Fluent": "[12.2.0, )",
+          "Dock.Model.Mvvm": "[12.2.0, )",
           "SMTx.Core": "[0.0.0-dev, )",
           "SMTx.Eve": "[0.0.0-dev, )",
           "SMTx.Map": "[0.0.0-dev, )"
@@ -194,6 +244,27 @@
           "MicroCom.Runtime": "0.11.7"
         }
       },
+      "Avalonia.Controls.ColorPicker": {
+        "type": "CentralTransitive",
+        "requested": "[12.2.2, )",
+        "resolved": "12.2.2",
+        "contentHash": "Fu+cBdj139V3eI/5yVJDKaCE3VnMp4fSjDePEDts1CbWo2Tl7UgwOvabF5O0UonF0yxDrU/K/AeHUJ4EuwWSAg==",
+        "dependencies": {
+          "Avalonia": "12.2.2"
+        }
+      },
+      "Avalonia.Skia": {
+        "type": "CentralTransitive",
+        "requested": "[12.2.2, )",
+        "resolved": "12.2.2",
+        "contentHash": "6WOPZDozQJRd+HL+fKrFUMartftxMfx+1ArS0V3V+Hfc2XdKNS9lImk7VY4OoahJQUdANpW/3/gkaUg5ZCJE4g==",
+        "dependencies": {
+          "Avalonia": "12.2.2",
+          "SkiaSharp": "3.119.4",
+          "SkiaSharp.NativeAssets.Linux": "3.119.4",
+          "SkiaSharp.NativeAssets.WebAssembly": "3.119.4"
+        }
+      },
       "Avalonia.Themes.Fluent": {
         "type": "CentralTransitive",
         "requested": "[12.2.2, )",
@@ -201,6 +272,47 @@
         "contentHash": "bK+BEe9eORVknbfNDcjk3XFHtgkIqTOnyT4SX5IMkvN/ZVV4eby3MclqpboZam32KJLpGxLteFll2CWmg5JddA==",
         "dependencies": {
           "Avalonia": "12.2.2"
+        }
+      },
+      "CommunityToolkit.Mvvm": {
+        "type": "CentralTransitive",
+        "requested": "[8.4.2, )",
+        "resolved": "8.4.2",
+        "contentHash": "WadCzGEc2U+3e20avRLng4qNtt4zoOGWrdUISqJWrHe3/FSnrYjuM5Sb4yQb09LhkBXrrI4Zt3dLKgRMbItsrg=="
+      },
+      "Dock.Avalonia": {
+        "type": "CentralTransitive",
+        "requested": "[12.2.0, )",
+        "resolved": "12.2.0",
+        "contentHash": "7k/qFomU5G9wzqpDQJEQk1DonuHjzObGTwqukADlGfhkuAADg4S33mbDXqV0zkAY8Sikp8cDyWnhxhRhCbmaWA==",
+        "dependencies": {
+          "Avalonia": "12.2.0",
+          "Dock.Controls.DeferredContentControl": "12.2.0",
+          "Dock.Controls.ProportionalStackPanel": "12.2.0",
+          "Dock.Controls.Recycling": "12.2.0",
+          "Dock.MarkupExtension": "12.2.0",
+          "Dock.Model": "12.2.0",
+          "Dock.Settings": "12.2.0"
+        }
+      },
+      "Dock.Avalonia.Themes.Fluent": {
+        "type": "CentralTransitive",
+        "requested": "[12.2.0, )",
+        "resolved": "12.2.0",
+        "contentHash": "9Y3maOPFRK+NRiFmyMEtHmME+hWD2E9cRpAspcBFp6MJPgaeTnIPhaCafuvhABx3YR/0wryJQ5CwuAnoc5K3lw==",
+        "dependencies": {
+          "Avalonia": "12.2.0",
+          "Dock.Avalonia": "12.2.0"
+        }
+      },
+      "Dock.Model.Mvvm": {
+        "type": "CentralTransitive",
+        "requested": "[12.2.0, )",
+        "resolved": "12.2.0",
+        "contentHash": "U71tJMdP6TxayHR+Sm8zisHsU4m4lsElMtJ6ZmPMrVdRXc/zgib5FR0J7shRSQZY9KsH+9k/bQeRI0ZaXLBNeg==",
+        "dependencies": {
+          "CommunityToolkit.Mvvm": "8.4.0",
+          "Dock.Model": "12.2.0"
         }
       },
       "SkiaSharp": {

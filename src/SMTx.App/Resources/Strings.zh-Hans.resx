@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>SMTx</value>
+  </data>
+  <data name="DockClose" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="DockCloseAll" xml:space="preserve">
+    <value>关闭所有标签页</value>
+  </data>
+  <data name="DockCloseOthers" xml:space="preserve">
+    <value>关闭其他标签页</value>
+  </data>
+  <data name="DockCloseLeft" xml:space="preserve">
+    <value>关闭左侧标签页</value>
+  </data>
+  <data name="DockCloseRight" xml:space="preserve">
+    <value>关闭右侧标签页</value>
+  </data>
+  <data name="DockCloseAbove" xml:space="preserve">
+    <value>关闭上方标签页</value>
+  </data>
+  <data name="DockCloseBelow" xml:space="preserve">
+    <value>关闭下方标签页</value>
+  </data>
+  <data name="DockFloat" xml:space="preserve">
+    <value>移到单独窗口</value>
+  </data>
+  <data name="DockFloatAll" xml:space="preserve">
+    <value>全部移到单独窗口</value>
+  </data>
+  <data name="DockBack" xml:space="preserve">
+    <value>停靠</value>
+  </data>
+  <data name="DockAsTab" xml:space="preserve">
+    <value>停靠为主标签页</value>
+  </data>
+  <data name="DockFold" xml:space="preserve">
+    <value>折叠到边缘</value>
+  </data>
+  <data name="DockShow" xml:space="preserve">
+    <value>显示</value>
+  </data>
+  <data name="DockSplitBeside" xml:space="preserve">
+    <value>左右拆分</value>
+  </data>
+  <data name="DockSplitBelow" xml:space="preserve">
+    <value>上下拆分</value>
+  </data>
+  <data name="DockTabs" xml:space="preserve">
+    <value>标签页</value>
+  </data>
+  <data name="DockTabsTop" xml:space="preserve">
+    <value>顶部</value>
+  </data>
+  <data name="DockTabsLeft" xml:space="preserve">
+    <value>左侧</value>
+  </data>
+  <data name="DockTabsRight" xml:space="preserve">
+    <value>右侧</value>
+  </data>
+  <data name="DockArrangement" xml:space="preserve">
+    <value>排列方式</value>
+  </data>
+  <data name="DockWindows" xml:space="preserve">
+    <value>窗口</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>正在加载地图…</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>无法加载地图：{0}</value>
+  </data>
+  <data name="SettingsNotRead" xml:space="preserve">
+    <value>无法读取设置，已使用默认设置启动。{0} 旧文件已保留：{1}</value>
+  </data>
+  <data name="SettingsNotSaved" xml:space="preserve">
+    <value>无法保存设置：{0}</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="PanelMap" xml:space="preserve">
+    <value>地图</value>
+  </data>
+  <data name="PanelRegions" xml:space="preserve">
+    <value>星域</value>
+  </data>
+  <data name="PanelDetails" xml:space="preserve">
+    <value>星系</value>
+  </data>
+  <data name="PanelPreferences" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="MenuPanels" xml:space="preserve">
+    <value>面板</value>
+  </data>
+  <data name="MenuView" xml:space="preserve">
+    <value>视图</value>
+  </data>
+  <data name="NewMap" xml:space="preserve">
+    <value>新建地图</value>
+  </data>
+  <data name="ResetLayout" xml:space="preserve">
+    <value>重置布局</value>
+  </data>
+  <data name="FullScreen" xml:space="preserve">
+    <value>全屏</value>
+  </data>
+  <data name="LargerText" xml:space="preserve">
+    <value>放大文字</value>
+  </data>
+  <data name="SmallerText" xml:space="preserve">
+    <value>缩小文字</value>
+  </data>
+  <data name="NormalText" xml:space="preserve">
+    <value>标准文字大小</value>
+  </data>
+  <data name="Find" xml:space="preserve">
+    <value>查找</value>
+  </data>
+  <data name="FindHint" xml:space="preserve">
+    <value>查找星系、星座、星域或命令</value>
+  </data>
+  <data name="FindNothing" xml:space="preserve">
+    <value>没有找到</value>
+  </data>
+  <data name="KindSystem" xml:space="preserve">
+    <value>星系，位于{0}</value>
+  </data>
+  <data name="KindConstellation" xml:space="preserve">
+    <value>星座，位于{0}</value>
+  </data>
+  <data name="KindRegion" xml:space="preserve">
+    <value>星域</value>
+  </data>
+  <data name="KindCommand" xml:space="preserve">
+    <value>命令</value>
+  </data>
+  <data name="LayoutSchematic" xml:space="preserve">
+    <value>示意图</value>
+  </data>
+  <data name="LayoutGeographic" xml:space="preserve">
+    <value>实际位置</value>
+  </data>
+  <data name="LayoutSchematicHint" xml:space="preserve">
+    <value>便于查看，距离不代表实际距离</value>
+  </data>
+  <data name="LayoutGeographicHint" xml:space="preserve">
+    <value>从上方看到的实际位置</value>
+  </data>
+  <data name="UseSchematic" xml:space="preserve">
+    <value>切换到示意图</value>
+  </data>
+  <data name="UseGeographic" xml:space="preserve">
+    <value>切换到实际位置图</value>
+  </data>
+  <data name="ZoomIn" xml:space="preserve">
+    <value>放大</value>
+  </data>
+  <data name="ZoomOut" xml:space="preserve">
+    <value>缩小</value>
+  </data>
+  <data name="ShowAll" xml:space="preserve">
+    <value>显示整个新伊甸</value>
+  </data>
+  <data name="NothingSelected" xml:space="preserve">
+    <value>点击地图上的星系，或按名称查找</value>
+  </data>
+  <data name="Region" xml:space="preserve">
+    <value>星域</value>
+  </data>
+  <data name="Constellation" xml:space="preserve">
+    <value>星座</value>
+  </data>
+  <data name="Faction" xml:space="preserve">
+    <value>势力</value>
+  </data>
+  <data name="Security" xml:space="preserve">
+    <value>安全等级</value>
+  </data>
+  <data name="SecurityHigh" xml:space="preserve">
+    <value>高安</value>
+  </data>
+  <data name="SecurityLow" xml:space="preserve">
+    <value>低安</value>
+  </data>
+  <data name="SecurityNull" xml:space="preserve">
+    <value>零安</value>
+  </data>
+  <data name="SecurityValue" xml:space="preserve">
+    <value>{0}（{1}），{2}</value>
+  </data>
+  <data name="Stations" xml:space="preserve">
+    <value>NPC空间站</value>
+  </data>
+  <data name="Radius" xml:space="preserve">
+    <value>半径</value>
+  </data>
+  <data name="RadiusValue" xml:space="preserve">
+    <value>{0} AU</value>
+  </data>
+  <data name="IceBelt" xml:space="preserve">
+    <value>冰矿带</value>
+  </data>
+  <data name="JoveObservatory" xml:space="preserve">
+    <value>朱庇特观测站</value>
+  </data>
+  <data name="JoveGate" xml:space="preserve">
+    <value>古朱庇特星门</value>
+  </data>
+  <data name="MarketHub" xml:space="preserve">
+    <value>交易中心</value>
+  </data>
+  <data name="PointOfInterest" xml:space="preserve">
+    <value>兴趣点</value>
+  </data>
+  <data name="Invasion" xml:space="preserve">
+    <value>三神裔入侵</value>
+  </data>
+  <data name="InvasionEdencomMinorVictory" xml:space="preserve">
+    <value>EDENCOM小胜</value>
+  </data>
+  <data name="InvasionEdencomFortress" xml:space="preserve">
+    <value>EDENCOM堡垒</value>
+  </data>
+  <data name="InvasionTriglavianMinorVictory" xml:space="preserve">
+    <value>三神裔小胜</value>
+  </data>
+  <data name="AlsoHere" xml:space="preserve">
+    <value>此处还有</value>
+  </data>
+  <data name="Neighbours" xml:space="preserve">
+    <value>星门通往</value>
+  </data>
+  <data name="CopyName" xml:space="preserve">
+    <value>复制名称</value>
+  </data>
+  <data name="CopyInGameLink" xml:space="preserve">
+    <value>复制游戏内链接</value>
+  </data>
+  <data name="CopyInGameLinkHint" xml:space="preserve">
+    <value>可粘贴到游戏内的聊天或笔记中</value>
+  </data>
+  <data name="OpenDotlan" xml:space="preserve">
+    <value>在Dotlan中打开</value>
+  </data>
+  <data name="OpenZKillboard" xml:space="preserve">
+    <value>在zKillboard中打开</value>
+  </data>
+  <data name="ShowInUniverse" xml:space="preserve">
+    <value>在宇宙地图中显示</value>
+  </data>
+  <data name="ShowOnMap" xml:space="preserve">
+    <value>在地图上显示</value>
+  </data>
+  <data name="ShowConstellation" xml:space="preserve">
+    <value>显示星座</value>
+  </data>
+  <data name="ShowRegion" xml:space="preserve">
+    <value>显示星域</value>
+  </data>
+  <data name="NotCopied" xml:space="preserve">
+    <value>无法复制，可能有其他程序正在使用剪贴板：{0}</value>
+  </data>
+  <data name="PageNotOpened" xml:space="preserve">
+    <value>无法打开网页：{0}</value>
+  </data>
+  <data name="RegionsHint" xml:space="preserve">
+    <value>点击星域可在地图上查看</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>语言</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>跟随系统</value>
+  </data>
+  <data name="TextSize" xml:space="preserve">
+    <value>文字大小</value>
+  </data>
+  <data name="MapSection" xml:space="preserve">
+    <value>地图</value>
+  </data>
+  <data name="ShowConstellationBorders" xml:space="preserve">
+    <value>星座边界</value>
+  </data>
+  <data name="TrueSecurity" xml:space="preserve">
+    <value>按精确数值加深零安颜色</value>
+  </data>
+  <data name="SimpleSecurity" xml:space="preserve">
+    <value>只用三种颜色：高安、低安、零安</value>
+  </data>
+  <data name="MarkersSection" xml:space="preserve">
+    <value>星系标记</value>
+  </data>
+  <data name="MarkerStationsHint" xml:space="preserve">
+    <value>方形星系有NPC空间站，圆形星系没有。</value>
+  </data>
+  <data name="MarkerPoints" xml:space="preserve">
+    <value>交易中心、地标和朱庇特星门</value>
+  </data>
+  <data name="MarkerInvasion" xml:space="preserve">
+    <value>三神裔和EDENCOM星系</value>
+  </data>
+  <data name="MarkerObservatories" xml:space="preserve">
+    <value>朱庇特观测站</value>
+  </data>
+  <data name="MarkerIce" xml:space="preserve">
+    <value>冰矿带</value>
+  </data>
+  <data name="ColoursSection" xml:space="preserve">
+    <value>地图颜色</value>
+  </data>
+  <data name="Scheme" xml:space="preserve">
+    <value>配色方案</value>
+  </data>
+  <data name="SchemeDark" xml:space="preserve">
+    <value>深色</value>
+  </data>
+  <data name="SchemeClassic" xml:space="preserve">
+    <value>SMT</value>
+  </data>
+  <data name="SchemeLight" xml:space="preserve">
+    <value>浅色</value>
+  </data>
+  <data name="SchemeCopy" xml:space="preserve">
+    <value>创建我的副本</value>
+  </data>
+  <data name="SchemeCopyName" xml:space="preserve">
+    <value>我的配色</value>
+  </data>
+  <data name="SchemeDelete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="SchemeName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="SchemeBuiltIn" xml:space="preserve">
+    <value>要更改这些颜色，请先创建副本。</value>
+  </data>
+  <data name="ColourBackground" xml:space="preserve">
+    <value>背景</value>
+  </data>
+  <data name="ColourSystemName" xml:space="preserve">
+    <value>星系名称</value>
+  </data>
+  <data name="ColourConstellationName" xml:space="preserve">
+    <value>星座名称</value>
+  </data>
+  <data name="ColourRegionName" xml:space="preserve">
+    <value>星域名称</value>
+  </data>
+  <data name="ColourExit" xml:space="preserve">
+    <value>通往其他星域的出口</value>
+  </data>
+  <data name="ColourGate" xml:space="preserve">
+    <value>星门</value>
+  </data>
+  <data name="ColourConstellationGate" xml:space="preserve">
+    <value>星座间星门</value>
+  </data>
+  <data name="ColourRegionGate" xml:space="preserve">
+    <value>星域间星门</value>
+  </data>
+  <data name="ColourConstellationBorder" xml:space="preserve">
+    <value>星座边界</value>
+  </data>
+  <data name="ColourConstellationHighlight" xml:space="preserve">
+    <value>所选星系的星座</value>
+  </data>
+  <data name="ColourCard" xml:space="preserve">
+    <value>卡片</value>
+  </data>
+  <data name="ColourCardOutline" xml:space="preserve">
+    <value>卡片边框</value>
+  </data>
+  <data name="ColourSelection" xml:space="preserve">
+    <value>所选星系</value>
+  </data>
+  <data name="ColourHover" xml:space="preserve">
+    <value>指针下的星系</value>
+  </data>
+</root>

@@ -1,6 +1,7 @@
 # SMTx plan
 
 Status: 2026-12-23. Phase 0 is built. Its tests still have gaps on macOS, Linux and in the browser: [results](phase-0-results.md).
+Phase 1 is built, and checked on Windows only ([results](phase-1-results.md)).
 
 ## Goal
 
@@ -40,14 +41,16 @@ SMTx.Core       domain types, map data, routing, intel rules
 - **Map.** Each overlay is a separate cached layer, drawn with Skia by one renderer. SMT creates UI controls for each system.
 - **Services.** All ESI traffic goes through one pipeline for caching and rate limits. Each outside source can fail on its own.
 - **Static data.** `SMTx.DataGen` combines CCP's static data export, including its 2D map layout, with a few hand-kept files. The result is one versioned
-  file shipped with the app. Sources and reasons: [decision 0002](decisions/0002-data-sources.md).
+  file shipped with the app. Sources and reasons: [decision 0002](decisions/0002-data-sources.md). The file itself: [decision 0007](decisions/0007-map-data-file.md).
 - **Layouts.** Desktop uses docking; tablets, browsers and phones use fixed layouts. All show the same panels, which do not know where they are placed:
   [decision 0003](decisions/0003-app-layouts.md).
 - **Map density.** The player picks a lens, detail follows zoom, and each kind of mark has a fixed place:
   [decision 0004](decisions/0004-map-information-density.md).
 - **Builds.** One build tool makes every package, both locally and in GitHub Actions: [decision 0005](decisions/0005-builds.md).
 - **Licence.** MIT, the same as SMT: [decision 0006](decisions/0006-mit-licence.md).
-- **Settings.** Versioned JSON. Tokens go in the operating system's credential store.
+- **Languages.** The app is shown in every language of CCP's export: English, German, Spanish, French, Japanese, Korean, Russian and Simplified Chinese.
+  Names come from the export, the app's own texts from one resource file per language.
+- **Settings.** Versioned JSON, with the docked layout in our own form: [decision 0008](decisions/0008-saved-layout.md). Tokens go in the operating system's credential store.
 
 Main packages: Avalonia 12, SkiaSharp, CommunityToolkit.Mvvm, Dock.Avalonia, EVEStandard (already used by SMT), xUnit v3.
 Reasons and rejected options: [decision 0001](decisions/0001-stack-and-approach.md).
@@ -73,7 +76,7 @@ Each phase ends with something usable, on all three desktop systems.
 
 Data generator, one map that zooms from the universe to a region, switching between schematic and geographic layouts, exits to neighbouring
 regions, a constellation layer, the four zoom levels with fixed places for marks, regions overview, search,
-static markers, colour schemes, both languages. System details, text size, full screen and the quick command box. The panel rules and the docking layout.
+static markers, colour schemes, every language of CCP's export. System details, text size, full screen and the quick command box. The panel rules and the docking layout.
 
 *Done when:* every region SMT shows is readable in the schematic layout, and moving between regions or layouts feels immediate.
 
@@ -135,6 +138,6 @@ The plan uses the default until you decide.
 |---|---|---|---|
 | 1 | **Platform order.** Desktop first, mobile and browser as companions later? | Yes | Phase 0 |
 | 2 | **EVE application.** Register a separate one for SMTx, so its tokens and limits are not mixed with SMT's? You have to do this at developers.eveonline.com | Yes, separate | Phase 3 |
-| 3 | **Pochven.** CCP's layout differs most from SMT's here. Keep CCP's, or move its systems in the corrections file? | Keep CCP's | Phase 1 |
+| 3 | **Pochven.** CCP's layout differs most from SMT's here. Keep CCP's, or move its systems in the corrections file? | Keep CCP's. Built that way | Phase 1 |
 | 4 | **NPC kill change.** Calculate it from ESI history instead of calling Dotlan? | Calculate it | Phase 3 |
-| 5 | **Universe map editing.** Drop it, now that layouts come from CCP and corrections are a small file? | Drop it | Phase 1 |
+| 5 | **Universe map editing.** Drop it, now that layouts come from CCP and corrections are a small file? | Drop it. Built that way | Phase 1 |

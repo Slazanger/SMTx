@@ -1,0 +1,18 @@
+using Avalonia;
+using Avalonia.Controls;
+
+namespace SMTx.App.Shell;
+
+public sealed partial class ShellView : UserControl
+{
+    public ShellView() => InitializeComponent();
+
+    /// <summary>Remembers where every panel is.</summary>
+    public void SaveLayout() => Layout.Save();
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        FindKey.Text = (TopLevel.GetTopLevel(this) as MainWindow)?.FindGesture.ToString("p", null);
+    }
+}

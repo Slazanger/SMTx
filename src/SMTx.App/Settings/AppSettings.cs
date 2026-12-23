@@ -1,0 +1,58 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using SMTx.App.Panels;
+using SMTx.Map;
+
+namespace SMTx.App.Settings;
+
+/// <summary>A colour scheme the player made. Colours are "#RRGGBB" by the names in <see cref="ThemeColours"/>. Missing ones keep their default.</summary>
+public sealed record SavedScheme(string Id, string Name, IReadOnlyDictionary<string, string> Colours);
+
+/// <summary>How one map panel was left. Without a scale it shows everything.</summary>
+public sealed record SavedMap(LayoutKind Layout, float X = 0, float Y = 0, float Scale = 0);
+
+/// <summary>Size of the main window when it is not maximised.</summary>
+public sealed record SavedWindowSize(double Width, double Height, bool Maximised);
+
+/// <summary>Everything the player has chosen. Defaults are those of a new installation.</summary>
+/// <param name="Language">A code from <see cref="SMTx.App.Resources.AppLanguage"/>, or null to follow the operating system.</param>
+/// <param name="TextSize">1 is normal.</param>
+/// <param name="Scheme">The ID of a built-in or saved colour scheme.</param>
+/// <param name="Layout">Null for the layout the app comes with.</param>
+public sealed record AppSettings(
+    int Version = AppSettings.CurrentVersion,
+    string? Language = null,
+    float TextSize = 1,
+    SystemMarkers Markers = SystemMarkers.All,
+    bool TrueSecurity = true,
+    bool SimpleSecurity = false,
+    bool ConstellationBorders = true,
+    string Scheme = ColourSchemes.Default,
+    IReadOnlyList<SavedScheme>? Schemes = null,
+    IReadOnlyDictionary<string, SavedMap>? Maps = null,
+    SavedLayout? Layout = null,
+    SavedWindowSize? Window = null)
+{
+    /// <summary>Goes up when an older file needs converting.</summary>
+    public const int CurrentVersion = 1;
+
+    public const float SmallestText = 0.8f, LargestText = 2;
+
+    [JsonIgnore]
+    public MapOptions MapOptions => new(Markers, TrueSecurity, SimpleSecurity, ConstellationBorders);
+
+    public SavedMap Map(string id) => Maps?.GetValueOrDefault(id) ?? new SavedMap(LayoutKind.Schematic);
+
+    public AppSettings WithMap(string id, SavedMap map) => this with
+    {
+        Maps = new Dictionary<string, SavedMap>(Maps ?? new Dictionary<string, SavedMap>()) { [id] = map },
+    };
+}
+
+[JsonSourceGenerationOptions(
+    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
+    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    UseStringEnumConverter = true,
+    WriteIndented = true)]
+[JsonSerializable(typeof(AppSettings))]
+internal sealed partial class SettingsJson : JsonSerializerContext;

@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:maps="using:SMTx.App.Maps"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Maps.MapView"
+             x:DataType="maps:MapViewModel">
+  <DockPanel>
+    <WrapPanel DockPanel.Dock="Top" Margin="8,4" ItemSpacing="8" LineSpacing="4">
+      <RadioButton Name="SchematicButton"
+                   Content="{x:Static res:Strings.LayoutSchematic}" ToolTip.Tip="{x:Static res:Strings.LayoutSchematicHint}"
+                   IsChecked="{Binding IsSchematic}" />
+      <RadioButton Name="GeographicButton"
+                   Content="{x:Static res:Strings.LayoutGeographic}" ToolTip.Tip="{x:Static res:Strings.LayoutGeographicHint}"
+                   IsChecked="{Binding IsGeographic}" />
+      <Button Content="−" Command="{Binding ZoomOutCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomOut}" AutomationProperties.Name="{x:Static res:Strings.ZoomOut}" />
+      <Button Content="+" Command="{Binding ZoomInCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomIn}" AutomationProperties.Name="{x:Static res:Strings.ZoomIn}" />
+      <Button Content="{x:Static res:Strings.ShowAll}" Command="{Binding ShowAllCommand}" />
+      <TextBlock Name="RegionText" Text="{Binding #Map.RegionName}" FontWeight="SemiBold" VerticalAlignment="Center" />
+    </WrapPanel>
+    <maps:MapControl Name="Map" Navigator="{Binding Navigator}" MapTheme="{Binding Theme}">
+      <maps:MapControl.ContextFlyout>
+        <MenuFlyout Placement="Pointer">
+          <MenuItem Header="{Binding Actions.Name}" IsEnabled="False" />
+          <Separator />
+          <MenuItem Header="{x:Static res:Strings.CopyName}" Command="{Binding Actions.CopyNameCommand}" />
+          <MenuItem Header="{x:Static res:Strings.CopyInGameLink}" ToolTip.Tip="{x:Static res:Strings.CopyInGameLinkHint}" Command="{Binding Actions.CopyInGameLinkCommand}" />
+          <Separator />
+          <MenuItem Header="{x:Static res:Strings.OpenDotlan}" Command="{Binding Actions.OpenDotlanCommand}" />
+          <MenuItem Header="{x:Static res:Strings.OpenZKillboard}" Command="{Binding Actions.OpenZKillboardCommand}" />
+          <Separator />
+          <MenuItem Header="{x:Static res:Strings.ShowOnMap}" Command="{Binding Actions.ShowOnMapCommand}" />
+          <MenuItem Header="{x:Static res:Strings.ShowInUniverse}" Command="{Binding Actions.ShowInUniverseCommand}" />
+        </MenuFlyout>
+      </maps:MapControl.ContextFlyout>
+    </maps:MapControl>
+  </DockPanel>
+</UserControl>

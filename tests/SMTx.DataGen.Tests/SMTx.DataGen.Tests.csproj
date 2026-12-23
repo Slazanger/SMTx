@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../../tools/SMTx.DataGen/SMTx.DataGen.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>SMTx</value>
+  </data>
+  <data name="DockClose" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="DockCloseAll" xml:space="preserve">
+    <value>Закрыть все вкладки</value>
+  </data>
+  <data name="DockCloseOthers" xml:space="preserve">
+    <value>Закрыть другие вкладки</value>
+  </data>
+  <data name="DockCloseLeft" xml:space="preserve">
+    <value>Закрыть вкладки слева</value>
+  </data>
+  <data name="DockCloseRight" xml:space="preserve">
+    <value>Закрыть вкладки справа</value>
+  </data>
+  <data name="DockCloseAbove" xml:space="preserve">
+    <value>Закрыть вкладки выше</value>
+  </data>
+  <data name="DockCloseBelow" xml:space="preserve">
+    <value>Закрыть вкладки ниже</value>
+  </data>
+  <data name="DockFloat" xml:space="preserve">
+    <value>Переместить в отдельное окно</value>
+  </data>
+  <data name="DockFloatAll" xml:space="preserve">
+    <value>Переместить все в отдельное окно</value>
+  </data>
+  <data name="DockBack" xml:space="preserve">
+    <value>Закрепить</value>
+  </data>
+  <data name="DockAsTab" xml:space="preserve">
+    <value>Закрепить как основную вкладку</value>
+  </data>
+  <data name="DockFold" xml:space="preserve">
+    <value>Свернуть к краю</value>
+  </data>
+  <data name="DockShow" xml:space="preserve">
+    <value>Показать</value>
+  </data>
+  <data name="DockSplitBeside" xml:space="preserve">
+    <value>Разделить по горизонтали</value>
+  </data>
+  <data name="DockSplitBelow" xml:space="preserve">
+    <value>Разделить по вертикали</value>
+  </data>
+  <data name="DockTabs" xml:space="preserve">
+    <value>Вкладки</value>
+  </data>
+  <data name="DockTabsTop" xml:space="preserve">
+    <value>Сверху</value>
+  </data>
+  <data name="DockTabsLeft" xml:space="preserve">
+    <value>Слева</value>
+  </data>
+  <data name="DockTabsRight" xml:space="preserve">
+    <value>Справа</value>
+  </data>
+  <data name="DockArrangement" xml:space="preserve">
+    <value>Расположение</value>
+  </data>
+  <data name="DockWindows" xml:space="preserve">
+    <value>Окна</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Загрузка карты…</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>Не удалось загрузить карту: {0}</value>
+  </data>
+  <data name="SettingsNotRead" xml:space="preserve">
+    <value>Не удалось прочитать настройки, поэтому SMTx запущен со стандартными. {0} Старый файл сохранён: {1}</value>
+  </data>
+  <data name="SettingsNotSaved" xml:space="preserve">
+    <value>Не удалось сохранить настройки: {0}</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Скрыть</value>
+  </data>
+  <data name="PanelMap" xml:space="preserve">
+    <value>Карта</value>
+  </data>
+  <data name="PanelRegions" xml:space="preserve">
+    <value>Регионы</value>
+  </data>
+  <data name="PanelDetails" xml:space="preserve">
+    <value>Система</value>
+  </data>
+  <data name="PanelPreferences" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="MenuPanels" xml:space="preserve">
+    <value>Панели</value>
+  </data>
+  <data name="MenuView" xml:space="preserve">
+    <value>Вид</value>
+  </data>
+  <data name="NewMap" xml:space="preserve">
+    <value>Ещё одна карта</value>
+  </data>
+  <data name="ResetLayout" xml:space="preserve">
+    <value>Сбросить расположение</value>
+  </data>
+  <data name="FullScreen" xml:space="preserve">
+    <value>Полный экран</value>
+  </data>
+  <data name="LargerText" xml:space="preserve">
+    <value>Крупнее текст</value>
+  </data>
+  <data name="SmallerText" xml:space="preserve">
+    <value>Мельче текст</value>
+  </data>
+  <data name="NormalText" xml:space="preserve">
+    <value>Обычный размер текста</value>
+  </data>
+  <data name="Find" xml:space="preserve">
+    <value>Найти</value>
+  </data>
+  <data name="FindHint" xml:space="preserve">
+    <value>Найти систему, созвездие, регион или команду</value>
+  </data>
+  <data name="FindNothing" xml:space="preserve">
+    <value>Ничего не найдено</value>
+  </data>
+  <data name="KindSystem" xml:space="preserve">
+    <value>Система ({0})</value>
+  </data>
+  <data name="KindConstellation" xml:space="preserve">
+    <value>Созвездие ({0})</value>
+  </data>
+  <data name="KindRegion" xml:space="preserve">
+    <value>Регион</value>
+  </data>
+  <data name="KindCommand" xml:space="preserve">
+    <value>Команда</value>
+  </data>
+  <data name="LayoutSchematic" xml:space="preserve">
+    <value>Схема</value>
+  </data>
+  <data name="LayoutGeographic" xml:space="preserve">
+    <value>География</value>
+  </data>
+  <data name="LayoutSchematicHint" xml:space="preserve">
+    <value>Легко читать. Расстояния ничего не значат.</value>
+  </data>
+  <data name="LayoutGeographicHint" xml:space="preserve">
+    <value>Настоящие положения, вид сверху</value>
+  </data>
+  <data name="UseSchematic" xml:space="preserve">
+    <value>Схематическая карта</value>
+  </data>
+  <data name="UseGeographic" xml:space="preserve">
+    <value>Географическая карта</value>
+  </data>
+  <data name="ZoomIn" xml:space="preserve">
+    <value>Приблизить</value>
+  </data>
+  <data name="ZoomOut" xml:space="preserve">
+    <value>Отдалить</value>
+  </data>
+  <data name="ShowAll" xml:space="preserve">
+    <value>Показать весь New Eden</value>
+  </data>
+  <data name="NothingSelected" xml:space="preserve">
+    <value>Щёлкните систему на карте или найдите её по названию</value>
+  </data>
+  <data name="Region" xml:space="preserve">
+    <value>Регион</value>
+  </data>
+  <data name="Constellation" xml:space="preserve">
+    <value>Созвездие</value>
+  </data>
+  <data name="Faction" xml:space="preserve">
+    <value>Фракция</value>
+  </data>
+  <data name="Security" xml:space="preserve">
+    <value>Безопасность</value>
+  </data>
+  <data name="SecurityHigh" xml:space="preserve">
+    <value>Высокая</value>
+  </data>
+  <data name="SecurityLow" xml:space="preserve">
+    <value>Низкая</value>
+  </data>
+  <data name="SecurityNull" xml:space="preserve">
+    <value>Нулевая</value>
+  </data>
+  <data name="SecurityValue" xml:space="preserve">
+    <value>{0} ({1}), {2}</value>
+  </data>
+  <data name="Stations" xml:space="preserve">
+    <value>Станции NPC</value>
+  </data>
+  <data name="Radius" xml:space="preserve">
+    <value>Радиус</value>
+  </data>
+  <data name="RadiusValue" xml:space="preserve">
+    <value>{0} а. е.</value>
+  </data>
+  <data name="IceBelt" xml:space="preserve">
+    <value>Ледяной пояс</value>
+  </data>
+  <data name="JoveObservatory" xml:space="preserve">
+    <value>Джовианская обсерватория</value>
+  </data>
+  <data name="JoveGate" xml:space="preserve">
+    <value>Древние джовианские врата</value>
+  </data>
+  <data name="MarketHub" xml:space="preserve">
+    <value>Торговый центр</value>
+  </data>
+  <data name="PointOfInterest" xml:space="preserve">
+    <value>Достопримечательность</value>
+  </data>
+  <data name="Invasion" xml:space="preserve">
+    <value>Вторжение Триглава</value>
+  </data>
+  <data name="InvasionEdencomMinorVictory" xml:space="preserve">
+    <value>Малая победа ЭДЕНКОМа</value>
+  </data>
+  <data name="InvasionEdencomFortress" xml:space="preserve">
+    <value>Крепость ЭДЕНКОМа</value>
+  </data>
+  <data name="InvasionTriglavianMinorVictory" xml:space="preserve">
+    <value>Малая победа Триглава</value>
+  </data>
+  <data name="AlsoHere" xml:space="preserve">
+    <value>Также здесь</value>
+  </data>
+  <data name="Neighbours" xml:space="preserve">
+    <value>Врата ведут в</value>
+  </data>
+  <data name="CopyName" xml:space="preserve">
+    <value>Копировать название</value>
+  </data>
+  <data name="CopyInGameLink" xml:space="preserve">
+    <value>Копировать игровую ссылку</value>
+  </data>
+  <data name="CopyInGameLinkHint" xml:space="preserve">
+    <value>Вставьте в чат или заметки в игре</value>
+  </data>
+  <data name="OpenDotlan" xml:space="preserve">
+    <value>Открыть в Dotlan</value>
+  </data>
+  <data name="OpenZKillboard" xml:space="preserve">
+    <value>Открыть в zKillboard</value>
+  </data>
+  <data name="ShowInUniverse" xml:space="preserve">
+    <value>Показать во вселенной</value>
+  </data>
+  <data name="ShowOnMap" xml:space="preserve">
+    <value>Показать на карте</value>
+  </data>
+  <data name="ShowConstellation" xml:space="preserve">
+    <value>Показать созвездие</value>
+  </data>
+  <data name="ShowRegion" xml:space="preserve">
+    <value>Показать регион</value>
+  </data>
+  <data name="NotCopied" xml:space="preserve">
+    <value>Не удалось скопировать. Возможно, буфер обмена занят другой программой: {0}</value>
+  </data>
+  <data name="PageNotOpened" xml:space="preserve">
+    <value>Не удалось открыть страницу: {0}</value>
+  </data>
+  <data name="RegionsHint" xml:space="preserve">
+    <value>Щёлкните регион, чтобы увидеть его на карте</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Язык</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>Как в системе</value>
+  </data>
+  <data name="TextSize" xml:space="preserve">
+    <value>Размер текста</value>
+  </data>
+  <data name="MapSection" xml:space="preserve">
+    <value>Карта</value>
+  </data>
+  <data name="ShowConstellationBorders" xml:space="preserve">
+    <value>Границы созвездий</value>
+  </data>
+  <data name="TrueSecurity" xml:space="preserve">
+    <value>Затемнять нулевую безопасность по точному значению</value>
+  </data>
+  <data name="SimpleSecurity" xml:space="preserve">
+    <value>Только три цвета: высокая, низкая и нулевая безопасность</value>
+  </data>
+  <data name="MarkersSection" xml:space="preserve">
+    <value>Метки систем</value>
+  </data>
+  <data name="MarkerStationsHint" xml:space="preserve">
+    <value>В квадратных системах есть станции NPC, в круглых нет.</value>
+  </data>
+  <data name="MarkerPoints" xml:space="preserve">
+    <value>Торговые центры, достопримечательности и джовианские врата</value>
+  </data>
+  <data name="MarkerInvasion" xml:space="preserve">
+    <value>Системы Триглава и ЭДЕНКОМа</value>
+  </data>
+  <data name="MarkerObservatories" xml:space="preserve">
+    <value>Джовианские обсерватории</value>
+  </data>
+  <data name="MarkerIce" xml:space="preserve">
+    <value>Ледяные пояса</value>
+  </data>
+  <data name="ColoursSection" xml:space="preserve">
+    <value>Цвета карты</value>
+  </data>
+  <data name="Scheme" xml:space="preserve">
+    <value>Цветовая схема</value>
+  </data>
+  <data name="SchemeDark" xml:space="preserve">
+    <value>Тёмная</value>
+  </data>
+  <data name="SchemeClassic" xml:space="preserve">
+    <value>SMT</value>
+  </data>
+  <data name="SchemeLight" xml:space="preserve">
+    <value>Светлая</value>
+  </data>
+  <data name="SchemeCopy" xml:space="preserve">
+    <value>Создать свою копию</value>
+  </data>
+  <data name="SchemeCopyName" xml:space="preserve">
+    <value>Мои цвета</value>
+  </data>
+  <data name="SchemeDelete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="SchemeName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="SchemeBuiltIn" xml:space="preserve">
+    <value>Чтобы изменить эти цвета, сначала создайте свою копию.</value>
+  </data>
+  <data name="ColourBackground" xml:space="preserve">
+    <value>Фон</value>
+  </data>
+  <data name="ColourSystemName" xml:space="preserve">
+    <value>Названия систем</value>
+  </data>
+  <data name="ColourConstellationName" xml:space="preserve">
+    <value>Названия созвездий</value>
+  </data>
+  <data name="ColourRegionName" xml:space="preserve">
+    <value>Названия регионов</value>
+  </data>
+  <data name="ColourExit" xml:space="preserve">
+    <value>Выходы в другие регионы</value>
+  </data>
+  <data name="ColourGate" xml:space="preserve">
+    <value>Врата</value>
+  </data>
+  <data name="ColourConstellationGate" xml:space="preserve">
+    <value>Врата между созвездиями</value>
+  </data>
+  <data name="ColourRegionGate" xml:space="preserve">
+    <value>Врата между регионами</value>
+  </data>
+  <data name="ColourConstellationBorder" xml:space="preserve">
+    <value>Границы созвездий</value>
+  </data>
+  <data name="ColourConstellationHighlight" xml:space="preserve">
+    <value>Созвездие выбранной системы</value>
+  </data>
+  <data name="ColourCard" xml:space="preserve">
+    <value>Карточки</value>
+  </data>
+  <data name="ColourCardOutline" xml:space="preserve">
+    <value>Контуры карточек</value>
+  </data>
+  <data name="ColourSelection" xml:space="preserve">
+    <value>Выбранная система</value>
+  </data>
+  <data name="ColourHover" xml:space="preserve">
+    <value>Система под указателем</value>
+  </data>
+</root>

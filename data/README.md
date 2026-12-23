@@ -1,0 +1,21 @@
+# Map data
+
+`map.json` ships with the app. Do not edit it: build it with `dotnet run --project tools/SMTx.Build -- data`.
+It combines the two sources below ([decision 0007](../docs/decisions/0007-map-data-file.md)).
+
+- `sde.lock.json`: the release of CCP's static data export in use, with a SHA-256 for each table. CCP keeps only the newest two releases, so
+  an older one can be rebuilt only where it is still in `artifacts/sde`. `data --update` moves to the newest one.
+- `authored/`: what the export does not have. Each row starts with an ID; the name beside it is for the reader. An unknown ID stops the build, and a changed
+  name is reported. Texts cannot contain commas.
+
+Names are in every language of the export (`en`, `de`, `es`, `fr`, `ja`, `ko`, `ru`, `zh`). `map.json` holds only the ones that differ from English. The build stops if CCP drops
+a language or adds one.
+
+| File | Holds | From |
+|---|---|---|
+| `ice-belts.csv`, `jove-observatories.csv`, `jove-gates.csv` | Systems with that feature | SMT `8eebc98` |
+| `invasion.csv` | EDENCOM and Triglavian systems outside Pochven | SMT `8eebc98` |
+| `points-of-interest.csv` | Trade hubs, monuments and landmarks | SMT `8eebc98`, with spelling corrected. Translations: SMTx, not checked by native speakers |
+| `hidden-regions.csv` | Regions in the export that players cannot enter | SMTx |
+| `region-factions.csv` | The faction of a region where the export has none or the wrong one | SMT `8eebc98` and the owners of the NPC stations there |
+| `layout-corrections.csv` | Systems to move in the schematic layout, in the units of `map.json` | SMTx. Empty so far |

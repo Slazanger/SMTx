@@ -5,20 +5,22 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Feature | Phase | Status |
 |---|---|---|
 | **Maps** | | |
-| Region map with pan, zoom and system search (the universe map, zoomed in) | 1 | - |
-| Universe map | 1 | - |
-| Switch between schematic and geographic layouts, per map panel (new) | 1 | - |
-| Exits to neighbouring regions | 1 | - |
-| Zoom levels, with a fixed place for each kind of mark (new) | 1 | - |
+| Region map with pan, zoom and system search (the universe map, zoomed in) | 1 | done |
+| Universe map | 1 | done |
+| Switch between schematic and geographic layouts, per map panel (new) | 1 | done |
+| Exits to neighbouring regions | 1 | done: labels at the gate instead of the neighbour's systems |
+| Zoom levels, with a fixed place for each kind of mark (new) | 1 | done for the marks that exist. Places for hostiles and characters come with phase 2 |
 | Lenses: intel (2), ratting and sovereignty (3), travel (4), saved custom lenses, extra value as text or background colour (new) | 2-4 | - |
-| Constellation layer: names, borders, highlight, search and totals (new) | 1, totals 3 | - |
-| Yasna Zakh map | 1 | - |
-| Regions overview | 1 | - |
-| Security colouring, true security, simple view | 1 | - |
-| Static markers: stations, ice belts, Jove observatories, points of interest, Triglavian and EDENCOM systems | 1 | - |
-| System details: everything about the selected system, in a panel (SMT has a popup) | 1, grows with each phase | - |
-| Right-click menu: copy name, in-game link, Dotlan, zKillboard, show in universe | 1 | - |
-| Custom colour schemes | 1 | - |
+| Constellation layer: names, borders, highlight, search and totals (new) | 1, totals 3 | done, without totals |
+| Yasna Zakh map | 1 | done: a region like the others |
+| Regions overview | 1 | done: one click opens a region |
+| Security colouring, true security, simple view | 1 | done |
+| Static markers: stations, ice belts, Jove observatories, points of interest, Triglavian and EDENCOM systems | 1 | done |
+| System details: everything about the selected system, in a panel (SMT has a popup) | 1, grows with each phase | done for phase 1 |
+| Marker for blue A0 stars | - | open: needs the star table of CCP's export. SMT's own list is not in its source |
+| Map legend | - | open: the preferences show every marker with its meaning |
+| Right-click menu: copy name, in-game link, Dotlan, zKillboard, show in universe | 1 | done: also selects the system |
+| Custom colour schemes | 1 | done: several of the player's own |
 | **Characters and intel** | | |
 | Characters and location from Local chat logs | 2 | - |
 | Follow the active character; switch with the focused EVE window | 2 | - |
@@ -58,22 +60,22 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Metaliminal storms | 6 | - |
 | Infrastructure hub upgrades | 6 | - |
 | **App** | | |
-| Dockable panels, saved layout, reset | 1 | - |
-| English and Simplified Chinese | 1 | - |
-| Preferences | 1 on, with each feature | - |
-| Text size; turn off route and jump bridge animations | 1, animations 4 | - |
-| Full screen | 1 | - |
+| Dockable panels, saved layout, reset | 1 | done |
+| Every language of CCP's export: English, German, Spanish, French, Japanese, Korean, Russian, Simplified Chinese (SMT has two) | 1, then with each feature | done. The app's own texts still need checking by native speakers |
+| Preferences | 1 on, with each feature | wip: map, colours, text size and language |
+| Text size; turn off route and jump bridge animations | 1, animations 4 | wip: text size |
+| Full screen | 1 | done |
 | Always on top, minimise and close to tray | 6 | - |
 | Import settings from SMT | 6 | - |
 | Update check | 7 | - |
-| In-app universe map editing | question 6 in the plan | - |
+| In-app universe map editing | - | dropped: layouts come from CCP, with corrections in `data/authored` (question 5 in the plan) |
 
 ## New, not in SMT
 
 
 | Feature | Phase | Status |
 |---|---|---|
-| Quick command box: one shortcut to find a system, change lens or set a destination. Commands arrive with their features | 1 on | - |
+| Quick command box: one shortcut to find a system, change lens or set a destination. Commands arrive with their features | 1 on | wip: finds places, opens panels, layout and text size |
 | Data status: whether logs, ESI, zKillboard and EVE-Scout are working, and how old their data is | 2, grows with each source | - |
 | First-run setup: find the log folder, choose intel channels, and test that a message arrives | 2 | - |
 | Spoken alerts, such as "three hostiles, two jumps" | 2 | - |

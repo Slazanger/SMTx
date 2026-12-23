@@ -8,4 +8,8 @@
     <ProjectReference Include="../SMTx.Core/SMTx.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <InternalsVisibleTo Include="SMTx.Map.Tests" />
+  </ItemGroup>
+
 </Project>

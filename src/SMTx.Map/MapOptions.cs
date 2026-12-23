@@ -1,0 +1,34 @@
+namespace SMTx.Map;
+
+/// <summary>Permanent things in a system that the map can mark. Which of them are shown is the player's choice.</summary>
+[Flags]
+public enum SystemMarkers
+{
+    None = 0,
+    IceBelts = 1,
+    JoveObservatories = 2,
+    PointsOfInterest = 4,
+    Invasion = 8,
+    All = IceBelts | JoveObservatories | PointsOfInterest | Invasion,
+}
+
+/// <summary>A small picture on the bottom edge of a system, the most telling first.</summary>
+public enum MarkerIcon
+{
+    MarketHub,
+    PointOfInterest,
+    JoveGate,
+    Triglavian,
+    Edencom,
+    JoveObservatory,
+    IceBelt,
+}
+
+/// <summary>What the player has chosen to see on the map.</summary>
+/// <param name="TrueSecurity">Darken null security by its exact value.</param>
+/// <param name="SimpleSecurity">Three colours only: high, low and null security.</param>
+public sealed record MapOptions(
+    SystemMarkers Markers = SystemMarkers.All,
+    bool TrueSecurity = true,
+    bool SimpleSecurity = false,
+    bool ConstellationBorders = true);

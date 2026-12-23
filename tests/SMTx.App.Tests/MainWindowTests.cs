@@ -2,39 +2,299 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
-using SMTx.App.Tests;
-
-[assembly: AvaloniaTestApplication(typeof(TestAppBuilder))]
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using SMTx.App.Docking;
+using SMTx.App.Maps;
+using SMTx.App.Panels;
+using SMTx.App.Preferences;
+using SMTx.App.Resources;
+using SMTx.App.Settings;
+using WindowEdge = SMTx.App.Panels.WindowEdge;
 
 namespace SMTx.App.Tests;
 
-public static class TestAppBuilder
-{
-    public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<SmtxApplication>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
-}
-
 public sealed class MainWindowTests
 {
+    private readonly SettingsService _settings = new(null, TimeProvider.System);
+
     [AvaloniaFact]
-    public void Main_window_opens_and_shows_the_version()
+    public async Task Window_shows_the_real_map_once_it_is_loaded()
     {
-        var window = new MainWindow { DataContext = new MainWindowViewModel("SMTx", "1.2.3") };
+        var (window, main) = Open();
+        Assert.Equal("SMTx 1.2.3", window.Title);
+        Assert.Equal(Strings.Loading, window.FindControl<TextBlock>("MessageText")?.Text);
 
-        window.Show();
+        await LoadAsync(main);
 
-        Assert.True(window.IsVisible);
-        Assert.Equal("SMTx", window.Title);
-        Assert.Equal("1.2.3", window.FindControl<TextBlock>("VersionText")?.Text);
+        var map = window.FindDescendantOfType<MapView>();
+        Assert.True(((MapViewModel?)map?.DataContext)?.Navigator.View.Width > 0);
+        Assert.Equal(["details", "map", "regions"], Layout(window).OpenPanels.Order());
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Broken_map_data_is_reported()
+    {
+        var main = new MainWindowViewModel("1.2.3", _settings, new FakeServices(), Capabilities.None);
+
+        await main.LoadAsync(() => throw new InvalidDataException("bad file"), TestContext.Current.CancellationToken);
+
+        Assert.Null(main.Shell);
+        Assert.Contains("bad file", main.Message, StringComparison.Ordinal);
+    }
+
+    [AvaloniaFact]
+    public async Task Panels_open_are_remembered_and_can_be_reset()
+    {
+        var (window, main) = Open();
+        await LoadAsync(main);
+        var shell = main.Shell!;
+        shell.Navigation.ShowPanel("preferences");
+        shell.NewMapCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(["details", "map", "map-2", "preferences", "regions"], Layout(window).OpenPanels.Order());
+        window.Close();
+
+        var (again, second) = Open();
+        await LoadAsync(second);
+        Assert.Equal(["details", "map", "map-2", "preferences", "regions"], Layout(again).OpenPanels.Order());
+
+        second.Shell!.ResetLayoutCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(["details", "map", "regions"], Layout(again).OpenPanels.Order());
+        again.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task A_layout_with_panels_that_do_not_exist_still_opens_and_a_missing_map_comes_back()
+    {
+        _settings.Change(s => s with
+        {
+            Layout = new SavedLayout(
+                new SavedArea(AreaKind.Column, Areas:
+                [
+                    new SavedArea(AreaKind.Tabs, 0.5, Panels: ["details", "details", "future"]),
+                    new SavedArea(AreaKind.Tabs, double.NaN, Panels: ["gone"]),
+                ]),
+                [],
+                [new SavedFold("preferences", WindowEdge.Bottom), new SavedFold("details", WindowEdge.Left)]),
+        });
+        var (window, main) = Open();
+        await LoadAsync(main);
+        Assert.Equal(["details", "preferences"], Layout(window).OpenPanels.Order());
+        Layout(window).Save();
+        Assert.Equal([new SavedFold("preferences", WindowEdge.Bottom)], _settings.Current.Layout!.Folded!);
+
+        main.Shell!.Navigation.ShowSystem(TestApp.Jita);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Contains("map", Layout(window).OpenPanels);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Another_language_changes_every_text_at_once_and_keeps_the_rest()
+    {
+        var (window, main) = Open();
+        await LoadAsync(main);
+        var before = main.Shell!;
+        before.Navigation.ShowSystem(TestApp.Jita);
+
+        _settings.Change(s => s with { Language = "zh-Hans" });
+        await WaitAsync(() => main.Shell != before);
+        Dispatcher.UIThread.RunJobs();
+
+        // What is on screen, not only what is behind it.
+        Assert.Contains("显示整个新伊甸", window.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
+        Assert.DoesNotContain("Show all of New Eden", window.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
+        main.Shell!.NewMapCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Contains("map-2", Layout(window).OpenPanels);
+
+        Assert.Equal("地图", main.Shell!.Panels.Find("map")?.Name);
+        Assert.Equal("吉他", ((SMTx.App.Details.DetailsViewModel)main.Shell.Panels.Find("details")!.Content).Name);
+        var picked = ((MapViewModel)main.Shell.Panels.Find("map")!.Content).Navigator;
+        Assert.Equal((TestApp.Jita, SMTx.Core.Maps.NameLanguage.Chinese), (picked.Selected!.Value, picked.Geometry.Text.Language));
+        window.Close();
+        Strings.Culture = System.Globalization.CultureInfo.GetCultureInfo("en");
+    }
+
+    [AvaloniaFact]
+    public async Task A_floating_window_comes_back_named_and_where_it_can_be_reached()
+    {
+        _settings.Change(s => s with
+        {
+            Layout = new SavedLayout(
+                new SavedArea(AreaKind.Row, Areas: [new SavedArea(AreaKind.Tabs, 0.3, Panels: ["details"]), new SavedArea(AreaKind.Tabs, 0.7, Panels: ["map"], IsMain: true)]),
+                [new SavedPanelWindow(50000, 50000, 500, 400, new SavedArea(AreaKind.Tabs, 1, Panels: ["map-2"], IsMain: true))]),
+        });
+        var (window, main) = Open();
+        await LoadAsync(main);
+
+        Layout(window).Save();
+        var saved = Assert.Single(_settings.Current.Layout!.Windows!);
+        Assert.InRange(saved.X, 0, 5000);
+        Assert.Equal(["map-2"], saved.Area.Panels!);
+        window.Close();
+    }
+
+    [Fact]
+    public void A_window_stays_where_it_is_while_its_title_bar_is_on_a_screen()
+    {
+        PixelRect[] screens = [new(0, 0, 1920, 1080), new(-1920, 0, 1920, 1080)];
+        var area = new SavedArea(AreaKind.Tabs, 1, Panels: ["map"]);
+
+        Assert.Equal(-1500, DockingLayout.Reachable(new(-1500, 20, 500, 400, area), screens).X);
+        Assert.Equal(60, DockingLayout.Reachable(new(-1500, 20, 500, 400, area), screens[..1]).X);
+        Assert.Equal(60, DockingLayout.Reachable(new(100, -500, 500, 400, area), screens).Y);
+    }
+
+    [AvaloniaFact]
+    public async Task The_find_box_works_with_the_keyboard_alone()
+    {
+        var (window, main) = Open();
+        await LoadAsync(main);
+
+        window.KeyPressQwerty(PhysicalKey.K, RawInputModifiers.Control);
+        Assert.True(main.Shell!.Find.IsOpen);
+        Dispatcher.UIThread.RunJobs();
+        Assert.IsType<TextBox>(window.FocusManager?.GetFocusedElement());
+        window.KeyTextInput("jita");
+        Assert.Equal("jita", main.Shell.Find.Text);
+        Dispatcher.UIThread.RunJobs();
+        window.KeyPressQwerty(PhysicalKey.Enter, RawInputModifiers.None);
+        Assert.Equal(TestApp.Jita, main.Shell.Navigation.Selected);
+        Assert.False(main.Shell.Find.IsOpen);
+
+        window.KeyPressQwerty(PhysicalKey.K, RawInputModifiers.Control);
+        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        Assert.False(main.Shell.Find.IsOpen);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Full_screen_goes_back_to_how_the_window_was()
+    {
+        var (window, main) = Open();
+        await LoadAsync(main);
+        window.WindowState = WindowState.Maximized;
+
+        window.KeyPressQwerty(PhysicalKey.F11, RawInputModifiers.None);
+        Assert.Equal(WindowState.FullScreen, window.WindowState);
+        window.KeyPressQwerty(PhysicalKey.F11, RawInputModifiers.None);
+
+        Assert.Equal(WindowState.Maximized, window.WindowState);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Right_click_on_a_system_selects_it_and_opens_the_menu_but_not_on_empty_space()
+    {
+        var (window, main) = Open();
+        await LoadAsync(main);
+        var control = window.FindDescendantOfType<MapControl>()!;
+        var navigator = control.Navigator!;
+        navigator.ShowSystem(TestApp.Jita);
+        navigator.Advance(TimeSpan.Zero);
+        navigator.Advance(TimeSpan.FromSeconds(5));
+        navigator.Select(null);
+
+        Click(new Avalonia.Point(3, 3));
+        Assert.False(control.ContextFlyout!.IsOpen);
+        Click(new Avalonia.Point(control.Bounds.Width / 2, control.Bounds.Height / 2));
+
+        Assert.Equal(TestApp.Jita, navigator.Selected);
+        Assert.True(control.ContextFlyout.IsOpen);
+        window.Close();
+
+        void Click(Avalonia.Point at)
+        {
+            var place = control.TranslatePoint(at, window)!.Value;
+            window.MouseDown(place, MouseButton.Right);
+            window.MouseUp(place, MouseButton.Right);
+            Dispatcher.UIThread.RunJobs();
+        }
+    }
+
+    // German and Russian have the longest texts.
+    public static TheoryData<string, string> SmallPanels => new MatrixTheoryData<string, string>(["details", "preferences", "map"], ["en", "de", "ru"]);
+
+    [AvaloniaTheory]
+    [MemberData(nameof(SmallPanels))]
+    public async Task Panels_for_small_screens_fit_the_width_of_a_phone_even_with_large_text(string id, string language)
+    {
+        var (window, main) = Open(language);
+        await LoadAsync(main);
+        Avalonia.Application.Current!.Resources["ControlContentThemeFontSize"] = 14.0 * 1.5;
+        main.Shell!.Navigation.Select(TestApp.Jita);
+        var panel = main.Shell.Panels.Find(id)!;
+        Assert.True(panel.Info.SuitsSmallScreen);
+        var phone = new Window { Width = 360, Height = 640, Content = panel.Content };
+        phone.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.All(phone.GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible), button =>
+            Assert.True(button.TranslatePoint(new(button.Bounds.Width, 0), phone)!.Value.X <= 361, $"{button.Content} does not fit"));
+        phone.Close();
+        window.Close();
+        Avalonia.Application.Current.Resources["ControlContentThemeFontSize"] = 14.0;
+    }
+
+    [AvaloniaFact]
+    public async Task Region_names_grow_with_the_text_size()
+    {
+        var (window, main) = Open();
+        await LoadAsync(main);
+        main.Shell!.Navigation.ShowPanel("regions");
+        Dispatcher.UIThread.RunJobs();
+        var picture = window.FindDescendantOfType<SMTx.App.Regions.RegionsView>()!.FindDescendantOfType<Viewbox>()!;
+        double normal = picture.Width;
+
+        Avalonia.Application.Current!.Resources["ControlContentThemeFontSize"] = 14.0 * 2;
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(picture.Width >= normal * 1.5, $"{normal} became {picture.Width}");
+        Avalonia.Application.Current.Resources["ControlContentThemeFontSize"] = 14.0;
         window.Close();
     }
 
     [Fact]
     public void Version_leaves_out_the_commit()
     {
-        string version = MainWindowViewModel.Create().Version;
+        string version = MainWindowViewModel.ReadVersion();
 
         Assert.NotEmpty(version);
         Assert.DoesNotContain('+', version);
+    }
+
+    private static DockingLayout Layout(Window window) => window.FindDescendantOfType<DockingLayout>()!;
+
+    private static async Task LoadAsync(MainWindowViewModel main)
+    {
+        await main.LoadAsync(ShippedMapData.Load, TestContext.Current.CancellationToken);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    private static async Task WaitAsync(Func<bool> done)
+    {
+        for (int i = 0; i < 500 && !done(); i++)
+        {
+            await Task.Delay(20, TestContext.Current.CancellationToken);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        Assert.True(done());
+    }
+
+    private (MainWindow Window, MainWindowViewModel Main) Open(string language = "en")
+    {
+        _settings.Change(s => s with { Language = language });
+        var main = new MainWindowViewModel("1.2.3", _settings, new FakeServices(), Capabilities.None);
+        var window = new MainWindow(main, _settings);
+        window.Show();
+        return (window, main);
     }
 }

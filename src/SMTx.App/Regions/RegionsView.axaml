@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:regions="using:SMTx.App.Regions"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Regions.RegionsView"
+             x:DataType="regions:RegionsViewModel">
+  <UserControl.Styles>
+    <Style Selector="Button.region">
+      <Setter Property="Width" Value="{x:Static regions:RegionsLayout.BoxWidth}" />
+      <Setter Property="Height" Value="{x:Static regions:RegionsLayout.BoxHeight}" />
+      <Setter Property="Padding" Value="4,0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="BorderThickness" Value="1.5" />
+    </Style>
+    <Style Selector="Button.region.linked /template/ ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlHighlightAccentBrush}" />
+    </Style>
+    <Style Selector="Button.region.current /template/ ContentPresenter">
+      <Setter Property="BorderBrush" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" />
+      <Setter Property="BorderThickness" Value="3" />
+    </Style>
+    <Style Selector="Line">
+      <Setter Property="Stroke" Value="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
+      <Setter Property="StrokeThickness" Value="2" />
+      <Setter Property="Opacity" Value="0.6" />
+    </Style>
+    <Style Selector="Line.linked">
+      <Setter Property="Stroke" Value="{DynamicResource SystemControlHighlightAccentBrush}" />
+      <Setter Property="StrokeThickness" Value="4" />
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <TextBlock Name="Hint" DockPanel.Dock="Top" Margin="12,8" Opacity="0.7" TextWrapping="Wrap" Text="{x:Static res:Strings.RegionsHint}" />
+    <ScrollViewer Name="Scroller" HorizontalScrollBarVisibility="Auto">
+      <Viewbox Name="Picture" Margin="12" Stretch="Uniform">
+        <Panel Width="{x:Static regions:RegionsLayout.Width}" Height="{x:Static regions:RegionsLayout.Height}">
+          <Canvas Name="Lines" />
+          <Canvas Name="Boxes" />
+        </Panel>
+      </Viewbox>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

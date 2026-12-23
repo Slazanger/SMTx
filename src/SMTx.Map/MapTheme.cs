@@ -1,0 +1,110 @@
+using SkiaSharp;
+using SMTx.Core.Maps;
+
+namespace SMTx.Map;
+
+/// <summary>The colours of the map. Players can change every one of them, so each needs a name in the preferences.</summary>
+public sealed record MapTheme
+{
+    public static MapTheme Dark { get; } = new();
+
+    /// <summary>Close to the colours SMT starts with. Gates and names are lighter, because SMT's are hard to see on this background.</summary>
+    public static MapTheme Classic { get; } = new()
+    {
+        Background = new(0xFF2B2B30),
+        SystemName = new(0xFFFFEBCD),
+        ConstellationName = new(0xFFB5AFA4),
+        Gate = new(0xFF7A6CC4),
+        ConstellationGate = new(0xFF708090),
+        RegionGate = new(0xFFA05050),
+        ConstellationBorder = new(0xFF6B6262),
+        ConstellationHighlight = new(0xFFC9B0B0),
+        CardFill = new(0xFF37373D),
+        CardOutline = new(0xFF708090),
+        ExitText = new(0xFFE0A8A0),
+    };
+
+    public static MapTheme Light { get; } = new()
+    {
+        Background = new(0xFFF4F5F7),
+        SystemName = new(0xFF1B232D),
+        ConstellationName = new(0xFF4A5C73),
+        RegionName = new(0xFF10161D),
+        Gate = new(0xFF8595A8),
+        ConstellationGate = new(0xFF8E78B0),
+        RegionGate = new(0xFFB08250),
+        ConstellationBorder = new(0xFFC3CBD5),
+        ConstellationHighlight = new(0xFF3B6EA8),
+        CardFill = new(0xFFFFFFFF),
+        CardOutline = new(0xFF9AA8B8),
+        ExitText = new(0xFF7A5220),
+        Selection = new(0xFF10161D),
+        Hover = new(0xFF5C6B7C),
+    };
+
+    public SKColor Background { get; init; } = new(0xFF0E1116);
+
+    public SKColor SystemName { get; init; } = new(0xFFDDE3EA);
+
+    public SKColor ConstellationName { get; init; } = new(0xFF9FB4CC);
+
+    public SKColor RegionName { get; init; } = new(0xFFF2F5F8);
+
+    public SKColor Gate { get; init; } = new(0xFF5B6B80);
+
+    public SKColor ConstellationGate { get; init; } = new(0xFF7F7396);
+
+    public SKColor RegionGate { get; init; } = new(0xFF9C7A50);
+
+    public SKColor ConstellationBorder { get; init; } = new(0xFF323D4C);
+
+    public SKColor ConstellationHighlight { get; init; } = new(0xFF8FB6E0);
+
+    public SKColor CardFill { get; init; } = new(0xFF1A2029);
+
+    public SKColor CardOutline { get; init; } = new(0xFF46546A);
+
+    public SKColor ExitText { get; init; } = new(0xFFD9B27C);
+
+    public SKColor Selection { get; init; } = new(0xFFFFFFFF);
+
+    public SKColor Hover { get; init; } = new(0xFF9AA7B8);
+
+    // From -1.0 and 0.0 up to 1.0: the colours that SMT uses.
+    private static readonly SKColor[] Security =
+    [
+        new(0xFF8D3264), new(0xFF722020), new(0xFFBC1117), new(0xFFCE440F), new(0xFFDC6D07), new(0xFFF3FD82),
+        new(0xFF71E554), new(0xFF60D9A3), new(0xFF4ECEF8), new(0xFF3A9AEB), new(0xFF2C74E0),
+    ];
+
+    /// <summary>The colour of a security status. Not part of a scheme: pilots know these by heart.</summary>
+    public static SKColor Of(SecurityStatus security, MapOptions options)
+    {
+        if (security.Class == SecurityClass.Null)
+        {
+            return options.TrueSecurity && security.Exact < 0 ? Mix(Security[0], new(0xFF1C0A14), (float)Math.Min(-security.Exact, 1)) : Security[0];
+        }
+
+        return options.SimpleSecurity
+            ? Security[security.Class == SecurityClass.High ? 10 : 4]
+            : Security[(int)Math.Clamp(Math.Round(security.Rounded * 10), 1, 10)];
+    }
+
+    /// <summary>Black or white, whichever is easier to read on a colour.</summary>
+    public static SKColor TextOn(SKColor colour) =>
+        (0.299 * colour.Red) + (0.587 * colour.Green) + (0.114 * colour.Blue) > 140 ? new(0xFF0B0D10) : SKColors.White;
+
+    public static SKColor Of(MarkerIcon icon) => icon switch
+    {
+        MarkerIcon.MarketHub => new(0xFFFFD24A),
+        MarkerIcon.PointOfInterest => new(0xFFF2F2F2),
+        MarkerIcon.JoveGate => new(0xFFC79BFF),
+        MarkerIcon.Triglavian => new(0xFFFF5A4A),
+        MarkerIcon.Edencom => new(0xFF6FA8FF),
+        MarkerIcon.JoveObservatory => new(0xFF4FE0C0),
+        _ => new(0xFFBDEBFF),
+    };
+
+    public static SKColor Mix(SKColor a, SKColor b, float part) => new(
+        (byte)(a.Red + ((b.Red - a.Red) * part)), (byte)(a.Green + ((b.Green - a.Green) * part)), (byte)(a.Blue + ((b.Blue - a.Blue) * part)));
+}

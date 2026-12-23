@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>SMTx</value>
+  </data>
+  <data name="DockClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="DockCloseAll" xml:space="preserve">
+    <value>Close all tabs</value>
+  </data>
+  <data name="DockCloseOthers" xml:space="preserve">
+    <value>Close other tabs</value>
+  </data>
+  <data name="DockCloseLeft" xml:space="preserve">
+    <value>Close tabs to the left</value>
+  </data>
+  <data name="DockCloseRight" xml:space="preserve">
+    <value>Close tabs to the right</value>
+  </data>
+  <data name="DockCloseAbove" xml:space="preserve">
+    <value>Close tabs above</value>
+  </data>
+  <data name="DockCloseBelow" xml:space="preserve">
+    <value>Close tabs below</value>
+  </data>
+  <data name="DockFloat" xml:space="preserve">
+    <value>Move to its own window</value>
+  </data>
+  <data name="DockFloatAll" xml:space="preserve">
+    <value>Move all to their own window</value>
+  </data>
+  <data name="DockBack" xml:space="preserve">
+    <value>Dock</value>
+  </data>
+  <data name="DockAsTab" xml:space="preserve">
+    <value>Dock as a main tab</value>
+  </data>
+  <data name="DockFold" xml:space="preserve">
+    <value>Fold away at the edge</value>
+  </data>
+  <data name="DockShow" xml:space="preserve">
+    <value>Show</value>
+  </data>
+  <data name="DockSplitBeside" xml:space="preserve">
+    <value>Split side by side</value>
+  </data>
+  <data name="DockSplitBelow" xml:space="preserve">
+    <value>Split above and below</value>
+  </data>
+  <data name="DockTabs" xml:space="preserve">
+    <value>Tabs</value>
+  </data>
+  <data name="DockTabsTop" xml:space="preserve">
+    <value>Top</value>
+  </data>
+  <data name="DockTabsLeft" xml:space="preserve">
+    <value>Left</value>
+  </data>
+  <data name="DockTabsRight" xml:space="preserve">
+    <value>Right</value>
+  </data>
+  <data name="DockArrangement" xml:space="preserve">
+    <value>Arrangement</value>
+  </data>
+  <data name="DockWindows" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>Loading the map…</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>The map could not be loaded: {0}</value>
+  </data>
+  <data name="SettingsNotRead" xml:space="preserve">
+    <value>Your settings could not be read, so SMTx started with the defaults. {0} The old file was kept: {1}</value>
+  </data>
+  <data name="SettingsNotSaved" xml:space="preserve">
+    <value>Your settings could not be saved: {0}</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Dismiss</value>
+  </data>
+  <data name="PanelMap" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="PanelRegions" xml:space="preserve">
+    <value>Regions</value>
+  </data>
+  <data name="PanelDetails" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="PanelPreferences" xml:space="preserve">
+    <value>Preferences</value>
+  </data>
+  <data name="MenuPanels" xml:space="preserve">
+    <value>Panels</value>
+  </data>
+  <data name="MenuView" xml:space="preserve">
+    <value>View</value>
+  </data>
+  <data name="NewMap" xml:space="preserve">
+    <value>Another map</value>
+  </data>
+  <data name="ResetLayout" xml:space="preserve">
+    <value>Reset layout</value>
+  </data>
+  <data name="FullScreen" xml:space="preserve">
+    <value>Full screen</value>
+  </data>
+  <data name="LargerText" xml:space="preserve">
+    <value>Larger text</value>
+  </data>
+  <data name="SmallerText" xml:space="preserve">
+    <value>Smaller text</value>
+  </data>
+  <data name="NormalText" xml:space="preserve">
+    <value>Normal text size</value>
+  </data>
+  <data name="Find" xml:space="preserve">
+    <value>Find</value>
+  </data>
+  <data name="FindHint" xml:space="preserve">
+    <value>Find a system, constellation, region or command</value>
+  </data>
+  <data name="FindNothing" xml:space="preserve">
+    <value>Nothing found</value>
+  </data>
+  <data name="KindSystem" xml:space="preserve">
+    <value>System in {0}</value>
+  </data>
+  <data name="KindConstellation" xml:space="preserve">
+    <value>Constellation in {0}</value>
+  </data>
+  <data name="KindRegion" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="KindCommand" xml:space="preserve">
+    <value>Command</value>
+  </data>
+  <data name="LayoutSchematic" xml:space="preserve">
+    <value>Schematic</value>
+  </data>
+  <data name="LayoutGeographic" xml:space="preserve">
+    <value>Geographic</value>
+  </data>
+  <data name="LayoutSchematicHint" xml:space="preserve">
+    <value>Easy to follow. Distances mean nothing.</value>
+  </data>
+  <data name="LayoutGeographicHint" xml:space="preserve">
+    <value>Real positions seen from above</value>
+  </data>
+  <data name="UseSchematic" xml:space="preserve">
+    <value>Schematic map</value>
+  </data>
+  <data name="UseGeographic" xml:space="preserve">
+    <value>Geographic map</value>
+  </data>
+  <data name="ZoomIn" xml:space="preserve">
+    <value>Zoom in</value>
+  </data>
+  <data name="ZoomOut" xml:space="preserve">
+    <value>Zoom out</value>
+  </data>
+  <data name="ShowAll" xml:space="preserve">
+    <value>Show all of New Eden</value>
+  </data>
+  <data name="NothingSelected" xml:space="preserve">
+    <value>Click a system on the map, or find one by name</value>
+  </data>
+  <data name="Region" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="Constellation" xml:space="preserve">
+    <value>Constellation</value>
+  </data>
+  <data name="Faction" xml:space="preserve">
+    <value>Faction</value>
+  </data>
+  <data name="Security" xml:space="preserve">
+    <value>Security</value>
+  </data>
+  <data name="SecurityHigh" xml:space="preserve">
+    <value>High security</value>
+  </data>
+  <data name="SecurityLow" xml:space="preserve">
+    <value>Low security</value>
+  </data>
+  <data name="SecurityNull" xml:space="preserve">
+    <value>Null security</value>
+  </data>
+  <data name="SecurityValue" xml:space="preserve">
+    <value>{0} ({1}), {2}</value>
+  </data>
+  <data name="Stations" xml:space="preserve">
+    <value>NPC stations</value>
+  </data>
+  <data name="Radius" xml:space="preserve">
+    <value>Radius</value>
+  </data>
+  <data name="RadiusValue" xml:space="preserve">
+    <value>{0} AU</value>
+  </data>
+  <data name="IceBelt" xml:space="preserve">
+    <value>Ice belt</value>
+  </data>
+  <data name="JoveObservatory" xml:space="preserve">
+    <value>Jove observatory</value>
+  </data>
+  <data name="JoveGate" xml:space="preserve">
+    <value>Ancient Jove gate</value>
+  </data>
+  <data name="MarketHub" xml:space="preserve">
+    <value>Market hub</value>
+  </data>
+  <data name="PointOfInterest" xml:space="preserve">
+    <value>Point of interest</value>
+  </data>
+  <data name="Invasion" xml:space="preserve">
+    <value>Triglavian invasion</value>
+  </data>
+  <data name="InvasionEdencomMinorVictory" xml:space="preserve">
+    <value>EDENCOM minor victory</value>
+  </data>
+  <data name="InvasionEdencomFortress" xml:space="preserve">
+    <value>EDENCOM fortress</value>
+  </data>
+  <data name="InvasionTriglavianMinorVictory" xml:space="preserve">
+    <value>Triglavian minor victory</value>
+  </data>
+  <data name="AlsoHere" xml:space="preserve">
+    <value>Also here</value>
+  </data>
+  <data name="Neighbours" xml:space="preserve">
+    <value>Gates to</value>
+  </data>
+  <data name="CopyName" xml:space="preserve">
+    <value>Copy name</value>
+  </data>
+  <data name="CopyInGameLink" xml:space="preserve">
+    <value>Copy in-game link</value>
+  </data>
+  <data name="CopyInGameLinkHint" xml:space="preserve">
+    <value>Paste it into chat or notes in the game</value>
+  </data>
+  <data name="OpenDotlan" xml:space="preserve">
+    <value>Open in Dotlan</value>
+  </data>
+  <data name="OpenZKillboard" xml:space="preserve">
+    <value>Open in zKillboard</value>
+  </data>
+  <data name="ShowInUniverse" xml:space="preserve">
+    <value>Show in universe</value>
+  </data>
+  <data name="ShowOnMap" xml:space="preserve">
+    <value>Show on map</value>
+  </data>
+  <data name="ShowConstellation" xml:space="preserve">
+    <value>Show constellation</value>
+  </data>
+  <data name="ShowRegion" xml:space="preserve">
+    <value>Show region</value>
+  </data>
+  <data name="NotCopied" xml:space="preserve">
+    <value>This could not be copied, perhaps because another program is using the clipboard: {0}</value>
+  </data>
+  <data name="PageNotOpened" xml:space="preserve">
+    <value>The page could not be opened: {0}</value>
+  </data>
+  <data name="RegionsHint" xml:space="preserve">
+    <value>Click a region to see it on the map</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>Same as the system</value>
+  </data>
+  <data name="TextSize" xml:space="preserve">
+    <value>Text size</value>
+  </data>
+  <data name="MapSection" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="ShowConstellationBorders" xml:space="preserve">
+    <value>Constellation borders</value>
+  </data>
+  <data name="TrueSecurity" xml:space="preserve">
+    <value>Darken null security by its exact value</value>
+  </data>
+  <data name="SimpleSecurity" xml:space="preserve">
+    <value>Only three colours: high, low and null security</value>
+  </data>
+  <data name="MarkersSection" xml:space="preserve">
+    <value>Markers on systems</value>
+  </data>
+  <data name="MarkerStationsHint" xml:space="preserve">
+    <value>Square systems have NPC stations, round ones do not.</value>
+  </data>
+  <data name="MarkerPoints" xml:space="preserve">
+    <value>Market hubs, landmarks and Jove gates</value>
+  </data>
+  <data name="MarkerInvasion" xml:space="preserve">
+    <value>Triglavian and EDENCOM systems</value>
+  </data>
+  <data name="MarkerObservatories" xml:space="preserve">
+    <value>Jove observatories</value>
+  </data>
+  <data name="MarkerIce" xml:space="preserve">
+    <value>Ice belts</value>
+  </data>
+  <data name="ColoursSection" xml:space="preserve">
+    <value>Map colours</value>
+  </data>
+  <data name="Scheme" xml:space="preserve">
+    <value>Colour scheme</value>
+  </data>
+  <data name="SchemeDark" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="SchemeClassic" xml:space="preserve">
+    <value>SMT</value>
+  </data>
+  <data name="SchemeLight" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="SchemeCopy" xml:space="preserve">
+    <value>Make my own copy</value>
+  </data>
+  <data name="SchemeCopyName" xml:space="preserve">
+    <value>My colours</value>
+  </data>
+  <data name="SchemeDelete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="SchemeName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SchemeBuiltIn" xml:space="preserve">
+    <value>To change these colours, make your own copy first.</value>
+  </data>
+  <data name="ColourBackground" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="ColourSystemName" xml:space="preserve">
+    <value>System names</value>
+  </data>
+  <data name="ColourConstellationName" xml:space="preserve">
+    <value>Constellation names</value>
+  </data>
+  <data name="ColourRegionName" xml:space="preserve">
+    <value>Region names</value>
+  </data>
+  <data name="ColourExit" xml:space="preserve">
+    <value>Exits to other regions</value>
+  </data>
+  <data name="ColourGate" xml:space="preserve">
+    <value>Gates</value>
+  </data>
+  <data name="ColourConstellationGate" xml:space="preserve">
+    <value>Gates between constellations</value>
+  </data>
+  <data name="ColourRegionGate" xml:space="preserve">
+    <value>Gates between regions</value>
+  </data>
+  <data name="ColourConstellationBorder" xml:space="preserve">
+    <value>Constellation borders</value>
+  </data>
+  <data name="ColourConstellationHighlight" xml:space="preserve">
+    <value>Constellation of the selected system</value>
+  </data>
+  <data name="ColourCard" xml:space="preserve">
+    <value>Cards</value>
+  </data>
+  <data name="ColourCardOutline" xml:space="preserve">
+    <value>Card outlines</value>
+  </data>
+  <data name="ColourSelection" xml:space="preserve">
+    <value>Selected system</value>
+  </data>
+  <data name="ColourHover" xml:space="preserve">
+    <value>System under the pointer</value>
+  </data>
+</root>

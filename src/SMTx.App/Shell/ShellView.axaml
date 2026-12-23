@@ -1,0 +1,57 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:shell="using:SMTx.App.Shell"
+             xmlns:docking="using:SMTx.App.Docking"
+             xmlns:find="using:SMTx.App.Find"
+             xmlns:res="using:SMTx.App.Resources"
+             xmlns:app="using:SMTx.App"
+             xmlns:panels="using:SMTx.App.Panels"
+             x:Class="SMTx.App.Shell.ShellView"
+             x:DataType="shell:ShellViewModel">
+  <Panel>
+    <DockPanel>
+      <DockPanel DockPanel.Dock="Top">
+        <Menu DockPanel.Dock="Left" VerticalAlignment="Center">
+          <MenuItem Name="PanelsMenu" Header="{x:Static res:Strings.MenuPanels}" ItemsSource="{Binding PanelMenu}">
+            <MenuItem.Styles>
+              <Style Selector="MenuItem MenuItem" x:DataType="shell:PanelMenuItem">
+                <Setter Property="Header" Value="{Binding Name}" />
+                <Setter Property="Command" Value="{Binding Show}" />
+                <Setter Property="Icon">
+                  <Template><PathIcon Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}" /></Template>
+                </Setter>
+              </Style>
+            </MenuItem.Styles>
+          </MenuItem>
+          <MenuItem Header="{x:Static res:Strings.MenuView}">
+            <MenuItem Header="{x:Static res:Strings.NewMap}" Command="{Binding NewMapCommand}" />
+            <MenuItem Header="{x:Static res:Strings.ResetLayout}" Command="{Binding ResetLayoutCommand}" />
+            <Separator />
+            <MenuItem Header="{x:Static res:Strings.LargerText}" Command="{Binding LargerTextCommand}" />
+            <MenuItem Header="{x:Static res:Strings.SmallerText}" Command="{Binding SmallerTextCommand}" />
+            <MenuItem Header="{x:Static res:Strings.NormalText}" Command="{Binding NormalTextCommand}" />
+            <Separator />
+            <MenuItem Header="{x:Static res:Strings.FullScreen}" Command="{Binding ToggleFullScreenCommand}" InputGesture="F11"
+                      ToggleType="CheckBox" IsChecked="{Binding IsFullScreen, Mode=OneWay}" />
+          </MenuItem>
+        </Menu>
+        <Button Name="FindButton" Command="{Binding Find.OpenCommand}" Margin="8,4" MinWidth="260" HorizontalAlignment="Left"
+                HorizontalContentAlignment="Stretch" ToolTip.Tip="{x:Static res:Strings.FindHint}">
+          <DockPanel>
+            <TextBlock Name="FindKey" DockPanel.Dock="Right" Opacity="0.6" Margin="24,0,0,0" />
+            <TextBlock Text="{x:Static res:Strings.Find}" />
+          </DockPanel>
+        </Button>
+      </DockPanel>
+      <Border DockPanel.Dock="Top" Padding="12,6" Background="{DynamicResource SystemControlBackgroundListLowBrush}" BorderThickness="0,0,0,2" BorderBrush="Orange"
+              IsVisible="{Binding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.Dismiss}" Command="{Binding DismissNoticeCommand}" />
+          <SelectableTextBlock Name="NoticeText" Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+      <docking:DockingLayout Name="Layout" />
+    </DockPanel>
+    <find:FindView Name="FindBox" DataContext="{Binding Find}" />
+  </Panel>
+</UserControl>

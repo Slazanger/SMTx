@@ -1,0 +1,396 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="AppName" xml:space="preserve">
+    <value>SMTx</value>
+  </data>
+  <data name="DockClose" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="DockCloseAll" xml:space="preserve">
+    <value>すべてのタブを閉じる</value>
+  </data>
+  <data name="DockCloseOthers" xml:space="preserve">
+    <value>他のタブを閉じる</value>
+  </data>
+  <data name="DockCloseLeft" xml:space="preserve">
+    <value>左側のタブを閉じる</value>
+  </data>
+  <data name="DockCloseRight" xml:space="preserve">
+    <value>右側のタブを閉じる</value>
+  </data>
+  <data name="DockCloseAbove" xml:space="preserve">
+    <value>上のタブを閉じる</value>
+  </data>
+  <data name="DockCloseBelow" xml:space="preserve">
+    <value>下のタブを閉じる</value>
+  </data>
+  <data name="DockFloat" xml:space="preserve">
+    <value>別ウィンドウに移動</value>
+  </data>
+  <data name="DockFloatAll" xml:space="preserve">
+    <value>すべて別ウィンドウに移動</value>
+  </data>
+  <data name="DockBack" xml:space="preserve">
+    <value>ドッキング</value>
+  </data>
+  <data name="DockAsTab" xml:space="preserve">
+    <value>メインタブとしてドッキング</value>
+  </data>
+  <data name="DockFold" xml:space="preserve">
+    <value>端に折りたたむ</value>
+  </data>
+  <data name="DockShow" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="DockSplitBeside" xml:space="preserve">
+    <value>左右に分割</value>
+  </data>
+  <data name="DockSplitBelow" xml:space="preserve">
+    <value>上下に分割</value>
+  </data>
+  <data name="DockTabs" xml:space="preserve">
+    <value>タブ</value>
+  </data>
+  <data name="DockTabsTop" xml:space="preserve">
+    <value>上</value>
+  </data>
+  <data name="DockTabsLeft" xml:space="preserve">
+    <value>左</value>
+  </data>
+  <data name="DockTabsRight" xml:space="preserve">
+    <value>右</value>
+  </data>
+  <data name="DockArrangement" xml:space="preserve">
+    <value>配置</value>
+  </data>
+  <data name="DockWindows" xml:space="preserve">
+    <value>ウィンドウ</value>
+  </data>
+  <data name="Loading" xml:space="preserve">
+    <value>マップを読み込み中…</value>
+  </data>
+  <data name="LoadFailed" xml:space="preserve">
+    <value>マップを読み込めませんでした：{0}</value>
+  </data>
+  <data name="SettingsNotRead" xml:space="preserve">
+    <value>設定を読み込めなかったため、既定の設定で起動しました。{0} 古いファイルは残してあります：{1}</value>
+  </data>
+  <data name="SettingsNotSaved" xml:space="preserve">
+    <value>設定を保存できませんでした：{0}</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="PanelMap" xml:space="preserve">
+    <value>マップ</value>
+  </data>
+  <data name="PanelRegions" xml:space="preserve">
+    <value>リージョン</value>
+  </data>
+  <data name="PanelDetails" xml:space="preserve">
+    <value>星系</value>
+  </data>
+  <data name="PanelPreferences" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="MenuPanels" xml:space="preserve">
+    <value>パネル</value>
+  </data>
+  <data name="MenuView" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="NewMap" xml:space="preserve">
+    <value>マップを追加</value>
+  </data>
+  <data name="ResetLayout" xml:space="preserve">
+    <value>配置をリセット</value>
+  </data>
+  <data name="FullScreen" xml:space="preserve">
+    <value>全画面表示</value>
+  </data>
+  <data name="LargerText" xml:space="preserve">
+    <value>文字を大きく</value>
+  </data>
+  <data name="SmallerText" xml:space="preserve">
+    <value>文字を小さく</value>
+  </data>
+  <data name="NormalText" xml:space="preserve">
+    <value>標準の文字サイズ</value>
+  </data>
+  <data name="Find" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="FindHint" xml:space="preserve">
+    <value>星系、コンステレーション、リージョン、コマンドを検索</value>
+  </data>
+  <data name="FindNothing" xml:space="preserve">
+    <value>見つかりませんでした</value>
+  </data>
+  <data name="KindSystem" xml:space="preserve">
+    <value>星系（{0}）</value>
+  </data>
+  <data name="KindConstellation" xml:space="preserve">
+    <value>コンステレーション（{0}）</value>
+  </data>
+  <data name="KindRegion" xml:space="preserve">
+    <value>リージョン</value>
+  </data>
+  <data name="KindCommand" xml:space="preserve">
+    <value>コマンド</value>
+  </data>
+  <data name="LayoutSchematic" xml:space="preserve">
+    <value>模式図</value>
+  </data>
+  <data name="LayoutGeographic" xml:space="preserve">
+    <value>実際の位置</value>
+  </data>
+  <data name="LayoutSchematicHint" xml:space="preserve">
+    <value>見やすい配置です。距離に意味はありません。</value>
+  </data>
+  <data name="LayoutGeographicHint" xml:space="preserve">
+    <value>上から見た実際の位置</value>
+  </data>
+  <data name="UseSchematic" xml:space="preserve">
+    <value>模式図のマップ</value>
+  </data>
+  <data name="UseGeographic" xml:space="preserve">
+    <value>実際の位置のマップ</value>
+  </data>
+  <data name="ZoomIn" xml:space="preserve">
+    <value>拡大</value>
+  </data>
+  <data name="ZoomOut" xml:space="preserve">
+    <value>縮小</value>
+  </data>
+  <data name="ShowAll" xml:space="preserve">
+    <value>ニューエデン全体を表示</value>
+  </data>
+  <data name="NothingSelected" xml:space="preserve">
+    <value>マップ上の星系をクリックするか、名前で検索してください</value>
+  </data>
+  <data name="Region" xml:space="preserve">
+    <value>リージョン</value>
+  </data>
+  <data name="Constellation" xml:space="preserve">
+    <value>コンステレーション</value>
+  </data>
+  <data name="Faction" xml:space="preserve">
+    <value>勢力</value>
+  </data>
+  <data name="Security" xml:space="preserve">
+    <value>セキュリティ</value>
+  </data>
+  <data name="SecurityHigh" xml:space="preserve">
+    <value>ハイセク</value>
+  </data>
+  <data name="SecurityLow" xml:space="preserve">
+    <value>ローセク</value>
+  </data>
+  <data name="SecurityNull" xml:space="preserve">
+    <value>ヌルセク</value>
+  </data>
+  <data name="SecurityValue" xml:space="preserve">
+    <value>{0}（{1}）、{2}</value>
+  </data>
+  <data name="Stations" xml:space="preserve">
+    <value>NPCステーション</value>
+  </data>
+  <data name="Radius" xml:space="preserve">
+    <value>半径</value>
+  </data>
+  <data name="RadiusValue" xml:space="preserve">
+    <value>{0} AU</value>
+  </data>
+  <data name="IceBelt" xml:space="preserve">
+    <value>アイスベルト</value>
+  </data>
+  <data name="JoveObservatory" xml:space="preserve">
+    <value>ジョヴ観測所</value>
+  </data>
+  <data name="JoveGate" xml:space="preserve">
+    <value>古代ジョヴゲート</value>
+  </data>
+  <data name="MarketHub" xml:space="preserve">
+    <value>交易拠点</value>
+  </data>
+  <data name="PointOfInterest" xml:space="preserve">
+    <value>名所</value>
+  </data>
+  <data name="Invasion" xml:space="preserve">
+    <value>トリグラビアン侵略</value>
+  </data>
+  <data name="InvasionEdencomMinorVictory" xml:space="preserve">
+    <value>EDENCOMの小勝利</value>
+  </data>
+  <data name="InvasionEdencomFortress" xml:space="preserve">
+    <value>EDENCOM要塞</value>
+  </data>
+  <data name="InvasionTriglavianMinorVictory" xml:space="preserve">
+    <value>トリグラビアンの小勝利</value>
+  </data>
+  <data name="AlsoHere" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="Neighbours" xml:space="preserve">
+    <value>ゲートの接続先</value>
+  </data>
+  <data name="CopyName" xml:space="preserve">
+    <value>名前をコピー</value>
+  </data>
+  <data name="CopyInGameLink" xml:space="preserve">
+    <value>ゲーム内リンクをコピー</value>
+  </data>
+  <data name="CopyInGameLinkHint" xml:space="preserve">
+    <value>ゲーム内のチャットやメモに貼り付けられます</value>
+  </data>
+  <data name="OpenDotlan" xml:space="preserve">
+    <value>Dotlanで開く</value>
+  </data>
+  <data name="OpenZKillboard" xml:space="preserve">
+    <value>zKillboardで開く</value>
+  </data>
+  <data name="ShowInUniverse" xml:space="preserve">
+    <value>宇宙全体で表示</value>
+  </data>
+  <data name="ShowOnMap" xml:space="preserve">
+    <value>マップに表示</value>
+  </data>
+  <data name="ShowConstellation" xml:space="preserve">
+    <value>コンステレーションを表示</value>
+  </data>
+  <data name="ShowRegion" xml:space="preserve">
+    <value>リージョンを表示</value>
+  </data>
+  <data name="NotCopied" xml:space="preserve">
+    <value>コピーできませんでした。別のプログラムがクリップボードを使用している可能性があります：{0}</value>
+  </data>
+  <data name="PageNotOpened" xml:space="preserve">
+    <value>ページを開けませんでした：{0}</value>
+  </data>
+  <data name="RegionsHint" xml:space="preserve">
+    <value>リージョンをクリックするとマップに表示されます</value>
+  </data>
+  <data name="Language" xml:space="preserve">
+    <value>言語</value>
+  </data>
+  <data name="LanguageSystem" xml:space="preserve">
+    <value>システムと同じ</value>
+  </data>
+  <data name="TextSize" xml:space="preserve">
+    <value>文字サイズ</value>
+  </data>
+  <data name="MapSection" xml:space="preserve">
+    <value>マップ</value>
+  </data>
+  <data name="ShowConstellationBorders" xml:space="preserve">
+    <value>コンステレーションの境界</value>
+  </data>
+  <data name="TrueSecurity" xml:space="preserve">
+    <value>ヌルセクを正確な値に応じて暗くする</value>
+  </data>
+  <data name="SimpleSecurity" xml:space="preserve">
+    <value>3色のみ：ハイセク、ローセク、ヌルセク</value>
+  </data>
+  <data name="MarkersSection" xml:space="preserve">
+    <value>星系のマーカー</value>
+  </data>
+  <data name="MarkerStationsHint" xml:space="preserve">
+    <value>四角い星系にはNPCステーションがあり、丸い星系にはありません。</value>
+  </data>
+  <data name="MarkerPoints" xml:space="preserve">
+    <value>交易拠点、名所、ジョヴゲート</value>
+  </data>
+  <data name="MarkerInvasion" xml:space="preserve">
+    <value>トリグラビアンとEDENCOMの星系</value>
+  </data>
+  <data name="MarkerObservatories" xml:space="preserve">
+    <value>ジョヴ観測所</value>
+  </data>
+  <data name="MarkerIce" xml:space="preserve">
+    <value>アイスベルト</value>
+  </data>
+  <data name="ColoursSection" xml:space="preserve">
+    <value>マップの色</value>
+  </data>
+  <data name="Scheme" xml:space="preserve">
+    <value>配色</value>
+  </data>
+  <data name="SchemeDark" xml:space="preserve">
+    <value>ダーク</value>
+  </data>
+  <data name="SchemeClassic" xml:space="preserve">
+    <value>SMT</value>
+  </data>
+  <data name="SchemeLight" xml:space="preserve">
+    <value>ライト</value>
+  </data>
+  <data name="SchemeCopy" xml:space="preserve">
+    <value>自分用のコピーを作成</value>
+  </data>
+  <data name="SchemeCopyName" xml:space="preserve">
+    <value>マイカラー</value>
+  </data>
+  <data name="SchemeDelete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="SchemeName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="SchemeBuiltIn" xml:space="preserve">
+    <value>色を変更するには、まず自分用のコピーを作成してください。</value>
+  </data>
+  <data name="ColourBackground" xml:space="preserve">
+    <value>背景</value>
+  </data>
+  <data name="ColourSystemName" xml:space="preserve">
+    <value>星系名</value>
+  </data>
+  <data name="ColourConstellationName" xml:space="preserve">
+    <value>コンステレーション名</value>
+  </data>
+  <data name="ColourRegionName" xml:space="preserve">
+    <value>リージョン名</value>
+  </data>
+  <data name="ColourExit" xml:space="preserve">
+    <value>他のリージョンへの出口</value>
+  </data>
+  <data name="ColourGate" xml:space="preserve">
+    <value>ゲート</value>
+  </data>
+  <data name="ColourConstellationGate" xml:space="preserve">
+    <value>コンステレーション間のゲート</value>
+  </data>
+  <data name="ColourRegionGate" xml:space="preserve">
+    <value>リージョン間のゲート</value>
+  </data>
+  <data name="ColourConstellationBorder" xml:space="preserve">
+    <value>コンステレーションの境界</value>
+  </data>
+  <data name="ColourConstellationHighlight" xml:space="preserve">
+    <value>選択中の星系のコンステレーション</value>
+  </data>
+  <data name="ColourCard" xml:space="preserve">
+    <value>カード</value>
+  </data>
+  <data name="ColourCardOutline" xml:space="preserve">
+    <value>カードの枠線</value>
+  </data>
+  <data name="ColourSelection" xml:space="preserve">
+    <value>選択中の星系</value>
+  </data>
+  <data name="ColourHover" xml:space="preserve">
+    <value>ポインターの下の星系</value>
+  </data>
+</root>

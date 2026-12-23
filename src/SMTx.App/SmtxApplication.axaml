@@ -1,9 +1,34 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dock="using:Dock.Avalonia.Themes.Fluent"
+             xmlns:docking="using:SMTx.App.Docking"
+             xmlns:maps="using:SMTx.App.Maps"
+             xmlns:regions="using:SMTx.App.Regions"
+             xmlns:details="using:SMTx.App.Details"
+             xmlns:prefs="using:SMTx.App.Preferences"
              x:Class="SMTx.App.SmtxApplication"
              Name="SMTx"
              RequestedThemeVariant="Dark">
+  <Application.DataTemplates>
+    <DataTemplate DataType="maps:MapViewModel"><maps:MapView /></DataTemplate>
+    <DataTemplate DataType="regions:RegionsViewModel"><regions:RegionsView /></DataTemplate>
+    <DataTemplate DataType="details:DetailsViewModel"><details:DetailsView /></DataTemplate>
+    <DataTemplate DataType="prefs:PreferencesViewModel"><prefs:PreferencesView /></DataTemplate>
+  </Application.DataTemplates>
   <Application.Styles>
-    <FluentTheme />
+    <FluentTheme>
+      <FluentTheme.Palettes>
+        <ColorPaletteResources x:Key="Dark" RegionColor="#161A20" AltHigh="#161A20" />
+        <ColorPaletteResources x:Key="Light" />
+      </FluentTheme.Palettes>
+    </FluentTheme>
+    <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
+    <dock:DockFluentTheme />
+    <Style Selector="Window">
+      <Setter Property="FontSize" Value="{DynamicResource ControlContentThemeFontSize}" />
+    </Style>
+    <Style Selector="SelectableTextBlock.large">
+      <Setter Property="FontSize" Value="{DynamicResource LargeFontSize}" />
+    </Style>
   </Application.Styles>
 </Application>

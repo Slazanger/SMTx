@@ -1,0 +1,46 @@
+using SMTx.Core.Maps;
+using SMTx.Tests.Shared;
+
+namespace SMTx.Core.Tests.Maps;
+
+/// <summary>Checks <c>data/map.json</c>, the file players get.</summary>
+public sealed class ShippedMapDataTests
+{
+    private static readonly MapData Map = ShippedMap.Load();
+
+    [Fact]
+    public void Every_region_SMT_shows_is_there()
+    {
+        var shown = Map.Regions.Where(r => !r.Hidden).ToList();
+
+        // SMT's 66 real regions, and Exordium, which it does not have. Its two warzone maps are filters, not regions.
+        Assert.Equal(67, shown.Count);
+        Assert.Equal(27, Map.Systems.Count(s => s.Region == new RegionId(10000070)));
+        Assert.Equal(["A821-A", "J7HZ-F", "UUA-F4"], Map.Regions.Where(r => r.Hidden).Select(r => r.Name.English).Order(StringComparer.Ordinal));
+        Assert.Equal(5255, Map.Systems.Count(s => !Map[s.Region].Hidden));
+    }
+
+    [Fact]
+    public void Jita_is_right()
+    {
+        var jita = Map[new SystemId(30000142)];
+
+        Assert.Equal(["Jita", "Jita", "Jita", "Jita", "ジタ", "지타", "Jita", "吉他"], Enum.GetValues<NameLanguage>().Select(jita.Name.In));
+        Assert.Equal("The Forge", Map[jita.Region].Name.English);
+        Assert.Equal("0.9", jita.Security.ToShortText());
+        Assert.True(jita.NpcStations > 0);
+        Assert.Contains(new Gate(jita.Id, new(30000144)), Map.Gates); // Perimeter
+    }
+
+    [Fact]
+    public void Distances_come_from_real_positions()
+    {
+        double distance = Map[new SystemId(30000142)].Position.LightYearsTo(Map[new SystemId(30002187)].Position);
+
+        Assert.InRange(distance, 5, 60); // Jita to Amarr
+    }
+
+    [Fact]
+    public void A_system_renamed_by_CCP_keeps_its_observatory() =>
+        Assert.True(Map[new SystemId(30002960)].Features.HasFlag(SystemFeatures.JoveObservatory));
+}

@@ -19,7 +19,7 @@ internal sealed record ProjectFile(IReadOnlyList<string> Projects, IReadOnlyList
     private static IEnumerable<string> Includes(XDocument document, string element) =>
         document.Descendants(element).Select(reference => (string?)reference.Attribute("Include") ?? "");
 
-    private static string FindRoot()
+    public static string FindRoot()
     {
         for (var folder = new DirectoryInfo(AppContext.BaseDirectory); folder is not null; folder = folder.Parent)
         {

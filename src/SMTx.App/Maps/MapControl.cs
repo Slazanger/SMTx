@@ -1,0 +1,329 @@
+using System.Collections.Concurrent;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Media;
+using Avalonia.Platform;
+using Avalonia.Rendering.SceneGraph;
+using Avalonia.Skia;
+using SkiaSharp;
+using SMTx.Map;
+
+namespace SMTx.App.Maps;
+
+/// <summary>Shows a <see cref="MapNavigator"/> and turns pointer and keyboard input into moves. Draws only when something changed.</summary>
+public sealed class MapControl : Control
+{
+    public static readonly StyledProperty<MapNavigator?> NavigatorProperty = AvaloniaProperty.Register<MapControl, MapNavigator?>(nameof(Navigator));
+
+    public static readonly StyledProperty<MapTheme> MapThemeProperty = AvaloniaProperty.Register<MapControl, MapTheme>(nameof(MapTheme), MapTheme.Dark);
+
+    /// <summary>The name of the region in the middle, or empty while the map shows region names itself.</summary>
+    public static readonly DirectProperty<MapControl, string> RegionNameProperty = AvaloniaProperty.RegisterDirect<MapControl, string>(nameof(RegionName), map => map.RegionName);
+
+    private const double DragStart = 4;
+    private const float WheelStep = 1.25f, KeyStep = 80;
+
+    private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
+
+    private RendererOwner? _renderer;
+    private Point? _pressed;
+    private Point _last;
+    private bool _dragging, _frameAsked;
+
+    static MapControl()
+    {
+        AffectsRender<MapControl>(NavigatorProperty, MapThemeProperty);
+        FocusableProperty.OverrideDefaultValue<MapControl>(true);
+        ClipToBoundsProperty.OverrideDefaultValue<MapControl>(true);
+    }
+
+    /// <summary>Raised on the render thread after each frame, with the time it took. For measuring only.</summary>
+    public event Action<FrameTimes, GRContext?>? FrameDrawn;
+
+    public MapNavigator? Navigator
+    {
+        get => GetValue(NavigatorProperty);
+        set => SetValue(NavigatorProperty, value);
+    }
+
+    public string RegionName
+    {
+        get;
+        private set => SetAndRaise(RegionNameProperty, ref field, value);
+    }
+        = "";
+
+    public MapTheme MapTheme
+    {
+        get => GetValue(MapThemeProperty);
+        set => SetValue(MapThemeProperty, value);
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        if (Navigator is not { } navigator || _renderer is null || Bounds.Width < 1 || Bounds.Height < 1)
+        {
+            return;
+        }
+
+        float pixelScale = (float)(TopLevel.GetTopLevel(this)?.RenderScaling ?? 1);
+        context.Custom(new DrawOperation(this, _renderer, navigator.CreateFrame(MapTheme, pixelScale), new Rect(Bounds.Size)));
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == NavigatorProperty)
+        {
+            if (change.OldValue is MapNavigator before)
+            {
+                before.Changed -= OnNavigatorChanged;
+            }
+
+            // Only while it can be seen, so that a closed panel is not kept alive by its navigator.
+            if (change.NewValue is MapNavigator now && _renderer is not null)
+            {
+                Connect(now);
+            }
+        }
+        else if (change.Property == BoundsProperty)
+        {
+            Navigator?.Resize(new SKSize((float)Bounds.Width, (float)Bounds.Height));
+        }
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _renderer = new RendererOwner();
+        if (Navigator is { } navigator)
+        {
+            Connect(navigator);
+        }
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        if (Navigator is { } navigator)
+        {
+            navigator.Changed -= OnNavigatorChanged;
+        }
+
+        _renderer?.Dispose();
+        _renderer = null;
+    }
+
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        base.OnPointerPressed(e);
+        Focus();
+        if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || e.GetCurrentPoint(this).Properties.IsMiddleButtonPressed)
+        {
+            _pressed = _last = e.GetPosition(this);
+            _dragging = false;
+            e.Pointer.Capture(this);
+            e.Handled = true;
+        }
+    }
+
+    protected override void OnPointerMoved(PointerEventArgs e)
+    {
+        base.OnPointerMoved(e);
+        if (Navigator is not { } navigator)
+        {
+            return;
+        }
+
+        var position = e.GetPosition(this);
+        if (_pressed is { } pressed)
+        {
+            _dragging |= Point.Distance(position, pressed) > DragStart;
+            if (_dragging)
+            {
+                navigator.PanBy((float)(position.X - _last.X), (float)(position.Y - _last.Y));
+                _last = position;
+            }
+        }
+        else
+        {
+            int system = navigator.SystemAt(Pixel(position));
+            navigator.Hover(system);
+            Cursor = system < 0 && navigator.ExitAt(Pixel(position)) is not null ? HandCursor : Cursor.Default;
+        }
+    }
+
+    protected override void OnPointerReleased(PointerReleasedEventArgs e)
+    {
+        base.OnPointerReleased(e);
+        if (_pressed is not null && !_dragging && e.InitialPressMouseButton == MouseButton.Left && Navigator is { } navigator)
+        {
+            var pixel = Pixel(e.GetPosition(this));
+            int system = navigator.SystemAt(pixel);
+            if (system < 0 && navigator.ExitAt(pixel) is { } beyond)
+            {
+                navigator.ShowSystem(beyond);
+            }
+            else
+            {
+                navigator.Select(system < 0 ? null : navigator.Scene.Systems[system].Id);
+            }
+        }
+
+        _pressed = null;
+        e.Pointer.Capture(null);
+    }
+
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
+    {
+        base.OnPointerCaptureLost(e);
+        _pressed = null;
+    }
+
+    protected override void OnPointerExited(PointerEventArgs e)
+    {
+        base.OnPointerExited(e);
+        Navigator?.Hover(-1);
+    }
+
+    protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
+    {
+        base.OnPointerWheelChanged(e);
+        Navigator?.ZoomBy(MathF.Pow(WheelStep, (float)e.Delta.Y), Pixel(e.GetPosition(this)));
+        e.Handled = true;
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (Navigator is not { } navigator || e.KeyModifiers is not (KeyModifiers.None or KeyModifiers.Shift))
+        {
+            return;
+        }
+
+        e.Handled = true;
+        var middle = new SKPoint((float)Bounds.Width / 2, (float)Bounds.Height / 2);
+        switch (e.Key)
+        {
+            case Key.Left: navigator.PanBy(KeyStep, 0); break;
+            case Key.Right: navigator.PanBy(-KeyStep, 0); break;
+            case Key.Up: navigator.PanBy(0, KeyStep); break;
+            case Key.Down: navigator.PanBy(0, -KeyStep); break;
+            case Key.OemPlus or Key.Add: navigator.ZoomBy(WheelStep, middle); break;
+            case Key.OemMinus or Key.Subtract: navigator.ZoomBy(1 / WheelStep, middle); break;
+            case Key.Home: navigator.ShowAll(); break;
+            default: e.Handled = false; break;
+        }
+    }
+
+    private static SKPoint Pixel(Point point) => new((float)point.X, (float)point.Y);
+
+    private void Connect(MapNavigator navigator)
+    {
+        navigator.Changed -= OnNavigatorChanged;
+        navigator.Changed += OnNavigatorChanged;
+        navigator.Resize(new SKSize((float)Bounds.Width, (float)Bounds.Height));
+    }
+
+    private void OnNavigatorChanged()
+    {
+        InvalidateVisual();
+        RegionName = Navigator is { RegionInView: { } region } shown ? shown.Scene.Data[region].Name.In(shown.Geometry.Text.Language) : "";
+        if (Navigator is { Moving: true } && !_frameAsked && TopLevel.GetTopLevel(this) is { } top)
+        {
+            _frameAsked = true;
+            top.RequestAnimationFrame(now =>
+            {
+                _frameAsked = false;
+                Navigator?.Advance(now);
+            });
+        }
+    }
+
+    /// <summary>
+    /// The renderer is used by the render thread and thrown away by the UI thread, so both go through a lock. Its images are on the
+    /// graphics card, which only the render thread may touch: they wait for the next time any map is drawn.
+    /// </summary>
+    private sealed class RendererOwner : IDisposable
+    {
+        private static readonly ConcurrentQueue<MapRenderer> Discarded = [];
+        private readonly Lock _lock = new();
+        private readonly MapRenderer _renderer = new();
+        private bool _disposed, _onGpu;
+
+        public FrameTimes? Draw(SKCanvas canvas, GRContext? gpu, MapFrame frame, SKSize view)
+        {
+            while (Discarded.TryDequeue(out var old))
+            {
+                old.Dispose();
+            }
+
+            lock (_lock)
+            {
+                if (_disposed)
+                {
+                    return null;
+                }
+
+                _onGpu |= gpu is not null;
+
+                _renderer.Draw(canvas, gpu, frame, view);
+                return _renderer.LastTimes;
+            }
+        }
+
+        public void Dispose()
+        {
+            lock (_lock)
+            {
+                if (!_disposed)
+                {
+                    _disposed = true;
+                    if (_onGpu)
+                    {
+                        Discarded.Enqueue(_renderer);
+                    }
+                    else
+                    {
+                        _renderer.Dispose();
+                    }
+                }
+            }
+        }
+    }
+
+    private sealed class DrawOperation(MapControl owner, RendererOwner renderer, MapFrame frame, Rect bounds) : ICustomDrawOperation
+    {
+        public Rect Bounds => bounds;
+
+        public void Dispose()
+        {
+        }
+
+        public bool HitTest(Point p) => bounds.Contains(p);
+
+        public bool Equals(ICustomDrawOperation? other) => false;
+
+        public void Render(ImmediateDrawingContext context)
+        {
+            // Without Skia there is nothing to draw on, as in tests without a window.
+            if (context.TryGetFeature<ISkiaSharpApiLeaseFeature>() is not { } feature)
+            {
+                return;
+            }
+
+            using var lease = feature.Lease();
+            var canvas = lease.SkCanvas;
+            canvas.Save();
+            canvas.ClipRect(new SKRect(0, 0, (float)bounds.Width, (float)bounds.Height));
+            canvas.Scale(1 / frame.PixelScale);
+            var times = renderer.Draw(canvas, lease.GrContext, frame, new SKSize((float)bounds.Width, (float)bounds.Height));
+            canvas.Restore();
+            if (times is { } drawn)
+            {
+                owner.FrameDrawn?.Invoke(drawn, lease.GrContext);
+            }
+        }
+    }
+}

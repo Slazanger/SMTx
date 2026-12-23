@@ -10,8 +10,8 @@ intel companion for EVE Online. SMT is a Windows-only WPF app. SMTx keeps its id
 
 ## Status
 
-Phase 0: the solution, build tool and an empty window exist. No SMT feature is ported yet; the map is phase 1. What phase 0 measured, and what is still
-untested, is in [docs/phase-0-results.md](docs/phase-0-results.md).
+Phase 1, the map, is built: the map with both layouts, docking panels, search, details, colour schemes and eight languages. It has only been checked on Windows.
+Phase 2, live intel, is next. Measurements and gaps: [phase 0](docs/phase-0-results.md), [phase 1](docs/phase-1-results.md).
 
 ## Commands
 
@@ -22,10 +22,14 @@ dotnet run --project src/SMTx.Desktop
 
 dotnet run --project tools/SMTx.Build -- test             # what the Check workflow runs
 dotnet run --project tools/SMTx.Build -- package win-x64  # unsigned, into artifacts/packages
-dotnet run --project tools/SMTx.Build -- data             # not implemented until phase 1
+dotnet run --project tools/SMTx.Build -- data             # rebuilds data/map.json
+dotnet run --project tools/SMTx.Build -- data --update    # the same, from CCP's newest export
+
+dotnet run -c Release --project tools/SMTx.MapCheck -- pictures Domain Stain  # draws regions without a window
+dotnet run -c Release --project tools/SMTx.MapCheck -- speed                  # times the map in a window
 ```
 
-The SDK version is in `global.json`; the tests and tools also need the .NET 10 runtime. After changing a package version, run `dotnet restore SMTx.slnx` and
+The SDK version is in `global.json`. Visual Studio needs to be 2026: 2022 cannot load that SDK. The tests and tools also need the .NET 10 runtime. After changing a package version, run `dotnet restore SMTx.slnx` and
 commit the changed `packages.lock.json` files: the build tool refuses to restore anything that is not in them.
 
 ## Layout
@@ -39,8 +43,9 @@ commit the changed `packages.lock.json` files: the build tool refuses to restore
 | `src/SMTx.Desktop` | Desktop entry point and Windows/macOS/Linux services | App |
 | `tools/SMTx.DataGen` | Builds the shipped map data from CCP's static data export and `data/authored` | Core |
 | `tools/SMTx.Build` | Tests, map data and packages, run locally and by GitHub Actions | nothing |
-| `data/` | Hand-kept data keyed by ID, and the locked export build (from phase 1) | |
-| `tests/` | One test project per `src` project | |
+| `tools/SMTx.MapCheck` | Draws and times the app's own map | App |
+| `data/` | `map.json` (generated, committed), hand-kept data keyed by ID, and the locked export | |
+| `tests/` | One test project per `src` project, and one for DataGen | |
 | `experiments/` | Throwaway tests from phase 0, outside the solution. Nothing may use them | nothing |
 
 ## Rules that always apply

@@ -1,0 +1,58 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:details="using:SMTx.App.Details"
+             xmlns:res="using:SMTx.App.Resources"
+             xmlns:app="using:SMTx.App"
+             x:Class="SMTx.App.Details.DetailsView"
+             x:DataType="details:DetailsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="12" Spacing="12">
+      <TextBlock Text="{x:Static res:Strings.NothingSelected}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !HasSystem}" />
+      <StackPanel Spacing="12" IsVisible="{Binding HasSystem}">
+        <StackPanel>
+          <SelectableTextBlock Name="SystemName" Text="{Binding Name}" FontWeight="SemiBold" Classes="large" TextWrapping="Wrap" />
+          <SelectableTextBlock Text="{Binding OtherName}" Opacity="0.7" IsVisible="{Binding OtherName, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+        <WrapPanel ItemSpacing="6" LineSpacing="6">
+          <Button Content="{x:Static res:Strings.ShowOnMap}" Command="{Binding Actions.ShowOnMapCommand}" />
+          <Button Content="{x:Static res:Strings.ShowConstellation}" Command="{Binding ShowConstellationCommand}" />
+          <Button Content="{x:Static res:Strings.ShowRegion}" Command="{Binding ShowRegionCommand}" />
+          <Button Content="{x:Static res:Strings.ShowInUniverse}" Command="{Binding Actions.ShowInUniverseCommand}" />
+          <Button Content="{x:Static res:Strings.CopyName}" Command="{Binding Actions.CopyNameCommand}" />
+          <Button Content="{x:Static res:Strings.CopyInGameLink}" ToolTip.Tip="{x:Static res:Strings.CopyInGameLinkHint}" Command="{Binding Actions.CopyInGameLinkCommand}" />
+          <Button Content="{x:Static res:Strings.OpenDotlan}" Command="{Binding Actions.OpenDotlanCommand}" />
+          <Button Content="{x:Static res:Strings.OpenZKillboard}" Command="{Binding Actions.OpenZKillboardCommand}" />
+        </WrapPanel>
+        <ItemsControl Name="FactList" ItemsSource="{Binding Facts}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="details:Fact">
+              <!-- The value goes below its label where there is no room beside it. -->
+              <WrapPanel Margin="0,2" ItemSpacing="8">
+                <TextBlock Text="{Binding Label}" Opacity="0.7" TextWrapping="Wrap" MinWidth="130" />
+                <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+              </WrapPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Spacing="4">
+          <TextBlock Text="{x:Static res:Strings.Neighbours}" FontWeight="SemiBold" />
+          <ItemsControl Name="NeighbourList" ItemsSource="{Binding Neighbours}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="details:Neighbour">
+                <Button Command="{Binding Show}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" Padding="4">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Border Background="{Binding Colour, Converter={x:Static app:Converters.Brush}}" CornerRadius="3" Padding="5,1" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Security}" Foreground="{Binding TextColour, Converter={x:Static app:Converters.Brush}}" FontWeight="SemiBold" />
+                    </Border>
+                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Region}" VerticalAlignment="Center" Opacity="0.65" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

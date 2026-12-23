@@ -1,0 +1,111 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+
+namespace SMTx.App.Panels;
+
+/// <summary>What a panel cannot do without. A layout leaves out panels that need something the device does not have.</summary>
+[Flags]
+public enum Capabilities
+{
+    None = 0,
+
+    /// <summary>EVE's log files, which only exist on the computer it runs on.</summary>
+    ClientLogs = 1,
+}
+
+/// <summary>What a panel says about itself. Never where it is placed: that is up to the layout (decision 0003).</summary>
+/// <param name="Id">Saved in layouts, so it must never change.</param>
+/// <param name="Icon">SVG path data in a box of 24 by 24.</param>
+/// <param name="IsMain">Wants the largest place, such as a map.</param>
+/// <param name="CanHaveSeveral">The player can open more than one. The others have "-2", "-3" after the ID.</param>
+public sealed record PanelInfo(
+    string Id,
+    Func<string> Name,
+    string Icon,
+    Func<string, PanelViewModel> Create,
+    Capabilities Needs = Capabilities.None,
+    bool SuitsSmallScreen = true,
+    bool IsMain = false,
+    bool CanHaveSeveral = false);
+
+/// <summary>The base of every panel's view model.</summary>
+public abstract class PanelViewModel(string id) : ObservableObject, IDisposable
+{
+    private Action? _release;
+
+    public string Id { get; } = id;
+
+    public void Dispose()
+    {
+        _release?.Invoke();
+        _release = null;
+        GC.SuppressFinalize(this);
+    }
+
+    /// <summary>What to undo when the panel is no longer used: above all, handlers of events of the map, settings and navigation, which live on.</summary>
+    protected void OnDispose(Action release) => _release += release;
+}
+
+/// <summary>A panel in use.</summary>
+/// <param name="Id">The ID of this one, such as "map-2".</param>
+public sealed record Panel(string Id, string Name, PanelInfo Info, PanelViewModel Content);
+
+/// <summary>All panels this device can show. Each is made when it is first needed and then kept, so closing one loses nothing.</summary>
+public sealed class PanelSet : IDisposable
+{
+    private readonly Dictionary<string, Panel> _made = [];
+
+    public PanelSet(IEnumerable<PanelInfo> panels, Capabilities device) =>
+        Available = [.. panels.Where(panel => (panel.Needs & ~device) == 0)];
+
+    public IReadOnlyList<PanelInfo> Available { get; }
+
+    /// <summary>The panel with an ID, or null if this device or version does not have it.</summary>
+    public Panel? Find(string id)
+    {
+        if (_made.TryGetValue(id, out var made))
+        {
+            return made;
+        }
+
+        int dash = id.LastIndexOf('-');
+        int number = 1;
+        string kind = id;
+        if (dash > 0 && int.TryParse(id.AsSpan(dash + 1), out number))
+        {
+            kind = id[..dash];
+        }
+
+        var info = Available.FirstOrDefault(panel => panel.Id == kind);
+        if (info is null || (kind != id && (!info.CanHaveSeveral || number < 2)))
+        {
+            return null;
+        }
+
+        return _made[id] = new Panel(id, kind == id ? info.Name() : $"{info.Name()} {number}", info, info.Create(id));
+    }
+
+    public void Dispose()
+    {
+        foreach (var panel in _made.Values)
+        {
+            panel.Content.Dispose();
+        }
+    }
+
+    /// <summary>An ID for one more panel of a kind.</summary>
+    public static string NextId(string kind, IReadOnlySet<string> taken)
+    {
+        if (!taken.Contains(kind))
+        {
+            return kind;
+        }
+
+        int number = 2;
+        while (taken.Contains($"{kind}-{number}"))
+        {
+            number++;
+        }
+
+        return $"{kind}-{number}";
+    }
+}

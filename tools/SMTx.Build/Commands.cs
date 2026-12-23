@@ -14,8 +14,8 @@ internal static class Commands
         repo.DotNet("test", "--solution", Solution, "--no-build", "--configuration", "Release");
     }
 
-    public static void Data(Repository repo) =>
-        repo.DotNet("run", "--project", "tools/SMTx.DataGen", "--configuration", "Release");
+    public static void Data(Repository repo, bool update) =>
+        repo.DotNet(["run", "--project", "tools/SMTx.DataGen", "--configuration", "Release", .. update ? ["--", "--update"] : Array.Empty<string>()]);
 
     public static void Package(Repository repo, string rid)
     {
