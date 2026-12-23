@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" />
+    <PackageReference Include="Avalonia.Themes.Fluent" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SMTx.Core/SMTx.Core.csproj" />
+    <ProjectReference Include="../SMTx.Eve/SMTx.Eve.csproj" />
+    <ProjectReference Include="../SMTx.Map/SMTx.Map.csproj" />
+  </ItemGroup>
+
+</Project>

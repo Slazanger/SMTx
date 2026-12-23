@@ -1,6 +1,6 @@
 # SMTx plan
 
-Status: first draft, 2026-12-23. Nothing here is built yet.
+Status: 2026-12-23. Phase 0 is built. Its tests still have gaps on macOS, Linux and in the browser: [results](phase-0-results.md).
 
 ## Goal
 

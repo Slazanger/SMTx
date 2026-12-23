@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/SMTx.Map/SMTx.Map.csproj" />
+  </ItemGroup>
+
+</Project>

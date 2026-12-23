@@ -10,7 +10,8 @@ intel companion for EVE Online. SMT is a Windows-only WPF app. SMTx keeps its id
 
 ## Status
 
-Planning. There is no solution yet; phase 0 in the plan creates it. Until then the commands below do not work.
+Phase 0: the solution, build tool and an empty window exist. No SMT feature is ported yet; the map is phase 1. What phase 0 measured, and what is still
+untested, is in [docs/phase-0-results.md](docs/phase-0-results.md).
 
 ## Commands
 
@@ -18,9 +19,16 @@ Planning. There is no solution yet; phase 0 in the plan creates it. Until then t
 dotnet build SMTx.slnx
 dotnet test SMTx.slnx
 dotnet run --project src/SMTx.Desktop
+
+dotnet run --project tools/SMTx.Build -- test             # what the Check workflow runs
+dotnet run --project tools/SMTx.Build -- package win-x64  # unsigned, into artifacts/packages
+dotnet run --project tools/SMTx.Build -- data             # not implemented until phase 1
 ```
 
-## Layout (planned)
+The SDK version is in `global.json`; the tests and tools also need the .NET 10 runtime. After changing a package version, run `dotnet restore SMTx.slnx` and
+commit the changed `packages.lock.json` files: the build tool refuses to restore anything that is not in them.
+
+## Layout
 
 | Path | Holds | May reference |
 |---|---|---|
@@ -31,8 +39,9 @@ dotnet run --project src/SMTx.Desktop
 | `src/SMTx.Desktop` | Desktop entry point and Windows/macOS/Linux services | App |
 | `tools/SMTx.DataGen` | Builds the shipped map data from CCP's static data export and `data/authored` | Core |
 | `tools/SMTx.Build` | Tests, map data and packages, run locally and by GitHub Actions | nothing |
-| `data/` | Hand-kept data keyed by ID, and the locked export build | |
+| `data/` | Hand-kept data keyed by ID, and the locked export build (from phase 1) | |
 | `tests/` | One test project per `src` project | |
+| `experiments/` | Throwaway tests from phase 0, outside the solution. Nothing may use them | nothing |
 
 ## Rules that always apply
 

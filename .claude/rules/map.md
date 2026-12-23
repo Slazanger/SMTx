@@ -23,8 +23,10 @@ The map is the product. It must stay smooth with every layer on.
 - Never create a UI control per star system. That is what made SMT's `RegionControl` 4,300 lines long.
 - Draw bulk items (systems, gates, names) as cached `SKVertices` meshes, textured from an atlas. Not one draw call per item, and not
   `DrawPoints`: both missed 60 fps on a high-end GPU. Numbers are in decision 0001.
+- Rebuild mesh positions whenever the zoom changes, so that lines and names stay sharp at a constant size. It takes under 1 ms for the whole map if the
+  arrays are reused. Numbers are in docs/phase-0-results.md.
 - Upload atlases once with `ToTextureImage`. A plain `SKImage` is copied to the GPU again on every frame.
-- No allocation per frame in the draw path. Panning changes the camera transform only, never the meshes.
+- No managed allocation per frame in the draw path. Panning changes the camera transform only, never the meshes.
 - Redraw when something changes or animates. An idle map uses no CPU.
 - Hit testing uses the same geometry as drawing, through a spatial index.
 - Test layers by their draw items, not pixels. Keep a small number of rendered-image tests for the whole map.

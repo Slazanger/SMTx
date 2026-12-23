@@ -1,0 +1,90 @@
+using System.Diagnostics;
+using System.Text.RegularExpressions;
+
+namespace SMTx.Build;
+
+/// <summary>The checkout being built, and the programs run in it.</summary>
+internal sealed partial class Repository(string root)
+{
+    public string Artifacts => Path.Combine(root, "artifacts");
+
+    public static Repository Find()
+    {
+        foreach (string start in new[] { Environment.CurrentDirectory, AppContext.BaseDirectory })
+        {
+            for (var folder = new DirectoryInfo(start); folder is not null; folder = folder.Parent)
+            {
+                if (File.Exists(Path.Combine(folder.FullName, "SMTx.slnx")))
+                {
+                    return new Repository(folder.FullName);
+                }
+            }
+        }
+
+        throw new BuildException("SMTx.slnx was not found. Run this from inside the SMTx repository.");
+    }
+
+    /// <summary>Runs dotnet, showing its output, and fails if it does.</summary>
+    public void DotNet(params string[] arguments)
+    {
+        Console.WriteLine($"> dotnet {string.Join(' ', arguments)}");
+        using var process = Start("dotnet", arguments, capture: false);
+        process.WaitForExit();
+        if (process.ExitCode != 0)
+        {
+            throw new BuildException($"dotnet {arguments[0]} returned {process.ExitCode}");
+        }
+    }
+
+    /// <summary>
+    /// "1.2.3" when the checkout is exactly the commit tagged v1.2.3. Anything else is a development build, named
+    /// after its commit and marked when it has uncommitted changes.
+    /// </summary>
+    public string GetVersion()
+    {
+        string commit = Git("rev-parse", "--short=8", "HEAD")
+            ?? throw new BuildException("The version comes from git, and git could not read this checkout.");
+        bool dirty = Git("status", "--porcelain") != "";
+
+        var tags = (Git("tag", "--points-at", "HEAD", "--list", "v*") ?? "")
+            .Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+            .Where(tag => ReleaseTag().IsMatch(tag))
+            .ToList();
+        if (tags.Count > 1)
+        {
+            throw new BuildException($"This commit has more than one version tag: {string.Join(", ", tags)}");
+        }
+
+        return tags is [string release] && !dirty
+            ? release[1..]
+            : $"0.0.0-dev.g{commit}{(dirty ? ".modified" : "")}";
+    }
+
+    private string? Git(params string[] arguments)
+    {
+        try
+        {
+            using var process = Start("git", arguments, capture: true);
+            string output = process.StandardOutput.ReadToEnd().Trim();
+            process.WaitForExit();
+            return process.ExitCode == 0 ? output : null;
+        }
+        catch (System.ComponentModel.Win32Exception)
+        {
+            return null; // git is not installed
+        }
+    }
+
+    private Process Start(string program, string[] arguments, bool capture)
+    {
+        var start = new ProcessStartInfo(program, arguments)
+        {
+            WorkingDirectory = root,
+            RedirectStandardOutput = capture,
+        };
+        return Process.Start(start) ?? throw new BuildException($"{program} did not start");
+    }
+
+    [GeneratedRegex(@"^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$")]
+    private static partial Regex ReleaseTag();
+}

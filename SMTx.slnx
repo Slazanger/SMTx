@@ -1,0 +1,20 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SMTx.App/SMTx.App.csproj" />
+    <Project Path="src/SMTx.Core/SMTx.Core.csproj" />
+    <Project Path="src/SMTx.Desktop/SMTx.Desktop.csproj" />
+    <Project Path="src/SMTx.Eve/SMTx.Eve.csproj" />
+    <Project Path="src/SMTx.Map/SMTx.Map.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/SMTx.App.Tests/SMTx.App.Tests.csproj" />
+    <Project Path="tests/SMTx.Core.Tests/SMTx.Core.Tests.csproj" />
+    <Project Path="tests/SMTx.Desktop.Tests/SMTx.Desktop.Tests.csproj" />
+    <Project Path="tests/SMTx.Eve.Tests/SMTx.Eve.Tests.csproj" />
+    <Project Path="tests/SMTx.Map.Tests/SMTx.Map.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/SMTx.Build/SMTx.Build.csproj" />
+    <Project Path="tools/SMTx.DataGen/SMTx.DataGen.csproj" />
+  </Folder>
+</Solution>

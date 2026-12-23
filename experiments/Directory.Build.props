@@ -1,0 +1,9 @@
+<Project>
+  <!-- Throwaway tests. Deliberately cut off from the build settings of the real solution. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AvaloniaVersion>12.2.2</AvaloniaVersion>
+  </PropertyGroup>
+</Project>
