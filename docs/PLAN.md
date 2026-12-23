@@ -43,6 +43,8 @@ SMTx.Core       domain types, map data, routing, intel rules
   file shipped with the app. Sources and reasons: [decision 0002](decisions/0002-data-sources.md).
 - **Layouts.** Desktop uses docking; tablets, browsers and phones use fixed layouts. All show the same panels, which do not know where they are placed:
   [decision 0003](decisions/0003-app-layouts.md).
+- **Map density.** The player picks a lens, detail follows zoom, and each kind of mark has a fixed place:
+  [decision 0004](decisions/0004-map-information-density.md).
 - **Settings.** Versioned JSON. Tokens go in the operating system's credential store.
 
 Main packages: Avalonia 12, SkiaSharp, CommunityToolkit.Mvvm, Dock.Avalonia, EVEStandard (already used by SMT), xUnit v3.
@@ -66,7 +68,8 @@ Each phase ends with something usable, on all three desktop systems.
 
 ### 1. The map
 
-Data generator, one map that zooms from the universe to a region, switching between schematic and geographic layouts, exits to neighbouring regions, labels that adapt to zoom, regions overview, search,
+Data generator, one map that zooms from the universe to a region, switching between schematic and geographic layouts, exits to neighbouring
+regions, a constellation layer, the four zoom levels with fixed places for marks, regions overview, search,
 static markers, colour schemes, both languages. The panel rules and the docking layout.
 
 *Done when:* every region SMT shows is readable in the schematic layout, and moving between regions or layouts feels immediate.

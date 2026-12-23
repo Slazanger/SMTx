@@ -9,6 +9,9 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Universe map | 1 | - |
 | Switch between schematic and geographic layouts, per map panel (new) | 1 | - |
 | Exits to neighbouring regions | 1 | - |
+| Zoom levels, with a fixed place for each kind of mark (new) | 1 | - |
+| Lenses: intel (2), ratting and sovereignty (3), travel (4), saved custom lenses (new) | 2-4 | - |
+| Constellation layer: names, borders, highlight, search and totals (new) | 1, totals 3 | - |
 | Yasna Zakh map | 1 | - |
 | Regions overview | 1 | - |
 | Security colouring, true security, simple view | 1 | - |

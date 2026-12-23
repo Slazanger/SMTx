@@ -1,0 +1,65 @@
+# 0004: Lenses, zoom levels and fixed places for map information
+
+Status: Accepted
+Date: 2026-12-23
+
+## Context
+
+SMT can show more about a system than fits on it, and most of it competes for the same small symbol (`RegionControl.xaml.cs`):
+
+- The ADM colour replaces the security colour.
+- NPC kills, pod kills, ship kills and jumps share one circle, so only one shows. A large circle spreads over its neighbours.
+- Jove observatories are hidden while ADM or timers are on.
+- Zooming enlarges everything but adds no detail.
+
+## Decision
+
+**1. Lenses.** The player picks a subject, which decides the colour and the one number on each system. One optional extra value can be added. Lenses are set
+per map panel, and players can save their own.
+
+| Lens | Main value | Also shown |
+|---|---|---|
+| Intel | Recent kills | Age of reports, danger zone |
+| Ratting | NPC kills | Change since last hour |
+| Sovereignty | ADM | Owner, timers |
+| Travel | Jumps | Route, bridges, wormholes, jump range |
+
+**2. Detail follows zoom.**
+
+| Level | Shows |
+|---|---|
+| Universe | Region names, systems as dots |
+| Wide region | Constellation names, each with one total |
+| Region | System names, each with one value |
+| Close | A small card per system |
+
+**3. Each kind of mark has a fixed place.** Left bar: lens value. Top right: hostiles. Outline: the player's characters. Bottom edge: permanent features such
+as Jove observatories. At most three small icons, then "+2".
+
+**4. Supporting rules.**
+
+- Hostiles, the player's characters and the active route show in every lens and at every level.
+- Leave out zeros and normal values. Fade old intel.
+- Background shading is for areas: sovereignty, standings and incursions. Constellations use border lines.
+- Selecting a system shows everything about it in the details panel.
+
+## Constellations
+
+They fill the gap between region and system: a region has a median of 12, with a median of 6 systems each. SMT only colours the gates between them, names them
+in the system popup, and highlights one when sovereignty timers are on.
+
+A simple outline was drawn around each of the 764 constellations. It enclosed another constellation's system for 23 of them in the schematic layout, and for 400
+in the geographic one. So borders are drawn only in the schematic layout, built from each system's own area. The geographic layout has names and the highlight.
+
+## Alternatives
+
+- **Checkboxes for everything, as in SMT.** Most flexible, but leaves the player to work out which options clash.
+- **Bigger systems or more spacing.** Shows less of the map at once, and we would be editing CCP's layout by hand.
+- **Details only on hover.** Keeps the map clean, but does not work by touch and cannot compare systems.
+
+## Consequences
+
+- A lens hides things. The extra value and a second map panel are the answers for players who want two subjects at once.
+- Zoom levels, fixed places and constellations shape the drawing code, so they come in phase 1. Each lens arrives with its data.
+- The four lenses are a first guess. Check them against the combinations SMT players really use.
+- Only a sketch with made-up values exists. Test early on crowded regions such as Domain and Stain.

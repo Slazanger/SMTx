@@ -13,6 +13,12 @@ The map is the product. It must stay smooth with every layer on.
   A change in one must not rebuild the others.
 - Two layouts, schematic and geographic, chosen per map panel. Layers refer to systems by ID and get positions from the active layout; they never store or
   assume coordinates. Calculate distance from 3D positions, never from screen or layout positions.
+- Follow decision 0004 for what a system shows: one lens value plus at most one extra, four zoom levels, a fixed place per kind of mark. A new mark needs
+  a place and a zoom level, and must not cover or replace another.
+- Hostiles, the player's characters and the active route show in every lens and at every zoom level.
+- Constellations are a layer of their own, between regions and systems. Schematic layout: borders and names. Geographic layout: name and highlight only,
+  because over half of the outlines there would enclose other constellations' systems. Build borders from each system's own area, not one shape
+  around the group. Borders are lines, not fills: background shading belongs to sovereignty, standings and incursions.
 - Never create a UI control per star system. That is what made SMT's `RegionControl` 4,300 lines long.
 - Draw bulk items (systems, gates, names) as cached `SKVertices` meshes, textured from an atlas. Not one draw call per item, and not
   `DrawPoints`: both missed 60 fps on a high-end GPU. Numbers are in decision 0001.
