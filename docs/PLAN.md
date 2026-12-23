@@ -72,20 +72,21 @@ Each phase ends with something usable, on all three desktop systems.
 
 Data generator, one map that zooms from the universe to a region, switching between schematic and geographic layouts, exits to neighbouring
 regions, a constellation layer, the four zoom levels with fixed places for marks, regions overview, search,
-static markers, colour schemes, both languages. The panel rules and the docking layout.
+static markers, colour schemes, both languages. System details, text size, full screen and the quick command box. The panel rules and the docking layout.
 
 *Done when:* every region SMT shows is readable in the schematic layout, and moving between regions or layouts feels immediate.
 
 ### 2. Live intel (first milestone)
 
-Log reading, characters and locations from Local, structured intel and filters, danger zone, alert rules, a feed of nearby intel, game log panel.
+Log reading, characters and locations from Local, structured intel and filters, danger zone, alert rules, spoken alerts, a feed of nearby intel, game log panel.
+First-run setup, and a clear status for each data source.
 
 *Done when:* it has been used beside SMT for a real session and reported the same intel, apart from fixes we chose.
 
 ### 3. EVE sign-in and live data
 
 SSO, token storage, the ESI pipeline, kills and jumps, sovereignty, faction warfare, insurgencies, incursions, zKillboard. Gate camps and roaming
-gangs worked out from live kills. Bookmarks.
+gangs worked out from live kills. Bookmarks. Rewind for the last hour of intel and kills.
 
 *Done when:* a long session with several characters stays inside ESI's limits.
 
@@ -102,7 +103,8 @@ Hunter and gatherer modes, per-character windows, a route strip, click-through a
 
 ### 6. Remaining features and moving over from SMT
 
-Signatures, pasted local lists and d-scans, fleet, storms, hub upgrades, tray behaviour, importing SMT settings.
+Signatures, pasted local lists and d-scans, fleet, storms, hub upgrades, tray behaviour, importing SMT settings, sharing a setup
+as a file.
 
 *Done when:* every row in [feature-parity.md](feature-parity.md) is done or deliberately dropped.
 

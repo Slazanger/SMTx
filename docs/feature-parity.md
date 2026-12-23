@@ -16,6 +16,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Regions overview | 1 | - |
 | Security colouring, true security, simple view | 1 | - |
 | Static markers: stations, ice belts, Jove observatories, points of interest, Triglavian and EDENCOM systems | 1 | - |
+| System details: everything about the selected system, in a panel (SMT has a popup) | 1, grows with each phase | - |
 | Right-click menu: copy name, in-game link, Dotlan, zKillboard, show in universe | 1 | - |
 | Custom colour schemes | 1 | - |
 | **Characters and intel** | | |
@@ -40,6 +41,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | **Navigation** | | |
 | Gate routes with waypoints and three modes | 4 | - |
 | Set destination and waypoints in game, one or all characters | 4 | - |
+| Copy a route as text | 4 | - |
 | Ansiblex network: find, import, export, disable | 4 | - |
 | Thera, Turnur and Zarzakh connections | 4 | - |
 | Jump range display by ship class, in both layouts | 4 | - |
@@ -59,6 +61,8 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Dockable panels, saved layout, reset | 1 | - |
 | English and Simplified Chinese | 1 | - |
 | Preferences | 1 on, with each feature | - |
+| Text size; turn off route and jump bridge animations | 1, animations 4 | - |
+| Full screen | 1 | - |
 | Always on top, minimise and close to tray | 6 | - |
 | Import settings from SMT | 6 | - |
 | Update check | 7 | - |
@@ -69,12 +73,17 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 
 | Feature | Phase | Status |
 |---|---|---|
+| Quick command box: one shortcut to find a system, change lens or set a destination. Commands arrive with their features | 1 on | - |
+| Data status: whether logs, ESI, zKillboard and EVE-Scout are working, and how old their data is | 2, grows with each source | - |
+| First-run setup: find the log folder, choose intel channels, and test that a message arrives | 2 | - |
+| Spoken alerts, such as "three hostiles, two jumps" | 2 | - |
 | Alert rules: what happened, how near to which characters, what to do (sound, notification), and how long before repeating | 2 | - |
 | Structured intel: pilots, ships, gates, counts, "clear" and "no visual", following a report across several messages | 2 | - |
 | Nearby feed: intel and kills near the player's characters in one list, with sorting and filters | 2, kills 3 | - |
 | Gate camps: marked from recent kills at one gate, noting smartbombs and bubbles | 3 | - |
 | Roaming gangs: the same pilots across several kills, drawn as a path | 3 | - |
 | Bookmarks: the player's own colour and note on a system, with optional alerts | 3 | - |
+| Rewind: replay the last hour of intel and kills on the map | 3 | - |
 | Insurgencies: corruption and suppression per system | 3 | - |
 | Danger on routes: camps, gangs and busy systems along the way, and a safer route beside the shortest | 4 | - |
 | Capital jump waits and fatigue on arrival | 4 | - |
@@ -82,6 +91,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Route strip on the overlay: the route as a row of dots, coloured by danger ahead | 5 | - |
 | Paste a local list (pilots by corporation and alliance) or a d-scan (ship summary) | 6 | - |
 | Pilot details for a pasted local list: danger, usual ships, likely cyno. Only when asked, because it needs many zKillboard requests | 6 | - |
+| Share a setup: export and import lenses, alert rules, intel channels and bookmarks as a file. Never includes sign-ins | 6 | - |
 
 Starting point for a gate camp, to be tuned with real kills: two kills at one gate within 30 minutes, or one kill by four or more pilots within 15.
 
