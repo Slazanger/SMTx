@@ -19,9 +19,18 @@ public sealed record Platform(
     IOverlayPlatform? Overlays = null,
     ITray? Tray = null,
     string? EveClientId = null,
-    Func<string?>? FindSmt = null)
+    Func<string?>? FindSmt = null,
+    IOnlyCopy? OnlyCopy = null)
 {
     public static Platform Nothing { get; } = new();
+}
+
+/// <summary>This copy of the app is the only one that uses its settings.</summary>
+public interface IOnlyCopy
+{
+    /// <summary>The player started the app a second time and wants to see its window. A call from before this is not lost.</summary>
+    /// <param name="show">Called on any thread.</param>
+    void WhenCalled(Action show);
 }
 
 /// <summary>Keeps the refresh token of each signed-in character where the operating system keeps passwords. Safe for several threads.</summary>

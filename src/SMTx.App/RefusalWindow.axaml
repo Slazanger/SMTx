@@ -1,0 +1,13 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="using:System"
+        xmlns:res="using:SMTx.App.Resources"
+        x:Class="SMTx.App.RefusalWindow"
+        x:DataType="sys:String"
+        Title="{x:Static res:Strings.AppName}"
+        Width="460" SizeToContent="Height" CanResize="False" WindowStartupLocation="CenterScreen">
+  <StackPanel Margin="20" Spacing="16">
+    <TextBlock Name="Reason" Text="{Binding}" TextWrapping="Wrap" />
+    <Button Name="CloseButton" Content="{x:Static res:Strings.DockClose}" HorizontalAlignment="Right" IsDefault="True" IsCancel="True" />
+  </StackPanel>
+</Window>

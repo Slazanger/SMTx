@@ -17,7 +17,8 @@ namespace SMTx.App;
 
 /// <param name="settingsFolder">Where to keep the player's settings. Null keeps nothing.</param>
 /// <param name="platform">What this device can do.</param>
-public sealed partial class SmtxApplication(string? settingsFolder, Platform platform) : Application
+/// <param name="refusal">Why the app cannot run now, to show in place of everything else. Null if it can.</param>
+public sealed partial class SmtxApplication(string? settingsFolder, Platform platform, Func<string>? refusal = null) : Application
 {
     // For the previewer and for tests, which make their own windows.
     public SmtxApplication()
@@ -37,7 +38,11 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
 
     public override void OnFrameworkInitializationCompleted()
     {
-        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+        if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime refused && refusal is not null)
+        {
+            refused.MainWindow = new RefusalWindow { DataContext = refusal() };
+        }
+        else if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             var settings = new SettingsService(settingsFolder, TimeProvider.System);
             ApplyLook(settings.Current);
@@ -59,6 +64,8 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
             };
             desktop.MainWindow = window;
             window.Opened += Load;
+
+            platform.OnlyCopy?.WhenCalled(() => Dispatcher.UIThread.Post(window.ComeBack));
 
             // A click on the app in the dock of a Mac.
             if (this.TryGetFeature<IActivatableLifetime>() is { } activation)

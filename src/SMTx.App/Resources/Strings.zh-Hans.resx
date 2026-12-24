@@ -2247,4 +2247,7 @@
   <data name="SmtZones" xml:space="preserve">
     <value>危险区域警报需要设置区域：请在此为你的角色重新开启</value>
   </data>
+  <data name="OtherCopySilent" xml:space="preserve">
+    <value>SMTx 已在运行，但没有响应。请先从托盘或系统的任务管理器中将其关闭，然后重新启动。</value>
+  </data>
 </root>

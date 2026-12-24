@@ -2247,4 +2247,7 @@
   <data name="SmtZones" xml:space="preserve">
     <value>Les alertes de la zone de danger ont besoin d’une zone : réactivez-la ici pour vos personnages</value>
   </data>
+  <data name="OtherCopySilent" xml:space="preserve">
+    <value>SMTx est déjà lancé, mais ne répond pas. Fermez-le d'abord, depuis la zone de notification ou avec le gestionnaire de tâches du système. Relancez-le ensuite.</value>
+  </data>
 </root>

@@ -2,6 +2,7 @@ using System.Reflection;
 using Avalonia;
 using SMTx.App;
 using SMTx.App.Panels;
+using SMTx.App.Resources;
 using SMTx.Eve.ClientLogs;
 
 namespace SMTx.Desktop;
@@ -17,7 +18,18 @@ internal static class Program
         string folder = option >= 0 && option + 1 < args.Length
             ? Path.GetFullPath(args[option + 1])
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "SMTx");
-        return Configure(AppBuilder.Configure(() => new SmtxApplication(folder, MakePlatform()))).StartWithClassicDesktopLifetime(args);
+        var (outcome, copy) = OnlyCopy.Start(folder, TimeSpan.FromSeconds(10));
+        if (outcome == OnlyCopy.Outcome.OtherCalled)
+        {
+            return 0;
+        }
+
+        using (copy)
+        {
+            return Configure(AppBuilder.Configure(() => copy is null
+                ? new SmtxApplication(null, Platform.Nothing, () => Strings.OtherCopySilent)
+                : new SmtxApplication(folder, MakePlatform() with { OnlyCopy = copy }))).StartWithClassicDesktopLifetime(args);
+        }
     }
 
     /// <summary>Compiled in by the project file, if whoever built this had one. Never write it to a log.</summary>

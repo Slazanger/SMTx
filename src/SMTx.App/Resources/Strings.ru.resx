@@ -2247,4 +2247,7 @@
   <data name="SmtZones" xml:space="preserve">
     <value>Оповещениям об опасной зоне нужна зона: включите её здесь заново для своих персонажей</value>
   </data>
+  <data name="OtherCopySilent" xml:space="preserve">
+    <value>SMTx уже запущен, но не отвечает. Сначала закройте его через область уведомлений или диспетчер задач системы, а затем запустите снова.</value>
+  </data>
 </root>

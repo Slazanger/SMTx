@@ -2247,4 +2247,7 @@
   <data name="SmtZones" xml:space="preserve">
     <value>Alerts for the danger zone need a zone: turn it on for your characters here again</value>
   </data>
+  <data name="OtherCopySilent" xml:space="preserve">
+    <value>SMTx is already running, but does not answer. Close it first: in the tray, or with the task manager of your system. Then start it again.</value>
+  </data>
 </root>

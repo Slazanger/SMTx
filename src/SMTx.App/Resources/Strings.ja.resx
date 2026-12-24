@@ -2247,4 +2247,7 @@
   <data name="SmtZones" xml:space="preserve">
     <value>危険区域のアラートには区域の設定が必要です。ここでもう一度キャラクターごとに有効にしてください</value>
   </data>
+  <data name="OtherCopySilent" xml:space="preserve">
+    <value>SMTx はすでに起動していますが、応答しません。先にトレイまたはシステムのタスクマネージャーから終了し、もう一度起動してください。</value>
+  </data>
 </root>
