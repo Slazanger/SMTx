@@ -2,9 +2,7 @@ using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform;
-using SkiaSharp;
 using SMTx.App;
-using SMTx.App.Panels;
 using SMTx.App.Resources;
 
 namespace SMTx.Desktop;
@@ -26,7 +24,7 @@ internal sealed class Tray(Func<bool> isThere) : ITray
         openItem.Click += (_, _) => open();
         var quitItem = new NativeMenuItem(quitText);
         quitItem.Click += (_, _) => quit();
-        using var picture = new MemoryStream(Draw());
+        using var picture = new MemoryStream(AppPicture.Draw(Size));
         var icon = new TrayIcon { Icon = new WindowIcon(picture), ToolTipText = Strings.AppName, Menu = [openItem, new NativeMenuItemSeparator(), quitItem], IsVisible = true };
         icon.Clicked += (_, _) => open();
 
@@ -39,24 +37,6 @@ internal sealed class Tray(Func<bool> isThere) : ITray
         }
 
         return new Picture(app);
-    }
-
-    /// <summary>The map symbol of the app on a dark disc, which shows on light and dark bars.</summary>
-    internal static byte[] Draw()
-    {
-        using var surface = SKSurface.Create(new SKImageInfo(Size, Size));
-        var canvas = surface.Canvas;
-        using var disc = new SKPaint { Color = new SKColor(0x16, 0x20, 0x2C), IsAntialias = true };
-        using var ink = new SKPaint { Color = new SKColor(0x5A, 0xC8, 0xFA), IsAntialias = true };
-        using var symbol = SKPath.ParseSvgPathData(Icons.Map);
-        canvas.DrawCircle(Size / 2f, Size / 2f, Size / 2f, disc);
-        canvas.Translate(Size / 2f, Size / 2f);
-        canvas.Scale(Size * 0.68f / 24);
-        canvas.Translate(-symbol.Bounds.MidX, -symbol.Bounds.MidY);
-        canvas.DrawPath(symbol, ink);
-        using var image = surface.Snapshot();
-        using var data = image.Encode(SKEncodedImageFormat.Png, 100);
-        return data.ToArray();
     }
 
     private sealed class Picture(Application app) : IDisposable

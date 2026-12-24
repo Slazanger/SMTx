@@ -28,6 +28,11 @@ public sealed partial class MainWindow : Window
         (_settings, _tray) = (settings, tray);
         InitializeComponent();
         DataContext = model;
+        using (var picture = new MemoryStream(AppPicture.Draw(256)))
+        {
+            Icon = new WindowIcon(picture);
+        }
+
         if (settings.Current.Window is { } size)
         {
             (Width, Height) = (Math.Max(size.Width, MinWidth), Math.Max(size.Height, MinHeight));

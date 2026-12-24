@@ -12,6 +12,7 @@ const string Usage = """
       speed                   Move around in a real window with intel on the map and print how long frames take (35 seconds)
       speed-with-overlays     The same as speed, with two overlays above the map
       speed-without-intel     The same on an empty map, to compare
+      icons                   Draw the icon files of the app again, after its picture was changed
     """;
 
 switch (args)
@@ -30,6 +31,9 @@ switch (args)
         return Speed.Run(live: true, overlays: true);
     case ["speed-without-intel"]:
         return Speed.Run(live: false);
+    case ["icons"]:
+        IconFiles.Write(Path.Combine("src", "SMTx.Desktop", "Assets"));
+        return 0;
     default:
         Console.Error.WriteLine(Usage);
         return 2;

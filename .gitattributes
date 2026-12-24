@@ -3,3 +3,6 @@
 *.sh   text eol=lf
 *.png  binary
 *.ico  binary
+*.icns binary
+# Shipped as they are.
+licences/texts/* text eol=lf

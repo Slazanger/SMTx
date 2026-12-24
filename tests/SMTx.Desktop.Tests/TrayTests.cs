@@ -1,4 +1,5 @@
 using SkiaSharp;
+using SMTx.App;
 
 namespace SMTx.Desktop.Tests;
 
@@ -7,7 +8,7 @@ public sealed class TrayTests
     [Fact]
     public void The_picture_has_a_disc_with_the_symbol_on_it()
     {
-        using var picture = SKBitmap.Decode(Tray.Draw());
+        using var picture = SKBitmap.Decode(AppPicture.Draw(64));
 
         Assert.Equal((64, 64), (picture.Width, picture.Height));
         Assert.Equal(0, picture.GetPixel(0, 0).Alpha);
