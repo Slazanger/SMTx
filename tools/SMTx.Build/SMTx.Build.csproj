@@ -7,6 +7,7 @@
   <ItemGroup>
     <!-- The rules for licence notices, which the app uses too. Compiled here, so that the tool needs no other project. -->
     <Compile Include="../../src/SMTx.App/About/Notices.cs" Link="Notices.cs" />
+    <Compile Include="../../src/SMTx.App/About/PublicSite.cs" Link="PublicSite.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using SMTx.App.About;
 
 namespace SMTx.Build;
 
@@ -84,6 +85,15 @@ internal static class Packages
         using var stream = File.OpenRead(Path.Combine(folder, name));
         return $"{Convert.ToHexStringLower(SHA256.HashData(stream))}  {name}\n";
     }));
+
+    /// <summary>Tells gh to make a draft. The tag appears in the public repository when a person publishes it. The code and its own tag are in another one.</summary>
+    /// <param name="files">With their folders.</param>
+    public static string[] ReleaseArguments(string version, string notes, IEnumerable<string> files) =>
+    [
+        "release", "create", $"v{version}", "--repo", PublicSite.Repository, "--draft", "--title", $"SMTx {version}", "--notes-file", notes,
+        .. version.Contains('-', StringComparison.Ordinal) ? ["--prerelease"] : Array.Empty<string>(),
+        .. files,
+    ];
 
     /// <summary>Makes sure that a release has everything for every system, all of the same version, and that each list of versions fits its files.</summary>
     /// <returns>The files to publish.</returns>

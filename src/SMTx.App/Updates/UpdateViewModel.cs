@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SMTx.App.About;
 using SMTx.App.Resources;
 
 namespace SMTx.App.Updates;
@@ -7,8 +8,6 @@ namespace SMTx.App.Updates;
 /// <summary>What the player sees of an update: a bar under the menu, and a part of the preferences.</summary>
 public sealed partial class UpdateViewModel : ObservableObject, IDisposable
 {
-    private const string Releases = "https://github.com/Slazanger/SMTx/releases";
-
     private readonly UpdateService _updates;
     private readonly ISystemServices _services;
 
@@ -84,7 +83,7 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
 
     /// <summary>What is new in it, or all versions if there is no newer one.</summary>
     [RelayCommand]
-    private Task OpenPageAsync() => _services.OpenAsync(new Uri(_updates.NewVersion is { } version ? $"{Releases}/tag/v{version}" : Releases));
+    private Task OpenPageAsync() => _services.OpenAsync(new Uri(_updates.NewVersion is { } version ? $"{PublicSite.Releases}/tag/v{version}" : PublicSite.Releases));
 
     private void Refresh() => OnPropertyChanged(""); // all of them
 }

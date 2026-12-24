@@ -70,7 +70,7 @@ internal static class Commands
         }
     }
 
-    /// <summary>Puts the packages of every system into a draft release on GitHub, which nobody else sees until a person publishes it.</summary>
+    /// <summary>Puts the packages of every system into a draft release in the public repository, which nobody else sees until a person publishes it.</summary>
     /// <param name="folder">Holds what "package" made for each system.</param>
     /// <param name="checkOnly">Only look whether everything is there.</param>
     public static void Release(Repository repo, string folder, bool checkOnly)
@@ -90,8 +90,6 @@ internal static class Commands
             return;
         }
 
-        repo.Run("gh", ["release", "create", $"v{version}", "--draft", "--verify-tag", "--title", $"SMTx {version}", "--notes-file", Path.Combine(repo.Root, "docs", "release-notes.md"),
-            .. version.Contains('-', StringComparison.Ordinal) ? ["--prerelease"] : Array.Empty<string>(),
-            .. files.Select(name => Path.Combine(folder, name)), sums]);
+        repo.Run("gh", Packages.ReleaseArguments(version, Path.Combine(repo.Root, "docs", "release-notes.md"), [.. files.Select(name => Path.Combine(folder, name)), sums]));
     }
 }

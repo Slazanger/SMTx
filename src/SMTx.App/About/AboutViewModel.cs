@@ -22,7 +22,7 @@ public sealed partial class AboutViewModel : PanelViewModel
 {
     public const string PanelId = "about";
 
-    private static readonly Uri Home = new("https://github.com/Slazanger/SMTx"), Issues = new("https://github.com/Slazanger/SMTx/issues/new/choose");
+    private static readonly Uri Home = new(PublicSite.Home), Issues = new(PublicSite.Issues);
 
     private readonly ISystemServices _services;
 

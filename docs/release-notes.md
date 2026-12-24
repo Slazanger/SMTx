@@ -1,7 +1,7 @@
 SMTx is a live map and intel companion for EVE Online, for Windows, macOS and Linux. It is the successor of SMT, rebuilt from the ground up.
 
-**This is a beta.** It was tested mostly on Windows. Please read [what is not certain yet](https://github.com/Slazanger/SMTx/blob/main/docs/install.md#known-limits) and
-[report problems](https://github.com/Slazanger/SMTx/issues/new/choose).
+**This is a beta.** It was tested mostly on Windows. Please read [what is not certain yet](https://github.com/Slazanger/SMTx-releases#known-limits) and
+[report problems](https://github.com/Slazanger/SMTx-releases/issues/new/choose).
 
 | Your system | Download |
 |---|---|
@@ -10,4 +10,4 @@ SMTx is a live map and intel companion for EVE Online, for Windows, macOS and Li
 | Mac with an Intel chip | `SMTx-…-osx-x64-setup….pkg` |
 | Linux | `SMTx-…-linux-x64….AppImage` |
 
-The other files are for the app itself, which finds its updates here. [How to install it](https://github.com/Slazanger/SMTx/blob/main/docs/install.md), also when your system warns about it.
+The other files are for the app itself, which finds its updates here. [How to install it](https://github.com/Slazanger/SMTx-releases#readme), also when your system warns about it.

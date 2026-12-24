@@ -5,6 +5,17 @@ namespace SMTx.Build.Tests;
 public sealed class PackagesTests : IDisposable
 {
     [Theory]
+    [InlineData("1.0.0", false)]
+    [InlineData("1.0.0-beta.1", true)]
+    public void A_release_is_a_draft_in_the_public_repository(string version, bool forTesting)
+    {
+        string[] arguments = Packages.ReleaseArguments(version, "notes.md", ["a.zip"]);
+        Assert.Equal(["release", "create", "v" + version, "--repo", "Slazanger/SMTx-releases", "--draft"], arguments[..6]);
+        Assert.Equal(forTesting, arguments.Contains("--prerelease"));
+        Assert.Equal("a.zip", arguments[^1]);
+    }
+
+    [Theory]
     [InlineData("0.0.1-dev.gabc123", false)]
     [InlineData("0.0.1-dev.gabc123.modified", false)]
     [InlineData("1.0.0", true)]

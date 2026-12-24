@@ -1,4 +1,5 @@
 using SMTx.App;
+using SMTx.App.About;
 using SMTx.App.Updates;
 using SMTx.Eve.Web;
 using Velopack;
@@ -12,8 +13,6 @@ namespace SMTx.Desktop;
 /// <param name="arguments">What this copy was started with. The new version gets the same.</param>
 internal sealed class VelopackUpdater(Func<bool, IUpdateSource> source, string[] arguments, IVelopackLocator? locator = null) : IUpdater
 {
-    private const string Repository = "https://github.com/Slazanger/SMTx";
-
     private (UpdateManager Manager, UpdateInfo Info)? _found;
 
     /// <summary>Null for a copy that was not installed, such as one that a developer just built. A portable one counts as installed.</summary>
@@ -24,7 +23,7 @@ internal sealed class VelopackUpdater(Func<bool, IUpdateSource> source, string[]
         return new UpdateManager(Source(false), locator: locator).IsInstalled ? new(Source, arguments, locator) : null;
     }
 
-    public static IUpdateSource GitHub(bool testVersions, IFileDownloader downloader) => new GithubSource(Repository, accessToken: null, testVersions, downloader);
+    public static IUpdateSource GitHub(bool testVersions, IFileDownloader downloader) => new GithubSource(PublicSite.Home, accessToken: null, testVersions, downloader);
 
     public async Task<AppUpdate?> CheckAsync(bool testVersions, CancellationToken cancel)
     {

@@ -10,7 +10,7 @@ Measured on 24 December 2026 on the computer of [phase 1](phase-1-results.md), w
 - **Licences**: in every package and in the panel "About and licences". A package with a library that has no notice is refused.
 - **Release workflow**: a version tag makes all packages and a draft release, which a person publishes. A tagged version without the client ID for EVE is refused.
 - **One running copy**: starting SMTx again shows the window that is open already, also from the tray.
-- **For the beta**: [how to install it, known limits and how to report a problem](install.md), [how to make a release](releasing.md), and forms for reports.
+- **For the beta**: [how to install it, known limits and how to report a problem](../release-site/README.md), [how to make a release](releasing.md), and forms for reports.
 
 ## Tried on Windows
 
@@ -46,12 +46,12 @@ about it. No file was really signed.
 
 ## Tests
 
-763 on Windows, with 5 skipped that belong to other systems or need a tray; 763 on Linux in WSL, with 6 skipped. The format check is clean.
+765 on Windows, with 5 skipped that belong to other systems or need a tray; 765 on Linux in WSL, with 6 skipped. The format check is clean.
 
 ## Not checked
 
 - **macOS**: packages, installer, updates, signing and notarisation. They need a Mac or a run of the Package workflow.
-- **The Release workflow**, and with it GitHub's part of updates: only made-up answers were read, because the repository is private.
+- **The Release workflow**, and with it GitHub's part of updates: only made-up answers were read, because the public repository does not exist yet. The same goes for the token that lets the workflow write there.
 - **Signing with real certificates.** `release --check` was only tried with test files, which it refused, as it should.
 - **Linux on a real desktop**: the window, the menu entry and an update by a click.
 - **The warnings of Windows and macOS** for unsigned files, which only appear for files from the internet.
@@ -66,8 +66,9 @@ about it. No file was really signed.
 
 ## Questions
 
-1. Make the repository public for releases, or use a second one that holds only them? Until then no installed copy can find updates.
+1. The releases get a public repository of their own. Is `Slazanger/SMTx-releases` the right name? Until it exists no installed copy can find updates.
 2. Begin the beta unsigned, or get certificates first? [What there is and what it costs](releasing.md#what-there-is-to-get).
 3. Add the secret `SMTX_CLIENT_ID` on GitHub?
-4. Is [decision 0013](decisions/0013-velopack-and-github-releases.md) accepted? The package ID `Slazanger.SMTx` can never change once somebody has installed it.
-5. The setup puts a shortcut on the desktop as well as in the start menu. Keep it?
+4. The app says "free and open source", and tells EVE's servers and others `https://github.com/Slazanger/SMTx` as its address. While the code is private nobody can open either. Change them, or will the code be public by then?
+5. Is [decision 0013](decisions/0013-velopack-and-github-releases.md) accepted? The package ID `Slazanger.SMTx` can never change once somebody has installed it.
+6. The setup puts a shortcut on the desktop as well as in the start menu. Keep it?

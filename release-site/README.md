@@ -1,6 +1,10 @@
-# Installing SMTx
+# SMTx
 
-Download the file for your system from the [releases](https://github.com/Slazanger/SMTx/releases). SMTx is free. Never pay for it, and do not download it from anywhere else.
+A live map and intel companion for [EVE Online](https://www.eveonline.com), for Windows, macOS and Linux. This is the place for its downloads and for reporting problems.
+
+## Downloading it
+
+Download the file for your system from the [releases](https://github.com/Slazanger/SMTx-releases/releases). SMTx is free. Never pay for it, and do not download it from anywhere else.
 
 To check a download, compare its SHA-256 with the line in `SHA256SUMS.txt`: `Get-FileHash <file>` on Windows, `shasum -a 256 <file>` on a Mac, `sha256sum <file>` on Linux.
 
@@ -49,3 +53,9 @@ SMTx can take over settings, channels, alerts and more: open the panel **Share a
 2. Choose **Report a problem**. Say what you did, what happened and what you expected. A picture helps.
 
 Reports are public. Leave out anything you do not want others to read: names of characters, chat logs, the settings folder. Never send a sign-in, a token or a password to anybody. Nobody from SMTx will ask for one.
+
+## Licence
+
+SMTx is under the MIT licence. It and the licences of the libraries inside are in every package, and in the app under "About and licences".
+
+© 2014 CCP hf. All rights reserved. "EVE", "EVE Online", "CCP", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP does not endorse this app and is not affiliated with it.

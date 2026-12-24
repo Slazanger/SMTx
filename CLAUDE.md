@@ -54,6 +54,7 @@ commit the changed `packages.lock.json` files: the build tool refuses to restore
 | `tools/SMTx.Build` | Tests, map data and packages, run locally and by GitHub Actions | nothing |
 | `tools/SMTx.MapCheck` | Draws and times the app's own map | App |
 | `licences/` | A notice for everything in a package. `package` fails if one is missing | |
+| `release-site/` | What belongs in the public repository with the releases: install guide and forms for problems | |
 | `data/` | `map.json` (generated, committed), hand-kept data keyed by ID, and the locked export | |
 | `tests/` | One test project per `src` project, and one each for DataGen and Build | |
 | `experiments/` | Throwaway tests from phase 0, outside the solution. Nothing may use them | nothing |

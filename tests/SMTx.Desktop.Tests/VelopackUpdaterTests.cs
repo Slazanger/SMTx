@@ -87,7 +87,7 @@ public sealed class VelopackUpdaterTests : IDisposable
         Assert.Equal("1.1.0", (await updater.CheckAsync(false, TestContext.Current.CancellationToken))!.Version);
         Assert.Equal("1.2.0-beta.1", (await updater.CheckAsync(true, TestContext.Current.CancellationToken))!.Version);
 
-        Assert.StartsWith("https://api.github.com/repos/Slazanger/SMTx/", web.Requests[0].Address, StringComparison.Ordinal);
+        Assert.StartsWith("https://api.github.com/repos/Slazanger/SMTx-releases/", web.Requests[0].Address, StringComparison.Ordinal);
         Assert.All(web.Requests, request =>
         {
             Assert.Equal("SMTx/1.0.0 (+https://github.com/Slazanger/SMTx)", request.Headers["User-Agent"]);
