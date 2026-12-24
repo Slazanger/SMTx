@@ -72,15 +72,17 @@ internal static class Commands
         return programs.SelectMany(program => folders.Select(folder => Path.Combine(folder, program))).FirstOrDefault(File.Exists);
     }
 
-    public static Process? Start(string program, params string[] arguments)
+    public static Process? Start(string program, params string[] arguments) => Start(new ProcessStartInfo(program, arguments) { UseShellExecute = false });
+
+    public static Process? Start(ProcessStartInfo start)
     {
         try
         {
-            return Process.Start(new ProcessStartInfo(program, arguments) { UseShellExecute = false });
+            return Process.Start(start);
         }
         catch (Win32Exception error)
         {
-            Trace.TraceWarning($"Cannot start {program}: {error.Message}");
+            Trace.TraceWarning($"Cannot start {start.FileName}: {error.Message}");
             return null;
         }
     }

@@ -57,7 +57,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 .. overlays is null ? Array.Empty<PanelInfo>() : [OverlaysViewModel.Info(overlays, live, settings)],
                 AlertsViewModel.Info(alerts, settings),
                 SetupViewModel.Info(live, settings, services),
-                PreferencesViewModel.Info(settings, hasLogs),
+                PreferencesViewModel.Info(settings, platform),
             ],
             platform.Device | (overlays is null ? Capabilities.None : Capabilities.Overlays));
         NeedsSetup = hasLogs && settings.Current.Logs?.IsSetUp != true;
@@ -78,6 +78,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             new(Strings.SmallerText, SmallerText),
             new(Strings.NormalText, NormalText),
             new(Strings.ResetLayout, ResetLayout),
+            new(Strings.Quit, Quit),
         ]);
 
         if (overlays is not null)
@@ -109,6 +110,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>Remember where every panel is now.</summary>
     public event Action? LayoutSaveRequested;
+
+    /// <summary>End the app.</summary>
+    public event Action? QuitRequested;
 
     /// <summary>Open one more panel of a kind.</summary>
     public event Action<string>? AnotherPanelRequested;
@@ -196,6 +200,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void ResetLayout() => LayoutResetRequested?.Invoke();
+
+    [RelayCommand]
+    private void Quit() => QuitRequested?.Invoke();
 
     [RelayCommand]
     private void ToggleFullScreen() => IsFullScreen = !IsFullScreen;

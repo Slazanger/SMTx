@@ -1776,4 +1776,31 @@
   <data name="OverlayNpcChange" xml:space="preserve">
     <value>NPCキルの変化（EVE の毎時集計の2回目から表示）</value>
   </data>
+  <data name="WindowSection" xml:space="preserve">
+    <value>ウィンドウ</value>
+  </data>
+  <data name="WindowOnTop" xml:space="preserve">
+    <value>メインウィンドウを他のウィンドウより手前に表示する</value>
+  </data>
+  <data name="WindowOnTopWayland" xml:space="preserve">
+    <value>このデスクトップは Wayland を使用しており、どのウィンドウが手前になるかは Wayland が決めます。効果がない場合は、デスクトップのウィンドウメニューを使ってください。</value>
+  </data>
+  <data name="MinimiseToTray" xml:space="preserve">
+    <value>最小化したときにトレイに格納する</value>
+  </data>
+  <data name="CloseToTray" xml:space="preserve">
+    <value>ウィンドウを閉じてもトレイで動作を続ける</value>
+  </data>
+  <data name="TrayHint" xml:space="preserve">
+    <value>トレイにある間もログの読み取りとアラートは続き、オーバーレイも開いたままです。終了するには、トレイのメニューまたは「表示」メニューの「終了」を選びます。</value>
+  </data>
+  <data name="NoTray" xml:space="preserve">
+    <value>このデスクトップにはトレイがないため、アプリを格納できません。</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>SMTx を表示</value>
+  </data>
+  <data name="Quit" xml:space="preserve">
+    <value>終了</value>
+  </data>
 </root>

@@ -1776,4 +1776,31 @@
   <data name="OverlayNpcChange" xml:space="preserve">
     <value>NPC 킬 변화 (EVE의 두 번째 시간별 집계부터 표시)</value>
   </data>
+  <data name="WindowSection" xml:space="preserve">
+    <value>창</value>
+  </data>
+  <data name="WindowOnTop" xml:space="preserve">
+    <value>주 창을 다른 창 위에 유지</value>
+  </data>
+  <data name="WindowOnTopWayland" xml:space="preserve">
+    <value>이 데스크톱은 무엇이 위에 놓일지 스스로 결정하는 Wayland를 사용합니다. 효과가 없으면 데스크톱의 창 메뉴를 사용하세요.</value>
+  </data>
+  <data name="MinimiseToTray" xml:space="preserve">
+    <value>최소화할 때 트레이로 보내기</value>
+  </data>
+  <data name="CloseToTray" xml:space="preserve">
+    <value>창을 닫아도 앱이 트레이에서 계속 실행</value>
+  </data>
+  <data name="TrayHint" xml:space="preserve">
+    <value>트레이에 있는 동안에도 로그를 계속 읽고 경보가 오며 오버레이도 열려 있습니다. 트레이 메뉴나 보기 메뉴의 "종료"로 끝냅니다.</value>
+  </data>
+  <data name="NoTray" xml:space="preserve">
+    <value>이 데스크톱에는 트레이가 없어 앱을 숨길 수 없습니다.</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>SMTx 표시</value>
+  </data>
+  <data name="Quit" xml:space="preserve">
+    <value>종료</value>
+  </data>
 </root>

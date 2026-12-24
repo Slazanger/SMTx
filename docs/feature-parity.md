@@ -65,7 +65,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Preferences | 1 on, with each feature | wip: map, reports and characters, colours, text size and language |
 | Text size; turn off route and jump bridge animations | 1, animations 4 | done: the dots on jump bridges are off by default, so that the map can rest |
 | Full screen | 1 | done |
-| Always on top, minimise and close to tray | 6 | - |
+| Always on top, minimise and close to tray | 6 | done: for the main window. Closing to the tray no longer needs minimising to it. In the tray everything goes on and overlays stay open; "Quit" in both menus ends the app. A desktop without a tray (plain GNOME) says so. Looked at on Windows only |
 | Import settings from SMT | 6 | - |
 | Update check | 7 | - |
 | In-app universe map editing | - | dropped: layouts come from CCP, with corrections in `data/authored` (question 5 in the plan) |

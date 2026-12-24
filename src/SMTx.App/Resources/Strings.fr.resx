@@ -1776,4 +1776,31 @@
   <data name="OverlayNpcChange" xml:space="preserve">
     <value>Évolution des PNJ détruits, connue à partir du deuxième décompte horaire d’EVE</value>
   </data>
+  <data name="WindowSection" xml:space="preserve">
+    <value>Fenêtre</value>
+  </data>
+  <data name="WindowOnTop" xml:space="preserve">
+    <value>Garder la fenêtre principale au-dessus des autres</value>
+  </data>
+  <data name="WindowOnTopWayland" xml:space="preserve">
+    <value>Ce bureau utilise Wayland, qui décide lui-même de ce qui est au-dessus. Si cela ne fait rien, utilisez le menu de fenêtre de votre bureau.</value>
+  </data>
+  <data name="MinimiseToTray" xml:space="preserve">
+    <value>Réduire dans la zone de notification</value>
+  </data>
+  <data name="CloseToTray" xml:space="preserve">
+    <value>Fermer la fenêtre laisse l'application active dans la zone de notification</value>
+  </data>
+  <data name="TrayHint" xml:space="preserve">
+    <value>Dans la zone de notification, l'application continue à lire les journaux, les alertes arrivent et les superpositions restent ouvertes. « Quitter », dans le menu de la zone de notification ou le menu Affichage, la ferme.</value>
+  </data>
+  <data name="NoTray" xml:space="preserve">
+    <value>Ce bureau n'a pas de zone de notification, l'application ne peut donc pas s'y cacher.</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>Afficher SMTx</value>
+  </data>
+  <data name="Quit" xml:space="preserve">
+    <value>Quitter</value>
+  </data>
 </root>

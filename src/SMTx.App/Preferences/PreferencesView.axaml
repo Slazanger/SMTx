@@ -15,6 +15,14 @@
       <ComboBox Name="TextSizeBox" ItemsSource="{Binding TextSizes}" SelectedItem="{Binding TextSize}" DisplayMemberBinding="{Binding Name}"
                 HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.TextSize}" />
 
+      <TextBlock Text="{x:Static res:Strings.WindowSection}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <CheckBox Name="OnTopBox" IsChecked="{Binding OnTop}"><TextBlock Text="{x:Static res:Strings.WindowOnTop}" TextWrapping="Wrap" /></CheckBox>
+      <TextBlock Text="{x:Static res:Strings.WindowOnTopWayland}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding MayNotStayOnTop}" />
+      <CheckBox Name="MinimiseBox" IsChecked="{Binding MinimiseToTray}" IsEnabled="{Binding HasTray}"><TextBlock Text="{x:Static res:Strings.MinimiseToTray}" TextWrapping="Wrap" /></CheckBox>
+      <CheckBox Name="CloseBox" IsChecked="{Binding CloseToTray}" IsEnabled="{Binding HasTray}"><TextBlock Text="{x:Static res:Strings.CloseToTray}" TextWrapping="Wrap" /></CheckBox>
+      <TextBlock Text="{x:Static res:Strings.TrayHint}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding HasTray}" />
+      <TextBlock Name="NoTrayText" Text="{x:Static res:Strings.NoTray}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !HasTray}" />
+
       <TextBlock Text="{x:Static res:Strings.MapSection}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
       <CheckBox IsChecked="{Binding ConstellationBorders}"><TextBlock Text="{x:Static res:Strings.ShowConstellationBorders}" TextWrapping="Wrap" /></CheckBox>
       <CheckBox IsChecked="{Binding TrueSecurity}"><TextBlock Text="{x:Static res:Strings.TrueSecurity}" TextWrapping="Wrap" /></CheckBox>

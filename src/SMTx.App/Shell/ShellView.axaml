@@ -40,6 +40,8 @@
             <Separator />
             <MenuItem Header="{x:Static res:Strings.FullScreen}" Command="{Binding ToggleFullScreenCommand}" InputGesture="F11"
                       ToggleType="CheckBox" IsChecked="{Binding IsFullScreen, Mode=OneWay}" />
+            <Separator />
+            <MenuItem Name="QuitItem" Header="{x:Static res:Strings.Quit}" Command="{Binding QuitCommand}" />
           </MenuItem>
         </Menu>
         <Button Name="FindButton" Command="{Binding Find.OpenCommand}" Margin="8,4" MinWidth="260" HorizontalAlignment="Left"

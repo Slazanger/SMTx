@@ -7,6 +7,9 @@ public sealed partial class ShellView : UserControl
 {
     public ShellView() => InitializeComponent();
 
+    /// <summary>The windows with panels that were pulled out of this one.</summary>
+    public IReadOnlyList<Window> PanelWindows => Layout.PanelWindows;
+
     /// <summary>Remembers where every panel is.</summary>
     public void SaveLayout() => Layout.Save();
 

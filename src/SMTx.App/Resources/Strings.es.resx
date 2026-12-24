@@ -1776,4 +1776,31 @@
   <data name="OverlayNpcChange" xml:space="preserve">
     <value>Cambio en bajas de PNJ, conocido desde el segundo recuento horario de EVE</value>
   </data>
+  <data name="WindowSection" xml:space="preserve">
+    <value>Ventana</value>
+  </data>
+  <data name="WindowOnTop" xml:space="preserve">
+    <value>Mantener la ventana principal sobre las demás</value>
+  </data>
+  <data name="WindowOnTopWayland" xml:space="preserve">
+    <value>Este escritorio usa Wayland, que decide por sí mismo qué queda encima. Si esto no hace nada, usa el menú de ventana de tu escritorio.</value>
+  </data>
+  <data name="MinimiseToTray" xml:space="preserve">
+    <value>Minimizar a la bandeja</value>
+  </data>
+  <data name="CloseToTray" xml:space="preserve">
+    <value>Al cerrar la ventana, la aplicación sigue en la bandeja</value>
+  </data>
+  <data name="TrayHint" xml:space="preserve">
+    <value>En la bandeja, la aplicación sigue leyendo los registros, las alertas llegan y las superposiciones siguen abiertas. «Salir», en el menú de la bandeja o en el menú Ver, la cierra.</value>
+  </data>
+  <data name="NoTray" xml:space="preserve">
+    <value>Este escritorio no tiene bandeja, así que la aplicación no puede ocultarse allí.</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>Mostrar SMTx</value>
+  </data>
+  <data name="Quit" xml:space="preserve">
+    <value>Salir</value>
+  </data>
 </root>

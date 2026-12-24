@@ -1776,4 +1776,31 @@
   <data name="OverlayNpcChange" xml:space="preserve">
     <value>Change of the NPC kills, known from the second hourly count of EVE on</value>
   </data>
+  <data name="WindowSection" xml:space="preserve">
+    <value>Window</value>
+  </data>
+  <data name="WindowOnTop" xml:space="preserve">
+    <value>Keep the main window above other windows</value>
+  </data>
+  <data name="WindowOnTopWayland" xml:space="preserve">
+    <value>This desktop uses Wayland, which decides by itself what lies on top. If this does nothing, use the window menu of your desktop.</value>
+  </data>
+  <data name="MinimiseToTray" xml:space="preserve">
+    <value>Minimise to the tray</value>
+  </data>
+  <data name="CloseToTray" xml:space="preserve">
+    <value>Closing the window leaves the app running in the tray</value>
+  </data>
+  <data name="TrayHint" xml:space="preserve">
+    <value>In the tray, the app keeps reading logs, alerts still arrive and overlays stay open. "Quit" in the tray menu or in the View menu ends it.</value>
+  </data>
+  <data name="NoTray" xml:space="preserve">
+    <value>This desktop has no tray, so the app cannot hide there.</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>Show SMTx</value>
+  </data>
+  <data name="Quit" xml:space="preserve">
+    <value>Quit</value>
+  </data>
 </root>

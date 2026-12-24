@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.Shell;
 
@@ -14,12 +15,17 @@ namespace SMTx.App;
 public sealed partial class MainWindow : Window
 {
     private readonly SettingsService _settings;
-    private WindowState _beforeFullScreen;
+    private readonly ITray? _tray;
+    private WindowState _beforeFullScreen, _beforeMinimised;
+    private IDisposable? _trayPicture;
+    private IReadOnlyList<Window> _hiddenToo = [];
+    private bool _isQuitting;
     private ShellViewModel? _shell;
 
-    public MainWindow(MainWindowViewModel model, SettingsService settings)
+    /// <param name="tray">Where the window can hide. Null for nowhere.</param>
+    public MainWindow(MainWindowViewModel model, SettingsService settings, ITray? tray = null)
     {
-        _settings = settings;
+        (_settings, _tray) = (settings, tray);
         InitializeComponent();
         DataContext = model;
         if (settings.Current.Window is { } size)
@@ -29,6 +35,8 @@ public sealed partial class MainWindow : Window
         }
 
         AddHandler(KeyDownEvent, (_, e) => HandleShortcut(e), RoutingStrategies.Tunnel);
+        Topmost = Behaviour.OnTop;
+        settings.Changed += _ => Topmost = Behaviour.OnTop;
         settings.Failed += text => Dispatcher.UIThread.Post(() => model.Notify(text));
         model.PropertyChanged += (_, e) =>
         {
@@ -47,6 +55,39 @@ public sealed partial class MainWindow : Window
 
     /// <summary>Opens the find box: Ctrl+K, or Cmd+K on a Mac.</summary>
     public KeyGesture FindGesture => new(Key.K, this.GetPlatformSettings()?.HotkeyConfiguration.CommandModifiers ?? KeyModifiers.Control);
+
+    private DesktopSettings Behaviour => _settings.Current.Desktop ?? new();
+
+    /// <summary>Shows the window again, from the tray or minimised, as it was before.</summary>
+    public void ComeBack()
+    {
+        if (WindowState == WindowState.Minimized)
+        {
+            WindowState = _beforeMinimised;
+        }
+
+        if (!IsVisible)
+        {
+            Show();
+            foreach (var window in _hiddenToo)
+            {
+                window.Show();
+            }
+
+            _hiddenToo = [];
+        }
+
+        _trayPicture?.Dispose();
+        _trayPicture = null;
+        Activate();
+    }
+
+    /// <summary>Ends the app, also where closing the window would only hide it.</summary>
+    public void Quit()
+    {
+        _isQuitting = true;
+        Close();
+    }
 
     /// <summary>Shortcuts that work everywhere in the app, also in windows of their own.</summary>
     public void HandleShortcut(KeyEventArgs e)
@@ -82,6 +123,19 @@ public sealed partial class MainWindow : Window
             }
 
             _shell?.IsFullScreen = change.GetNewValue<WindowState>() == WindowState.FullScreen;
+            if (change.GetNewValue<WindowState>() == WindowState.Minimized)
+            {
+                _beforeMinimised = change.GetOldValue<WindowState>();
+
+                // Not at once: the system is still in the middle of it.
+                Dispatcher.UIThread.Post(() =>
+                {
+                    if (Behaviour.MinimiseToTray && WindowState == WindowState.Minimized && IsVisible)
+                    {
+                        HideInTray();
+                    }
+                });
+            }
         }
     }
 
@@ -93,10 +147,53 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        // Not when the system shuts down or the whole app is told to end.
+        if (Behaviour.CloseToTray && !_isQuitting && e.CloseReason == WindowCloseReason.WindowClosing && HideInTray())
+        {
+            e.Cancel = true;
+            return;
+        }
+
+        Remember();
+        (DataContext as MainWindowViewModel)?.CloseOverlays();
+        _trayPicture?.Dispose();
+        _trayPicture = null;
+        _settings.Save();
+    }
+
+    /// <summary>Hides the window with those of its panels. Everything goes on: logs, alerts and overlays.</summary>
+    /// <returns>False if there is no tray, so that nothing could bring the window back.</returns>
+    private bool HideInTray()
+    {
+        if (!IsVisible)
+        {
+            return true;
+        }
+
+        _trayPicture ??= _tray?.Show(Strings.TrayOpen, Strings.Quit, ComeBack, Quit);
+        if (_trayPicture is null)
+        {
+            return false;
+        }
+
+        // Nobody may come back, such as after a power cut.
+        Remember();
+        _hiddenToo = this.FindDescendantOfType<ShellView>()?.PanelWindows ?? [];
+        foreach (var window in _hiddenToo)
+        {
+            window.Hide();
+        }
+
+        Hide();
+        return true;
+    }
+
+    private void Remember()
+    {
         this.FindDescendantOfType<ShellView>()?.SaveLayout();
         (DataContext as MainWindowViewModel)?.SaveViews();
-        (DataContext as MainWindowViewModel)?.CloseOverlays();
-        var state = WindowState == WindowState.FullScreen ? _beforeFullScreen : WindowState;
+        var shown = WindowState == WindowState.Minimized ? _beforeMinimised : WindowState;
+        var state = shown == WindowState.FullScreen ? _beforeFullScreen : shown;
         var last = _settings.Current.Window;
         _settings.Change(s => s with
         {
@@ -105,7 +202,6 @@ public sealed partial class MainWindow : Window
                 ? new SavedWindowSize(Width, Height, false)
                 : new SavedWindowSize(last?.Width ?? 1400, last?.Height ?? 900, state == WindowState.Maximized),
         });
-        _settings.Save();
     }
 
     private void Watch(ShellViewModel? shell)
@@ -116,6 +212,7 @@ public sealed partial class MainWindow : Window
         }
 
         shell.IsFullScreen = WindowState == WindowState.FullScreen;
+        shell.QuitRequested += Quit;
         shell.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(ShellViewModel.IsFullScreen) && shell == _shell)

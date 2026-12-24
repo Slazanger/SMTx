@@ -20,6 +20,10 @@ public sealed record SavedMap(LayoutKind Layout, float X = 0, float Y = 0, float
 /// <summary>Size of the main window when it is not maximised.</summary>
 public sealed record SavedWindowSize(double Width, double Height, bool Maximised);
 
+/// <summary>How the main window behaves on a desktop.</summary>
+/// <param name="CloseToTray">Closing the window hides it. The app ends through "Quit".</param>
+public sealed record DesktopSettings(bool OnTop = false, bool MinimiseToTray = false, bool CloseToTray = false);
+
 /// <summary>Everything the player has chosen. Defaults are those of a new installation.</summary>
 /// <param name="Language">A code from <see cref="SMTx.App.Resources.AppLanguage"/>, or null to follow the operating system.</param>
 /// <param name="TextSize">1 is normal.</param>
@@ -48,7 +52,8 @@ public sealed record AppSettings(
     SignInSettings? SignIn = null,
     IReadOnlyList<Bookmark>? Bookmarks = null,
     TravelSettings? Travel = null,
-    OverlaySettings? Overlay = null)
+    OverlaySettings? Overlay = null,
+    DesktopSettings? Desktop = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 1;

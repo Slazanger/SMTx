@@ -66,11 +66,13 @@ public sealed partial class PreferencesViewModel : PanelViewModel
 {
     private readonly SettingsService _settings;
 
-    public PreferencesViewModel(string id, SettingsService settings, bool hasLogs)
+    public PreferencesViewModel(string id, SettingsService settings, Platform platform)
         : base(id)
     {
         _settings = settings;
-        HasLogs = hasLogs;
+        HasLogs = platform.Device.HasFlag(Capabilities.ClientLogs);
+        HasTray = platform.Tray is not null;
+        MayNotStayOnTop = platform.Overlays?.Support.StaysOnTop == false;
         Languages = [new(null, Strings.LanguageSystem), .. AppLanguage.All.Select(language => new LanguageChoice(language.Code, language.Name))];
         Markers =
         [
@@ -85,8 +87,8 @@ public sealed partial class PreferencesViewModel : PanelViewModel
         OnDispose(() => settings.Changed -= OnSettingsChanged);
     }
 
-    public static PanelInfo Info(SettingsService settings, bool hasLogs) => new(
-        "preferences", () => Strings.PanelPreferences, Icons.Preferences, id => new PreferencesViewModel(id, settings, hasLogs));
+    public static PanelInfo Info(SettingsService settings, Platform platform) => new(
+        "preferences", () => Strings.PanelPreferences, Icons.Preferences, id => new PreferencesViewModel(id, settings, platform));
 
     public IReadOnlyList<LanguageChoice> Languages { get; }
 
@@ -123,6 +125,30 @@ public sealed partial class PreferencesViewModel : PanelViewModel
         get => _settings.Current.SimpleSecurity;
         set => _settings.Change(s => s with { SimpleSecurity = value });
     }
+
+    public bool HasTray { get; }
+
+    public bool MayNotStayOnTop { get; }
+
+    public bool OnTop
+    {
+        get => Desktop.OnTop;
+        set => _settings.Change(s => s with { Desktop = Desktop with { OnTop = value } });
+    }
+
+    public bool MinimiseToTray
+    {
+        get => Desktop.MinimiseToTray;
+        set => _settings.Change(s => s with { Desktop = Desktop with { MinimiseToTray = value } });
+    }
+
+    public bool CloseToTray
+    {
+        get => Desktop.CloseToTray;
+        set => _settings.Change(s => s with { Desktop = Desktop with { CloseToTray = value } });
+    }
+
+    private DesktopSettings Desktop => _settings.Current.Desktop ?? new();
 
     /// <summary>Whether there can be reports and characters at all.</summary>
     public bool HasLogs { get; }

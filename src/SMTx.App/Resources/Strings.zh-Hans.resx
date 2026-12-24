@@ -1776,4 +1776,31 @@
   <data name="OverlayNpcChange" xml:space="preserve">
     <value>NPC 击杀变化（从 EVE 第二次每小时统计起显示）</value>
   </data>
+  <data name="WindowSection" xml:space="preserve">
+    <value>窗口</value>
+  </data>
+  <data name="WindowOnTop" xml:space="preserve">
+    <value>主窗口始终位于其他窗口之上</value>
+  </data>
+  <data name="WindowOnTopWayland" xml:space="preserve">
+    <value>此桌面使用 Wayland，由它自行决定哪个窗口在最上面。如果此选项无效，请使用桌面的窗口菜单。</value>
+  </data>
+  <data name="MinimiseToTray" xml:space="preserve">
+    <value>最小化到托盘</value>
+  </data>
+  <data name="CloseToTray" xml:space="preserve">
+    <value>关闭窗口后应用继续在托盘中运行</value>
+  </data>
+  <data name="TrayHint" xml:space="preserve">
+    <value>在托盘中，应用会继续读取日志，警报照常出现，悬浮窗保持打开。要结束应用，请选择托盘菜单或“视图”菜单中的“退出”。</value>
+  </data>
+  <data name="NoTray" xml:space="preserve">
+    <value>此桌面没有托盘，因此应用无法隐藏到那里。</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>显示 SMTx</value>
+  </data>
+  <data name="Quit" xml:space="preserve">
+    <value>退出</value>
+  </data>
 </root>

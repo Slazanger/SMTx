@@ -1776,4 +1776,31 @@
   <data name="OverlayNpcChange" xml:space="preserve">
     <value>Изменение убийств NPC, известно со второго ежечасного подсчёта EVE</value>
   </data>
+  <data name="WindowSection" xml:space="preserve">
+    <value>Окно</value>
+  </data>
+  <data name="WindowOnTop" xml:space="preserve">
+    <value>Держать главное окно поверх других окон</value>
+  </data>
+  <data name="WindowOnTopWayland" xml:space="preserve">
+    <value>Этот рабочий стол использует Wayland, который сам решает, что находится сверху. Если это не действует, воспользуйтесь меню окна вашего рабочего стола.</value>
+  </data>
+  <data name="MinimiseToTray" xml:space="preserve">
+    <value>Сворачивать в область уведомлений</value>
+  </data>
+  <data name="CloseToTray" xml:space="preserve">
+    <value>При закрытии окна приложение продолжает работать в области уведомлений</value>
+  </data>
+  <data name="TrayHint" xml:space="preserve">
+    <value>В области уведомлений приложение продолжает читать журналы, оповещения приходят, а оверлеи остаются открытыми. Завершить его можно пунктом «Выход» в меню значка или в меню «Вид».</value>
+  </data>
+  <data name="NoTray" xml:space="preserve">
+    <value>На этом рабочем столе нет области уведомлений, поэтому приложение не может туда свернуться.</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>Показать SMTx</value>
+  </data>
+  <data name="Quit" xml:space="preserve">
+    <value>Выход</value>
+  </data>
 </root>

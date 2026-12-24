@@ -37,6 +37,9 @@ public sealed class DockingLayout : UserControl
     /// <summary>The IDs of the open panels.</summary>
     public IReadOnlySet<string> OpenPanels => _root is null ? new HashSet<string>() : DockTree.Panels(_root).Select(panel => panel.Panel.Id).ToHashSet();
 
+    /// <summary>The windows with panels that were pulled out of the main one.</summary>
+    public IReadOnlyList<Window> PanelWindows => [.. (_root?.Windows ?? []).Select(window => window.Host).OfType<Window>().Where(window => window.IsVisible)];
+
     /// <summary>What the player sees inside a dock. For the application's templates.</summary>
     public static IDataTemplate PanelTemplate { get; } =
         new FuncDataTemplate<IPanelDockable>((dockable, _) => dockable is null ? null : Host(dockable.Panel.Content));

@@ -1776,4 +1776,31 @@
   <data name="OverlayNpcChange" xml:space="preserve">
     <value>Änderung der NPC-Abschüsse, bekannt ab der zweiten stündlichen Zählung von EVE</value>
   </data>
+  <data name="WindowSection" xml:space="preserve">
+    <value>Fenster</value>
+  </data>
+  <data name="WindowOnTop" xml:space="preserve">
+    <value>Hauptfenster über anderen Fenstern halten</value>
+  </data>
+  <data name="WindowOnTopWayland" xml:space="preserve">
+    <value>Dieser Desktop verwendet Wayland, das selbst entscheidet, was oben liegt. Wenn dies nichts bewirkt, nutzen Sie das Fenstermenü Ihres Desktops.</value>
+  </data>
+  <data name="MinimiseToTray" xml:space="preserve">
+    <value>In den Infobereich minimieren</value>
+  </data>
+  <data name="CloseToTray" xml:space="preserve">
+    <value>Beim Schließen des Fensters läuft die App im Infobereich weiter</value>
+  </data>
+  <data name="TrayHint" xml:space="preserve">
+    <value>Im Infobereich liest die App weiter Logs, Warnungen kommen an und Overlays bleiben offen. „Beenden“ im Menü des Infobereichs oder im Menü „Ansicht“ schließt sie.</value>
+  </data>
+  <data name="NoTray" xml:space="preserve">
+    <value>Dieser Desktop hat keinen Infobereich, daher kann sich die App dort nicht verbergen.</value>
+  </data>
+  <data name="TrayOpen" xml:space="preserve">
+    <value>SMTx anzeigen</value>
+  </data>
+  <data name="Quit" xml:space="preserve">
+    <value>Beenden</value>
+  </data>
 </root>

@@ -16,6 +16,7 @@ public sealed record Platform(
     IWindowFlasher? Flasher = null,
     ITokenStore? Tokens = null,
     IOverlayPlatform? Overlays = null,
+    ITray? Tray = null,
     string? EveClientId = null)
 {
     public static Platform Nothing { get; } = new();
@@ -38,6 +39,16 @@ public interface ITokenStore
 
 /// <summary>The credential store does not work. The message never holds a token.</summary>
 public sealed class TokenStoreException(string message) : Exception(message);
+
+/// <summary>The place for small pictures of running programs, beside the clock or in the menu bar.</summary>
+public interface ITray
+{
+    /// <summary>Puts the app's picture there, until the answer is disposed of. Call it on the UI thread.</summary>
+    /// <param name="open">A click on the picture, or the first entry of its menu.</param>
+    /// <param name="quit">The last entry of its menu.</param>
+    /// <returns>Null if there is no such place, also if it went away. The window must stay then, or nothing could bring it back.</returns>
+    IDisposable? Show(string openText, string quitText, Action open, Action quit);
+}
 
 /// <summary>What the system can do for windows that lie above the game. Avalonia itself makes them see-through and keeps them on top.</summary>
 public interface IOverlayPlatform

@@ -1194,6 +1194,24 @@ public static class Strings
 
     public static string OverlayNpcChange => Get();
 
+    public static string WindowSection => Get();
+
+    public static string WindowOnTop => Get();
+
+    public static string WindowOnTopWayland => Get();
+
+    public static string MinimiseToTray => Get();
+
+    public static string CloseToTray => Get();
+
+    public static string TrayHint => Get();
+
+    public static string NoTray => Get();
+
+    public static string TrayOpen => Get();
+
+    public static string Quit => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

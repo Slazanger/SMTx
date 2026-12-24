@@ -36,7 +36,11 @@ public sealed class ToastNotifier(Func<Window?> owner, TimeProvider time) : INot
         toast.Clicked += () =>
         {
             toast.Close();
-            if (owner() is { } window)
+            if (owner() is MainWindow main)
+            {
+                main.ComeBack();
+            }
+            else if (owner() is { } window)
             {
                 if (window.WindowState == WindowState.Minimized)
                 {

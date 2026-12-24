@@ -47,7 +47,7 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
             var toasts = new ToastNotifier(() => services.Window as Window, TimeProvider.System);
             var main = new MainWindowViewModel(MainWindowViewModel.ReadVersion(), settings, services, platform, run => Dispatcher.UIThread.Post(run),
                 toasts, () => services.Window?.TryGetPlatformHandle()?.Handle ?? 0, WebSender.CreateHttp(), platform.Overlays is { } overlays ? new OverlayWindows(overlays) : null);
-            var window = new MainWindow(main, settings);
+            var window = new MainWindow(main, settings, platform.Tray);
             services.Window = window;
             var closing = new CancellationTokenSource();
             desktop.Exit += (_, _) =>
@@ -58,7 +58,26 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
                 settings.Dispose();
             };
             desktop.MainWindow = window;
-            window.Opened += async (_, _) => await main.LoadAsync(ShippedMapData.Load, closing.Token);
+            window.Opened += Load;
+
+            // A click on the app in the dock of a Mac.
+            if (this.TryGetFeature<IActivatableLifetime>() is { } activation)
+            {
+                activation.Activated += (_, e) =>
+                {
+                    if (e.Kind == ActivationKind.Reopen)
+                    {
+                        window.ComeBack();
+                    }
+                };
+            }
+
+            // Only once: a window that comes back from the tray opens again.
+            async void Load(object? sender, EventArgs e)
+            {
+                window.Opened -= Load;
+                await main.LoadAsync(ShippedMapData.Load, closing.Token);
+            }
         }
 
         base.OnFrameworkInitializationCompleted();
