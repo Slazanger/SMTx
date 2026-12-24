@@ -2079,4 +2079,40 @@
   <data name="UpgradeOffline" xml:space="preserve">
     <value>{0}（离线）</value>
   </data>
+  <data name="PanelFleet" xml:space="preserve">
+    <value>舰队</value>
+  </data>
+  <data name="ColourFleet" xml:space="preserve">
+    <value>舰队成员</value>
+  </data>
+  <data name="SignInFleet" xml:space="preserve">
+    <value>读取舰队，在地图上显示其成员</value>
+  </data>
+  <data name="FleetHere" xml:space="preserve">
+    <value>舰队 ({0})</value>
+  </data>
+  <data name="FleetCount" xml:space="preserve">
+    <value>成员：{0}，星系：{1}</value>
+  </data>
+  <data name="FleetNeedsSignIn" xml:space="preserve">
+    <value>要查看舰队，请在角色面板中选择相应权限并重新登录。只有舰队老板才能看到成员。</value>
+  </data>
+  <data name="FleetWaiting" xml:space="preserve">
+    <value>尚无信息。已登录的角色必须在游戏中。</value>
+  </data>
+  <data name="FleetNone" xml:space="preserve">
+    <value>你的角色不在舰队中</value>
+  </data>
+  <data name="FleetNotBoss" xml:space="preserve">
+    <value>你在舰队中，但 EVE 只向舰队老板显示成员</value>
+  </data>
+  <data name="FleetOnMap" xml:space="preserve">
+    <value>在地图上显示成员</value>
+  </data>
+  <data name="FleetShips" xml:space="preserve">
+    <value>同时显示舰船</value>
+  </data>
+  <data name="FleetNames" xml:space="preserve">
+    <value>当一个星系的成员超过此数时仅显示人数</value>
+  </data>
 </root>

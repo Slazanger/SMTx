@@ -26,6 +26,7 @@
     <DataTemplate DataType="world:KillsViewModel"><world:KillsView /></DataTemplate>
     <DataTemplate DataType="world:SovereigntyViewModel"><world:SovereigntyView /></DataTemplate>
     <DataTemplate DataType="world:ConflictsViewModel"><world:ConflictsView /></DataTemplate>
+    <DataTemplate DataType="chars:FleetViewModel"><chars:FleetView /></DataTemplate>
     <DataTemplate DataType="world:HubsViewModel"><world:HubsView /></DataTemplate>
     <DataTemplate DataType="world:BookmarksViewModel"><world:BookmarksView /></DataTemplate>
     <DataTemplate DataType="travel:RouteViewModel"><travel:RouteView /></DataTemplate>

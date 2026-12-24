@@ -1396,6 +1396,30 @@ public static class Strings
 
     public static string UpgradeOffline => Get();
 
+    public static string PanelFleet => Get();
+
+    public static string ColourFleet => Get();
+
+    public static string SignInFleet => Get();
+
+    public static string FleetHere => Get();
+
+    public static string FleetCount => Get();
+
+    public static string FleetNeedsSignIn => Get();
+
+    public static string FleetWaiting => Get();
+
+    public static string FleetNone => Get();
+
+    public static string FleetNotBoss => Get();
+
+    public static string FleetOnMap => Get();
+
+    public static string FleetShips => Get();
+
+    public static string FleetNames => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

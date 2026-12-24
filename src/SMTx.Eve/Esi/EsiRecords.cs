@@ -47,6 +47,10 @@ internal sealed record LocationRecord([property: JsonRequired] int SolarSystemId
 
 internal sealed record OnlineRecord([property: JsonRequired] bool Online);
 
+internal sealed record FleetRecord([property: JsonRequired] long FleetId, [property: JsonRequired] long FleetBossId);
+
+internal sealed record FleetMemberRecord([property: JsonRequired] long CharacterId, [property: JsonRequired] int SolarSystemId, int ShipTypeId);
+
 internal sealed record AffiliationRecord([property: JsonRequired] long CorporationId, long? AllianceId);
 
 internal sealed record ContactRecord([property: JsonRequired] long ContactId, string? ContactType, double Standing);
@@ -64,6 +68,8 @@ internal sealed record ContactRecord([property: JsonRequired] long ContactId, st
 [JsonSerializable(typeof(AllianceRecord))]
 [JsonSerializable(typeof(LocationRecord))]
 [JsonSerializable(typeof(OnlineRecord))]
+[JsonSerializable(typeof(FleetRecord))]
+[JsonSerializable(typeof(FleetMemberRecord[]))]
 [JsonSerializable(typeof(AffiliationRecord[]))]
 [JsonSerializable(typeof(ContactRecord[]))]
 [JsonSerializable(typeof(long[]))]

@@ -28,6 +28,7 @@ public static class ThemeColours
         new("hostile", () => Strings.ColourHostile, t => t.Hostile, (t, c) => t with { Hostile = c }),
         new("clear", () => Strings.ColourClear, t => t.Clear, (t, c) => t with { Clear = c }),
         new("character", () => Strings.ColourCharacter, t => t.Character, (t, c) => t with { Character = c }),
+        new("fleet", () => Strings.ColourFleet, t => t.Fleet, (t, c) => t with { Fleet = c }),
         new("kill", () => Strings.ColourKill, t => t.Kill, (t, c) => t with { Kill = c }),
         new("route", () => Strings.ColourRoute, t => t.Route, (t, c) => t with { Route = c }),
         new("bridge", () => Strings.ColourBridge, t => t.Bridge, (t, c) => t with { Bridge = c }),

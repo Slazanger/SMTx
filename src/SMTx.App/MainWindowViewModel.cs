@@ -35,6 +35,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private Situation? _situation;
     private AlertService? _alerts;
     private SignInService? _signIn;
+    private FleetService? _fleet;
     private TravelService? _travel;
     private ScanService? _scans;
     private OverlayService? _overlays;
@@ -84,10 +85,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             _live.CharactersChanged += () => _maps.Follow(_live.ActiveCharacter?.System);
             _alerts = new AlertService(_live, _world, _settings, _platform, _notifier, _navigation, system => _maps.Data.Find(system)?.Name.In(_maps.Language) ?? "", kill => World.WorldText.Ship(kill, _maps, _world), _window);
             _signIn = new SignInService(_maps.Data, _live, _world, _situation, _settings, _services, _platform.Tokens, TimeProvider.System, _onUiThread, _platform.EveClientId);
+            _fleet = new FleetService(_maps, _live, _world, _situation, _signIn, _settings);
             _travel = new TravelService(_maps, _live, _world, _situation, _signIn, _settings, TimeProvider.System, _onUiThread);
             _scans = new ScanService(_maps.Data, _live, _world, _situation, _navigation, _services, TimeProvider.System, _onUiThread, _settings.Folder);
             _overlays = _platform.Overlays is { } overlays && _overlayHost is not null ? new OverlayService(overlays, _overlayHost, _maps, _live, _world, _situation, _travel, _navigation, _settings, _onUiThread) : null;
-            Shell = MakeShell(_maps, _live, _world, _situation, _alerts, _signIn, _travel, _scans);
+            Shell = MakeShell(_maps, _live, _world, _situation, _alerts, _signIn, _fleet, _travel, _scans);
             Shell.Notice = _settings.LoadProblem;
             Message = "";
             _overlays?.Restore();
@@ -120,6 +122,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         _overlays?.Dispose();
         _scans?.Dispose();
         _travel?.Dispose();
+        _fleet?.Dispose();
         _signIn?.Dispose();
         _alerts?.Dispose();
         _situation?.Dispose();
@@ -130,14 +133,14 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private NameLanguage Names => AppLanguage.Choose(_settings.Current.Language, _systemLanguage).Names;
 
-    private ShellViewModel MakeShell(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, TravelService travel, ScanService scans) => new(maps, live, world, situation, alerts, signIn, travel, scans, _overlays, _navigation, _settings, _services, _platform);
+    private ShellViewModel MakeShell(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, FleetService fleet, TravelService travel, ScanService scans) => new(maps, live, world, situation, alerts, signIn, fleet, travel, scans, _overlays, _navigation, _settings, _services, _platform);
 
     private void UseLanguage() =>
         Strings.Culture = AppLanguage.Choose(_settings.Current.Language, _systemLanguage).Culture;
 
     private async void OnSettingsChanged(AppSettings before)
     {
-        if (_maps is null || _live is null || _world is null || _situation is null || _alerts is null || _signIn is null || _travel is null || _scans is null)
+        if (_maps is null || _live is null || _world is null || _situation is null || _alerts is null || _signIn is null || _fleet is null || _travel is null || _scans is null)
         {
             return;
         }
@@ -153,7 +156,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             // The texts of a view are read once, so make all of them again.
             old.SaveLayout();
-            var shell = MakeShell(_maps, _live, _world, _situation, _alerts, _signIn, _travel, _scans);
+            var shell = MakeShell(_maps, _live, _world, _situation, _alerts, _signIn, _fleet, _travel, _scans);
             shell.Notice = old.Notice;
             Shell = shell;
             old.Dispose();

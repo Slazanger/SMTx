@@ -105,6 +105,11 @@ Read from SMT at commit `8eebc98` (version 1.50). Line numbers refer to that com
 - SLH asks zKillboard about everybody by itself, takes over joins and leaves from the chat log, and hides pilots of the same faction's militia. SMTx does none of these.
 - A directional scan has four columns: type ID, name, type, distance. SLH reads the ID as the name.
 
+## Fleet
+
+- SMT asks for the members if the character is the fleet commander. ESI wants the boss, who can be anybody, so a boss without the command sees nothing and a commander who is not boss gets errors.
+- After losing the command, SMT keeps the last list on the map for good.
+
 ## Storms and hub upgrades
 
 - SMT's storms stop at the border of a region, and are only read once, at the start, from a web page.

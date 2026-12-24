@@ -86,6 +86,69 @@ public sealed class SignInTests
     }
 
     [Fact]
+    public void The_boss_of_a_fleet_sees_its_members_on_the_map()
+    {
+        _web.Put("/universe/names", """[{"id":90000011,"name":"Example Wing","category":"character"},{"id":90000012,"name":"Example Scout","category":"character"}]""");
+        _web.Put("/characters/90000001/fleet", """{"fleet_boss_id":90000001,"fleet_id":77,"role":"squad_member","squad_id":1,"wing_id":1}""");
+        string members = $$"""{"character_id":90000001,"solar_system_id":30000142,"ship_type_id":587},{"character_id":90000011,"solar_system_id":30000142,"ship_type_id":587},{"character_id":90000012,"solar_system_id":30002813,"ship_type_id":670}""";
+        _web.Put("/fleets/77/members", $"[{members}]");
+        var app = Start(allowed: "esi-fleets.read_fleet.v1");
+        var panel = app.Panel<FleetViewModel>("fleet");
+        panel.Appear(true);
+        app.Time.Advance(12);
+
+        Assert.Equal((false, "Members: 3, systems: 2"), (panel.NeedsSignIn, panel.News));
+        Assert.Contains(panel.Items, row => row is { Title: "Example Wing", Side: "Rifter" });
+        var map = app.Maps.Map("map");
+        Assert.Equal([new(FakeNewEden.Jita, "Fleet (1)", "Example Wing"), new FleetMark(FakeNewEden.Tama, "Fleet (1)", "Example Scout")], map.Live.Fleet);
+        Assert.Equal(0, _web.Count("/characters/90000002/fleet")); // not in the game
+
+        panel.Ships = true;
+        Assert.Equal("Example Wing (Rifter)", map.Live.Fleet[0].Lines);
+        app.Situation.LookBack(TimeSpan.FromMinutes(5));
+        Assert.Empty(map.Live.Fleet);
+        app.Situation.LookBack(TimeSpan.Zero);
+
+        // Too many for their names.
+        panel.Names = 1;
+        _web.Put("/fleets/77/members", $$"""[{{members}},{"character_id":90000013,"solar_system_id":30000142,"ship_type_id":587}]""");
+        app.Time.Advance(12);
+        Assert.Equal("Fleet (2)", map.Live.Fleet[0].Lines);
+
+        // Somebody else has the command now.
+        _web.Put("/fleets/77/members", """{"error":"The fleet does not exist or you don't have access to it!"}""", System.Net.HttpStatusCode.NotFound);
+        app.Time.Advance(12);
+        Assert.Equal((Strings.FleetNotBoss, 0, 0), (panel.News, panel.Items.Count, map.Live.Fleet.Length));
+        _web.Put("/characters/90000001/fleet", """{"error":"Character is not in a fleet"}""", System.Net.HttpStatusCode.NotFound);
+        app.Time.Advance(130);
+        Assert.Equal(Strings.FleetNone, panel.News);
+    }
+
+    [Fact]
+    public void Members_of_a_fleet_go_away_when_EVE_does_not_answer()
+    {
+        _web.Put("/characters/90000001/fleet", """{"fleet_boss_id":90000001,"fleet_id":77}""");
+        _web.Put("/fleets/77/members", """[{"character_id":90000011,"solar_system_id":30000142,"ship_type_id":587}]""");
+        var app = Start(allowed: "esi-fleets.read_fleet.v1");
+        app.Time.Advance(12);
+        Assert.Single(app.Maps.Map("map").Live.Fleet);
+        _web.Put("/fleets/77/members", "", System.Net.HttpStatusCode.BadGateway);
+        app.Time.Advance(300);
+        Assert.Empty(app.Maps.Map("map").Live.Fleet);
+        Assert.Equal(Strings.FleetWaiting, app.Panel<FleetViewModel>("fleet").News);
+    }
+
+    [Fact]
+    public void Fleets_are_not_asked_for_without_permission()
+    {
+        var app = Start();
+        var panel = app.Panel<FleetViewModel>("fleet");
+        panel.Appear(true);
+        app.Time.Advance(100);
+        Assert.Equal((true, Strings.FleetNeedsSignIn, 0), (panel.NeedsSignIn, panel.News, _web.Count("/fleet")));
+    }
+
+    [Fact]
     public async Task Signing_out_forgets_everything()
     {
         var app = Start();
@@ -200,10 +263,10 @@ public sealed class SignInTests
         throw new TimeoutException();
     }
 
-    private TestApp Start((string, long, string)[]? known = null, SavedSignIn[]? characters = null) => Start(false, out _, known, characters);
+    private TestApp Start((string, long, string)[]? known = null, SavedSignIn[]? characters = null, string? allowed = null) => Start(false, out _, known, characters, allowed);
 
     /// <summary>Two characters are signed in: one online in Jita, the other offline in Perimeter.</summary>
-    private TestApp Start(bool logs, out LiveSession? session, (string, long, string)[]? known = null, SavedSignIn[]? characters = null)
+    private TestApp Start(bool logs, out LiveSession? session, (string, long, string)[]? known = null, SavedSignIn[]? characters = null, string? allowed = null)
     {
         Presence(FakeLogs.PilotId, true);
         Presence(FakeLogs.OtherId, false);
@@ -222,6 +285,7 @@ public sealed class SignInTests
         // The tokens are checked against the clock, which every fake starts at the same moment.
         _eve = new FakeSso(_web, new ManualTime());
         var settings = new AppSettings { SignIn = characters.Length > 0 ? new SignInSettings(FakeSso.Client, true, characters) : null };
+        _eve.Allowed = allowed is null ? _eve.Allowed : $"""["{FakeSso.Location}","{FakeSso.Online}","{allowed}"]""";
         _eve.Know(known ?? [("refresh-1", FakeLogs.PilotId, Pilot), ("refresh-2", FakeLogs.OtherId, Other)]);
         session = logs ? new LiveSession(_web, settings, _store) : null;
         return session?.App ?? new TestApp(settings, web: _web, tokens: _store);

@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Net;
+using SMTx.Core.Characters;
 using SMTx.Core.Maps;
 using SMTx.Core.Organisations;
 using SMTx.Eve.SignIn;
@@ -16,7 +17,7 @@ public sealed record CharacterPresence(bool IsOnline);
 public sealed class CharacterFeed : IDisposable
 {
     private static readonly TimeSpan BetweenPresence = TimeSpan.FromMinutes(1), OnTheMove = TimeSpan.FromSeconds(5), WithLogs = TimeSpan.FromSeconds(30), WhileOffline = TimeSpan.FromMinutes(10),
-        BetweenStandings = TimeSpan.FromMinutes(10);
+        BetweenStandings = TimeSpan.FromMinutes(10), BetweenFleets = TimeSpan.FromMinutes(1), BetweenMembers = TimeSpan.FromSeconds(10);
 
     private readonly EsiClient _esi;
     private readonly TimeProvider _time;
@@ -29,6 +30,7 @@ public sealed class CharacterFeed : IDisposable
         Location = new(LoadLocationAsync, time, TimeSpan.FromHours(1));
         Presence = new(LoadPresenceAsync, time, TimeSpan.FromHours(24));
         Standings = new(LoadStandingsAsync, time, TimeSpan.FromHours(6));
+        Fleet = new(LoadFleetAsync, time, TimeSpan.FromMinutes(1));
         Presence.Changed += () =>
         {
             // Somebody who has just logged in may be anywhere.
@@ -51,8 +53,12 @@ public sealed class CharacterFeed : IDisposable
 
     public Poll<Standings> Standings { get; }
 
+    /// <summary>Needs <see cref="Scopes.Fleet"/>.</summary>
+    public Poll<Fleet> Fleet { get; }
+
     public void Dispose()
     {
+        Fleet.Dispose();
         Location.Dispose();
         Presence.Dispose();
         Standings.Dispose();
@@ -74,6 +80,36 @@ public sealed class CharacterFeed : IDisposable
         var answer = await _esi.GetAsync($"{Path}/online", EsiJson.Default.OnlineRecord, cancel, Session).ConfigureAwait(false);
         // It holds from now on. ESI may keep the time of the last change, and an hour later the character would seem to be gone.
         return new(new CharacterPresence(answer.Value.Online), _time.GetUtcNow(), Later(answer.Expires, _time.GetUtcNow() + BetweenPresence));
+    }
+
+    private async Task<Loaded<Fleet>> LoadFleetAsync(CancellationToken cancel)
+    {
+        var fleet = await FindAsync($"{Path}/fleet", EsiJson.Default.FleetRecord).ConfigureAwait(false);
+        if (fleet is null)
+        {
+            return Make(new(FleetState.None, []), BetweenFleets);
+        }
+
+        // Only the boss may ask for the members, and that can have become somebody else a moment ago.
+        var members = fleet.FleetBossId != Session.Character.Value ? null
+            : await FindAsync($"/fleets/{fleet.FleetId.ToString(CultureInfo.InvariantCulture)}/members", EsiJson.Default.FleetMemberRecordArray).ConfigureAwait(false);
+        return members is null ? Make(new(FleetState.NotBoss, []), BetweenFleets)
+            : Make(new(FleetState.Boss, [.. members.Select(member => new FleetMember(new(member.CharacterId), new(member.SolarSystemId), new(member.ShipTypeId)))]), BetweenMembers);
+
+        async Task<T?> FindAsync<T>(string path, System.Text.Json.Serialization.Metadata.JsonTypeInfo<T> type)
+            where T : class
+        {
+            try
+            {
+                return (await _esi.GetAsync(path, type, cancel, Session).ConfigureAwait(false)).Value;
+            }
+            catch (SourceException error) when (error.Status == HttpStatusCode.NotFound)
+            {
+                return null;
+            }
+        }
+
+        Loaded<Fleet> Make(Fleet found, TimeSpan wait) => new(found, _time.GetUtcNow(), _time.GetUtcNow() + wait);
     }
 
     private async Task<Loaded<Standings>> LoadStandingsAsync(CancellationToken cancel)

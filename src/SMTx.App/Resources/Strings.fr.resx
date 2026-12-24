@@ -2079,4 +2079,40 @@
   <data name="UpgradeOffline" xml:space="preserve">
     <value>{0} (hors ligne)</value>
   </data>
+  <data name="PanelFleet" xml:space="preserve">
+    <value>Flotte</value>
+  </data>
+  <data name="ColourFleet" xml:space="preserve">
+    <value>Membres de la flotte</value>
+  </data>
+  <data name="SignInFleet" xml:space="preserve">
+    <value>Lire la flotte, pour afficher ses membres sur la carte</value>
+  </data>
+  <data name="FleetHere" xml:space="preserve">
+    <value>Flotte ({0})</value>
+  </data>
+  <data name="FleetCount" xml:space="preserve">
+    <value>Membres : {0}, systèmes : {1}</value>
+  </data>
+  <data name="FleetNeedsSignIn" xml:space="preserve">
+    <value>Pour voir votre flotte, choisissez son autorisation dans le panneau des personnages et reconnectez-vous. Seul le chef d’une flotte peut voir ses membres.</value>
+  </data>
+  <data name="FleetWaiting" xml:space="preserve">
+    <value>Rien n’est encore connu. Un personnage connecté doit être en jeu.</value>
+  </data>
+  <data name="FleetNone" xml:space="preserve">
+    <value>Vos personnages ne sont dans aucune flotte</value>
+  </data>
+  <data name="FleetNotBoss" xml:space="preserve">
+    <value>Vous êtes dans une flotte, mais EVE ne montre les membres qu’à son chef</value>
+  </data>
+  <data name="FleetOnMap" xml:space="preserve">
+    <value>Afficher les membres sur la carte</value>
+  </data>
+  <data name="FleetShips" xml:space="preserve">
+    <value>Avec leurs vaisseaux</value>
+  </data>
+  <data name="FleetNames" xml:space="preserve">
+    <value>Seulement le nombre, si un système compte plus de membres que</value>
+  </data>
 </root>

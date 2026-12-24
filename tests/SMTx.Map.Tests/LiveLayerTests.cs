@@ -122,6 +122,26 @@ public sealed class LiveLayerTests : IDisposable
     }
 
     [Fact]
+    public void The_fleet_has_its_own_colour_beside_the_players_characters()
+    {
+        _navigator.Live = LiveMarks.None with { Characters = [new(Jita, "Example Capsuleer")], Fleet = [new(Jita, "Fleet (2)", "Example One\nExample Two"), new(Perimeter, "Fleet (1)", "Example Three")] };
+        Draw();
+        using var image = _surface.Snapshot();
+        using var pixels = image.PeekPixels();
+        var seen = new HashSet<SKColor>();
+        for (int y = 0; y < image.Height; y++)
+        {
+            for (int x = 0; x < image.Width; x++)
+            {
+                seen.Add(pixels.GetPixelColor(x, y));
+            }
+        }
+
+        Assert.Contains(MapTheme.Dark.Fleet, seen);
+        Assert.Contains(MapTheme.Dark.Character, seen);
+    }
+
+    [Fact]
     public void Hostiles_are_drawn_over_everything_else()
     {
         _navigator.Live = new([new(Jita, IntelAge.Fresh)], [new(Perimeter, "A very long name of an example capsuleer")], []);

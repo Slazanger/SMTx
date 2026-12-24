@@ -32,7 +32,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly OverlayService? _overlays;
     private bool _saidTaken;
 
-    public ShellViewModel(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, TravelService travel, ScanService scans, OverlayService? overlays, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform)
+    public ShellViewModel(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, FleetService fleet, TravelService travel, ScanService scans, OverlayService? overlays, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform)
     {
         (_settings, _overlays) = (settings, overlays);
         Navigation = navigation;
@@ -53,6 +53,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 RouteViewModel.Info(travel, live, maps, navigation, actions),
                 ConnectionsViewModel.Info(travel, live, world, maps, navigation, actions),
                 JumpsViewModel.Info(travel, maps, navigation, actions),
+                FleetViewModel.Info(fleet, signIn, world, maps, navigation, settings),
                 HubsViewModel.Info(scans, world, maps, navigation, actions),
                 SignaturesViewModel.Info(scans, live, maps, navigation, actions),
                 PilotsViewModel.Info(scans, live, world, situation, maps, settings, services),

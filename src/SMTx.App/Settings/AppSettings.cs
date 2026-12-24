@@ -55,7 +55,8 @@ public sealed record AppSettings(
     TravelSettings? Travel = null,
     OverlaySettings? Overlay = null,
     DesktopSettings? Desktop = null,
-    LocalSettings? Local = null)
+    LocalSettings? Local = null,
+    FleetSettings? Fleet = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 1;

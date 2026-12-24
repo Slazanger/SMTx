@@ -91,10 +91,11 @@ internal sealed class TestApp
         Live.CharactersChanged += () => Maps.Follow(Live.ActiveCharacter?.System);
         Alerts = new AlertService(Live, World, Settings, platform ?? Platform.Nothing, notifier, Navigation, system => Maps.Data[system].Name.English, kill => App.World.WorldText.Ship(kill, Maps, World), () => 1);
         SignIn = new SignInService(Maps.Data, Live, World, Situation, Settings, Services, tokens, Time, run => run(), platform?.EveClientId, CallbackPort);
+        Fleet = new FleetService(Maps, Live, World, Situation, SignIn, Settings);
         Travel = new TravelService(Maps, Live, World, Situation, SignIn, Settings, Time, run => run());
         Overlays = platform?.Overlays is { } overlays ? new OverlayService(overlays, OverlayHost, Maps, Live, World, Situation, Travel, Navigation, Settings, run => run()) : null;
         Scans = new ScanService(Maps.Data, Live, World, Situation, Navigation, Services, Time, run => run(), folder);
-        Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, SignIn, Travel, Scans, Overlays, Navigation, Settings, Services, platform ?? Platform.Nothing);
+        Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, SignIn, Fleet, Travel, Scans, Overlays, Navigation, Settings, Services, platform ?? Platform.Nothing);
     }
 
     public static SystemId Jita { get; } = new(30000142);
@@ -116,6 +117,8 @@ internal sealed class TestApp
     public AlertService Alerts { get; }
 
     public SignInService SignIn { get; }
+
+    public FleetService Fleet { get; }
 
     public TravelService Travel { get; }
 

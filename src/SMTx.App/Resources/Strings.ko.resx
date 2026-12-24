@@ -2079,4 +2079,40 @@
   <data name="UpgradeOffline" xml:space="preserve">
     <value>{0}(오프라인)</value>
   </data>
+  <data name="PanelFleet" xml:space="preserve">
+    <value>함대</value>
+  </data>
+  <data name="ColourFleet" xml:space="preserve">
+    <value>함대원</value>
+  </data>
+  <data name="SignInFleet" xml:space="preserve">
+    <value>함대를 읽어 함대원을 지도에 표시</value>
+  </data>
+  <data name="FleetHere" xml:space="preserve">
+    <value>함대 ({0})</value>
+  </data>
+  <data name="FleetCount" xml:space="preserve">
+    <value>함대원: {0}, 항성계: {1}</value>
+  </data>
+  <data name="FleetNeedsSignIn" xml:space="preserve">
+    <value>함대를 보려면 캐릭터 패널에서 권한을 선택하고 다시 로그인하세요. 함대 보스만 함대원을 볼 수 있습니다.</value>
+  </data>
+  <data name="FleetWaiting" xml:space="preserve">
+    <value>아직 정보가 없습니다. 로그인한 캐릭터가 게임에 접속해 있어야 합니다.</value>
+  </data>
+  <data name="FleetNone" xml:space="preserve">
+    <value>내 캐릭터가 함대에 속해 있지 않습니다</value>
+  </data>
+  <data name="FleetNotBoss" xml:space="preserve">
+    <value>함대에 속해 있지만 EVE는 보스에게만 함대원을 보여줍니다</value>
+  </data>
+  <data name="FleetOnMap" xml:space="preserve">
+    <value>함대원을 지도에 표시</value>
+  </data>
+  <data name="FleetShips" xml:space="preserve">
+    <value>함선도 표시</value>
+  </data>
+  <data name="FleetNames" xml:space="preserve">
+    <value>한 항성계의 함대원이 다음보다 많으면 숫자만 표시</value>
+  </data>
 </root>

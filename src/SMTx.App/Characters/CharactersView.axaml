@@ -49,6 +49,7 @@
         <CheckBox IsChecked="{Binding Contacts}"><TextBlock Text="{x:Static res:Strings.SignInContacts}" TextWrapping="Wrap" /></CheckBox>
         <CheckBox IsChecked="{Binding Waypoints}"><TextBlock Text="{x:Static res:Strings.SignInWaypoints}" TextWrapping="Wrap" /></CheckBox>
         <CheckBox IsChecked="{Binding Structures}"><TextBlock Text="{x:Static res:Strings.SignInStructures}" TextWrapping="Wrap" /></CheckBox>
+        <CheckBox IsChecked="{Binding Fleet}"><TextBlock Text="{x:Static res:Strings.SignInFleet}" TextWrapping="Wrap" /></CheckBox>
         <TextBlock Text="{x:Static res:Strings.SignInScopesHint}" TextWrapping="Wrap" Opacity="0.7" />
         <StackPanel Name="ClientPart" Spacing="8" IsVisible="{Binding AsksForClient}">
           <TextBlock Text="{x:Static res:Strings.ClientId}" TextWrapping="Wrap" />

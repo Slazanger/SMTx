@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:chars="using:SMTx.App.Characters"
+             xmlns:world="using:SMTx.App.World"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Characters.FleetView"
+             x:DataType="chars:FleetViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="8" Spacing="8">
+      <TextBlock Name="NewsText" Text="{Binding News}" TextWrapping="Wrap" />
+      <Button Command="{Binding OpenCharactersCommand}" IsVisible="{Binding NeedsSignIn}"><TextBlock Text="{x:Static res:Strings.PanelCharacters}" TextWrapping="Wrap" /></Button>
+      <world:RowList Name="MemberList" Items="{Binding Items}" />
+      <CheckBox IsChecked="{Binding OnMap}"><TextBlock Text="{x:Static res:Strings.FleetOnMap}" TextWrapping="Wrap" /></CheckBox>
+      <StackPanel Spacing="8" IsVisible="{Binding OnMap}">
+        <CheckBox IsChecked="{Binding Ships}"><TextBlock Text="{x:Static res:Strings.FleetShips}" TextWrapping="Wrap" /></CheckBox>
+        <TextBlock Text="{x:Static res:Strings.FleetNames}" TextWrapping="Wrap" />
+        <NumericUpDown Value="{Binding Names}" Minimum="{x:Static chars:FleetViewModel.FewestNames}" Maximum="{x:Static chars:FleetViewModel.MostNames}" FormatString="0"
+                       HorizontalAlignment="Left" MinWidth="140" AutomationProperties.Name="{x:Static res:Strings.FleetNames}" />
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

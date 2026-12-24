@@ -175,6 +175,12 @@ public sealed partial class CharactersViewModel : PanelViewModel
         set => Change(SignIn with { Structures = value });
     }
 
+    public bool Fleet
+    {
+        get => SignIn.Fleet;
+        set => Change(SignIn with { Fleet = value });
+    }
+
     private SignInSettings SignIn => _settings.Current.SignIn ?? new();
 
     [RelayCommand]

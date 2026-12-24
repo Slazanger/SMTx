@@ -51,7 +51,10 @@ public enum WorldParts
 
     /// <summary>Upgrades of sovereignty hubs, from the player. Always there.</summary>
     Hubs = 4096,
-    All = 8191,
+
+    /// <summary>Who is in the fleet. Asked for by the sign-in, not from here.</summary>
+    Fleet = 8192,
+    All = 16383,
 }
 
 /// <summary>

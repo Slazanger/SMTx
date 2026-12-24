@@ -2079,4 +2079,40 @@
   <data name="UpgradeOffline" xml:space="preserve">
     <value>{0} (отключено)</value>
   </data>
+  <data name="PanelFleet" xml:space="preserve">
+    <value>Флот</value>
+  </data>
+  <data name="ColourFleet" xml:space="preserve">
+    <value>Участники флота</value>
+  </data>
+  <data name="SignInFleet" xml:space="preserve">
+    <value>Читать данные флота, чтобы показывать его участников на карте</value>
+  </data>
+  <data name="FleetHere" xml:space="preserve">
+    <value>Флот ({0})</value>
+  </data>
+  <data name="FleetCount" xml:space="preserve">
+    <value>Участников: {0}, систем: {1}</value>
+  </data>
+  <data name="FleetNeedsSignIn" xml:space="preserve">
+    <value>Чтобы видеть свой флот, выберите разрешение на панели персонажей и войдите снова. Участников видит только босс флота.</value>
+  </data>
+  <data name="FleetWaiting" xml:space="preserve">
+    <value>Пока ничего не известно. Персонаж, выполнивший вход, должен быть в игре.</value>
+  </data>
+  <data name="FleetNone" xml:space="preserve">
+    <value>Ваши персонажи не состоят во флоте</value>
+  </data>
+  <data name="FleetNotBoss" xml:space="preserve">
+    <value>Вы во флоте, но EVE показывает участников только его боссу</value>
+  </data>
+  <data name="FleetOnMap" xml:space="preserve">
+    <value>Показывать участников на карте</value>
+  </data>
+  <data name="FleetShips" xml:space="preserve">
+    <value>Вместе с кораблями</value>
+  </data>
+  <data name="FleetNames" xml:space="preserve">
+    <value>Только число, если участников в системе больше</value>
+  </data>
 </root>

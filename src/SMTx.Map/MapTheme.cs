@@ -41,6 +41,7 @@ public sealed record MapTheme
         Hostile = new(0xFFD0202C),
         Clear = new(0xFF2E9E4F),
         Character = new(0xFF00708A),
+        Fleet = new(0xFF6A3FB0),
         DangerZone = new(0xFFE08A00),
         Kill = new(0xFF8A2BE2),
         Route = new(0xFF1F6FEB),
@@ -87,6 +88,8 @@ public sealed record MapTheme
 
     /// <summary>The player's own characters.</summary>
     public SKColor Character { get; init; } = new(0xFF3FE3F0);
+
+    public SKColor Fleet { get; init; } = new(0xFFC9A6FF);
 
     public SKColor DangerZone { get; init; } = new(0xFFFFA62B);
 

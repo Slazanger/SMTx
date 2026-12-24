@@ -76,6 +76,20 @@ public sealed class Situation : IDisposable
         }
     }
 
+    /// <summary>The members of the fleet.</summary>
+    public ImmutableArray<FleetMark> Fleet
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                MakeMarks();
+            }
+        }
+    } = [];
+
     /// <summary>The active character is signed in, so its standings can be known.</summary>
     public bool HasSignedIn
     {
@@ -134,6 +148,7 @@ public sealed class Situation : IDisposable
         Past = moment;
         _live.LookAt(moment);
         LookAtKills();
+        MakeMarks();
         RewindChanged?.Invoke();
     }
 
@@ -203,6 +218,7 @@ public sealed class Situation : IDisposable
             Kills = Marks.Kills.SequenceEqual(kills) ? Marks.Kills : kills,
             Camps = Marks.Camps.SequenceEqual(camps) ? Marks.Camps : camps,
             Gangs = Marks.Gangs.Length == gangs.Length && Marks.Gangs.Zip(gangs).All(pair => pair.First.Pilots == pair.Second.Pilots && pair.First.Path.SequenceEqual(pair.Second.Path)) ? Marks.Gangs : gangs,
+            Fleet = Past is null ? Fleet : [], // nobody knows where they were
             Bookmarks = Marks.Bookmarks.SequenceEqual(bookmarks) ? Marks.Bookmarks : bookmarks,
         };
         if (marks != Marks)

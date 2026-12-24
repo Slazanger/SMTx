@@ -15,6 +15,11 @@ public readonly record struct HostileMark(SystemId System, IntelAge Age, int? Co
 /// <param name="HasWarning">Something happened to them that the player should look at.</param>
 public readonly record struct CharacterMark(SystemId System, string Name, bool IsOnline = true, bool IsActive = false, bool HasWarning = false);
 
+/// <summary>Members of the player's fleet in one system.</summary>
+/// <param name="Short">One line for all of them.</param>
+/// <param name="Lines">What there is room for close by.</param>
+public readonly record struct FleetMark(SystemId System, string Short, string Lines);
+
 /// <param name="Count">Ships and pods that were destroyed lately.</param>
 public readonly record struct KillMark(SystemId System, int Count);
 
@@ -43,6 +48,8 @@ public sealed record LiveMarks(ImmutableArray<HostileMark> Hostiles, ImmutableAr
     public ImmutableArray<GangMark> Gangs { get; init; } = [];
 
     public ImmutableArray<BookmarkMark> Bookmarks { get; init; } = [];
+
+    public ImmutableArray<FleetMark> Fleet { get; init; } = [];
 
     public static LiveMarks None { get; } = new([], [], []);
 }

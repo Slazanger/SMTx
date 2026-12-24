@@ -164,7 +164,7 @@ internal sealed class CharacterLayer : MapLayer
     {
         foreach (var group in _groups)
         {
-            _line.Color = group.IsOnline ? _theme.Character : _theme.ConstellationName;
+            _line.Color = group.IsFleet ? _theme.Fleet : group.IsOnline ? _theme.Character : _theme.ConstellationName;
             _line.StrokeWidth = (group.IsActive ? 2.5f : 1.5f) * _pixel;
             _line.PathEffect = group.IsOnline ? null : _dashes;
             canvas.DrawRoundRect(group.Ring, Corner * _pixel, Corner * _pixel, _line);
@@ -186,7 +186,7 @@ internal sealed class CharacterLayer : MapLayer
         _fill.Dispose();
     }
 
-    protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Live.Characters != now.Live.Characters;
+    protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Live.Characters != now.Live.Characters || before.Live.Fleet != now.Live.Fleet;
 
     protected override void MakeItems(MapFrame frame, SpriteAtlas atlas)
     {
@@ -194,6 +194,8 @@ internal sealed class CharacterLayer : MapLayer
         _dashes = SKPathEffect.CreateDash([4 * _pixel, 3 * _pixel], 0);
         _warning = SKPath.ParseSvgPathData("M0.5 0.08 L0.98 0.92 H0.02 Z");
         float close = DetailLevels.StartOf(DetailLevel.Close, frame.Geometry.Layout);
+        float wide = DetailLevels.StartOf(DetailLevel.WideRegion, frame.Geometry.Layout);
+        var fleet = frame.Live.Fleet.Select(mark => (System: frame.Geometry.Scene.IndexOf(mark.System), Mark: mark)).Where(mark => mark.System >= 0).ToDictionary(mark => mark.System, mark => mark.Mark);
         foreach (var here in frame.Live.Characters.GroupBy(character => frame.Geometry.Scene.IndexOf(character.System)).Where(group => group.Key >= 0))
         {
             // The active one and those in trouble first, because not all may fit.
@@ -207,10 +209,26 @@ internal sealed class CharacterLayer : MapLayer
 
             // Until there is room, one line for all of them.
             var first = all[0] with { HasWarning = all.Any(c => c.HasWarning) };
-            float from = first.IsActive || first.HasWarning ? 0 : DetailLevels.StartOf(DetailLevel.WideRegion, frame.Geometry.Layout);
+            float from = first.IsActive || first.HasWarning ? 0 : wide;
             labels.Add(MakeLabel(frame, all.Count > 1 ? $"{first.Name} +{all.Count - 1}".Trim() : first.Name, first, from, close));
+            if (fleet.Remove(here.Key, out var others))
+            {
+                labels.AddRange(FleetLabels(others));
+            }
+
             _groups.Add(new Group(here.Key, all.Any(c => c.IsActive), all.Any(c => c.IsOnline), [.. labels]));
         }
+
+        foreach (var (system, mark) in fleet)
+        {
+            _groups.Add(new Group(system, false, true, [.. FleetLabels(mark)]) { IsFleet = true });
+        }
+
+        IEnumerable<Label> FleetLabels(FleetMark mark) =>
+        [
+            .. mark.Lines.Split('\n').Select(line => MakeLabel(frame, line, new CharacterMark(mark.System, line), close, float.PositiveInfinity, isFleet: true)),
+            MakeLabel(frame, mark.Short, new CharacterMark(mark.System, mark.Short), wide, close, isFleet: true),
+        ];
     }
 
     protected override void Build(MapFrame frame, bool snap)
@@ -342,7 +360,7 @@ internal sealed class CharacterLayer : MapLayer
         _dashes?.Dispose();
     }
 
-    private static Label MakeLabel(MapFrame frame, string text, CharacterMark character, float from, float until)
+    private static Label MakeLabel(MapFrame frame, string text, CharacterMark character, float from, float until, bool isFleet = false)
     {
         // Names can be turned off. A warning still needs its place.
         bool nothing = text.Length == 0 && !character.HasWarning;
@@ -351,19 +369,28 @@ internal sealed class CharacterLayer : MapLayer
         using var font = frame.Geometry.Text.CreateFont(TextStyle.CardDetail, text, frame.PixelScale);
         var metrics = font.Metrics;
         float capitals = metrics.CapHeight > 0 ? metrics.CapHeight : font.Size * 0.7f;
-        return new Label(character, SKTextBlob.Create(text, font)!, nothing ? SKSize.Empty : new SKSize(size.Width + 8 + (character.HasWarning ? size.Height + 2 : 0), size.Height + 2), capitals, from, until);
+        return new Label(character, SKTextBlob.Create(text, font)!, nothing ? SKSize.Empty : new SKSize(size.Width + 8 + (character.HasWarning ? size.Height + 2 : 0), size.Height + 2), capitals, from, until) { IsFleet = isFleet };
     }
 
     private void DrawLabel(SKCanvas canvas, Label label)
     {
         var (box, character) = (label.Box, label.Character);
-        var colour = character.IsOnline ? _theme.Character : _theme.ConstellationName;
+        var colour = label.IsFleet ? _theme.Fleet : character.IsOnline ? _theme.Character : _theme.ConstellationName;
         float corner = 3 * _pixel;
         _fill.Color = character.IsActive ? colour : _theme.Background;
         canvas.DrawRoundRect(box, corner, corner, _fill);
         _line.Color = colour;
         _line.StrokeWidth = _pixel;
-        canvas.DrawRoundRect(box, corner, corner, _line);
+        if (label.IsFleet)
+        {
+            // A bar instead of a frame, so that colour is not all that tells them from the player's own.
+            _fill.Color = colour;
+            canvas.DrawRect(box.Left, box.Top, 2 * _pixel, box.Height, _fill);
+        }
+        else
+        {
+            canvas.DrawRoundRect(box, corner, corner, _line);
+        }
 
         float left = box.Left + (4 * _pixel);
         if (character.HasWarning)
@@ -393,6 +420,9 @@ internal sealed class CharacterLayer : MapLayer
 
         public bool IsOnline => online;
 
+        /// <summary>Nobody here is the player's own.</summary>
+        public bool IsFleet { get; init; }
+
         public Label[] Labels => labels;
 
         public SKRect Ring { get; set; }
@@ -404,6 +434,8 @@ internal sealed class CharacterLayer : MapLayer
     private sealed class Label(CharacterMark character, SKTextBlob text, SKSize size, float capitals, float from, float until)
     {
         public CharacterMark Character => character;
+
+        public bool IsFleet { get; init; }
 
         public SKTextBlob Text => text;
 

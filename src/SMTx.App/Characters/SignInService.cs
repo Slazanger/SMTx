@@ -21,6 +21,8 @@ public sealed class SignInService : IDisposable
     /// <summary>After this, nobody comes back from the browser any more.</summary>
     private static readonly TimeSpan Patience = TimeSpan.FromMinutes(10);
 
+    private static readonly TimeSpan FleetHolds = TimeSpan.FromMinutes(1.5);
+
     private readonly MapData _map;
     private readonly LiveData _live;
     private readonly WorldData _world;
@@ -84,7 +86,7 @@ public sealed class SignInService : IDisposable
             }
 
             var problems = _characters.Values.Where(character => character.IsLost).Select(character => Strings.Format(Strings.SignInLost, character.Name)).ToList();
-            var status = WorldData.Worst([.. _characters.Values.Where(character => character.Feed is not null).SelectMany(character => new[] { character.Feed!.Presence.Status, character.Feed.Location.Status, character.Feed.Standings.Status })]);
+            var status = WorldData.Worst([.. _characters.Values.Where(character => character.Feed is not null).SelectMany(character => new[] { character.Feed!.Presence.Status, character.Feed.Location.Status, character.Feed.Standings.Status, character.Feed.Fleet.Status })]);
             return problems.Count == 0 ? status : status with { State = SourceState.Unavailable, Problem = string.Join('\n', problems.Append(status.Problem).OfType<string>()) };
         }
     }
@@ -99,6 +101,19 @@ public sealed class SignInService : IDisposable
     internal IEnumerable<(string Name, EsiSession Session)> Allowing(string scope) => _characters.Values
         .Where(character => !character.IsLost && character.Feed?.Session.Allowed?.Contains(scope) == true).Select(character => (character.Name, character.Feed!.Session));
 
+    /// <summary>Some character is signed in and allowed the app to read its fleet.</summary>
+    public bool MayReadFleet => Allowing(Scopes.Fleet).Any();
+
+    /// <summary>The fleet of the active character, or of another one that knows its members. Null while nothing is known.</summary>
+    public Fleet? Fleet { get; private set; }
+
+    /// <summary>The settings may want something else now.</summary>
+    public void Look()
+    {
+        Refresh();
+        Tell();
+    }
+
     /// <summary>EVE no longer accepts the sign-in, or it could not be read, so the player has to do it again.</summary>
     public bool IsLost(CharacterId? id) => id is { } character && _characters.TryGetValue(character, out var found) && found.IsLost;
 
@@ -110,7 +125,7 @@ public sealed class SignInService : IDisposable
             return;
         }
 
-        string[] scopes = [.. Scopes.Always, .. Settings.Contacts ? Scopes.Standings : [], .. Settings.Waypoints ? [Scopes.Waypoints] : (string[])[], .. Settings.Structures ? Scopes.Structures : []];
+        string[] scopes = [.. Scopes.Always, .. Settings.Contacts ? Scopes.Standings : [], .. Settings.Waypoints ? [Scopes.Waypoints] : (string[])[], .. Settings.Structures ? Scopes.Structures : [], .. Settings.Fleet ? [Scopes.Fleet] : (string[])[]];
         var pages = new SignInPages(Strings.SignInPageDone, Strings.SignInPageFailed);
         using var cancel = _signingIn = new CancellationTokenSource(Patience, _time);
         Problem = null;
@@ -291,12 +306,14 @@ public sealed class SignInService : IDisposable
             character.IsLost = true;
             feed.Presence.Want(false);
             feed.Location.Want(false);
+            feed.Fleet.Want(false);
             Refresh();
             Tell();
         });
         feed.Presence.Changed += () => OnUi(() => Look(character, feed));
         feed.Location.Changed += () => OnUi(() => Look(character, feed));
         feed.Standings.Changed += () => OnUi(() => Look(character, feed));
+        feed.Fleet.Changed += () => OnUi(() => Look(character, feed));
         feed.Presence.Want(true);
         feed.Location.Want(true);
         Refresh();
@@ -330,7 +347,7 @@ public sealed class SignInService : IDisposable
         }
     }
 
-    /// <summary>Contacts are asked for the active character only, and only while a map shows standings.</summary>
+    /// <summary>Contacts are asked for the active character only, and only while a map shows standings. Fleets are asked for all who are in the game, because the boss can be any of them.</summary>
     private void Refresh()
     {
         if (_disposed)
@@ -340,11 +357,17 @@ public sealed class SignInService : IDisposable
 
         var active = _live.ActiveCharacter?.Id is { } id ? _characters.GetValueOrDefault(id) : null;
         bool wanted = _world.IsUsed(WorldParts.Standings);
+        bool fleet = (_settings.Current.Fleet ?? new()).OnMap || _world.IsUsed(WorldParts.Fleet);
         foreach (var character in _characters.Values)
         {
             character.Feed?.Standings.Want(wanted && character == active && !character.IsLost);
+            character.Feed?.Fleet.Want(fleet && !character.IsLost && character.Feed.Presence.Value is { IsOnline: true } && character.Feed.Session.Allowed?.Contains(Scopes.Fleet) == true);
         }
 
+        // Where they were a while ago says nothing.
+        var fleets = _characters.Values.Where(character => character.Feed?.Fleet is { Status.State: not SourceState.Off, Last: { } last } && _time.GetUtcNow() - last.Time <= FleetHolds)
+            .OrderByDescending(character => character.Feed!.Fleet.Value!.State == FleetState.Boss).ThenByDescending(character => character == active);
+        Fleet = fleets.FirstOrDefault()?.Feed!.Fleet.Value;
         _situation.HasSignedIn = active is { IsLost: false };
         _situation.Standings = active is { IsLost: false } ? active.Feed?.Standings.Value : null;
     }

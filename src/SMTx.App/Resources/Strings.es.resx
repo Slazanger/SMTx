@@ -2079,4 +2079,40 @@
   <data name="UpgradeOffline" xml:space="preserve">
     <value>{0} (desconectada)</value>
   </data>
+  <data name="PanelFleet" xml:space="preserve">
+    <value>Flota</value>
+  </data>
+  <data name="ColourFleet" xml:space="preserve">
+    <value>Miembros de la flota</value>
+  </data>
+  <data name="SignInFleet" xml:space="preserve">
+    <value>Leer la flota, para mostrar a sus miembros en el mapa</value>
+  </data>
+  <data name="FleetHere" xml:space="preserve">
+    <value>Flota ({0})</value>
+  </data>
+  <data name="FleetCount" xml:space="preserve">
+    <value>Miembros: {0}, sistemas: {1}</value>
+  </data>
+  <data name="FleetNeedsSignIn" xml:space="preserve">
+    <value>Para ver tu flota, elige su permiso en el panel de personajes y vuelve a iniciar sesión. Solo el jefe de una flota puede ver a sus miembros.</value>
+  </data>
+  <data name="FleetWaiting" xml:space="preserve">
+    <value>Aún no se sabe nada. Un personaje con sesión iniciada debe estar en el juego.</value>
+  </data>
+  <data name="FleetNone" xml:space="preserve">
+    <value>Tus personajes no están en ninguna flota</value>
+  </data>
+  <data name="FleetNotBoss" xml:space="preserve">
+    <value>Estás en una flota, pero EVE solo muestra los miembros a su jefe</value>
+  </data>
+  <data name="FleetOnMap" xml:space="preserve">
+    <value>Mostrar a los miembros en el mapa</value>
+  </data>
+  <data name="FleetShips" xml:space="preserve">
+    <value>Con sus naves</value>
+  </data>
+  <data name="FleetNames" xml:space="preserve">
+    <value>Solo el número, si en un sistema hay más miembros que</value>
+  </data>
 </root>
