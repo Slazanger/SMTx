@@ -4,13 +4,18 @@ using SkiaSharp;
 using SMTx.App.Alerts;
 using SMTx.App.Live;
 using SMTx.App.Panels;
+using SMTx.App.Preferences;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.Sharing;
 using SMTx.App.World;
+using SMTx.Core.Maps;
 using SMTx.Map;
 
 namespace SMTx.App.Maps;
+
+/// <summary>A sign or colour of the map with its meaning.</summary>
+public sealed record LegendItem(string Name, IReadOnlyList<MarkerPicture> Icons);
 
 /// <summary>A subject and a ground that the player saved.</summary>
 public sealed record OwnLens(string Name, IRelayCommand Show, IRelayCommand Remove);
@@ -40,6 +45,7 @@ public sealed partial class MapViewModel : PanelViewModel
         situation.StandingsChanged += Refresh;
         live.Ticked += OnTicked;
         settings.Changed += OnSettingsChanged;
+        maps.OwnerPicked += OnOwnerPicked;
         Navigator.FollowingChanged += OnFollowingChanged;
         OnDispose(() =>
         {
@@ -50,6 +56,7 @@ public sealed partial class MapViewModel : PanelViewModel
             situation.StandingsChanged -= Refresh;
             live.Ticked -= OnTicked;
             settings.Changed -= OnSettingsChanged;
+            maps.OwnerPicked -= OnOwnerPicked;
             Navigator.FollowingChanged -= OnFollowingChanged;
         });
 
@@ -87,10 +94,29 @@ public sealed partial class MapViewModel : PanelViewModel
             {
                 OnPropertyChanged(nameof(OwnLenses));
             }
+
+            if (before.Markers != settings.Current.Markers)
+            {
+                OnPropertyChanged(nameof(Legend));
+            }
+        }
+
+        void OnOwnerPicked()
+        {
+            if (maps.PickedOwner is not null && IsActive)
+            {
+                Look = Look with { Ground = GroundKind.Owner };
+            }
+
+            Refresh();
         }
 
         void OnFollowingChanged() => OnPropertyChanged(nameof(IsFollowing));
-        void OnThemeChanged() => OnPropertyChanged(nameof(Theme));
+        void OnThemeChanged()
+        {
+            OnPropertyChanged(nameof(Theme));
+            OnPropertyChanged(nameof(Legend));
+        }
     }
 
     public static PanelInfo Info(MapWorkspace maps, LiveData live, WorldData world, Situation situation, SystemActions actions, SettingsService settings, bool canFollow) => new(
@@ -189,6 +215,24 @@ public sealed partial class MapViewModel : PanelViewModel
         _ => Strings.GroundNoneHint,
     };
 
+    /// <summary>The one owner that the ground is about, if the player picked one.</summary>
+    public string? PickedOwner => Look.Ground == GroundKind.Owner && _maps.PickedOwner is { } owner
+        ? Strings.Format(Strings.OnlyOwner, _world.NameOf(owner) ?? _maps.Name(new FactionId((int)owner)) ?? Strings.UnknownName) : null;
+
+    [RelayCommand]
+    private void ShowAllOwners() => _maps.PickOwner(null);
+
+    /// <summary>What the signs and colours on the map mean: the markers that are on, and the lines and live marks.</summary>
+    public IReadOnlyList<LegendItem> Legend =>
+    [
+        .. MarkerChoice.All(_settings).Where(marker => marker.IsOn).Select(marker => new LegendItem(marker.Name, marker.Icons)),
+        .. ThemeColours.All.Where(colour => InLegend.Contains(colour.Key)).Select(colour => new LegendItem(colour.Name(), [new(Swatch, colour.Get(Theme))])),
+    ];
+
+    private const string Swatch = "M0 7 H24 V17 H0 Z";
+
+    private static readonly string[] InLegend = ["gate", "constellationGate", "regionGate", "hostile", "clear", "character", "fleet", "kill", "route", "bridge", "wormhole", "reach", "dangerZone"];
+
     /// <summary>Why something that was chosen is not there. Null if everything is.</summary>
     public string? Problem => _lenses.Problem(Look);
 
@@ -244,6 +288,7 @@ public sealed partial class MapViewModel : PanelViewModel
         _looked = _world.Now;
         Navigator.Lens = _lenses.Make(Look, Navigator.Lens);
         OnPropertyChanged(nameof(Problem));
+        OnPropertyChanged(nameof(PickedOwner));
     }
 
     private SKPoint Middle => new(Navigator.View.Width / 2, Navigator.View.Height / 2);

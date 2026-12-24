@@ -63,7 +63,7 @@ public static class WorldText
     };
 
     public static string State(Campaign campaign, DateTimeOffset now) => !campaign.HasStarted(now) ? Strings.Format(Strings.StartsIn, Length(campaign.Start - now), Eve(campaign.Start))
-        : campaign.DefenderScore is { } score ? Strings.Format(Strings.CampaignScore, Percent(score))
+        : campaign.DefenderScore is { } score ? $"{Strings.Format(Strings.CampaignScore, Percent(score))}\n{Strings.Format(Strings.CampaignNodes, campaign.NodesToWin, campaign.NodesToDefend)}"
         : Strings.CampaignRunning;
 
     public static string Of(IncursionState state) => state switch

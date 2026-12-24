@@ -2226,4 +2226,19 @@
   <data name="SmtBeacons" xml:space="preserve">
     <value>Cyno beacons</value>
   </data>
+  <data name="CampaignNodes" xml:space="preserve">
+    <value>About {0} more nodes for the attackers, {1} for the defender</value>
+  </data>
+  <data name="Legend" xml:space="preserve">
+    <value>Legend</value>
+  </data>
+  <data name="OnlyOwner" xml:space="preserve">
+    <value>Only {0}</value>
+  </data>
+  <data name="AllOwners" xml:space="preserve">
+    <value>Show all owners again</value>
+  </data>
+  <data name="PickOwner" xml:space="preserve">
+    <value>Only these on the map</value>
+  </data>
 </root>

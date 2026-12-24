@@ -2226,4 +2226,19 @@
   <data name="SmtBeacons" xml:space="preserve">
     <value>诱导信标</value>
   </data>
+  <data name="CampaignNodes" xml:space="preserve">
+    <value>大约还需节点：进攻方 {0}，防守方 {1}</value>
+  </data>
+  <data name="Legend" xml:space="preserve">
+    <value>图例</value>
+  </data>
+  <data name="OnlyOwner" xml:space="preserve">
+    <value>仅 {0}</value>
+  </data>
+  <data name="AllOwners" xml:space="preserve">
+    <value>重新显示所有所有者</value>
+  </data>
+  <data name="PickOwner" xml:space="preserve">
+    <value>地图上仅显示它们</value>
+  </data>
 </root>

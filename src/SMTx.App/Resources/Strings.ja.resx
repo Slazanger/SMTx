@@ -2226,4 +2226,19 @@
   <data name="SmtBeacons" xml:space="preserve">
     <value>サイノビーコン</value>
   </data>
+  <data name="CampaignNodes" xml:space="preserve">
+    <value>必要なノード数の目安: 攻撃側 {0}、防衛側 {1}</value>
+  </data>
+  <data name="Legend" xml:space="preserve">
+    <value>凡例</value>
+  </data>
+  <data name="OnlyOwner" xml:space="preserve">
+    <value>{0} のみ</value>
+  </data>
+  <data name="AllOwners" xml:space="preserve">
+    <value>すべての所有者を再び表示</value>
+  </data>
+  <data name="PickOwner" xml:space="preserve">
+    <value>マップにこれだけ表示</value>
+  </data>
 </root>

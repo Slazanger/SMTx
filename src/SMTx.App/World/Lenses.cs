@@ -142,8 +142,8 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
         var now = situation.Moment;
         return kind switch
         {
-            GroundKind.Owner => claims.Where(claim => claim.Alliance is not null || claim.Faction is not null)
-                .Select(claim => new GroundMark(claim.System, LensColours.OfOwner(claim.Alliance?.Value ?? claim.Faction!.Value.Value).WithAlpha(Weak))),
+            GroundKind.Owner => claims.Select(claim => (claim.System, Owner: claim.Alliance?.Value ?? claim.Faction?.Value)).Where(claim => claim.Owner is not null && (maps.PickedOwner is null || claim.Owner == maps.PickedOwner))
+                .Select(claim => new GroundMark(claim.System, LensColours.OfOwner(claim.Owner!.Value).WithAlpha(maps.PickedOwner is null ? Weak : Strong))),
             GroundKind.Standings when situation.Standings is { } standings => claims.Where(claim => claim.Alliance is not null)
                 .Select(claim => (claim.System, Level: Standings.LevelOf(standings.Of(claim.Alliance, claim.Corporation))))
                 .Select(claim => new GroundMark(claim.System, LensColours.OfStanding(claim.Level - StandingLevel.Neutral).WithAlpha(claim.Level is StandingLevel.Terrible or StandingLevel.Excellent ? Strong : Weak))),

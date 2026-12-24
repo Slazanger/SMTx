@@ -2226,4 +2226,19 @@
   <data name="SmtBeacons" xml:space="preserve">
     <value>사이노 비컨</value>
   </data>
+  <data name="CampaignNodes" xml:space="preserve">
+    <value>필요한 노드 약: 공격 측 {0}, 방어 측 {1}</value>
+  </data>
+  <data name="Legend" xml:space="preserve">
+    <value>범례</value>
+  </data>
+  <data name="OnlyOwner" xml:space="preserve">
+    <value>{0}만</value>
+  </data>
+  <data name="AllOwners" xml:space="preserve">
+    <value>모든 소유자 다시 표시</value>
+  </data>
+  <data name="PickOwner" xml:space="preserve">
+    <value>지도에 이것만 표시</value>
+  </data>
 </root>

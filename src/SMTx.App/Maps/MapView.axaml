@@ -1,6 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:maps="using:SMTx.App.Maps"
+             xmlns:prefs="using:SMTx.App.Preferences"
+             xmlns:app="using:SMTx.App"
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.Maps.MapView"
              x:DataType="maps:MapViewModel">
@@ -39,6 +41,41 @@
             </StackPanel>
           </Flyout>
         </Button.Flyout>
+      </Button>
+      <Button Name="LegendButton" Content="{x:Static res:Strings.Legend}">
+        <Button.Flyout>
+          <Flyout>
+            <ScrollViewer MaxHeight="480">
+              <StackPanel Spacing="6" MaxWidth="300">
+                <TextBlock Text="{Binding Lens}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding LensHint}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Ground}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding GroundHint}" TextWrapping="Wrap" />
+                <ItemsControl ItemsSource="{Binding Legend}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="maps:LegendItem">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="0,2">
+                        <ItemsControl ItemsSource="{Binding Icons}" VerticalAlignment="Center">
+                          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                          <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="prefs:MarkerPicture">
+                              <Path Width="16" Height="16" Stretch="Uniform" Data="{Binding Path, Converter={x:Static app:Converters.Icon}}"
+                                    Fill="{Binding Colour, Converter={x:Static app:Converters.Brush}}" Stroke="#80000000" StrokeThickness="0.5" />
+                            </DataTemplate>
+                          </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </StackPanel>
+            </ScrollViewer>
+          </Flyout>
+        </Button.Flyout>
+      </Button>
+      <Button Name="OwnerButton" Command="{Binding ShowAllOwnersCommand}" ToolTip.Tip="{x:Static res:Strings.AllOwners}" IsVisible="{Binding PickedOwner, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Text="{Binding PickedOwner}" TextWrapping="Wrap" />
       </Button>
       <TextBlock Name="ProblemText" Text="{Binding Problem}" Opacity="0.8" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Name="RegionText" Text="{Binding #Map.RegionName}" FontWeight="SemiBold" VerticalAlignment="Center" />

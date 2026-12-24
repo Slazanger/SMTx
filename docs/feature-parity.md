@@ -11,14 +11,14 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Exits to neighbouring regions | 1 | done: labels at the gate instead of the neighbour's systems |
 | Zoom levels, with a fixed place for each kind of mark (new) | 1 | done for the marks that exist |
 | Lenses: intel (2), ratting and sovereignty (3), travel (4), saved custom lenses, extra value as text or background colour (new) | 2-6 | done: the lenses, the background, and views that the player saves under a name. The extra value is the background or the second line of a card; it cannot be chosen freely as text |
-| Constellation layer: names, borders, highlight, search and totals (new) | 1, totals 3 | done, without totals |
+| Constellation layer: names, borders, highlight, search and totals (new) | 1, totals 3 | done: the totals are those of the chosen lens |
 | Yasna Zakh map | 1 | done: a region like the others |
 | Regions overview | 1 | done: one click opens a region |
 | Security colouring, true security, simple view | 1 | done |
 | Static markers: stations, ice belts, Jove observatories, points of interest, Triglavian and EDENCOM systems | 1 | done |
 | System details: everything about the selected system, in a panel (SMT has a popup) | 1, grows with each phase | done for phase 1 |
 | Marker for blue A0 stars | 1 | done: from CCP's export, which gives the same systems as SMT's list |
-| Map legend | - | open: the preferences show every marker with its meaning |
+| Map legend | 6 | done: a button on each map explains its lens, its background, and the markers and colours in use |
 | Right-click menu: copy name, in-game link, Dotlan, zKillboard, show in universe | 1 | done: also selects the system |
 | Custom colour schemes | 1 | done: several of the player's own |
 | **Characters and intel** | | |
@@ -35,8 +35,8 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Location and online status from ESI | 3 | wip: built, works beside the logs, not yet tried with a real character. Logs count first because they are quicker |
 | Kills, pods, NPC kills and jumps on the map | 3 | done: as lenses, with totals for each constellation. One value at a time ([decision 0004](decisions/0004-map-information-density.md)) |
 | NPC kill change | 3 | done: from ESI's own hours instead of Dotlan, so it needs the app to have run for an hour |
-| Sovereignty owner, standings, ADM, vulnerability timers | 3 | done, standings not yet tried with a real character. The list of owners is in the sovereignty panel instead of on the map. Open: highlighting all systems of an alliance, and the average standing of a region in the regions overview |
-| Sovereignty campaigns | 3 | done. Left out: nodes still needed by each side, which SMT works out from the score |
+| Sovereignty owner, standings, ADM, vulnerability timers | 3 | done, standings not yet tried with a real character. The list of owners is in the sovereignty panel instead of on the map. A button there leaves only one owner on the map. The regions overview shows the average standing where it is not near zero |
+| Sovereignty campaigns | 3 | done: with about how many nodes each side still needs, worked out from the score as in SMT |
 | Faction warfare (a map filter, replacing SMT's two warzone maps) and incursions | 3 | done |
 | zKillboard feed, panel and map markers | 3 | done. Losses to computer players are left out, because they say nothing about danger from players. SMT shows them |
 | Server status and EVE time | 3 | done: with each source's own state beside it |
@@ -62,7 +62,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | **App** | | |
 | Dockable panels, saved layout, reset | 1 | done |
 | Every language of CCP's export: English, German, Spanish, French, Japanese, Korean, Russian, Simplified Chinese (SMT has two) | 1, then with each feature | done. The app's own texts still need checking by native speakers |
-| Preferences | 1 on, with each feature | wip: map, reports and characters, colours, text size and language |
+| Preferences | 1 on, with each feature | done: map, window, reports, characters, sign-in, colours, text size and language. Alerts, overlays and the fleet have theirs in their own panels |
 | Text size; turn off route and jump bridge animations | 1, animations 4 | done: the dots on jump bridges are off by default, so that the map can rest |
 | Full screen | 1 | done |
 | Always on top, minimise and close to tray | 6 | done: for the main window. Closing to the tray no longer needs minimising to it. In the tray everything goes on and overlays stay open; "Quit" in both menus ends the app. A desktop without a tray (plain GNOME) says so. Looked at on Windows only |
@@ -75,7 +75,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 
 | Feature | Phase | Status |
 |---|---|---|
-| Quick command box: one shortcut to find a system, change lens or set a destination. Commands arrive with their features | 1 on | wip: finds places, opens panels, changes lens, layout and text size |
+| Quick command box: one shortcut to find a system, change lens or set a destination. Commands arrive with their features | 1 on | done: finds places, opens panels, changes lens, background, layout and text size, pastes, and sets the selected system as destination or waypoint |
 | Data status: whether logs, ESI, zKillboard and EVE-Scout are working, and how old their data is | 2, grows with each source | done for the logs, ESI, zKillboard and insurgencies |
 | First-run setup: find the log folder, choose intel channels, and test that a message arrives | 2 | done |
 | Spoken alerts, such as "three hostiles, two jumps" | 2 | done on Windows, in languages that have a voice installed. Untested on macOS and Linux |

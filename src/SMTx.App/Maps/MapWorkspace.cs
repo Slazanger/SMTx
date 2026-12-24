@@ -124,6 +124,17 @@ public sealed class MapWorkspace
 
     public string Active => _active;
 
+    /// <summary>The alliance or faction whose systems alone the maps colour by owner. Null for all. Not saved.</summary>
+    public long? PickedOwner { get; private set; }
+
+    public event Action? OwnerPicked;
+
+    public void PickOwner(long? owner)
+    {
+        PickedOwner = owner;
+        OwnerPicked?.Invoke();
+    }
+
     public void SaveViews() => _settings.Change(settings => _maps.Aggregate(settings, (current, map) =>
         current.WithMap(map.Key, new SavedMap(map.Value.LayoutKind, map.Value.Camera.Centre.X, map.Value.Camera.Centre.Y, map.Value.IsPlaced ? map.Value.Camera.Scale : 0, map.Value.IsFollowing,
             LookOf(map.Key).Lens, LookOf(map.Key).Ground))));

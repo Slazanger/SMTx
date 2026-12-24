@@ -22,6 +22,15 @@ public sealed record TextSizeChoice(float Size)
 /// <summary>A kind of marker that can be turned off.</summary>
 public sealed class MarkerChoice(SettingsService settings, SystemMarkers marker, string name, params MarkerIcon[] icons) : ObservableObject
 {
+    public static IReadOnlyList<MarkerChoice> All(SettingsService settings) =>
+    [
+        new(settings, SystemMarkers.PointsOfInterest, Strings.MarkerPoints, MarkerIcon.MarketHub, MarkerIcon.PointOfInterest, MarkerIcon.JoveGate),
+        new(settings, SystemMarkers.Invasion, Strings.MarkerInvasion, MarkerIcon.Triglavian, MarkerIcon.Edencom),
+        new(settings, SystemMarkers.JoveObservatories, Strings.MarkerObservatories, MarkerIcon.JoveObservatory),
+        new(settings, SystemMarkers.BlueStars, Strings.MarkerBlueStars, MarkerIcon.BlueStar),
+        new(settings, SystemMarkers.IceBelts, Strings.MarkerIce, MarkerIcon.IceBelt),
+    ];
+
     public string Name => name;
 
     public IReadOnlyList<MarkerPicture> Icons { get; } = [.. icons.Select(icon => new MarkerPicture(MarkerShapes.PathOf(icon), MapTheme.Of(icon)))];
@@ -75,13 +84,7 @@ public sealed partial class PreferencesViewModel : PanelViewModel
         MayNotStayOnTop = platform.Overlays?.Support.StaysOnTop == false;
         Languages = [new(null, Strings.LanguageSystem), .. AppLanguage.All.Select(language => new LanguageChoice(language.Code, language.Name))];
         Markers =
-        [
-            new(settings, SystemMarkers.PointsOfInterest, Strings.MarkerPoints, MarkerIcon.MarketHub, MarkerIcon.PointOfInterest, MarkerIcon.JoveGate),
-            new(settings, SystemMarkers.Invasion, Strings.MarkerInvasion, MarkerIcon.Triglavian, MarkerIcon.Edencom),
-            new(settings, SystemMarkers.JoveObservatories, Strings.MarkerObservatories, MarkerIcon.JoveObservatory),
-            new(settings, SystemMarkers.BlueStars, Strings.MarkerBlueStars, MarkerIcon.BlueStar),
-            new(settings, SystemMarkers.IceBelts, Strings.MarkerIce, MarkerIcon.IceBelt),
-        ];
+            MarkerChoice.All(settings);
         Colours = [.. ThemeColours.All.Select(colour => new ColourChoice(colour, () => Scheme.Theme, ChangeColour))];
         settings.Changed += OnSettingsChanged;
         OnDispose(() => settings.Changed -= OnSettingsChanged);

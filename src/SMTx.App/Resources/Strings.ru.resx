@@ -2226,4 +2226,19 @@
   <data name="SmtBeacons" xml:space="preserve">
     <value>Цино-маяки</value>
   </data>
+  <data name="CampaignNodes" xml:space="preserve">
+    <value>Осталось узлов, примерно: атакующим {0}, защитнику {1}</value>
+  </data>
+  <data name="Legend" xml:space="preserve">
+    <value>Обозначения</value>
+  </data>
+  <data name="OnlyOwner" xml:space="preserve">
+    <value>Только {0}</value>
+  </data>
+  <data name="AllOwners" xml:space="preserve">
+    <value>Снова показать всех владельцев</value>
+  </data>
+  <data name="PickOwner" xml:space="preserve">
+    <value>Только их на карте</value>
+  </data>
 </root>

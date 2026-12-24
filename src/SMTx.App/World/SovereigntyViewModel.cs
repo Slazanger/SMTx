@@ -131,7 +131,8 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
             ticker is null ? name : $"[{ticker}] {name}", first.Alliance is not null && _situation.Standings is not null ? $"{Strings.GroundStandings}: {WorldText.Of(standing)}" : "",
             LensColours.OfOwner(first.Alliance?.Value ?? first.Faction!.Value.Value), new RelayCommand(() => _navigation.ShowSystem(first.System)), Strings.Format(Strings.SystemCount, claims.Count),
             first.Alliance is null ? null : Strings.OpenZKillboard,
-            first.Alliance is { } alliance ? new AsyncRelayCommand(() => _services.OpenAsync(new Uri($"https://zkillboard.com/alliance/{alliance.Value}/"))) : null);
+            first.Alliance is { } alliance ? new AsyncRelayCommand(() => _services.OpenAsync(new Uri($"https://zkillboard.com/alliance/{alliance.Value}/"))) : null,
+            PickName: Strings.PickOwner, Pick: new RelayCommand(() => _maps.PickOwner(first.Alliance?.Value ?? first.Faction!.Value.Value)));
     }
 
     private Row Make(Campaign campaign, DateTimeOffset now)

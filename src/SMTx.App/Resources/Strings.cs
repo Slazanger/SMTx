@@ -1494,6 +1494,16 @@ public static class Strings
 
     public static string SmtBeacons => Get();
 
+    public static string CampaignNodes => Get();
+
+    public static string Legend => Get();
+
+    public static string OnlyOwner => Get();
+
+    public static string AllOwners => Get();
+
+    public static string PickOwner => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

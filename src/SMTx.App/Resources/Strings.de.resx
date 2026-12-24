@@ -2226,4 +2226,19 @@
   <data name="SmtBeacons" xml:space="preserve">
     <value>Cyno-Leuchtfeuer</value>
   </data>
+  <data name="CampaignNodes" xml:space="preserve">
+    <value>Noch etwa {0} Knoten für die Angreifer, {1} für den Verteidiger</value>
+  </data>
+  <data name="Legend" xml:space="preserve">
+    <value>Legende</value>
+  </data>
+  <data name="OnlyOwner" xml:space="preserve">
+    <value>Nur {0}</value>
+  </data>
+  <data name="AllOwners" xml:space="preserve">
+    <value>Wieder alle Besitzer zeigen</value>
+  </data>
+  <data name="PickOwner" xml:space="preserve">
+    <value>Nur diese auf der Karte</value>
+  </data>
 </root>

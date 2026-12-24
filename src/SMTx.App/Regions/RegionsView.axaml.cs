@@ -64,20 +64,11 @@ public sealed partial class RegionsView : UserControl
             Canvas.SetTop(back, item.Y);
             Boxes.Children.Add(back);
             Boxes.Children.Add(box);
-            if (item.Empire is { } empire)
-            {
-                var stripe = new Border
-                {
-                    Width = 6,
-                    Height = RegionsLayout.BoxHeight,
-                    CornerRadius = new CornerRadius(3, 0, 0, 3),
-                    Background = new SolidColorBrush(Color.FromRgb(empire.Red, empire.Green, empire.Blue)),
-                    IsHitTestVisible = false,
-                };
-                Canvas.SetLeft(stripe, item.X);
-                Canvas.SetTop(stripe, item.Y);
-                Boxes.Children.Add(stripe);
-            }
+            var stripe = new Border { Width = 6, Height = RegionsLayout.BoxHeight, CornerRadius = new CornerRadius(3, 0, 0, 3), IsHitTestVisible = false };
+            stripe.Bind(Border.BackgroundProperty, CompiledBinding.Create((RegionItem i) => i.Edge, item, converter: Converters.Brush));
+            Canvas.SetLeft(stripe, item.X);
+            Canvas.SetTop(stripe, item.Y);
+            Boxes.Children.Add(stripe);
         }
     }
 
@@ -97,11 +88,10 @@ public sealed partial class RegionsView : UserControl
     {
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
         texts.Children.Add(new TextBlock { Text = item.Name, FontSize = NameSize, FontWeight = FontWeight.SemiBold, TextAlignment = TextAlignment.Center });
-        if (item.Faction is { } faction)
-        {
-            texts.Children.Add(new TextBlock { Text = faction, FontSize = FactionSize, Opacity = 0.7, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis });
-        }
-
+        var detail = new TextBlock { FontSize = FactionSize, Opacity = 0.7, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
+        detail.Bind(TextBlock.TextProperty, CompiledBinding.Create((RegionItem i) => i.Detail, item));
+        detail.Bind(IsVisibleProperty, CompiledBinding.Create((RegionItem i) => i.Detail, item, converter: Avalonia.Data.Converters.ObjectConverters.IsNotNull));
+        texts.Children.Add(detail);
         return texts;
     }
 }

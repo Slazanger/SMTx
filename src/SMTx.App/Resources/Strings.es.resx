@@ -2226,4 +2226,19 @@
   <data name="SmtBeacons" xml:space="preserve">
     <value>Balizas cinosurales</value>
   </data>
+  <data name="CampaignNodes" xml:space="preserve">
+    <value>Faltan unos {0} nodos para los atacantes, {1} para el defensor</value>
+  </data>
+  <data name="Legend" xml:space="preserve">
+    <value>Leyenda</value>
+  </data>
+  <data name="OnlyOwner" xml:space="preserve">
+    <value>Solo {0}</value>
+  </data>
+  <data name="AllOwners" xml:space="preserve">
+    <value>Volver a mostrar todos los propietarios</value>
+  </data>
+  <data name="PickOwner" xml:space="preserve">
+    <value>Solo estos en el mapa</value>
+  </data>
 </root>

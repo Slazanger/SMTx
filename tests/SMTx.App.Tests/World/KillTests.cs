@@ -179,6 +179,16 @@ public sealed class KillTests
         owner.Open!.Execute(null);
         Assert.Equal("https://zkillboard.com/alliance/99000001/", app.Services.Opened?.ToString());
 
+        // The maps can be about this one alone.
+        var map = app.Panel<MapViewModel>("map");
+        map.Appear(true);
+        owner.Pick!.Execute(null);
+        Assert.Equal((GroundKind.Owner, "Only Example Alliance"), (map.Ground.Value, map.PickedOwner));
+        Assert.Equal([FakeNewEden.Claimed], map.Navigator.Lens.Ground.Select(mark => mark.System));
+        map.ShowAllOwnersCommand.Execute(null);
+        Assert.Null(map.PickedOwner);
+        Assert.True(map.Navigator.Lens.Ground.Length > 1);
+
         app.Maps.Map("map").ShowRegion(app.Maps.Data[FakeNewEden.Jita].Region, animate: false);
         panel.IsRegionOnly = true;
         app.Time.Advance(1);
@@ -229,7 +239,7 @@ public sealed class KillTests
         panel.Appear(true);
         app.Time.Advance(3);
         Assert.Equal(2, panel.Items.Count);
-        Assert.Equal(("Running. The defender has 60%\nDefender: Example Alliance", 0.6), (panel.Items[0].Text, panel.Items[0].Progress));
+        Assert.Equal(("Running. The defender has 60%\nAbout 9 more nodes for the attackers, 6 for the defender\nDefender: Example Alliance", 0.6), (panel.Items[0].Text, panel.Items[0].Progress));
         Assert.StartsWith("Starts in 1 d 1 h, at 19:30 (EVE time)", panel.Items[1].Text, StringComparison.Ordinal);
 
         _web.Put("/sovereignty/campaigns", "[]");

@@ -16,7 +16,10 @@
             </WrapPanel>
             <TextBlock Text="{Binding Text}" TextWrapping="Wrap" IsVisible="{Binding Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <ProgressBar Value="{Binding ProgressValue, Mode=OneWay}" Maximum="1" IsVisible="{Binding HasProgress}" Foreground="{Binding Colour, Converter={x:Static app:Converters.Brush}}" Margin="0,2" AutomationProperties.Name="{Binding Text}" />
-            <Button Content="{Binding OpenName}" Command="{Binding Open}" IsVisible="{Binding HasOpen}" Padding="6,1" />
+            <WrapPanel ItemSpacing="6" LineSpacing="4">
+              <Button Content="{Binding OpenName}" Command="{Binding Open}" IsVisible="{Binding HasOpen}" Padding="6,1" />
+              <Button Content="{Binding PickName}" Command="{Binding Pick}" IsVisible="{Binding HasPick}" Padding="6,1" />
+            </WrapPanel>
           </StackPanel>
         </Button>
       </DataTemplate>

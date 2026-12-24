@@ -3,6 +3,7 @@ using SkiaSharp;
 using SMTx.App.Details;
 using SMTx.App.Live;
 using SMTx.App.Maps;
+using SMTx.App.Regions;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.World;
@@ -93,6 +94,42 @@ public sealed class LensTests
         app.Situation.Standings = new Standings(new Affiliation(new(98000009), new AllianceId(99000001)), [], [new Contact(99000002, -10)], []);
         Assert.Null(map.Problem);
         Assert.Equal([LensColours.OfStanding(2), LensColours.OfStanding(-2)], new[] { FakeNewEden.Claimed, FakeNewEden.Next }.Select(system => map.Navigator.Lens.Ground.Single(mark => mark.System == system).Colour.WithAlpha(255)));
+    }
+
+    [Fact]
+    public void The_overview_says_what_a_region_thinks_of_the_character()
+    {
+        var app = new TestApp(web: _web);
+        var regions = app.Panel<RegionsViewModel>("regions");
+        regions.Appear(true);
+        app.Time.Advance(1);
+        Assert.All(regions.Items, region => Assert.Equal(region.Faction, region.Detail));
+
+        // One system of many is no opinion.
+        app.Situation.Standings = new(new(new(98000009), null), [new(99000001, 10)], [], []);
+        Assert.All(regions.Items, region => Assert.Null(region.Standing));
+
+        var delve = app.Maps.Data[FakeNewEden.Claimed].Region;
+        var systems = app.Maps.Data.Systems.Where(system => system.Region == delve).ToList();
+        string claims = string.Join(",", systems.Take(systems.Count / 2).Select(system =>
+            """{"solar_system_id":ID,"claim":{"alliance":{"alliance_id":99000001,"corporation_id":98000001,"is_capital_system":false}}}""".Replace("ID", system.Id.ToString(), StringComparison.Ordinal)));
+        _web.Put("/sovereignty/systems", $$"""{"solar_systems":[{{claims}}]}""");
+        app.Time.Advance(2 * 3600);
+        var item = regions.Items.Single(region => region.Id == delve);
+        Assert.InRange(item.Standing!.Value, 4.5, 5);
+        Assert.StartsWith(Strings.StandingGood, item.Detail, StringComparison.Ordinal);
+        Assert.Equal(LensColours.OfStanding(1), item.Edge);
+    }
+
+    [Fact]
+    public void The_legend_has_the_markers_that_are_on()
+    {
+        var app = new TestApp(web: _web);
+        var map = app.Panel<MapViewModel>("map");
+        Assert.Contains(map.Legend, item => item.Name == Strings.MarkerIce);
+        app.Settings.Change(settings => settings with { Markers = SystemMarkers.All & ~SystemMarkers.IceBelts });
+        Assert.DoesNotContain(map.Legend, item => item.Name == Strings.MarkerIce);
+        Assert.Contains(map.Legend, item => item.Name == Strings.ColourHostile);
     }
 
     [Fact]

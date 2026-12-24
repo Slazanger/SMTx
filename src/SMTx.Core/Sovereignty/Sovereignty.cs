@@ -61,7 +61,19 @@ public enum CampaignKind
 public sealed record Campaign(
     long Id, SystemId System, ConstellationId Constellation, CampaignKind Kind, DateTimeOffset Start, AllianceId? Defender, double? DefenderScore, double? AttackerScore)
 {
+    /// <summary>How much of the score one captured node moves.</summary>
+    private const double Node = 0.07;
+
     public bool HasStarted(DateTimeOffset now) => now >= Start;
+
+    /// <summary>About how many more nodes the attackers need, if the defender takes none. Null while the score is unknown.</summary>
+    public int? NodesToWin => Nodes(DefenderScore ?? 1 - AttackerScore);
+
+    /// <summary>The same for the defender.</summary>
+    public int? NodesToDefend => Nodes(AttackerScore ?? 1 - DefenderScore);
+
+    // Rounded first, because seven nodes are not exactly 0.49.
+    private static int? Nodes(double? score) => score is { } left ? (int)Math.Ceiling(Math.Round(left / Node, 6)) : null;
 }
 
 public sealed record CampaignList(DateTimeOffset Time, ImmutableArray<Campaign> Campaigns);
