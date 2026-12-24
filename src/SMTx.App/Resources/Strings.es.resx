@@ -2182,7 +2182,7 @@
     <value>Se ha encontrado esto. Elige qué usar; se añade a lo que ya tienes.</value>
   </data>
   <data name="SharingCount" xml:space="preserve">
-    <value>{0} entradas</value>
+    <value>Entradas: {0}</value>
   </data>
   <data name="SharingNothing" xml:space="preserve">
     <value>No hay nada que usar</value>
@@ -2209,7 +2209,7 @@
     <value>Ventana, mapa e informes</value>
   </data>
   <data name="SmtLookDetail" xml:space="preserve">
-    <value>Siempre visible, bandeja, colores de seguridad, marcadores, antigüedad de los informes, nombres, bajas, flota, animaciones y nave de salto</value>
+    <value>Siempre visible, bandeja, colores de seguridad, marcadores, antigüedad de los informes, nombres, bajas, flota y animaciones</value>
   </data>
   <data name="SmtAlertsDetail" xml:space="preserve">
     <value>Sonido, volumen y parpadeo para los informes, y textos a vigilar</value>
@@ -2240,5 +2240,11 @@
   </data>
   <data name="PickOwner" xml:space="preserve">
     <value>Solo estos en el mapa</value>
+  </data>
+  <data name="FileHeld" xml:space="preserve">
+    <value>Otro programa está usando {0}, así que falta su contenido y no se guarda nada nuevo. Vuelve a iniciar SMTx. {1}</value>
+  </data>
+  <data name="SmtZones" xml:space="preserve">
+    <value>Las alertas de la zona de peligro necesitan una zona: vuelve a activarla aquí para tus personajes</value>
   </data>
 </root>

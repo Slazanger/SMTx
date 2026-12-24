@@ -86,16 +86,19 @@ public sealed partial class HubsViewModel : PanelViewModel
     }
 
     [RelayCommand]
-    private Task CopyAll() => _actions.CopyAsync(HubText.Write(_world.Hubs.Systems.Select(system => (_maps.Data[system.Key].Name.English, system.Value)).OrderBy(system => system.English, StringComparer.Ordinal)), Strings.PanelHubs);
+    private Task CopyAll() => _actions.CopyAsync(HubText.Write(Known.Select(system => (_maps.Data[system.Key].Name.English, system.Value)).OrderBy(system => system.English, StringComparer.Ordinal)), Strings.PanelHubs);
 
     [RelayCommand]
     private void ClearAll() => _world.Hubs.Put([.. _world.Hubs.Systems.Keys.Select(system => new KeyValuePair<SystemId, System.Collections.Immutable.ImmutableArray<HubUpgrade>>(system, []))]);
+
+    /// <summary>Those that are on the map.</summary>
+    private IEnumerable<KeyValuePair<SystemId, System.Collections.Immutable.ImmutableArray<HubUpgrade>>> Known => _world.Hubs.Systems.Where(system => _maps.Data.Find(system.Key) is not null);
 
     private void OnHubsChanged()
     {
         Items =
         [
-            .. _world.Hubs.Systems.Select(system => (Id: system.Key, Name: _maps.Name(system.Key), Region: _maps.Data[_maps.Data[system.Key].Region].Name.In(_maps.Language), Upgrades: system.Value))
+            .. Known.Select(system => (Id: system.Key, Name: _maps.Name(system.Key), Region: _maps.Data[_maps.Data[system.Key].Region].Name.In(_maps.Language), Upgrades: system.Value))
                 .OrderBy(system => system.Region, StringComparer.CurrentCulture).ThenBy(system => system.Name, StringComparer.CurrentCulture)
                 .Select(system => new Row(system.Name, string.Join('\n', system.Upgrades.Select(WorldText.Of)), LensColours.Of(LensKind.Upgrades, 1), new RelayCommand(() => _navigation.ShowSystem(system.Id)), system.Region,
                     Strings.Remove, new RelayCommand(() => _world.Hubs.Put([new(system.Id, [])])))),

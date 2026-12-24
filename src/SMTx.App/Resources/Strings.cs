@@ -1504,6 +1504,10 @@ public static class Strings
 
     public static string PickOwner => Get();
 
+    public static string FileHeld => Get();
+
+    public static string SmtZones => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

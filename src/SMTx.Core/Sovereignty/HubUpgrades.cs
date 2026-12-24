@@ -27,8 +27,8 @@ public static partial class HubText
     {
         public bool HasUpgrades => !Loose.IsEmpty || Systems.Values.Any(upgrades => !upgrades.IsEmpty);
 
-        /// <summary>Some line says whether an upgrade is online, which no other list does.</summary>
-        public bool IsSure => Loose.Concat(Systems.Values.SelectMany(upgrades => upgrades)).Any(upgrade => upgrade.IsOnline is not null);
+        /// <summary>No other list is like it: some line says whether an upgrade is online, or there are only names of systems with upgrades below.</summary>
+        public bool IsSure => (Loose.IsEmpty && Unknown.IsEmpty && HasUpgrades) || Loose.Concat(Systems.Values.SelectMany(upgrades => upgrades)).Any(upgrade => upgrade.IsOnline is not null);
     }
 
     public static Found Read(string text, SystemNames names)

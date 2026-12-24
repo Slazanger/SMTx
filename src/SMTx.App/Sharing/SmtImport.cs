@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using SkiaSharp;
+using SMTx.App.Alerts;
 using SMTx.App.Live;
 using SMTx.App.Overlay;
 using SMTx.App.Settings;
@@ -59,7 +60,6 @@ internal static class SmtImport
                 AnimateBridges = !smt.Flag("DisableJumpBridgesPathAnimation") ?? travel.AnimateBridges,
                 ShowBridges = smt.Flag("ToolBox_ShowJumpBridges") ?? travel.ShowBridges,
                 ShowBeacons = smt.Flag("ShowCynoBeacons") ?? travel.ShowBeacons,
-                Jumps = JumpClassOf(smt.Config.GetValueOrDefault("JumpShipType")) is { } ship ? (travel.Jumps ?? new()) with { Ship = ship } : travel.Jumps,
             },
         };
 
@@ -83,8 +83,8 @@ internal static class SmtImport
         {
             Overlay = (overlay with
             {
-                Ground = smt.Number("OverlayBackgroundOpacity") ?? overlay.Ground,
-                Strength = smt.Number("OverlayOpacity") ?? overlay.Strength,
+                Ground = Opacity("OverlayBackgroundOpacity") ?? overlay.Ground,
+                Strength = Opacity("OverlayOpacity") ?? overlay.Strength,
                 Jumps = (int)Math.Clamp(smt.Number("OverlayRange") ?? overlay.Jumps, 1, OverlaySettings.MostJumps),
                 WholeRegion = smt.Flag("OverlayHunterModeShowFullRegion") ?? overlay.WholeRegion,
                 NpcKills = smt.Flag("OverlayShowNPCKills") ?? overlay.NpcKills,
@@ -92,6 +92,9 @@ internal static class SmtImport
                 Strip = smt.Flag("OverlayShowRoute") ?? overlay.Strip,
             }).Checked.With("", window with { Mode = smt.Flag("OverlayGathererMode") switch { true => OverlayMode.Gatherer, false => OverlayMode.Hunter, _ => window.Mode } }),
         };
+
+        // SMT takes 0 as not set, and shows it as 1.
+        double? Opacity(string name) => smt.Number(name) is { } number ? number > 0 ? number : 1 : null;
     }
 
     /// <summary>SMT has a sound and a flashing window for reports, each with its own area, and texts that always make a sound.</summary>
@@ -115,11 +118,17 @@ internal static class SmtImport
             rules.Add(new(TextRule, AlertTrigger.Report, Texts: texts));
         }
 
-        var merged = settings.WithRules(rules);
+        // From the last time, if SMT was changed since.
+        var alerts = settings.Alerts ?? new();
+        var merged = (settings with { Alerts = alerts with { Rules = [.. alerts.ActiveRules.Where(rule => rule.Id is not (TextRule or FlashRule))], Version = AlertSettings.CurrentVersion } }).WithRules(rules);
         return smt.Number("IntelSoundVolume") is { } volume ? merged with { Alerts = merged.Alerts! with { Volume = Math.Clamp(volume, 0, 1) } } : merged;
 
         AlertArea AreaOf(string name) => smt.Flag(name) == true ? AlertArea.DangerZone : AlertArea.Anywhere;
     }
+
+    /// <summary>Alerts for the danger zone need a zone, which SMT keeps with the characters.</summary>
+    public static bool NeedsZones(SmtFolder smt) =>
+        (smt.Flag("PlayIntelSound") == true && smt.Flag("PlaySoundOnlyInDangerZone") == true) || (smt.Flag("FlashWindow") == true && smt.Flag("FlashWindowOnlyInDangerZone") == true);
 
     /// <summary>The player's own colours on top of the classic scheme. Just that one if SMT's colours were never changed.</summary>
     public static AppSettings WithColours(this AppSettings settings, SmtFolder smt)
@@ -146,14 +155,4 @@ internal static class SmtImport
         var travel = settings.Travel ?? new();
         return settings with { Travel = travel with { Beacons = [.. (travel.Beacons ?? []).Concat(smt.Beacons.Select(system => system.Value)).Distinct()] } };
     }
-
-    private static JumpClass? JumpClassOf(string? ship) => ship switch
-    {
-        "Super" or "Titan" => JumpClass.Supercapital,
-        "Dread" or "Carrier" or "FAX" => JumpClass.Capital,
-        "CommandCarrier" => JumpClass.CommandCarrier,
-        "Blops" => JumpClass.BlackOps,
-        "JF" or "Rorqual" => JumpClass.Industrial,
-        _ => null,
-    };
 }

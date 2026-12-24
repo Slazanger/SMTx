@@ -21,6 +21,16 @@ public sealed class StormTests
     public StormTests() => _poll = new StormSource(new WebSender(new HttpMessageInvoker(_web), "1.2.3", _time), new JumpMap(ShippedMap.Load()), _time).CreatePoll();
 
     [Fact]
+    public void Odd_entries_do_not_stop_the_storms()
+    {
+        string elsewhere = One.Replace("30000142", "31999999", StringComparison.Ordinal);
+        _web.Put(Page, $$"""[{"observation_category":"space_oddity"},null,{{elsewhere}},{{One}}]""");
+        _poll.Want(true);
+        _time.Advance(1);
+        Assert.Contains(new SystemId(30000142), _poll.Value!.Effects.Keys);
+    }
+
+    [Fact]
     public void Storms_reach_three_jumps_and_are_strong_next_to_the_center()
     {
         _web.Put(Page, $"[{One},{One.Replace("electric_a", "gamma_b", StringComparison.Ordinal).Replace("30000142", "30000144", StringComparison.Ordinal)},{One.Replace("electric_a", "toms_shuttle", StringComparison.Ordinal)},{One.Replace("\"storm\"", "\"space_oddity\"", StringComparison.Ordinal)}]", HttpStatusCode.OK, "ETag: \"a\"");

@@ -44,9 +44,9 @@ public sealed class StormSource(WebSender web, JumpMap jumps, TimeProvider time)
         {
             // There are other things on the list as well, such as places to visit.
             var records = JsonSerializer.Deserialize(answer.Body, StormJson.Default.ObservationRecordArray) ?? [];
-            _last = StormList.Create(now, records.Where(record => record.ObservationCategory == "storm" && record.SystemId > 0)
+            _last = StormList.Create(now, records.Where(record => record?.ObservationCategory == "storm" && record.SystemId > 0)
                 .Select(record => (Kind: KindOf(record.ObservationType), Record: record)).Where(storm => storm.Kind is not null)
-                .Select(storm => new Storm(storm.Kind!.Value, new(storm.Record.SystemId!.Value), storm.Record.CreatedAt)).DistinctBy(storm => (storm.Kind, storm.Center)), jumps);
+                .Select(storm => new Storm(storm.Kind!.Value, new(storm.Record.SystemId!.Value), storm.Record.CreatedAt ?? throw new JsonException("A storm has no time"))).DistinctBy(storm => (storm.Kind, storm.Center)), jumps);
             _etag = answer.Header("ETag");
             return new(_last, now, now + Between);
         }
@@ -67,7 +67,7 @@ public sealed class StormSource(WebSender web, JumpMap jumps, TimeProvider time)
     };
 }
 
-internal sealed record ObservationRecord(string? ObservationCategory, string? ObservationType, [property: JsonRequired] DateTimeOffset CreatedAt, [property: JsonRequired] int? SystemId);
+internal sealed record ObservationRecord(string? ObservationCategory, string? ObservationType, DateTimeOffset? CreatedAt, int? SystemId);
 
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.SnakeCaseLower)]
 [JsonSerializable(typeof(ObservationRecord[]))]

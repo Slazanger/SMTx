@@ -2182,7 +2182,7 @@
     <value>Voici ce qui a été trouvé. Choisissez ce qu’il faut reprendre ; cela s’ajoute à ce que vous avez.</value>
   </data>
   <data name="SharingCount" xml:space="preserve">
-    <value>{0} entrées</value>
+    <value>Entrées : {0}</value>
   </data>
   <data name="SharingNothing" xml:space="preserve">
     <value>Il n’y a rien à reprendre</value>
@@ -2209,7 +2209,7 @@
     <value>Fenêtre, carte et rapports</value>
   </data>
   <data name="SmtLookDetail" xml:space="preserve">
-    <value>Toujours au premier plan, zone de notification, couleurs de sécurité, marqueurs, âge des rapports, noms, kills, flotte, animations et vaisseau de saut</value>
+    <value>Toujours au premier plan, zone de notification, couleurs de sécurité, marqueurs, âge des rapports, noms, kills, flotte et animations</value>
   </data>
   <data name="SmtAlertsDetail" xml:space="preserve">
     <value>Son, volume et clignotement pour les rapports, et textes à surveiller</value>
@@ -2240,5 +2240,11 @@
   </data>
   <data name="PickOwner" xml:space="preserve">
     <value>Seulement ceux-ci sur la carte</value>
+  </data>
+  <data name="FileHeld" xml:space="preserve">
+    <value>{0} est utilisé par un autre programme : son contenu manque et rien de nouveau n’y est enregistré. Redémarrez SMTx. {1}</value>
+  </data>
+  <data name="SmtZones" xml:space="preserve">
+    <value>Les alertes de la zone de danger ont besoin d’une zone : réactivez-la ici pour vos personnages</value>
   </data>
 </root>

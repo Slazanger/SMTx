@@ -2182,7 +2182,7 @@
     <value>Das wurde gefunden. Wähle, was übernommen wird; es kommt zu dem hinzu, was du hast.</value>
   </data>
   <data name="SharingCount" xml:space="preserve">
-    <value>{0} Einträge</value>
+    <value>Einträge: {0}</value>
   </data>
   <data name="SharingNothing" xml:space="preserve">
     <value>Es gibt nichts zu übernehmen</value>
@@ -2209,7 +2209,7 @@
     <value>Fenster, Karte und Meldungen</value>
   </data>
   <data name="SmtLookDetail" xml:space="preserve">
-    <value>Immer im Vordergrund, Infobereich, Sicherheitsfarben, Markierungen, Alter der Meldungen, Namen, Kills, Flotte, Animationen und Sprungschiff</value>
+    <value>Immer im Vordergrund, Infobereich, Sicherheitsfarben, Markierungen, Alter der Meldungen, Namen, Kills, Flotte und Animationen</value>
   </data>
   <data name="SmtAlertsDetail" xml:space="preserve">
     <value>Ton, Lautstärke und Blinken bei Meldungen, und Texte, auf die geachtet wird</value>
@@ -2240,5 +2240,11 @@
   </data>
   <data name="PickOwner" xml:space="preserve">
     <value>Nur diese auf der Karte</value>
+  </data>
+  <data name="FileHeld" xml:space="preserve">
+    <value>{0} wird von einem anderen Programm festgehalten. Daher fehlt der Inhalt, und Neues wird nicht darin gespeichert. Starte SMTx neu. {1}</value>
+  </data>
+  <data name="SmtZones" xml:space="preserve">
+    <value>Alarme für die Gefahrenzone brauchen eine Zone: Schalte sie hier für deine Charaktere wieder ein</value>
   </data>
 </root>

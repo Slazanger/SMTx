@@ -197,7 +197,7 @@ public sealed partial class SharingViewModel : PanelViewModel
         if (!smt.Config.IsEmpty)
         {
             yield return Part(Strings.SmtLook, Strings.SmtLookDetail, s => s.WithLook(smt));
-            yield return Part(Strings.SharingRules, Strings.SmtAlertsDetail, s => s.WithAlerts(smt));
+            yield return Part(Strings.SharingRules, SmtImport.NeedsZones(smt) ? $"{Strings.SmtAlertsDetail}\n{Strings.SmtZones}" : Strings.SmtAlertsDetail, s => s.WithAlerts(smt));
             yield return Part(Strings.PanelOverlay, Strings.SmtOverlayDetail, s => s.WithOverlay(smt));
         }
 

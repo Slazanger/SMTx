@@ -2209,7 +2209,7 @@
     <value>窗口、地图和报告</value>
   </data>
   <data name="SmtLookDetail" xml:space="preserve">
-    <value>置顶、托盘、安全等级颜色、标记、报告时效、名称、击杀、舰队、动画和跳跃舰船</value>
+    <value>置顶、托盘、安全等级颜色、标记、报告时效、名称、击杀、舰队和动画</value>
   </data>
   <data name="SmtAlertsDetail" xml:space="preserve">
     <value>报告的声音、音量和闪烁，以及要留意的文本</value>
@@ -2240,5 +2240,11 @@
   </data>
   <data name="PickOwner" xml:space="preserve">
     <value>地图上仅显示它们</value>
+  </data>
+  <data name="FileHeld" xml:space="preserve">
+    <value>{0} 正被其他程序占用，因此内容缺失，新内容也不会保存。请重新启动 SMTx。{1}</value>
+  </data>
+  <data name="SmtZones" xml:space="preserve">
+    <value>危险区域警报需要设置区域：请在此为你的角色重新开启</value>
   </data>
 </root>

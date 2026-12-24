@@ -24,7 +24,7 @@ public sealed class SignatureBook
     public SignatureBook(string? folder)
     {
         _file = new(folder, "signatures.json", SignatureJson.Default.SignatureFile);
-        _systems = (_file.Load()?.Systems ?? []).Where(system => !system.Value.Signatures.IsDefaultOrEmpty).ToDictionary(system => new SystemId(system.Key), system => system.Value);
+        _systems = (_file.Load()?.Systems ?? []).Where(system => system.Value is { Signatures.IsDefaultOrEmpty: false } && system.Value.Signatures.All(signature => signature is { Id: not null, Type: not null, Name: not null })).ToDictionary(system => new SystemId(system.Key), system => system.Value);
     }
 
     public event Action? Changed;

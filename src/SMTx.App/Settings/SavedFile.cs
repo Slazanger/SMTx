@@ -4,12 +4,19 @@ using System.Text.Json.Serialization.Metadata;
 
 namespace SMTx.App.Settings;
 
-/// <summary>A file next to the settings with something that the player would miss. A broken one is kept under another name, because the next change would write over it.</summary>
+/// <summary>A file next to the settings with something that the player would miss. A broken one is kept under another name, because the next change would write over it.
+/// One that another program holds for longer than a moment is left alone until the next start.</summary>
 /// <param name="folder">Null keeps nothing.</param>
 internal sealed class SavedFile<T>(string? folder, string name, JsonTypeInfo<T> type)
     where T : class
 {
+    private const int Attempts = 5;
+    private static readonly TimeSpan BetweenAttempts = TimeSpan.FromMilliseconds(100);
+
     private readonly string? _path = folder is null ? null : Path.Combine(folder, name);
+
+    /// <summary>Something is in the file that could not be read, so it must not be written over.</summary>
+    private bool _isUnread;
 
     /// <summary>What went wrong the last time. Null if all is well.</summary>
     public string? Problem { get; private set; }
@@ -22,15 +29,32 @@ internal sealed class SavedFile<T>(string? folder, string name, JsonTypeInfo<T> 
             return null;
         }
 
-        try
+        for (int attempt = 1; ; attempt++)
         {
-            using var file = File.OpenRead(_path);
-            return JsonSerializer.Deserialize(file, type);
-        }
-        catch (Exception error) when (error is JsonException or IOException or UnauthorizedAccessException)
-        {
-            Trace.TraceWarning($"{name} cannot be read: {error.Message}");
-            Problem = Resources.Strings.Format(Resources.Strings.FileNotRead, name, error.Message);
+            try
+            {
+                using var file = File.OpenRead(_path);
+                return JsonSerializer.Deserialize(file, type);
+            }
+            catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+            {
+                // Such as a virus scanner, which soon lets go.
+                if (attempt < Attempts)
+                {
+                    Thread.Sleep(BetweenAttempts);
+                    continue;
+                }
+
+                Trace.TraceWarning($"{name} is held by another program: {error.Message}");
+                (_isUnread, Problem) = (true, Resources.Strings.Format(Resources.Strings.FileHeld, name, error.Message));
+                return null;
+            }
+            catch (JsonException error)
+            {
+                Trace.TraceWarning($"{name} cannot be read: {error.Message}");
+                Problem = Resources.Strings.Format(Resources.Strings.FileNotRead, name, error.Message);
+                break;
+            }
         }
 
         try
@@ -40,6 +64,7 @@ internal sealed class SavedFile<T>(string? folder, string name, JsonTypeInfo<T> 
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             Trace.TraceWarning($"{name} stays where it is: {error.Message}");
+            (_isUnread, Problem) = (true, Resources.Strings.Format(Resources.Strings.FileHeld, name, error.Message));
         }
 
         return null;
@@ -47,7 +72,7 @@ internal sealed class SavedFile<T>(string? folder, string name, JsonTypeInfo<T> 
 
     public void Save(T value)
     {
-        if (_path is null)
+        if (_path is null || _isUnread)
         {
             return;
         }

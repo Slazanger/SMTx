@@ -2209,7 +2209,7 @@
     <value>Окно, карта и сообщения</value>
   </data>
   <data name="SmtLookDetail" xml:space="preserve">
-    <value>Поверх окон, трей, цвета безопасности, метки, возраст сообщений, имена, убийства, флот, анимация и прыжковый корабль</value>
+    <value>Поверх окон, трей, цвета безопасности, метки, возраст сообщений, имена, убийства, флот и анимация</value>
   </data>
   <data name="SmtAlertsDetail" xml:space="preserve">
     <value>Звук, громкость и мигание для сообщений, а также отслеживаемые тексты</value>
@@ -2240,5 +2240,11 @@
   </data>
   <data name="PickOwner" xml:space="preserve">
     <value>Только их на карте</value>
+  </data>
+  <data name="FileHeld" xml:space="preserve">
+    <value>{0} занят другой программой: содержимое недоступно, и новое не сохраняется. Перезапустите SMTx. {1}</value>
+  </data>
+  <data name="SmtZones" xml:space="preserve">
+    <value>Оповещениям об опасной зоне нужна зона: включите её здесь заново для своих персонажей</value>
   </data>
 </root>

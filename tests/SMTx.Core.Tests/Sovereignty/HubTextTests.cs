@@ -34,6 +34,9 @@ public sealed class HubTextTests
     public void Upgrades_without_a_name_above_are_kept_apart() =>
         Assert.Equal([new HubUpgrade(1, "Cynosural Suppression", 0, true)], HubText.Read("1\tCynosural Suppression\tonline", Names).Loose);
 
+    [Fact]
+    public void A_list_without_states_is_known_by_its_systems() => Assert.True(HubText.Read("1DQ1-A\n1\tCynosural Navigation", Names).IsSure);
+
     [Theory]
     [InlineData("587\tone\tRifter\t12 km\n587\ttwo\tRifter\t-")]
     [InlineData("Example Pilot\nOther Pilot")]

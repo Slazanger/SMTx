@@ -26,7 +26,7 @@ public sealed class PilotBook
         (_file, _records) = (new(folder, "pilots.json", PilotJson.Default.PilotFile), records);
         var saved = _file.Load();
         _tags = (saved?.Tags ?? []).ToDictionary(pilot => new CharacterId(pilot.Key), pilot => pilot.Value);
-        foreach (var (pilot, known) in saved?.Known ?? [])
+        foreach (var (pilot, known) in (saved?.Known ?? []).Where(pilot => pilot.Value is not null))
         {
             records?.Remember(new(pilot), known);
         }

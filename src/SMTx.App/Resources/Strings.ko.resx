@@ -2209,7 +2209,7 @@
     <value>창, 지도, 보고</value>
   </data>
   <data name="SmtLookDetail" xml:space="preserve">
-    <value>항상 위, 트레이, 보안 색상, 표식, 보고 경과 시간, 이름, 킬, 함대, 애니메이션, 점프 함선</value>
+    <value>항상 위, 트레이, 보안 색상, 표식, 보고 경과 시간, 이름, 킬, 함대, 애니메이션</value>
   </data>
   <data name="SmtAlertsDetail" xml:space="preserve">
     <value>보고의 소리, 음량, 깜박임과 감시할 문구</value>
@@ -2240,5 +2240,11 @@
   </data>
   <data name="PickOwner" xml:space="preserve">
     <value>지도에 이것만 표시</value>
+  </data>
+  <data name="FileHeld" xml:space="preserve">
+    <value>다른 프로그램이 {0}을(를) 사용 중이어서 내용이 없으며 새 내용도 저장되지 않습니다. SMTx를 다시 시작하세요. {1}</value>
+  </data>
+  <data name="SmtZones" xml:space="preserve">
+    <value>위험 구역 알림에는 구역이 필요합니다. 여기서 캐릭터별로 다시 켜세요</value>
   </data>
 </root>

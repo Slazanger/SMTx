@@ -101,13 +101,13 @@ internal static class Merging
         return settings with { Alerts = alerts with { Rules = Merge(alerts.ActiveRules, rules, rule => rule.Id), Version = AlertSettings.CurrentVersion } };
     }
 
+    /// <summary>What the player never changed is replaced, because the usual words are only a guess.</summary>
     public static AppSettings WithWords(this AppSettings settings, IReadOnlyList<string> channels, IReadOnlyList<string> clear, IReadOnlyList<string> ignored)
     {
         var logs = settings.Logs ?? new();
-        var now = logs.ToFilters();
-        return settings with { Logs = logs with { Channels = Words(now.Channels, channels), ClearWords = Words(now.ClearWords, clear), Ignored = Words(now.Ignored, ignored) } };
+        return settings with { Logs = logs with { Channels = Words(logs.Channels, channels), ClearWords = Words(logs.ClearWords, clear), Ignored = Words(logs.Ignored, ignored) } };
 
-        static string[] Words(IEnumerable<string> before, IEnumerable<string> more) => [.. before.Concat(more).Distinct(StringComparer.OrdinalIgnoreCase)];
+        static IReadOnlyList<string>? Words(IReadOnlyList<string>? before, IReadOnlyList<string> more) => more.Count == 0 ? before : [.. (before ?? []).Concat(more).Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 
     /// <summary>One at the same system is replaced.</summary>

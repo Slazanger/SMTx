@@ -35,7 +35,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Location and online status from ESI | 3 | wip: built, works beside the logs, not yet tried with a real character. Logs count first because they are quicker |
 | Kills, pods, NPC kills and jumps on the map | 3 | done: as lenses, with totals for each constellation. One value at a time ([decision 0004](decisions/0004-map-information-density.md)) |
 | NPC kill change | 3 | done: from ESI's own hours instead of Dotlan, so it needs the app to have run for an hour |
-| Sovereignty owner, standings, ADM, vulnerability timers | 3 | done, standings not yet tried with a real character. The list of owners is in the sovereignty panel instead of on the map. A button there leaves only one owner on the map. The regions overview shows the average standing where it is not near zero |
+| Sovereignty owner, standings, ADM, vulnerability timers | 3 | done, standings not yet tried with a real character. The list of owners is in the sovereignty panel instead of on the map. A button there leaves only one owner on the map. The regions overview shows the average standing where it is not near zero, always and in high security too; the alliance counts before its corporation, where SMT adds both |
 | Sovereignty campaigns | 3 | done: with about how many nodes each side still needs, worked out from the score as in SMT |
 | Faction warfare (a map filter, replacing SMT's two warzone maps) and incursions | 3 | done |
 | zKillboard feed, panel and map markers | 3 | done. Losses to computer players are left out, because they say nothing about danger from players. SMT shows them |

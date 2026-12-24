@@ -128,6 +128,8 @@ public sealed class SharingTests : IDisposable
             """);
         Write("JumpBridges_01.dat", "<ArrayOfJumpBridge><JumpBridge><From>1DQ1-A</From><FromID>1022734985679</FromID><To>T5ZI-S</To><ToID>0</ToID></JumpBridge><JumpBridge><From>Nowhere</From><To>Jita</To></JumpBridge></ArrayOfJumpBridge>");
         Write("IntelChannels.txt", "Example Intel\n\n");
+        Write("IntelIgnoreFilters.txt", "Status\nBlue\n");
+        Write("IntelClearFilters.txt", "Clr\nClear\n");
         Write("IntelAlertFilters.txt", "\nTama\n");
         Write("CynoBeacons.txt", "1DQ1-A\n");
         Write("InfrastructureUpgrades.txt", "1DH-SX\n1\tCynosural Suppression\tOnline\n");
@@ -148,6 +150,7 @@ public sealed class SharingTests : IDisposable
         Assert.Equal((_folder, false), (panel.SmtFolder, panel.HasParts));
         await panel.LookAtSmtCommand.ExecuteAsync(null);
         Assert.Equal("Unknown systems were left out: Nowhere", panel.News);
+        Assert.Contains(Strings.SmtZones, panel.Parts.Single(part => part.Name == Strings.SharingRules).Detail, StringComparison.Ordinal);
         var before = app.Settings.Current;
         panel.TakeCommand.Execute(null);
         var now = app.Settings.Current;
@@ -156,7 +159,7 @@ public sealed class SharingTests : IDisposable
         Assert.Equal((true, true, false), (now.Desktop!.OnTop, now.Desktop.CloseToTray, now.Desktop.MinimiseToTray));
         Assert.Equal((false, SystemMarkers.All & ~SystemMarkers.JoveObservatories), (now.TrueSecurity, now.Markers));
         Assert.Equal((45, 120, 3600, 60, 9), (now.Live!.FreshSeconds, now.Live.StaleSeconds, now.Live.HistoricSeconds, now.World!.KillMinutes, now.Fleet!.Names));
-        Assert.Equal((false, JumpClass.Industrial), (now.Travel!.AnimateRoute, now.Travel.Jumps!.Ship));
+        Assert.Equal((false, null), (now.Travel!.AnimateRoute, now.Travel.Jumps)); // SMT never sets the ship
         Assert.Equal((0.7, 0.35, 8, OverlayMode.Gatherer), (now.Overlay!.Strength, now.Overlay.Ground, now.Overlay.Jumps, now.Overlay.Window("").Mode));
 
         var rules = now.Alerts!.ActiveRules;
@@ -168,10 +171,17 @@ public sealed class SharingTests : IDisposable
         Assert.Equal((new(1, 2, 3), MapTheme.Classic.Gate), (theme.Hostile, theme.Gate));
         Assert.Equal((30004759, 1022734985679, null), Assert.Single(now.Travel.Network!) is var bridge ? (bridge.A, bridge.AtA, bridge.AtB) : default);
         Assert.Equal([30004759], now.Travel.Beacons!);
-        Assert.Contains("Example Intel", now.Logs!.Channels!);
+        Assert.Equal(["Example Intel"], now.Logs!.Channels!);
+        Assert.Equal(["Blue"], now.Logs.Ignored!);
         Assert.Equal("Cynosural Suppression", Assert.Single(Assert.Single(app.World.Hubs.Systems).Value).Name);
         Assert.Equal("ABC-123", Assert.Single(app.Scans.Signatures.Of(FakeNewEden.Jita).Signatures).Id);
         Assert.Null(now.SignIn);
+
+        // Once more, after a change in SMT.
+        Write("MapConfig_05.dat", "<MapConfig><PlayIntelSound>true</PlayIntelSound></MapConfig>");
+        await panel.LookAtSmtCommand.ExecuteAsync(null);
+        panel.TakeCommand.Execute(null);
+        Assert.DoesNotContain(app.Settings.Current.Alerts!.ActiveRules, rule => rule.Id.StartsWith("smt-", StringComparison.Ordinal));
     }
 
     [Fact]

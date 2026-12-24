@@ -165,8 +165,13 @@ public sealed class TrayTests
 
         Assert.True(panel.IsVisible);
         Assert.Contains("details", layout.OpenPanels);
-        window.Quit();
-        Assert.False(panel.IsVisible);
+
+        // "Quit" in the menu of the tray, while all of them are hidden.
+        bool closed = false;
+        panel.Closed += (_, _) => closed = true;
+        window.Close();
+        _tray.Quit!();
+        Assert.True(closed);
         Assert.Single(_settings.Current.Layout!.Windows!);
     }
 

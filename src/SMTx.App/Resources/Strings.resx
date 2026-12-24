@@ -2182,7 +2182,7 @@
     <value>This was found. Choose what to take over; it is added to what you have.</value>
   </data>
   <data name="SharingCount" xml:space="preserve">
-    <value>{0} entries</value>
+    <value>Entries: {0}</value>
   </data>
   <data name="SharingNothing" xml:space="preserve">
     <value>There is nothing to take over</value>
@@ -2209,7 +2209,7 @@
     <value>Window, map and reports</value>
   </data>
   <data name="SmtLookDetail" xml:space="preserve">
-    <value>Always on top, tray, security colours, markers, ages of reports, names, kills, fleet, animations and jump ship</value>
+    <value>Always on top, tray, security colours, markers, ages of reports, names, kills, fleet and animations</value>
   </data>
   <data name="SmtAlertsDetail" xml:space="preserve">
     <value>Sound, volume and flashing for reports, and texts to listen for</value>
@@ -2240,5 +2240,11 @@
   </data>
   <data name="PickOwner" xml:space="preserve">
     <value>Only these on the map</value>
+  </data>
+  <data name="FileHeld" xml:space="preserve">
+    <value>{0} is held by another program, so its contents are missing and nothing new is saved in it. Start SMTx again. {1}</value>
+  </data>
+  <data name="SmtZones" xml:space="preserve">
+    <value>Alerts for the danger zone need a zone: turn it on for your characters here again</value>
   </data>
 </root>

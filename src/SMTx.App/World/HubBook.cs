@@ -25,7 +25,7 @@ public sealed class HubBook
     public HubBook(string? folder)
     {
         _file = new(folder, "hubs.json", HubJson.Default.HubFile);
-        _systems = (_file.Load()?.Systems ?? []).Where(system => !system.Value.IsDefaultOrEmpty).ToDictionary(system => new SystemId(system.Key), system => system.Value);
+        _systems = (_file.Load()?.Systems ?? []).Where(system => !system.Value.IsDefaultOrEmpty && system.Value.All(upgrade => upgrade?.Name is not null)).ToDictionary(system => new SystemId(system.Key), system => system.Value);
     }
 
     public event Action? Changed;

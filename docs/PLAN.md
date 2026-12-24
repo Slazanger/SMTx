@@ -1,8 +1,9 @@
 # SMTx plan
 
-Status: 2026-12-23. Phase 0 is built. Its tests still have gaps on macOS, Linux and in the browser: [results](phase-0-results.md).
+Status: 2026-12-24. Phase 0 is built. Its tests still have gaps on macOS, Linux and in the browser: [results](phase-0-results.md).
 Phase 1 is built, and checked on Windows only ([results](phase-1-results.md)). Phase 3 is built, but nobody has signed in with a real character yet ([results](phase-3-results.md)).
 Phase 4 is built, but nothing was set in a real game yet ([results](phase-4-results.md)). Phase 5 is built, but not yet used beside a real game ([results](phase-5-results.md)).
+Phase 6 is built, with what still needs a real character ([results](phase-6-results.md)). Phase 7 is next.
 
 ## Goal
 
@@ -120,6 +121,8 @@ Signatures, pasted local lists and d-scans, fleet, storms, hub upgrades, tray be
 as a file.
 
 *Done when:* every row in [feature-parity.md](feature-parity.md) is done or deliberately dropped.
+
+Built, except for what only a real character can show: [phase 6 results](phase-6-results.md) lists it.
 
 ### 7. Desktop release
 

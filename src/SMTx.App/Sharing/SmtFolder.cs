@@ -34,6 +34,9 @@ public sealed record SmtFolder(
     // Far more than SMT ever writes.
     private const long MostBytes = 20_000_000;
 
+    // SMT ignores this unless the player takes it out. Here it is known as a question.
+    private const string NotIgnored = "Status";
+
     public bool? Flag(string name) => Config.GetValueOrDefault(name) is { } text && bool.TryParse(text, out bool value) ? value : null;
 
     public double? Number(string name) => Config.GetValueOrDefault(name) is { } text && double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) && double.IsFinite(value) ? value : null;
@@ -63,7 +66,7 @@ public sealed record SmtFolder(
         var hubs = HubText.Read(Text("InfrastructureUpgrades.txt") ?? "", names);
         unknown.UnionWith(hubs.Unknown);
         return new(
-            plain, colours, Lines("IntelChannels.txt"), Lines("IntelClearFilters.txt"), Lines("IntelIgnoreFilters.txt"), Lines("IntelAlertFilters.txt"), bridges.ToImmutable(),
+            plain, colours, Lines("IntelChannels.txt"), Lines("IntelClearFilters.txt"), Lines("IntelIgnoreFilters.txt")?.RemoveAll(word => word.Equals(NotIgnored, StringComparison.OrdinalIgnoreCase)), Lines("IntelAlertFilters.txt"), bridges.ToImmutable(),
             [.. (Lines("CynoBeacons.txt") ?? []).Select(System).OfType<SystemId>().Distinct()],
             hubs.Systems.Where(system => !system.Value.IsEmpty).ToImmutableDictionary(), Signatures(), [.. unknown], problems.ToImmutable());
 
@@ -101,7 +104,7 @@ public sealed record SmtFolder(
             var systems = ImmutableDictionary.CreateBuilder<SystemId, ImmutableArray<Signature>>();
             foreach (var item in newest is null ? [] : Xml(Path.GetRelativePath(folder, newest))?.Element("Systems")?.Elements("item") ?? [])
             {
-                var found = item.Element("value")?.Descendants("Anom").Select(anom => (Id: Value(anom, "Signature"), Type: Value(anom, "Type"), Name: Value(anom, "Name"), Time: Time(Value(anom, "TimeFound"))))
+                var found = item.Element("value")?.Descendants("Anom").Select(anom => (Id: Value(anom, "Signature"), Type: SignatureText.TypeOf(Value(anom, "Type")), Name: Value(anom, "Name"), Time: Time(Value(anom, "TimeFound"))))
                     .Where(anom => anom.Id.Length is > 0 and <= 10 && anom.Time is not null).DistinctBy(anom => anom.Id).Select(anom => new Signature(anom.Id, anom.Type, anom.Name, anom.Time!.Value, anom.Time.Value)).ToImmutableArray() ?? [];
                 if (!found.IsEmpty && System(item.Element("key")?.Value) is { } system)
                 {

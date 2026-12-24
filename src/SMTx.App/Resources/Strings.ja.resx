@@ -2209,7 +2209,7 @@
     <value>ウィンドウ、マップ、報告</value>
   </data>
   <data name="SmtLookDetail" xml:space="preserve">
-    <value>常に手前に表示、トレイ、セキュリティの色、マーカー、報告の経過時間、名前、キル、フリート、アニメーション、ジャンプ艦</value>
+    <value>常に手前に表示、トレイ、セキュリティの色、マーカー、報告の経過時間、名前、キル、フリート、アニメーション</value>
   </data>
   <data name="SmtAlertsDetail" xml:space="preserve">
     <value>報告の音、音量、点滅と、注目する文字列</value>
@@ -2240,5 +2240,11 @@
   </data>
   <data name="PickOwner" xml:space="preserve">
     <value>マップにこれだけ表示</value>
+  </data>
+  <data name="FileHeld" xml:space="preserve">
+    <value>{0} は他のプログラムが使用中のため、内容を読み込めず、新しい内容も保存されません。SMTx を再起動してください。{1}</value>
+  </data>
+  <data name="SmtZones" xml:space="preserve">
+    <value>危険区域のアラートには区域の設定が必要です。ここでもう一度キャラクターごとに有効にしてください</value>
   </data>
 </root>

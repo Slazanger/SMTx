@@ -34,6 +34,7 @@ public sealed class ScanService : IDisposable
     private readonly Action<Action> _onUiThread;
     private readonly PilotSearch? _search;
     private readonly PilotRecords? _records;
+    // Not disposed: they have no timers, and a click can come while the last answer is on its way to the UI thread.
     private CancellationTokenSource? _searching, _looking;
     private bool _disposed;
 
@@ -141,7 +142,7 @@ public sealed class ScanService : IDisposable
             return;
         }
 
-        using var cancel = _looking = new CancellationTokenSource();
+        var cancel = _looking = new CancellationTokenSource();
         Say(null);
         string? news = null;
         try
@@ -223,7 +224,7 @@ public sealed class ScanService : IDisposable
             return;
         }
 
-        using var cancel = _searching = new CancellationTokenSource();
+        var cancel = _searching = new CancellationTokenSource();
         Say(null);
         string? news = null;
         try

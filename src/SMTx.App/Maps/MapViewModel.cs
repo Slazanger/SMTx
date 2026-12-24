@@ -229,7 +229,7 @@ public sealed partial class MapViewModel : PanelViewModel
         .. ThemeColours.All.Where(colour => InLegend.Contains(colour.Key)).Select(colour => new LegendItem(colour.Name(), [new(Swatch, colour.Get(Theme))])),
     ];
 
-    private const string Swatch = "M0 7 H24 V17 H0 Z";
+    private const string Swatch = "M2 2 H22 V22 H2 Z";
 
     private static readonly string[] InLegend = ["gate", "constellationGate", "regionGate", "hostile", "clear", "character", "fleet", "kill", "route", "bridge", "wormhole", "reach", "dangerZone"];
 

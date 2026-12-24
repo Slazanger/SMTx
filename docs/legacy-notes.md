@@ -109,12 +109,14 @@ Read from SMT at commit `8eebc98` (version 1.50). Line numbers refer to that com
 
 - `Characters_03.dat` holds refresh tokens beside the danger zones and decloak alerts, so SMTx never opens it. A player sets those up again.
 - `MapConfig_05.dat` can have a `ZkillExpireTimeMinutes` that makes no sense, because its setter checks another field. Opacities of 0 mean 1.
-- `FlashWindow` and the sound for reports each have an area of their own. An empty line in `IntelAlertFilters.txt` means every report.
+- `FlashWindow` and the sound for reports each have an area of their own. With neither, `PlayIntelSoundOnUnknown` still alerts for reports without a system; here that is lost, because a rule is on or off.
+- `JumpShipType` is never used, so it always says `Dread`. SMTx does not take it. "Status" is always among the ignored words, unless the player takes it out.
 - Jump bridges that are turned off are saved as if they were on. Every file has a `.bak` from the time before.
 
 ## Fleet
 
 - SMT asks for the members if the character is the fleet commander. ESI wants the boss, who can be anybody, so a boss without the command sees nothing and a commander who is not boss gets errors.
+- SMT shows the fleet of the active character. SMTx prefers one where a character of the player is the boss, because only the boss sees members.
 - After losing the command, SMT keeps the last list on the map for good.
 
 ## Storms and hub upgrades

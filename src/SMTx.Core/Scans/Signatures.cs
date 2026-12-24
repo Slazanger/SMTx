@@ -96,12 +96,15 @@ public static partial class SignatureText
             }
             else
             {
-                lines.Add(new(cells[0], cells[2], cells[3]));
+                lines.Add(new(cells[0], TypeOf(cells[2]), cells[3]));
             }
         }
 
         return [.. lines.DistinctBy(line => line.Id)];
     }
+
+    /// <summary>SMT writes a word for a type that is not known yet, where the game has nothing.</summary>
+    public static string TypeOf(string text) => text.Equals("Unknown", StringComparison.OrdinalIgnoreCase) ? "" : text;
 
     /// <summary>In the form of the game, so that others can paste it, also into SMT.</summary>
     public static string Write(IEnumerable<Signature> signatures) => string.Join('\n', signatures.Select(signature => $"{signature.Id}\t{EnglishGroup}\t{signature.Type}\t{signature.Name}\t\t"));
