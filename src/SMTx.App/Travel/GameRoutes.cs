@@ -151,7 +151,8 @@ public sealed class GameRoutes : IDisposable
 
         if (_setting.Remove(character, out var before))
         {
-            await before.CancelAsync();
+            // Not CancelAsync: while that is awaited, the next change could come in and not find this one.
+            before.Cancel();
         }
 
         using var cancel = CancellationTokenSource.CreateLinkedTokenSource(_end.Token);

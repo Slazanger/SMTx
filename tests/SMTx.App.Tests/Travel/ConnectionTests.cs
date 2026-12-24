@@ -127,6 +127,19 @@ public sealed class ConnectionTests
     }
 
     [Fact]
+    public void Many_quick_changes_are_one_for_the_game()
+    {
+        var app = SignedIn(Waypoints);
+        for (int i = 0; i < 25; i++)
+        {
+            app.Travel.Routes.SetDestination(i % 2 == 0 ? Tama : Star);
+        }
+
+        app.Time.Advance(3);
+        Assert.Equal(["true&destination_id=30002813"], Set());
+    }
+
+    [Fact]
     public void Another_way_is_set_too_but_not_what_is_only_a_plan()
     {
         var app = SignedIn(Waypoints);

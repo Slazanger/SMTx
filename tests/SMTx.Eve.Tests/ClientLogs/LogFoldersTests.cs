@@ -5,7 +5,8 @@ namespace SMTx.Eve.Tests.ClientLogs;
 /// <summary>Made-up home folders, laid out the way each system does it.</summary>
 public sealed class LogFoldersTests : IDisposable
 {
-    private readonly string _root = Path.Combine(Path.GetTempPath(), "smtx-tests", Guid.NewGuid().ToString("N"));
+    // The temporary folder of macOS is behind a link, and what is found has none.
+    private readonly string _root = Path.Combine(LogFolders.RealPath(Path.GetTempPath()), "smtx-tests", Guid.NewGuid().ToString("N"));
 
     public LogFoldersTests() => Directory.CreateDirectory(_root);
 

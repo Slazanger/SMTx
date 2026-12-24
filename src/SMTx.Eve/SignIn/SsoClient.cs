@@ -101,8 +101,18 @@ public sealed class SsoClient(WebSender web, TimeProvider time, int port = SsoCl
             throw Bad("an unknown signature");
         }
 
-        using var rsa = RSA.Create(new RSAParameters { Modulus = Base64Url.DecodeFromChars(n), Exponent = Base64Url.DecodeFromChars(e) });
-        if (!rsa.VerifyData(Encoding.ASCII.GetBytes($"{parts[0]}.{parts[1]}"), signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1))
+        bool isSigned;
+        try
+        {
+            using var rsa = RSA.Create(new RSAParameters { Modulus = Base64Url.DecodeFromChars(n), Exponent = Base64Url.DecodeFromChars(e) });
+            isSigned = rsa.VerifyData(Encoding.ASCII.GetBytes($"{parts[0]}.{parts[1]}"), signature, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
+        }
+        catch (CryptographicException)
+        {
+            isSigned = false; // macOS says it this way when a signature has the wrong length
+        }
+
+        if (!isSigned)
         {
             throw Bad("a wrong signature");
         }

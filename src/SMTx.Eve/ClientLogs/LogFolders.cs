@@ -126,7 +126,8 @@ public static partial class LogFolders
         }
     }
 
-    private static string RealPath(string path)
+    /// <summary>The same place without any links in its path.</summary>
+    internal static string RealPath(string path)
     {
         // A link can be anywhere on the way.
         string real = Path.GetPathRoot(path) ?? "";
