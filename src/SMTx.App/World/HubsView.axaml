@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:world="using:SMTx.App.World"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.World.HubsView"
+             x:DataType="world:HubsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="8" Spacing="8">
+      <TextBlock Text="{x:Static res:Strings.HubsHint}" TextWrapping="Wrap" Opacity="0.7" />
+      <WrapPanel ItemSpacing="6" LineSpacing="6">
+        <Button Name="PasteButton" Command="{Binding PasteCommand}"><TextBlock Text="{x:Static res:Strings.PasteClipboard}" TextWrapping="Wrap" /></Button>
+        <Button Command="{Binding CopyAllCommand}" IsVisible="{Binding !IsEmpty}"><TextBlock Text="{x:Static res:Strings.SignaturesCopy}" TextWrapping="Wrap" /></Button>
+        <Button Content="{x:Static res:Strings.ClearList}" IsVisible="{Binding !IsEmpty}">
+          <Button.Flyout><Flyout><Button Content="{x:Static res:Strings.HubsClearSure}" Command="{Binding ClearAllCommand}" /></Flyout></Button.Flyout>
+        </Button>
+      </WrapPanel>
+      <TextBlock Name="NewsText" Text="{Binding News}" TextWrapping="Wrap" IsVisible="{Binding News, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Name="TitleText" Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <StackPanel Spacing="4" IsVisible="{Binding HasSystem}">
+        <TextBox Name="UpgradesBox" Text="{Binding Text}" AcceptsReturn="True" AcceptsTab="True" MinHeight="80" MaxHeight="240" PlaceholderText="{x:Static res:Strings.HubsExample}" AutomationProperties.Name="{x:Static res:Strings.LensUpgrades}" />
+        <Button Name="SaveButton" Content="{x:Static res:Strings.HubsSave}" Command="{Binding SaveCommand}" />
+      </StackPanel>
+      <world:RowList Name="HubList" Items="{Binding Items}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

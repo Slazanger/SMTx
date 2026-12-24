@@ -103,7 +103,7 @@ public sealed partial class MapViewModel : PanelViewModel
     public IReadOnlyList<Choice<GroundKind>> GroundChoices { get; } =
     [
         new(GroundKind.None, Strings.GroundNone), new(GroundKind.Owner, Strings.GroundOwner), new(GroundKind.Standings, Strings.GroundStandings), new(GroundKind.Timers, Strings.GroundTimers),
-        new(GroundKind.Incursions, Strings.GroundIncursions), new(GroundKind.NpcChange, Strings.GroundNpcChange), new(GroundKind.Occupier, Strings.GroundOccupier),
+        new(GroundKind.Incursions, Strings.GroundIncursions), new(GroundKind.NpcChange, Strings.GroundNpcChange), new(GroundKind.Occupier, Strings.GroundOccupier), new(GroundKind.Storms, Strings.Storms),
     ];
 
     /// <summary>What the value on each system is about.</summary>
@@ -129,6 +129,7 @@ public sealed partial class MapViewModel : PanelViewModel
         LensKind.Sovereignty => Strings.LensSovereigntyHint,
         LensKind.War => Strings.LensWarHint,
         LensKind.Insurgency => Strings.LensInsurgencyHint,
+        LensKind.Upgrades => Strings.LensUpgradesHint,
         _ => Strings.LensSecurityHint,
     };
 
@@ -140,6 +141,7 @@ public sealed partial class MapViewModel : PanelViewModel
         GroundKind.Incursions => Strings.GroundIncursionsHint,
         GroundKind.NpcChange => Strings.GroundNpcChangeHint,
         GroundKind.Occupier => Strings.GroundOccupierHint,
+        GroundKind.Storms => Strings.GroundStormsHint,
         _ => Strings.GroundNoneHint,
     };
 

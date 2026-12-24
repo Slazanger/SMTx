@@ -2004,4 +2004,79 @@
   <data name="OpenEveWho" xml:space="preserve">
     <value>EVE Who で開く</value>
   </data>
+  <data name="Storms" xml:space="preserve">
+    <value>メタリミナルストーム</value>
+  </data>
+  <data name="Storm" xml:space="preserve">
+    <value>ストーム</value>
+  </data>
+  <data name="SourceStorms" xml:space="preserve">
+    <value>ストーム</value>
+  </data>
+  <data name="GroundStormsHint" xml:space="preserve">
+    <value>メタリミナルストーム。中心に近いほど濃い色です。青は電気、灰色はエキゾチック、オレンジはガンマ、赤はプラズマ</value>
+  </data>
+  <data name="StormElectric" xml:space="preserve">
+    <value>電気: 艦船の EM ダメージへの耐性が下がります</value>
+  </data>
+  <data name="StormExotic" xml:space="preserve">
+    <value>エキゾチック: 艦船のキネティックダメージへの耐性が下がります</value>
+  </data>
+  <data name="StormGamma" xml:space="preserve">
+    <value>ガンマ: 艦船の爆発性ダメージへの耐性が下がります</value>
+  </data>
+  <data name="StormPlasma" xml:space="preserve">
+    <value>プラズマ: 艦船のサーマルダメージへの耐性が下がります</value>
+  </data>
+  <data name="StormCenter" xml:space="preserve">
+    <value>中心はここです</value>
+  </data>
+  <data name="StormStrong" xml:space="preserve">
+    <value>強い。中心: {0}、ジャンプ数: {1}</value>
+  </data>
+  <data name="StormWeak" xml:space="preserve">
+    <value>弱い。中心: {0}、ジャンプ数: {1}</value>
+  </data>
+  <data name="StormSince" xml:space="preserve">
+    <value>{0}前から</value>
+  </data>
+  <data name="LensUpgrades" xml:space="preserve">
+    <value>ハブのアップグレード</value>
+  </data>
+  <data name="LensUpgradesHint" xml:space="preserve">
+    <value>領有権ハブのオンラインのアップグレード数（自分で集めた情報）</value>
+  </data>
+  <data name="LensNoUpgrades" xml:space="preserve">
+    <value>アップグレードはまだ登録されていません。領有権ハブのパネルで追加してください</value>
+  </data>
+  <data name="PanelHubs" xml:space="preserve">
+    <value>領有権ハブ</value>
+  </data>
+  <data name="HubsHint" xml:space="preserve">
+    <value>領有権ハブの中身は EVE から取得できません。ここにリストを貼り付けるか、選択中のシステムについて自分で入力してください。スロットごとに 1 行、番号、アップグレード、レベル、Online または Offline を書きます。</value>
+  </data>
+  <data name="HubsExample" xml:space="preserve">
+    <value>1 Cynosural Suppression Online</value>
+  </data>
+  <data name="HubsSave" xml:space="preserve">
+    <value>反映</value>
+  </data>
+  <data name="HubsClearSure" xml:space="preserve">
+    <value>すべてのシステムのアップグレードを削除</value>
+  </data>
+  <data name="HubsPasted" xml:space="preserve">
+    <value>{0} システムのアップグレードを登録しました</value>
+  </data>
+  <data name="HubsNotRead" xml:space="preserve">
+    <value>次の行は読み取れませんでした: {0}</value>
+  </data>
+  <data name="HubsNoSystem" xml:space="preserve">
+    <value>これらのアップグレードがあるシステムを選択してから、もう一度貼り付けてください</value>
+  </data>
+  <data name="UpgradeOnline" xml:space="preserve">
+    <value>{0}（オンライン）</value>
+  </data>
+  <data name="UpgradeOffline" xml:space="preserve">
+    <value>{0}（オフライン）</value>
+  </data>
 </root>

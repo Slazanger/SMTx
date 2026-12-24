@@ -2004,4 +2004,79 @@
   <data name="OpenEveWho" xml:space="preserve">
     <value>Открыть в EVE Who</value>
   </data>
+  <data name="Storms" xml:space="preserve">
+    <value>Металиминальные штормы</value>
+  </data>
+  <data name="Storm" xml:space="preserve">
+    <value>Шторм</value>
+  </data>
+  <data name="SourceStorms" xml:space="preserve">
+    <value>Штормы</value>
+  </data>
+  <data name="GroundStormsHint" xml:space="preserve">
+    <value>Металиминальные штормы, ярче у центра: синий — электрический, серый — экзотический, оранжевый — гамма, красный — плазменный</value>
+  </data>
+  <data name="StormElectric" xml:space="preserve">
+    <value>Электрический: корабли хуже защищены от ЭМ-урона</value>
+  </data>
+  <data name="StormExotic" xml:space="preserve">
+    <value>Экзотический: корабли хуже защищены от кинетического урона</value>
+  </data>
+  <data name="StormGamma" xml:space="preserve">
+    <value>Гамма: корабли хуже защищены от фугасного урона</value>
+  </data>
+  <data name="StormPlasma" xml:space="preserve">
+    <value>Плазменный: корабли хуже защищены от теплового урона</value>
+  </data>
+  <data name="StormCenter" xml:space="preserve">
+    <value>Центр здесь</value>
+  </data>
+  <data name="StormStrong" xml:space="preserve">
+    <value>Сильный. Центр: {0}, прыжков: {1}</value>
+  </data>
+  <data name="StormWeak" xml:space="preserve">
+    <value>Слабый. Центр: {0}, прыжков: {1}</value>
+  </data>
+  <data name="StormSince" xml:space="preserve">
+    <value>там уже {0}</value>
+  </data>
+  <data name="LensUpgrades" xml:space="preserve">
+    <value>Модернизации хабов</value>
+  </data>
+  <data name="LensUpgradesHint" xml:space="preserve">
+    <value>Сколько модернизаций хаба суверенитета включено, по собранным вами данным</value>
+  </data>
+  <data name="LensNoUpgrades" xml:space="preserve">
+    <value>Модернизации пока неизвестны. Добавьте их на панели хабов суверенитета</value>
+  </data>
+  <data name="PanelHubs" xml:space="preserve">
+    <value>Хабы суверенитета</value>
+  </data>
+  <data name="HubsHint" xml:space="preserve">
+    <value>EVE не сообщает, что находится в хабе суверенитета. Вставьте сюда список или напишите его сами для выбранной системы: по строке на слот с номером, модернизацией, уровнем и словом Online или Offline.</value>
+  </data>
+  <data name="HubsExample" xml:space="preserve">
+    <value>1 Cynosural Suppression Online</value>
+  </data>
+  <data name="HubsSave" xml:space="preserve">
+    <value>Применить</value>
+  </data>
+  <data name="HubsClearSure" xml:space="preserve">
+    <value>Удалить модернизации всех систем</value>
+  </data>
+  <data name="HubsPasted" xml:space="preserve">
+    <value>Записаны модернизации систем: {0}</value>
+  </data>
+  <data name="HubsNotRead" xml:space="preserve">
+    <value>Эти строки непонятны: {0}</value>
+  </data>
+  <data name="HubsNoSystem" xml:space="preserve">
+    <value>Выберите систему, к которой относятся эти модернизации, и вставьте ещё раз</value>
+  </data>
+  <data name="UpgradeOnline" xml:space="preserve">
+    <value>{0} (включено)</value>
+  </data>
+  <data name="UpgradeOffline" xml:space="preserve">
+    <value>{0} (отключено)</value>
+  </data>
 </root>

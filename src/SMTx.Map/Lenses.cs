@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using SkiaSharp;
 using SMTx.Core.Maps;
+using SMTx.Core.Universe;
 
 namespace SMTx.Map;
 
@@ -29,6 +30,9 @@ public enum LensKind
 
     /// <summary>How many jumps away a system is. Only for overlays, which always have somebody to count from.</summary>
     Distance,
+
+    /// <summary>How many upgrades of a sovereignty hub are online.</summary>
+    Upgrades,
 }
 
 /// <summary>What the ground under the systems says. One at a time, and muted. Saved with each map, so never rename one.</summary>
@@ -47,6 +51,9 @@ public enum GroundKind
 
     /// <summary>Who holds a system in faction warfare, stronger at the front.</summary>
     Occupier,
+
+    /// <summary>Metaliminal storms, stronger near their center.</summary>
+    Storms,
 }
 
 /// <param name="Text">Short enough for a pill: four characters.</param>
@@ -86,6 +93,7 @@ public static class LensColours
             // As in SMT: green is easy to attack.
             LensKind.Sovereignty => part < 0.5f ? MapTheme.Mix(new(0xFF3FB05A), new(0xFFE3C93A), part * 2) : MapTheme.Mix(new(0xFFE3C93A), new(0xFFD23B3B), (part * 2) - 1),
             LensKind.Distance => MapTheme.Mix(new(0xFFE6EDF5), new(0xFF55677D), part),
+            LensKind.Upgrades => MapTheme.Mix(new(0xFF4E7A2E), new(0xFFA6F04A), part),
             LensKind.Insurgency => MapTheme.Mix(new(0xFF6E5A8A), new(0xFFE05CC0), part),
             _ => new(0xFF7A8A9C),
         };
@@ -107,6 +115,15 @@ public static class LensColours
         500003 => new(0xFFD9B23A),
         500004 => new(0xFF4FAE6B),
         _ => OfOwner(faction.Value),
+    };
+
+    /// <summary>The colours of the damage that each storm makes worse, as in the game.</summary>
+    public static SKColor OfStorm(StormKind kind) => kind switch
+    {
+        StormKind.Electric => new(0xFF3D8BFF),
+        StormKind.Exotic => new(0xFFB8C4D0),
+        StormKind.Gamma => new(0xFFE89A2C),
+        _ => new(0xFFE0483C),
     };
 
     /// <summary>From the worst enemy to the best friend: the colours that EVE uses.</summary>

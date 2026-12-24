@@ -2004,4 +2004,79 @@
   <data name="OpenEveWho" xml:space="preserve">
     <value>在 EVE Who 中打开</value>
   </data>
+  <data name="Storms" xml:space="preserve">
+    <value>临界风暴</value>
+  </data>
+  <data name="Storm" xml:space="preserve">
+    <value>风暴</value>
+  </data>
+  <data name="SourceStorms" xml:space="preserve">
+    <value>风暴</value>
+  </data>
+  <data name="GroundStormsHint" xml:space="preserve">
+    <value>临界风暴，越靠近中心颜色越深：蓝色为电子，灰色为异种，橙色为伽马，红色为等离子</value>
+  </data>
+  <data name="StormElectric" xml:space="preserve">
+    <value>电子：舰船对电磁伤害的抗性降低</value>
+  </data>
+  <data name="StormExotic" xml:space="preserve">
+    <value>异种：舰船对动能伤害的抗性降低</value>
+  </data>
+  <data name="StormGamma" xml:space="preserve">
+    <value>伽马：舰船对爆炸伤害的抗性降低</value>
+  </data>
+  <data name="StormPlasma" xml:space="preserve">
+    <value>等离子：舰船对热能伤害的抗性降低</value>
+  </data>
+  <data name="StormCenter" xml:space="preserve">
+    <value>中心就在这里</value>
+  </data>
+  <data name="StormStrong" xml:space="preserve">
+    <value>强。中心：{0}，跳跃数：{1}</value>
+  </data>
+  <data name="StormWeak" xml:space="preserve">
+    <value>弱。中心：{0}，跳跃数：{1}</value>
+  </data>
+  <data name="StormSince" xml:space="preserve">
+    <value>已停留 {0}</value>
+  </data>
+  <data name="LensUpgrades" xml:space="preserve">
+    <value>枢纽升级</value>
+  </data>
+  <data name="LensUpgradesHint" xml:space="preserve">
+    <value>主权枢纽在线升级的数量，来自你收集的信息</value>
+  </data>
+  <data name="LensNoUpgrades" xml:space="preserve">
+    <value>尚无已知升级。请在主权枢纽面板中添加</value>
+  </data>
+  <data name="PanelHubs" xml:space="preserve">
+    <value>主权枢纽</value>
+  </data>
+  <data name="HubsHint" xml:space="preserve">
+    <value>EVE 不提供主权枢纽中的内容。请在此粘贴列表，或为选中的星系自行填写：每个槽位一行，包含编号、升级、等级，以及 Online 或 Offline。</value>
+  </data>
+  <data name="HubsExample" xml:space="preserve">
+    <value>1 Cynosural Suppression Online</value>
+  </data>
+  <data name="HubsSave" xml:space="preserve">
+    <value>应用</value>
+  </data>
+  <data name="HubsClearSure" xml:space="preserve">
+    <value>移除所有星系的升级</value>
+  </data>
+  <data name="HubsPasted" xml:space="preserve">
+    <value>已记录 {0} 个星系的升级</value>
+  </data>
+  <data name="HubsNotRead" xml:space="preserve">
+    <value>无法识别这些行：{0}</value>
+  </data>
+  <data name="HubsNoSystem" xml:space="preserve">
+    <value>请先选择这些升级所在的星系，再重新粘贴</value>
+  </data>
+  <data name="UpgradeOnline" xml:space="preserve">
+    <value>{0}（在线）</value>
+  </data>
+  <data name="UpgradeOffline" xml:space="preserve">
+    <value>{0}（离线）</value>
+  </data>
 </root>

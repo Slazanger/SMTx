@@ -1,6 +1,7 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
 using SMTx.App.Settings;
+using SMTx.App.World;
 using SMTx.Core.Characters;
 using SMTx.Core.Factions;
 using SMTx.Core.Kills;
@@ -44,7 +45,13 @@ public enum WorldParts
 
     /// <summary>To Thera and Turnur, from EVE-Scout.</summary>
     Wormholes = 1024,
-    All = 2047,
+
+    /// <summary>Metaliminal storms, from EVE-Scout.</summary>
+    Storms = 2048,
+
+    /// <summary>Upgrades of sovereignty hubs, from the player. Always there.</summary>
+    Hubs = 4096,
+    All = 8191,
 }
 
 /// <summary>
@@ -65,6 +72,7 @@ public sealed class WorldData : IDisposable
     private readonly PublicData? _public;
     private readonly Poll<InsurgencyList>? _insurgencies;
     private readonly Poll<WormholeList>? _wormholes;
+    private readonly Poll<StormList>? _storms;
     private readonly KillFeed? _feed;
     private readonly NameService? _names;
     private readonly PortraitSource? _portraits;
@@ -79,6 +87,8 @@ public sealed class WorldData : IDisposable
     {
         (_settings, _time, _onUiThread, _cache, _saved) = (settings, time, onUiThread, new WorldCacheFile(folder), time.GetUtcNow());
         Ships = new ShipKinds(ships);
+        Hubs = new HubBook(folder);
+        Hubs.Changed += () => Tell(WorldParts.Hubs);
         if (http is not null)
         {
             Web = new WebSender(http, version, time);
@@ -86,6 +96,7 @@ public sealed class WorldData : IDisposable
             _public = new PublicData(Esi, map, time);
             _insurgencies = new InsurgencySource(Web, time).CreatePoll();
             _wormholes = new EveScoutSource(Web, time).CreatePoll();
+            _storms = new StormSource(Web, new JumpMap(map), time).CreatePoll();
             _feed = new KillFeed(Web, map, Ships, time);
             _names = new NameService(Esi, time);
             _portraits = new PortraitSource(Web, time);
@@ -99,6 +110,7 @@ public sealed class WorldData : IDisposable
             _public.Incursions.Changed += () => Tell(WorldParts.Incursions);
             _insurgencies.Changed += () => Tell(WorldParts.Insurgencies);
             _wormholes.Changed += () => Tell(WorldParts.Wormholes);
+            _storms.Changed += () => Tell(WorldParts.Storms);
             _names.Changed += () => Tell(WorldParts.Names);
             _feed.StatusChanged += () => _onUiThread(() => StatusChanged?.Invoke());
             _feed.Arrived += kills => _onUiThread(() => Take(kills));
@@ -151,6 +163,12 @@ public sealed class WorldData : IDisposable
     /// <summary>To Thera and Turnur. Some can have closed since.</summary>
     public WormholeList? Wormholes => _wormholes?.Value;
 
+    /// <summary>Metaliminal storms and the systems that they reach.</summary>
+    public StormList? Storms => _storms?.Value;
+
+    /// <summary>What is built into sovereignty hubs, as far as the player brought it.</summary>
+    public HubBook Hubs { get; }
+
     /// <summary>Of the last two hours, the newest last.</summary>
     public ImmutableArray<Kill> Kills => _kills.All;
 
@@ -172,6 +190,8 @@ public sealed class WorldData : IDisposable
     public SourceStatus InsurgencyStatus => _insurgencies?.Status ?? new(SourceState.Off);
 
     public SourceStatus WormholeStatus => _wormholes?.Status ?? new(SourceState.Off);
+
+    public SourceStatus StormStatus => _storms?.Status ?? new(SourceState.Off);
 
     public bool IsUsed(WorldParts part) => _uses.GetValueOrDefault(part) > 0;
 
@@ -196,6 +216,7 @@ public sealed class WorldData : IDisposable
         _public?.Incursions.Hurry();
         _insurgencies?.Hurry();
         _wormholes?.Hurry();
+        _storms?.Hurry();
     }
 
     public void Dispose()
@@ -216,6 +237,7 @@ public sealed class WorldData : IDisposable
         _public?.Dispose();
         _insurgencies?.Dispose();
         _wormholes?.Dispose();
+        _storms?.Dispose();
         _feed?.Dispose();
         _names?.Dispose();
         _portraits?.Dispose();
@@ -278,6 +300,9 @@ public sealed class WorldData : IDisposable
                 break;
             case WorldParts.Wormholes:
                 _wormholes!.Want(wanted);
+                break;
+            case WorldParts.Storms:
+                _storms!.Want(wanted);
                 break;
             case WorldParts.Kills:
                 _feed!.Want(wanted && Settings.Kills);

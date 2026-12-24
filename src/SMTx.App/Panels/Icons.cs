@@ -10,6 +10,7 @@ public static class Icons
     public const string Intel = "M3 3 H21 V16 H12 L7 21 V16 H3 Z M11 5.5 V10.5 H13 V5.5 Z M11 12 V14 H13 V12 Z";
     public const string Kills = "M12 2 C17 2 21 5.5 21 10 C21 13 19.5 15 17.5 16.2 V21 H6.5 V16.2 C4.5 15 3 13 3 10 C3 5.5 7 2 12 2 Z M8.5 8.5 A2 2 0 1 0 8.51 8.5 Z M15.5 8.5 A2 2 0 1 0 15.51 8.5 Z";
     public const string Sovereignty = "M4 2 H6 V4 H21 L17 9 L21 14 H6 V22 H4 Z";
+    public const string Hubs = "M12 2 L16 6 V10 H8 V6 Z M4 12 H20 V15 H4 Z M6 17 H10 V22 H6 Z M14 17 H18 V22 H14 Z";
     public const string Conflicts = "M3 2 L6 2 L13 9 L11 11 L3 5 Z M21 2 L21 5 L8 17 L10 19 L8.5 20.5 L6.5 18.5 L4 21 L3 20 L5.5 17.5 L3.5 15.5 L5 14 L7 16 L18 2 Z M14 13 L16.5 15.5 L19 14 L20.5 15.5 L18.5 17.5 L21 20 L20 21 L17.5 18.5 L15.5 20.5 L14 19 L15.5 16.8 L12.5 14.5 Z";
     public const string Route = "M5 15 A3.5 3.5 0 1 1 4.99 15 Z M19 2 A3.5 3.5 0 1 1 18.99 2 Z M8 17.8 H13 V11 H16 V8 H18 V13 H15 V19.8 H8 Z";
     public const string Connections = "M2 12 A4 4 0 1 1 2.01 12.5 Z M14 12 A4 4 0 1 1 14.01 12.5 Z M4 6 C8 1 16 1 20 6 L18.4 7.2 C15 3.2 9 3.2 5.6 7.2 Z";

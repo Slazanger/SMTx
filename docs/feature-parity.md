@@ -57,8 +57,8 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | **Remaining panels** | | |
 | Signatures from the clipboard | 6 | done: in every language of the game, saved at once. Those missing from a new list are marked, and go with one click. A type that was wrong is corrected. Not tried with a list from a running client |
 | Fleet members on the map | 6 | - |
-| Metaliminal storms | 6 | - |
-| Infrastructure hub upgrades | 6 | - |
+| Metaliminal storms | 6 | done: from EVE-Scout's public service, asked once an hour, instead of reading a web page. Shown as the ground of a map, in the conflicts panel and in the details |
+| Infrastructure hub upgrades | 6 | done: a subject of the map that counts those online, a panel to paste, write and copy lists in SMT's form, and the details. ESI has them only for a corporation's own station managers, so they still come from the player |
 | **App** | | |
 | Dockable panels, saved layout, reset | 1 | done |
 | Every language of CCP's export: English, German, Spanish, French, Japanese, Korean, Russian, Simplified Chinese (SMT has two) | 1, then with each feature | done. The app's own texts still need checking by native speakers |

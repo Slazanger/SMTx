@@ -2004,4 +2004,79 @@
   <data name="OpenEveWho" xml:space="preserve">
     <value>Abrir en EVE Who</value>
   </data>
+  <data name="Storms" xml:space="preserve">
+    <value>Tormentas metaliminales</value>
+  </data>
+  <data name="Storm" xml:space="preserve">
+    <value>Tormenta</value>
+  </data>
+  <data name="SourceStorms" xml:space="preserve">
+    <value>Tormentas</value>
+  </data>
+  <data name="GroundStormsHint" xml:space="preserve">
+    <value>Tormentas metaliminales, más fuertes cerca del centro: azul es eléctrica, gris exótica, naranja gamma, rojo de plasma</value>
+  </data>
+  <data name="StormElectric" xml:space="preserve">
+    <value>Eléctrica: las naves resisten peor el daño electromagnético</value>
+  </data>
+  <data name="StormExotic" xml:space="preserve">
+    <value>Exótica: las naves resisten peor el daño cinético</value>
+  </data>
+  <data name="StormGamma" xml:space="preserve">
+    <value>Gamma: las naves resisten peor el daño explosivo</value>
+  </data>
+  <data name="StormPlasma" xml:space="preserve">
+    <value>De plasma: las naves resisten peor el daño térmico</value>
+  </data>
+  <data name="StormCenter" xml:space="preserve">
+    <value>El centro está aquí</value>
+  </data>
+  <data name="StormStrong" xml:space="preserve">
+    <value>Fuerte. Centro: {0}, saltos: {1}</value>
+  </data>
+  <data name="StormWeak" xml:space="preserve">
+    <value>Débil. Centro: {0}, saltos: {1}</value>
+  </data>
+  <data name="StormSince" xml:space="preserve">
+    <value>allí desde hace {0}</value>
+  </data>
+  <data name="LensUpgrades" xml:space="preserve">
+    <value>Mejoras de centros</value>
+  </data>
+  <data name="LensUpgradesHint" xml:space="preserve">
+    <value>Cuántas mejoras del centro de soberanía están en línea, según lo que has recopilado</value>
+  </data>
+  <data name="LensNoUpgrades" xml:space="preserve">
+    <value>Aún no se conoce ninguna mejora. Añádelas en el panel de centros de soberanía</value>
+  </data>
+  <data name="PanelHubs" xml:space="preserve">
+    <value>Centros de soberanía</value>
+  </data>
+  <data name="HubsHint" xml:space="preserve">
+    <value>EVE no dice qué hay en un centro de soberanía. Pega una lista aquí o escríbela tú para el sistema seleccionado: una línea por ranura con su número, la mejora, su nivel y Online u Offline.</value>
+  </data>
+  <data name="HubsExample" xml:space="preserve">
+    <value>1 Cynosural Suppression Online</value>
+  </data>
+  <data name="HubsSave" xml:space="preserve">
+    <value>Aplicar</value>
+  </data>
+  <data name="HubsClearSure" xml:space="preserve">
+    <value>Quitar las mejoras de todos los sistemas</value>
+  </data>
+  <data name="HubsPasted" xml:space="preserve">
+    <value>Se han guardado las mejoras de {0} sistemas</value>
+  </data>
+  <data name="HubsNotRead" xml:space="preserve">
+    <value>No se han entendido estas líneas: {0}</value>
+  </data>
+  <data name="HubsNoSystem" xml:space="preserve">
+    <value>Selecciona el sistema de estas mejoras y vuelve a pegar</value>
+  </data>
+  <data name="UpgradeOnline" xml:space="preserve">
+    <value>{0} (en línea)</value>
+  </data>
+  <data name="UpgradeOffline" xml:space="preserve">
+    <value>{0} (desconectada)</value>
+  </data>
 </root>

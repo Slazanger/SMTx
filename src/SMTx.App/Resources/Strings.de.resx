@@ -2004,4 +2004,79 @@
   <data name="OpenEveWho" xml:space="preserve">
     <value>In EVE Who öffnen</value>
   </data>
+  <data name="Storms" xml:space="preserve">
+    <value>Metaliminale Stürme</value>
+  </data>
+  <data name="Storm" xml:space="preserve">
+    <value>Sturm</value>
+  </data>
+  <data name="SourceStorms" xml:space="preserve">
+    <value>Stürme</value>
+  </data>
+  <data name="GroundStormsHint" xml:space="preserve">
+    <value>Metaliminale Stürme, stärker nahe dem Zentrum: Blau ist elektrisch, Grau exotisch, Orange Gamma, Rot Plasma</value>
+  </data>
+  <data name="StormElectric" xml:space="preserve">
+    <value>Elektrisch: Schiffe sind schwächer gegen elektromagnetischen Schaden</value>
+  </data>
+  <data name="StormExotic" xml:space="preserve">
+    <value>Exotisch: Schiffe sind schwächer gegen kinetischen Schaden</value>
+  </data>
+  <data name="StormGamma" xml:space="preserve">
+    <value>Gamma: Schiffe sind schwächer gegen explosiven Schaden</value>
+  </data>
+  <data name="StormPlasma" xml:space="preserve">
+    <value>Plasma: Schiffe sind schwächer gegen thermischen Schaden</value>
+  </data>
+  <data name="StormCenter" xml:space="preserve">
+    <value>Das Zentrum ist hier</value>
+  </data>
+  <data name="StormStrong" xml:space="preserve">
+    <value>Stark. Zentrum: {0}, Sprünge: {1}</value>
+  </data>
+  <data name="StormWeak" xml:space="preserve">
+    <value>Schwach. Zentrum: {0}, Sprünge: {1}</value>
+  </data>
+  <data name="StormSince" xml:space="preserve">
+    <value>dort seit {0}</value>
+  </data>
+  <data name="LensUpgrades" xml:space="preserve">
+    <value>Hub-Upgrades</value>
+  </data>
+  <data name="LensUpgradesHint" xml:space="preserve">
+    <value>Wie viele Upgrades des Souveränitätshubs online sind, so wie du sie gesammelt hast</value>
+  </data>
+  <data name="LensNoUpgrades" xml:space="preserve">
+    <value>Es sind noch keine Upgrades bekannt. Füge sie im Fenster der Souveränitätshubs ein</value>
+  </data>
+  <data name="PanelHubs" xml:space="preserve">
+    <value>Souveränitätshubs</value>
+  </data>
+  <data name="HubsHint" xml:space="preserve">
+    <value>EVE verrät nicht, was in einem Souveränitätshub ist. Füge hier eine Liste ein, oder schreibe sie für das ausgewählte System selbst: eine Zeile je Platz mit Nummer, Upgrade, Stufe und Online oder Offline.</value>
+  </data>
+  <data name="HubsExample" xml:space="preserve">
+    <value>1 Cynosural Suppression Online</value>
+  </data>
+  <data name="HubsSave" xml:space="preserve">
+    <value>Übernehmen</value>
+  </data>
+  <data name="HubsClearSure" xml:space="preserve">
+    <value>Die Upgrades aller Systeme entfernen</value>
+  </data>
+  <data name="HubsPasted" xml:space="preserve">
+    <value>Die Upgrades von {0} Systemen wurden übernommen</value>
+  </data>
+  <data name="HubsNotRead" xml:space="preserve">
+    <value>Diese Zeilen wurden nicht verstanden: {0}</value>
+  </data>
+  <data name="HubsNoSystem" xml:space="preserve">
+    <value>Wähle das System aus, zu dem diese Upgrades gehören, und füge sie noch einmal ein</value>
+  </data>
+  <data name="UpgradeOnline" xml:space="preserve">
+    <value>{0} (online)</value>
+  </data>
+  <data name="UpgradeOffline" xml:space="preserve">
+    <value>{0} (offline)</value>
+  </data>
 </root>

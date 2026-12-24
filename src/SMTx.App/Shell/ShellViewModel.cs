@@ -53,6 +53,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 RouteViewModel.Info(travel, live, maps, navigation, actions),
                 ConnectionsViewModel.Info(travel, live, world, maps, navigation, actions),
                 JumpsViewModel.Info(travel, maps, navigation, actions),
+                HubsViewModel.Info(scans, world, maps, navigation, actions),
                 SignaturesViewModel.Info(scans, live, maps, navigation, actions),
                 PilotsViewModel.Info(scans, live, world, situation, maps, settings, services),
                 CharactersViewModel.Info(live, world, signIn, maps, navigation, settings, services),

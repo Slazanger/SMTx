@@ -1,10 +1,12 @@
 using System.Collections.Immutable;
 using SMTx.App.Live;
 using SMTx.App.Resources;
+using SMTx.App.World;
 using SMTx.Core.Characters;
 using SMTx.Core.Maps;
 using SMTx.Core.Organisations;
 using SMTx.Core.Scans;
+using SMTx.Core.Sovereignty;
 using SMTx.Eve.Pilots;
 using SMTx.Eve.Web;
 
@@ -36,9 +38,10 @@ public sealed class ScanService : IDisposable
     private bool _disposed;
 
     /// <param name="onUiThread">Runs something on the UI thread, soon.</param>
-    public ScanService(LiveData live, WorldData world, Situation situation, Navigation navigation, ISystemServices services, TimeProvider time, Action<Action> onUiThread, string? folder)
+    public ScanService(MapData map, LiveData live, WorldData world, Situation situation, Navigation navigation, ISystemServices services, TimeProvider time, Action<Action> onUiThread, string? folder)
     {
         (_live, _world, _situation, _navigation, _services, _onUiThread) = (live, world, situation, navigation, services, onUiThread);
+        Names = new SystemNames(map);
         Signatures = new SignatureBook(folder);
         _search = world.Esi is { } esi ? new PilotSearch(esi) : null;
         _records = world.Web is { } web ? new PilotRecords(web, time) : null;
@@ -49,6 +52,8 @@ public sealed class ScanService : IDisposable
     public event Action? Changed;
 
     public SignatureBook Signatures { get; }
+
+    public SystemNames Names { get; }
 
     public DirectionalScan? Scan { get; private set; }
 
@@ -107,6 +112,10 @@ public sealed class ScanService : IDisposable
         {
             TakeSignatures(lines, anomalies);
         }
+        else if (HubText.Read(text, Names) is { IsSure: true } hubs)
+        {
+            TakeHubs(hubs);
+        }
         else if (DirectionalScan.Read(text, _world.Ships) is { } scan)
         {
             (Scan, ScanTime) = (scan, _world.Now);
@@ -144,7 +153,7 @@ public sealed class ScanService : IDisposable
         }
         catch (SourceException error)
         {
-            news = error.RetryAt is { } until ? Strings.Format(Strings.PilotsPause, World.WorldText.Eve(until)) : Strings.Format(Strings.PilotsProblem, error.Message);
+            news = error.RetryAt is { } until ? Strings.Format(Strings.PilotsPause, WorldText.Eve(until)) : Strings.Format(Strings.PilotsProblem, error.Message);
         }
 
         _onUiThread(() =>
@@ -182,6 +191,25 @@ public sealed class ScanService : IDisposable
             News = Strings.Format(Strings.SignaturesPasted, lines.Length, lines.Count(line => before.Signatures.All(signature => signature.Id != line.Id)));
             Signatures.Put(system, before.With(lines, _world.Now));
         }
+    }
+
+    private void TakeHubs(HubText.Found hubs)
+    {
+        _navigation.ShowPanel(HubsViewModel.PanelId);
+        var systems = hubs.Systems;
+        if (!hubs.Loose.IsEmpty)
+        {
+            if (System is not { } system)
+            {
+                Say(Strings.HubsNoSystem);
+                return;
+            }
+
+            systems = systems.SetItem(system, hubs.Loose);
+        }
+
+        _world.Hubs.Put(systems);
+        Say(hubs.Unknown.IsEmpty ? Strings.Format(Strings.HubsPasted, systems.Count) : $"{Strings.Format(Strings.HubsPasted, systems.Count)}\n{Strings.Format(Strings.HubsNotRead, string.Join(", ", hubs.Unknown))}");
     }
 
     private async Task FindPilotsAsync(ImmutableArray<string> names)

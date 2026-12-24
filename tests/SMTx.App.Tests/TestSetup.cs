@@ -83,7 +83,7 @@ internal sealed class TestApp
         }
 
         Maps = new MapWorkspace(Geometries, Settings, Navigation);
-        World = new WorldData(Maps.Data, Ships, Settings, Time, run => run(), web is null ? null : new HttpMessageInvoker(web), "1.2.3", null);
+        World = new WorldData(Maps.Data, Ships, Settings, Time, run => run(), web is null ? null : new HttpMessageInvoker(web), "1.2.3", folder);
         Live = new LiveData(Maps.Data, Ships, Settings, platform ?? Platform.Nothing, Time, run => run());
         Situation = new Situation(Live, World, Settings);
         Situation.MarksChanged += () => Maps.Show(Situation.Marks);
@@ -93,7 +93,7 @@ internal sealed class TestApp
         SignIn = new SignInService(Maps.Data, Live, World, Situation, Settings, Services, tokens, Time, run => run(), platform?.EveClientId, CallbackPort);
         Travel = new TravelService(Maps, Live, World, Situation, SignIn, Settings, Time, run => run());
         Overlays = platform?.Overlays is { } overlays ? new OverlayService(overlays, OverlayHost, Maps, Live, World, Situation, Travel, Navigation, Settings, run => run()) : null;
-        Scans = new ScanService(Live, World, Situation, Navigation, Services, Time, run => run(), folder);
+        Scans = new ScanService(Maps.Data, Live, World, Situation, Navigation, Services, Time, run => run(), folder);
         Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, SignIn, Travel, Scans, Overlays, Navigation, Settings, Services, platform ?? Platform.Nothing);
     }
 

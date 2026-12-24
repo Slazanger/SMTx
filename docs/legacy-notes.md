@@ -105,6 +105,12 @@ Read from SMT at commit `8eebc98` (version 1.50). Line numbers refer to that com
 - SLH asks zKillboard about everybody by itself, takes over joins and leaves from the chat log, and hides pilots of the same faction's militia. SMTx does none of these.
 - A directional scan has four columns: type ID, name, type, distance. SLH reads the ID as the name.
 
+## Storms and hub upgrades
+
+- SMT's storms stop at the border of a region, and are only read once, at the start, from a web page.
+- A line that begins with a digit is an upgrade to SMT, so the systems whose names do (1DH-SX) lose theirs. SMTx looks for system names first.
+- Upgrades below a name that SMT does not know are dropped without a word. An upgrade without a state counts as offline.
+
 ## Clipboard formats
 
 - Signatures: six tab-separated columns from the probe scanner. Only cosmic signatures are kept. Signatures missing from a new paste are

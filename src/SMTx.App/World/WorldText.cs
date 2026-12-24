@@ -8,6 +8,7 @@ using SMTx.Core.Maps;
 using SMTx.Core.Organisations;
 using SMTx.Core.Routes;
 using SMTx.Core.Sovereignty;
+using SMTx.Core.Universe;
 
 namespace SMTx.App.World;
 
@@ -77,6 +78,22 @@ public static class WorldText
         WarPosition.Frontline => Strings.WarFrontline,
         WarPosition.CommandOperations => Strings.WarCommand,
         _ => Strings.WarRearguard,
+    };
+
+    /// <summary>The kind, and what it does.</summary>
+    public static string Of(StormKind kind) => kind switch
+    {
+        StormKind.Electric => Strings.StormElectric,
+        StormKind.Exotic => Strings.StormExotic,
+        StormKind.Gamma => Strings.StormGamma,
+        _ => Strings.StormPlasma,
+    };
+
+    public static string Of(HubUpgrade upgrade) => upgrade.IsOnline switch
+    {
+        true => Strings.Format(Strings.UpgradeOnline, upgrade.FullName),
+        false => Strings.Format(Strings.UpgradeOffline, upgrade.FullName),
+        _ => upgrade.FullName,
     };
 
     public static string Of(StandingLevel level) => level switch

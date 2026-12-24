@@ -1346,6 +1346,56 @@ public static class Strings
 
     public static string OpenEveWho => Get();
 
+    public static string Storms => Get();
+
+    public static string Storm => Get();
+
+    public static string SourceStorms => Get();
+
+    public static string GroundStormsHint => Get();
+
+    public static string StormElectric => Get();
+
+    public static string StormExotic => Get();
+
+    public static string StormGamma => Get();
+
+    public static string StormPlasma => Get();
+
+    public static string StormCenter => Get();
+
+    public static string StormStrong => Get();
+
+    public static string StormWeak => Get();
+
+    public static string StormSince => Get();
+
+    public static string LensUpgrades => Get();
+
+    public static string LensUpgradesHint => Get();
+
+    public static string LensNoUpgrades => Get();
+
+    public static string PanelHubs => Get();
+
+    public static string HubsHint => Get();
+
+    public static string HubsExample => Get();
+
+    public static string HubsSave => Get();
+
+    public static string HubsClearSure => Get();
+
+    public static string HubsPasted => Get();
+
+    public static string HubsNotRead => Get();
+
+    public static string HubsNoSystem => Get();
+
+    public static string UpgradeOnline => Get();
+
+    public static string UpgradeOffline => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

@@ -5,14 +5,15 @@ using SMTx.App.Maps;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.Core.Factions;
+using SMTx.Core.Maps;
 using SMTx.Map;
 
 namespace SMTx.App.World;
 
-/// <summary>Where EVE's own factions fight: incursions, insurgencies and faction warfare.</summary>
+/// <summary>Where EVE itself makes trouble: incursions, insurgencies, faction warfare and storms.</summary>
 public sealed partial class ConflictsViewModel : PanelViewModel
 {
-    private const WorldParts Parts = WorldParts.Incursions | WorldParts.Insurgencies | WorldParts.War;
+    private const WorldParts Parts = WorldParts.Incursions | WorldParts.Insurgencies | WorldParts.War | WorldParts.Storms;
     private const int MostContested = 15, LastStage = 5;
 
     private readonly WorldData _world;
@@ -53,6 +54,12 @@ public sealed partial class ConflictsViewModel : PanelViewModel
     public partial IReadOnlyList<Row> Contested { get; private set; } = [];
 
     [ObservableProperty]
+    public partial IReadOnlyList<Row> Storms { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial string? NoStorms { get; private set; }
+
+    [ObservableProperty]
     public partial string? NoIncursions { get; private set; }
 
     [ObservableProperty]
@@ -81,10 +88,16 @@ public sealed partial class ConflictsViewModel : PanelViewModel
         Contested = [.. war.Where(system => system.Points > 0).OrderByDescending(system => system.Progress).Take(MostContested).Select(system => new Row(
             _maps.Name(system.System), $"{Strings.Format(Strings.WarProgress, WorldText.Percent(system.Progress))} · {_maps.Name(system.Occupier)}",
             LensColours.OfFaction(system.Occupier), new RelayCommand(() => Show(system)), system.Contest == Contest.Vulnerable ? Strings.WarVulnerable : WorldText.Of(system.Position), Progress: system.Progress))];
+        Storms = [.. (_world.Storms?.Storms ?? []).Select(storm => new Row(
+            $"{_maps.Name(storm.Center)} · {RegionOf(storm.Center)}", WorldText.Of(storm.Kind), LensColours.OfStorm(storm.Kind), new RelayCommand(() => _navigation.ShowSystem(storm.Center)),
+            Strings.Format(Strings.StormSince, WorldText.Length(_world.Now - storm.Since))))];
+        NoStorms = Storms.Count > 0 ? null : Missing(_world.Storms is null);
         NoIncursions = Incursions.Count > 0 ? null : Missing(_world.Incursions is null);
         NoInsurgencies = Insurgencies.Count > 0 ? null : Missing(_world.Insurgencies is null);
         NoWar = Militias.Count > 0 ? null : Missing(_world.War is null);
     }
+
+    private string RegionOf(SystemId system) => _maps.Data.Find(system) is { } known ? _maps.Data[known.Region].Name.In(_maps.Language) : "";
 
     private string Missing(bool isUnknown) => !_world.HasInternet ? Strings.LensNoInternet : isUnknown ? Strings.LensWaiting : Strings.NothingNow;
 

@@ -229,7 +229,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
     }
 
     protected override IDisposable? Lease() =>
-        _world.Use(WorldParts.Activity | WorldParts.Sovereignty | WorldParts.Campaigns | WorldParts.War | WorldParts.Incursions | WorldParts.Insurgencies);
+        _world.Use(WorldParts.Activity | WorldParts.Sovereignty | WorldParts.Campaigns | WorldParts.War | WorldParts.Incursions | WorldParts.Insurgencies | WorldParts.Storms);
 
     protected override void OnShown() => OnPropertyChanged(string.Empty);
 
@@ -305,6 +305,16 @@ public sealed partial class DetailsViewModel : PanelViewModel
         foreach (var incursion in (_world.Incursions?.Incursions ?? []).Where(incursion => incursion.Systems.Contains(system.Id)))
         {
             yield return new(Strings.Incursions, $"{WorldText.Of(incursion.State)} · {Strings.Format(Strings.IncursionInfluence, WorldText.Percent(incursion.Influence))}\n{Strings.Format(Strings.IncursionStaging, _maps.Name(incursion.Staging))}");
+        }
+
+        foreach (var effect in _world.Storms?.Effects.GetValueOrDefault(system.Id) ?? [])
+        {
+            yield return new(Strings.Storm, $"{WorldText.Of(effect.Storm.Kind)}\n{(effect.Jumps == 0 ? Strings.StormCenter : Strings.Format(effect.IsStrong ? Strings.StormStrong : Strings.StormWeak, _maps.Name(effect.Storm.Center), effect.Jumps))}");
+        }
+
+        if (_world.Hubs.Of(system.Id) is { IsEmpty: false } upgrades)
+        {
+            yield return new(Strings.LensUpgrades, string.Join('\n', upgrades.Select(WorldText.Of)));
         }
 
         foreach (var insurgency in (_world.Insurgencies?.Insurgencies ?? []).SelectMany(insurgency => insurgency.Systems.Where(place => place.System == system.Id).Select(place => (insurgency.Pirates, Place: place))))

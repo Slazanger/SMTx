@@ -23,11 +23,14 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
     /// <summary>Muted, so that names and marks stay readable on it.</summary>
     private const byte Weak = 55, Strong = 100;
 
+    private const double ManyUpgrades = 6;
+
     /// <summary>Every subject, by its name in the player's language.</summary>
     public static IReadOnlyList<Choice<LensKind>> Kinds =>
     [
         new(LensKind.Security, Strings.LensSecurity), new(LensKind.Intel, Strings.LensIntel), new(LensKind.Ratting, Strings.LensRatting), new(LensKind.Travel, Strings.LensTravel),
         new(LensKind.Sovereignty, Strings.LensSovereignty), new(LensKind.War, Strings.LensWar), new(LensKind.Insurgency, Strings.LensInsurgency),
+        new(LensKind.Upgrades, Strings.LensUpgrades),
     ];
 
     /// <summary>What has to be known for a look.</summary>
@@ -38,6 +41,7 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
         LensKind.Sovereignty => WorldParts.Sovereignty,
         LensKind.War => WorldParts.War,
         LensKind.Insurgency => WorldParts.Insurgencies,
+        LensKind.Upgrades => WorldParts.Hubs,
         _ => WorldParts.None,
     } | look.Ground switch
     {
@@ -47,6 +51,7 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
         GroundKind.Incursions => WorldParts.Incursions,
         GroundKind.NpcChange => WorldParts.Activity,
         GroundKind.Occupier => WorldParts.War,
+        GroundKind.Storms => WorldParts.Storms,
         _ => WorldParts.None,
     };
 
@@ -54,10 +59,12 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
     public string? Problem(MapLook look)
     {
         var needs = Needs(look);
-        return needs != WorldParts.None && !world.HasInternet ? Strings.LensNoInternet
+        return (needs & ~WorldParts.Hubs) != WorldParts.None && !world.HasInternet ? Strings.LensNoInternet
             : (needs.HasFlag(WorldParts.Activity) && world.Activity is null) || (needs.HasFlag(WorldParts.Sovereignty) && world.Sovereignty is null)
             || (needs.HasFlag(WorldParts.Campaigns) && world.Campaigns is null) || (needs.HasFlag(WorldParts.War) && world.War is null)
-            || (needs.HasFlag(WorldParts.Incursions) && world.Incursions is null) || (needs.HasFlag(WorldParts.Insurgencies) && world.Insurgencies is null) ? Strings.LensWaiting
+            || (needs.HasFlag(WorldParts.Incursions) && world.Incursions is null) || (needs.HasFlag(WorldParts.Insurgencies) && world.Insurgencies is null)
+            || (needs.HasFlag(WorldParts.Storms) && world.Storms is null) ? Strings.LensWaiting
+            : look.Lens == LensKind.Upgrades && world.Hubs.Systems.Count == 0 ? Strings.LensNoUpgrades
             : look.Ground == GroundKind.Standings && situation.Standings is null ? situation.HasSignedIn ? Strings.LensWaiting : Strings.LensNeedsSignIn
             : look.Ground == GroundKind.NpcChange && world.NpcChange is null ? Strings.LensNeedsHour
             : look.Lens == LensKind.Intel && situation.HasKills && world.KillStatus.State == SourceState.Unavailable ? Strings.LensKillsMissing
@@ -94,6 +101,8 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
             system.System, Percent(system.Progress * 100), LensColours.OfFaction(system.Occupier), system.Contest == Contest.Vulnerable ? Strings.WarVulnerable : WorldText.Of(system.Position))),
         LensKind.Insurgency => (world.Insurgencies?.Insurgencies ?? []).SelectMany(insurgency => insurgency.Systems).DistinctBy(system => system.System).Select(system => new LensValue(
             system.System, Percent(system.Corruption), LensColours.Of(kind, system.Corruption / 100), Strings.Format(Strings.SuppressionShort, Percent(system.Suppression) is { Length: > 0 } part ? part : "0"))),
+        LensKind.Upgrades => world.Hubs.Systems.Select(system => (system.Key, Online: system.Value.Where(upgrade => upgrade.IsOnline != false).ToList())).Where(system => system.Online.Count > 0).Select(system => new LensValue(
+            system.Key, system.Online.Count.ToString(CultureInfo.InvariantCulture), LensColours.Of(kind, system.Online.Count / ManyUpgrades), system.Online[0].FullName + (system.Online.Count > 1 ? $" +{system.Online.Count - 1}" : ""))),
         _ => [],
     };
 
@@ -149,6 +158,8 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
                 .Select(change => new GroundMark(change.Key, (change.Value > 0 ? LensColours.More : LensColours.Fewer).WithAlpha((byte)Math.Clamp(25 + (Math.Abs(change.Value) / 4), 25, 130)))),
             GroundKind.Occupier => (world.War?.Systems.Values ?? [])
                 .Select(system => new GroundMark(system.System, LensColours.OfFaction(system.Occupier).WithAlpha(system.Position == WarPosition.Frontline ? (byte)130 : Weak))),
+            GroundKind.Storms => (world.Storms?.Effects ?? System.Collections.Frozen.FrozenDictionary<SystemId, ImmutableArray<Core.Universe.StormEffect>>.Empty).Select(system =>
+                new GroundMark(system.Key, LensColours.OfStorm(system.Value[0].Storm.Kind).WithAlpha(system.Value[0].Jumps == 0 ? (byte)160 : system.Value[0].IsStrong ? Strong : Weak))),
             _ => [],
         };
     }

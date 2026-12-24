@@ -85,7 +85,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             _alerts = new AlertService(_live, _world, _settings, _platform, _notifier, _navigation, system => _maps.Data.Find(system)?.Name.In(_maps.Language) ?? "", kill => World.WorldText.Ship(kill, _maps, _world), _window);
             _signIn = new SignInService(_maps.Data, _live, _world, _situation, _settings, _services, _platform.Tokens, TimeProvider.System, _onUiThread, _platform.EveClientId);
             _travel = new TravelService(_maps, _live, _world, _situation, _signIn, _settings, TimeProvider.System, _onUiThread);
-            _scans = new ScanService(_live, _world, _situation, _navigation, _services, TimeProvider.System, _onUiThread, _settings.Folder);
+            _scans = new ScanService(_maps.Data, _live, _world, _situation, _navigation, _services, TimeProvider.System, _onUiThread, _settings.Folder);
             _overlays = _platform.Overlays is { } overlays && _overlayHost is not null ? new OverlayService(overlays, _overlayHost, _maps, _live, _world, _situation, _travel, _navigation, _settings, _onUiThread) : null;
             Shell = MakeShell(_maps, _live, _world, _situation, _alerts, _signIn, _travel, _scans);
             Shell.Notice = _settings.LoadProblem;

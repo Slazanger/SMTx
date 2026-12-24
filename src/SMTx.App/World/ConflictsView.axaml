@@ -12,6 +12,9 @@
       <TextBlock Text="{x:Static res:Strings.Insurgencies}" FontWeight="SemiBold" Margin="12,4" TextWrapping="Wrap" />
       <TextBlock Text="{Binding NoInsurgencies}" Margin="12,0" Opacity="0.7" TextWrapping="Wrap" IsVisible="{Binding NoInsurgencies, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <world:RowList Name="InsurgencyList" Items="{Binding Insurgencies}" />
+      <TextBlock Text="{x:Static res:Strings.Storms}" FontWeight="SemiBold" Margin="12,4" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding NoStorms}" Margin="12,0" Opacity="0.7" TextWrapping="Wrap" IsVisible="{Binding NoStorms, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <world:RowList Name="StormList" Items="{Binding Storms}" />
       <TextBlock Text="{x:Static res:Strings.LensWar}" FontWeight="SemiBold" Margin="12,4" TextWrapping="Wrap" />
       <TextBlock Text="{Binding NoWar}" Margin="12,0" Opacity="0.7" TextWrapping="Wrap" IsVisible="{Binding NoWar, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <world:RowList Name="MilitiaList" Items="{Binding Militias}" />

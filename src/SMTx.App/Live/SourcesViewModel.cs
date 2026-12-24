@@ -85,6 +85,7 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
         Add(Strings.SourceKills, _world.KillStatus, hideOff: !_world.HasInternet);
         Add(Strings.SourceInsurgencies, _world.InsurgencyStatus, hideOff: true);
         Add(Strings.SourceWormholes, _world.WormholeStatus, hideOff: true);
+        Add(Strings.SourceStorms, _world.StormStatus, hideOff: true);
         Add(Strings.SourceSignIn, _signIn.Status, hideOff: true, _openCharacters);
         Items = [.. items];
         OnPropertyChanged(string.Empty);
