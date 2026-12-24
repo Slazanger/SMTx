@@ -10,6 +10,9 @@ internal static class Packages
     /// so nothing else may ever use that name.</summary>
     public const string Id = "Slazanger.SMTx";
 
+    /// <summary>What a commit without a tag begins with. Below every release, but not 0.0.0, which vpk refuses.</summary>
+    public const string DevelopmentVersion = "0.0.1-dev";
+
     private const string Executable = "SMTx.Desktop";
 
     /// <summary>Calls vpk. Each system has a channel of its own, so that no app is offered the files of another.</summary>
@@ -59,7 +62,7 @@ internal static class Packages
     }
 
     /// <summary>Whether the version comes from a tag, not from a commit in between.</summary>
-    public static bool IsRelease(string version) => !version.StartsWith("0.0.0-dev", StringComparison.Ordinal);
+    public static bool IsRelease(string version) => !version.StartsWith(DevelopmentVersion, StringComparison.Ordinal);
 
     /// <summary>The list of versions for one system, which the app asks for.</summary>
     public static string FeedOf(string rid) => $"releases.{rid}.json";

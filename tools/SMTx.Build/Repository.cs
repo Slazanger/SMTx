@@ -76,7 +76,7 @@ internal sealed partial class Repository(string root)
 
         return tags is [string release] && !dirty
             ? release[1..]
-            : $"0.0.0-dev.g{commit}{(dirty ? ".modified" : "")}";
+            : $"{Packages.DevelopmentVersion}.g{commit}{(dirty ? ".modified" : "")}";
     }
 
     private string? Git(params string[] arguments)

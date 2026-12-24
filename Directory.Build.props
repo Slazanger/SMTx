@@ -12,7 +12,7 @@
 
   <PropertyGroup>
     <!-- SMTx.Build passes the real version when it makes a package. -->
-    <Version>0.0.0-dev</Version>
+    <Version>0.0.1-dev</Version>
     <Product>SMTx</Product>
     <Copyright>Copyright (c) 2026 Slazanger</Copyright>
     <RepositoryUrl>https://github.com/Slazanger/SMTx</RepositoryUrl>

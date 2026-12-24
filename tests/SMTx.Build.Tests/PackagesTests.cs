@@ -4,6 +4,13 @@ namespace SMTx.Build.Tests;
 
 public sealed class PackagesTests : IDisposable
 {
+    [Theory]
+    [InlineData("0.0.1-dev.gabc123", false)]
+    [InlineData("0.0.1-dev.gabc123.modified", false)]
+    [InlineData("1.0.0", true)]
+    [InlineData("1.0.0-beta.1", true)]
+    public void Only_a_tag_makes_a_release(string version, bool isRelease) => Assert.Equal(isRelease, Packages.IsRelease(version));
+
     private static readonly string[] Rids = ["win-x64", "linux-x64"];
 
     private readonly string _folder = Directory.CreateTempSubdirectory("smtx-packages-").FullName;

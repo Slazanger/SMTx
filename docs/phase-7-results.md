@@ -32,6 +32,8 @@ The maintainer's own settings were the same bytes before and after.
 **A fault found on the way:** the updater of Velopack 1.2.161 is told to wait for the app to end, but its wait failed at once ("Access is denied"), and it goes on to end whatever still runs. The app used to start it before saving. Now
 everything is saved first and the installer comes last.
 
+A second fault: `vpk` refuses versions below 0.0.1, and builds without a tag were called `0.0.0-dev`. They are `0.0.1-dev` now, which is still below every release.
+
 ## Tried on Linux
 
 - The AppImage is made on Windows (13 to 14 s, 50 MB). In WSL it starts, both with FUSE and with `--appimage-extract-and-run`, until it needs a screen.
@@ -44,7 +46,7 @@ about it. No file was really signed.
 
 ## Tests
 
-759 on Windows, with 5 skipped that belong to other systems or need a tray; 759 on Linux in WSL, with 6 skipped. The format check is clean.
+763 on Windows, with 5 skipped that belong to other systems or need a tray; 763 on Linux in WSL, with 6 skipped. The format check is clean.
 
 ## Not checked
 
