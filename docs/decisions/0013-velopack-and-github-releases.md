@@ -23,7 +23,7 @@ What its documentation says, read on 24 December 2026:
 - **The package ID is `Slazanger.SMTx`** and never changes. Not `SMTx`: an earlier rebuild kept a file in `%LocalAppData%\SMTx`, which installing or removing the app could have deleted.
 - **Settings stay outside the app**, in `%AppData%\SMTx`, `~/Library/Application Support/SMTx` or `~/.config/SMTx`, and sign-ins in the credential store. Updates and removal leave both alone.
 - **GitHub Releases is the source of updates**, read without a token. There is never one in the app.
-- **The releases are in a public repository of their own**, `Slazanger/SMTx-releases` (the maintainer chose a separate one on 24 December 2026; the name is a suggestion). The code stays in this private one. Install guide and problem
+- **The releases are in a public repository of their own**, `Slazanger/SMTx-releases` (the maintainer chose this and the name on 24 December 2026). The code stays in this private one. Install guide and problem
   reports are there too, because players cannot open anything here.
 - **Channels are the names of the systems** (`win-x64`, `linux-x64`, `osx-x64`, `osx-arm64`). Versions for testing are GitHub pre-releases, with a `-` in their number. They are offered to those who run one, or who ask for them.
 - **The app only tells.** It looks at the start and once a day, unless turned off. It downloads and installs only after a click each, and never installs by itself at the next start.

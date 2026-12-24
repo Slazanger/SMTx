@@ -64,11 +64,12 @@ about it. No file was really signed.
 - **The updater that Velopack adds** (`Update.exe`) has code of others too, and Velopack lists none for it.
 - **The AppImage runtime** contains libfuse, which is under the LGPL. The notice names it with links. Whether that is enough for a program that contains it, the project does not say.
 
+The releases go to a public repository of their own, `Slazanger/SMTx-releases`. Until it exists no installed copy can find updates.
+
 ## Questions
 
-1. The releases get a public repository of their own. Is `Slazanger/SMTx-releases` the right name? Until it exists no installed copy can find updates.
-2. Begin the beta unsigned, or get certificates first? [What there is and what it costs](releasing.md#what-there-is-to-get).
-3. Add the secret `SMTX_CLIENT_ID` on GitHub?
-4. The app says "free and open source", and tells EVE's servers and others `https://github.com/Slazanger/SMTx` as its address. While the code is private nobody can open either. Change them, or will the code be public by then?
-5. Is [decision 0013](decisions/0013-velopack-and-github-releases.md) accepted? The package ID `Slazanger.SMTx` can never change once somebody has installed it.
-6. The setup puts a shortcut on the desktop as well as in the start menu. Keep it?
+1. Begin the beta unsigned, or get certificates first? [What there is and what it costs](releasing.md#what-there-is-to-get).
+2. Add the secret `SMTX_CLIENT_ID` on GitHub?
+3. The app says "free and open source", and tells EVE's servers and others `https://github.com/Slazanger/SMTx` as its address. While the code is private nobody can open either. Change them, or will the code be public by then?
+4. Is [decision 0013](decisions/0013-velopack-and-github-releases.md) accepted? The package ID `Slazanger.SMTx` can never change once somebody has installed it.
+5. The setup puts a shortcut on the desktop as well as in the start menu. Keep it?
