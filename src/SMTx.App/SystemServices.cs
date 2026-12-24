@@ -29,6 +29,24 @@ public sealed class SystemServices : ISystemServices
         }
     }
 
+    public async Task<string?> ReadClipboardAsync()
+    {
+        if (Window?.Clipboard is not { } clipboard)
+        {
+            return null;
+        }
+
+        try
+        {
+            return await clipboard.TryGetTextAsync();
+        }
+        catch (Exception error) when (error is ExternalException or TimeoutException or InvalidOperationException)
+        {
+            System.Diagnostics.Trace.TraceWarning($"The clipboard cannot be read: {error.Message}");
+            return null;
+        }
+    }
+
     public async Task<string?> PickFolderAsync(string title, string? start)
     {
         if (Window?.StorageProvider is not { CanPickFolder: true } storage)

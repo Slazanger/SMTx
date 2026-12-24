@@ -96,6 +96,15 @@ Read from SMT at commit `8eebc98` (version 1.50). Line numbers refer to that com
   - The shared window loads its place for one character and saves it for another. The place is only saved when the window closes.
   - The place is not checked against the screens there are.
 
+## Signatures and pilots
+
+- SMT marks every known signature for deletion when something else was pasted, or only anomalies. A type can only be filled in, never corrected.
+- SMT knows cosmic signatures by their name in three languages. SMTx leaves out anomalies by name in all eight, and takes everything else with a signature's ID.
+- The rules for pilots (threat score, style, cyno and commander guesses) are from [SLH](https://github.com/Slazanger/SLH), Slazanger's tool for local lists. SLH reads the worth
+  of destroyed ships as a whole number; zKillboard sends decimals, so there it always counts as 0. SMTx reads it as it is, which adds two points at most.
+- SLH asks zKillboard about everybody by itself, takes over joins and leaves from the chat log, and hides pilots of the same faction's militia. SMTx does none of these.
+- A directional scan has four columns: type ID, name, type, distance. SLH reads the ID as the name.
+
 ## Clipboard formats
 
 - Signatures: six tab-separated columns from the probe scanner. Only cosmic signatures are kept. Signatures missing from a new paste are

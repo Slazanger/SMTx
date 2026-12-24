@@ -1803,4 +1803,205 @@
   <data name="Quit" xml:space="preserve">
     <value>Quit</value>
   </data>
+  <data name="FileNotRead" xml:space="preserve">
+    <value>{0} cannot be read, so its contents are missing. It was kept as {0}.broken. {1}</value>
+  </data>
+  <data name="FileNotSaved" xml:space="preserve">
+    <value>{0} cannot be saved: {1}</value>
+  </data>
+  <data name="PanelSignatures" xml:space="preserve">
+    <value>Signatures</value>
+  </data>
+  <data name="PanelLocal" xml:space="preserve">
+    <value>Local and d-scan</value>
+  </data>
+  <data name="PasteClipboard" xml:space="preserve">
+    <value>Paste from the game</value>
+  </data>
+  <data name="PasteEmpty" xml:space="preserve">
+    <value>There is no text on the clipboard</value>
+  </data>
+  <data name="PasteUnknown" xml:space="preserve">
+    <value>This is no list of signatures, directional scan or list of pilots. In the game, click into the list, press Ctrl+A, then Ctrl+C.</value>
+  </data>
+  <data name="PasteOnlyAnomalies" xml:space="preserve">
+    <value>There are only cosmic anomalies in this list, so nothing was changed</value>
+  </data>
+  <data name="PasteNoSystem" xml:space="preserve">
+    <value>Select the system that these signatures are in, then paste again</value>
+  </data>
+  <data name="NoSystem" xml:space="preserve">
+    <value>No system selected</value>
+  </data>
+  <data name="TimeAgo" xml:space="preserve">
+    <value>{0} ago</value>
+  </data>
+  <data name="SignatureUnknown" xml:space="preserve">
+    <value>Unknown</value>
+  </data>
+  <data name="SignatureGone" xml:space="preserve">
+    <value>not in the last list</value>
+  </data>
+  <data name="SignaturesPasted" xml:space="preserve">
+    <value>{0} signatures pasted, {1} of them new</value>
+  </data>
+  <data name="SignaturesRemoveGone" xml:space="preserve">
+    <value>Remove those not in the last list ({0})</value>
+  </data>
+  <data name="SignaturesCopy" xml:space="preserve">
+    <value>Copy for others</value>
+  </data>
+  <data name="SignaturesClearSure" xml:space="preserve">
+    <value>Remove all signatures of this system</value>
+  </data>
+  <data name="SignaturesHint" xml:space="preserve">
+    <value>In the game, open the probe scanner, click into the list of results, press Ctrl+A, then Ctrl+C. Then paste here. The signatures go to the system above.</value>
+  </data>
+  <data name="SignaturesElsewhere" xml:space="preserve">
+    <value>{0} is in {1}</value>
+  </data>
+  <data name="SignaturesGoThere" xml:space="preserve">
+    <value>Show that system</value>
+  </data>
+  <data name="SignaturesOthers" xml:space="preserve">
+    <value>Other systems with signatures</value>
+  </data>
+  <data name="SignaturesCount" xml:space="preserve">
+    <value>Signatures: {0}, wormholes: {1}</value>
+  </data>
+  <data name="LocalHint" xml:space="preserve">
+    <value>In the game, click into the list of pilots of the local chat or into the results of the directional scanner, press Ctrl+A, then Ctrl+C. Then paste here. The names of pilots are sent to EVE to find out who they are.</value>
+  </data>
+  <data name="ScanTitle" xml:space="preserve">
+    <value>Directional scan: {0} ships</value>
+  </data>
+  <data name="ScanNear" xml:space="preserve">
+    <value>{0} on grid</value>
+  </data>
+  <data name="ScanOthers" xml:space="preserve">
+    <value>Also there: {0}</value>
+  </data>
+  <data name="PilotsTitle" xml:space="preserve">
+    <value>{0} pilots</value>
+  </data>
+  <data name="PilotsSearching" xml:space="preserve">
+    <value>Asking EVE who they are…</value>
+  </data>
+  <data name="PilotsUnknown" xml:space="preserve">
+    <value>EVE does not know these names: {0}</value>
+  </data>
+  <data name="PilotsProblem" xml:space="preserve">
+    <value>This did not work: {0}</value>
+  </data>
+  <data name="PilotsPause" xml:space="preserve">
+    <value>zKillboard asks for fewer questions. Try again after {0} (EVE time).</value>
+  </data>
+  <data name="PilotsLookUp" xml:space="preserve">
+    <value>Ask zKillboard about them ({0})</value>
+  </data>
+  <data name="PilotsLookUpSome" xml:space="preserve">
+    <value>Ask zKillboard about the next {0} of {1}</value>
+  </data>
+  <data name="PilotsLooking" xml:space="preserve">
+    <value>Asking zKillboard, one pilot after another…</value>
+  </data>
+  <data name="PilotsStop" xml:space="preserve">
+    <value>Stop</value>
+  </data>
+  <data name="PilotsShowAll" xml:space="preserve">
+    <value>Show all pilots</value>
+  </data>
+  <data name="PilotsOrder" xml:space="preserve">
+    <value>Sort by</value>
+  </data>
+  <data name="PilotsShowFriends" xml:space="preserve">
+    <value>Show friends too</value>
+  </data>
+  <data name="PilotsHidden" xml:space="preserve">
+    <value>{0} friends are not listed: pilots with a good standing, and your own characters</value>
+  </data>
+  <data name="OrderThreat" xml:space="preserve">
+    <value>Threat</value>
+  </data>
+  <data name="OrderName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="OrderCorporation" xml:space="preserve">
+    <value>Corporation</value>
+  </data>
+  <data name="OrderAlliance" xml:space="preserve">
+    <value>Alliance</value>
+  </data>
+  <data name="ThreatHigh" xml:space="preserve">
+    <value>High threat ({0})</value>
+  </data>
+  <data name="ThreatMedium" xml:space="preserve">
+    <value>Medium threat ({0})</value>
+  </data>
+  <data name="ThreatLow" xml:space="preserve">
+    <value>Low threat ({0})</value>
+  </data>
+  <data name="PilotNoFights" xml:space="preserve">
+    <value>No fights on zKillboard</value>
+  </data>
+  <data name="PilotNotAsked" xml:space="preserve">
+    <value>zKillboard was not asked about this pilot yet</value>
+  </data>
+  <data name="PilotFights" xml:space="preserve">
+    <value>Kills: {0}, losses: {1}, kills alone: {2}</value>
+  </data>
+  <data name="StyleFleet" xml:space="preserve">
+    <value>Fights mostly in fleets</value>
+  </data>
+  <data name="StyleAlone" xml:space="preserve">
+    <value>Often fights alone</value>
+  </data>
+  <data name="StyleMixed" xml:space="preserve">
+    <value>Fights alone and in fleets</value>
+  </data>
+  <data name="StyleUnknown" xml:space="preserve">
+    <value>Too few fights to say more</value>
+  </data>
+  <data name="PilotShips" xml:space="preserve">
+    <value>Usually flies: {0}</value>
+  </data>
+  <data name="PilotMayCommand" xml:space="preserve">
+    <value>may lead fleets</value>
+  </data>
+  <data name="PilotMonitor" xml:space="preserve">
+    <value>May lead fleets: seen in a Monitor, the ship for fleet commanders</value>
+  </data>
+  <data name="PilotMayCyno" xml:space="preserve">
+    <value>may light a cyno</value>
+  </data>
+  <data name="PilotCyno" xml:space="preserve">
+    <value>May light a cyno. This is a guess: {0} of {1} losses were force recons, stealth bombers or black ops.</value>
+  </data>
+  <data name="PilotBusy" xml:space="preserve">
+    <value>Kills most around {0} (EVE time)</value>
+  </data>
+  <data name="PilotBusyNow" xml:space="preserve">
+    <value>Kills most around {0} (EVE time), and this is a busy hour too</value>
+  </data>
+  <data name="PilotHour" xml:space="preserve">
+    <value>{0}: {1} kills</value>
+  </data>
+  <data name="PilotNotes" xml:space="preserve">
+    <value>Your notes</value>
+  </data>
+  <data name="PilotCommander" xml:space="preserve">
+    <value>Fleet commander</value>
+  </data>
+  <data name="PilotCamper" xml:space="preserve">
+    <value>Cloaky camper</value>
+  </data>
+  <data name="PilotHunter" xml:space="preserve">
+    <value>Hunts jump freighters</value>
+  </data>
+  <data name="PilotGanker" xml:space="preserve">
+    <value>Ganker</value>
+  </data>
+  <data name="OpenEveWho" xml:space="preserve">
+    <value>Open in EVE Who</value>
+  </data>
 </root>

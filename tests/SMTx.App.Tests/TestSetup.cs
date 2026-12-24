@@ -8,6 +8,7 @@ using SMTx.App.Maps;
 using SMTx.App.Overlay;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
+using SMTx.App.Scans;
 using SMTx.App.Settings;
 using SMTx.App.Shell;
 using SMTx.App.Tests;
@@ -46,6 +47,11 @@ internal sealed class FakeServices : ISystemServices
         return Task.FromResult(CanCopy);
     }
 
+    /// <summary>What the player copied in the game.</summary>
+    public string? Clipboard { get; set; }
+
+    public Task<string?> ReadClipboardAsync() => Task.FromResult(Clipboard);
+
     /// <summary>What the player chooses.</summary>
     public string? Folder { get; set; }
 
@@ -68,7 +74,7 @@ internal sealed class TestApp
 
     private static readonly ShipData Ships = ShippedMapData.LoadShips();
 
-    public TestApp(AppSettings? settings = null, Platform? platform = null, INotifier? notifier = null, FakeWeb? web = null, ITokenStore? tokens = null)
+    public TestApp(AppSettings? settings = null, Platform? platform = null, INotifier? notifier = null, FakeWeb? web = null, ITokenStore? tokens = null, string? folder = null)
     {
         Strings.Culture = CultureInfo.GetCultureInfo("en");
         if (settings is not null)
@@ -87,7 +93,8 @@ internal sealed class TestApp
         SignIn = new SignInService(Maps.Data, Live, World, Situation, Settings, Services, tokens, Time, run => run(), platform?.EveClientId, CallbackPort);
         Travel = new TravelService(Maps, Live, World, Situation, SignIn, Settings, Time, run => run());
         Overlays = platform?.Overlays is { } overlays ? new OverlayService(overlays, OverlayHost, Maps, Live, World, Situation, Travel, Navigation, Settings, run => run()) : null;
-        Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, SignIn, Travel, Overlays, Navigation, Settings, Services, platform ?? Platform.Nothing);
+        Scans = new ScanService(Live, World, Situation, Navigation, Services, Time, run => run(), folder);
+        Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, SignIn, Travel, Scans, Overlays, Navigation, Settings, Services, platform ?? Platform.Nothing);
     }
 
     public static SystemId Jita { get; } = new(30000142);
@@ -111,6 +118,8 @@ internal sealed class TestApp
     public SignInService SignIn { get; }
 
     public TravelService Travel { get; }
+
+    public ScanService Scans { get; }
 
     public FakeOverlayHost OverlayHost { get; } = new();
 

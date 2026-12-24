@@ -5,6 +5,7 @@ using SMTx.App.Characters;
 using SMTx.App.Live;
 using SMTx.App.Overlay;
 using SMTx.App.Panels;
+using SMTx.App.Scans;
 using SMTx.App.Travel;
 using SMTx.App.World;
 using SMTx.Map;
@@ -53,7 +54,8 @@ public sealed record AppSettings(
     IReadOnlyList<Bookmark>? Bookmarks = null,
     TravelSettings? Travel = null,
     OverlaySettings? Overlay = null,
-    DesktopSettings? Desktop = null)
+    DesktopSettings? Desktop = null,
+    LocalSettings? Local = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 1;

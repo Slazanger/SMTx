@@ -6,6 +6,9 @@ public interface ISystemServices
     /// <summary>Puts a text on the clipboard. False if that did not work, such as when another program is using it.</summary>
     Task<bool> CopyAsync(string text);
 
+    /// <summary>The text on the clipboard. Null if there is none, or if it cannot be read. Only ask when the player wants it.</summary>
+    Task<string?> ReadClipboardAsync();
+
     /// <summary>Opens a page in the player's browser. False if that did not work.</summary>
     Task<bool> OpenAsync(Uri page);
 

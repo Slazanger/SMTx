@@ -15,6 +15,8 @@ public static class Icons
     public const string Connections = "M2 12 A4 4 0 1 1 2.01 12.5 Z M14 12 A4 4 0 1 1 14.01 12.5 Z M4 6 C8 1 16 1 20 6 L18.4 7.2 C15 3.2 9 3.2 5.6 7.2 Z";
     public const string Jumps = "M12 0.5 L15 9 L23.5 12 L15 15 L12 23.5 L9 15 L0.5 12 L9 9 Z";
     public const string Bookmarks = "M5 2 H19 V22 L12 16.5 L5 22 Z";
+    public const string Signatures = "M11 2 H13 V6 H11 Z M11 18 H13 V22 H11 Z M2 11 H6 V13 H2 Z M18 11 H22 V13 H18 Z M12 7 A5 5 0 1 1 11.99 7 Z M12 9 A3 3 0 1 0 12.01 9 Z";
+    public const string Local = "M8 4 A3.5 3.5 0 1 1 7.99 4 Z M1.5 19 C1.5 14.5 4.5 12.5 8 12.5 C11.5 12.5 14.5 14.5 14.5 19 Z M17 4 H22 V6 H17 Z M17 9 H22 V11 H17 Z M17 14 H22 V16 H17 Z";
     public const string Characters = "M12 3 A4.5 4.5 0 1 1 11.99 3 Z M3 21 C3 15.5 7 13.5 12 13.5 C17 13.5 21 15.5 21 21 Z";
     public const string GameLog = "M4 3 H20 V21 H4 Z M7 7 V8.6 H17 V7 Z M7 11.2 V12.8 H17 V11.2 Z M7 15.4 V17 H13 V15.4 Z";
     public const string Alerts = "M12 2 L23 21 H1 Z M11 9 V15 H13 V9 Z M11 16.5 V18.5 H13 V16.5 Z";

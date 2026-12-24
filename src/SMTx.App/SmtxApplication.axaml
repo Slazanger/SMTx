@@ -13,6 +13,7 @@
              xmlns:overlay="using:SMTx.App.Overlay"
              xmlns:prefs="using:SMTx.App.Preferences"
              xmlns:travel="using:SMTx.App.Travel"
+             xmlns:scans="using:SMTx.App.Scans"
              xmlns:world="using:SMTx.App.World"
              x:Class="SMTx.App.SmtxApplication"
              Name="SMTx"
@@ -29,6 +30,8 @@
     <DataTemplate DataType="travel:RouteViewModel"><travel:RouteView /></DataTemplate>
     <DataTemplate DataType="travel:ConnectionsViewModel"><travel:ConnectionsView /></DataTemplate>
     <DataTemplate DataType="travel:JumpsViewModel"><travel:JumpsView /></DataTemplate>
+    <DataTemplate DataType="scans:SignaturesViewModel"><scans:SignaturesView /></DataTemplate>
+    <DataTemplate DataType="scans:PilotsViewModel"><scans:PilotsView /></DataTemplate>
     <DataTemplate DataType="overlay:OverlaysViewModel"><overlay:OverlaysView /></DataTemplate>
     <DataTemplate DataType="chars:CharactersViewModel"><chars:CharactersView /></DataTemplate>
     <DataTemplate DataType="log:GameLogViewModel"><log:GameLogView /></DataTemplate>

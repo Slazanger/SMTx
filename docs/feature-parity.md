@@ -55,7 +55,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Hunter and gatherer modes | 5 | done: intel ages, character names and jump bridges follow the main map instead of settings of their own |
 | One overlay per character | 5 | done: beside the one that follows the active character |
 | **Remaining panels** | | |
-| Signatures from the clipboard | 6 | - |
+| Signatures from the clipboard | 6 | done: in every language of the game, saved at once. Those missing from a new list are marked, and go with one click. A type that was wrong is corrected. Not tried with a list from a running client |
 | Fleet members on the map | 6 | - |
 | Metaliminal storms | 6 | - |
 | Infrastructure hub upgrades | 6 | - |
@@ -91,8 +91,8 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Capital jump waits and fatigue on arrival | 4 | done |
 | Avoid whole regions and constellations, as well as systems | 4 | done |
 | Route strip on the overlay: the route as a row of dots, coloured by danger ahead | 5 | done |
-| Paste a local list (pilots by corporation and alliance) or a d-scan (ship summary) | 6 | - |
-| Pilot details for a pasted local list: danger, usual ships, likely cyno. Only when asked, because it needs many zKillboard requests | 6 | - |
+| Paste a local list (pilots by corporation and alliance) or a d-scan (ship summary) | 6 | done: one button tells by itself what was copied. Sorting, hiding friends and notes on pilots are from SLH. Not tried with lists from a running client |
+| Pilot details for a pasted local list: danger, usual ships, likely cyno. Only when asked, because it needs many zKillboard requests | 6 | done: threat, style, usual ships, busy hours, likely cyno and fleet commander, with the rules of SLH. One request per pilot every 1.5 seconds, 50 at most per click, kept for a week. Friends are never asked about |
 | Share a setup: export and import lenses, alert rules, intel channels and bookmarks as a file. Never includes sign-ins | 6 | - |
 
 Starting point for a gate camp, to be tuned with real kills: two kills at one gate within 30 minutes, or one kill by four or more pilots within 15.

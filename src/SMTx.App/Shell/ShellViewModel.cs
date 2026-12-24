@@ -13,6 +13,7 @@ using SMTx.App.Panels;
 using SMTx.App.Preferences;
 using SMTx.App.Regions;
 using SMTx.App.Resources;
+using SMTx.App.Scans;
 using SMTx.App.Settings;
 using SMTx.App.Setup;
 using SMTx.App.Travel;
@@ -31,7 +32,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly OverlayService? _overlays;
     private bool _saidTaken;
 
-    public ShellViewModel(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, TravelService travel, OverlayService? overlays, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform)
+    public ShellViewModel(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, TravelService travel, ScanService scans, OverlayService? overlays, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform)
     {
         (_settings, _overlays) = (settings, overlays);
         Navigation = navigation;
@@ -43,7 +44,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             [
                 MapViewModel.Info(maps, live, world, situation, actions, hasLogs),
                 RegionsViewModel.Info(maps, navigation),
-                DetailsViewModel.Info(maps, live, world, situation, travel, navigation, settings, actions),
+                DetailsViewModel.Info(maps, live, world, situation, travel, scans, navigation, settings, actions),
                 IntelViewModel.Info(live, world, situation, maps, navigation, settings, services),
                 KillsViewModel.Info(live, world, situation, maps, navigation, settings, services),
                 SovereigntyViewModel.Info(live, world, situation, maps, navigation, settings, services),
@@ -52,6 +53,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 RouteViewModel.Info(travel, live, maps, navigation, actions),
                 ConnectionsViewModel.Info(travel, live, world, maps, navigation, actions),
                 JumpsViewModel.Info(travel, maps, navigation, actions),
+                SignaturesViewModel.Info(scans, live, maps, navigation, actions),
+                PilotsViewModel.Info(scans, live, world, situation, maps, settings, services),
                 CharactersViewModel.Info(live, world, signIn, maps, navigation, settings, services),
                 GameLogViewModel.Info(live, settings),
                 .. overlays is null ? Array.Empty<PanelInfo>() : [OverlaysViewModel.Info(overlays, live, settings)],
@@ -69,6 +72,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             new(Strings.ShowAll, () => maps.Map(maps.Active).ShowAll()),
             .. PanelMenu.Select(panel => new AppCommand(panel.Name, () => panel.Show.Execute(null))),
             .. World.Lenses.Kinds.Select(kind => new AppCommand(Strings.Format(Strings.ShowLens, kind.Name), () => SwitchLens(kind.Value))),
+            new(Strings.PasteClipboard, () => _ = scans.PasteAsync()),
             new(Strings.ClearRoute, () => travel.Routes.Clear()),
             new(Strings.Rewind, () => Rewind.ToggleCommand.Execute(null)),
             .. overlays is null ? Array.Empty<AppCommand>() : [new(Strings.OverlayToggle, ToggleOverlay), new(Strings.OverlayThrough, ToggleClickThrough)],

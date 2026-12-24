@@ -1,0 +1,30 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:scans="using:SMTx.App.Scans"
+             xmlns:world="using:SMTx.App.World"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Scans.SignaturesView"
+             x:DataType="scans:SignaturesViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="8" Spacing="8">
+      <SelectableTextBlock Name="TitleText" Classes="large" Text="{Binding Title}" TextWrapping="Wrap" />
+      <StackPanel IsVisible="{Binding IsElsewhere}" Spacing="4">
+        <TextBlock Name="ElsewhereText" Text="{Binding Elsewhere}" TextWrapping="Wrap" />
+        <Button Content="{x:Static res:Strings.SignaturesGoThere}" Command="{Binding GoToCharacterCommand}" />
+      </StackPanel>
+      <WrapPanel ItemSpacing="6" LineSpacing="6">
+        <Button Name="PasteButton" Command="{Binding PasteCommand}"><TextBlock Text="{x:Static res:Strings.PasteClipboard}" TextWrapping="Wrap" /></Button>
+        <Button Command="{Binding RemoveGoneCommand}" IsVisible="{Binding HasGone}"><TextBlock Name="GoneText" Text="{Binding Gone}" TextWrapping="Wrap" /></Button>
+        <Button Command="{Binding CopyCommand}" IsVisible="{Binding !IsEmpty}"><TextBlock Text="{x:Static res:Strings.SignaturesCopy}" TextWrapping="Wrap" /></Button>
+        <Button Name="ClearButton" Content="{x:Static res:Strings.ClearList}" IsVisible="{Binding !IsEmpty}">
+          <Button.Flyout><Flyout><Button Content="{x:Static res:Strings.SignaturesClearSure}" Command="{Binding ClearCommand}" /></Flyout></Button.Flyout>
+        </Button>
+      </WrapPanel>
+      <TextBlock Name="NewsText" Text="{Binding News}" TextWrapping="Wrap" IsVisible="{Binding News, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Text="{x:Static res:Strings.SignaturesHint}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding IsEmpty}" />
+      <world:RowList Name="SignatureList" Items="{Binding Items}" />
+      <TextBlock Text="{x:Static res:Strings.SignaturesOthers}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" IsVisible="{Binding HasOthers}" />
+      <world:RowList Name="OtherList" Items="{Binding Others}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

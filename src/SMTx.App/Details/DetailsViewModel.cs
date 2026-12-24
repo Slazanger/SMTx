@@ -7,11 +7,13 @@ using SMTx.App.Live;
 using SMTx.App.Maps;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
+using SMTx.App.Scans;
 using SMTx.App.Settings;
 using SMTx.App.Travel;
 using SMTx.App.World;
 using SMTx.Core.Maps;
 using SMTx.Core.Organisations;
+using SMTx.Core.Scans;
 using SMTx.Map;
 
 namespace SMTx.App.Details;
@@ -30,15 +32,17 @@ public sealed partial class DetailsViewModel : PanelViewModel
     private readonly WorldData _world;
     private readonly Situation _situation;
     private readonly TravelService _travel;
+    private readonly ScanService _scans;
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
 
-    public DetailsViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, Situation situation, TravelService travel, Navigation navigation, SettingsService settings, SystemActions actions)
+    public DetailsViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, Situation situation, TravelService travel, ScanService scans, Navigation navigation, SettingsService settings, SystemActions actions)
         : base(id)
     {
-        (_maps, _live, _world, _situation, _travel, _navigation, _settings, Actions) = (maps, live, world, situation, travel, navigation, settings, actions);
+        (_maps, _live, _world, _situation, _travel, _scans, _navigation, _settings, Actions) = (maps, live, world, situation, travel, scans, navigation, settings, actions);
         world.Changed += OnWorldChanged;
         travel.Routes.Changed += TellNews;
+        scans.Changed += TellNews;
         situation.KillsChanged += TellNews;
         situation.StandingsChanged += TellNews;
         navigation.SelectionChanged += OnSelectionChanged;
@@ -48,6 +52,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
         {
             world.Changed -= OnWorldChanged;
             travel.Routes.Changed -= TellNews;
+            scans.Changed -= TellNews;
             situation.KillsChanged -= TellNews;
             situation.StandingsChanged -= TellNews;
             navigation.SelectionChanged -= OnSelectionChanged;
@@ -86,8 +91,8 @@ public sealed partial class DetailsViewModel : PanelViewModel
         }
     }
 
-    public static PanelInfo Info(MapWorkspace maps, LiveData live, WorldData world, Situation situation, TravelService travel, Navigation navigation, SettingsService settings, SystemActions actions) => new(
-        "details", () => Strings.PanelDetails, Icons.Details, id => new DetailsViewModel(id, maps, live, world, situation, travel, navigation, settings, actions));
+    public static PanelInfo Info(MapWorkspace maps, LiveData live, WorldData world, Situation situation, TravelService travel, ScanService scans, Navigation navigation, SettingsService settings, SystemActions actions) => new(
+        "details", () => Strings.PanelDetails, Icons.Details, id => new DetailsViewModel(id, maps, live, world, situation, travel, scans, navigation, settings, actions));
 
     public SystemActions Actions { get; }
 
@@ -231,6 +236,11 @@ public sealed partial class DetailsViewModel : PanelViewModel
     private IEnumerable<Fact> NewsOf(SolarSystem system)
     {
         var now = _situation.Moment;
+        if (_scans.Signatures.Of(system.Id).Signatures is { IsEmpty: false } signatures)
+        {
+            yield return new(Strings.PanelSignatures, Strings.Format(Strings.SignaturesCount, signatures.Length, signatures.Count(signature => signature.Kind == SignatureKind.Wormhole)));
+        }
+
         foreach (var (label, text) in _travel.Routes.Ways(system.Id, _maps, _live.Now))
         {
             yield return new(label, text);
