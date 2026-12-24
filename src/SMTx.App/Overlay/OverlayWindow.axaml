@@ -52,7 +52,7 @@
         </StackPanel>
       </Border>
       <Panel Name="MapPlace">
-        <maps:MapControl Name="Map" Navigator="{Binding Navigator}" MapTheme="{Binding Theme}" IsSeeThrough="True" Opacity="{Binding Strength}">
+        <maps:MapControl Name="Map" Navigator="{Binding Navigator}" MapTheme="{Binding Theme}" IsSeeThrough="True" ToolTip.ShowDelay="300" Opacity="{Binding Strength}">
           <maps:MapControl.ContextFlyout>
             <MenuFlyout Placement="Pointer">
               <MenuItem Header="{Binding SystemName}" IsEnabled="False" />

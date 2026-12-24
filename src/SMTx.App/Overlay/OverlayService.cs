@@ -134,19 +134,23 @@ public sealed class OverlayService : IDisposable
             return;
         }
 
-        bool worked = _open.Values.Aggregate(true, (all, open) => open.Window.LetClicksThrough(on) & all);
-        if (on && !worked)
+        bool worked = !on || _open.Values.Aggregate(true, (all, open) => open.Window.LetClicksThrough(true) & all);
+        IsClickThrough = on && worked;
+        if (!IsClickThrough)
         {
-            // Half of them would be worse than none.
-            foreach (var open in _open.Values)
+            // Also if only some refused, as half of them would be worse than none. A window that does not come back is made again: a new one always takes clicks.
+            foreach (string key in OpenKeys.Where(key => !_open[key].Window.LetClicksThrough(false)))
             {
-                open.Window.LetClicksThrough(false);
+                Drop(key);
+                Make(key);
             }
+        }
 
+        if (!worked)
+        {
             Refused?.Invoke();
         }
 
-        IsClickThrough = on && worked;
         foreach (var open in _open.Values)
         {
             open.Model.OnClickThrough();

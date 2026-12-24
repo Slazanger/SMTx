@@ -3,6 +3,7 @@ using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.Tests.Live;
 using SMTx.App.Tests.World;
+using SMTx.App.Travel;
 using SMTx.Core.Maps;
 using SMTx.Core.Routes;
 using SMTx.Map;
@@ -44,7 +45,8 @@ public sealed class OverlayTests
 
         // Its own character is the active one there, whoever is on the main map.
         Assert.Equal(Amarr, model.Navigator!.Live.Characters.Single(mark => mark.IsActive).System);
-        session.App.Navigation.Select(Dodixie);
+        model.Aim(Dodixie);
+        session.App.Navigation.Select(Jita); // the menu stays about the system it was opened for
         model.SetDestinationCommand.Execute(null);
         Assert.Empty(session.App.Travel.Routes.Stops);
         Assert.Equal((Amarr, Dodixie), (session.App.Travel.RouteOf(FakeLogs.Other).Steps[0].System, session.App.Travel.RouteOf(FakeLogs.Other).Steps[^1].System));
@@ -147,6 +149,57 @@ public sealed class OverlayTests
         Assert.Equal((0, null), (model.Dots.Length, model.RouteLine));
     }
 
+    [Fact]
+    public void A_route_that_starts_elsewhere_says_so()
+    {
+        using var session = new LiveSession();
+        var (routes, model) = (session.App.Travel.Routes, Open(session));
+        routes.SetDestination(Dodixie);
+        Assert.StartsWith("Jumps", model.RouteLine, StringComparison.Ordinal);
+        routes.StartAt(Amarr);
+        Assert.StartsWith(Strings.Format(Strings.RouteFrom, "Amarr"), model.RouteLine, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Pointing_at_a_system_says_what_is_known_about_it()
+    {
+        using var session = new LiveSession(FakeNewEden.Make());
+        var model = Open(session);
+        session.App.Time.Advance(2);
+        session.App.Travel.Routes.SetDestination(Dodixie);
+        session.Say("Perimeter +5 example text");
+        string? hint = model.HintOf(model.Navigator!.Scene.IndexOf(Perimeter));
+        Assert.StartsWith("Perimeter · ", hint, StringComparison.Ordinal);
+        Assert.Contains("NPCs killed", hint, StringComparison.Ordinal);
+        Assert.Contains(Strings.DangerHostiles, hint, StringComparison.Ordinal);
+        Assert.Contains("Example Scout: Perimeter +5 example text", hint, StringComparison.Ordinal);
+        Assert.Equal((null, null), (model.HintOf(-1), model.HintOf(100000)));
+    }
+
+    [Fact]
+    public void Bridges_to_other_regions_are_there_as_soon_as_they_are_known()
+    {
+        using var session = new LiveSession();
+        var model = Open(session);
+        Assert.Null(model.Navigator!.Scene.Data.Find(Amarr));
+        session.App.Settings.Change(s => s with { Travel = new TravelSettings(Network: [new SavedBridge(Perimeter.Value, Amarr.Value)]) });
+        Assert.NotNull(model.Navigator.Scene.Data.Find(Amarr));
+        Assert.Contains("Amarr", model.HintOf(model.Navigator.Scene.IndexOf(Perimeter)), StringComparison.Ordinal);
+        model.SwitchModeCommand.Execute(null);
+        Assert.Null(model.Navigator.Scene.Data.Find(Amarr));
+    }
+
+    [Fact]
+    public void Rows_fit_a_window_that_got_its_shape_before()
+    {
+        using var session = new LiveSession();
+        var model = Open(session);
+        model.Resize(new(900, 300));
+        model.SwitchModeCommand.Execute(null);
+        var places = model.Navigator!.Scene.Systems.Select(system => system.Schematic).ToList();
+        Assert.True(places.Max(place => place.X) - places.Min(place => place.X) > 2 * (places.Max(place => place.Y) - places.Min(place => place.Y)));
+    }
+
     [Theory]
     [InlineData(0, 300, 0, 0)]
     [InlineData(5, 300, 5, 18)]
@@ -217,6 +270,17 @@ public sealed class OverlayTests
         session.App.Overlays.Show(FakeLogs.Other);
         Assert.False(session.App.Overlays.IsClickThrough);
         Assert.All(session.App.OverlayHost.Windows, window => Assert.Equal((false, true), (window.IsThrough, window.Model.HasButtons)));
+    }
+
+    [Fact]
+    public void A_window_that_does_not_take_clicks_again_is_replaced()
+    {
+        using var session = new LiveSession();
+        Open(session);
+        session.App.Overlays!.SetClickThrough(true);
+        session.App.OverlayHost.IsStuck = true;
+        session.App.Overlays.SetClickThrough(false);
+        Assert.Equal((2, false, false, true), (session.App.OverlayHost.Windows.Count, session.App.OverlayHost.Only.IsThrough, session.App.Overlays.IsClickThrough, session.App.OverlayHost.Only.Model.HasButtons));
     }
 
     [Fact]

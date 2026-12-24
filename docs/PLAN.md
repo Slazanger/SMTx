@@ -2,7 +2,7 @@
 
 Status: 2026-12-23. Phase 0 is built. Its tests still have gaps on macOS, Linux and in the browser: [results](phase-0-results.md).
 Phase 1 is built, and checked on Windows only ([results](phase-1-results.md)). Phase 3 is built, but nobody has signed in with a real character yet ([results](phase-3-results.md)).
-Phase 4 is built, but nothing was set in a real game yet ([results](phase-4-results.md)).
+Phase 4 is built, but nothing was set in a real game yet ([results](phase-4-results.md)). Phase 5 is built, but not yet used beside a real game ([results](phase-5-results.md)).
 
 ## Goal
 
@@ -111,6 +111,8 @@ Built, and the routes match: [phase 4 results](phase-4-results.md) has the reaso
 ### 5. Overlay
 
 Hunter and gatherer modes, per-character windows, a route strip, click-through and hotkey, within the limits found in phase 0.
+
+Built: [phase 5 results](phase-5-results.md) says what works on which system and what was not tried.
 
 ### 6. Remaining features and moving over from SMT
 

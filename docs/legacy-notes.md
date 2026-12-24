@@ -83,6 +83,19 @@ Read from SMT at commit `8eebc98` (version 1.50). Line numbers refer to that com
 - ADM goes from green at 1 over yellow at 3.5 to red at 6. A system is "soon" vulnerable within 30 minutes.
 - ESI's `/sovereignty/map` and `/sovereignty/structures`, which SMT uses, no longer exist. `/sovereignty/systems` has both.
 
+## Overlay
+
+- Hunter shows the whole region with its neighbours by default, gatherer the systems within 5 jumps (1 to 10) in one row for each jump. Jumps count gates only.
+- Click-through applies to every overlay and is off at each start. The keys are taken with the first overlay and given back with the last.
+- Bugs not to copy:
+  - An overlay stays empty after a wormhole or another unknown place, until the character comes to a different region or system.
+  - An overlay that is opened while click-through is on hides its buttons but still takes the clicks.
+  - If another program has the keys, nobody is told.
+  - Clearing intel does not clear its rings, and old intel stays in the hints. "A" reported after "A B" removes the ring of B.
+  - Shapes are used again for other systems and keep the menu of the old one, so a destination can be the wrong system.
+  - The shared window loads its place for one character and saves it for another. The place is only saved when the window closes.
+  - The place is not checked against the screens there are.
+
 ## Clipboard formats
 
 - Signatures: six tab-separated columns from the probe scanner. Only cosmic signatures are kept. Signatures missing from a new paste are

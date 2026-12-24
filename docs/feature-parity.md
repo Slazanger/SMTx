@@ -50,10 +50,10 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Capital jump planner: waypoints, avoid list, alternate mids | 4 | done: one avoid list with gate routes |
 | Cyno beacons | 4 | done |
 | **Overlay** | | |
-| Always-on-top overlay with opacity | 5 | - |
-| Click-through with global hotkey (Ctrl+Alt+Shift+T) | 5 | - |
-| Hunter and gatherer modes | 5 | - |
-| One overlay per character | 5 | - |
+| Always-on-top overlay with opacity | 5 | done: not tried beside EVE, on macOS, or on a Linux desktop. Wayland decides itself what lies on top |
+| Click-through with global hotkey (Ctrl+Alt+Shift+T) | 5 | done: no keys on macOS and Wayland, where the panel and the menu do it |
+| Hunter and gatherer modes | 5 | done: intel ages, character names and jump bridges follow the main map instead of settings of their own |
+| One overlay per character | 5 | done: beside the one that follows the active character |
 | **Remaining panels** | | |
 | Signatures from the clipboard | 6 | - |
 | Fleet members on the map | 6 | - |
@@ -90,7 +90,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Danger on routes: camps, gangs and busy systems along the way, and a safer route beside the shortest | 4 | done |
 | Capital jump waits and fatigue on arrival | 4 | done |
 | Avoid whole regions and constellations, as well as systems | 4 | done |
-| Route strip on the overlay: the route as a row of dots, coloured by danger ahead | 5 | - |
+| Route strip on the overlay: the route as a row of dots, coloured by danger ahead | 5 | done |
 | Paste a local list (pilots by corporation and alliance) or a d-scan (ship summary) | 6 | - |
 | Pilot details for a pasted local list: danger, usual ships, likely cyno. Only when asked, because it needs many zKillboard requests | 6 | - |
 | Share a setup: export and import lenses, alert rules, intel channels and bookmarks as a file. Never includes sign-ins | 6 | - |

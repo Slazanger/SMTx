@@ -38,5 +38,14 @@ public sealed class RouteAheadTests
         Assert.Equal(level, new AheadStep(Jita, default, new Danger(kinds, 0, 0), false).Level);
 
     [Fact]
+    public void A_lesser_danger_is_said_if_there_is_nothing_worse()
+    {
+        AheadStep safe = new(Jita, default, default, false), camp = safe with { Danger = new(DangerKinds.CampNearby, 0, 0) }, gang = safe with { Danger = new(DangerKinds.Gang, 0, 0) };
+        Assert.Equal(2, new RouteAhead([safe, camp]).FirstDanger);
+        Assert.Equal(3, new RouteAhead([safe, camp, gang]).FirstDanger);
+        Assert.Null(new RouteAhead([safe]).FirstDanger);
+    }
+
+    [Fact]
     public void No_route_has_nothing_ahead() => Assert.Null(RouteAhead.None.FirstDanger);
 }

@@ -46,6 +46,8 @@ public sealed partial class OverlayWindow : Window, IOverlayWindow
         PositionChanged += (_, _) => OnMoved();
         SizeChanged += (_, _) => OnMoved();
         MapPlace.SizeChanged += (_, e) => _model?.Resize(e.NewSize);
+        Map.PointerMoved += (_, _) => ShowHint();
+        Map.PointerExited += (_, _) => ToolTip.SetTip(Map, null);
         Map.AddHandler(ContextRequestedEvent, OnContextRequested, RoutingStrategies.Tunnel);
 
         // The system moves the window and does not say when that is over. The pointer without its button does.
@@ -118,12 +120,24 @@ public sealed partial class OverlayWindow : Window, IOverlayWindow
         }
     }
 
+    private void ShowHint()
+    {
+        var hint = _model?.HintOf(Map.Navigator?.HoveredIndex ?? -1);
+        if (!Equals(ToolTip.GetTip(Map), hint))
+        {
+            // Closed first, because the hint of another system belongs elsewhere.
+            ToolTip.SetIsOpen(Map, false);
+            ToolTip.SetTip(Map, hint);
+        }
+    }
+
     /// <summary>The menu is about the system under the pointer.</summary>
     private void OnContextRequested(object? sender, ContextRequestedEventArgs e)
     {
         if (_model?.Navigator is { } navigator && e.TryGetPosition(Map, out var position) && navigator.SystemAt(new SKPoint((float)position.X, (float)position.Y)) is >= 0 and var system)
         {
             navigator.Select(navigator.Scene.Systems[system].Id);
+            _model.Aim(navigator.Scene.Systems[system].Id);
         }
         else
         {

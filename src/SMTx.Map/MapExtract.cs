@@ -12,7 +12,8 @@ public static class MapExtract
     private const double Row = 100;
 
     /// <summary>One region as it is on the whole map, with the systems just beyond its gates.</summary>
-    public static MapData OfRegion(MapData data, RegionId region)
+    /// <param name="bridges">Jump bridges. Where those that lead out of the region end is there too, so that their lines point the right way.</param>
+    public static MapData OfRegion(MapData data, RegionId region, IEnumerable<(SystemId A, SystemId B)>? bridges = null)
     {
         var systems = data.Systems.Where(system => system.Region == region).Select(system => system.Id).ToHashSet();
         foreach (var gate in data.Gates)
@@ -24,11 +25,13 @@ public static class MapExtract
             }
         }
 
-        return Cut(data, systems);
+        return Of(data, systems, bridges);
     }
 
     /// <summary>Some systems, where they are on the whole map.</summary>
-    public static MapData Of(MapData data, IReadOnlySet<SystemId> systems) => Cut(data, systems);
+    /// <param name="bridges">As for a region.</param>
+    public static MapData Of(MapData data, IReadOnlySet<SystemId> systems, IEnumerable<(SystemId A, SystemId B)>? bridges = null) =>
+        Cut(data, systems.Union((bridges ?? []).Where(bridge => systems.Contains(bridge.A) || systems.Contains(bridge.B)).SelectMany(bridge => new[] { bridge.A, bridge.B })).ToHashSet());
 
     /// <summary>
     /// Systems in rows by their distance: the start at the top, below it those one jump away, and so on. Where they really are plays no part, so they all belong to

@@ -26,6 +26,14 @@ public sealed class MapExtractTests
     }
 
     [Fact]
+    public void Bridges_that_lead_out_have_their_other_end()
+    {
+        SystemId amarr = new(30002187), dodixie = new(30002659), rens = new(30002510);
+        var part = MapExtract.OfRegion(Map, TheForge, [(amarr, Jita), (dodixie, rens)]);
+        Assert.Equal((Map[amarr], null), (part.Find(amarr), part.Find(dodixie)));
+    }
+
+    [Fact]
     public void Rows_follow_the_number_of_jumps()
     {
         var jumps = new JumpMap(Map).Within(Jita, 3);

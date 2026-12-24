@@ -40,7 +40,7 @@ internal sealed unsafe partial class LinuxOverlays : IOverlayPlatform
         nint display = Support.ClickThrough ? XOpenDisplay(0) : 0;
         if (display == 0)
         {
-            return !through;
+            return false;
         }
 
         try

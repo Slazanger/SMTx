@@ -36,7 +36,9 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     private IReadOnlyDictionary<SystemId, int> _near = new Dictionary<SystemId, int>();
     private IReadOnlySet<SystemId>? _together;
     private SystemId? _place;
+    private SystemId? _aim;
     private double _shape = 1;
+    private ImmutableArray<JumpBridge> _bridges = [];
     private IDisposable? _use;
     private WorldParts _used;
 
@@ -49,7 +51,8 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
         live.StatusChanged += Tell;
         situation.MarksChanged += ShowMarks;
         situation.RewindChanged += Tell;
-        travel.Changed += ShowRoute;
+        travel.Changed += OnTravelChanged;
+        world.StatusChanged += Tell;
         world.Changed += OnWorldChanged;
         maps.ThemeChanged += Tell;
         maps.Replaced += Refresh;
@@ -87,6 +90,8 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     /// <summary>What makes the overlay say less than it seems to, because a quiet map must never look the same as a broken one.</summary>
     public string? Warning => _situation.Past is { } past ? Strings.Format(Strings.RewindShows, WorldText.Eve(past), WorldText.Length(_live.Now - past))
         : _live.Status.State != SourceState.Live ? SourcesViewModel.TextOf(_live.Status)
+        : !_world.HasInternet ? Strings.LensNoInternet
+        : _situation.HasKills && _world.KillStatus.State == SourceState.Unavailable ? Strings.LensKillsMissing
         : IsHunter ? _lenses.Problem(LookOfHunter with { Ground = GroundKind.None }) : null; // the change is not known for the first hour, which would be a warning every day
 
     public OverlayMode Mode => Saved.Mode;
@@ -109,7 +114,8 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     /// <summary>The same in words. Null without a route.</summary>
     public string? RouteLine { get; private set; }
 
-    public string SystemName => Selected is { } system ? _maps.Name(system) : "";
+    /// <summary>What the menu is about. Not simply the selected system, because that can change while the menu is open.</summary>
+    public string SystemName => _aim is { } system ? _maps.Name(system) : "";
 
     public SavedOverlay Saved => (_settings.Current.Overlay ?? new()).Window(_key);
 
@@ -124,7 +130,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 
     private SystemId? Selected => _navigation.Selected;
 
-    private bool CanTravel => Selected is not null && Who is not null;
+    private bool CanTravel => _aim is not null && Who is not null;
 
     public static string TextOf(OverlayMode mode) => mode == OverlayMode.Hunter ? Strings.OverlayHunter : Strings.OverlayGatherer;
 
@@ -136,10 +142,12 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     public void Resize(Size size)
     {
         double shape = size.Width / Math.Max(size.Height, 1);
-        if (size is { Width: > 0, Height: > 0 } && !IsHunter && Math.Abs((shape / _shape) - 1) > 0.15)
+        if (size is { Width: > 0, Height: > 0 } && Math.Abs((shape / _shape) - 1) > 0.15)
         {
+            // Hunter does not need it, but the player can switch.
             _shape = shape;
             Refresh();
+            Fit();
         }
         else
         {
@@ -149,13 +157,54 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 
     public void OnClickThrough() => Tell();
 
+    /// <summary>The player asked for the menu of a system.</summary>
+    public void Aim(SystemId system)
+    {
+        _aim = system;
+        Tell();
+    }
+
+    /// <summary>What is known about a system on this map, for the pointer. Null if it is on none.</summary>
+    /// <param name="index">In the scene of the map.</param>
+    public string? HintOf(int index)
+    {
+        if (index < 0 || Navigator is not { } navigator || index >= navigator.Scene.Systems.Length)
+        {
+            return null;
+        }
+
+        var system = navigator.Scene.Systems[index].Id;
+        var lines = new List<string> { $"{_maps.Name(system)} · {_maps.Place(system)}" };
+        if (IsHunter && Look.NpcKills && _world.Activity?[system] is { } hour)
+        {
+            lines.Add(Strings.Format(Strings.NpcKillsCount, hour.NpcKills.ToString("N0", Strings.Culture)) + (_world.NpcChange?.GetValueOrDefault(system) is { } change ? $" ({WorldText.Signed(change)})" : ""));
+        }
+
+        // Dangers are only looked for while somebody travels.
+        if (_travel.RouteOf(_key.Length > 0 ? _key : null).Jumps > 0 && TravelText.Of(_travel.Routes.Dangers.Of(system)) is { } danger)
+        {
+            lines.Add(danger);
+        }
+
+        // What was said there last, if the map still shows it.
+        if (_situation.Marks.Hostiles.Any(mark => mark.System == system)
+            && _live.Intel.Reports.Where(report => report.Places.Any(place => place.System == system) && report.Time <= _situation.Moment).MaxBy(report => report.Time) is { } report)
+        {
+            lines.AddRange(report.Messages.Select(message => $"{WorldText.Eve(message.Time)} {message.Sender}: {message.Text}"));
+        }
+
+        lines.AddRange(_travel.Routes.Ways(system, _maps, _live.Now).Select(way => $"{way.Label} {way.Text}"));
+        return string.Join('\n', lines);
+    }
+
     public void Dispose()
     {
         _live.CharactersChanged -= Refresh;
         _live.StatusChanged -= Tell;
         _situation.MarksChanged -= ShowMarks;
         _situation.RewindChanged -= Tell;
-        _travel.Changed -= ShowRoute;
+        _travel.Changed -= OnTravelChanged;
+        _world.StatusChanged -= Tell;
         _world.Changed -= OnWorldChanged;
         _maps.ThemeChanged -= Tell;
         _maps.Replaced -= Refresh;
@@ -174,10 +223,10 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     private void Close() => _service.Close(_key);
 
     [RelayCommand(CanExecute = nameof(CanTravel))]
-    private void SetDestination() => _travel.Routes.SetDestination(Selected!.Value, Who!.Name);
+    private void SetDestination() => _travel.Routes.SetDestination(_aim!.Value, Who!.Name);
 
     [RelayCommand(CanExecute = nameof(CanTravel))]
-    private void AddWaypoint() => _travel.Routes.AddStop(Selected!.Value, Who!.Name);
+    private void AddWaypoint() => _travel.Routes.AddStop(_aim!.Value, Who!.Name);
 
     [RelayCommand]
     private void ClearRoute()
@@ -199,6 +248,11 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
         }
 
         MakeMap();
+        ShowAll();
+    }
+
+    private void ShowAll()
+    {
         ShowLens();
         ShowMarks();
         ShowRoute();
@@ -215,16 +269,18 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
             return;
         }
 
+        _bridges = _travel.Routes.Bridges;
+        var bridges = _bridges.Select(bridge => (bridge.A, bridge.B));
         bool isWhole = IsHunter && Look.WholeRegion, moved = _place != system.Id;
         _place = system.Id;
-        var key = new MapKey(Mode, isWhole ? system.Region.Value : system.Id.Value, isWhole ? 0 : Look.Jumps, IsHunter ? 0 : _shape, _maps.Language, _maps.Look.TextSize, _maps.Look.Options);
+        var key = new MapKey(Mode, isWhole ? system.Region.Value : system.Id.Value, isWhole ? 0 : Look.Jumps, IsHunter ? 0 : _shape, _maps.Language, _maps.Look.TextSize, _maps.Look.Options, IsHunter ? _bridges : []);
         if (key != _made)
         {
             _made = key;
 
             // Systems that are not on the map, such as in regions that nobody can visit, are left out here too.
             _near = isWhole ? new Dictionary<SystemId, int>() : _jumps.Within(system.Id, Look.Jumps).Where(near => _maps.Scene.IndexOf(near.Key) >= 0).ToDictionary();
-            var data = isWhole ? MapExtract.OfRegion(_maps.Data, system.Region) : IsHunter ? MapExtract.Of(_maps.Data, _near.Keys.ToHashSet()) : MapExtract.InRows(_maps.Data, _near, _shape);
+            var data = isWhole ? MapExtract.OfRegion(_maps.Data, system.Region, bridges) : IsHunter ? MapExtract.Of(_maps.Data, _near.Keys.ToHashSet(), bridges) : MapExtract.InRows(_maps.Data, _near, _shape);
             var navigator = new MapNavigator(new MapGeometrySet(new MapScene(data), new MapText(_maps.Language, _maps.Look.TextSize), _maps.Look.Options with { ConstellationBorders = IsHunter && _maps.Look.Options.ConstellationBorders }));
             navigator.Select(Selected);
             navigator.SelectionChanged += () => _navigation.Select(navigator.Selected);
@@ -326,9 +382,26 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
         ];
         RouteLine = route.Unreachable is { } stop ? Strings.Format(Strings.RouteNoWay, _maps.Name(stop))
             : route.Jumps == 0 ? null
-            : $"{Strings.Format(Strings.JumpsCount, route.Jumps)} · {(ahead.FirstDanger is { } first ? Strings.Format(Strings.OverlayDangerAhead, first, _maps.Name(ahead.Steps[first - 1].System), TravelText.Of(ahead.Steps[first - 1].Danger)) : Strings.OverlayNoDanger)}";
+            : $"{StartText(who)}{Strings.Format(Strings.JumpsCount, route.Jumps)} · {(ahead.FirstDanger is { } first ? Strings.Format(Strings.OverlayDangerAhead, first, _maps.Name(ahead.Steps[first - 1].System), TravelText.Of(ahead.Steps[first - 1].Danger)) : Strings.OverlayNoDanger)}";
         OnPropertyChanged(nameof(Dots));
         OnPropertyChanged(nameof(RouteLine));
+    }
+
+    /// <summary>A route that starts somewhere else is only a plan, and what is ahead on it is not ahead of the ship.</summary>
+    private string StartText(string? who) =>
+        (who is null ? _travel.Routes.HasOwnStart : _travel.Routes.IsOnlyPlan(who)) && _travel.RouteOf(who) is { Steps.Length: > 0 } route ? $"{Strings.Format(Strings.RouteFrom, _maps.Name(route.Steps[0].System))} · " : "";
+
+    private void OnTravelChanged()
+    {
+        if (_bridges != _travel.Routes.Bridges)
+        {
+            MakeMap();
+            ShowAll();
+        }
+        else
+        {
+            ShowRoute();
+        }
     }
 
     private void OnWorldChanged(WorldParts parts)
@@ -343,9 +416,6 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     private void OnSelectionChanged()
     {
         Navigator?.Select(Selected);
-        OnPropertyChanged(nameof(SystemName));
-        SetDestinationCommand.NotifyCanExecuteChanged();
-        AddWaypointCommand.NotifyCanExecuteChanged();
     }
 
     private void OnSettingsChanged(AppSettings before)
@@ -365,5 +435,5 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>What a map was made for. It is made again when any of this changes.</summary>
-    private sealed record MapKey(OverlayMode Mode, int Place, int Jumps, double Shape, NameLanguage Language, float TextSize, MapOptions Options);
+    private sealed record MapKey(OverlayMode Mode, int Place, int Jumps, double Shape, NameLanguage Language, float TextSize, MapOptions Options, ImmutableArray<JumpBridge> Bridges);
 }

@@ -10,6 +10,9 @@ public sealed class FakeOverlayHost : IOverlayHost
     /// <summary>What the system answers when clicks shall go through.</summary>
     public bool CanLetThrough { get; set; } = true;
 
+    /// <summary>Windows that are open now do not take clicks any more, whatever they are asked.</summary>
+    public bool IsStuck { get; set; }
+
     public FakeOverlayWindow Only => Windows.Single(window => !window.IsClosed);
 
     public IOverlayWindow Open(OverlayViewModel model)
@@ -32,7 +35,7 @@ public sealed class FakeOverlayWindow(FakeOverlayHost host, OverlayViewModel mod
 
     public bool LetClicksThrough(bool through)
     {
-        IsThrough = through && host.CanLetThrough;
+        IsThrough = (through && host.CanLetThrough) || (IsThrough && host.IsStuck);
         return IsThrough == through;
     }
 

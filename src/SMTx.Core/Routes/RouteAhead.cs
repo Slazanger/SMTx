@@ -29,11 +29,13 @@ public sealed record RouteAhead(ImmutableArray<AheadStep> Steps)
 {
     public static RouteAhead None { get; } = new([]);
 
-    /// <summary>After how many jumps the first danger comes. Null if none is known.</summary>
-    public int? FirstDanger => Steps.Select((step, index) => (step, index)).Where(ahead => ahead.step.Level == DangerLevel.High).Select(ahead => (int?)ahead.index + 1).FirstOrDefault();
+    /// <summary>After how many jumps the first danger comes, or the first lesser one if there is nothing worse on the whole way. Null if none is known.</summary>
+    public int? FirstDanger => First(DangerLevel.High) ?? First(DangerLevel.Some);
 
     public static RouteAhead Of(Route route, RouteDangers dangers) =>
         new([.. route.Steps.Where(step => step.By is not null).Select(step => new AheadStep(step.System, step.By!.Value, dangers.Of(step.By.Value), step.IsStop))]);
+
+    private int? First(DangerLevel level) => Steps.Select((step, index) => (step, index)).Where(ahead => ahead.step.Level == level).Select(ahead => (int?)ahead.index + 1).FirstOrDefault();
 
     public bool Equals(RouteAhead? other) => other is not null && Steps.SequenceEqual(other.Steps);
 
