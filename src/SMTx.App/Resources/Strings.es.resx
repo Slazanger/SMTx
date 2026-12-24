@@ -2254,7 +2254,7 @@
     <value>Acerca de y licencias</value>
   </data>
   <data name="AboutIntroduction" xml:space="preserve">
-    <value>Un mapa en directo con intel para EVE Online. Gratuito y de código abierto, con licencia MIT.</value>
+    <value>Un mapa en directo con intel para EVE Online. Gratuito, con licencia MIT.</value>
   </data>
   <data name="AboutReport" xml:space="preserve">
     <value>Informar de un problema</value>

@@ -90,7 +90,7 @@ public sealed class VelopackUpdaterTests : IDisposable
         Assert.StartsWith("https://api.github.com/repos/Slazanger/SMTx-releases/", web.Requests[0].Address, StringComparison.Ordinal);
         Assert.All(web.Requests, request =>
         {
-            Assert.Equal("SMTx/1.0.0 (+https://github.com/Slazanger/SMTx)", request.Headers["User-Agent"]);
+            Assert.Equal("SMTx/1.0.0 (+https://github.com/Slazanger/SMTx-releases)", request.Headers["User-Agent"]);
             Assert.DoesNotContain("Authorization", request.Headers.Keys);
         });
 

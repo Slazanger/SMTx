@@ -19,7 +19,7 @@ After moving to a newer Avalonia, copy its `NOTICE.md` from GitHub to `licences/
 
 - [ ] The secret `SMTX_CLIENT_ID` with the client ID of the application at EVE. A release is refused without it.
 - [ ] The public repository `Slazanger/SMTx-releases`, with what is in [release-site](../release-site), its folder `.github` too, and with issues turned on. It needs at least this one commit, or it cannot have releases.
-      Another name is possible until the first release: change `src/SMTx.App/About/PublicSite.cs`, its tests, `release-site/README.md` and `docs/release-notes.md`. Until it exists the app says it could not look for updates.
+      Another name is possible until the first release: change `src/SMTx.App/About/PublicSite.cs`, `src/SMTx.Eve/Web/WebSender.cs`, their tests, `release-site/README.md` and `docs/release-notes.md`. Until it exists the app says it could not look for updates.
 - [ ] The secret `SMTX_RELEASES_TOKEN`, so that the workflow here can make drafts there: a [fine-grained token](https://github.com/settings/personal-access-tokens) for that repository only, with "Contents: read and write".
       It runs out on the day you choose, and then the last step of the workflow fails until there is a new one. It is never in the app.
 - [ ] A change to `release-site` here has to be copied there by hand.
@@ -43,7 +43,7 @@ Prices as the pages stated them on 24 December 2026, without tax.
 |---|---|---|
 | [Apple Developer Program](https://developer.apple.com/programs/) | 99 USD a year | Needed for macOS, there is no other way |
 | [Azure Artifact Signing](https://learn.microsoft.com/en-us/azure/artifact-signing/quickstart) | about 10 USD a month | Private persons only in the USA and Canada; organisations in more countries, the United Kingdom among them |
-| [SignPath Foundation](https://signpath.org/terms.html) | Free | Open source that is public and released already. The certificate names SignPath. They decide who gets it. It signs finished files on its own service, so the build would need another step |
+| [SignPath Foundation](https://signpath.org/terms.html) | Free | Not possible while the code is private: only for open source that is public and released already. The certificate names SignPath. They decide who gets it. It signs finished files on its own service, so the build would need another step |
 | Ordinary certificate ("OV") from a certificate authority | [150 to 300 USD a year](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/code-signing-options) | Anybody. The key is on a USB stick or in the authority's cloud, so GitHub can only use the cloud kind |
 
 ### What the build takes

@@ -45,8 +45,8 @@ public sealed class WebSender(HttpMessageInvoker http, string version, TimeProvi
 
     public string UserAgent { get; } = NameFor(version);
 
-    /// <summary>How a version of the app introduces itself.</summary>
-    public static string NameFor(string version) => $"SMTx/{(version.Length > 0 ? version : "0")} (+https://github.com/Slazanger/SMTx)";
+    /// <summary>How a version of the app introduces itself. The address is the public repository, which anybody can open; the one with the code is private.</summary>
+    public static string NameFor(string version) => $"SMTx/{(version.Length > 0 ? version : "0")} (+https://github.com/Slazanger/SMTx-releases)";
 
     /// <summary>What the app uses. Tests put something else in its place.</summary>
     public static HttpMessageInvoker CreateHttp() => new(new SocketsHttpHandler

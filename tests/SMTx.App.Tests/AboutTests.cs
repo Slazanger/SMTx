@@ -35,6 +35,10 @@ public sealed class AboutTests
         Assert.Empty(_app.Services.Opened.Query);
     }
 
+    [Fact]
+    public void Servers_are_told_an_address_that_anybody_can_open() =>
+        Assert.Equal($"SMTx/1.2.3 (+{PublicSite.Home})", SMTx.Eve.Web.WebSender.NameFor("1.2.3"));
+
     [AvaloniaFact]
     public void The_longest_licence_is_shown_without_a_long_wait()
     {

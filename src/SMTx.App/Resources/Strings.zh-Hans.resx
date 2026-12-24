@@ -2254,7 +2254,7 @@
     <value>关于与许可证</value>
   </data>
   <data name="AboutIntroduction" xml:space="preserve">
-    <value>EVE Online 的实时地图与情报助手。免费开源，采用 MIT 许可证。</value>
+    <value>EVE Online 的实时地图与情报助手。免费，采用 MIT 许可证。</value>
   </data>
   <data name="AboutReport" xml:space="preserve">
     <value>报告问题</value>

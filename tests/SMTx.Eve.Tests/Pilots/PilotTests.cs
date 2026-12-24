@@ -60,7 +60,7 @@ public sealed class PilotTests
         Assert.Equal((0, null), (records.Find(new(2))!.Fights, records.Find(new(2))!.BusiestHour));
         await records.LoadAsync([new(1), new(2)], () => { }, TestContext.Current.CancellationToken);
         Assert.Equal(2, _web.Requests.Count);
-        Assert.All(_web.Requests, request => Assert.Equal("SMTx/1.2.3 (+https://github.com/Slazanger/SMTx)", request.Headers["User-Agent"]));
+        Assert.All(_web.Requests, request => Assert.Equal("SMTx/1.2.3 (+https://github.com/Slazanger/SMTx-releases)", request.Headers["User-Agent"]));
     }
 
     [Fact]

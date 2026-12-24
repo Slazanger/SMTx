@@ -2254,7 +2254,7 @@
     <value>About and licences</value>
   </data>
   <data name="AboutIntroduction" xml:space="preserve">
-    <value>A live map and intel companion for EVE Online. Free and open source, under the MIT licence.</value>
+    <value>A live map and intel companion for EVE Online. Free, under the MIT licence.</value>
   </data>
   <data name="AboutReport" xml:space="preserve">
     <value>Report a problem</value>
