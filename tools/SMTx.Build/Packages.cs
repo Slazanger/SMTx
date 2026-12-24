@@ -1,0 +1,124 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+
+namespace SMTx.Build;
+
+/// <summary>Makes installers and update files with vpk, the tool of Velopack (decision 0013).</summary>
+internal static class Packages
+{
+    /// <summary>Never change this: it is how an installed app knows its updates. On Windows it also names the folder of the app, which is deleted when the app is removed,
+    /// so nothing else may ever use that name.</summary>
+    public const string Id = "Slazanger.SMTx";
+
+    private const string Executable = "SMTx.Desktop";
+
+    /// <summary>Calls vpk. Each system has a channel of its own, so that no app is offered the files of another.</summary>
+    /// <param name="app">The folder with the published app.</param>
+    /// <param name="output">An empty folder.</param>
+    public static string[] Arguments(string root, string rid, string version, string app, string output)
+    {
+        string system = rid.Split('-')[0];
+        string assets = Path.Combine(root, "src", "SMTx.Desktop", "Assets");
+        return
+        [
+            "vpk", $"[{system}]", "pack", "--skip-updates", "--yes",
+            "--packId", Id, "--packTitle", "SMTx", "--packAuthors", "Slazanger", "--packVersion", version,
+            "--packDir", app, "--mainExe", system == "win" ? Executable + ".exe" : Executable,
+            "--runtime", rid, "--channel", rid, "--outputDir", output, "--delta", "None",
+            "--icon", Path.Combine(assets, system switch { "win" => "smtx.ico", "osx" => "smtx.icns", _ => "smtx.png" }),
+            .. system switch
+            {
+                "linux" => ["--categories", "Game"],
+                "osx" => ["--bundleId", "io.github.slazanger.smtx"],
+                _ => Array.Empty<string>(),
+            },
+        ];
+    }
+
+    /// <summary>Gives the files that people download clear names. Those that only the app reads keep theirs, because its list of versions has them.</summary>
+    /// <returns>The names of all files.</returns>
+    public static IReadOnlyList<string> Collect(string output, string packages, string rid, string version, string suffix)
+    {
+        Directory.CreateDirectory(packages);
+        var names = new List<string>();
+        foreach (string file in Directory.EnumerateFiles(output).Order(StringComparer.Ordinal))
+        {
+            if (NameOf(Path.GetFileName(file), rid, version, suffix) is { } name)
+            {
+                File.Copy(file, Path.Combine(packages, name), overwrite: true);
+                names.Add(name);
+            }
+        }
+
+        if (!names.Contains(FeedOf(rid)) || !names.Any(name => name.EndsWith(".nupkg", StringComparison.Ordinal)) || !names.Any(name => name.StartsWith("SMTx-", StringComparison.Ordinal)))
+        {
+            throw new BuildException($"vpk did not make everything. There is only: {string.Join(", ", names)}");
+        }
+
+        return names;
+    }
+
+    /// <summary>The list of versions for one system, which the app asks for.</summary>
+    public static string FeedOf(string rid) => $"releases.{rid}.json";
+
+    /// <summary>Null for files that nobody needs.</summary>
+    internal static string? NameOf(string file, string rid, string version, string suffix) => file switch
+    {
+        _ when file.EndsWith("-Setup.exe", StringComparison.Ordinal) => $"SMTx-{version}-{rid}-setup{suffix}.exe",
+        _ when file.EndsWith("-Setup.pkg", StringComparison.Ordinal) => $"SMTx-{version}-{rid}-setup{suffix}.pkg",
+        _ when file.EndsWith("-Portable.zip", StringComparison.Ordinal) => $"SMTx-{version}-{rid}-portable{suffix}.zip",
+        _ when file.EndsWith(".AppImage", StringComparison.Ordinal) => $"SMTx-{version}-{rid}{suffix}.AppImage",
+        _ when file.EndsWith("-full.nupkg", StringComparison.Ordinal) || file == FeedOf(rid) => file,
+        _ => null, // lists for uploading with vpk, and for apps that still use Squirrel
+    };
+
+    /// <summary>One line for each file, in the form that <c>sha256sum --check</c> and <c>shasum -a 256 --check</c> read.</summary>
+    public static string Checksums(string folder, IEnumerable<string> names) => string.Concat(names.Order(StringComparer.Ordinal).Select(name =>
+    {
+        using var stream = File.OpenRead(Path.Combine(folder, name));
+        return $"{Convert.ToHexStringLower(SHA256.HashData(stream))}  {name}\n";
+    }));
+
+    /// <summary>Makes sure that a release has everything for every system, all of the same version, and that each list of versions fits its files.</summary>
+    /// <returns>The files to publish.</returns>
+    public static IReadOnlyList<string> CheckRelease(string folder, string version, IReadOnlyList<string> rids)
+    {
+        var files = Directory.EnumerateFiles(folder).Select(file => Path.GetFileName(file)).Where(name => !name.StartsWith("SHA256SUMS", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
+        foreach (string rid in rids)
+        {
+            if (!files.Contains(FeedOf(rid)))
+            {
+                throw new BuildException($"There is no {FeedOf(rid)} in {folder}, so the packages for {rid} are missing.");
+            }
+
+            if (!files.Any(name => name.StartsWith($"SMTx-{version}-{rid}", StringComparison.Ordinal)))
+            {
+                throw new BuildException($"There is nothing of version {version} to download for {rid}.");
+            }
+
+            using var feed = JsonDocument.Parse(File.ReadAllText(Path.Combine(folder, FeedOf(rid))));
+            var assets = feed.RootElement.GetProperty("Assets").EnumerateArray().ToList();
+            foreach (var asset in assets)
+            {
+                string name = asset.GetProperty("FileName").GetString()!, found = asset.GetProperty("Version").GetString()!;
+                if (found != version || !files.Contains(name))
+                {
+                    throw new BuildException($"{FeedOf(rid)} lists {name} of version {found}, but this is {version} and has to hold every file.");
+                }
+
+                using var stream = File.OpenRead(Path.Combine(folder, name));
+                if (!string.Equals(Convert.ToHexString(SHA256.HashData(stream)), asset.GetProperty("SHA256").GetString(), StringComparison.OrdinalIgnoreCase))
+                {
+                    throw new BuildException($"{name} is not the file that {FeedOf(rid)} was made for.");
+                }
+            }
+
+            if (assets.Count == 0)
+            {
+                throw new BuildException($"{FeedOf(rid)} is empty.");
+            }
+        }
+
+        return files;
+    }
+}

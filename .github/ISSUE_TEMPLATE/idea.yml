@@ -1,0 +1,10 @@
+name: Suggest something
+description: Something that SMTx could do, or do better
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to do, and why?
+      description: Tell us about the situation in the game rather than only the button you imagine.
+    validations:
+      required: true

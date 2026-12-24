@@ -1,0 +1,76 @@
+name: Release
+
+# Packages for every desktop system, in a draft release that a person checks and publishes. Build steps belong in tools/SMTx.Build, not here
+# (docs/decisions/0005-builds.md). docs/releasing.md says how to make a release and what each secret holds.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  package:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, rid: win-x64 }
+          # Not on Linux: vpk needs a program there that it brings along on Windows.
+          - { os: windows-latest, rid: linux-x64 }
+          - { os: macos-latest, rid: osx-x64 }
+          - { os: macos-latest, rid: osx-arm64 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40 # Apple can take a while to notarise
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          # The SDK in global.json builds the app; this one brings the .NET 10 runtime that the build tool runs on.
+          dotnet-version: 10.0.x
+      - run: dotnet run --project tools/SMTx.Build -- package ${{ matrix.rid }}
+        env:
+          SMTX_CLIENT_ID: ${{ secrets.SMTX_CLIENT_ID }}
+          # Without these the packages are not signed, and their names say so.
+          SMTX_SIGN_WINDOWS_PARAMS: ${{ secrets.SMTX_SIGN_WINDOWS_PARAMS }}
+          SMTX_SIGN_WINDOWS_COMMAND: ${{ secrets.SMTX_SIGN_WINDOWS_COMMAND }}
+          SMTX_SIGN_MAC_APP: ${{ secrets.SMTX_SIGN_MAC_APP }}
+          SMTX_SIGN_MAC_INSTALLER: ${{ secrets.SMTX_SIGN_MAC_INSTALLER }}
+          SMTX_MAC_CERTIFICATES: ${{ secrets.SMTX_MAC_CERTIFICATES }}
+          SMTX_MAC_CERTIFICATES_PASSWORD: ${{ secrets.SMTX_MAC_CERTIFICATES_PASSWORD }}
+          SMTX_MAC_NOTARY_KEY: ${{ secrets.SMTX_MAC_NOTARY_KEY }}
+          SMTX_MAC_NOTARY_KEY_ID: ${{ secrets.SMTX_MAC_NOTARY_KEY_ID }}
+          SMTX_MAC_NOTARY_ISSUER: ${{ secrets.SMTX_MAC_NOTARY_ISSUER }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages-${{ matrix.rid }}
+          path: artifacts/packages/
+          if-no-files-found: error
+
+  draft:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # to make the draft
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          global-json-file: global.json
+          dotnet-version: 10.0.x
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts/release
+          merge-multiple: true
+      - run: dotnet run --project tools/SMTx.Build -- release artifacts/release
+        env:
+          GH_TOKEN: ${{ github.token }}

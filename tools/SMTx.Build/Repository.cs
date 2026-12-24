@@ -6,6 +6,8 @@ namespace SMTx.Build;
 /// <summary>The checkout being built, and the programs run in it.</summary>
 internal sealed partial class Repository(string root)
 {
+    public string Root => root;
+
     public string Artifacts => Path.Combine(root, "artifacts");
 
     public static Repository Find()
@@ -25,14 +27,31 @@ internal sealed partial class Repository(string root)
     }
 
     /// <summary>Runs dotnet, showing its output, and fails if it does.</summary>
-    public void DotNet(params string[] arguments)
+    public void DotNet(params string[] arguments) => Run("dotnet", arguments);
+
+    /// <summary>Runs a program, showing its output, and fails if it does.</summary>
+    /// <param name="secrets">Environment variables for it. They are not shown.</param>
+    public void Run(string program, string[] arguments, IReadOnlyDictionary<string, string>? secrets = null)
     {
-        Console.WriteLine($"> dotnet {string.Join(' ', arguments)}");
-        using var process = Start("dotnet", arguments, capture: false);
+        Console.WriteLine($"> {program} {string.Join(' ', arguments)}");
+        using var process = Start(program, arguments, capture: false, secrets);
         process.WaitForExit();
         if (process.ExitCode != 0)
         {
-            throw new BuildException($"dotnet {arguments[0]} returned {process.ExitCode}");
+            throw new BuildException($"{program} {arguments[0]} returned {process.ExitCode}");
+        }
+    }
+
+    /// <summary>The same, but shows only the first word of what it was told, because the rest may be a password.</summary>
+    public void RunQuietly(string program, params string[] arguments)
+    {
+        Console.WriteLine($"> {program} {arguments[0]} ...");
+        using var process = Start(program, arguments, capture: true);
+        process.StandardOutput.ReadToEnd();
+        process.WaitForExit();
+        if (process.ExitCode != 0)
+        {
+            throw new BuildException($"{program} {arguments[0]} returned {process.ExitCode}");
         }
     }
 
@@ -69,20 +88,32 @@ internal sealed partial class Repository(string root)
             process.WaitForExit();
             return process.ExitCode == 0 ? output : null;
         }
-        catch (System.ComponentModel.Win32Exception)
+        catch (BuildException)
         {
             return null; // git is not installed
         }
     }
 
-    private Process Start(string program, string[] arguments, bool capture)
+    private Process Start(string program, string[] arguments, bool capture, IReadOnlyDictionary<string, string>? variables = null)
     {
         var start = new ProcessStartInfo(program, arguments)
         {
             WorkingDirectory = root,
             RedirectStandardOutput = capture,
         };
-        return Process.Start(start) ?? throw new BuildException($"{program} did not start");
+        foreach (var (name, value) in variables ?? new Dictionary<string, string>())
+        {
+            start.Environment[name] = value;
+        }
+
+        try
+        {
+            return Process.Start(start) ?? throw new BuildException($"{program} did not start");
+        }
+        catch (System.ComponentModel.Win32Exception error)
+        {
+            throw new BuildException($"{program} did not start: {error.Message}");
+        }
     }
 
     [GeneratedRegex(@"^v\d+\.\d+\.\d+(-[0-9A-Za-z.-]+)?$")]

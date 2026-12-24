@@ -1,0 +1,33 @@
+name: Report a problem
+description: Something in SMTx does not work as it should
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Reports are public. Leave out names of characters, chat logs and your settings. **Never post a sign-in, a token or a password.**
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: In SMTx, open "About and licences", choose "Copy details for a report", and paste them here.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you see, and what did you expect? A picture helps.
+    validations:
+      required: true
+  - type: dropdown
+    id: again
+    attributes:
+      label: Does it happen again?
+      options: ["Every time", "Sometimes", "Only once so far", "I have not tried"]
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Anything special about your setup?
+      description: Such as several screens, EVE in a window or full screen, or the desktop on Linux (GNOME, KDE; X11 or Wayland).
