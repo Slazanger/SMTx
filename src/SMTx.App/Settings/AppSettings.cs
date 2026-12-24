@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using SMTx.App.Alerts;
 using SMTx.App.Characters;
 using SMTx.App.Live;
+using SMTx.App.Overlay;
 using SMTx.App.Panels;
 using SMTx.App.Travel;
 using SMTx.App.World;
@@ -46,7 +47,8 @@ public sealed record AppSettings(
     WorldSettings? World = null,
     SignInSettings? SignIn = null,
     IReadOnlyList<Bookmark>? Bookmarks = null,
-    TravelSettings? Travel = null)
+    TravelSettings? Travel = null,
+    OverlaySettings? Overlay = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 1;

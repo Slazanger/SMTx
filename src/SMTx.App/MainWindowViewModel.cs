@@ -5,6 +5,7 @@ using SMTx.App.Alerts;
 using SMTx.App.Characters;
 using SMTx.App.Live;
 using SMTx.App.Maps;
+using SMTx.App.Overlay;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
@@ -24,6 +25,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private readonly INotifier? _notifier;
     private readonly Func<nint> _window;
     private readonly HttpMessageInvoker? _http;
+    private readonly IOverlayHost? _overlayHost;
     private readonly CultureInfo _systemLanguage = CultureInfo.CurrentUICulture;
     private readonly Navigation _navigation = new();
     private MapWorkspace? _maps;
@@ -33,14 +35,16 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private AlertService? _alerts;
     private SignInService? _signIn;
     private TravelService? _travel;
+    private OverlayService? _overlays;
 
     /// <param name="onUiThread">Runs something on the UI thread, soon.</param>
     /// <param name="http">The way to the internet. Null for none.</param>
-    public MainWindowViewModel(string version, SettingsService settings, ISystemServices services, Platform platform, Action<Action> onUiThread, INotifier? notifier = null, Func<nint>? window = null, HttpMessageInvoker? http = null)
+    /// <param name="overlayHost">Makes the windows above the game. Null where there are none.</param>
+    public MainWindowViewModel(string version, SettingsService settings, ISystemServices services, Platform platform, Action<Action> onUiThread, INotifier? notifier = null, Func<nint>? window = null, HttpMessageInvoker? http = null, IOverlayHost? overlayHost = null)
     {
         (Version, _settings, _services, _platform, _onUiThread) = (version, settings, services, platform, onUiThread);
         (_notifier, _window) = (notifier, window ?? (() => 0));
-        _http = http;
+        (_http, _overlayHost) = (http, overlayHost);
         UseLanguage();
         Message = Strings.Loading;
         settings.Changed += OnSettingsChanged;
@@ -79,9 +83,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             _alerts = new AlertService(_live, _world, _settings, _platform, _notifier, _navigation, system => _maps.Data.Find(system)?.Name.In(_maps.Language) ?? "", kill => World.WorldText.Ship(kill, _maps, _world), _window);
             _signIn = new SignInService(_maps.Data, _live, _world, _situation, _settings, _services, _platform.Tokens, TimeProvider.System, _onUiThread, _platform.EveClientId);
             _travel = new TravelService(_maps, _live, _world, _situation, _signIn, _settings, TimeProvider.System, _onUiThread);
+            _overlays = _platform.Overlays is { } overlays && _overlayHost is not null ? new OverlayService(overlays, _overlayHost, _maps, _live, _world, _situation, _travel, _navigation, _settings, _onUiThread) : null;
             Shell = MakeShell(_maps, _live, _world, _situation, _alerts, _signIn, _travel);
             Shell.Notice = _settings.LoadProblem;
             Message = "";
+            _overlays?.Restore();
 
             // In case something was changed while loading.
             await _maps.ApplyAsync(Names);
@@ -103,8 +109,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     /// <summary>Remembers what every map shows. Call it before the app closes.</summary>
     public void SaveViews() => _maps?.SaveViews();
 
+    /// <summary>Closes the overlays, which open again with the next start. Call it when the main window closes, because the app runs until its last window is gone.</summary>
+    public void CloseOverlays() => _overlays?.Dispose();
+
     public void Dispose()
     {
+        _overlays?.Dispose();
         _travel?.Dispose();
         _signIn?.Dispose();
         _alerts?.Dispose();
@@ -116,7 +126,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     private NameLanguage Names => AppLanguage.Choose(_settings.Current.Language, _systemLanguage).Names;
 
-    private ShellViewModel MakeShell(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, TravelService travel) => new(maps, live, world, situation, alerts, signIn, travel, _navigation, _settings, _services, _platform);
+    private ShellViewModel MakeShell(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, TravelService travel) => new(maps, live, world, situation, alerts, signIn, travel, _overlays, _navigation, _settings, _services, _platform);
 
     private void UseLanguage() =>
         Strings.Culture = AppLanguage.Choose(_settings.Current.Language, _systemLanguage).Culture;
@@ -143,6 +153,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             shell.Notice = old.Notice;
             Shell = shell;
             old.Dispose();
+            _overlays?.Renew();
         }
     }
 }

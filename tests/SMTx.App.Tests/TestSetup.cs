@@ -5,11 +5,13 @@ using SMTx.App.Alerts;
 using SMTx.App.Characters;
 using SMTx.App.Live;
 using SMTx.App.Maps;
+using SMTx.App.Overlay;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.Shell;
 using SMTx.App.Tests;
+using SMTx.App.Tests.Overlay;
 using SMTx.App.Travel;
 using SMTx.Core.Maps;
 using SMTx.Core.Ships;
@@ -84,7 +86,8 @@ internal sealed class TestApp
         Alerts = new AlertService(Live, World, Settings, platform ?? Platform.Nothing, notifier, Navigation, system => Maps.Data[system].Name.English, kill => App.World.WorldText.Ship(kill, Maps, World), () => 1);
         SignIn = new SignInService(Maps.Data, Live, World, Situation, Settings, Services, tokens, Time, run => run(), platform?.EveClientId, CallbackPort);
         Travel = new TravelService(Maps, Live, World, Situation, SignIn, Settings, Time, run => run());
-        Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, SignIn, Travel, Navigation, Settings, Services, platform ?? Platform.Nothing);
+        Overlays = platform?.Overlays is { } overlays ? new OverlayService(overlays, OverlayHost, Maps, Live, World, Situation, Travel, Navigation, Settings, run => run()) : null;
+        Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, SignIn, Travel, Overlays, Navigation, Settings, Services, platform ?? Platform.Nothing);
     }
 
     public static SystemId Jita { get; } = new(30000142);
@@ -108,6 +111,11 @@ internal sealed class TestApp
     public SignInService SignIn { get; }
 
     public TravelService Travel { get; }
+
+    public FakeOverlayHost OverlayHost { get; } = new();
+
+    /// <summary>Null unless the platform has them.</summary>
+    public OverlayService? Overlays { get; }
 
     public MapWorkspace Maps { get; }
 

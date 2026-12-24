@@ -95,6 +95,7 @@ public sealed partial class MainWindow : Window
 
         this.FindDescendantOfType<ShellView>()?.SaveLayout();
         (DataContext as MainWindowViewModel)?.SaveViews();
+        (DataContext as MainWindowViewModel)?.CloseOverlays();
         var state = WindowState == WindowState.FullScreen ? _beforeFullScreen : WindowState;
         var last = _settings.Current.Window;
         _settings.Change(s => s with

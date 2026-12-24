@@ -1,0 +1,74 @@
+using SMTx.Core.Maps;
+
+namespace SMTx.Map;
+
+/// <summary>
+/// Small maps cut out of the whole one, for windows that only show what is near a character. They are drawn like the whole map, by the same renderer, and cost much
+/// less, because there is less in them.
+/// </summary>
+public static class MapExtract
+{
+    // Any length will do, as the camera fits it to the window. Much more than one, because the camera takes smaller maps for one.
+    private const double Row = 100;
+
+    /// <summary>One region as it is on the whole map, with the systems just beyond its gates.</summary>
+    public static MapData OfRegion(MapData data, RegionId region)
+    {
+        var systems = data.Systems.Where(system => system.Region == region).Select(system => system.Id).ToHashSet();
+        foreach (var gate in data.Gates)
+        {
+            bool a = data[gate.A].Region == region, b = data[gate.B].Region == region;
+            if (a != b)
+            {
+                systems.Add(a ? gate.B : gate.A);
+            }
+        }
+
+        return Cut(data, systems);
+    }
+
+    /// <summary>Some systems, where they are on the whole map.</summary>
+    public static MapData Of(MapData data, IReadOnlySet<SystemId> systems) => Cut(data, systems);
+
+    /// <summary>
+    /// Systems in rows by their distance: the start at the top, below it those one jump away, and so on. Where they really are plays no part, so they all belong to
+    /// one area without a name.
+    /// </summary>
+    /// <param name="jumps">The systems, each with its distance. The start is 0 away.</param>
+    /// <param name="shape">The width of the window for each of its height.</param>
+    public static MapData InRows(MapData data, IReadOnlyDictionary<SystemId, int> jumps, double shape)
+    {
+        var next = data.Gates.Where(gate => jumps.ContainsKey(gate.A) && jumps.ContainsKey(gate.B))
+            .SelectMany(gate => new[] { (From: gate.A, To: gate.B), (From: gate.B, To: gate.A) }).ToLookup(link => link.From, link => link.To);
+        int rows = jumps.Count == 0 ? 0 : jumps.Values.Max();
+        double width = Math.Max(rows, 1) * Row * Math.Clamp(shape, 0.2, 5);
+        var places = new Dictionary<SystemId, PlanePosition>();
+        for (int row = 0; row <= rows; row++)
+        {
+            // Below the ones they are reached from, so that few lines cross.
+            var here = jumps.Where(system => system.Value == row).Select(system => system.Key)
+                .OrderBy(system => next[system].Where(other => jumps[other] == row - 1).Select(other => places[other].X).DefaultIfEmpty(0).Average()).ThenBy(system => system.Value).ToList();
+            for (int i = 0; i < here.Count; i++)
+            {
+                // Every other one a bit lower: gates within the row then do not run through the systems between them, and there is more room for names.
+                double lower = here.Count > 2 && i % 2 == 1 ? Row * 0.4 : 0;
+                places.Add(here[i], new PlanePosition(width * (i + 0.5) / here.Count, (row * Row) + lower));
+            }
+        }
+
+        var region = new Region(new RegionId(0), new LocalizedName(""));
+        var constellation = new Constellation(new ConstellationId(0), new LocalizedName(""), region.Id);
+        return new MapData(data.Source, [region], [constellation],
+            data.Systems.Where(system => places.ContainsKey(system.Id)).Select(system => system with { Region = region.Id, Constellation = constellation.Id, Schematic = places[system.Id] }),
+            data.Gates.Where(gate => places.ContainsKey(gate.A) && places.ContainsKey(gate.B)), data.PointsOfInterest.Where(point => places.ContainsKey(point.System)));
+    }
+
+    private static MapData Cut(MapData data, IReadOnlySet<SystemId> wanted)
+    {
+        SolarSystem[] systems = [.. data.Systems.Where(system => wanted.Contains(system.Id))];
+        var constellations = systems.Select(system => system.Constellation).ToHashSet();
+        var regions = systems.Select(system => system.Region).ToHashSet();
+        return new MapData(data.Source, data.Regions.Where(region => regions.Contains(region.Id)), data.Constellations.Where(constellation => constellations.Contains(constellation.Id)),
+            systems, data.Gates.Where(gate => wanted.Contains(gate.A) && wanted.Contains(gate.B)), data.PointsOfInterest.Where(point => wanted.Contains(point.System)));
+    }
+}

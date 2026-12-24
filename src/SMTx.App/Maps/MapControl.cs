@@ -20,6 +20,9 @@ public sealed class MapControl : Control
 
     public static readonly StyledProperty<MapTheme> MapThemeProperty = AvaloniaProperty.Register<MapControl, MapTheme>(nameof(MapTheme), MapTheme.Dark);
 
+    /// <summary>Draws no background, so that what is behind the map shows.</summary>
+    public static readonly StyledProperty<bool> IsSeeThroughProperty = AvaloniaProperty.Register<MapControl, bool>(nameof(IsSeeThrough));
+
     /// <summary>The name of the region in the middle, or empty while the map shows region names itself.</summary>
     public static readonly DirectProperty<MapControl, string> RegionNameProperty = AvaloniaProperty.RegisterDirect<MapControl, string>(nameof(RegionName), map => map.RegionName);
 
@@ -40,7 +43,7 @@ public sealed class MapControl : Control
 
     static MapControl()
     {
-        AffectsRender<MapControl>(NavigatorProperty, MapThemeProperty);
+        AffectsRender<MapControl>(NavigatorProperty, MapThemeProperty, IsSeeThroughProperty);
         FocusableProperty.OverrideDefaultValue<MapControl>(true);
         ClipToBoundsProperty.OverrideDefaultValue<MapControl>(true);
     }
@@ -57,6 +60,12 @@ public sealed class MapControl : Control
     {
         get => GetValue(NavigatorProperty);
         set => SetValue(NavigatorProperty, value);
+    }
+
+    public bool IsSeeThrough
+    {
+        get => GetValue(IsSeeThroughProperty);
+        set => SetValue(IsSeeThroughProperty, value);
     }
 
     public string RegionName
@@ -80,7 +89,7 @@ public sealed class MapControl : Control
         }
 
         float pixelScale = (float)(TopLevel.GetTopLevel(this)?.RenderScaling ?? 1);
-        context.Custom(new DrawOperation(this, _renderer, navigator.CreateFrame(MapTheme, pixelScale, Phase), new Rect(Bounds.Size)));
+        context.Custom(new DrawOperation(this, _renderer, navigator.CreateFrame(MapTheme, pixelScale, Phase) with { IsSeeThrough = IsSeeThrough }, new Rect(Bounds.Size)));
     }
 
     // From the clock, so that a slow computer shows fewer steps and not slower dots.
@@ -332,7 +341,18 @@ public sealed class MapControl : Control
 
             using var lease = feature.Lease();
             var canvas = lease.SkCanvas;
-            canvas.Save();
+
+            // Avalonia leaves it to whoever draws for themselves to be see-through.
+            if (lease.CurrentOpacity < 1)
+            {
+                using var strength = new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(lease.CurrentOpacity * 255)) };
+                canvas.SaveLayer(strength);
+            }
+            else
+            {
+                canvas.Save();
+            }
+
             canvas.ClipRect(new SKRect(0, 0, (float)bounds.Width, (float)bounds.Height));
             canvas.Scale(1 / frame.PixelScale);
             var times = renderer.Draw(canvas, lease.GrContext, frame, new SKSize((float)bounds.Width, (float)bounds.Height));

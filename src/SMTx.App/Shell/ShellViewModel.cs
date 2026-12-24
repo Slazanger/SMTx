@@ -8,6 +8,7 @@ using SMTx.App.GameLog;
 using SMTx.App.Intel;
 using SMTx.App.Live;
 using SMTx.App.Maps;
+using SMTx.App.Overlay;
 using SMTx.App.Panels;
 using SMTx.App.Preferences;
 using SMTx.App.Regions;
@@ -27,10 +28,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 {
     private readonly SettingsService _settings;
     private readonly SystemActions _actions;
+    private readonly OverlayService? _overlays;
+    private bool _saidTaken;
 
-    public ShellViewModel(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, TravelService travel, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform)
+    public ShellViewModel(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, TravelService travel, OverlayService? overlays, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform)
     {
-        _settings = settings;
+        (_settings, _overlays) = (settings, overlays);
         Navigation = navigation;
         bool hasLogs = platform.Device.HasFlag(Capabilities.ClientLogs);
         Sources = new SourcesViewModel(live, world, signIn, hasLogs, OpenSetup, () => navigation.ShowPanel(CharactersViewModel.PanelId), text => Notice = text);
@@ -51,11 +54,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 JumpsViewModel.Info(travel, maps, navigation, actions),
                 CharactersViewModel.Info(live, world, signIn, maps, navigation, settings, services),
                 GameLogViewModel.Info(live, settings),
+                .. overlays is null ? Array.Empty<PanelInfo>() : [OverlaysViewModel.Info(overlays, live, settings)],
                 AlertsViewModel.Info(alerts, settings),
                 SetupViewModel.Info(live, settings, services),
                 PreferencesViewModel.Info(settings, hasLogs),
             ],
-            platform.Device);
+            platform.Device | (overlays is null ? Capabilities.None : Capabilities.Overlays));
         NeedsSetup = hasLogs && settings.Current.Logs?.IsSetUp != true;
         PanelMenu = [.. Panels.Available.Select(panel => new PanelMenuItem(panel.Name(), panel.Icon, new RelayCommand(() => navigation.ShowPanel(panel.Id))))];
         Find = new FindViewModel(maps, navigation,
@@ -67,6 +71,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             .. World.Lenses.Kinds.Select(kind => new AppCommand(Strings.Format(Strings.ShowLens, kind.Name), () => SwitchLens(kind.Value))),
             new(Strings.ClearRoute, () => travel.Routes.Clear()),
             new(Strings.Rewind, () => Rewind.ToggleCommand.Execute(null)),
+            .. overlays is null ? Array.Empty<AppCommand>() : [new(Strings.OverlayToggle, ToggleOverlay), new(Strings.OverlayThrough, ToggleClickThrough)],
             new(Strings.NewMap, NewMap),
             new(Strings.FullScreen, ToggleFullScreen),
             new(Strings.LargerText, LargerText),
@@ -74,6 +79,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             new(Strings.NormalText, NormalText),
             new(Strings.ResetLayout, ResetLayout),
         ]);
+
+        if (overlays is not null)
+        {
+            overlays.Changed += OnOverlaysChanged;
+            overlays.Refused += OnRefused;
+        }
 
         void SwitchLens(LensKind kind)
         {
@@ -127,6 +138,15 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string? Notice { get; set; }
 
+    public bool HasOverlays => _overlays is not null;
+
+    /// <summary>The overlay of the active character is open.</summary>
+    public bool IsOverlayOpen => _overlays?.IsOpen(OverlayService.Active) == true;
+
+    public bool CanClickThrough => _overlays is { Support.ClickThrough: true, OpenKeys.IsEmpty: false };
+
+    public bool IsClickThrough => _overlays?.IsClickThrough == true;
+
     public SavedLayout? Layout
     {
         get => _settings.Current.Layout;
@@ -142,6 +162,33 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Sources.Dispose();
         Rewind.Dispose();
         _actions.Dispose();
+        if (_overlays is not null)
+        {
+            _overlays.Changed -= OnOverlaysChanged;
+            _overlays.Refused -= OnRefused;
+        }
+    }
+
+    [RelayCommand]
+    private void ToggleOverlay() => _overlays?.Toggle(OverlayService.Active);
+
+    [RelayCommand]
+    private void ToggleClickThrough() => _overlays?.SetClickThrough(!IsClickThrough);
+
+    private void OnRefused() => Notice = Strings.OverlayRefused;
+
+    private void OnOverlaysChanged()
+    {
+        // Once is enough. The panel says it all the time.
+        if (!_saidTaken && _overlays!.IsHotkeyTaken)
+        {
+            _saidTaken = true;
+            Notice = Strings.OverlayKeysTaken;
+        }
+
+        OnPropertyChanged(nameof(IsOverlayOpen));
+        OnPropertyChanged(nameof(CanClickThrough));
+        OnPropertyChanged(nameof(IsClickThrough));
     }
 
     [RelayCommand]

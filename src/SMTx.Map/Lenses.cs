@@ -26,6 +26,9 @@ public enum LensKind
 
     /// <summary>How corrupted a system is.</summary>
     Insurgency,
+
+    /// <summary>How many jumps away a system is. Only for overlays, which always have somebody to count from.</summary>
+    Distance,
 }
 
 /// <summary>What the ground under the systems says. One at a time, and muted. Saved with each map, so never rename one.</summary>
@@ -82,6 +85,7 @@ public static class LensColours
 
             // As in SMT: green is easy to attack.
             LensKind.Sovereignty => part < 0.5f ? MapTheme.Mix(new(0xFF3FB05A), new(0xFFE3C93A), part * 2) : MapTheme.Mix(new(0xFFE3C93A), new(0xFFD23B3B), (part * 2) - 1),
+            LensKind.Distance => MapTheme.Mix(new(0xFFE6EDF5), new(0xFF55677D), part),
             LensKind.Insurgency => MapTheme.Mix(new(0xFF6E5A8A), new(0xFFE05CC0), part),
             _ => new(0xFF7A8A9C),
         };

@@ -197,6 +197,9 @@ public sealed class MapNavigator
 
     public void ShowConstellation(ConstellationId constellation, bool animate = true) => ShowSystems(system => system.Constellation == constellation, animate);
 
+    /// <summary>Shows some systems as large as they fit.</summary>
+    public void ShowSystems(IReadOnlySet<SystemId> systems, bool animate = true) => ShowSystems(system => systems.Contains(system.Id), animate);
+
     private void ShowSystems(Func<SolarSystem, bool> included, bool animate)
     {
         var points = new List<SKPoint>();

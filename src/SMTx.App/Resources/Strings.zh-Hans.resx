@@ -1677,4 +1677,103 @@
   <data name="BridgesClearSure" xml:space="preserve">
     <value>立即移除所有跳桥</value>
   </data>
+  <data name="PanelOverlay" xml:space="preserve">
+    <value>悬浮窗</value>
+  </data>
+  <data name="OverlayAbout" xml:space="preserve">
+    <value>显示在游戏上方的小地图窗口。拖动标题可移动，拖动右下角可调整大小。</value>
+  </data>
+  <data name="OverlayOfActive" xml:space="preserve">
+    <value>当前角色</value>
+  </data>
+  <data name="OverlayOpen" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="OverlayClose" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="OverlayToggle" xml:space="preserve">
+    <value>当前角色的悬浮窗</value>
+  </data>
+  <data name="OverlayThrough" xml:space="preserve">
+    <value>点击穿过悬浮窗，直达游戏</value>
+  </data>
+  <data name="OverlayThroughHint" xml:space="preserve">
+    <value>让点击穿过并到达游戏</value>
+  </data>
+  <data name="OverlayKeys" xml:space="preserve">
+    <value>悬浮窗打开时，可按 Ctrl+Alt+Shift+T 开启或关闭，在游戏中也有效。</value>
+  </data>
+  <data name="OverlayKeysTaken" xml:space="preserve">
+    <value>另一个程序占用了 Ctrl+Alt+Shift+T，因此这组按键在此无效。请在“悬浮窗”面板或“视图”菜单中设置点击的去向。</value>
+  </data>
+  <data name="OverlayNoKeys" xml:space="preserve">
+    <value>此系统上没有对应的快捷键。请在此处或“视图”菜单中开启或关闭。</value>
+  </data>
+  <data name="OverlayCannotThrough" xml:space="preserve">
+    <value>此系统无法让点击穿过窗口到达后面的游戏。</value>
+  </data>
+  <data name="OverlayWayland" xml:space="preserve">
+    <value>此桌面使用 Wayland，由它自行决定哪个窗口在最上层。如果悬浮窗跑到游戏后面，请用桌面的窗口菜单将其置顶。</value>
+  </data>
+  <data name="OverlayBackByKeys" xml:space="preserve">
+    <value>点击会到达游戏。切换：Ctrl+Alt+Shift+T</value>
+  </data>
+  <data name="OverlayBackByPanel" xml:space="preserve">
+    <value>点击会到达游戏。切换：SMTx 的“视图”菜单</value>
+  </data>
+  <data name="OverlayRefused" xml:space="preserve">
+    <value>系统未允许点击穿过，因此点击仍由悬浮窗接收。</value>
+  </data>
+  <data name="OverlayHunter" xml:space="preserve">
+    <value>猎手</value>
+  </data>
+  <data name="OverlayGatherer" xml:space="preserve">
+    <value>采集者</value>
+  </data>
+  <data name="OverlayModeHint" xml:space="preserve">
+    <value>猎手：你周围的地图，显示 NPC 击杀。采集者：附近的星系，每一跳一行。点击切换。</value>
+  </data>
+  <data name="OverlayNobody" xml:space="preserve">
+    <value>没有当前角色</value>
+  </data>
+  <data name="OverlayWaits" xml:space="preserve">
+    <value>角色登录 EVE 后会显示地图。</value>
+  </data>
+  <data name="OverlayNoPlace" xml:space="preserve">
+    <value>此角色位置未知，或所在位置不在地图上。下次跳跃后地图会恢复。</value>
+  </data>
+  <data name="OverlayDangerAhead" xml:space="preserve">
+    <value>第 {0} 跳 {1} 有危险：{2}</value>
+  </data>
+  <data name="OverlayNoDanger" xml:space="preserve">
+    <value>没有已知危险</value>
+  </data>
+  <data name="OverlayLook" xml:space="preserve">
+    <value>所有悬浮窗的外观</value>
+  </data>
+  <data name="OverlayGround" xml:space="preserve">
+    <value>背景不透明度（%）</value>
+  </data>
+  <data name="OverlayStrength" xml:space="preserve">
+    <value>地图不透明度（%）</value>
+  </data>
+  <data name="OverlayJumps" xml:space="preserve">
+    <value>显示角色周围多少跳</value>
+  </data>
+  <data name="OverlayStrip" xml:space="preserve">
+    <value>用一排圆点显示路线及前方危险</value>
+  </data>
+  <data name="OverlayHunterLook" xml:space="preserve">
+    <value>仅猎手</value>
+  </data>
+  <data name="OverlayWholeRegion" xml:space="preserve">
+    <value>显示整个星域，而非角色周围的跳数</value>
+  </data>
+  <data name="OverlayNpcKills" xml:space="preserve">
+    <value>过去一小时的 NPC 击杀</value>
+  </data>
+  <data name="OverlayNpcChange" xml:space="preserve">
+    <value>NPC 击杀变化（从 EVE 第二次每小时统计起显示）</value>
+  </data>
 </root>

@@ -1677,4 +1677,103 @@
   <data name="BridgesClearSure" xml:space="preserve">
     <value>지금 모든 점프 브리지 제거</value>
   </data>
+  <data name="PanelOverlay" xml:space="preserve">
+    <value>오버레이</value>
+  </data>
+  <data name="OverlayAbout" xml:space="preserve">
+    <value>게임 위에 계속 떠 있는 창에 표시되는 작은 지도입니다. 제목을 끌어 옮기고 오른쪽 아래 모서리로 크기를 바꿉니다.</value>
+  </data>
+  <data name="OverlayOfActive" xml:space="preserve">
+    <value>활성 캐릭터</value>
+  </data>
+  <data name="OverlayOpen" xml:space="preserve">
+    <value>열기</value>
+  </data>
+  <data name="OverlayClose" xml:space="preserve">
+    <value>닫기</value>
+  </data>
+  <data name="OverlayToggle" xml:space="preserve">
+    <value>활성 캐릭터의 오버레이</value>
+  </data>
+  <data name="OverlayThrough" xml:space="preserve">
+    <value>클릭이 오버레이를 통과해 게임으로 전달됨</value>
+  </data>
+  <data name="OverlayThroughHint" xml:space="preserve">
+    <value>클릭을 게임으로 통과시키기</value>
+  </data>
+  <data name="OverlayKeys" xml:space="preserve">
+    <value>오버레이가 열려 있는 동안에는 게임 안에서도 Ctrl+Alt+Shift+T로 켜고 끌 수 있습니다.</value>
+  </data>
+  <data name="OverlayKeysTaken" xml:space="preserve">
+    <value>다른 프로그램이 Ctrl+Alt+Shift+T를 사용 중이라 이 키를 쓸 수 없습니다. 클릭이 전달될 곳은 오버레이 패널이나 보기 메뉴에서 바꾸세요.</value>
+  </data>
+  <data name="OverlayNoKeys" xml:space="preserve">
+    <value>이 시스템에서는 단축키를 쓸 수 없습니다. 여기나 보기 메뉴에서 켜고 끄세요.</value>
+  </data>
+  <data name="OverlayCannotThrough" xml:space="preserve">
+    <value>이 시스템에서는 클릭을 창 뒤의 게임으로 통과시킬 수 없습니다.</value>
+  </data>
+  <data name="OverlayWayland" xml:space="preserve">
+    <value>이 데스크톱은 Wayland를 사용하며, 어떤 창이 위에 놓일지는 Wayland가 정합니다. 오버레이가 게임 뒤로 가면 데스크톱의 창 메뉴에서 항상 위에 두세요.</value>
+  </data>
+  <data name="OverlayBackByKeys" xml:space="preserve">
+    <value>클릭은 게임으로 전달됩니다. 전환: Ctrl+Alt+Shift+T</value>
+  </data>
+  <data name="OverlayBackByPanel" xml:space="preserve">
+    <value>클릭은 게임으로 전달됩니다. 전환: SMTx의 보기 메뉴</value>
+  </data>
+  <data name="OverlayRefused" xml:space="preserve">
+    <value>시스템이 클릭을 통과시키지 않아 클릭은 계속 오버레이로 전달됩니다.</value>
+  </data>
+  <data name="OverlayHunter" xml:space="preserve">
+    <value>헌터</value>
+  </data>
+  <data name="OverlayGatherer" xml:space="preserve">
+    <value>채집가</value>
+  </data>
+  <data name="OverlayModeHint" xml:space="preserve">
+    <value>헌터: 주변 지도와 NPC 킬. 채집가: 가까운 항성계를 점프 수마다 한 줄로 표시. 클릭하면 전환됩니다.</value>
+  </data>
+  <data name="OverlayNobody" xml:space="preserve">
+    <value>활성 캐릭터 없음</value>
+  </data>
+  <data name="OverlayWaits" xml:space="preserve">
+    <value>캐릭터가 EVE에 접속하면 지도가 나타납니다.</value>
+  </data>
+  <data name="OverlayNoPlace" xml:space="preserve">
+    <value>이 캐릭터의 위치를 알 수 없거나 지도에 없는 곳입니다. 다음 점프 때 지도가 다시 나타납니다.</value>
+  </data>
+  <data name="OverlayDangerAhead" xml:space="preserve">
+    <value>{0}번째 점프 {1}에 위험: {2}</value>
+  </data>
+  <data name="OverlayNoDanger" xml:space="preserve">
+    <value>알려진 위험 없음</value>
+  </data>
+  <data name="OverlayLook" xml:space="preserve">
+    <value>모든 오버레이의 모양</value>
+  </data>
+  <data name="OverlayGround" xml:space="preserve">
+    <value>배경 불투명도 (%)</value>
+  </data>
+  <data name="OverlayStrength" xml:space="preserve">
+    <value>지도 불투명도 (%)</value>
+  </data>
+  <data name="OverlayJumps" xml:space="preserve">
+    <value>캐릭터 주변에 표시할 점프 수</value>
+  </data>
+  <data name="OverlayStrip" xml:space="preserve">
+    <value>경로를 점으로 표시하고 앞쪽의 위험 보여주기</value>
+  </data>
+  <data name="OverlayHunterLook" xml:space="preserve">
+    <value>헌터 전용</value>
+  </data>
+  <data name="OverlayWholeRegion" xml:space="preserve">
+    <value>캐릭터 주변 점프 대신 지역 전체</value>
+  </data>
+  <data name="OverlayNpcKills" xml:space="preserve">
+    <value>지난 한 시간의 NPC 킬</value>
+  </data>
+  <data name="OverlayNpcChange" xml:space="preserve">
+    <value>NPC 킬 변화 (EVE의 두 번째 시간별 집계부터 표시)</value>
+  </data>
 </root>

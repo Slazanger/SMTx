@@ -83,24 +83,24 @@ public sealed class RouteService : IDisposable
 
     private string Key => _live.ActiveCharacter?.Name ?? Nobody;
 
+    /// <summary>Every character's route can be seen in an overlay, so dangers have to be known for all of them.</summary>
+    private bool AnybodyTravels => _plans.Values.Any(plan => plan.Stops.Count > 0);
+
     private Plan Current => _plans.GetValueOrDefault(Key) ?? new();
 
     /// <param name="all">For every character, and not only the active one.</param>
-    public void SetDestination(SystemId system, bool all = false) => Change(all, plan =>
-    {
-        plan.Stops.Clear();
-        plan.Stops.Add(system);
-    });
+    public void SetDestination(SystemId system, bool all = false) => Change(WhoOf(all), plan => SetDestination(plan, system));
 
-    public void AddStop(SystemId system, bool all = false) => Change(all, plan =>
-    {
-        if (plan.Stops.Count == 0 || plan.Stops[^1] != system)
-        {
-            plan.Stops.Add(system);
-        }
-    });
+    public void AddStop(SystemId system, bool all = false) => Change(WhoOf(all), plan => AddStop(plan, system));
 
-    public void RemoveStop(int index) => Change(false, plan =>
+    /// <summary>For one character, active or not.</summary>
+    public void SetDestination(SystemId system, string character) => Change([character], plan => SetDestination(plan, system));
+
+    public void AddStop(SystemId system, string character) => Change([character], plan => AddStop(plan, system));
+
+    public void Clear(string character) => Change([character], Clear);
+
+    public void RemoveStop(int index) => Change([Key], plan =>
     {
         if (index >= 0 && index < plan.Stops.Count)
         {
@@ -108,7 +108,7 @@ public sealed class RouteService : IDisposable
         }
     });
 
-    public void MoveStop(int index, int by) => Change(false, plan =>
+    public void MoveStop(int index, int by) => Change([Key], plan =>
     {
         int to = index + by;
         if (index >= 0 && index < plan.Stops.Count && to >= 0 && to < plan.Stops.Count)
@@ -118,15 +118,11 @@ public sealed class RouteService : IDisposable
     });
 
     /// <summary>Starts the route somewhere else than where the character is. Null goes back to that.</summary>
-    public void StartAt(SystemId? system) => Change(false, plan => plan.Start = system);
+    public void StartAt(SystemId? system) => Change([Key], plan => plan.Start = system);
 
-    public void Clear(bool all = false) => Change(all, plan =>
-    {
-        plan.Stops.Clear();
-        plan.Start = null;
-    });
+    public void Clear(bool all = false) => Change(WhoOf(all), Clear);
 
-    /// <summary>The way of any character, for the game.</summary>
+    /// <summary>The way of any character.</summary>
     public Route Find(string character) => StartOf(character) is { } start && _plans.GetValueOrDefault(character) is { Stops.Count: > 0 } plan
         ? _finder.Plan(start, plan.Stops, Rules(Settings.AroundDanger))
         : Route.None;
@@ -191,10 +187,32 @@ public sealed class RouteService : IDisposable
         ChangeSettings(s => s with { Network = saved.Length > 0 ? saved : null });
     }
 
-    private void Change(bool all, Action<Plan> change)
+    private static void SetDestination(Plan plan, SystemId system)
     {
-        // A character that nobody saw lately does not go anywhere.
-        ImmutableArray<string> who = all && _live.Characters.Any(character => character.IsOnline) ? [.. _live.Characters.Where(character => character.IsOnline).Select(character => character.Name).Append(Key).Distinct()] : [Key];
+        plan.Stops.Clear();
+        plan.Stops.Add(system);
+    }
+
+    private static void AddStop(Plan plan, SystemId system)
+    {
+        if (plan.Stops.Count == 0 || plan.Stops[^1] != system)
+        {
+            plan.Stops.Add(system);
+        }
+    }
+
+    private static void Clear(Plan plan)
+    {
+        plan.Stops.Clear();
+        plan.Start = null;
+    }
+
+    // A character that nobody saw lately does not go anywhere.
+    private ImmutableArray<string> WhoOf(bool all) => all && _live.Characters.Any(character => character.IsOnline)
+        ? [.. _live.Characters.Where(character => character.IsOnline).Select(character => character.Name).Append(Key).Distinct()] : [Key];
+
+    private void Change(ImmutableArray<string> who, Action<Plan> change)
+    {
         var changed = ImmutableArray.CreateBuilder<string>();
         foreach (string character in who)
         {
@@ -269,7 +287,7 @@ public sealed class RouteService : IDisposable
 
     private void OnDangerChanged()
     {
-        if (Current.Stops.Count > 0 && (_seenKills != _situation.Kills || !_hostiles.SequenceEqual(Hostiles())))
+        if (AnybodyTravels && (_seenKills != _situation.Kills || !_hostiles.SequenceEqual(Hostiles())))
         {
             Renew();
         }
@@ -307,7 +325,7 @@ public sealed class RouteService : IDisposable
         }
 
         var plan = Current;
-        bool travels = plan.Stops.Count > 0;
+        bool travels = AnybodyTravels;
         Use(ref _holesUse, WorldParts.Wormholes, Settings.ShowHoles || (travels && (Settings.Thera || Settings.Turnur)));
         Use(ref _activityUse, WorldParts.Activity, travels && !_situation.HasKills);
         _openHoles = Holes.Length;
@@ -318,7 +336,7 @@ public sealed class RouteService : IDisposable
             Dangers = RouteDangers.Create(_situation.Kills, _hostiles, _situation.HasKills ? null : _world.Activity);
         }
 
-        var route = StartOf(Key) is { } start && travels ? _finder.Plan(start, plan.Stops, Rules(Settings.AroundDanger)) : Route.None;
+        var route = StartOf(Key) is { } start && plan.Stops.Count > 0 ? _finder.Plan(start, plan.Stops, Rules(Settings.AroundDanger)) : Route.None;
         var other = route.Jumps == 0 ? Route.None : _finder.Plan(route.Steps[0].System, plan.Stops, Rules(!Settings.AroundDanger));
 
         // Another way that is no safer is no news.

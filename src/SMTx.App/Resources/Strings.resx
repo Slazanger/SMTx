@@ -1677,4 +1677,103 @@
   <data name="BridgesClearSure" xml:space="preserve">
     <value>Remove all jump bridges now</value>
   </data>
+  <data name="PanelOverlay" xml:space="preserve">
+    <value>Overlay</value>
+  </data>
+  <data name="OverlayAbout" xml:space="preserve">
+    <value>A small map in a window that stays above the game. Drag it by its title and resize it at its lower right corner.</value>
+  </data>
+  <data name="OverlayOfActive" xml:space="preserve">
+    <value>Active character</value>
+  </data>
+  <data name="OverlayOpen" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="OverlayClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
+  <data name="OverlayToggle" xml:space="preserve">
+    <value>Overlay of the active character</value>
+  </data>
+  <data name="OverlayThrough" xml:space="preserve">
+    <value>Clicks go through overlays to the game</value>
+  </data>
+  <data name="OverlayThroughHint" xml:space="preserve">
+    <value>Let clicks go through to the game</value>
+  </data>
+  <data name="OverlayKeys" xml:space="preserve">
+    <value>While an overlay is open, Ctrl+Alt+Shift+T turns this on and off, also from inside the game.</value>
+  </data>
+  <data name="OverlayKeysTaken" xml:space="preserve">
+    <value>Another program is using Ctrl+Alt+Shift+T, so these keys do not work here. Use the Overlay panel or the View menu to decide where clicks go.</value>
+  </data>
+  <data name="OverlayNoKeys" xml:space="preserve">
+    <value>There are no keys for this on this system. Turn it on and off here or in the View menu.</value>
+  </data>
+  <data name="OverlayCannotThrough" xml:space="preserve">
+    <value>This system cannot send clicks through a window to the game behind it.</value>
+  </data>
+  <data name="OverlayWayland" xml:space="preserve">
+    <value>This desktop uses Wayland, which decides by itself what lies on top. If the overlay goes behind the game, use the window menu of your desktop to keep it on top.</value>
+  </data>
+  <data name="OverlayBackByKeys" xml:space="preserve">
+    <value>Clicks go to the game. Ctrl+Alt+Shift+T to change.</value>
+  </data>
+  <data name="OverlayBackByPanel" xml:space="preserve">
+    <value>Clicks go to the game. To change: View menu of SMTx.</value>
+  </data>
+  <data name="OverlayRefused" xml:space="preserve">
+    <value>The system did not let clicks through the overlay, so they still go to the overlay.</value>
+  </data>
+  <data name="OverlayHunter" xml:space="preserve">
+    <value>Hunter</value>
+  </data>
+  <data name="OverlayGatherer" xml:space="preserve">
+    <value>Gatherer</value>
+  </data>
+  <data name="OverlayModeHint" xml:space="preserve">
+    <value>Hunter: the map around you, with NPC kills. Gatherer: the systems near you, one row for each jump. Click to switch.</value>
+  </data>
+  <data name="OverlayNobody" xml:space="preserve">
+    <value>No active character</value>
+  </data>
+  <data name="OverlayWaits" xml:space="preserve">
+    <value>The map appears when a character logs in to EVE.</value>
+  </data>
+  <data name="OverlayNoPlace" xml:space="preserve">
+    <value>Nobody knows where this character is, or the place is not on the map. The map comes back with the next jump.</value>
+  </data>
+  <data name="OverlayDangerAhead" xml:space="preserve">
+    <value>danger in jump {0}, {1}: {2}</value>
+  </data>
+  <data name="OverlayNoDanger" xml:space="preserve">
+    <value>no known danger</value>
+  </data>
+  <data name="OverlayLook" xml:space="preserve">
+    <value>Look of all overlays</value>
+  </data>
+  <data name="OverlayGround" xml:space="preserve">
+    <value>Strength of the background, in percent</value>
+  </data>
+  <data name="OverlayStrength" xml:space="preserve">
+    <value>Strength of the map, in percent</value>
+  </data>
+  <data name="OverlayJumps" xml:space="preserve">
+    <value>How many jumps around the character to show</value>
+  </data>
+  <data name="OverlayStrip" xml:space="preserve">
+    <value>Route as a row of dots, with the danger ahead</value>
+  </data>
+  <data name="OverlayHunterLook" xml:space="preserve">
+    <value>Hunter only</value>
+  </data>
+  <data name="OverlayWholeRegion" xml:space="preserve">
+    <value>Whole region instead of the jumps around the character</value>
+  </data>
+  <data name="OverlayNpcKills" xml:space="preserve">
+    <value>NPC kills in the last hour</value>
+  </data>
+  <data name="OverlayNpcChange" xml:space="preserve">
+    <value>Change of the NPC kills, known from the second hourly count of EVE on</value>
+  </data>
 </root>

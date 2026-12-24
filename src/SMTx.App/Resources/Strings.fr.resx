@@ -1677,4 +1677,103 @@
   <data name="BridgesClearSure" xml:space="preserve">
     <value>Retirer tous les ponts maintenant</value>
   </data>
+  <data name="PanelOverlay" xml:space="preserve">
+    <value>Superposition</value>
+  </data>
+  <data name="OverlayAbout" xml:space="preserve">
+    <value>Une petite carte dans une fenêtre qui reste au-dessus du jeu. Déplacez-la par son titre et redimensionnez-la par le coin en bas à droite.</value>
+  </data>
+  <data name="OverlayOfActive" xml:space="preserve">
+    <value>Personnage actif</value>
+  </data>
+  <data name="OverlayOpen" xml:space="preserve">
+    <value>Ouvrir</value>
+  </data>
+  <data name="OverlayClose" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="OverlayToggle" xml:space="preserve">
+    <value>Superposition du personnage actif</value>
+  </data>
+  <data name="OverlayThrough" xml:space="preserve">
+    <value>Les clics traversent les superpositions vers le jeu</value>
+  </data>
+  <data name="OverlayThroughHint" xml:space="preserve">
+    <value>Laisser passer les clics vers le jeu</value>
+  </data>
+  <data name="OverlayKeys" xml:space="preserve">
+    <value>Tant qu’une superposition est ouverte, Ctrl+Alt+Maj+T l’active et le désactive, même depuis le jeu.</value>
+  </data>
+  <data name="OverlayKeysTaken" xml:space="preserve">
+    <value>Un autre programme utilise Ctrl+Alt+Maj+T, donc ces touches ne fonctionnent pas ici. Choisissez où vont les clics dans le panneau Superposition ou le menu Affichage.</value>
+  </data>
+  <data name="OverlayNoKeys" xml:space="preserve">
+    <value>Sur ce système, il n’y a pas de touches pour cela. Activez-le et désactivez-le ici ou dans le menu Affichage.</value>
+  </data>
+  <data name="OverlayCannotThrough" xml:space="preserve">
+    <value>Ce système ne peut pas faire passer les clics à travers une fenêtre vers le jeu.</value>
+  </data>
+  <data name="OverlayWayland" xml:space="preserve">
+    <value>Ce bureau utilise Wayland, qui décide lui-même de ce qui est au-dessus. Si la superposition passe derrière le jeu, gardez-la au premier plan avec le menu de fenêtre de votre bureau.</value>
+  </data>
+  <data name="OverlayBackByKeys" xml:space="preserve">
+    <value>Les clics vont au jeu. Pour changer : Ctrl+Alt+Maj+T.</value>
+  </data>
+  <data name="OverlayBackByPanel" xml:space="preserve">
+    <value>Les clics vont au jeu. Pour changer : menu Affichage de SMTx.</value>
+  </data>
+  <data name="OverlayRefused" xml:space="preserve">
+    <value>Le système n’a pas laissé passer les clics, ils vont donc toujours à la superposition.</value>
+  </data>
+  <data name="OverlayHunter" xml:space="preserve">
+    <value>Chasseur</value>
+  </data>
+  <data name="OverlayGatherer" xml:space="preserve">
+    <value>Récolteur</value>
+  </data>
+  <data name="OverlayModeHint" xml:space="preserve">
+    <value>Chasseur : la carte autour de vous, avec les PNJ détruits. Récolteur : les systèmes proches, une rangée par saut. Cliquez pour changer.</value>
+  </data>
+  <data name="OverlayNobody" xml:space="preserve">
+    <value>Aucun personnage actif</value>
+  </data>
+  <data name="OverlayWaits" xml:space="preserve">
+    <value>La carte apparaît quand un personnage se connecte à EVE.</value>
+  </data>
+  <data name="OverlayNoPlace" xml:space="preserve">
+    <value>La position de ce personnage est inconnue ou hors de la carte. La carte revient au prochain saut.</value>
+  </data>
+  <data name="OverlayDangerAhead" xml:space="preserve">
+    <value>danger au saut {0}, {1} : {2}</value>
+  </data>
+  <data name="OverlayNoDanger" xml:space="preserve">
+    <value>aucun danger connu</value>
+  </data>
+  <data name="OverlayLook" xml:space="preserve">
+    <value>Aspect de toutes les superpositions</value>
+  </data>
+  <data name="OverlayGround" xml:space="preserve">
+    <value>Opacité du fond, en pour cent</value>
+  </data>
+  <data name="OverlayStrength" xml:space="preserve">
+    <value>Opacité de la carte, en pour cent</value>
+  </data>
+  <data name="OverlayJumps" xml:space="preserve">
+    <value>Nombre de sauts à afficher autour du personnage</value>
+  </data>
+  <data name="OverlayStrip" xml:space="preserve">
+    <value>Route en rangée de points, avec le danger à venir</value>
+  </data>
+  <data name="OverlayHunterLook" xml:space="preserve">
+    <value>Chasseur seulement</value>
+  </data>
+  <data name="OverlayWholeRegion" xml:space="preserve">
+    <value>Toute la région au lieu des sauts autour du personnage</value>
+  </data>
+  <data name="OverlayNpcKills" xml:space="preserve">
+    <value>PNJ détruits dans la dernière heure</value>
+  </data>
+  <data name="OverlayNpcChange" xml:space="preserve">
+    <value>Évolution des PNJ détruits, connue à partir du deuxième décompte horaire d’EVE</value>
+  </data>
 </root>

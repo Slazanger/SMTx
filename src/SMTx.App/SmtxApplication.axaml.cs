@@ -8,6 +8,7 @@ using Avalonia.Threading;
 using SMTx.App.Alerts;
 using SMTx.App.Docking;
 using SMTx.App.Maps;
+using SMTx.App.Overlay;
 using SMTx.App.Settings;
 using SMTx.App.Shell;
 using SMTx.Eve.Web;
@@ -45,7 +46,7 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
             var services = new SystemServices();
             var toasts = new ToastNotifier(() => services.Window as Window, TimeProvider.System);
             var main = new MainWindowViewModel(MainWindowViewModel.ReadVersion(), settings, services, platform, run => Dispatcher.UIThread.Post(run),
-                toasts, () => services.Window?.TryGetPlatformHandle()?.Handle ?? 0, WebSender.CreateHttp());
+                toasts, () => services.Window?.TryGetPlatformHandle()?.Handle ?? 0, WebSender.CreateHttp(), platform.Overlays is { } overlays ? new OverlayWindows(overlays) : null);
             var window = new MainWindow(main, settings);
             services.Window = window;
             var closing = new CancellationTokenSource();

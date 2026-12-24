@@ -56,7 +56,11 @@ public sealed class MapRenderer : IDisposable
 
         // Whole pixels when standing still, so that names stay sharp wherever the map is dragged to.
         float x = ((view.Width / 2) - (camera.Centre.X * camera.Scale)) * pixel, y = ((view.Height / 2) - (camera.Centre.Y * camera.Scale)) * pixel;
-        canvas.Clear(frame.Theme.Background);
+        if (!frame.IsSeeThrough)
+        {
+            canvas.Clear(frame.Theme.Background);
+        }
+
         canvas.Save();
         canvas.Translate(frame.Zooming ? x : MathF.Round(x), frame.Zooming ? y : MathF.Round(y));
         foreach (var layer in _layers)

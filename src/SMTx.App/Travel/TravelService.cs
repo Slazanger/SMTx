@@ -28,6 +28,9 @@ public sealed class TravelService : IDisposable
         Show();
     }
 
+    /// <summary>A route or anything else about travelling is another.</summary>
+    public event Action? Changed;
+
     public RouteService Routes { get; }
 
     public JumpService Jumps { get; }
@@ -36,6 +39,27 @@ public sealed class TravelService : IDisposable
 
     /// <summary>Systems with a beacon that the player's ships can jump to.</summary>
     public ImmutableArray<SystemId> Beacons => [.. (_settings.Current.Travel?.Beacons ?? []).Select(id => new SystemId(id)).Where(id => _maps.Data.Find(id) is not null)];
+
+    /// <summary>What a map shows that belongs to one character: their route, and what is there for everybody. Nothing runs along it, so that the map can rest.</summary>
+    /// <param name="character">Null for whoever is active.</param>
+    /// <param name="before">What was shown so far. Parts that are still the same are taken from it.</param>
+    public TravelMarks MarksOf(string? character, TravelMarks before)
+    {
+        var route = RouteOf(character);
+        return _marks with
+        {
+            Route = Keep(before.Route, Lines(route)),
+            Stops = Keep(before.Stops, StopsOf(route)),
+            Reach = [],
+            Origins = [],
+            Jumps = [],
+            MovesRoute = false,
+            MovesBridges = false,
+        };
+    }
+
+    /// <summary>The way of a character, or of whoever is active.</summary>
+    public Route RouteOf(string? character) => character is null || character == Routes.Traveller ? Routes.Route : Routes.Find(character);
 
     public void SetBeacons(IEnumerable<SystemId> systems)
     {
@@ -55,8 +79,8 @@ public sealed class TravelService : IDisposable
         var (s, now) = (Routes.Settings, _marks);
         var marks = new TravelMarks
         {
-            Route = Keep(now.Route, Lines()),
-            Stops = Keep(now.Stops, [.. Routes.Route.Steps.Skip(1).Where(step => step.IsStop).Select(step => step.System)]),
+            Route = Keep(now.Route, Lines(Routes.Route)),
+            Stops = Keep(now.Stops, StopsOf(Routes.Route)),
             Bridges = Keep(now.Bridges, s.ShowBridges ? [.. Routes.Bridges.Select(bridge => new BridgeMark(bridge.A, bridge.B, bridge.IsOff))] : []),
             Gateways = Keep(now.Gateways,
             [
@@ -75,15 +99,19 @@ public sealed class TravelService : IDisposable
             _marks = marks;
             _maps.Show(marks);
         }
+
+        Changed?.Invoke();
     }
 
+    private static ImmutableArray<SystemId> StopsOf(Route route) => [.. route.Steps.Skip(1).Where(step => step.IsStop).Select(step => step.System)];
+
     /// <summary>The route as lines on the map. Thera is not there, so its two wormholes are one line.</summary>
-    private ImmutableArray<RouteLine> Lines()
+    private ImmutableArray<RouteLine> Lines(Route route)
     {
         var lines = ImmutableArray.CreateBuilder<RouteLine>();
         SystemId? from = null;
         bool isGate = true;
-        foreach (var step in Routes.Route.Steps)
+        foreach (var step in route.Steps)
         {
             isGate &= step.By is null or { Kind: LinkKind.Stargate };
             if (_maps.Data.Find(step.System) is not null)

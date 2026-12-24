@@ -10,6 +10,9 @@ public enum Capabilities
 
     /// <summary>EVE's log files, which only exist on the computer it runs on.</summary>
     ClientLogs = 1,
+
+    /// <summary>Windows above the game.</summary>
+    Overlays = 2,
 }
 
 /// <summary>What a panel says about itself. Never where it is placed: that is up to the layout (decision 0003).</summary>

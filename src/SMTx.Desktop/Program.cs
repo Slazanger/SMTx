@@ -32,12 +32,16 @@ internal static class Program
         IReadOnlyList<string> FindLogs() => LogFolders.Find(system, home, documents);
         if (OperatingSystem.IsWindows())
         {
-            return new Platform(Capabilities.ClientLogs, FindLogs, new WindowsEveWindows(), new WindowsSoundPlayer(), new WindowsSpeaker(), new WindowsFlasher(), new WindowsTokenStore());
+            return new Platform(Capabilities.ClientLogs, FindLogs, new WindowsEveWindows(), new WindowsSoundPlayer(), new WindowsSpeaker(), new WindowsFlasher(), new WindowsTokenStore(), new WindowsOverlays());
         }
 
-        return OperatingSystem.IsMacOS()
-            ? new Platform(Capabilities.ClientLogs, FindLogs, Sounds: CommandSoundPlayer.Find("afplay"), Speaker: CommandSpeaker.ForMac(), Tokens: new MacTokenStore())
-            : new Platform(Capabilities.ClientLogs, FindLogs, Sounds: CommandSoundPlayer.Find("pw-play", "paplay", "aplay"), Speaker: CommandSpeaker.ForLinux(), Tokens: LinuxTokenStore.Find());
+        if (OperatingSystem.IsMacOS())
+        {
+            return new Platform(Capabilities.ClientLogs, FindLogs, Sounds: CommandSoundPlayer.Find("afplay"), Speaker: CommandSpeaker.ForMac(), Tokens: new MacTokenStore(), Overlays: new MacOverlays());
+        }
+
+        var linux = new Platform(Capabilities.ClientLogs, FindLogs, Sounds: CommandSoundPlayer.Find("pw-play", "paplay", "aplay"), Speaker: CommandSpeaker.ForLinux(), Tokens: LinuxTokenStore.Find());
+        return OperatingSystem.IsLinux() ? linux with { Overlays = LinuxOverlays.Find() } : linux;
     }
 
     // Used by the Avalonia previewer, which finds it by name.

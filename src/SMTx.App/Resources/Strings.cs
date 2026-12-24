@@ -1128,6 +1128,72 @@ public static class Strings
 
     public static string BridgesClearSure => Get();
 
+    public static string PanelOverlay => Get();
+
+    public static string OverlayAbout => Get();
+
+    public static string OverlayOfActive => Get();
+
+    public static string OverlayOpen => Get();
+
+    public static string OverlayClose => Get();
+
+    public static string OverlayToggle => Get();
+
+    public static string OverlayThrough => Get();
+
+    public static string OverlayThroughHint => Get();
+
+    public static string OverlayKeys => Get();
+
+    public static string OverlayKeysTaken => Get();
+
+    public static string OverlayNoKeys => Get();
+
+    public static string OverlayCannotThrough => Get();
+
+    public static string OverlayWayland => Get();
+
+    public static string OverlayBackByKeys => Get();
+
+    public static string OverlayBackByPanel => Get();
+
+    public static string OverlayRefused => Get();
+
+    public static string OverlayHunter => Get();
+
+    public static string OverlayGatherer => Get();
+
+    public static string OverlayModeHint => Get();
+
+    public static string OverlayNobody => Get();
+
+    public static string OverlayWaits => Get();
+
+    public static string OverlayNoPlace => Get();
+
+    public static string OverlayDangerAhead => Get();
+
+    public static string OverlayNoDanger => Get();
+
+    public static string OverlayLook => Get();
+
+    public static string OverlayGround => Get();
+
+    public static string OverlayStrength => Get();
+
+    public static string OverlayJumps => Get();
+
+    public static string OverlayStrip => Get();
+
+    public static string OverlayHunterLook => Get();
+
+    public static string OverlayWholeRegion => Get();
+
+    public static string OverlayNpcKills => Get();
+
+    public static string OverlayNpcChange => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

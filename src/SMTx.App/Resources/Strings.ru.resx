@@ -1677,4 +1677,103 @@
   <data name="BridgesClearSure" xml:space="preserve">
     <value>Удалить все мосты сейчас</value>
   </data>
+  <data name="PanelOverlay" xml:space="preserve">
+    <value>Оверлей</value>
+  </data>
+  <data name="OverlayAbout" xml:space="preserve">
+    <value>Небольшая карта в окне, которое остаётся поверх игры. Перетаскивайте его за заголовок, а размер меняйте за правый нижний угол.</value>
+  </data>
+  <data name="OverlayOfActive" xml:space="preserve">
+    <value>Активный персонаж</value>
+  </data>
+  <data name="OverlayOpen" xml:space="preserve">
+    <value>Открыть</value>
+  </data>
+  <data name="OverlayClose" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="OverlayToggle" xml:space="preserve">
+    <value>Оверлей активного персонажа</value>
+  </data>
+  <data name="OverlayThrough" xml:space="preserve">
+    <value>Щелчки проходят сквозь оверлеи в игру</value>
+  </data>
+  <data name="OverlayThroughHint" xml:space="preserve">
+    <value>Пропускать щелчки в игру</value>
+  </data>
+  <data name="OverlayKeys" xml:space="preserve">
+    <value>Пока открыт оверлей, это включается и выключается клавишами Ctrl+Alt+Shift+T, в том числе из игры.</value>
+  </data>
+  <data name="OverlayKeysTaken" xml:space="preserve">
+    <value>Клавиши Ctrl+Alt+Shift+T заняты другой программой, поэтому здесь они не работают. Куда идут щелчки, можно выбрать на панели «Оверлей» или в меню «Вид».</value>
+  </data>
+  <data name="OverlayNoKeys" xml:space="preserve">
+    <value>В этой системе клавиш для этого нет. Включайте и выключайте здесь или в меню «Вид».</value>
+  </data>
+  <data name="OverlayCannotThrough" xml:space="preserve">
+    <value>Эта система не умеет передавать щелчки сквозь окно в игру.</value>
+  </data>
+  <data name="OverlayWayland" xml:space="preserve">
+    <value>Этот рабочий стол использует Wayland, который сам решает, что лежит сверху. Если оверлей уходит за игру, закрепите его поверх других окон через меню окна.</value>
+  </data>
+  <data name="OverlayBackByKeys" xml:space="preserve">
+    <value>Щелчки идут в игру. Изменить: Ctrl+Alt+Shift+T.</value>
+  </data>
+  <data name="OverlayBackByPanel" xml:space="preserve">
+    <value>Щелчки идут в игру. Изменить: меню «Вид» в SMTx.</value>
+  </data>
+  <data name="OverlayRefused" xml:space="preserve">
+    <value>Система не пропустила щелчки, поэтому они по-прежнему идут в оверлей.</value>
+  </data>
+  <data name="OverlayHunter" xml:space="preserve">
+    <value>Охотник</value>
+  </data>
+  <data name="OverlayGatherer" xml:space="preserve">
+    <value>Собиратель</value>
+  </data>
+  <data name="OverlayModeHint" xml:space="preserve">
+    <value>Охотник: карта вокруг вас с убийствами NPC. Собиратель: ближайшие системы, по ряду на каждый прыжок. Щёлкните, чтобы сменить.</value>
+  </data>
+  <data name="OverlayNobody" xml:space="preserve">
+    <value>Нет активного персонажа</value>
+  </data>
+  <data name="OverlayWaits" xml:space="preserve">
+    <value>Карта появится, когда персонаж войдёт в EVE.</value>
+  </data>
+  <data name="OverlayNoPlace" xml:space="preserve">
+    <value>Неизвестно, где этот персонаж, или этого места нет на карте. Карта вернётся после следующего прыжка.</value>
+  </data>
+  <data name="OverlayDangerAhead" xml:space="preserve">
+    <value>опасность на прыжке {0}, {1}: {2}</value>
+  </data>
+  <data name="OverlayNoDanger" xml:space="preserve">
+    <value>известных опасностей нет</value>
+  </data>
+  <data name="OverlayLook" xml:space="preserve">
+    <value>Вид всех оверлеев</value>
+  </data>
+  <data name="OverlayGround" xml:space="preserve">
+    <value>Непрозрачность фона, в процентах</value>
+  </data>
+  <data name="OverlayStrength" xml:space="preserve">
+    <value>Непрозрачность карты, в процентах</value>
+  </data>
+  <data name="OverlayJumps" xml:space="preserve">
+    <value>Сколько прыжков вокруг персонажа показывать</value>
+  </data>
+  <data name="OverlayStrip" xml:space="preserve">
+    <value>Маршрут рядом точек, с опасностью впереди</value>
+  </data>
+  <data name="OverlayHunterLook" xml:space="preserve">
+    <value>Только для охотника</value>
+  </data>
+  <data name="OverlayWholeRegion" xml:space="preserve">
+    <value>Весь регион вместо прыжков вокруг персонажа</value>
+  </data>
+  <data name="OverlayNpcKills" xml:space="preserve">
+    <value>Убийства NPC за последний час</value>
+  </data>
+  <data name="OverlayNpcChange" xml:space="preserve">
+    <value>Изменение убийств NPC, известно со второго ежечасного подсчёта EVE</value>
+  </data>
 </root>

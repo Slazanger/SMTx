@@ -14,6 +14,9 @@ public sealed record MapFrame(
 
     public TravelMarks Travel { get; init; } = TravelMarks.None;
 
+    /// <summary>There is something behind the map that shows through, so no background is drawn.</summary>
+    public bool IsSeeThrough { get; init; }
+
     /// <summary>How far running dots are along their lines, from 0 to 1.</summary>
     public float Phase { get; init; }
 

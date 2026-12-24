@@ -30,12 +30,13 @@ internal static class Speed
     ];
 
     private static float s_fit;
-    private static bool s_live;
+    private static bool s_live, s_overlays;
 
     /// <param name="live">With 60 reports and as many kills, characters and a danger zone, a route and jump bridges, some of which change four times a second, and every value of a lens, which change every second.</param>
-    public static int Run(bool live)
+    /// <param name="overlays">With a region and the systems near Jita in windows of their own, which show the same intel.</param>
+    public static int Run(bool live, bool overlays = false)
     {
-        s_live = live;
+        (s_live, s_overlays) = (live, overlays);
         return Start();
     }
 
@@ -66,6 +67,7 @@ internal static class Speed
     {
         private LiveMarks[] _marks = [];
         private LensView[] _lenses = [];
+        private MapNavigator[] _overlays = [];
 
         public override void Initialize() => Styles.Add(new FluentTheme());
 
@@ -89,7 +91,33 @@ internal static class Speed
             var control = new MapControl { Navigator = navigator };
             var window = new Window { Width = 1600, Height = 900, Title = "SMTx map check", Content = control };
             desktop.MainWindow = window;
+            if (s_overlays)
+            {
+                var jita = data[LiveSample.Jita];
+                _overlays = [Overlay(MapExtract.OfRegion(data, jita.Region), 0), Overlay(MapExtract.InRows(data, new JumpMap(data).Within(jita.Id, 5), 1), 1)];
+            }
+
             window.Opened += (_, _) => Start(window, control, navigator, () => desktop.Shutdown());
+        }
+
+        private static MapNavigator Overlay(MapData data, int number)
+        {
+            var navigator = new MapNavigator(new MapGeometrySet(new MapScene(data), new MapText(NameLanguage.English, 1), new MapOptions()));
+            new Window
+            {
+                Width = 400,
+                Height = 400,
+                Position = new PixelPoint(100 + (number * 700), 100),
+                WindowStartupLocation = WindowStartupLocation.Manual,
+                WindowDecorations = WindowDecorations.None,
+                Background = null,
+                TransparencyLevelHint = [WindowTransparencyLevel.Transparent],
+                Topmost = true,
+                ShowInTaskbar = false,
+                ShowActivated = false,
+                Content = new MapControl { Navigator = navigator, IsSeeThrough = true, Opacity = 0.9 },
+            }.Show();
+            return navigator;
         }
 
         private void Start(Window window, MapControl control, MapNavigator navigator, Action finished)
@@ -148,6 +176,10 @@ internal static class Speed
                 {
                     navigator.Live = _marks[(int)(time * 4) % 2];
                     navigator.Lens = _lenses[(int)time % 2];
+                    foreach (var overlay in _overlays)
+                    {
+                        overlay.Live = navigator.Live;
+                    }
                 }
 
                 Cases[current].Move(navigator, time);

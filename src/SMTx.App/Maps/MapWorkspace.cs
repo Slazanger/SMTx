@@ -40,6 +40,9 @@ public sealed class MapWorkspace
 
     public event Action? ThemeChanged;
 
+    /// <summary>Maps are laid out for another language, text size or set of options now.</summary>
+    public event Action? Replaced;
+
     public MapScene Scene => _geometries.Scene;
 
     public MapData Data => Scene.Data;
@@ -47,6 +50,9 @@ public sealed class MapWorkspace
     public MapSearch Search { get; }
 
     public NameLanguage Language => _geometries.Text.Language;
+
+    /// <summary>The text size and options that the maps are laid out for now.</summary>
+    internal (float TextSize, MapOptions Options) Look => (_geometries.Text.Size, _geometries.Options);
 
     public MapTheme Theme { get; private set; }
 
@@ -167,6 +173,8 @@ public sealed class MapWorkspace
             {
                 map.Replace(made);
             }
+
+            Replaced?.Invoke();
         }
     }
 

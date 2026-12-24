@@ -1677,4 +1677,103 @@
   <data name="BridgesClearSure" xml:space="preserve">
     <value>Jetzt alle Sprungbrücken entfernen</value>
   </data>
+  <data name="PanelOverlay" xml:space="preserve">
+    <value>Overlay</value>
+  </data>
+  <data name="OverlayAbout" xml:space="preserve">
+    <value>Eine kleine Karte in einem Fenster, das über dem Spiel bleibt. Ziehe es am Titel und ändere die Größe an der Ecke unten rechts.</value>
+  </data>
+  <data name="OverlayOfActive" xml:space="preserve">
+    <value>Aktiver Charakter</value>
+  </data>
+  <data name="OverlayOpen" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="OverlayClose" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="OverlayToggle" xml:space="preserve">
+    <value>Overlay des aktiven Charakters</value>
+  </data>
+  <data name="OverlayThrough" xml:space="preserve">
+    <value>Klicks gehen durch Overlays an das Spiel</value>
+  </data>
+  <data name="OverlayThroughHint" xml:space="preserve">
+    <value>Klicks an das Spiel durchlassen</value>
+  </data>
+  <data name="OverlayKeys" xml:space="preserve">
+    <value>Solange ein Overlay offen ist, schaltet Strg+Alt+Umschalt+T das ein und aus, auch aus dem Spiel heraus.</value>
+  </data>
+  <data name="OverlayKeysTaken" xml:space="preserve">
+    <value>Ein anderes Programm benutzt Strg+Alt+Umschalt+T, deshalb gehen diese Tasten hier nicht. Wohin Klicks gehen, stellst du im Bereich „Overlay“ oder im Menü „Ansicht“ ein.</value>
+  </data>
+  <data name="OverlayNoKeys" xml:space="preserve">
+    <value>Auf diesem System gibt es dafür keine Tasten. Schalte es hier oder im Menü „Ansicht“ ein und aus.</value>
+  </data>
+  <data name="OverlayCannotThrough" xml:space="preserve">
+    <value>Dieses System kann Klicks nicht durch ein Fenster an das Spiel dahinter weitergeben.</value>
+  </data>
+  <data name="OverlayWayland" xml:space="preserve">
+    <value>Dieser Desktop benutzt Wayland, das selbst entscheidet, was oben liegt. Verschwindet das Overlay hinter dem Spiel, halte es über das Fenstermenü deines Desktops im Vordergrund.</value>
+  </data>
+  <data name="OverlayBackByKeys" xml:space="preserve">
+    <value>Klicks gehen an das Spiel. Ändern: Strg+Alt+Umschalt+T.</value>
+  </data>
+  <data name="OverlayBackByPanel" xml:space="preserve">
+    <value>Klicks gehen an das Spiel. Ändern: Menü „Ansicht“ in SMTx.</value>
+  </data>
+  <data name="OverlayRefused" xml:space="preserve">
+    <value>Das System hat Klicks nicht durch das Overlay gelassen. Sie gehen weiter an das Overlay.</value>
+  </data>
+  <data name="OverlayHunter" xml:space="preserve">
+    <value>Jäger</value>
+  </data>
+  <data name="OverlayGatherer" xml:space="preserve">
+    <value>Sammler</value>
+  </data>
+  <data name="OverlayModeHint" xml:space="preserve">
+    <value>Jäger: die Karte um dich, mit NPC-Abschüssen. Sammler: die Systeme in deiner Nähe, eine Reihe je Sprung. Klicken zum Wechseln.</value>
+  </data>
+  <data name="OverlayNobody" xml:space="preserve">
+    <value>Kein aktiver Charakter</value>
+  </data>
+  <data name="OverlayWaits" xml:space="preserve">
+    <value>Die Karte erscheint, sobald sich ein Charakter bei EVE anmeldet.</value>
+  </data>
+  <data name="OverlayNoPlace" xml:space="preserve">
+    <value>Der Ort dieses Charakters ist unbekannt oder nicht auf der Karte. Die Karte kommt mit dem nächsten Sprung zurück.</value>
+  </data>
+  <data name="OverlayDangerAhead" xml:space="preserve">
+    <value>Gefahr bei Sprung {0}, {1}: {2}</value>
+  </data>
+  <data name="OverlayNoDanger" xml:space="preserve">
+    <value>keine bekannte Gefahr</value>
+  </data>
+  <data name="OverlayLook" xml:space="preserve">
+    <value>Aussehen aller Overlays</value>
+  </data>
+  <data name="OverlayGround" xml:space="preserve">
+    <value>Deckkraft des Hintergrunds, in Prozent</value>
+  </data>
+  <data name="OverlayStrength" xml:space="preserve">
+    <value>Deckkraft der Karte, in Prozent</value>
+  </data>
+  <data name="OverlayJumps" xml:space="preserve">
+    <value>Wie viele Sprünge um den Charakter gezeigt werden</value>
+  </data>
+  <data name="OverlayStrip" xml:space="preserve">
+    <value>Route als Punktreihe, mit der Gefahr voraus</value>
+  </data>
+  <data name="OverlayHunterLook" xml:space="preserve">
+    <value>Nur Jäger</value>
+  </data>
+  <data name="OverlayWholeRegion" xml:space="preserve">
+    <value>Ganze Region statt der Sprünge um den Charakter</value>
+  </data>
+  <data name="OverlayNpcKills" xml:space="preserve">
+    <value>NPC-Abschüsse der letzten Stunde</value>
+  </data>
+  <data name="OverlayNpcChange" xml:space="preserve">
+    <value>Änderung der NPC-Abschüsse, bekannt ab der zweiten stündlichen Zählung von EVE</value>
+  </data>
 </root>

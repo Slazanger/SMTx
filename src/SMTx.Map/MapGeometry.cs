@@ -123,13 +123,13 @@ public sealed class MapGeometry
         var inConstellation = Enumerable.Range(0, count).ToLookup(i => scene.Systems[i].Constellation);
         var inRegion = Enumerable.Range(0, count).ToLookup(i => scene.Systems[i].Region);
         var language = text.Language;
-        LocalConstellationNames = LocalNames(beside, constellations.Select(c => (c.Name.In(language), inConstellation[c.Id].ToArray())), close);
+        LocalConstellationNames = LocalNames(beside, constellations.Where(c => c.Name.English.Length > 0).Select(c => (c.Name.In(language), inConstellation[c.Id].ToArray())), close);
 
         // With room for a total behind each name.
         float total = text.Measure("99.9k", TextStyle.Value).Width + 5;
-        ConstellationNames = AreaNames(constellations.Select(c => (c.Name.In(language), (ConstellationId?)c.Id, inConstellation[c.Id].ToArray())), TextStyle.ConstellationName,
+        ConstellationNames = AreaNames(constellations.Where(c => c.Name.English.Length > 0).Select(c => (c.Name.In(language), (ConstellationId?)c.Id, inConstellation[c.Id].ToArray())), TextStyle.ConstellationName,
             DetailLevels.StartOf(DetailLevel.WideRegion, Layout), region, total);
-        RegionNames = AreaNames(scene.Data.Regions.Where(r => !r.Hidden).Select(r => (r.Name.In(language), (ConstellationId?)null, inRegion[r.Id].ToArray())), TextStyle.RegionName,
+        RegionNames = AreaNames(scene.Data.Regions.Where(r => !r.Hidden && r.Name.English.Length > 0).Select(r => (r.Name.In(language), (ConstellationId?)null, inRegion[r.Id].ToArray())), TextStyle.RegionName,
             0.2f / Layout.Spacing, DetailLevels.StartOf(DetailLevel.WideRegion, Layout) * 1.25f, 0);
     }
 

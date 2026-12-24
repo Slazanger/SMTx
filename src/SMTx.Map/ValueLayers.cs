@@ -118,6 +118,11 @@ internal sealed class ValueLayer : MapLayer
             string detail = value?.Extra ?? geometry.Scene.Data[system.Constellation].Name.In(geometry.Text.Language);
             var detailSize = geometry.Text.Measure(detail, TextStyle.CardDetail);
             var detailBox = SKRect.Create(bar.Right + 6, card.Box.Top + 5 + geometry.Text.LineHeight(TextStyle.SystemName), detailSize.Width, detailSize.Height);
+            if (detail.Length == 0)
+            {
+                continue;
+            }
+
             if (value?.Extra is null)
             {
                 marks.Add(TextSprite(atlas, place, detailBox, detail, TextStyle.CardDetail, theme.ConstellationName, card.From, card.Until));

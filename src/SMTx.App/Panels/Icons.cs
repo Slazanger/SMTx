@@ -19,6 +19,7 @@ public static class Icons
     public const string GameLog = "M4 3 H20 V21 H4 Z M7 7 V8.6 H17 V7 Z M7 11.2 V12.8 H17 V11.2 Z M7 15.4 V17 H13 V15.4 Z";
     public const string Alerts = "M12 2 L23 21 H1 Z M11 9 V15 H13 V9 Z M11 16.5 V18.5 H13 V16.5 Z";
     public const string Setup = "M2 5 H9 L11 7 H22 V20 H2 Z M8 13 L11 16 L17 10.4 L15.8 9.2 L11 13.6 L9.2 11.8 Z";
+    public const string Overlay = "M2 3 H17 V6 H15 V5 H4 V14 H6 V16 H2 Z M8 8 H22 V21 H8 Z M10 11 V19 H20 V11 Z";
     public const string Command = "M4 5 L11 12 L4 19 L2.6 17.6 L8.2 12 L2.6 6.4 Z M12 17 H21 V19 H12 Z";
     public const string System = "M12 6 A6 6 0 1 1 11.99 6 Z";
     public const string Constellation = "M12 2 L21 7 V17 L12 22 L3 17 V7 Z M12 4.4 L5 8.2 V15.8 L12 19.6 L19 15.8 V8.2 Z";

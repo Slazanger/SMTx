@@ -1677,4 +1677,103 @@
   <data name="BridgesClearSure" xml:space="preserve">
     <value>Quitar ahora todos los puentes</value>
   </data>
+  <data name="PanelOverlay" xml:space="preserve">
+    <value>Superposición</value>
+  </data>
+  <data name="OverlayAbout" xml:space="preserve">
+    <value>Un mapa pequeño en una ventana que queda por encima del juego. Arrástrala por el título y cambia su tamaño en la esquina inferior derecha.</value>
+  </data>
+  <data name="OverlayOfActive" xml:space="preserve">
+    <value>Personaje activo</value>
+  </data>
+  <data name="OverlayOpen" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="OverlayClose" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="OverlayToggle" xml:space="preserve">
+    <value>Superposición del personaje activo</value>
+  </data>
+  <data name="OverlayThrough" xml:space="preserve">
+    <value>Los clics atraviesan las superposiciones y llegan al juego</value>
+  </data>
+  <data name="OverlayThroughHint" xml:space="preserve">
+    <value>Dejar pasar los clics al juego</value>
+  </data>
+  <data name="OverlayKeys" xml:space="preserve">
+    <value>Mientras haya una superposición abierta, Ctrl+Alt+Mayús+T lo activa y desactiva, también desde el juego.</value>
+  </data>
+  <data name="OverlayKeysTaken" xml:space="preserve">
+    <value>Otro programa usa Ctrl+Alt+Mayús+T, así que estas teclas no funcionan aquí. Usa el panel Superposición o el menú Ver para decidir adónde van los clics.</value>
+  </data>
+  <data name="OverlayNoKeys" xml:space="preserve">
+    <value>En este sistema no hay teclas para esto. Actívalo y desactívalo aquí o en el menú Ver.</value>
+  </data>
+  <data name="OverlayCannotThrough" xml:space="preserve">
+    <value>Este sistema no puede pasar los clics a través de una ventana al juego que hay detrás.</value>
+  </data>
+  <data name="OverlayWayland" xml:space="preserve">
+    <value>Este escritorio usa Wayland, que decide por sí mismo qué queda encima. Si la superposición queda detrás del juego, mantenla encima con el menú de ventana de tu escritorio.</value>
+  </data>
+  <data name="OverlayBackByKeys" xml:space="preserve">
+    <value>Los clics van al juego. Para cambiarlo: Ctrl+Alt+Mayús+T.</value>
+  </data>
+  <data name="OverlayBackByPanel" xml:space="preserve">
+    <value>Los clics van al juego. Para cambiarlo: menú Ver de SMTx.</value>
+  </data>
+  <data name="OverlayRefused" xml:space="preserve">
+    <value>El sistema no dejó pasar los clics, así que siguen yendo a la superposición.</value>
+  </data>
+  <data name="OverlayHunter" xml:space="preserve">
+    <value>Cazador</value>
+  </data>
+  <data name="OverlayGatherer" xml:space="preserve">
+    <value>Recolector</value>
+  </data>
+  <data name="OverlayModeHint" xml:space="preserve">
+    <value>Cazador: el mapa a tu alrededor, con bajas de PNJ. Recolector: los sistemas cercanos, una fila por salto. Haz clic para cambiar.</value>
+  </data>
+  <data name="OverlayNobody" xml:space="preserve">
+    <value>Ningún personaje activo</value>
+  </data>
+  <data name="OverlayWaits" xml:space="preserve">
+    <value>El mapa aparece cuando un personaje entra en EVE.</value>
+  </data>
+  <data name="OverlayNoPlace" xml:space="preserve">
+    <value>No se sabe dónde está este personaje, o el lugar no está en el mapa. El mapa vuelve con el próximo salto.</value>
+  </data>
+  <data name="OverlayDangerAhead" xml:space="preserve">
+    <value>peligro en el salto {0}, {1}: {2}</value>
+  </data>
+  <data name="OverlayNoDanger" xml:space="preserve">
+    <value>ningún peligro conocido</value>
+  </data>
+  <data name="OverlayLook" xml:space="preserve">
+    <value>Aspecto de todas las superposiciones</value>
+  </data>
+  <data name="OverlayGround" xml:space="preserve">
+    <value>Opacidad del fondo, en porcentaje</value>
+  </data>
+  <data name="OverlayStrength" xml:space="preserve">
+    <value>Opacidad del mapa, en porcentaje</value>
+  </data>
+  <data name="OverlayJumps" xml:space="preserve">
+    <value>Cuántos saltos mostrar alrededor del personaje</value>
+  </data>
+  <data name="OverlayStrip" xml:space="preserve">
+    <value>Ruta como una fila de puntos, con el peligro que hay delante</value>
+  </data>
+  <data name="OverlayHunterLook" xml:space="preserve">
+    <value>Solo cazador</value>
+  </data>
+  <data name="OverlayWholeRegion" xml:space="preserve">
+    <value>Toda la región en vez de los saltos alrededor del personaje</value>
+  </data>
+  <data name="OverlayNpcKills" xml:space="preserve">
+    <value>Bajas de PNJ en la última hora</value>
+  </data>
+  <data name="OverlayNpcChange" xml:space="preserve">
+    <value>Cambio en bajas de PNJ, conocido desde el segundo recuento horario de EVE</value>
+  </data>
 </root>

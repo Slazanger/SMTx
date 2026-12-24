@@ -15,6 +15,7 @@ public sealed record Platform(
     ISpeaker? Speaker = null,
     IWindowFlasher? Flasher = null,
     ITokenStore? Tokens = null,
+    IOverlayPlatform? Overlays = null,
     string? EveClientId = null)
 {
     public static Platform Nothing { get; } = new();
@@ -37,6 +38,26 @@ public interface ITokenStore
 
 /// <summary>The credential store does not work. The message never holds a token.</summary>
 public sealed class TokenStoreException(string message) : Exception(message);
+
+/// <summary>What the system can do for windows that lie above the game. Avalonia itself makes them see-through and keeps them on top.</summary>
+public interface IOverlayPlatform
+{
+    OverlaySupport Support { get; }
+
+    /// <summary>Sends clicks on a window to whatever is behind it, or takes them again. Also puts the window above the game where that takes more than usual.</summary>
+    /// <returns>False if the system did not do it.</returns>
+    bool LetClicksThrough(nint window, bool through);
+
+    /// <summary>Asks for Ctrl+Alt+Shift+T, also while another program has the keyboard. Dispose of the answer to let go of it.</summary>
+    /// <param name="pressed">Called on any thread.</param>
+    /// <returns>Null if another program has these keys.</returns>
+    IDisposable? TakeHotkey(Action pressed);
+}
+
+/// <param name="ClickThrough">Clicks can go through a window.</param>
+/// <param name="Hotkey">Keys can be used while another program has the keyboard.</param>
+/// <param name="StaysOnTop">The desktop is known to keep such windows on top. Under Wayland it may do what it likes.</param>
+public sealed record OverlaySupport(bool ClickThrough, bool Hotkey, bool StaysOnTop);
 
 public interface ISoundPlayer
 {

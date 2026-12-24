@@ -1677,4 +1677,103 @@
   <data name="BridgesClearSure" xml:space="preserve">
     <value>今すぐすべてのブリッジを削除</value>
   </data>
+  <data name="PanelOverlay" xml:space="preserve">
+    <value>オーバーレイ</value>
+  </data>
+  <data name="OverlayAbout" xml:space="preserve">
+    <value>ゲームの上に表示され続ける小さなマップです。タイトルをドラッグして移動し、右下の角で大きさを変えます。</value>
+  </data>
+  <data name="OverlayOfActive" xml:space="preserve">
+    <value>アクティブなキャラクター</value>
+  </data>
+  <data name="OverlayOpen" xml:space="preserve">
+    <value>開く</value>
+  </data>
+  <data name="OverlayClose" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="OverlayToggle" xml:space="preserve">
+    <value>アクティブなキャラクターのオーバーレイ</value>
+  </data>
+  <data name="OverlayThrough" xml:space="preserve">
+    <value>クリックをオーバーレイの下のゲームに通す</value>
+  </data>
+  <data name="OverlayThroughHint" xml:space="preserve">
+    <value>クリックをゲームに通す</value>
+  </data>
+  <data name="OverlayKeys" xml:space="preserve">
+    <value>オーバーレイが開いている間は、ゲーム中でも Ctrl+Alt+Shift+T で切り替えられます。</value>
+  </data>
+  <data name="OverlayKeysTaken" xml:space="preserve">
+    <value>別のプログラムが Ctrl+Alt+Shift+T を使っているため、このキーは使えません。クリックの行き先は「オーバーレイ」パネルか「表示」メニューで切り替えてください。</value>
+  </data>
+  <data name="OverlayNoKeys" xml:space="preserve">
+    <value>このシステムではキーで切り替えられません。ここか「表示」メニューで切り替えてください。</value>
+  </data>
+  <data name="OverlayCannotThrough" xml:space="preserve">
+    <value>このシステムでは、クリックをウィンドウの後ろのゲームに通せません。</value>
+  </data>
+  <data name="OverlayWayland" xml:space="preserve">
+    <value>このデスクトップは Wayland を使っており、どのウィンドウを前面にするかは Wayland が決めます。オーバーレイがゲームの後ろに隠れる場合は、デスクトップのウィンドウメニューで常に前面に表示してください。</value>
+  </data>
+  <data name="OverlayBackByKeys" xml:space="preserve">
+    <value>クリックはゲームに届きます。切り替え: Ctrl+Alt+Shift+T</value>
+  </data>
+  <data name="OverlayBackByPanel" xml:space="preserve">
+    <value>クリックはゲームに届きます。切り替え: SMTx の「表示」メニュー</value>
+  </data>
+  <data name="OverlayRefused" xml:space="preserve">
+    <value>システムがクリックを通さなかったため、クリックは引き続きオーバーレイに届きます。</value>
+  </data>
+  <data name="OverlayHunter" xml:space="preserve">
+    <value>ハンター</value>
+  </data>
+  <data name="OverlayGatherer" xml:space="preserve">
+    <value>ギャザラー</value>
+  </data>
+  <data name="OverlayModeHint" xml:space="preserve">
+    <value>ハンター: 周囲のマップとNPCキル。ギャザラー: 近くのシステムをジャンプ数ごとに1列で表示。クリックで切り替え。</value>
+  </data>
+  <data name="OverlayNobody" xml:space="preserve">
+    <value>アクティブなキャラクターなし</value>
+  </data>
+  <data name="OverlayWaits" xml:space="preserve">
+    <value>キャラクターが EVE にログインするとマップが表示されます。</value>
+  </data>
+  <data name="OverlayNoPlace" xml:space="preserve">
+    <value>このキャラクターの位置が不明か、マップにない場所です。次のジャンプでマップが戻ります。</value>
+  </data>
+  <data name="OverlayDangerAhead" xml:space="preserve">
+    <value>{0} ジャンプ目 {1} に危険: {2}</value>
+  </data>
+  <data name="OverlayNoDanger" xml:space="preserve">
+    <value>既知の危険なし</value>
+  </data>
+  <data name="OverlayLook" xml:space="preserve">
+    <value>すべてのオーバーレイの見た目</value>
+  </data>
+  <data name="OverlayGround" xml:space="preserve">
+    <value>背景の濃さ（%）</value>
+  </data>
+  <data name="OverlayStrength" xml:space="preserve">
+    <value>マップの濃さ（%）</value>
+  </data>
+  <data name="OverlayJumps" xml:space="preserve">
+    <value>キャラクターの周囲に表示するジャンプ数</value>
+  </data>
+  <data name="OverlayStrip" xml:space="preserve">
+    <value>ルートを点の列で表示し、先の危険を示す</value>
+  </data>
+  <data name="OverlayHunterLook" xml:space="preserve">
+    <value>ハンターのみ</value>
+  </data>
+  <data name="OverlayWholeRegion" xml:space="preserve">
+    <value>周囲のジャンプ数ではなくリージョン全体</value>
+  </data>
+  <data name="OverlayNpcKills" xml:space="preserve">
+    <value>過去1時間のNPCキル</value>
+  </data>
+  <data name="OverlayNpcChange" xml:space="preserve">
+    <value>NPCキルの変化（EVE の毎時集計の2回目から表示）</value>
+  </data>
 </root>

@@ -1,0 +1,76 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:SMTx.App"
+        xmlns:maps="using:SMTx.App.Maps"
+        xmlns:overlay="using:SMTx.App.Overlay"
+        xmlns:res="using:SMTx.App.Resources"
+        x:Class="SMTx.App.Overlay.OverlayWindow"
+        x:DataType="overlay:OverlayViewModel"
+        Title="{Binding Title}" Topmost="True" ShowInTaskbar="False" ShowActivated="False" WindowDecorations="None" WindowStartupLocation="Manual"
+        CanMinimize="False" CanMaximize="False" Background="Transparent" TransparencyLevelHint="Transparent"
+        Foreground="{Binding TextColour, Converter={x:Static app:Converters.Brush}}">
+  <Window.Styles>
+    <Style Selector="Button.bar">
+      <Setter Property="Padding" Value="7,2" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Focusable" Value="False" />
+      <Setter Property="Foreground" Value="{Binding TextColour, Converter={x:Static app:Converters.Brush}}" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
+  </Window.Styles>
+  <Panel>
+    <Border Name="Ground" CornerRadius="4" Background="{Binding GroundColour, Converter={x:Static app:Converters.Brush}}" />
+    <DockPanel>
+      <Border Name="Bar" DockPanel.Dock="Top" CornerRadius="4,4,0,0" Background="{Binding TextGround, Converter={x:Static app:Converters.Brush}}">
+        <DockPanel>
+          <StackPanel Name="Buttons" DockPanel.Dock="Right" Orientation="Horizontal" IsVisible="{Binding HasButtons}">
+            <Button Name="ModeButton" Classes="bar" Content="{Binding ModeText}" Command="{Binding SwitchModeCommand}" ToolTip.Tip="{x:Static res:Strings.OverlayModeHint}" />
+            <Button Name="ThroughButton" Classes="bar" Command="{Binding LetClicksThroughCommand}" IsVisible="{Binding CanClickThrough}"
+                    ToolTip.Tip="{x:Static res:Strings.OverlayThroughHint}" AutomationProperties.Name="{x:Static res:Strings.OverlayThrough}">
+              <!-- A pointer that goes through a frame. -->
+              <PathIcon Width="14" Height="14" Data="M2 2 H20 V8 H18 V4 H4 V16 H8 V18 H2 Z M9 8 L22 13 L16.5 14.8 L20.5 19.4 L18.8 21 L14.7 16.4 L12.5 21 Z" />
+            </Button>
+            <Button Name="CloseButton" Classes="bar" Content="✕" Command="{Binding CloseCommand}" ToolTip.Tip="{x:Static res:Strings.OverlayClose}" AutomationProperties.Name="{x:Static res:Strings.OverlayClose}" />
+          </StackPanel>
+          <Border Name="Handle" Background="Transparent" Cursor="SizeAll" MinHeight="26" Padding="8,3">
+            <StackPanel>
+              <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Name, Mode=OneWay}" FontWeight="SemiBold" /><Run Text="  " /><Run Text="{Binding Place, Mode=OneWay}" /></TextBlock>
+              <TextBlock Name="HintText" Text="{Binding ThroughHint}" Opacity="0.75" TextWrapping="Wrap" IsVisible="{Binding ThroughHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+          </Border>
+        </DockPanel>
+      </Border>
+      <Border DockPanel.Dock="Top" Padding="8,2" Background="{Binding TextGround, Converter={x:Static app:Converters.Brush}}" BorderBrush="Orange" BorderThickness="0,0,0,2"
+              IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Name="WarningText" Text="{Binding Warning}" TextWrapping="Wrap" />
+      </Border>
+      <Border DockPanel.Dock="Bottom" CornerRadius="0,0,4,4" Padding="8,3,20,4" Background="{Binding TextGround, Converter={x:Static app:Converters.Brush}}"
+              IsVisible="{Binding RouteLine, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <StackPanel Spacing="1">
+          <overlay:RouteStrip Name="Strip" Dots="{Binding Dots}" MapTheme="{Binding Theme}" HorizontalAlignment="Stretch" ToolTip.ShowDelay="100" />
+          <TextBlock Name="RouteText" Text="{Binding RouteLine}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Border>
+      <Panel Name="MapPlace">
+        <maps:MapControl Name="Map" Navigator="{Binding Navigator}" MapTheme="{Binding Theme}" IsSeeThrough="True" Opacity="{Binding Strength}">
+          <maps:MapControl.ContextFlyout>
+            <MenuFlyout Placement="Pointer">
+              <MenuItem Header="{Binding SystemName}" IsEnabled="False" />
+              <Separator />
+              <MenuItem Header="{x:Static res:Strings.SetDestination}" Command="{Binding SetDestinationCommand}" />
+              <MenuItem Header="{x:Static res:Strings.AddWaypoint}" Command="{Binding AddWaypointCommand}" />
+              <MenuItem Header="{x:Static res:Strings.ClearRoute}" Command="{Binding ClearRouteCommand}" />
+            </MenuFlyout>
+          </maps:MapControl.ContextFlyout>
+        </maps:MapControl>
+        <Border Padding="10,6" CornerRadius="4" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12" Background="{Binding TextGround, Converter={x:Static app:Converters.Brush}}"
+                IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <TextBlock Name="MessageText" Text="{Binding Message}" TextWrapping="Wrap" />
+        </Border>
+      </Panel>
+    </DockPanel>
+    <Border Name="Grip" Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Background="Transparent" Cursor="BottomRightCorner" IsVisible="{Binding HasButtons}">
+      <Path Data="M14 4 L4 14 M14 9 L9 14" Stroke="{Binding TextColour, Converter={x:Static app:Converters.Brush}}" StrokeThickness="1.5" />
+    </Border>
+  </Panel>
+</Window>

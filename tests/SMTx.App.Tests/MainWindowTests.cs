@@ -8,10 +8,12 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SMTx.App.Docking;
 using SMTx.App.Maps;
+using SMTx.App.Overlay;
 using SMTx.App.Panels;
 using SMTx.App.Preferences;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
+using SMTx.App.Tests.Overlay;
 using WindowEdge = SMTx.App.Panels.WindowEdge;
 
 namespace SMTx.App.Tests;
@@ -19,6 +21,10 @@ namespace SMTx.App.Tests;
 public sealed class MainWindowTests
 {
     private readonly SettingsService _settings = new(null, TimeProvider.System);
+    private readonly FakeOverlayPlatform _overlays = new();
+    private readonly RealWindows _windows;
+
+    public MainWindowTests() => _windows = new RealWindows(_overlays);
 
     [AvaloniaFact]
     public async Task Window_shows_the_real_map_once_it_is_loaded()
@@ -237,7 +243,7 @@ public sealed class MainWindowTests
     }
 
     // German and Russian have the longest texts.
-    public static TheoryData<string, string> SmallPanels => new MatrixTheoryData<string, string>(["details", "preferences", "map", "route", "connections", "jumps"], ["en", "de", "ru"]);
+    public static TheoryData<string, string> SmallPanels => new MatrixTheoryData<string, string>(["details", "preferences", "map", "route", "connections", "jumps", "overlay"], ["en", "de", "ru"]);
 
     [AvaloniaTheory]
     [MemberData(nameof(SmallPanels))]
@@ -264,7 +270,7 @@ public sealed class MainWindowTests
             connections.ImportCommand.Execute(null);
         }
 
-        Assert.True(panel.Info.SuitsSmallScreen);
+        Assert.Equal(id != "overlay", panel.Info.SuitsSmallScreen); // phones have no overlays, but the panel can be as narrow in a dock
         var phone = new Window { Width = 360, Height = 640, Content = panel.Content };
         phone.Show();
         Dispatcher.UIThread.RunJobs();
@@ -274,6 +280,42 @@ public sealed class MainWindowTests
         phone.Close();
         window.Close();
         Avalonia.Application.Current.Resources["ControlContentThemeFontSize"] = 14.0;
+    }
+
+    [AvaloniaFact]
+    public async Task An_overlay_is_a_window_that_closes_with_the_main_one_and_opens_again_with_it()
+    {
+        var (window, main) = Open();
+        await LoadAsync(main);
+        main.Shell!.ToggleOverlayCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        var overlay = Assert.Single(_windows.Open);
+        Assert.Equal((true, false, WindowDecorations.None), (overlay.Topmost, overlay.ShowInTaskbar, overlay.WindowDecorations));
+        Assert.Equal(Strings.OverlayWaits, overlay.FindControl<TextBlock>("MessageText")!.Text);
+        Assert.True(overlay.FindControl<StackPanel>("Buttons")!.IsVisible);
+
+        // Another language makes it again, with its texts.
+        _settings.Change(s => s with { Language = "de" });
+        await WaitAsync(() => _windows.Open.SingleOrDefault() is { } now && now != overlay);
+        Assert.Equal("Jäger", _windows.Open[0].FindControl<Button>("ModeButton")!.Content);
+
+        _overlays.Press();
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(_windows.Open[0].FindControl<StackPanel>("Buttons")!.IsVisible);
+        Assert.False(_windows.Open[0].FindControl<Border>("Grip")!.IsVisible);
+        Assert.True(_windows.Open[0].FindControl<TextBlock>("HintText")!.IsVisible);
+
+        window.Close();
+        Assert.Empty(_windows.Open);
+        Assert.False(_overlays.IsHeld);
+
+        var (again, second) = Open();
+        await LoadAsync(second);
+        var button = Assert.Single(_windows.Open).FindControl<Button>("CloseButton")!;
+        button.Command!.Execute(null);
+        Assert.Empty(_windows.Open);
+        Assert.False(second.Shell!.IsOverlayOpen);
+        again.Close();
     }
 
     [AvaloniaFact]
@@ -325,9 +367,25 @@ public sealed class MainWindowTests
     private (MainWindow Window, MainWindowViewModel Main) Open(string language = "en")
     {
         _settings.Change(s => s with { Language = language });
-        var main = new MainWindowViewModel("1.2.3", _settings, new FakeServices(), Platform.Nothing, run => run());
+        var main = new MainWindowViewModel("1.2.3", _settings, new FakeServices(), new Platform(Overlays: _overlays), run => run(), overlayHost: _windows);
         var window = new MainWindow(main, _settings);
         window.Show();
         return (window, main);
+    }
+
+    /// <summary>The overlays as the app makes them, for a look at them.</summary>
+    private sealed class RealWindows(IOverlayPlatform platform) : IOverlayHost
+    {
+        private readonly OverlayWindows _host = new(platform);
+
+        public List<OverlayWindow> Open { get; } = [];
+
+        IOverlayWindow IOverlayHost.Open(OverlayViewModel model)
+        {
+            var window = (OverlayWindow)_host.Open(model);
+            Open.Add(window);
+            window.Closed += (_, _) => Open.Remove(window);
+            return window;
+        }
     }
 }

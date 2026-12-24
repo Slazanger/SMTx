@@ -10,6 +10,7 @@
              xmlns:log="using:SMTx.App.GameLog"
              xmlns:alerts="using:SMTx.App.Alerts"
              xmlns:setup="using:SMTx.App.Setup"
+             xmlns:overlay="using:SMTx.App.Overlay"
              xmlns:prefs="using:SMTx.App.Preferences"
              xmlns:travel="using:SMTx.App.Travel"
              xmlns:world="using:SMTx.App.World"
@@ -28,6 +29,7 @@
     <DataTemplate DataType="travel:RouteViewModel"><travel:RouteView /></DataTemplate>
     <DataTemplate DataType="travel:ConnectionsViewModel"><travel:ConnectionsView /></DataTemplate>
     <DataTemplate DataType="travel:JumpsViewModel"><travel:JumpsView /></DataTemplate>
+    <DataTemplate DataType="overlay:OverlaysViewModel"><overlay:OverlaysView /></DataTemplate>
     <DataTemplate DataType="chars:CharactersViewModel"><chars:CharactersView /></DataTemplate>
     <DataTemplate DataType="log:GameLogViewModel"><log:GameLogView /></DataTemplate>
     <DataTemplate DataType="alerts:AlertsViewModel"><alerts:AlertsView /></DataTemplate>

@@ -66,6 +66,53 @@ internal static class Pictures
         return 0;
     }
 
+    public static int DrawOverlays(string[] names)
+    {
+        MapData data;
+        using (var stream = File.OpenRead(Path.Combine("data", "map.json")))
+        {
+            data = MapDataFile.Read(stream);
+        }
+
+        var jumps = new JumpMap(data);
+        string folder = Path.Combine("artifacts", "map-pictures");
+        Directory.CreateDirectory(folder);
+        foreach (string name in names.Length > 0 ? names : ["1DQ1-A", "Jita"])
+        {
+            var system = data.Systems.First(system => system.Name.English == name);
+            var near = jumps.Within(system.Id, 5);
+            var values = near.Select(other => new LensValue(other.Key, $"{other.Value}", LensColours.Of(LensKind.Distance, other.Value / 5.0), data[other.Key].Security.ToShortText())).ToArray();
+            foreach (var (what, make, lens) in new (string, Func<MapData>, LensView)[]
+            {
+                ("region", () => MapExtract.OfRegion(data, system.Region), LiveSample.Lens(data, LensKind.Ratting)),
+                ("near", () => MapExtract.Of(data, near.Keys.ToHashSet()), LiveSample.Lens(data, LensKind.Ratting)),
+                ("rows", () => MapExtract.InRows(data, near, 1), new LensView(LensKind.Distance, [.. values], [], [])),
+            })
+            {
+                var start = Stopwatch.GetTimestamp();
+                var navigator = new MapNavigator(new MapGeometrySet(new MapScene(make()), new MapText(NameLanguage.English, 1), new MapOptions(ConstellationBorders: false)));
+                double made = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+                navigator.Resize(new SKSize(600, 560));
+                navigator.Live = LiveSample.Around(data, system.Id, 12);
+                navigator.Travel = LiveSample.Travel(data, system.Id, 12) with { Reach = [], Origins = [], Jumps = [] };
+                navigator.Lens = lens;
+                if (what == "region")
+                {
+                    navigator.ShowRegion(system.Region, animate: false);
+                }
+
+                using var renderer = new MapRenderer();
+                using var surface = SKSurface.Create(new SKImageInfo(900, 840));
+                surface.Canvas.Clear(new SKColor(0xFF3B5470));
+                renderer.Draw(surface.Canvas, null, navigator.CreateFrame(MapTheme.Dark, 1.5f) with { IsSeeThrough = true }, navigator.View);
+                Write(surface, folder, $"overlay-{what}-{name}");
+                Console.WriteLine(string.Create(CultureInfo.InvariantCulture, $"{name} {what}: {navigator.Scene.Systems.Length} systems, made in {made:0} ms, first drawn in {renderer.LastTimes.Prepare + renderer.LastTimes.Rebuild + renderer.LastTimes.Draw:0} ms"));
+            }
+        }
+
+        return 0;
+    }
+
     private static void Finish(MapNavigator navigator)
     {
         navigator.Advance(TimeSpan.Zero);
@@ -77,6 +124,11 @@ internal static class Pictures
         const float PixelScale = 1.25f;
         using var surface = SKSurface.Create(new SKImageInfo((int)(View.Width * PixelScale), (int)(View.Height * PixelScale)));
         renderer.Draw(surface.Canvas, null, navigator.CreateFrame(MapTheme.Dark, PixelScale, phase: 0.4f), View);
+        Write(surface, folder, name);
+    }
+
+    private static void Write(SKSurface surface, string folder, string name)
+    {
         using var image = surface.Snapshot();
         using var png = image.Encode(SKEncodedImageFormat.Png, 90);
         using var file = File.Create(Path.Combine(folder, name.Replace(' ', '-') + ".png"));

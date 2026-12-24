@@ -29,6 +29,11 @@
             <MenuItem Header="{x:Static res:Strings.NewMap}" Command="{Binding NewMapCommand}" />
             <MenuItem Header="{x:Static res:Strings.ResetLayout}" Command="{Binding ResetLayoutCommand}" />
             <Separator />
+            <MenuItem Name="OverlayItem" Header="{x:Static res:Strings.OverlayToggle}" Command="{Binding ToggleOverlayCommand}" ToggleType="CheckBox" IsChecked="{Binding IsOverlayOpen, Mode=OneWay}"
+                      IsVisible="{Binding HasOverlays}" />
+            <MenuItem Name="ThroughItem" Header="{x:Static res:Strings.OverlayThrough}" Command="{Binding ToggleClickThroughCommand}" ToggleType="CheckBox" IsChecked="{Binding IsClickThrough, Mode=OneWay}"
+                      IsEnabled="{Binding CanClickThrough}" IsVisible="{Binding HasOverlays}" />
+            <Separator IsVisible="{Binding HasOverlays}" />
             <MenuItem Header="{x:Static res:Strings.LargerText}" Command="{Binding LargerTextCommand}" />
             <MenuItem Header="{x:Static res:Strings.SmallerText}" Command="{Binding SmallerTextCommand}" />
             <MenuItem Header="{x:Static res:Strings.NormalText}" Command="{Binding NormalTextCommand}" />

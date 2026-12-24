@@ -3,6 +3,7 @@ using SMTx.App.Alerts;
 using SMTx.App.Live;
 using SMTx.App.Panels;
 using SMTx.App.Settings;
+using SMTx.App.Tests.Overlay;
 using SMTx.Core.Alerts;
 using SMTx.Tests.Shared;
 
@@ -25,7 +26,7 @@ internal sealed class LiveSession : IDisposable
     {
         // The app makes its own clock, so the logs have to use that one.
         var alerts = rules.Length > 0 ? new AlertSettings(Rules: rules) : null;
-        App = new TestApp((settings ?? new AppSettings()) with { Alerts = alerts }, new Platform(Capabilities.ClientLogs, null, Windows, Sounds, Speaker, Flasher), Notifier, web, tokens);
+        App = new TestApp((settings ?? new AppSettings()) with { Alerts = alerts }, new Platform(Capabilities.ClientLogs, null, Windows, Sounds, Speaker, Flasher, null, Overlays), Notifier, web, tokens);
         Logs = new FakeLogs(App.Time);
         Local = Logs.Join("Local");
         SecondLocal = Logs.Join("Local", FakeLogs.Other, FakeLogs.OtherId);
@@ -60,6 +61,8 @@ internal sealed class LiveSession : IDisposable
 
     public FakeFlasher Flasher { get; } = new();
 
+    public FakeOverlayPlatform Overlays { get; } = new();
+
     public FakeNotifier Notifier { get; } = new();
 
     public void Say(string text, string sender = "Example Scout")
@@ -76,6 +79,7 @@ internal sealed class LiveSession : IDisposable
 
     public void Dispose()
     {
+        App.Overlays!.Dispose();
         App.Shell.Dispose();
         App.Alerts.Dispose();
         Live.Dispose();
