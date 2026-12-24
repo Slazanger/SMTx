@@ -39,5 +39,6 @@ What its documentation says, read on 24 December 2026:
 
 - An installed app can only be updated by packages with the same ID. Leaving Velopack later would take one last update that installs something else.
 - An update is as trustworthy as the GitHub account that publishes it. The checksum in the list of versions protects against damage, not against somebody who can publish. Two-factor sign-in there matters.
+- The updater cannot be trusted to wait for the app: version 1.2.161 did not, and ends an app that still runs. So the app saves everything first and starts it last.
 - Players without an installed copy, such as developers, get a link to the releases instead.
 - Reconsider if Velopack is no longer looked after, or if players want packages of their Linux distribution.

@@ -67,7 +67,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Full screen | 1 | done |
 | Always on top, minimise and close to tray | 6 | done: for the main window. Closing to the tray no longer needs minimising to it. In the tray everything goes on and overlays stay open; "Quit" in both menus ends the app. A desktop without a tray (plain GNOME) says so. Looked at on Windows only |
 | Import settings from SMT | 6 | done: window, map, reports, alerts, overlay, colours that were changed, channels and words, jump bridges, beacons, hub upgrades and new signatures. The player sees what there is and chooses. Not taken: sign-ins and what is saved for each character, because SMT keeps both in one file, which is never opened; custom layouts and drawings, which have no place here |
-| Update check | 7 | - |
+| Update check | 7 | done: looks at the start and once a day, unless turned off. Offers only newer versions (SMT offers any other one, older too), and can download and install them after a click each. Tried with a folder on Windows, not with GitHub |
 | In-app universe map editing | - | dropped: layouts come from CCP, with corrections in `data/authored` (question 5 in the plan) |
 
 ## New, not in SMT

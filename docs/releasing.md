@@ -43,7 +43,8 @@ Prices as the pages stated them on 24 December 2026, without tax.
 
 ### What the build takes
 
-From the environment: secrets in GitHub, or variables on your own computer. The tool shows their names, never what is in them.
+From the environment: secrets in GitHub, or variables on your own computer. The tool shows their names, never what is in them. A signing program may repeat its
+parameters when it complains, so put no password into `SMTX_SIGN_WINDOWS_PARAMS` or `SMTX_SIGN_WINDOWS_COMMAND`.
 
 | Variable | Holds |
 |---|---|
@@ -70,4 +71,4 @@ dotnet run --project tools/SMTx.Build -- package win-x64 --test 0.0.1 artifacts/
 dotnet run --project tools/SMTx.Build -- package win-x64 --test 0.0.2 artifacts/feed
 ```
 
-Install the first (`--installto <folder>` keeps it apart from a real one), copy `releases.win-x64.json` and the `.nupkg` of the second to `artifacts/feed`, and start the app. `--settings <folder>` keeps your own settings out of it.
+Make one package at a time: `vpk` uses one temporary folder. Install the first (`--installto <folder>` keeps it apart from a real one), copy `releases.win-x64.json` and the `.nupkg` of the second to `artifacts/feed`, and start the app. `--settings <folder>` keeps your own settings out of it.

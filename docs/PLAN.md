@@ -3,7 +3,7 @@
 Status: 2026-12-24. Phase 0 is built. Its tests still have gaps on macOS, Linux and in the browser: [results](phase-0-results.md).
 Phase 1 is built, and checked on Windows only ([results](phase-1-results.md)). Phase 3 is built, but nobody has signed in with a real character yet ([results](phase-3-results.md)).
 Phase 4 is built, but nothing was set in a real game yet ([results](phase-4-results.md)). Phase 5 is built, but not yet used beside a real game ([results](phase-5-results.md)).
-Phase 6 is built, with what still needs a real character ([results](phase-6-results.md)). Phase 7 is next.
+Phase 6 is built, with what still needs a real character ([results](phase-6-results.md)). Phase 7 is built, but not published, not signed and not tried on a Mac ([results](phase-7-results.md)).
 
 ## Goal
 
@@ -126,7 +126,7 @@ Built, except for what only a real character can show: [phase 6 results](phase-6
 
 ### 7. Desktop release
 
-Installers, updates, signing and notarisation, licence notices for the bundled libraries, the release workflow, public beta.
+Installers, updates, signing and notarisation, licence notices for the bundled libraries, the release workflow, public beta ([decision 0013](decisions/0013-velopack-and-github-releases.md), [how to release](releasing.md)).
 
 ### 8. Android, iOS and browser
 
