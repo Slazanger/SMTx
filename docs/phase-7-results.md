@@ -71,5 +71,4 @@ The beta begins without signatures (decided on 24 December 2026). [What certific
 
 1. Add the secret `SMTX_CLIENT_ID` on GitHub?
 2. The app says "free and open source", and tells EVE's servers and others `https://github.com/Slazanger/SMTx` as its address. While the code is private nobody can open either. Change them, or will the code be public by then?
-3. Is [decision 0013](decisions/0013-velopack-and-github-releases.md) accepted? The package ID `Slazanger.SMTx` can never change once somebody has installed it.
-4. The setup puts a shortcut on the desktop as well as in the start menu. Keep it?
+3. The setup puts a shortcut on the desktop as well as in the start menu. Keep it?

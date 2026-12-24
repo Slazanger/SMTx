@@ -1,6 +1,6 @@
 # 0013: Velopack makes the installers and updates, and GitHub Releases is where the app finds them
 
-Status: Proposed
+Status: Accepted
 Date: 2026-12-24
 
 ## Context
