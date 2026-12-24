@@ -14,7 +14,7 @@ Phase 1, the map, is built: the map with both layouts, docking panels, search, d
 beside a running EVE client. Phase 3, live data, is built: ESI, zKillboard, sign-in, bookmarks and looking back at the last hour. Nobody has signed in with a real character yet.
 Phase 4, navigation, is built: routes, jump bridges, wormholes, jump ranges and plans, and waypoints in the game. The last was tested with made-up servers only.
 Phase 5, the overlay, is built: both modes, one per character, click-through and the route strip. It was only looked at on Windows, and not beside EVE.
-Phase 6, the remaining features and moving over from SMT, is built: signatures, local lists, fleet, storms, hub upgrades, tray, sharing and importing. The fleet was tested with made-up servers only, and importing with made-up files.
+Phase 6, the remaining features and moving over from SMT, is built: signatures, local lists, fleet, storms, hub upgrades, tray, sharing and importing. The fleet was tested with made-up servers only, and importing once with a real SMT folder.
 Phase 7, the desktop release, is next. Measurements and gaps: [phase 0](docs/phase-0-results.md), [phase 1](docs/phase-1-results.md), [phase 2](docs/phase-2-results.md), [phase 3](docs/phase-3-results.md), [phase 4](docs/phase-4-results.md), [phase 5](docs/phase-5-results.md), [phase 6](docs/phase-6-results.md).
 
 ## Commands

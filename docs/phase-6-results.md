@@ -36,7 +36,10 @@ the Monitor, busy hours, notes and tags, sorting, hiding friends, the links to z
 The app reads SMT's files only when the player asks, shows what it found, and adds what the player leaves ticked. The file with the characters is never opened, because it has the sign-ins. That costs the danger zones and decloak
 alerts of single characters, which are in the same file. Custom layouts and drawings (`InfoObjects.txt`) are left out too: layouts come from CCP here, and there is nothing to draw with.
 
-It was tested with made-up files in the form of SMT 1.50 only. The real files of an SMT player have not been read.
+It was tested with made-up files in the form of SMT 1.50, and tried once with the maintainer's real folder, with the characters file left closed. Preferences, alerts, overlay, colours and intel words came over without a problem, and
+SMT's files stayed as they were. That folder had no jump bridges, beacons, hub upgrades or signatures, so those were only tried with made-up files.
+
+The overlay takes SMT's opacities even if the player never changed them there (0.2 and 0.5), which makes it fainter than usual here.
 
 ## Speed of the map
 
@@ -72,7 +75,7 @@ Left as it is: SMT can alert only for reports without a system. Here a rule for 
 
 - A real sign-in and a real fleet. Both were tested with made-up servers.
 - Lists copied from a running EVE client. The forms are those that SMT and SLH read, and CCP's words for the types in every language.
-- SMT's real files, and a setup file that somebody else sent.
+- Jump bridges, beacons, hub upgrades and signatures from a real SMT folder, and a setup file that somebody else sent.
 - By hand: "Quit" in the menu of the tray, always on top in a real window, and the file windows for saving and opening.
 - macOS and a Linux desktop. The tests also ran on Linux.
 
