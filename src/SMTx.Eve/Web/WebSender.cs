@@ -43,7 +43,10 @@ public sealed class WebSender(HttpMessageInvoker http, string version, TimeProvi
 {
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
 
-    public string UserAgent { get; } = $"SMTx/{(version.Length > 0 ? version : "0")} (+https://github.com/Slazanger/SMTx)";
+    public string UserAgent { get; } = NameFor(version);
+
+    /// <summary>How a version of the app introduces itself.</summary>
+    public static string NameFor(string version) => $"SMTx/{(version.Length > 0 ? version : "0")} (+https://github.com/Slazanger/SMTx)";
 
     /// <summary>What the app uses. Tests put something else in its place.</summary>
     public static HttpMessageInvoker CreateHttp() => new(new SocketsHttpHandler

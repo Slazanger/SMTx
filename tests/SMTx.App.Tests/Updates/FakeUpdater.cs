@@ -21,6 +21,9 @@ internal sealed class FakeUpdater : IUpdater
 
     public (string Version, bool Restart)? Installed { get; private set; }
 
+    /// <summary>Called at the moment of installing.</summary>
+    public Action? Installing { get; set; }
+
     public Task<AppUpdate?> CheckAsync(bool testVersions, CancellationToken cancel)
     {
         Checks.Add(testVersions);
@@ -37,5 +40,9 @@ internal sealed class FakeUpdater : IUpdater
         }
     }
 
-    public void InstallAfterExit(AppUpdate update, bool restart) => Installed = Problem is null ? (update.Version, restart) : throw new UpdateException(Problem);
+    public void InstallAfterExit(AppUpdate update, bool restart)
+    {
+        Installing?.Invoke();
+        Installed = Problem is null ? (update.Version, restart) : throw new UpdateException(Problem);
+    }
 }

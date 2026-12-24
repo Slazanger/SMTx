@@ -58,6 +58,9 @@ internal static class Packages
         return names;
     }
 
+    /// <summary>Whether the version comes from a tag, not from a commit in between.</summary>
+    public static bool IsRelease(string version) => !version.StartsWith("0.0.0-dev", StringComparison.Ordinal);
+
     /// <summary>The list of versions for one system, which the app asks for.</summary>
     public static string FeedOf(string rid) => $"releases.{rid}.json";
 

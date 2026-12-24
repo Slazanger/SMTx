@@ -41,6 +41,7 @@ internal static class Commands
         repo.DotNet("restore", DesktopProject, "--locked-mode", $"-p:RuntimeIdentifier={rid}", "-p:SelfContained=true");
         repo.DotNet(["publish", DesktopProject, "--no-restore", "--configuration", "Release", "--runtime", rid,
             "--self-contained", "true", "--output", app, $"-p:Version={version}", "-p:DebugType=none",
+            .. Packages.IsRelease(version) && test is null ? ["-p:EveClientIdNeeded=true"] : Array.Empty<string>(),
             .. test is { } feed ? [$"-p:UpdateFeed={Path.GetFullPath(feed.Feed)}"] : Array.Empty<string>()]);
         NoticeFiles.Add(repo.Root, app);
 
@@ -75,7 +76,7 @@ internal static class Commands
     public static void Release(Repository repo, string folder, bool checkOnly)
     {
         string version = repo.GetVersion();
-        if (!checkOnly && version.StartsWith("0.0.0-dev", StringComparison.Ordinal))
+        if (!checkOnly && !Packages.IsRelease(version))
         {
             throw new BuildException("A release needs a commit with a tag such as v1.2.3, and no changes.");
         }

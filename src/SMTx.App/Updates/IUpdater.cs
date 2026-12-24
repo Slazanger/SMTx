@@ -16,7 +16,8 @@ public interface IUpdater
     /// <exception cref="UpdateException">It did not arrive.</exception>
     Task DownloadAsync(AppUpdate update, Action<int> progress, CancellationToken cancel);
 
-    /// <summary>Installs what was fetched as soon as this app has ended, which is up to the caller.</summary>
+    /// <summary>Installs what was fetched as soon as this app has ended, which is up to the caller. It has to be the last thing the app does: Velopack 1.2.161 was seen not to wait,
+    /// and to end an app that still ran.</summary>
     /// <param name="restart">Start the new version then.</param>
     /// <exception cref="UpdateException">It cannot be installed.</exception>
     void InstallAfterExit(AppUpdate update, bool restart);

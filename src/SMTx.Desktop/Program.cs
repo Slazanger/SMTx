@@ -4,6 +4,7 @@ using SMTx.App;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.Eve.ClientLogs;
+using Velopack;
 
 namespace SMTx.Desktop;
 
@@ -14,6 +15,10 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // First of all: the installer starts the app for a moment to tell it things, and this ends it again. A new version that was fetched
+        // waits until the player wants it, instead of being installed at the next start.
+        VelopackApp.Build().SetAutoApplyOnStartup(false).Run();
+
         int option = Array.IndexOf(args, "--settings");
         string folder = option >= 0 && option + 1 < args.Length
             ? Path.GetFullPath(args[option + 1])
@@ -28,12 +33,14 @@ internal static class Program
         {
             return Configure(AppBuilder.Configure(() => copy is null
                 ? new SmtxApplication(null, Platform.Nothing, () => Strings.OtherCopySilent)
-                : new SmtxApplication(folder, MakePlatform() with { OnlyCopy = copy }))).StartWithClassicDesktopLifetime(args);
+                : new SmtxApplication(folder, MakePlatform() with { OnlyCopy = copy, Updater = VelopackUpdater.Find(ReadMetadata("UpdateFeed"), MainWindowViewModel.ReadVersion(), args) }))).StartWithClassicDesktopLifetime(args);
         }
     }
 
     /// <summary>Compiled in by the project file, if whoever built this had one. Never write it to a log.</summary>
-    private static string? EveClientId => typeof(Program).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(data => data.Key == "EveClientId")?.Value;
+    private static string? EveClientId => ReadMetadata("EveClientId");
+
+    private static string? ReadMetadata(string key) => typeof(Program).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(data => data.Key == key)?.Value;
 
     private static Platform MakePlatform() => MakeSystemPlatform() with { EveClientId = EveClientId };
 

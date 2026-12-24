@@ -36,7 +36,7 @@ public sealed class UpdateService : IDisposable
     private readonly CancellationTokenSource _closing = new();
     private CancellationTokenSource? _download;
     private AppUpdate? _update;
-    private bool _installAtEnd, _isDisposed;
+    private bool _installAtEnd, _restart, _isDisposed;
 
     /// <param name="updater">Null if this copy cannot update itself.</param>
     /// <param name="version">Of the running app.</param>
@@ -138,35 +138,16 @@ public sealed class UpdateService : IDisposable
     /// <param name="now">End the app now and start the new version. Otherwise it is installed whenever the player quits.</param>
     public void Install(bool now)
     {
-        if (_updater is null || _update is not { } update || State != UpdateState.Ready)
+        if (_updater is null || _update is null || State != UpdateState.Ready)
         {
             return;
         }
 
-        try
-        {
-            if (now)
-            {
-                // Waits until this app has ended, so that the settings are saved first.
-                _updater.InstallAfterExit(update, restart: true);
-            }
-
-            IsOffered = now;
-            Go(UpdateState.Waiting);
-        }
-        catch (UpdateException error)
-        {
-            Fail(error);
-            return;
-        }
-
+        (_installAtEnd, _restart, IsOffered) = (true, now, now);
+        Go(UpdateState.Waiting);
         if (now)
         {
             QuitRequested?.Invoke();
-        }
-        else
-        {
-            _installAtEnd = true;
         }
     }
 
@@ -184,6 +165,7 @@ public sealed class UpdateService : IDisposable
         Later();
     }
 
+    /// <summary>Starts the installation, if the player wanted one. Call it when everything else has ended: the installer may not wait for this app, and ends it if it still runs.</summary>
     public void Dispose()
     {
         if (_isDisposed)
@@ -196,9 +178,10 @@ public sealed class UpdateService : IDisposable
         _closing.Cancel();
         if (_installAtEnd && _update is { } update)
         {
+            _settings.Save();
             try
             {
-                _updater!.InstallAfterExit(update, restart: false);
+                _updater!.InstallAfterExit(update, _restart);
             }
             catch (UpdateException error)
             {

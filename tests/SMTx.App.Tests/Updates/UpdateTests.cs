@@ -18,7 +18,7 @@ public sealed class UpdateTests
     [Fact]
     public async Task Nothing_is_fetched_or_installed_until_the_player_says_so()
     {
-        using var updates = Start();
+        var updates = Start();
         Assert.Equal((UpdateState.Available, "1.3.0", true), (updates.State, updates.NewVersion, updates.IsOffered));
         Assert.Null(_updater.Progress);
 
@@ -33,8 +33,11 @@ public sealed class UpdateTests
         bool quit = false;
         updates.QuitRequested += () => quit = true;
         updates.Install(now: true);
-        Assert.Equal(("1.3.0", true), _updater.Installed);
         Assert.True(quit);
+        Assert.Null(_updater.Installed); // only when the app has saved everything
+
+        updates.Dispose();
+        Assert.Equal(("1.3.0", true), _updater.Installed);
     }
 
     [Fact]
@@ -51,6 +54,34 @@ public sealed class UpdateTests
 
         updates.Dispose();
         Assert.Equal(("1.3.0", false), _updater.Installed);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Settings_are_on_the_disk_before_the_installer_starts(bool now)
+    {
+        string folder = Directory.CreateTempSubdirectory("smtx-update-").FullName;
+        try
+        {
+            using var settings = new SettingsService(folder, _time);
+            var updates = new UpdateService(_updater, "1.2.3", settings, _time, run => run());
+            updates.Start();
+            _updater.Arrived.SetResult();
+            await updates.CheckAsync();
+            await updates.DownloadAsync();
+            updates.Install(now);
+
+            string saved = "";
+            _updater.Installing = () => saved = File.ReadAllText(Path.Combine(folder, "settings.json"));
+            settings.Change(s => s with { Updates = new UpdateSettings(Skipped: "6.6.6") });
+            updates.Dispose();
+            Assert.Contains("6.6.6", saved, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
     }
 
     [Fact]
@@ -162,8 +193,8 @@ public sealed class UpdateTests
         window.Closed += (_, _) => closed = true;
         Click("InstallButton");
         Assert.True(closed); // it does not hide in the tray
-        Assert.Equal(("1.3.0", true), _updater.Installed);
         main.Dispose();
+        Assert.Equal(("1.3.0", true), _updater.Installed);
 
         T Find<T>(string name)
             where T : Control => window.GetVisualDescendants().OfType<T>().First(control => control.Name == name);

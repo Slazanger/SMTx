@@ -318,7 +318,8 @@
         "type": "Project",
         "dependencies": {
           "Avalonia.Desktop": "[12.2.2, )",
-          "SMTx.App": "[0.0.0-dev, )"
+          "SMTx.App": "[0.0.0-dev, )",
+          "Velopack": "[1.2.161, )"
         }
       },
       "smtx.eve": {
@@ -445,6 +446,12 @@
         "requested": "[3.119.4, )",
         "resolved": "3.119.4",
         "contentHash": "UAyVzbqNfZsZbKbzj68zXLyUyF/SbTKmzTfOO6qDu++dtIUMMTzPBe8oOuzU/DiewpfKoUUlOSsJmqWc6blxBw=="
+      },
+      "Velopack": {
+        "type": "CentralTransitive",
+        "requested": "[1.2.161, )",
+        "resolved": "1.2.161",
+        "contentHash": "OpHNacIumnkhaaX3ZlQ/TCR4YPOJvud2/PAOoWb6o+mIrLwIVA275I5wAgt4q/1O2VrJeDwR1qFQyqzG4lUArg=="
       }
     },
     "net10.0/linux-x64": {

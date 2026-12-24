@@ -62,6 +62,22 @@
     "texts": ["MIT.txt"]
   },
   {
+    "name": "Velopack",
+    "licence": "MIT",
+    "url": "https://github.com/velopack/velopack",
+    "notice": "Copyright © 2021 Caelan Sayler\nCopyright © 2024 Velopack Ltd.",
+    "packages": ["Velopack"],
+    "texts": ["MIT.txt"]
+  },
+  {
+    "name": "AppImage runtime (Linux)",
+    "licence": "MIT, and others for the parts inside",
+    "url": "https://github.com/AppImage/type2-runtime",
+    "notice": "Copyright (c) 2004-23 probonopd\n\nThis program starts the app from its AppImage. It holds code from musl libc (https://git.musl-libc.org/cgit/musl/tree/COPYRIGHT), libfuse (LGPL 2.1, https://github.com/libfuse/libfuse/blob/master/LGPL2.txt), squashfuse (https://github.com/vasi/squashfuse/blob/master/LICENSE), libzstd (https://github.com/facebook/zstd/blob/dev/LICENSE) and zlib (https://zlib.net/zlib_license.html).",
+    "packages": [],
+    "texts": ["MIT.txt"]
+  },
+  {
     "name": "EVE Online: map, ships, names and live data",
     "licence": "CCP Developer License Agreement",
     "url": "https://developers.eveonline.com/license-agreement",
