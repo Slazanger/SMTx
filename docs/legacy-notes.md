@@ -105,6 +105,13 @@ Read from SMT at commit `8eebc98` (version 1.50). Line numbers refer to that com
 - SLH asks zKillboard about everybody by itself, takes over joins and leaves from the chat log, and hides pilots of the same faction's militia. SMTx does none of these.
 - A directional scan has four columns: type ID, name, type, distance. SLH reads the ID as the name.
 
+## Settings files of SMT
+
+- `Characters_03.dat` holds refresh tokens beside the danger zones and decloak alerts, so SMTx never opens it. A player sets those up again.
+- `MapConfig_05.dat` can have a `ZkillExpireTimeMinutes` that makes no sense, because its setter checks another field. Opacities of 0 mean 1.
+- `FlashWindow` and the sound for reports each have an area of their own. An empty line in `IntelAlertFilters.txt` means every report.
+- Jump bridges that are turned off are saved as if they were on. Every file has a `.bak` from the time before.
+
 ## Fleet
 
 - SMT asks for the members if the character is the fleet commander. ESI wants the boss, who can be anybody, so a boss without the command sees nothing and a commander who is not boss gets errors.

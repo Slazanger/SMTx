@@ -1420,6 +1420,80 @@ public static class Strings
 
     public static string FleetNames => Get();
 
+    public static string OwnLenses => Get();
+
+    public static string OwnLensHint => Get();
+
+    public static string OwnLensName => Get();
+
+    public static string OwnLensSave => Get();
+
+    public static string ShowGround => Get();
+
+    public static string Cancel => Get();
+
+    public static string FileTooBig => Get();
+
+    public static string SharedOtherFile => Get();
+
+    public static string SharedNewer => Get();
+
+    public static string PanelSharing => Get();
+
+    public static string SharingGive => Get();
+
+    public static string SharingHint => Get();
+
+    public static string SharingRules => Get();
+
+    public static string SharingChannels => Get();
+
+    public static string SharingBookmarks => Get();
+
+    public static string SharingSave => Get();
+
+    public static string SharingSaved => Get();
+
+    public static string SharingNotSaved => Get();
+
+    public static string SharingNotRead => Get();
+
+    public static string SharingGet => Get();
+
+    public static string SharingOpen => Get();
+
+    public static string SharingFound => Get();
+
+    public static string SharingCount => Get();
+
+    public static string SharingNothing => Get();
+
+    public static string SharingTaken => Get();
+
+    public static string SmtTitle => Get();
+
+    public static string SmtHint => Get();
+
+    public static string SmtLookAt => Get();
+
+    public static string SmtChoose => Get();
+
+    public static string SmtUnknown => Get();
+
+    public static string SmtLook => Get();
+
+    public static string SmtLookDetail => Get();
+
+    public static string SmtAlertsDetail => Get();
+
+    public static string SmtOverlayDetail => Get();
+
+    public static string SmtColoursDetail => Get();
+
+    public static string SmtBridges => Get();
+
+    public static string SmtBeacons => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

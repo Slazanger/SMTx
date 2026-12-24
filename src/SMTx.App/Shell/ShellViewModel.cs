@@ -16,6 +16,7 @@ using SMTx.App.Resources;
 using SMTx.App.Scans;
 using SMTx.App.Settings;
 using SMTx.App.Setup;
+using SMTx.App.Sharing;
 using SMTx.App.Travel;
 using SMTx.App.World;
 using SMTx.Map;
@@ -42,7 +43,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         var actions = _actions = new SystemActions(maps, travel, navigation, settings, services, text => Notice = text);
         Panels = new PanelSet(
             [
-                MapViewModel.Info(maps, live, world, situation, actions, hasLogs),
+                MapViewModel.Info(maps, live, world, situation, actions, settings, hasLogs),
                 RegionsViewModel.Info(maps, navigation),
                 DetailsViewModel.Info(maps, live, world, situation, travel, scans, navigation, settings, actions),
                 IntelViewModel.Info(live, world, situation, maps, navigation, settings, services),
@@ -62,18 +63,26 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 .. overlays is null ? Array.Empty<PanelInfo>() : [OverlaysViewModel.Info(overlays, live, settings)],
                 AlertsViewModel.Info(alerts, settings),
                 SetupViewModel.Info(live, settings, services),
+                SharingViewModel.Info(maps, scans, world, settings, services, platform),
                 PreferencesViewModel.Info(settings, platform),
             ],
             platform.Device | (overlays is null ? Capabilities.None : Capabilities.Overlays));
         NeedsSetup = hasLogs && settings.Current.Logs?.IsSetUp != true;
         PanelMenu = [.. Panels.Available.Select(panel => new PanelMenuItem(panel.Name(), panel.Icon, new RelayCommand(() => navigation.ShowPanel(panel.Id))))];
-        Find = new FindViewModel(maps, navigation,
+        Find = new FindViewModel(maps, navigation, () =>
         [
             new(Strings.UseSchematic, () => SwitchLayout(LayoutKind.Schematic)),
             new(Strings.UseGeographic, () => SwitchLayout(LayoutKind.Geographic)),
             new(Strings.ShowAll, () => maps.Map(maps.Active).ShowAll()),
             .. PanelMenu.Select(panel => new AppCommand(panel.Name, () => panel.Show.Execute(null))),
             .. World.Lenses.Kinds.Select(kind => new AppCommand(Strings.Format(Strings.ShowLens, kind.Name), () => SwitchLens(kind.Value))),
+            .. (settings.Current.Lenses ?? []).Select(lens => new AppCommand(Strings.Format(Strings.ShowLens, lens.Name), () => SwitchOwnLens(lens))),
+            .. MapViewModel.Grounds.Select(ground => new AppCommand(Strings.Format(Strings.ShowGround, ground.Name), () => SwitchGround(ground.Value))),
+            .. navigation.Selected is null ? Array.Empty<AppCommand>() :
+            [
+                new($"{Strings.SetDestination}: {actions.Name}", () => actions.SetDestinationCommand.Execute(null)),
+                new($"{Strings.AddWaypoint}: {actions.Name}", () => actions.AddWaypointCommand.Execute(null)),
+            ],
             new(Strings.PasteClipboard, () => _ = scans.PasteAsync()),
             new(Strings.ClearRoute, () => travel.Routes.Clear()),
             new(Strings.Rewind, () => Rewind.ToggleCommand.Execute(null)),
@@ -98,6 +107,22 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             if (Panels.Find(maps.Active)?.Content is MapViewModel map)
             {
                 map.Lens = map.LensChoices.First(choice => choice.Value == kind);
+            }
+        }
+
+        void SwitchGround(GroundKind kind)
+        {
+            if (Panels.Find(maps.Active)?.Content is MapViewModel map)
+            {
+                map.Ground = map.GroundChoices.First(choice => choice.Value == kind);
+            }
+        }
+
+        void SwitchOwnLens(SavedLens lens)
+        {
+            if (Panels.Find(maps.Active)?.Content is MapViewModel map)
+            {
+                map.Show(lens);
             }
         }
 

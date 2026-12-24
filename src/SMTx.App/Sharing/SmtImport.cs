@@ -1,0 +1,159 @@
+using System.Collections.Immutable;
+using SkiaSharp;
+using SMTx.App.Live;
+using SMTx.App.Overlay;
+using SMTx.App.Settings;
+using SMTx.App.Travel;
+using SMTx.App.World;
+using SMTx.Core.Alerts;
+using SMTx.Core.Maps;
+using SMTx.Core.Routes;
+using SMTx.Map;
+
+namespace SMTx.App.Sharing;
+
+/// <summary>Turns the settings of SMT into those of this app. What SMT never saved stays as it is here.</summary>
+internal static class SmtImport
+{
+    private const string OwnScheme = "smt", TextRule = "smt-texts", FlashRule = "smt-flash";
+
+    /// <summary>What SMT starts with. Only colours that the player changed are taken, because the classic scheme here is easier to read than SMT's own.</summary>
+    private static readonly (string Smt, string Here, string Usual)[] ColourNames =
+    [
+        ("MapBackgroundColour", "background", "#2B2B30"), ("InRegionSystemTextColour", "systemName", "#FFEBCD"), ("OutRegionSystemTextColour", "exit", "#7E8184"),
+        ("NormalGateColour", "gate", "#483D8B"), ("ConstellationGateColour", "constellationGate", "#708090"), ("RegionGateColour", "regionGate", "#804040"),
+        ("ConstellationHighlightColour", "constellationHighlight", "#938383"), ("IntelOverlayColour", "hostile", "#B22222"), ("IntelClearOverlayColour", "clear", "#FFA500"),
+        ("CharacterTextColour", "character", "#F0BE0A"), ("FleetMemberTextColour", "fleet", "#FFFFFF"), ("ZKillDataOverlay", "kill", "#800080"),
+        ("FriendlyJumpBridgeColour", "bridge", "#DAA520"), ("TheraEntranceSystem", "wormhole", "#9ACD32"), ("JumpRangeInColour", "reach", "#FFA500"), ("SelectedSystemColour", "selection", "#FFFFFF"),
+    ];
+
+    public static AppSettings WithLook(this AppSettings settings, SmtFolder smt)
+    {
+        var (live, world, desktop, fleet, travel) = (settings.Live ?? new(), settings.World ?? new(), settings.Desktop ?? new(), settings.Fleet ?? new(), settings.Travel ?? new());
+        var markers = Marker(Marker(settings.Markers, SystemMarkers.JoveObservatories, "ShowJoveObservatories"), SystemMarkers.Invasion, "ShowTrigInvasions");
+        return settings with
+        {
+            TrueSecurity = smt.Flag("ShowTrueSec") ?? settings.TrueSecurity,
+            SimpleSecurity = smt.Flag("ShowSimpleSecurityView") ?? settings.SimpleSecurity,
+            Markers = markers,
+            Desktop = new(smt.Flag("AlwaysOnTop") ?? desktop.OnTop, smt.Flag("MinimizeToTray") ?? desktop.MinimiseToTray, smt.Flag("CloseToTray") ?? desktop.CloseToTray),
+            Live = live with
+            {
+                FreshSeconds = Seconds("IntelFreshTime") ?? live.FreshSeconds,
+                StaleSeconds = Seconds("IntelStaleTime") ?? live.StaleSeconds,
+                HistoricSeconds = Seconds("IntelHistoricTime") ?? live.HistoricSeconds,
+                CharacterNames = smt.Flag("ShowCharacterNamesOnMap") ?? live.CharacterNames,
+                OfflineCharacters = smt.Flag("ShowOfflineCharactersOnMap") ?? live.OfflineCharacters,
+                FollowWindow = smt.Flag("SyncActiveCharacterBasedOnActiveEVEClient") ?? live.FollowWindow,
+            },
+            World = world with
+            {
+                Kills = smt.Flag("ShowZKillData") ?? world.Kills,
+                KillMinutes = Whole("ZkillExpireTimeMinutes", WorldSettings.FewestMinutes, WorldSettings.MostMinutes) ?? world.KillMinutes,
+            },
+            Fleet = new(smt.Flag("FleetShowOnMap") ?? fleet.OnMap, smt.Flag("FleetShowShipType") ?? fleet.Ships, Whole("FleetMaxMembersPerSystem", FleetSettings.FewestNames, FleetSettings.MostNames) ?? fleet.Names),
+            Travel = travel with
+            {
+                // SMT saves what is off.
+                AnimateRoute = !smt.Flag("DisableRoutePathAnimation") ?? travel.AnimateRoute,
+                AnimateBridges = !smt.Flag("DisableJumpBridgesPathAnimation") ?? travel.AnimateBridges,
+                ShowBridges = smt.Flag("ToolBox_ShowJumpBridges") ?? travel.ShowBridges,
+                ShowBeacons = smt.Flag("ShowCynoBeacons") ?? travel.ShowBeacons,
+                Jumps = JumpClassOf(smt.Config.GetValueOrDefault("JumpShipType")) is { } ship ? (travel.Jumps ?? new()) with { Ship = ship } : travel.Jumps,
+            },
+        };
+
+        int? Seconds(string name) => Whole(name, 0, LiveMapSettings.LongestSeconds);
+
+        int? Whole(string name, int least, int most) => smt.Number(name) is { } number ? (int)Math.Clamp(number, least, most) : null;
+
+        SystemMarkers Marker(SystemMarkers all, SystemMarkers marker, string name) => smt.Flag(name) switch
+        {
+            true => all | marker,
+            false => all & ~marker,
+            _ => all,
+        };
+    }
+
+    public static AppSettings WithOverlay(this AppSettings settings, SmtFolder smt)
+    {
+        var overlay = settings.Overlay ?? new();
+        var window = overlay.Window("");
+        return settings with
+        {
+            Overlay = (overlay with
+            {
+                Ground = smt.Number("OverlayBackgroundOpacity") ?? overlay.Ground,
+                Strength = smt.Number("OverlayOpacity") ?? overlay.Strength,
+                Jumps = (int)Math.Clamp(smt.Number("OverlayRange") ?? overlay.Jumps, 1, OverlaySettings.MostJumps),
+                WholeRegion = smt.Flag("OverlayHunterModeShowFullRegion") ?? overlay.WholeRegion,
+                NpcKills = smt.Flag("OverlayShowNPCKills") ?? overlay.NpcKills,
+                NpcChange = smt.Flag("OverlayShowNPCKillDelta") ?? overlay.NpcChange,
+                Strip = smt.Flag("OverlayShowRoute") ?? overlay.Strip,
+            }).Checked.With("", window with { Mode = smt.Flag("OverlayGathererMode") switch { true => OverlayMode.Gatherer, false => OverlayMode.Hunter, _ => window.Mode } }),
+        };
+    }
+
+    /// <summary>SMT has a sound and a flashing window for reports, each with its own area, and texts that always make a sound.</summary>
+    public static AppSettings WithAlerts(this AppSettings settings, SmtFolder smt)
+    {
+        bool sound = smt.Flag("PlayIntelSound") == true, flash = smt.Flag("FlashWindow") == true;
+        AlertArea soundArea = AreaOf("PlaySoundOnlyInDangerZone"), flashArea = AreaOf("FlashWindowOnlyInDangerZone");
+        bool unknown = smt.Flag("PlayIntelSoundOnUnknown") ?? true, together = soundArea == flashArea;
+        var actions = (sound ? AlertActions.Sound : 0) | (flash && (together || !sound) ? AlertActions.Flash : 0);
+        var rules = new List<AlertRule>
+        {
+            new("report", AlertTrigger.Report, IsOn: actions != 0, Actions: actions != 0 ? actions : AlertActions.Sound, Area: sound ? soundArea : flashArea, AlsoUnknown: unknown),
+        };
+        if (sound && flash && !together)
+        {
+            rules.Add(new(FlashRule, AlertTrigger.Report, Actions: AlertActions.Flash, Area: flashArea, AlsoUnknown: unknown));
+        }
+
+        if (smt.Flag("PlayIntelSoundOnAlert") == true && smt.AlertTexts is { IsEmpty: false } texts)
+        {
+            rules.Add(new(TextRule, AlertTrigger.Report, Texts: texts));
+        }
+
+        var merged = settings.WithRules(rules);
+        return smt.Number("IntelSoundVolume") is { } volume ? merged with { Alerts = merged.Alerts! with { Volume = Math.Clamp(volume, 0, 1) } } : merged;
+
+        AlertArea AreaOf(string name) => smt.Flag(name) == true ? AlertArea.DangerZone : AlertArea.Anywhere;
+    }
+
+    /// <summary>The player's own colours on top of the classic scheme. Just that one if SMT's colours were never changed.</summary>
+    public static AppSettings WithColours(this AppSettings settings, SmtFolder smt)
+    {
+        var changed = ColourNames.Where(name => smt.Colours.TryGetValue(name.Smt, out string? colour) && colour != name.Usual).ToList();
+        if (changed.Count == 0)
+        {
+            return settings with { Scheme = "classic" };
+        }
+
+        var theme = changed.Aggregate(MapTheme.Classic, (theme, name) =>
+            SKColor.TryParse(smt.Colours[name.Smt], out var colour) ? ThemeColours.All.First(one => one.Key == name.Here).With(theme, colour) : theme);
+        return settings with { Scheme = OwnScheme, Schemes = [.. (settings.Schemes ?? []).Where(scheme => scheme.Id != OwnScheme), ColourSchemes.Save(OwnScheme, "SMT", theme)] };
+    }
+
+    public static AppSettings WithBridges(this AppSettings settings, SmtFolder smt, MapData map)
+    {
+        var travel = settings.Travel ?? new();
+        return settings with { Travel = travel with { Network = smt.Bridges.Aggregate(travel.Network.Read(map), (bridges, end) => bridges.With(end)).Save() } };
+    }
+
+    public static AppSettings WithBeacons(this AppSettings settings, SmtFolder smt)
+    {
+        var travel = settings.Travel ?? new();
+        return settings with { Travel = travel with { Beacons = [.. (travel.Beacons ?? []).Concat(smt.Beacons.Select(system => system.Value)).Distinct()] } };
+    }
+
+    private static JumpClass? JumpClassOf(string? ship) => ship switch
+    {
+        "Super" or "Titan" => JumpClass.Supercapital,
+        "Dread" or "Carrier" or "FAX" => JumpClass.Capital,
+        "CommandCarrier" => JumpClass.CommandCarrier,
+        "Blops" => JumpClass.BlackOps,
+        "JF" or "Rorqual" => JumpClass.Industrial,
+        _ => null,
+    };
+}

@@ -32,7 +32,7 @@ internal static class Program
         IReadOnlyList<string> FindLogs() => LogFolders.Find(system, home, documents);
         if (OperatingSystem.IsWindows())
         {
-            return new Platform(Capabilities.ClientLogs, FindLogs, new WindowsEveWindows(), new WindowsSoundPlayer(), new WindowsSpeaker(), new WindowsFlasher(), new WindowsTokenStore(), new WindowsOverlays(), new Tray(() => true));
+            return new Platform(Capabilities.ClientLogs, FindLogs, new WindowsEveWindows(), new WindowsSoundPlayer(), new WindowsSpeaker(), new WindowsFlasher(), new WindowsTokenStore(), new WindowsOverlays(), new Tray(() => true), FindSmt: FindSmt);
         }
 
         if (OperatingSystem.IsMacOS())
@@ -43,6 +43,10 @@ internal static class Program
         var linux = new Platform(Capabilities.ClientLogs, FindLogs, Sounds: CommandSoundPlayer.Find("pw-play", "paplay", "aplay"), Speaker: CommandSpeaker.ForLinux(), Tokens: LinuxTokenStore.Find());
         return OperatingSystem.IsLinux() ? linux with { Overlays = LinuxOverlays.Find(), Tray = LinuxTray.Find() } : linux;
     }
+
+    /// <summary>SMT runs on Windows only.</summary>
+    private static string? FindSmt() =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SMT") is var folder && File.Exists(Path.Combine(folder, "MapConfig_05.dat")) ? folder : null;
 
     // Used by the Avalonia previewer, which finds it by name.
     public static AppBuilder BuildAvaloniaApp() => Configure(AppBuilder.Configure<SmtxApplication>());

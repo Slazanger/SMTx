@@ -2115,4 +2115,115 @@
   <data name="FleetNames" xml:space="preserve">
     <value>Seulement le nombre, si un système compte plus de membres que</value>
   </data>
+  <data name="OwnLenses" xml:space="preserve">
+    <value>Vues enregistrées</value>
+  </data>
+  <data name="OwnLensHint" xml:space="preserve">
+    <value>Enregistrer le sujet et le fond de cette carte sous un nom</value>
+  </data>
+  <data name="OwnLensName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="OwnLensSave" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="ShowGround" xml:space="preserve">
+    <value>Fond : {0}</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="FileTooBig" xml:space="preserve">
+    <value>Le fichier est trop volumineux</value>
+  </data>
+  <data name="SharedOtherFile" xml:space="preserve">
+    <value>Ce n’est pas une configuration de SMTx</value>
+  </data>
+  <data name="SharedNewer" xml:space="preserve">
+    <value>Elle a été créée avec une version plus récente de SMTx</value>
+  </data>
+  <data name="PanelSharing" xml:space="preserve">
+    <value>Partager et importer</value>
+  </data>
+  <data name="SharingGive" xml:space="preserve">
+    <value>Partager votre configuration</value>
+  </data>
+  <data name="SharingHint" xml:space="preserve">
+    <value>Crée un fichier pour d’autres joueurs. Il ne contient jamais de connexions, de personnages ni de dossiers, ni de règles d’alerte propres à un personnage.</value>
+  </data>
+  <data name="SharingRules" xml:space="preserve">
+    <value>Alertes</value>
+  </data>
+  <data name="SharingChannels" xml:space="preserve">
+    <value>Canaux de renseignement et mots</value>
+  </data>
+  <data name="SharingBookmarks" xml:space="preserve">
+    <value>Signets, avec leurs notes</value>
+  </data>
+  <data name="SharingSave" xml:space="preserve">
+    <value>Enregistrer dans un fichier</value>
+  </data>
+  <data name="SharingSaved" xml:space="preserve">
+    <value>Le fichier a été enregistré</value>
+  </data>
+  <data name="SharingNotSaved" xml:space="preserve">
+    <value>Impossible d’enregistrer le fichier : {0}</value>
+  </data>
+  <data name="SharingNotRead" xml:space="preserve">
+    <value>Impossible de lire le fichier : {0}</value>
+  </data>
+  <data name="SharingGet" xml:space="preserve">
+    <value>Reprendre une configuration</value>
+  </data>
+  <data name="SharingOpen" xml:space="preserve">
+    <value>Ouvrir un fichier</value>
+  </data>
+  <data name="SharingFound" xml:space="preserve">
+    <value>Voici ce qui a été trouvé. Choisissez ce qu’il faut reprendre ; cela s’ajoute à ce que vous avez.</value>
+  </data>
+  <data name="SharingCount" xml:space="preserve">
+    <value>{0} entrées</value>
+  </data>
+  <data name="SharingNothing" xml:space="preserve">
+    <value>Il n’y a rien à reprendre</value>
+  </data>
+  <data name="SharingTaken" xml:space="preserve">
+    <value>Repris : {0}</value>
+  </data>
+  <data name="SmtTitle" xml:space="preserve">
+    <value>Venir de SMT</value>
+  </data>
+  <data name="SmtHint" xml:space="preserve">
+    <value>Les fichiers de SMT sont seulement lus, et uniquement à votre demande. Celui de vos personnages n’est jamais ouvert, car il contient les connexions : reconnectez-les ici.</value>
+  </data>
+  <data name="SmtLookAt" xml:space="preserve">
+    <value>Voir ce qu’il y a</value>
+  </data>
+  <data name="SmtChoose" xml:space="preserve">
+    <value>Choisir le dossier de SMT</value>
+  </data>
+  <data name="SmtUnknown" xml:space="preserve">
+    <value>Des systèmes inconnus ont été ignorés : {0}</value>
+  </data>
+  <data name="SmtLook" xml:space="preserve">
+    <value>Fenêtre, carte et rapports</value>
+  </data>
+  <data name="SmtLookDetail" xml:space="preserve">
+    <value>Toujours au premier plan, zone de notification, couleurs de sécurité, marqueurs, âge des rapports, noms, kills, flotte, animations et vaisseau de saut</value>
+  </data>
+  <data name="SmtAlertsDetail" xml:space="preserve">
+    <value>Son, volume et clignotement pour les rapports, et textes à surveiller</value>
+  </data>
+  <data name="SmtOverlayDetail" xml:space="preserve">
+    <value>Opacité, portée et ce qu’il affiche</value>
+  </data>
+  <data name="SmtColoursDetail" xml:space="preserve">
+    <value>Le thème classique, avec les couleurs que vous avez changées</value>
+  </data>
+  <data name="SmtBridges" xml:space="preserve">
+    <value>Ponts de saut</value>
+  </data>
+  <data name="SmtBeacons" xml:space="preserve">
+    <value>Balises cynosurales</value>
+  </data>
 </root>

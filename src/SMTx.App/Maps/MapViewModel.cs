@@ -1,13 +1,19 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SkiaSharp;
 using SMTx.App.Alerts;
 using SMTx.App.Live;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
+using SMTx.App.Settings;
+using SMTx.App.Sharing;
 using SMTx.App.World;
 using SMTx.Map;
 
 namespace SMTx.App.Maps;
+
+/// <summary>A subject and a ground that the player saved.</summary>
+public sealed record OwnLens(string Name, IRelayCommand Show, IRelayCommand Remove);
 
 /// <summary>One map panel: its layout and where it looks. What is selected is shared with the rest of the app.</summary>
 public sealed partial class MapViewModel : PanelViewModel
@@ -16,13 +22,14 @@ public sealed partial class MapViewModel : PanelViewModel
     private static readonly TimeSpan BetweenLooks = TimeSpan.FromSeconds(30);
     private readonly MapWorkspace _maps;
     private readonly WorldData _world;
+    private readonly SettingsService _settings;
     private readonly Lenses _lenses;
     private DateTimeOffset _looked;
 
-    public MapViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, Situation situation, SystemActions actions, bool canFollow)
+    public MapViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, Situation situation, SystemActions actions, SettingsService settings, bool canFollow)
         : base(id)
     {
-        (_maps, _world, _lenses) = (maps, world, new Lenses(maps, world, situation));
+        (_maps, _world, _settings, _lenses) = (maps, world, settings, new Lenses(maps, world, situation));
         Actions = actions;
         CanFollow = canFollow;
         Navigator = maps.Map(id);
@@ -32,6 +39,7 @@ public sealed partial class MapViewModel : PanelViewModel
         situation.RewindChanged += Refresh;
         situation.StandingsChanged += Refresh;
         live.Ticked += OnTicked;
+        settings.Changed += OnSettingsChanged;
         Navigator.FollowingChanged += OnFollowingChanged;
         OnDispose(() =>
         {
@@ -41,6 +49,7 @@ public sealed partial class MapViewModel : PanelViewModel
             situation.RewindChanged -= Refresh;
             situation.StandingsChanged -= Refresh;
             live.Ticked -= OnTicked;
+            settings.Changed -= OnSettingsChanged;
             Navigator.FollowingChanged -= OnFollowingChanged;
         });
 
@@ -72,12 +81,20 @@ public sealed partial class MapViewModel : PanelViewModel
             }
         }
 
+        void OnSettingsChanged(AppSettings before)
+        {
+            if (before.Lenses != settings.Current.Lenses)
+            {
+                OnPropertyChanged(nameof(OwnLenses));
+            }
+        }
+
         void OnFollowingChanged() => OnPropertyChanged(nameof(IsFollowing));
         void OnThemeChanged() => OnPropertyChanged(nameof(Theme));
     }
 
-    public static PanelInfo Info(MapWorkspace maps, LiveData live, WorldData world, Situation situation, SystemActions actions, bool canFollow) => new(
-        MapWorkspace.PanelId, () => Strings.PanelMap, Icons.Map, id => new MapViewModel(id, maps, live, world, situation, actions, canFollow), IsMain: true, CanHaveSeveral: true);
+    public static PanelInfo Info(MapWorkspace maps, LiveData live, WorldData world, Situation situation, SystemActions actions, SettingsService settings, bool canFollow) => new(
+        MapWorkspace.PanelId, () => Strings.PanelMap, Icons.Map, id => new MapViewModel(id, maps, live, world, situation, actions, settings, canFollow), IsMain: true, CanHaveSeveral: true);
 
     public MapNavigator Navigator { get; }
 
@@ -100,7 +117,10 @@ public sealed partial class MapViewModel : PanelViewModel
 
     public IReadOnlyList<Choice<LensKind>> LensChoices { get; } = Lenses.Kinds;
 
-    public IReadOnlyList<Choice<GroundKind>> GroundChoices { get; } =
+    public IReadOnlyList<Choice<GroundKind>> GroundChoices { get; } = Grounds;
+
+    /// <summary>Everything that can be under the systems, by its name in the player's language.</summary>
+    public static IReadOnlyList<Choice<GroundKind>> Grounds =>
     [
         new(GroundKind.None, Strings.GroundNone), new(GroundKind.Owner, Strings.GroundOwner), new(GroundKind.Standings, Strings.GroundStandings), new(GroundKind.Timers, Strings.GroundTimers),
         new(GroundKind.Incursions, Strings.GroundIncursions), new(GroundKind.NpcChange, Strings.GroundNpcChange), new(GroundKind.Occupier, Strings.GroundOccupier), new(GroundKind.Storms, Strings.Storms),
@@ -118,6 +138,30 @@ public sealed partial class MapViewModel : PanelViewModel
     {
         get => GroundChoices.FirstOrDefault(choice => choice.Value == Look.Ground) ?? GroundChoices[0];
         set => Look = value is null ? Look : Look with { Ground = value.Value };
+    }
+
+    /// <summary>What the player saved, for all maps.</summary>
+    public IReadOnlyList<OwnLens> OwnLenses =>
+    [
+        .. (_settings.Current.Lenses ?? []).Select(lens => new OwnLens(
+            lens.Name, new RelayCommand(() => Show(lens)), new RelayCommand(() => _settings.Change(s => s with { Lenses = [.. (s.Lenses ?? []).Where(other => other != lens)] })))),
+    ];
+
+    /// <summary>The name for the lens that is saved next.</summary>
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(SaveLensCommand))]
+    public partial string OwnName { get; set; } = "";
+
+    private bool HasOwnName => !string.IsNullOrWhiteSpace(OwnName);
+
+    public void Show(SavedLens lens) => Look = new(lens.Lens, lens.Ground);
+
+    /// <summary>Saves what this map shows. The same name again replaces it.</summary>
+    [RelayCommand(CanExecute = nameof(HasOwnName))]
+    private void SaveLens()
+    {
+        _settings.Change(s => s.WithLenses([new(OwnName.Trim(), Look.Lens, Look.Ground)]));
+        OwnName = "";
     }
 
     /// <summary>What the values and the colours of the ground mean.</summary>

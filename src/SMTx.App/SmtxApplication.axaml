@@ -6,6 +6,7 @@
              xmlns:regions="using:SMTx.App.Regions"
              xmlns:details="using:SMTx.App.Details"
              xmlns:intel="using:SMTx.App.Intel"
+             xmlns:sharing="using:SMTx.App.Sharing"
              xmlns:chars="using:SMTx.App.Characters"
              xmlns:log="using:SMTx.App.GameLog"
              xmlns:alerts="using:SMTx.App.Alerts"
@@ -26,6 +27,7 @@
     <DataTemplate DataType="world:KillsViewModel"><world:KillsView /></DataTemplate>
     <DataTemplate DataType="world:SovereigntyViewModel"><world:SovereigntyView /></DataTemplate>
     <DataTemplate DataType="world:ConflictsViewModel"><world:ConflictsView /></DataTemplate>
+    <DataTemplate DataType="sharing:SharingViewModel"><sharing:SharingView /></DataTemplate>
     <DataTemplate DataType="chars:FleetViewModel"><chars:FleetView /></DataTemplate>
     <DataTemplate DataType="world:HubsViewModel"><world:HubsView /></DataTemplate>
     <DataTemplate DataType="world:BookmarksViewModel"><world:BookmarksView /></DataTemplate>

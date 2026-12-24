@@ -10,7 +10,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Switch between schematic and geographic layouts, per map panel (new) | 1 | done |
 | Exits to neighbouring regions | 1 | done: labels at the gate instead of the neighbour's systems |
 | Zoom levels, with a fixed place for each kind of mark (new) | 1 | done for the marks that exist |
-| Lenses: intel (2), ratting and sovereignty (3), travel (4), saved custom lenses, extra value as text or background colour (new) | 2-4 | wip: the lenses and the background. Saved custom lenses are left, and no phase after this one has them |
+| Lenses: intel (2), ratting and sovereignty (3), travel (4), saved custom lenses, extra value as text or background colour (new) | 2-6 | done: the lenses, the background, and views that the player saves under a name. The extra value is the background or the second line of a card; it cannot be chosen freely as text |
 | Constellation layer: names, borders, highlight, search and totals (new) | 1, totals 3 | done, without totals |
 | Yasna Zakh map | 1 | done: a region like the others |
 | Regions overview | 1 | done: one click opens a region |
@@ -66,7 +66,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Text size; turn off route and jump bridge animations | 1, animations 4 | done: the dots on jump bridges are off by default, so that the map can rest |
 | Full screen | 1 | done |
 | Always on top, minimise and close to tray | 6 | done: for the main window. Closing to the tray no longer needs minimising to it. In the tray everything goes on and overlays stay open; "Quit" in both menus ends the app. A desktop without a tray (plain GNOME) says so. Looked at on Windows only |
-| Import settings from SMT | 6 | - |
+| Import settings from SMT | 6 | done: window, map, reports, alerts, overlay, colours that were changed, channels and words, jump bridges, beacons, hub upgrades and new signatures. The player sees what there is and chooses. Not taken: sign-ins and what is saved for each character, because SMT keeps both in one file, which is never opened; custom layouts and drawings, which have no place here |
 | Update check | 7 | - |
 | In-app universe map editing | - | dropped: layouts come from CCP, with corrections in `data/authored` (question 5 in the plan) |
 
@@ -93,7 +93,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Route strip on the overlay: the route as a row of dots, coloured by danger ahead | 5 | done |
 | Paste a local list (pilots by corporation and alliance) or a d-scan (ship summary) | 6 | done: one button tells by itself what was copied. Sorting, hiding friends and notes on pilots are from SLH. Not tried with lists from a running client |
 | Pilot details for a pasted local list: danger, usual ships, likely cyno. Only when asked, because it needs many zKillboard requests | 6 | done: threat, style, usual ships, busy hours, likely cyno and fleet commander, with the rules of SLH. One request per pilot every 1.5 seconds, 50 at most per click, kept for a week. Friends are never asked about |
-| Share a setup: export and import lenses, alert rules, intel channels and bookmarks as a file. Never includes sign-ins | 6 | - |
+| Share a setup: export and import lenses, alert rules, intel channels and bookmarks as a file. Never includes sign-ins | 6 | done: saved views, alert rules without those for single characters, intel channels and words, and bookmarks, which are off at first. What comes in is checked, shown, and added to what the player has |
 
 Starting point for a gate camp, to be tuned with real kills: two kills at one gate within 30 minutes, or one kill by four or more pilots within 15.
 

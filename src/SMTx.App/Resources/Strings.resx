@@ -2115,4 +2115,115 @@
   <data name="FleetNames" xml:space="preserve">
     <value>Only the number, with more members in a system than</value>
   </data>
+  <data name="OwnLenses" xml:space="preserve">
+    <value>Saved views</value>
+  </data>
+  <data name="OwnLensHint" xml:space="preserve">
+    <value>Save the subject and the background of this map under a name</value>
+  </data>
+  <data name="OwnLensName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="OwnLensSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="ShowGround" xml:space="preserve">
+    <value>Background: {0}</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="FileTooBig" xml:space="preserve">
+    <value>The file is too big</value>
+  </data>
+  <data name="SharedOtherFile" xml:space="preserve">
+    <value>This is not a setup of SMTx</value>
+  </data>
+  <data name="SharedNewer" xml:space="preserve">
+    <value>It was made with a newer version of SMTx</value>
+  </data>
+  <data name="PanelSharing" xml:space="preserve">
+    <value>Share and import</value>
+  </data>
+  <data name="SharingGive" xml:space="preserve">
+    <value>Share your setup</value>
+  </data>
+  <data name="SharingHint" xml:space="preserve">
+    <value>Makes a file for others. Sign-ins, characters and folders are never in it, and neither are alert rules for single characters.</value>
+  </data>
+  <data name="SharingRules" xml:space="preserve">
+    <value>Alerts</value>
+  </data>
+  <data name="SharingChannels" xml:space="preserve">
+    <value>Intel channels and words</value>
+  </data>
+  <data name="SharingBookmarks" xml:space="preserve">
+    <value>Bookmarks, with their notes</value>
+  </data>
+  <data name="SharingSave" xml:space="preserve">
+    <value>Save as a file</value>
+  </data>
+  <data name="SharingSaved" xml:space="preserve">
+    <value>The file was saved</value>
+  </data>
+  <data name="SharingNotSaved" xml:space="preserve">
+    <value>The file could not be saved: {0}</value>
+  </data>
+  <data name="SharingNotRead" xml:space="preserve">
+    <value>The file could not be read: {0}</value>
+  </data>
+  <data name="SharingGet" xml:space="preserve">
+    <value>Take over a setup</value>
+  </data>
+  <data name="SharingOpen" xml:space="preserve">
+    <value>Open a file</value>
+  </data>
+  <data name="SharingFound" xml:space="preserve">
+    <value>This was found. Choose what to take over; it is added to what you have.</value>
+  </data>
+  <data name="SharingCount" xml:space="preserve">
+    <value>{0} entries</value>
+  </data>
+  <data name="SharingNothing" xml:space="preserve">
+    <value>There is nothing to take over</value>
+  </data>
+  <data name="SharingTaken" xml:space="preserve">
+    <value>Taken over: {0}</value>
+  </data>
+  <data name="SmtTitle" xml:space="preserve">
+    <value>Moving over from SMT</value>
+  </data>
+  <data name="SmtHint" xml:space="preserve">
+    <value>SMT's files are only read, and only when you ask for it. Its file with your characters is never opened, because it holds the sign-ins: sign them in here again.</value>
+  </data>
+  <data name="SmtLookAt" xml:space="preserve">
+    <value>Look what is there</value>
+  </data>
+  <data name="SmtChoose" xml:space="preserve">
+    <value>Choose SMT's folder</value>
+  </data>
+  <data name="SmtUnknown" xml:space="preserve">
+    <value>Unknown systems were left out: {0}</value>
+  </data>
+  <data name="SmtLook" xml:space="preserve">
+    <value>Window, map and reports</value>
+  </data>
+  <data name="SmtLookDetail" xml:space="preserve">
+    <value>Always on top, tray, security colours, markers, ages of reports, names, kills, fleet, animations and jump ship</value>
+  </data>
+  <data name="SmtAlertsDetail" xml:space="preserve">
+    <value>Sound, volume and flashing for reports, and texts to listen for</value>
+  </data>
+  <data name="SmtOverlayDetail" xml:space="preserve">
+    <value>Opacity, range and what it shows</value>
+  </data>
+  <data name="SmtColoursDetail" xml:space="preserve">
+    <value>The classic scheme, with the colours you changed</value>
+  </data>
+  <data name="SmtBridges" xml:space="preserve">
+    <value>Jump bridges</value>
+  </data>
+  <data name="SmtBeacons" xml:space="preserve">
+    <value>Cyno beacons</value>
+  </data>
 </root>

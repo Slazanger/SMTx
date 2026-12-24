@@ -2115,4 +2115,115 @@
   <data name="FleetNames" xml:space="preserve">
     <value>Solo el número, si en un sistema hay más miembros que</value>
   </data>
+  <data name="OwnLenses" xml:space="preserve">
+    <value>Vistas guardadas</value>
+  </data>
+  <data name="OwnLensHint" xml:space="preserve">
+    <value>Guardar el tema y el fondo de este mapa con un nombre</value>
+  </data>
+  <data name="OwnLensName" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="OwnLensSave" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="ShowGround" xml:space="preserve">
+    <value>Fondo: {0}</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="FileTooBig" xml:space="preserve">
+    <value>El archivo es demasiado grande</value>
+  </data>
+  <data name="SharedOtherFile" xml:space="preserve">
+    <value>Esto no es una configuración de SMTx</value>
+  </data>
+  <data name="SharedNewer" xml:space="preserve">
+    <value>Se creó con una versión más reciente de SMTx</value>
+  </data>
+  <data name="PanelSharing" xml:space="preserve">
+    <value>Compartir e importar</value>
+  </data>
+  <data name="SharingGive" xml:space="preserve">
+    <value>Compartir tu configuración</value>
+  </data>
+  <data name="SharingHint" xml:space="preserve">
+    <value>Crea un archivo para otros. Nunca contiene inicios de sesión, personajes ni carpetas, ni tampoco reglas de alerta para personajes concretos.</value>
+  </data>
+  <data name="SharingRules" xml:space="preserve">
+    <value>Alertas</value>
+  </data>
+  <data name="SharingChannels" xml:space="preserve">
+    <value>Canales de inteligencia y palabras</value>
+  </data>
+  <data name="SharingBookmarks" xml:space="preserve">
+    <value>Marcadores, con sus notas</value>
+  </data>
+  <data name="SharingSave" xml:space="preserve">
+    <value>Guardar como archivo</value>
+  </data>
+  <data name="SharingSaved" xml:space="preserve">
+    <value>Se ha guardado el archivo</value>
+  </data>
+  <data name="SharingNotSaved" xml:space="preserve">
+    <value>No se ha podido guardar el archivo: {0}</value>
+  </data>
+  <data name="SharingNotRead" xml:space="preserve">
+    <value>No se ha podido leer el archivo: {0}</value>
+  </data>
+  <data name="SharingGet" xml:space="preserve">
+    <value>Usar una configuración</value>
+  </data>
+  <data name="SharingOpen" xml:space="preserve">
+    <value>Abrir un archivo</value>
+  </data>
+  <data name="SharingFound" xml:space="preserve">
+    <value>Se ha encontrado esto. Elige qué usar; se añade a lo que ya tienes.</value>
+  </data>
+  <data name="SharingCount" xml:space="preserve">
+    <value>{0} entradas</value>
+  </data>
+  <data name="SharingNothing" xml:space="preserve">
+    <value>No hay nada que usar</value>
+  </data>
+  <data name="SharingTaken" xml:space="preserve">
+    <value>Importado: {0}</value>
+  </data>
+  <data name="SmtTitle" xml:space="preserve">
+    <value>Pasar desde SMT</value>
+  </data>
+  <data name="SmtHint" xml:space="preserve">
+    <value>Los archivos de SMT solo se leen, y solo cuando tú lo pides. El archivo con tus personajes nunca se abre, porque contiene los inicios de sesión: vuelve a iniciar sesión aquí.</value>
+  </data>
+  <data name="SmtLookAt" xml:space="preserve">
+    <value>Ver lo que hay</value>
+  </data>
+  <data name="SmtChoose" xml:space="preserve">
+    <value>Elegir la carpeta de SMT</value>
+  </data>
+  <data name="SmtUnknown" xml:space="preserve">
+    <value>Se han omitido sistemas desconocidos: {0}</value>
+  </data>
+  <data name="SmtLook" xml:space="preserve">
+    <value>Ventana, mapa e informes</value>
+  </data>
+  <data name="SmtLookDetail" xml:space="preserve">
+    <value>Siempre visible, bandeja, colores de seguridad, marcadores, antigüedad de los informes, nombres, bajas, flota, animaciones y nave de salto</value>
+  </data>
+  <data name="SmtAlertsDetail" xml:space="preserve">
+    <value>Sonido, volumen y parpadeo para los informes, y textos a vigilar</value>
+  </data>
+  <data name="SmtOverlayDetail" xml:space="preserve">
+    <value>Opacidad, alcance y lo que muestra</value>
+  </data>
+  <data name="SmtColoursDetail" xml:space="preserve">
+    <value>El esquema clásico, con los colores que cambiaste</value>
+  </data>
+  <data name="SmtBridges" xml:space="preserve">
+    <value>Puentes de salto</value>
+  </data>
+  <data name="SmtBeacons" xml:space="preserve">
+    <value>Balizas cinosurales</value>
+  </data>
 </root>

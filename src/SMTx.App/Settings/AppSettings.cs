@@ -18,6 +18,9 @@ public sealed record SavedScheme(string Id, string Name, IReadOnlyDictionary<str
 /// <summary>How one map panel was left. Without a scale it shows everything.</summary>
 public sealed record SavedMap(LayoutKind Layout, float X = 0, float Y = 0, float Scale = 0, bool Follow = false, LensKind Lens = LensKind.Security, GroundKind Ground = GroundKind.None);
 
+/// <summary>What a map shows, under a name that the player gave it.</summary>
+public sealed record SavedLens(string Name, LensKind Lens, GroundKind Ground = GroundKind.None);
+
 /// <summary>Size of the main window when it is not maximised.</summary>
 public sealed record SavedWindowSize(double Width, double Height, bool Maximised);
 
@@ -56,7 +59,8 @@ public sealed record AppSettings(
     OverlaySettings? Overlay = null,
     DesktopSettings? Desktop = null,
     LocalSettings? Local = null,
-    FleetSettings? Fleet = null)
+    FleetSettings? Fleet = null,
+    IReadOnlyList<SavedLens>? Lenses = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 1;

@@ -148,13 +148,15 @@ public sealed class ScanPanelTests : IDisposable
     }
 
     [Fact]
-    public void Asking_can_be_stopped()
+    public async Task Asking_can_be_stopped()
     {
         var app = new TestApp(web: _web);
         var panel = Show<PilotsViewModel>(app, "local");
         Paste(app, Local);
         panel.LookUpCommand.Execute(null);
+        var asking = panel.LookUpCommand.ExecutionTask!;
         panel.StopCommand.Execute(null);
+        await asking.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken); // a stopped pause ends on another thread
         app.Time.Advance(10);
         Assert.Equal((1, false, "Ask zKillboard about them (2)"), (_web.Count("zkillboard.com/api"), panel.IsLooking, panel.LookUpText));
     }

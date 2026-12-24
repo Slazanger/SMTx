@@ -19,6 +19,27 @@
                     ToolTip.Tip="{x:Static res:Strings.FollowHint}" />
       <ComboBox Name="LensBox" ItemsSource="{Binding LensChoices}" SelectedItem="{Binding Lens}" ToolTip.Tip="{Binding LensHint}" AutomationProperties.Name="{x:Static res:Strings.LensName}" />
       <ComboBox Name="GroundBox" ItemsSource="{Binding GroundChoices}" SelectedItem="{Binding Ground}" ToolTip.Tip="{Binding GroundHint}" AutomationProperties.Name="{x:Static res:Strings.GroundName}" />
+      <Button Name="OwnButton" Content="{x:Static res:Strings.OwnLenses}">
+        <Button.Flyout>
+          <Flyout>
+            <StackPanel Spacing="6" MaxWidth="300">
+              <ItemsControl Name="OwnList" ItemsSource="{Binding OwnLenses}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="maps:OwnLens">
+                    <DockPanel Margin="0,1">
+                      <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.Remove}" Command="{Binding Remove}" Margin="6,0,0,0" />
+                      <Button Command="{Binding Show}" HorizontalAlignment="Stretch"><TextBlock Text="{Binding Name}" TextWrapping="Wrap" /></Button>
+                    </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <TextBlock Text="{x:Static res:Strings.OwnLensHint}" TextWrapping="Wrap" Opacity="0.7" />
+              <TextBox Name="OwnName" Text="{Binding OwnName}" MaxLength="60" PlaceholderText="{x:Static res:Strings.OwnLensName}" AutomationProperties.Name="{x:Static res:Strings.OwnLensName}" />
+              <Button Content="{x:Static res:Strings.OwnLensSave}" Command="{Binding SaveLensCommand}" />
+            </StackPanel>
+          </Flyout>
+        </Button.Flyout>
+      </Button>
       <TextBlock Name="ProblemText" Text="{Binding Problem}" Opacity="0.8" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Name="RegionText" Text="{Binding #Map.RegionName}" FontWeight="SemiBold" VerticalAlignment="Center" />
     </WrapPanel>

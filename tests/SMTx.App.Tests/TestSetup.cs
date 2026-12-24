@@ -57,6 +57,17 @@ internal sealed class FakeServices : ISystemServices
 
     public Task<string?> PickFolderAsync(string title, string? start) => Task.FromResult(Folder);
 
+    /// <summary>What is in the file that the player chooses, or what was saved to one.</summary>
+    public string? File { get; set; }
+
+    public Task<string?> OpenFileAsync(string title, int most) => Task.FromResult(File);
+
+    public Task<bool> SaveFileAsync(string title, string name, string text)
+    {
+        File = text;
+        return Task.FromResult(true);
+    }
+
     public Task<bool> OpenAsync(Uri page)
     {
         Opened = page;

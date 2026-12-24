@@ -2115,4 +2115,115 @@
   <data name="FleetNames" xml:space="preserve">
     <value>Nur die Anzahl, wenn mehr Mitglieder in einem System sind als</value>
   </data>
+  <data name="OwnLenses" xml:space="preserve">
+    <value>Gespeicherte Ansichten</value>
+  </data>
+  <data name="OwnLensHint" xml:space="preserve">
+    <value>Thema und Hintergrund dieser Karte unter einem Namen speichern</value>
+  </data>
+  <data name="OwnLensName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="OwnLensSave" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="ShowGround" xml:space="preserve">
+    <value>Hintergrund: {0}</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="FileTooBig" xml:space="preserve">
+    <value>Die Datei ist zu groß</value>
+  </data>
+  <data name="SharedOtherFile" xml:space="preserve">
+    <value>Das ist keine Einrichtung von SMTx</value>
+  </data>
+  <data name="SharedNewer" xml:space="preserve">
+    <value>Sie wurde mit einer neueren Version von SMTx erstellt</value>
+  </data>
+  <data name="PanelSharing" xml:space="preserve">
+    <value>Teilen und importieren</value>
+  </data>
+  <data name="SharingGive" xml:space="preserve">
+    <value>Einrichtung teilen</value>
+  </data>
+  <data name="SharingHint" xml:space="preserve">
+    <value>Erstellt eine Datei für andere. Anmeldungen, Charaktere und Ordner sind nie darin, und auch keine Alarmregeln für einzelne Charaktere.</value>
+  </data>
+  <data name="SharingRules" xml:space="preserve">
+    <value>Alarme</value>
+  </data>
+  <data name="SharingChannels" xml:space="preserve">
+    <value>Intel-Kanäle und Wörter</value>
+  </data>
+  <data name="SharingBookmarks" xml:space="preserve">
+    <value>Lesezeichen mit ihren Notizen</value>
+  </data>
+  <data name="SharingSave" xml:space="preserve">
+    <value>Als Datei speichern</value>
+  </data>
+  <data name="SharingSaved" xml:space="preserve">
+    <value>Die Datei wurde gespeichert</value>
+  </data>
+  <data name="SharingNotSaved" xml:space="preserve">
+    <value>Die Datei konnte nicht gespeichert werden: {0}</value>
+  </data>
+  <data name="SharingNotRead" xml:space="preserve">
+    <value>Die Datei konnte nicht gelesen werden: {0}</value>
+  </data>
+  <data name="SharingGet" xml:space="preserve">
+    <value>Einrichtung übernehmen</value>
+  </data>
+  <data name="SharingOpen" xml:space="preserve">
+    <value>Datei öffnen</value>
+  </data>
+  <data name="SharingFound" xml:space="preserve">
+    <value>Das wurde gefunden. Wähle, was übernommen wird; es kommt zu dem hinzu, was du hast.</value>
+  </data>
+  <data name="SharingCount" xml:space="preserve">
+    <value>{0} Einträge</value>
+  </data>
+  <data name="SharingNothing" xml:space="preserve">
+    <value>Es gibt nichts zu übernehmen</value>
+  </data>
+  <data name="SharingTaken" xml:space="preserve">
+    <value>Übernommen: {0}</value>
+  </data>
+  <data name="SmtTitle" xml:space="preserve">
+    <value>Umzug von SMT</value>
+  </data>
+  <data name="SmtHint" xml:space="preserve">
+    <value>Die Dateien von SMT werden nur gelesen, und nur wenn du es willst. Die Datei mit deinen Charakteren wird nie geöffnet, weil sie die Anmeldungen enthält: Melde sie hier neu an.</value>
+  </data>
+  <data name="SmtLookAt" xml:space="preserve">
+    <value>Nachsehen, was da ist</value>
+  </data>
+  <data name="SmtChoose" xml:space="preserve">
+    <value>Ordner von SMT wählen</value>
+  </data>
+  <data name="SmtUnknown" xml:space="preserve">
+    <value>Unbekannte Systeme wurden ausgelassen: {0}</value>
+  </data>
+  <data name="SmtLook" xml:space="preserve">
+    <value>Fenster, Karte und Meldungen</value>
+  </data>
+  <data name="SmtLookDetail" xml:space="preserve">
+    <value>Immer im Vordergrund, Infobereich, Sicherheitsfarben, Markierungen, Alter der Meldungen, Namen, Kills, Flotte, Animationen und Sprungschiff</value>
+  </data>
+  <data name="SmtAlertsDetail" xml:space="preserve">
+    <value>Ton, Lautstärke und Blinken bei Meldungen, und Texte, auf die geachtet wird</value>
+  </data>
+  <data name="SmtOverlayDetail" xml:space="preserve">
+    <value>Deckkraft, Reichweite und was es zeigt</value>
+  </data>
+  <data name="SmtColoursDetail" xml:space="preserve">
+    <value>Das klassische Farbschema mit den Farben, die du geändert hast</value>
+  </data>
+  <data name="SmtBridges" xml:space="preserve">
+    <value>Sprungbrücken</value>
+  </data>
+  <data name="SmtBeacons" xml:space="preserve">
+    <value>Cyno-Leuchtfeuer</value>
+  </data>
 </root>

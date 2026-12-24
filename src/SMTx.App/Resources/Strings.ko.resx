@@ -2115,4 +2115,115 @@
   <data name="FleetNames" xml:space="preserve">
     <value>한 항성계의 함대원이 다음보다 많으면 숫자만 표시</value>
   </data>
+  <data name="OwnLenses" xml:space="preserve">
+    <value>저장한 보기</value>
+  </data>
+  <data name="OwnLensHint" xml:space="preserve">
+    <value>이 지도의 주제와 배경을 이름을 붙여 저장합니다</value>
+  </data>
+  <data name="OwnLensName" xml:space="preserve">
+    <value>이름</value>
+  </data>
+  <data name="OwnLensSave" xml:space="preserve">
+    <value>저장</value>
+  </data>
+  <data name="ShowGround" xml:space="preserve">
+    <value>배경: {0}</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="FileTooBig" xml:space="preserve">
+    <value>파일이 너무 큽니다</value>
+  </data>
+  <data name="SharedOtherFile" xml:space="preserve">
+    <value>SMTx 설정 파일이 아닙니다</value>
+  </data>
+  <data name="SharedNewer" xml:space="preserve">
+    <value>더 새로운 버전의 SMTx로 만들어졌습니다</value>
+  </data>
+  <data name="PanelSharing" xml:space="preserve">
+    <value>공유 및 가져오기</value>
+  </data>
+  <data name="SharingGive" xml:space="preserve">
+    <value>내 설정 공유</value>
+  </data>
+  <data name="SharingHint" xml:space="preserve">
+    <value>다른 사람에게 줄 파일을 만듭니다. 로그인 정보, 캐릭터, 폴더와 특정 캐릭터용 알림 규칙은 포함되지 않습니다.</value>
+  </data>
+  <data name="SharingRules" xml:space="preserve">
+    <value>알림</value>
+  </data>
+  <data name="SharingChannels" xml:space="preserve">
+    <value>인텔 채널과 단어</value>
+  </data>
+  <data name="SharingBookmarks" xml:space="preserve">
+    <value>북마크(메모 포함)</value>
+  </data>
+  <data name="SharingSave" xml:space="preserve">
+    <value>파일로 저장</value>
+  </data>
+  <data name="SharingSaved" xml:space="preserve">
+    <value>파일을 저장했습니다</value>
+  </data>
+  <data name="SharingNotSaved" xml:space="preserve">
+    <value>파일을 저장하지 못했습니다: {0}</value>
+  </data>
+  <data name="SharingNotRead" xml:space="preserve">
+    <value>파일을 읽지 못했습니다: {0}</value>
+  </data>
+  <data name="SharingGet" xml:space="preserve">
+    <value>설정 가져오기</value>
+  </data>
+  <data name="SharingOpen" xml:space="preserve">
+    <value>파일 열기</value>
+  </data>
+  <data name="SharingFound" xml:space="preserve">
+    <value>찾은 내용입니다. 가져올 항목을 선택하세요. 기존 설정에 추가됩니다.</value>
+  </data>
+  <data name="SharingCount" xml:space="preserve">
+    <value>{0}개 항목</value>
+  </data>
+  <data name="SharingNothing" xml:space="preserve">
+    <value>가져올 것이 없습니다</value>
+  </data>
+  <data name="SharingTaken" xml:space="preserve">
+    <value>가져왔습니다: {0}</value>
+  </data>
+  <data name="SmtTitle" xml:space="preserve">
+    <value>SMT에서 옮겨오기</value>
+  </data>
+  <data name="SmtHint" xml:space="preserve">
+    <value>SMT의 파일은 요청할 때만 읽으며 변경하지 않습니다. 캐릭터 파일은 로그인 정보가 들어 있어 절대 열지 않습니다. 여기서 다시 로그인하세요.</value>
+  </data>
+  <data name="SmtLookAt" xml:space="preserve">
+    <value>내용 살펴보기</value>
+  </data>
+  <data name="SmtChoose" xml:space="preserve">
+    <value>SMT 폴더 선택</value>
+  </data>
+  <data name="SmtUnknown" xml:space="preserve">
+    <value>알 수 없는 항성계는 제외했습니다: {0}</value>
+  </data>
+  <data name="SmtLook" xml:space="preserve">
+    <value>창, 지도, 보고</value>
+  </data>
+  <data name="SmtLookDetail" xml:space="preserve">
+    <value>항상 위, 트레이, 보안 색상, 표식, 보고 경과 시간, 이름, 킬, 함대, 애니메이션, 점프 함선</value>
+  </data>
+  <data name="SmtAlertsDetail" xml:space="preserve">
+    <value>보고의 소리, 음량, 깜박임과 감시할 문구</value>
+  </data>
+  <data name="SmtOverlayDetail" xml:space="preserve">
+    <value>불투명도, 범위, 표시 내용</value>
+  </data>
+  <data name="SmtColoursDetail" xml:space="preserve">
+    <value>클래식 배색과 직접 바꾼 색상</value>
+  </data>
+  <data name="SmtBridges" xml:space="preserve">
+    <value>점프 브리지</value>
+  </data>
+  <data name="SmtBeacons" xml:space="preserve">
+    <value>사이노 비컨</value>
+  </data>
 </root>

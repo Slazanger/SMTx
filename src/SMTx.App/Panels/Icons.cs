@@ -12,6 +12,7 @@ public static class Icons
     public const string Sovereignty = "M4 2 H6 V4 H21 L17 9 L21 14 H6 V22 H4 Z";
     public const string Hubs = "M12 2 L16 6 V10 H8 V6 Z M4 12 H20 V15 H4 Z M6 17 H10 V22 H6 Z M14 17 H18 V22 H14 Z";
     public const string Fleet = "M12 2 L16 11 H8 Z M5 11 L9 20 H1 Z M19 11 L23 20 H15 Z M12 13 L14.5 19 H9.5 Z";
+    public const string Sharing = "M17 2 L22 7 L17 12 V9 H9 V5 H17 Z M7 12 V15 H15 V19 H7 V22 L2 17 Z";
     public const string Conflicts = "M3 2 L6 2 L13 9 L11 11 L3 5 Z M21 2 L21 5 L8 17 L10 19 L8.5 20.5 L6.5 18.5 L4 21 L3 20 L5.5 17.5 L3.5 15.5 L5 14 L7 16 L18 2 Z M14 13 L16.5 15.5 L19 14 L20.5 15.5 L18.5 17.5 L21 20 L20 21 L17.5 18.5 L15.5 20.5 L14 19 L15.5 16.8 L12.5 14.5 Z";
     public const string Route = "M5 15 A3.5 3.5 0 1 1 4.99 15 Z M19 2 A3.5 3.5 0 1 1 18.99 2 Z M8 17.8 H13 V11 H16 V8 H18 V13 H15 V19.8 H8 Z";
     public const string Connections = "M2 12 A4 4 0 1 1 2.01 12.5 Z M14 12 A4 4 0 1 1 14.01 12.5 Z M4 6 C8 1 16 1 20 6 L18.4 7.2 C15 3.2 9 3.2 5.6 7.2 Z";

@@ -14,4 +14,13 @@ public interface ISystemServices
 
     /// <summary>Lets the player choose a folder. Null if they did not.</summary>
     Task<string?> PickFolderAsync(string title, string? start);
+
+    /// <summary>Lets the player choose a file, and reads it. Null if they did not.</summary>
+    /// <exception cref="IOException">It cannot be read, or has more than this many bytes.</exception>
+    Task<string?> OpenFileAsync(string title, int most);
+
+    /// <summary>Lets the player choose where to put a text. False if they did not.</summary>
+    /// <param name="name">What the file is called, unless the player wants something else.</param>
+    /// <exception cref="IOException">It cannot be written.</exception>
+    Task<bool> SaveFileAsync(string title, string name, string text);
 }

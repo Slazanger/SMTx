@@ -13,7 +13,8 @@ public sealed record AppCommand(string Name, Action Run);
 public sealed record FindResult(string Name, string Detail, string Icon, Action Run);
 
 /// <summary>One box to find a system, constellation or region, or to run a command.</summary>
-public sealed partial class FindViewModel(MapWorkspace maps, Navigation navigation, IReadOnlyList<AppCommand> commands) : ObservableObject
+/// <param name="commands">What can be done now. It changes with the selected system and the player's own lenses.</param>
+public sealed partial class FindViewModel(MapWorkspace maps, Navigation navigation, Func<IEnumerable<AppCommand>> commands) : ObservableObject
 {
     private const int Most = 30;
 
@@ -69,7 +70,7 @@ public sealed partial class FindViewModel(MapWorkspace maps, Navigation navigati
     private void Search()
     {
         string text = Text.Trim();
-        var matching = commands.Where(command => command.Name.Contains(text, StringComparison.CurrentCultureIgnoreCase))
+        var matching = commands().Where(command => command.Name.Contains(text, StringComparison.CurrentCultureIgnoreCase))
             .Select(command => new FindResult(command.Name, Strings.KindCommand, Icons.Command, command.Run));
 
         // A command typed in full is meant, even when places match as well.

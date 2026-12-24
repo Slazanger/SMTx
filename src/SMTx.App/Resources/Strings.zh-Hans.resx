@@ -2115,4 +2115,115 @@
   <data name="FleetNames" xml:space="preserve">
     <value>当一个星系的成员超过此数时仅显示人数</value>
   </data>
+  <data name="OwnLenses" xml:space="preserve">
+    <value>已保存的视图</value>
+  </data>
+  <data name="OwnLensHint" xml:space="preserve">
+    <value>将此地图的主题和背景以名称保存</value>
+  </data>
+  <data name="OwnLensName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="OwnLensSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="ShowGround" xml:space="preserve">
+    <value>背景：{0}</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="FileTooBig" xml:space="preserve">
+    <value>文件太大</value>
+  </data>
+  <data name="SharedOtherFile" xml:space="preserve">
+    <value>这不是 SMTx 的配置文件</value>
+  </data>
+  <data name="SharedNewer" xml:space="preserve">
+    <value>它由更新版本的 SMTx 创建</value>
+  </data>
+  <data name="PanelSharing" xml:space="preserve">
+    <value>共享与导入</value>
+  </data>
+  <data name="SharingGive" xml:space="preserve">
+    <value>共享你的配置</value>
+  </data>
+  <data name="SharingHint" xml:space="preserve">
+    <value>生成供他人使用的文件。其中绝不包含登录信息、角色和文件夹，也不包含针对个别角色的警报规则。</value>
+  </data>
+  <data name="SharingRules" xml:space="preserve">
+    <value>警报</value>
+  </data>
+  <data name="SharingChannels" xml:space="preserve">
+    <value>情报频道和词语</value>
+  </data>
+  <data name="SharingBookmarks" xml:space="preserve">
+    <value>书签（含备注）</value>
+  </data>
+  <data name="SharingSave" xml:space="preserve">
+    <value>保存为文件</value>
+  </data>
+  <data name="SharingSaved" xml:space="preserve">
+    <value>文件已保存</value>
+  </data>
+  <data name="SharingNotSaved" xml:space="preserve">
+    <value>无法保存文件：{0}</value>
+  </data>
+  <data name="SharingNotRead" xml:space="preserve">
+    <value>无法读取文件：{0}</value>
+  </data>
+  <data name="SharingGet" xml:space="preserve">
+    <value>导入配置</value>
+  </data>
+  <data name="SharingOpen" xml:space="preserve">
+    <value>打开文件</value>
+  </data>
+  <data name="SharingFound" xml:space="preserve">
+    <value>找到以下内容。请选择要导入的项目，它们会添加到现有设置中。</value>
+  </data>
+  <data name="SharingCount" xml:space="preserve">
+    <value>{0} 项</value>
+  </data>
+  <data name="SharingNothing" xml:space="preserve">
+    <value>没有可导入的内容</value>
+  </data>
+  <data name="SharingTaken" xml:space="preserve">
+    <value>已导入：{0}</value>
+  </data>
+  <data name="SmtTitle" xml:space="preserve">
+    <value>从 SMT 迁移</value>
+  </data>
+  <data name="SmtHint" xml:space="preserve">
+    <value>仅在你要求时读取 SMT 的文件，且不会修改。包含角色的文件存有登录信息，因此绝不会打开：请在此重新登录。</value>
+  </data>
+  <data name="SmtLookAt" xml:space="preserve">
+    <value>查看内容</value>
+  </data>
+  <data name="SmtChoose" xml:space="preserve">
+    <value>选择 SMT 的文件夹</value>
+  </data>
+  <data name="SmtUnknown" xml:space="preserve">
+    <value>已忽略未知星系：{0}</value>
+  </data>
+  <data name="SmtLook" xml:space="preserve">
+    <value>窗口、地图和报告</value>
+  </data>
+  <data name="SmtLookDetail" xml:space="preserve">
+    <value>置顶、托盘、安全等级颜色、标记、报告时效、名称、击杀、舰队、动画和跳跃舰船</value>
+  </data>
+  <data name="SmtAlertsDetail" xml:space="preserve">
+    <value>报告的声音、音量和闪烁，以及要留意的文本</value>
+  </data>
+  <data name="SmtOverlayDetail" xml:space="preserve">
+    <value>不透明度、范围和显示内容</value>
+  </data>
+  <data name="SmtColoursDetail" xml:space="preserve">
+    <value>经典配色，以及你更改过的颜色</value>
+  </data>
+  <data name="SmtBridges" xml:space="preserve">
+    <value>跳桥</value>
+  </data>
+  <data name="SmtBeacons" xml:space="preserve">
+    <value>诱导信标</value>
+  </data>
 </root>

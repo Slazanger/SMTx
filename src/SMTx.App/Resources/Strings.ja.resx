@@ -2115,4 +2115,115 @@
   <data name="FleetNames" xml:space="preserve">
     <value>次の人数を超えるシステムでは人数だけを表示</value>
   </data>
+  <data name="OwnLenses" xml:space="preserve">
+    <value>保存したビュー</value>
+  </data>
+  <data name="OwnLensHint" xml:space="preserve">
+    <value>このマップの主題と背景に名前を付けて保存します</value>
+  </data>
+  <data name="OwnLensName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="OwnLensSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="ShowGround" xml:space="preserve">
+    <value>背景: {0}</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="FileTooBig" xml:space="preserve">
+    <value>ファイルが大きすぎます</value>
+  </data>
+  <data name="SharedOtherFile" xml:space="preserve">
+    <value>SMTx の設定ファイルではありません</value>
+  </data>
+  <data name="SharedNewer" xml:space="preserve">
+    <value>新しいバージョンの SMTx で作成されています</value>
+  </data>
+  <data name="PanelSharing" xml:space="preserve">
+    <value>共有とインポート</value>
+  </data>
+  <data name="SharingGive" xml:space="preserve">
+    <value>設定を共有</value>
+  </data>
+  <data name="SharingHint" xml:space="preserve">
+    <value>他の人に渡すファイルを作成します。サインイン情報、キャラクター、フォルダー、特定のキャラクター用のアラートルールは含まれません。</value>
+  </data>
+  <data name="SharingRules" xml:space="preserve">
+    <value>アラート</value>
+  </data>
+  <data name="SharingChannels" xml:space="preserve">
+    <value>インテルチャンネルと単語</value>
+  </data>
+  <data name="SharingBookmarks" xml:space="preserve">
+    <value>ブックマーク（メモを含む）</value>
+  </data>
+  <data name="SharingSave" xml:space="preserve">
+    <value>ファイルに保存</value>
+  </data>
+  <data name="SharingSaved" xml:space="preserve">
+    <value>ファイルを保存しました</value>
+  </data>
+  <data name="SharingNotSaved" xml:space="preserve">
+    <value>ファイルを保存できませんでした: {0}</value>
+  </data>
+  <data name="SharingNotRead" xml:space="preserve">
+    <value>ファイルを読み込めませんでした: {0}</value>
+  </data>
+  <data name="SharingGet" xml:space="preserve">
+    <value>設定を取り込む</value>
+  </data>
+  <data name="SharingOpen" xml:space="preserve">
+    <value>ファイルを開く</value>
+  </data>
+  <data name="SharingFound" xml:space="preserve">
+    <value>見つかった内容です。取り込むものを選んでください。今の設定に追加されます。</value>
+  </data>
+  <data name="SharingCount" xml:space="preserve">
+    <value>{0} 件</value>
+  </data>
+  <data name="SharingNothing" xml:space="preserve">
+    <value>取り込むものはありません</value>
+  </data>
+  <data name="SharingTaken" xml:space="preserve">
+    <value>取り込みました: {0}</value>
+  </data>
+  <data name="SmtTitle" xml:space="preserve">
+    <value>SMT からの移行</value>
+  </data>
+  <data name="SmtHint" xml:space="preserve">
+    <value>SMT のファイルは読み取るだけで、あなたが求めたときに限ります。キャラクターのファイルはサインイン情報を含むため決して開きません。ここでもう一度サインインしてください。</value>
+  </data>
+  <data name="SmtLookAt" xml:space="preserve">
+    <value>内容を確認</value>
+  </data>
+  <data name="SmtChoose" xml:space="preserve">
+    <value>SMT のフォルダーを選択</value>
+  </data>
+  <data name="SmtUnknown" xml:space="preserve">
+    <value>不明なシステムを除外しました: {0}</value>
+  </data>
+  <data name="SmtLook" xml:space="preserve">
+    <value>ウィンドウ、マップ、報告</value>
+  </data>
+  <data name="SmtLookDetail" xml:space="preserve">
+    <value>常に手前に表示、トレイ、セキュリティの色、マーカー、報告の経過時間、名前、キル、フリート、アニメーション、ジャンプ艦</value>
+  </data>
+  <data name="SmtAlertsDetail" xml:space="preserve">
+    <value>報告の音、音量、点滅と、注目する文字列</value>
+  </data>
+  <data name="SmtOverlayDetail" xml:space="preserve">
+    <value>不透明度、範囲、表示内容</value>
+  </data>
+  <data name="SmtColoursDetail" xml:space="preserve">
+    <value>クラシック配色と、変更した色</value>
+  </data>
+  <data name="SmtBridges" xml:space="preserve">
+    <value>ジャンプブリッジ</value>
+  </data>
+  <data name="SmtBeacons" xml:space="preserve">
+    <value>サイノビーコン</value>
+  </data>
 </root>

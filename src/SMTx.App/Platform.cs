@@ -7,6 +7,7 @@ namespace SMTx.App;
 /// <summary>What the device can do for the app, given by the entry-point project. Everything that is null does not exist there.</summary>
 /// <param name="FindLogFolders">Looks for EVE's "logs" folder. Can take a moment, so call it off the UI thread.</param>
 /// <param name="EveClientId">The client ID of the application at EVE that this build came with. Null if the player has to enter their own.</param>
+/// <param name="FindSmt">The folder where SMT keeps its settings. Null if SMT was never used here. It is not read before the player asks for it.</param>
 public sealed record Platform(
     Capabilities Device = Capabilities.None,
     Func<IReadOnlyList<string>>? FindLogFolders = null,
@@ -17,7 +18,8 @@ public sealed record Platform(
     ITokenStore? Tokens = null,
     IOverlayPlatform? Overlays = null,
     ITray? Tray = null,
-    string? EveClientId = null)
+    string? EveClientId = null,
+    Func<string?>? FindSmt = null)
 {
     public static Platform Nothing { get; } = new();
 }

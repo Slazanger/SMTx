@@ -1,0 +1,128 @@
+using System.Collections.Immutable;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using SMTx.App.Alerts;
+using SMTx.App.Live;
+using SMTx.App.Settings;
+using SMTx.App.World;
+using SMTx.Core.Alerts;
+using SMTx.Core.Maps;
+using SMTx.Map;
+
+namespace SMTx.App.Sharing;
+
+/// <summary>
+/// What a player gives to others in a file. It has its own form instead of being a part of the settings, so that nothing private can get into it by accident: no
+/// sign-ins, no characters and no folders.
+/// </summary>
+/// <param name="Kind">Tells this file from any other.</param>
+public sealed record SharedSetup(
+    [property: JsonRequired] string Kind,
+    [property: JsonRequired] int Version,
+    IReadOnlyList<SavedLens>? Lenses = null,
+    IReadOnlyList<AlertRule>? Rules = null,
+    IReadOnlyList<string>? Channels = null,
+    IReadOnlyList<string>? ClearWords = null,
+    IReadOnlyList<string>? Ignored = null,
+    IReadOnlyList<Bookmark>? Bookmarks = null)
+{
+    public const string ThisKind = "smtx-setup";
+    public const int CurrentVersion = 1;
+
+    /// <summary>No real setup is as big.</summary>
+    public const int MostBytes = 2_000_000;
+
+    private const int MostEntries = 2000, LongestText = 1000;
+
+    public static SharedSetup Of(AppSettings settings, bool lenses, bool rules, bool channels, bool bookmarks)
+    {
+        var logs = settings.Logs ?? new();
+        return new(ThisKind, CurrentVersion,
+            lenses ? settings.Lenses ?? [] : null,
+
+            // Rules for some characters only name them, and mean nothing to anybody else.
+            rules ? [.. (settings.Alerts ?? new()).ActiveRules.Where(rule => rule.Characters is not { Count: > 0 })] : null,
+            channels ? [.. logs.ToFilters().Channels] : null, channels ? [.. logs.ToFilters().ClearWords] : null, channels ? [.. logs.ToFilters().Ignored] : null,
+            bookmarks ? settings.Bookmarks ?? [] : null);
+    }
+
+    public string Write() => JsonSerializer.Serialize(this, SharingJson.Default.SharedSetup);
+
+    /// <summary>Reads a file that anybody can have written, and leaves out what makes no sense.</summary>
+    /// <exception cref="JsonException">It is not such a file.</exception>
+    public static SharedSetup Read(string text, MapData map)
+    {
+        var read = JsonSerializer.Deserialize(text, SharingJson.Default.SharedSetup);
+        if (read is not { Kind: ThisKind })
+        {
+            throw new JsonException(Resources.Strings.SharedOtherFile);
+        }
+
+        if (read.Version > CurrentVersion)
+        {
+            throw new JsonException(Resources.Strings.SharedNewer);
+        }
+
+        return read with
+        {
+            Lenses = Some(read.Lenses, lens => IsText(lens.Name) && Enum.IsDefined(lens.Lens) && Enum.IsDefined(lens.Ground) && lens.Lens != LensKind.Distance),
+            Rules = Some(read.Rules, rule => IsText(rule.Id) && Enum.IsDefined(rule.Trigger) && Enum.IsDefined(rule.Area) && rule.Characters is not { Count: > 0 } && (rule.Texts ?? []).All(IsText))
+                ?.Select(rule => rule with
+                {
+                    Jumps = Math.Clamp(rule.Jumps, 0, 100),
+                    QuietSeconds = Math.Clamp(rule.QuietSeconds, 0, 3600),
+                    Sound = Sounds.All.Any(sound => sound.Id == rule.Sound) ? rule.Sound : Sounds.All[0].Id,
+                    Actions = rule.Actions & (AlertActions.Sound | AlertActions.Notification | AlertActions.Flash | AlertActions.Speech),
+                }).ToList(),
+            Channels = Some(read.Channels, IsText),
+            ClearWords = Some(read.ClearWords, IsText),
+            Ignored = Some(read.Ignored, IsText),
+            Bookmarks = Some(read.Bookmarks, bookmark => map.Find(new SystemId(bookmark.System)) is not null && bookmark.Colour is not null && (bookmark.Note is null || bookmark.Note.Length <= LongestText)),
+        };
+
+        static bool IsText(string? word) => !string.IsNullOrWhiteSpace(word) && word.Length <= LongestText;
+
+        static List<T>? Some<T>(IReadOnlyList<T>? all, Func<T, bool> isGood)
+            where T : class => all?.OfType<T>().Where(isGood).Take(MostEntries).ToList();
+    }
+}
+
+/// <summary>Adds what comes from outside to what the player has.</summary>
+internal static class Merging
+{
+    /// <summary>One with the same name is replaced.</summary>
+    public static AppSettings WithLenses(this AppSettings settings, IReadOnlyList<SavedLens> lenses) =>
+        settings with { Lenses = Merge(settings.Lenses, lenses, lens => lens.Name) };
+
+    /// <summary>One with the same ID is replaced.</summary>
+    public static AppSettings WithRules(this AppSettings settings, IReadOnlyList<AlertRule> rules)
+    {
+        var alerts = settings.Alerts ?? new();
+        return settings with { Alerts = alerts with { Rules = Merge(alerts.ActiveRules, rules, rule => rule.Id), Version = AlertSettings.CurrentVersion } };
+    }
+
+    public static AppSettings WithWords(this AppSettings settings, IReadOnlyList<string> channels, IReadOnlyList<string> clear, IReadOnlyList<string> ignored)
+    {
+        var logs = settings.Logs ?? new();
+        var now = logs.ToFilters();
+        return settings with { Logs = logs with { Channels = Words(now.Channels, channels), ClearWords = Words(now.ClearWords, clear), Ignored = Words(now.Ignored, ignored) } };
+
+        static string[] Words(IEnumerable<string> before, IEnumerable<string> more) => [.. before.Concat(more).Distinct(StringComparer.OrdinalIgnoreCase)];
+    }
+
+    /// <summary>One at the same system is replaced.</summary>
+    public static AppSettings WithBookmarks(this AppSettings settings, IReadOnlyList<Bookmark> bookmarks) =>
+        settings with { Bookmarks = Merge(settings.Bookmarks, bookmarks, bookmark => bookmark.System) };
+
+    private static T[] Merge<T, TKey>(IReadOnlyList<T>? before, IReadOnlyList<T> more, Func<T, TKey> key)
+        where TKey : notnull
+    {
+        var added = more.DistinctBy(key).ToDictionary(key);
+        T[] kept = [.. (before ?? []).Select(entry => added.Remove(key(entry), out var other) ? other : entry)];
+        return [.. kept, .. added.Values];
+    }
+}
+
+[JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull, UseStringEnumConverter = true, WriteIndented = true)]
+[JsonSerializable(typeof(SharedSetup))]
+internal sealed partial class SharingJson : JsonSerializerContext;

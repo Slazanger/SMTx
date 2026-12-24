@@ -2115,4 +2115,115 @@
   <data name="FleetNames" xml:space="preserve">
     <value>Только число, если участников в системе больше</value>
   </data>
+  <data name="OwnLenses" xml:space="preserve">
+    <value>Сохранённые виды</value>
+  </data>
+  <data name="OwnLensHint" xml:space="preserve">
+    <value>Сохранить тему и фон этой карты под именем</value>
+  </data>
+  <data name="OwnLensName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="OwnLensSave" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="ShowGround" xml:space="preserve">
+    <value>Фон: {0}</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="FileTooBig" xml:space="preserve">
+    <value>Файл слишком большой</value>
+  </data>
+  <data name="SharedOtherFile" xml:space="preserve">
+    <value>Это не файл настроек SMTx</value>
+  </data>
+  <data name="SharedNewer" xml:space="preserve">
+    <value>Создано в более новой версии SMTx</value>
+  </data>
+  <data name="PanelSharing" xml:space="preserve">
+    <value>Обмен и импорт</value>
+  </data>
+  <data name="SharingGive" xml:space="preserve">
+    <value>Поделиться настройками</value>
+  </data>
+  <data name="SharingHint" xml:space="preserve">
+    <value>Создаёт файл для других. В нём никогда нет данных входа, персонажей и папок, а также правил оповещений для отдельных персонажей.</value>
+  </data>
+  <data name="SharingRules" xml:space="preserve">
+    <value>Оповещения</value>
+  </data>
+  <data name="SharingChannels" xml:space="preserve">
+    <value>Каналы разведки и слова</value>
+  </data>
+  <data name="SharingBookmarks" xml:space="preserve">
+    <value>Закладки с заметками</value>
+  </data>
+  <data name="SharingSave" xml:space="preserve">
+    <value>Сохранить в файл</value>
+  </data>
+  <data name="SharingSaved" xml:space="preserve">
+    <value>Файл сохранён</value>
+  </data>
+  <data name="SharingNotSaved" xml:space="preserve">
+    <value>Не удалось сохранить файл: {0}</value>
+  </data>
+  <data name="SharingNotRead" xml:space="preserve">
+    <value>Не удалось прочитать файл: {0}</value>
+  </data>
+  <data name="SharingGet" xml:space="preserve">
+    <value>Загрузить настройки</value>
+  </data>
+  <data name="SharingOpen" xml:space="preserve">
+    <value>Открыть файл</value>
+  </data>
+  <data name="SharingFound" xml:space="preserve">
+    <value>Вот что найдено. Выберите, что взять; это добавится к тому, что у вас есть.</value>
+  </data>
+  <data name="SharingCount" xml:space="preserve">
+    <value>Записей: {0}</value>
+  </data>
+  <data name="SharingNothing" xml:space="preserve">
+    <value>Брать нечего</value>
+  </data>
+  <data name="SharingTaken" xml:space="preserve">
+    <value>Загружено: {0}</value>
+  </data>
+  <data name="SmtTitle" xml:space="preserve">
+    <value>Переход с SMT</value>
+  </data>
+  <data name="SmtHint" xml:space="preserve">
+    <value>Файлы SMT только читаются, и только по вашей просьбе. Файл с персонажами никогда не открывается, потому что в нём данные входа: войдите здесь заново.</value>
+  </data>
+  <data name="SmtLookAt" xml:space="preserve">
+    <value>Посмотреть, что там есть</value>
+  </data>
+  <data name="SmtChoose" xml:space="preserve">
+    <value>Выбрать папку SMT</value>
+  </data>
+  <data name="SmtUnknown" xml:space="preserve">
+    <value>Неизвестные системы пропущены: {0}</value>
+  </data>
+  <data name="SmtLook" xml:space="preserve">
+    <value>Окно, карта и сообщения</value>
+  </data>
+  <data name="SmtLookDetail" xml:space="preserve">
+    <value>Поверх окон, трей, цвета безопасности, метки, возраст сообщений, имена, убийства, флот, анимация и прыжковый корабль</value>
+  </data>
+  <data name="SmtAlertsDetail" xml:space="preserve">
+    <value>Звук, громкость и мигание для сообщений, а также отслеживаемые тексты</value>
+  </data>
+  <data name="SmtOverlayDetail" xml:space="preserve">
+    <value>Непрозрачность, дальность и содержимое</value>
+  </data>
+  <data name="SmtColoursDetail" xml:space="preserve">
+    <value>Классическая схема с изменёнными вами цветами</value>
+  </data>
+  <data name="SmtBridges" xml:space="preserve">
+    <value>Прыжковые мосты</value>
+  </data>
+  <data name="SmtBeacons" xml:space="preserve">
+    <value>Цино-маяки</value>
+  </data>
 </root>
