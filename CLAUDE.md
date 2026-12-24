@@ -32,6 +32,8 @@ dotnet run -c Release --project tools/SMTx.MapCheck -- speed                  # 
 dotnet run -c Release --project tools/SMTx.MapCheck -- fake-session <folder>  # made-up EVE logs, to try live intel without EVE
 ```
 
+To sign in at EVE without entering a client ID, put it in `.smtx/client-id.txt` in your home folder, or in the environment variable `SMTX_CLIENT_ID`, and build again. Never put it in the repository.
+
 The SDK version is in `global.json`. Visual Studio needs to be 2026: 2022 cannot load that SDK. The tests and tools also need the .NET 10 runtime. After changing a package version, run `dotnet restore SMTx.slnx` and
 commit the changed `packages.lock.json` files: the build tool refuses to restore anything that is not in them.
 

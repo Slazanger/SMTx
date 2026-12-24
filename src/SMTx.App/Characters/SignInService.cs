@@ -30,6 +30,7 @@ public sealed class SignInService : IDisposable
     private readonly ITokenStore? _store;
     private readonly TimeProvider _time;
     private readonly Action<Action> _onUiThread;
+    private readonly string? _builtInClient;
     private readonly SsoClient? _sso;
     private readonly Dictionary<CharacterId, SignedIn> _characters = [];
     private CancellationTokenSource? _signingIn;
@@ -37,12 +38,14 @@ public sealed class SignInService : IDisposable
 
     /// <param name="store">Null if this computer has none. Then the player signs in again after each start.</param>
     /// <param name="onUiThread">Runs something on the UI thread, soon.</param>
+    /// <param name="builtInClient">The client ID that this build came with. It goes before one that the player entered.</param>
     /// <param name="port">Where the browser comes back to. Only tests use another one.</param>
     public SignInService(
         MapData map, LiveData live, WorldData world, Situation situation, SettingsService settings, ISystemServices services, ITokenStore? store, TimeProvider time, Action<Action> onUiThread,
-        int port = SsoClient.UsualPort)
+        string? builtInClient = null, int port = SsoClient.UsualPort)
     {
         (_map, _live, _world, _situation, _settings, _services, _store, _time, _onUiThread) = (map, live, world, situation, settings, services, store, time, onUiThread);
+        _builtInClient = builtInClient;
         _sso = world.Web is { } web ? new SsoClient(web, time, port) : null;
         world.Changed += OnWorldChanged;
         world.UsesChanged += Refresh;
@@ -65,7 +68,10 @@ public sealed class SignInService : IDisposable
     public string? Problem { get; private set; }
 
     /// <summary>Whether EVE knows an application to sign in to.</summary>
-    public bool HasClient => !string.IsNullOrWhiteSpace(Settings.Client);
+    public bool HasClient => Client is not null;
+
+    /// <summary>Whether this build came with a client ID, so that the player needs none.</summary>
+    public bool HasBuiltInClient => _builtInClient is not null;
 
     /// <summary>How EVE answers about these characters: as badly as for the worst of them.</summary>
     public SourceStatus Status
@@ -83,6 +89,8 @@ public sealed class SignInService : IDisposable
         }
     }
 
+    private string? Client => _builtInClient ?? (string.IsNullOrWhiteSpace(Settings.Client) ? null : Settings.Client.Trim());
+
     private SignInSettings Settings => _settings.Current.SignIn ?? new();
 
     public bool IsSignedIn(CharacterId? id) => id is { } character && _characters.ContainsKey(character);
@@ -97,12 +105,11 @@ public sealed class SignInService : IDisposable
     /// <summary>Sends the player to EVE's page, and waits until they come back.</summary>
     public async Task SignInAsync()
     {
-        if (_sso is null || !HasClient || IsWaiting || _disposed)
+        if (_sso is null || Client is not { } client || IsWaiting || _disposed)
         {
             return;
         }
 
-        string client = Settings.Client!.Trim();
         string[] scopes = [.. Scopes.Always, .. Settings.Contacts ? Scopes.Standings : [], .. Settings.Waypoints ? [Scopes.Waypoints] : (string[])[], .. Settings.Structures ? Scopes.Structures : []];
         var pages = new SignInPages(Strings.SignInPageDone, Strings.SignInPageFailed);
         using var cancel = _signingIn = new CancellationTokenSource(Patience, _time);

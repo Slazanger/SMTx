@@ -4,7 +4,7 @@ namespace SMTx.App.Characters;
 /// <param name="Client">The application at EVE that the token belongs to.</param>
 public sealed record SavedSignIn(long Id, string Name, string Client);
 
-/// <param name="Client">The client ID of the application that the player registered at EVE. Not a secret, but it is not in the source either.</param>
+/// <param name="Client">The client ID of the application that the player registered at EVE. Used only by a build that came without one.</param>
 /// <param name="Contacts">Ask EVE for the contact lists too, which the map needs for standings.</param>
 /// <param name="Waypoints">Ask to set the route in the game.</param>
 /// <param name="Structures">Ask which structures the character may see, to find jump bridges.</param>

@@ -50,10 +50,12 @@
         <CheckBox IsChecked="{Binding Waypoints}"><TextBlock Text="{x:Static res:Strings.SignInWaypoints}" TextWrapping="Wrap" /></CheckBox>
         <CheckBox IsChecked="{Binding Structures}"><TextBlock Text="{x:Static res:Strings.SignInStructures}" TextWrapping="Wrap" /></CheckBox>
         <TextBlock Text="{x:Static res:Strings.SignInScopesHint}" TextWrapping="Wrap" Opacity="0.7" />
-        <TextBlock Text="{x:Static res:Strings.ClientId}" TextWrapping="Wrap" />
-        <TextBox Name="ClientBox" Text="{Binding Client}" AutomationProperties.Name="{x:Static res:Strings.ClientId}" />
-        <SelectableTextBlock Text="{x:Static chars:CharactersViewModel.ClientHint}" TextWrapping="Wrap" Opacity="0.7" />
-        <Button Command="{Binding OpenDevelopersCommand}"><TextBlock Text="{x:Static res:Strings.OpenDevelopers}" TextWrapping="Wrap" /></Button>
+        <StackPanel Name="ClientPart" Spacing="8" IsVisible="{Binding AsksForClient}">
+          <TextBlock Text="{x:Static res:Strings.ClientId}" TextWrapping="Wrap" />
+          <TextBox Name="ClientBox" Text="{Binding Client}" AutomationProperties.Name="{x:Static res:Strings.ClientId}" />
+          <SelectableTextBlock Text="{x:Static chars:CharactersViewModel.ClientHint}" TextWrapping="Wrap" Opacity="0.7" />
+          <Button Command="{Binding OpenDevelopersCommand}"><TextBlock Text="{x:Static res:Strings.OpenDevelopers}" TextWrapping="Wrap" /></Button>
+        </StackPanel>
       </StackPanel>
     </StackPanel>
   </ScrollViewer>

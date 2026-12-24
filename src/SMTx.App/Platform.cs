@@ -6,6 +6,7 @@ namespace SMTx.App;
 
 /// <summary>What the device can do for the app, given by the entry-point project. Everything that is null does not exist there.</summary>
 /// <param name="FindLogFolders">Looks for EVE's "logs" folder. Can take a moment, so call it off the UI thread.</param>
+/// <param name="EveClientId">The client ID of the application at EVE that this build came with. Null if the player has to enter their own.</param>
 public sealed record Platform(
     Capabilities Device = Capabilities.None,
     Func<IReadOnlyList<string>>? FindLogFolders = null,
@@ -13,7 +14,8 @@ public sealed record Platform(
     ISoundPlayer? Sounds = null,
     ISpeaker? Speaker = null,
     IWindowFlasher? Flasher = null,
-    ITokenStore? Tokens = null)
+    ITokenStore? Tokens = null,
+    string? EveClientId = null)
 {
     public static Platform Nothing { get; } = new();
 }

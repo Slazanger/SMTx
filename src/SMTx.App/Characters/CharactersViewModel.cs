@@ -136,6 +136,9 @@ public sealed partial class CharactersViewModel : PanelViewModel
 
     public bool HasClient => _signIn.HasClient;
 
+    /// <summary>Whether the player has to bring a client ID, because this build came without one.</summary>
+    public bool AsksForClient => !_signIn.HasBuiltInClient;
+
     public bool NeedsClient => HasInternet && !HasClient;
 
     public bool CanSignIn => HasInternet && HasClient && !IsWaiting;

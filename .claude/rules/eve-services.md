@@ -27,7 +27,7 @@ CCP can ban an app that ignores these. Check the current docs before changing re
 - PKCE only; there is no client secret in this app. Verify `state`, and validate the token's `iss`, `aud` and `exp`.
 - Store whatever refresh token each response returns: it may have changed.
 - Tokens are stored through `ITokenStore`, backed by the operating system's credential store. Never in settings or plain files.
-- The client ID is not in the source. The player enters it, and it is in the settings ([decision 0011](../../docs/decisions/0011-sign-in.md)).
+- The client ID is not in the source, and never in a log or the output of a build. The build compiles it in; a build without one asks the player ([decision 0011](../../docs/decisions/0011-sign-in.md)).
 - Ask for a scope only when a feature that needs it is turned on.
 
 ## Every source

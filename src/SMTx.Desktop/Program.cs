@@ -1,3 +1,4 @@
+using System.Reflection;
 using Avalonia;
 using SMTx.App;
 using SMTx.App.Panels;
@@ -19,7 +20,12 @@ internal static class Program
         return Configure(AppBuilder.Configure(() => new SmtxApplication(folder, MakePlatform()))).StartWithClassicDesktopLifetime(args);
     }
 
-    private static Platform MakePlatform()
+    /// <summary>Compiled in by the project file, if whoever built this had one. Never write it to a log.</summary>
+    private static string? EveClientId => typeof(Program).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(data => data.Key == "EveClientId")?.Value;
+
+    private static Platform MakePlatform() => MakeSystemPlatform() with { EveClientId = EveClientId };
+
+    private static Platform MakeSystemPlatform()
     {
         var system = OperatingSystem.IsWindows() ? DesktopSystem.Windows : OperatingSystem.IsMacOS() ? DesktopSystem.MacOS : DesktopSystem.Linux;
         string home = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), documents = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);

@@ -82,7 +82,7 @@ internal sealed class TestApp
         Maps.Show(Situation.Marks);
         Live.CharactersChanged += () => Maps.Follow(Live.ActiveCharacter?.System);
         Alerts = new AlertService(Live, World, Settings, platform ?? Platform.Nothing, notifier, Navigation, system => Maps.Data[system].Name.English, kill => App.World.WorldText.Ship(kill, Maps, World), () => 1);
-        SignIn = new SignInService(Maps.Data, Live, World, Situation, Settings, Services, tokens, Time, run => run(), CallbackPort);
+        SignIn = new SignInService(Maps.Data, Live, World, Situation, Settings, Services, tokens, Time, run => run(), platform?.EveClientId, CallbackPort);
         Travel = new TravelService(Maps, Live, World, Situation, SignIn, Settings, Time, run => run());
         Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, SignIn, Travel, Navigation, Settings, Services, platform ?? Platform.Nothing);
     }

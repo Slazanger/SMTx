@@ -131,7 +131,7 @@ public sealed class SignInTests
     {
         var app = Start(known: [], characters: []);
         var panel = app.Panel<CharactersViewModel>("characters");
-        Assert.False(panel.CanSignIn);
+        Assert.Equal((false, true, true), (panel.CanSignIn, panel.NeedsClient, panel.AsksForClient));
         panel.Client = $" {FakeSso.Client} ";
         Assert.True(panel.CanSignIn);
         _eve!.Answer(_eve.Token(FakeLogs.PilotId, Pilot), "refresh-9");
@@ -154,6 +154,21 @@ public sealed class SignInTests
         Assert.Equal("Jita · client running", Assert.Single(panel.Items).Place);
         string saved = System.Text.Json.JsonSerializer.Serialize(app.Settings.Current, SettingsJson.Default.AppSettings);
         Assert.DoesNotContain("refresh-9", saved, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_build_with_a_client_ID_asks_for_none_and_uses_its_own()
+    {
+        var settings = new AppSettings { SignIn = new SignInSettings("entered-client") };
+        var app = new TestApp(settings, new Platform(EveClientId: FakeSso.Client), web: _web, tokens: _store);
+        _ = new FakeSso(_web, new ManualTime());
+        var panel = app.Panel<CharactersViewModel>("characters");
+        Assert.Equal((true, false, false), (panel.CanSignIn, panel.NeedsClient, panel.AsksForClient));
+
+        var signIn = app.SignIn.SignInAsync();
+        Assert.Contains($"client_id={FakeSso.Client}&", (await UntilAsync(() => app.Services.Opened)).Query, StringComparison.Ordinal);
+        app.SignIn.Cancel();
+        await signIn.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
     }
 
     [Fact]

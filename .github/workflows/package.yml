@@ -30,6 +30,9 @@ jobs:
           # The SDK in global.json builds the app; this one brings the .NET 10 runtime that the build tool runs on.
           dotnet-version: 10.0.x
       - run: dotnet run --project tools/SMTx.Build -- package ${{ matrix.rid }}
+        env:
+          # Without this secret the packages still work, but players have to enter a client ID of their own.
+          SMTX_CLIENT_ID: ${{ secrets.SMTX_CLIENT_ID }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: SMTx-${{ matrix.rid }}-unsigned
