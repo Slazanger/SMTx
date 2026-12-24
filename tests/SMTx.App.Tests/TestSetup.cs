@@ -14,6 +14,7 @@ using SMTx.App.Shell;
 using SMTx.App.Tests;
 using SMTx.App.Tests.Overlay;
 using SMTx.App.Travel;
+using SMTx.App.Updates;
 using SMTx.Core.Maps;
 using SMTx.Core.Ships;
 using SMTx.Map;
@@ -106,7 +107,8 @@ internal sealed class TestApp
         Travel = new TravelService(Maps, Live, World, Situation, SignIn, Settings, Time, run => run());
         Overlays = platform?.Overlays is { } overlays ? new OverlayService(overlays, OverlayHost, Maps, Live, World, Situation, Travel, Navigation, Settings, run => run()) : null;
         Scans = new ScanService(Maps.Data, Live, World, Situation, Navigation, Services, Time, run => run(), folder);
-        Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, SignIn, Fleet, Travel, Scans, Overlays, Navigation, Settings, Services, platform ?? Platform.Nothing);
+        Updates = new UpdateService(platform?.Updater, "1.2.3", Settings, Time, run => run());
+        Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, SignIn, Fleet, Travel, Scans, Overlays, Navigation, Settings, Services, platform ?? Platform.Nothing, Updates);
     }
 
     public static SystemId Jita { get; } = new(30000142);
@@ -134,6 +136,8 @@ internal sealed class TestApp
     public TravelService Travel { get; }
 
     public ScanService Scans { get; }
+
+    public UpdateService Updates { get; }
 
     public FakeOverlayHost OverlayHost { get; } = new();
 

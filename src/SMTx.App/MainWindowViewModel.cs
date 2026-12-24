@@ -12,6 +12,7 @@ using SMTx.App.Scans;
 using SMTx.App.Settings;
 using SMTx.App.Shell;
 using SMTx.App.Travel;
+using SMTx.App.Updates;
 using SMTx.Core.Maps;
 
 namespace SMTx.App;
@@ -29,6 +30,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private readonly IOverlayHost? _overlayHost;
     private readonly CultureInfo _systemLanguage = CultureInfo.CurrentUICulture;
     private readonly Navigation _navigation = new();
+    private readonly UpdateService _updates;
     private MapWorkspace? _maps;
     private LiveData? _live;
     private WorldData? _world;
@@ -48,6 +50,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         (Version, _settings, _services, _platform, _onUiThread) = (version, settings, services, platform, onUiThread);
         (_notifier, _window) = (notifier, window ?? (() => 0));
         (_http, _overlayHost) = (http, overlayHost);
+        _updates = new UpdateService(platform.Updater, version, settings, TimeProvider.System, onUiThread);
         UseLanguage();
         Message = Strings.Loading;
         settings.Changed += OnSettingsChanged;
@@ -93,6 +96,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             Shell.Notice = _settings.LoadProblem;
             Message = "";
             _overlays?.Restore();
+            _updates.Start();
 
             // In case something was changed while loading.
             await _maps.ApplyAsync(Names);
@@ -101,6 +105,13 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             Message = Strings.Format(Strings.LoadFailed, error.Message);
         }
+    }
+
+    /// <summary>The new version waits for the app to end.</summary>
+    public event Action? QuitRequested
+    {
+        add => _updates.QuitRequested += value;
+        remove => _updates.QuitRequested -= value;
     }
 
     public void Notify(string text)
@@ -129,11 +140,12 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         _live?.Dispose();
         _world?.Dispose();
         _http?.Dispose();
+        _updates.Dispose(); // last, because it may install the new version as soon as the app is gone
     }
 
     private NameLanguage Names => AppLanguage.Choose(_settings.Current.Language, _systemLanguage).Names;
 
-    private ShellViewModel MakeShell(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, FleetService fleet, TravelService travel, ScanService scans) => new(maps, live, world, situation, alerts, signIn, fleet, travel, scans, _overlays, _navigation, _settings, _services, _platform);
+    private ShellViewModel MakeShell(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, FleetService fleet, TravelService travel, ScanService scans) => new(maps, live, world, situation, alerts, signIn, fleet, travel, scans, _overlays, _navigation, _settings, _services, _platform, _updates);
 
     private void UseLanguage() =>
         Strings.Culture = AppLanguage.Choose(_settings.Current.Language, _systemLanguage).Culture;

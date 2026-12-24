@@ -12,6 +12,7 @@ using SMTx.App.Panels;
 using SMTx.App.Preferences;
 using SMTx.App.Settings;
 using SMTx.App.Tests.Overlay;
+using SMTx.App.Updates;
 
 namespace SMTx.App.Tests;
 
@@ -178,11 +179,13 @@ public sealed class TrayTests
     [Fact]
     public void The_preferences_say_when_there_is_no_tray()
     {
-        Assert.False(new PreferencesViewModel("preferences", _settings, Platform.Nothing).HasTray);
-        var preferences = new PreferencesViewModel("preferences", _settings, new Platform(Tray: _tray)) { OnTop = true, CloseToTray = true };
+        Assert.False(new PreferencesViewModel("preferences", _settings, Platform.Nothing, Update()).HasTray);
+        var preferences = new PreferencesViewModel("preferences", _settings, new Platform(Tray: _tray), Update()) { OnTop = true, CloseToTray = true };
         Assert.True(preferences.HasTray);
         Assert.Equal(new DesktopSettings(OnTop: true, CloseToTray: true), _settings.Current.Desktop);
     }
+
+    private UpdateViewModel Update() => new(new UpdateService(null, "1.2.3", _settings, TimeProvider.System, run => run()), new FakeServices());
 
     private static async Task LoadAsync(MainWindowViewModel main)
     {

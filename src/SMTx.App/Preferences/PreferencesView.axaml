@@ -23,6 +23,17 @@
       <TextBlock Text="{x:Static res:Strings.TrayHint}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding HasTray}" />
       <TextBlock Name="NoTrayText" Text="{x:Static res:Strings.NoTray}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !HasTray}" />
 
+      <StackPanel Name="UpdateSection" DataContext="{Binding Update}" Spacing="10">
+        <TextBlock Text="{x:Static res:Strings.UpdateSection}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+        <TextBlock Name="UpdateText" Text="{Binding Text}" TextWrapping="Wrap" />
+        <WrapPanel ItemSpacing="6" LineSpacing="6">
+          <Button Name="CheckButton" Content="{x:Static res:Strings.UpdateCheck}" Command="{Binding CheckCommand}" IsEnabled="{Binding CanCheck}" IsVisible="{Binding CanUpdate}" />
+          <Button Content="{x:Static res:Strings.UpdatePage}" Command="{Binding OpenPageCommand}" />
+        </WrapPanel>
+        <CheckBox Name="CheckBySelfBox" IsChecked="{Binding ChecksByItself}" IsVisible="{Binding CanUpdate}"><TextBlock Text="{x:Static res:Strings.UpdateBySelf}" TextWrapping="Wrap" /></CheckBox>
+        <CheckBox Name="TestVersionsBox" IsChecked="{Binding TestVersions}" IsVisible="{Binding CanUpdate}"><TextBlock Text="{x:Static res:Strings.UpdateTests}" TextWrapping="Wrap" /></CheckBox>
+      </StackPanel>
+
       <TextBlock Text="{x:Static res:Strings.MapSection}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
       <CheckBox IsChecked="{Binding ConstellationBorders}"><TextBlock Text="{x:Static res:Strings.ShowConstellationBorders}" TextWrapping="Wrap" /></CheckBox>
       <CheckBox IsChecked="{Binding TrueSecurity}"><TextBlock Text="{x:Static res:Strings.TrueSecurity}" TextWrapping="Wrap" /></CheckBox>

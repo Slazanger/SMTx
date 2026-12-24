@@ -2274,4 +2274,67 @@
   <data name="AboutLicences" xml:space="preserve">
     <value>许可证</value>
   </data>
+  <data name="UpdateSection" xml:space="preserve">
+    <value>新版本</value>
+  </data>
+  <data name="UpdateUnknown" xml:space="preserve">
+    <value>当前版本为 {0}。</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>正在检查新版本…</value>
+  </data>
+  <data name="UpdateNewest" xml:space="preserve">
+    <value>{0} 已是最新版本。</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>SMTx {0} 已发布。您使用的是 {1}。</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>正在下载 SMTx {0}：{1}%</value>
+  </data>
+  <data name="UpdateReady" xml:space="preserve">
+    <value>SMTx {0} 已下载。您的设置和登录都会保留。</value>
+  </data>
+  <data name="UpdateWaiting" xml:space="preserve">
+    <value>SMTx {0} 将在您退出应用时安装。</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>操作失败：{0}</value>
+  </data>
+  <data name="UpdateNotHere" xml:space="preserve">
+    <value>此副本无法自行更新。新版本请见下载页面。</value>
+  </data>
+  <data name="UpdateCheck" xml:space="preserve">
+    <value>立即检查</value>
+  </data>
+  <data name="UpdatePage" xml:space="preserve">
+    <value>打开下载页面</value>
+  </data>
+  <data name="UpdateBySelf" xml:space="preserve">
+    <value>启动时及每天一次检查新版本（会访问 GitHub）</value>
+  </data>
+  <data name="UpdateTests" xml:space="preserve">
+    <value>也提供测试版本（可能有更多问题）</value>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>下载</value>
+  </data>
+  <data name="UpdateCancel" xml:space="preserve">
+    <value>取消</value>
+  </data>
+  <data name="UpdateNow" xml:space="preserve">
+    <value>立即安装并重启</value>
+  </data>
+  <data name="UpdateAtEnd" xml:space="preserve">
+    <value>退出时安装</value>
+  </data>
+  <data name="UpdateNews" xml:space="preserve">
+    <value>新内容</value>
+  </data>
+  <data name="UpdateLater" xml:space="preserve">
+    <value>稍后</value>
+  </data>
+  <data name="UpdateSkip" xml:space="preserve">
+    <value>跳过此版本</value>
+  </data>
 </root>

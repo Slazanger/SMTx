@@ -19,6 +19,7 @@ using SMTx.App.Settings;
 using SMTx.App.Setup;
 using SMTx.App.Sharing;
 using SMTx.App.Travel;
+using SMTx.App.Updates;
 using SMTx.App.World;
 using SMTx.Map;
 
@@ -34,10 +35,11 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly OverlayService? _overlays;
     private bool _saidTaken;
 
-    public ShellViewModel(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, FleetService fleet, TravelService travel, ScanService scans, OverlayService? overlays, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform)
+    public ShellViewModel(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, FleetService fleet, TravelService travel, ScanService scans, OverlayService? overlays, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform, UpdateService updates)
     {
         (_settings, _overlays) = (settings, overlays);
         Navigation = navigation;
+        Update = new UpdateViewModel(updates, services);
         bool hasLogs = platform.Device.HasFlag(Capabilities.ClientLogs);
         Sources = new SourcesViewModel(live, world, signIn, hasLogs, OpenSetup, () => navigation.ShowPanel(CharactersViewModel.PanelId), text => Notice = text);
         Rewind = new RewindViewModel(situation, live);
@@ -65,8 +67,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 AlertsViewModel.Info(alerts, settings),
                 SetupViewModel.Info(live, settings, services),
                 SharingViewModel.Info(maps, scans, world, settings, services, platform),
-                PreferencesViewModel.Info(settings, platform),
-                AboutViewModel.Info(MainWindowViewModel.ReadVersion(), services),
+                PreferencesViewModel.Info(settings, platform, Update),
+                AboutViewModel.Info(updates.Version, services),
             ],
             platform.Device | (overlays is null ? Capabilities.None : Capabilities.Overlays));
         NeedsSetup = hasLogs && settings.Current.Logs?.IsSetUp != true;
@@ -156,6 +158,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     public FindViewModel Find { get; }
 
+    /// <summary>A newer version of the app.</summary>
+    public UpdateViewModel Update { get; }
+
     /// <summary>The last hour, to look at again.</summary>
     public RewindViewModel Rewind { get; }
 
@@ -198,6 +203,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Panels.Dispose();
         Sources.Dispose();
         Rewind.Dispose();
+        Update.Dispose();
         _actions.Dispose();
         if (_overlays is not null)
         {

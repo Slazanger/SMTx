@@ -7,6 +7,7 @@ using SMTx.App.Overlay;
 using SMTx.App.Panels;
 using SMTx.App.Scans;
 using SMTx.App.Travel;
+using SMTx.App.Updates;
 using SMTx.App.World;
 using SMTx.Map;
 
@@ -60,7 +61,8 @@ public sealed record AppSettings(
     DesktopSettings? Desktop = null,
     LocalSettings? Local = null,
     FleetSettings? Fleet = null,
-    IReadOnlyList<SavedLens>? Lenses = null)
+    IReadOnlyList<SavedLens>? Lenses = null,
+    UpdateSettings? Updates = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 1;

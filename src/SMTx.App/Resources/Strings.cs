@@ -1526,6 +1526,48 @@ public static class Strings
 
     public static string AboutLicences => Get();
 
+    public static string UpdateSection => Get();
+
+    public static string UpdateUnknown => Get();
+
+    public static string UpdateChecking => Get();
+
+    public static string UpdateNewest => Get();
+
+    public static string UpdateAvailable => Get();
+
+    public static string UpdateDownloading => Get();
+
+    public static string UpdateReady => Get();
+
+    public static string UpdateWaiting => Get();
+
+    public static string UpdateFailed => Get();
+
+    public static string UpdateNotHere => Get();
+
+    public static string UpdateCheck => Get();
+
+    public static string UpdatePage => Get();
+
+    public static string UpdateBySelf => Get();
+
+    public static string UpdateTests => Get();
+
+    public static string UpdateDownload => Get();
+
+    public static string UpdateCancel => Get();
+
+    public static string UpdateNow => Get();
+
+    public static string UpdateAtEnd => Get();
+
+    public static string UpdateNews => Get();
+
+    public static string UpdateLater => Get();
+
+    public static string UpdateSkip => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

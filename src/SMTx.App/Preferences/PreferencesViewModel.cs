@@ -7,6 +7,7 @@ using SMTx.App.Live;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
+using SMTx.App.Updates;
 using SMTx.Map;
 
 namespace SMTx.App.Preferences;
@@ -75,10 +76,10 @@ public sealed partial class PreferencesViewModel : PanelViewModel
 {
     private readonly SettingsService _settings;
 
-    public PreferencesViewModel(string id, SettingsService settings, Platform platform)
+    public PreferencesViewModel(string id, SettingsService settings, Platform platform, UpdateViewModel update)
         : base(id)
     {
-        _settings = settings;
+        (_settings, Update) = (settings, update);
         HasLogs = platform.Device.HasFlag(Capabilities.ClientLogs);
         HasTray = platform.Tray is not null;
         MayNotStayOnTop = platform.Overlays?.Support.StaysOnTop == false;
@@ -90,8 +91,10 @@ public sealed partial class PreferencesViewModel : PanelViewModel
         OnDispose(() => settings.Changed -= OnSettingsChanged);
     }
 
-    public static PanelInfo Info(SettingsService settings, Platform platform) => new(
-        "preferences", () => Strings.PanelPreferences, Icons.Preferences, id => new PreferencesViewModel(id, settings, platform));
+    public static PanelInfo Info(SettingsService settings, Platform platform, UpdateViewModel update) => new(
+        "preferences", () => Strings.PanelPreferences, Icons.Preferences, id => new PreferencesViewModel(id, settings, platform, update));
+
+    public UpdateViewModel Update { get; }
 
     public IReadOnlyList<LanguageChoice> Languages { get; }
 

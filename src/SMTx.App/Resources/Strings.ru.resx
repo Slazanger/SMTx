@@ -2274,4 +2274,67 @@
   <data name="AboutLicences" xml:space="preserve">
     <value>Лицензии</value>
   </data>
+  <data name="UpdateSection" xml:space="preserve">
+    <value>Новые версии</value>
+  </data>
+  <data name="UpdateUnknown" xml:space="preserve">
+    <value>Это версия {0}.</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Поиск новой версии…</value>
+  </data>
+  <data name="UpdateNewest" xml:space="preserve">
+    <value>Версия {0} самая новая.</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>Доступна версия SMTx {0}. У вас {1}.</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Загрузка SMTx {0}: {1} %</value>
+  </data>
+  <data name="UpdateReady" xml:space="preserve">
+    <value>SMTx {0} загружен. Настройки и входы сохранятся.</value>
+  </data>
+  <data name="UpdateWaiting" xml:space="preserve">
+    <value>SMTx {0} будет установлен при выходе из программы.</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>Не получилось: {0}</value>
+  </data>
+  <data name="UpdateNotHere" xml:space="preserve">
+    <value>Эта копия не может обновляться сама. Новые версии есть на странице загрузки.</value>
+  </data>
+  <data name="UpdateCheck" xml:space="preserve">
+    <value>Проверить сейчас</value>
+  </data>
+  <data name="UpdatePage" xml:space="preserve">
+    <value>Открыть страницу загрузки</value>
+  </data>
+  <data name="UpdateBySelf" xml:space="preserve">
+    <value>Проверять новые версии при запуске и раз в день. Запрос идёт на GitHub.</value>
+  </data>
+  <data name="UpdateTests" xml:space="preserve">
+    <value>Предлагать и тестовые версии, в которых может быть больше ошибок</value>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>Загрузить</value>
+  </data>
+  <data name="UpdateCancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="UpdateNow" xml:space="preserve">
+    <value>Установить и перезапустить сейчас</value>
+  </data>
+  <data name="UpdateAtEnd" xml:space="preserve">
+    <value>Установить при выходе</value>
+  </data>
+  <data name="UpdateNews" xml:space="preserve">
+    <value>Что нового</value>
+  </data>
+  <data name="UpdateLater" xml:space="preserve">
+    <value>Позже</value>
+  </data>
+  <data name="UpdateSkip" xml:space="preserve">
+    <value>Пропустить эту версию</value>
+  </data>
 </root>

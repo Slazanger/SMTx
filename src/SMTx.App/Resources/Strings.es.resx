@@ -2274,4 +2274,67 @@
   <data name="AboutLicences" xml:space="preserve">
     <value>Licencias</value>
   </data>
+  <data name="UpdateSection" xml:space="preserve">
+    <value>Versiones nuevas</value>
+  </data>
+  <data name="UpdateUnknown" xml:space="preserve">
+    <value>Esta es la versión {0}.</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Buscando una versión nueva…</value>
+  </data>
+  <data name="UpdateNewest" xml:space="preserve">
+    <value>La versión {0} es la más reciente.</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>SMTx {0} está disponible. Tienes la {1}.</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Descargando SMTx {0}: {1} %</value>
+  </data>
+  <data name="UpdateReady" xml:space="preserve">
+    <value>SMTx {0} se ha descargado. Tus ajustes e inicios de sesión se conservan.</value>
+  </data>
+  <data name="UpdateWaiting" xml:space="preserve">
+    <value>SMTx {0} se instalará cuando salgas de la aplicación.</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>No ha funcionado: {0}</value>
+  </data>
+  <data name="UpdateNotHere" xml:space="preserve">
+    <value>Esta copia no puede actualizarse sola. Las versiones nuevas están en la página de descargas.</value>
+  </data>
+  <data name="UpdateCheck" xml:space="preserve">
+    <value>Buscar ahora</value>
+  </data>
+  <data name="UpdatePage" xml:space="preserve">
+    <value>Abrir la página de descargas</value>
+  </data>
+  <data name="UpdateBySelf" xml:space="preserve">
+    <value>Buscar versiones nuevas al iniciar y una vez al día. Se consulta a GitHub.</value>
+  </data>
+  <data name="UpdateTests" xml:space="preserve">
+    <value>Ofrecer también versiones de prueba, que pueden tener más fallos</value>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>Descargar</value>
+  </data>
+  <data name="UpdateCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="UpdateNow" xml:space="preserve">
+    <value>Instalar y reiniciar ahora</value>
+  </data>
+  <data name="UpdateAtEnd" xml:space="preserve">
+    <value>Instalar al salir</value>
+  </data>
+  <data name="UpdateNews" xml:space="preserve">
+    <value>Novedades</value>
+  </data>
+  <data name="UpdateLater" xml:space="preserve">
+    <value>Más tarde</value>
+  </data>
+  <data name="UpdateSkip" xml:space="preserve">
+    <value>Omitir esta versión</value>
+  </data>
 </root>

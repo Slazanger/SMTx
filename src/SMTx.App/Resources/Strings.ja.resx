@@ -2274,4 +2274,67 @@
   <data name="AboutLicences" xml:space="preserve">
     <value>ライセンス</value>
   </data>
+  <data name="UpdateSection" xml:space="preserve">
+    <value>新しいバージョン</value>
+  </data>
+  <data name="UpdateUnknown" xml:space="preserve">
+    <value>このバージョンは {0} です。</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>新しいバージョンを確認しています…</value>
+  </data>
+  <data name="UpdateNewest" xml:space="preserve">
+    <value>バージョン {0} は最新です。</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>SMTx {0} が利用できます。現在のバージョンは {1} です。</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>SMTx {0} をダウンロード中: {1}%</value>
+  </data>
+  <data name="UpdateReady" xml:space="preserve">
+    <value>SMTx {0} のダウンロードが完了しました。設定とサインインはそのまま残ります。</value>
+  </data>
+  <data name="UpdateWaiting" xml:space="preserve">
+    <value>SMTx {0} はアプリの終了時にインストールされます。</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>うまくいきませんでした: {0}</value>
+  </data>
+  <data name="UpdateNotHere" xml:space="preserve">
+    <value>このコピーは自動更新できません。新しいバージョンはダウンロードページにあります。</value>
+  </data>
+  <data name="UpdateCheck" xml:space="preserve">
+    <value>今すぐ確認</value>
+  </data>
+  <data name="UpdatePage" xml:space="preserve">
+    <value>ダウンロードページを開く</value>
+  </data>
+  <data name="UpdateBySelf" xml:space="preserve">
+    <value>起動時と1日1回、新しいバージョンを確認する (GitHub に問い合わせます)</value>
+  </data>
+  <data name="UpdateTests" xml:space="preserve">
+    <value>テスト版も案内する (不具合が多い場合があります)</value>
+  </data>
+  <data name="UpdateDownload" xml:space="preserve">
+    <value>ダウンロード</value>
+  </data>
+  <data name="UpdateCancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="UpdateNow" xml:space="preserve">
+    <value>今すぐインストールして再起動</value>
+  </data>
+  <data name="UpdateAtEnd" xml:space="preserve">
+    <value>終了時にインストール</value>
+  </data>
+  <data name="UpdateNews" xml:space="preserve">
+    <value>変更点</value>
+  </data>
+  <data name="UpdateLater" xml:space="preserve">
+    <value>後で</value>
+  </data>
+  <data name="UpdateSkip" xml:space="preserve">
+    <value>このバージョンをスキップ</value>
+  </data>
 </root>

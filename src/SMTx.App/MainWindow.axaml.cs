@@ -38,6 +38,7 @@ public sealed partial class MainWindow : Window
         Topmost = Behaviour.OnTop;
         settings.Changed += _ => Topmost = Behaviour.OnTop;
         settings.Failed += text => Dispatcher.UIThread.Post(() => model.Notify(text));
+        model.QuitRequested += Quit;
         model.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName == nameof(MainWindowViewModel.Shell))

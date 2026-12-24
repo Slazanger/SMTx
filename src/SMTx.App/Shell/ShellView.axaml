@@ -66,6 +66,18 @@
           <SelectableTextBlock Name="NoticeText" Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center" />
         </DockPanel>
       </Border>
+      <Border Name="UpdateBar" DockPanel.Dock="Top" Padding="12,6" Background="{DynamicResource SystemControlBackgroundListLowBrush}" DataContext="{Binding Update}" IsVisible="{Binding IsOffered}">
+        <WrapPanel ItemSpacing="8" LineSpacing="4">
+          <TextBlock Name="UpdateBarText" Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+          <Button Name="DownloadButton" Content="{x:Static res:Strings.UpdateDownload}" Command="{Binding DownloadCommand}" IsVisible="{Binding CanDownload}" />
+          <Button Name="CancelButton" Content="{x:Static res:Strings.UpdateCancel}" Command="{Binding CancelCommand}" IsVisible="{Binding IsDownloading}" />
+          <Button Name="InstallButton" Content="{x:Static res:Strings.UpdateNow}" Command="{Binding InstallNowCommand}" IsVisible="{Binding IsReady}" />
+          <Button Name="InstallAtEndButton" Content="{x:Static res:Strings.UpdateAtEnd}" Command="{Binding InstallAtEndCommand}" IsVisible="{Binding IsReady}" />
+          <Button Content="{x:Static res:Strings.UpdateNews}" Command="{Binding OpenPageCommand}" IsVisible="{Binding HasNews}" />
+          <Button Name="LaterButton" Content="{x:Static res:Strings.UpdateLater}" Command="{Binding LaterCommand}" />
+          <Button Name="SkipButton" Content="{x:Static res:Strings.UpdateSkip}" Command="{Binding SkipCommand}" IsVisible="{Binding CanDownload}" />
+        </WrapPanel>
+      </Border>
       <!-- Above the state of the sources, so that it is always clear that the map is not of now. -->
       <Border Name="RewindBar" DockPanel.Dock="Bottom" Padding="12,4" Background="{DynamicResource SystemControlBackgroundListLowBrush}" DataContext="{Binding Rewind}" IsVisible="{Binding IsOpen}">
         <DockPanel>
