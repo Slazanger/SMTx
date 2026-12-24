@@ -14,6 +14,8 @@
   <ItemGroup>
     <EmbeddedResource Include="../../data/map.json" LogicalName="map.json" />
     <EmbeddedResource Include="../../data/ships.json" LogicalName="ships.json" />
+    <EmbeddedResource Include="../../LICENSE" LogicalName="licences/LICENSE" />
+    <EmbeddedResource Include="../../licences/components.json;../../licences/texts/*.txt" LogicalName="licences/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

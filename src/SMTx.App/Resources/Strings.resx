@@ -2250,4 +2250,28 @@
   <data name="OtherCopySilent" xml:space="preserve">
     <value>SMTx is already running, but does not answer. Close it first: in the tray, or with the task manager of your system. Then start it again.</value>
   </data>
+  <data name="PanelAbout" xml:space="preserve">
+    <value>About and licences</value>
+  </data>
+  <data name="AboutIntroduction" xml:space="preserve">
+    <value>A live map and intel companion for EVE Online. Free and open source, under the MIT licence.</value>
+  </data>
+  <data name="AboutReport" xml:space="preserve">
+    <value>Report a problem</value>
+  </data>
+  <data name="AboutCopyDetails" xml:space="preserve">
+    <value>Copy details for a report</value>
+  </data>
+  <data name="AboutCopied" xml:space="preserve">
+    <value>Copied. Paste it into your report.</value>
+  </data>
+  <data name="AboutReportHint" xml:space="preserve">
+    <value>The details are the version of the app, the system and the language. Nothing about you or your characters is in them.</value>
+  </data>
+  <data name="AboutHome" xml:space="preserve">
+    <value>Home page</value>
+  </data>
+  <data name="AboutLicences" xml:space="preserve">
+    <value>Licences</value>
+  </data>
 </root>

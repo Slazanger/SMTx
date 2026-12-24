@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:about="using:SMTx.App.About"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.About.AboutView"
+             x:DataType="about:AboutViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="12" Spacing="10" MaxWidth="760" HorizontalAlignment="Stretch">
+      <SelectableTextBlock Name="TitleText" Classes="large" Text="{Binding Title}" TextWrapping="Wrap" />
+      <TextBlock Text="{x:Static res:Strings.AboutIntroduction}" TextWrapping="Wrap" />
+      <WrapPanel ItemSpacing="6" LineSpacing="6">
+        <Button Name="ReportButton" Content="{x:Static res:Strings.AboutReport}" Command="{Binding ReportCommand}" />
+        <Button Name="DetailsButton" Content="{x:Static res:Strings.AboutCopyDetails}" Command="{Binding CopyDetailsCommand}" />
+        <Button Content="{x:Static res:Strings.AboutHome}" Command="{Binding OpenHomeCommand}" />
+      </WrapPanel>
+      <SelectableTextBlock Name="MessageText" Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Text="{x:Static res:Strings.AboutReportHint}" TextWrapping="Wrap" Opacity="0.7" />
+
+      <TextBlock Text="{x:Static res:Strings.AboutLicences}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <ComboBox Name="LicenceBox" ItemsSource="{Binding Licences}" SelectedItem="{Binding Licence}" DisplayMemberBinding="{Binding Name}"
+                HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.AboutLicences}" />
+      <SelectableTextBlock Text="{Binding Licence.Licence}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <SelectableTextBlock Name="LicenceText" Text="{Binding Licence.Text}" TextWrapping="Wrap" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

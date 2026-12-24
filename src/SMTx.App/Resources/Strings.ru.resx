@@ -2250,4 +2250,28 @@
   <data name="OtherCopySilent" xml:space="preserve">
     <value>SMTx уже запущен, но не отвечает. Сначала закройте его через область уведомлений или диспетчер задач системы, а затем запустите снова.</value>
   </data>
+  <data name="PanelAbout" xml:space="preserve">
+    <value>О программе и лицензии</value>
+  </data>
+  <data name="AboutIntroduction" xml:space="preserve">
+    <value>Живая карта и помощник по разведданным для EVE Online. Бесплатно, с открытым кодом, по лицензии MIT.</value>
+  </data>
+  <data name="AboutReport" xml:space="preserve">
+    <value>Сообщить о проблеме</value>
+  </data>
+  <data name="AboutCopyDetails" xml:space="preserve">
+    <value>Скопировать сведения для отчёта</value>
+  </data>
+  <data name="AboutCopied" xml:space="preserve">
+    <value>Скопировано. Вставьте это в свой отчёт.</value>
+  </data>
+  <data name="AboutReportHint" xml:space="preserve">
+    <value>В сведениях только версия приложения, система и язык. О вас и ваших персонажах там ничего нет.</value>
+  </data>
+  <data name="AboutHome" xml:space="preserve">
+    <value>Страница проекта</value>
+  </data>
+  <data name="AboutLicences" xml:space="preserve">
+    <value>Лицензии</value>
+  </data>
 </root>

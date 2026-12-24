@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="../../tools/SMTx.Build/SMTx.Build.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The tool needs nothing of the app, so neither do its tests. -->
+    <Compile Remove="../Shared/ShippedMap.cs" />
+  </ItemGroup>
+
+</Project>

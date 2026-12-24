@@ -1510,6 +1510,22 @@ public static class Strings
 
     public static string OtherCopySilent => Get();
 
+    public static string PanelAbout => Get();
+
+    public static string AboutIntroduction => Get();
+
+    public static string AboutReport => Get();
+
+    public static string AboutCopyDetails => Get();
+
+    public static string AboutCopied => Get();
+
+    public static string AboutReportHint => Get();
+
+    public static string AboutHome => Get();
+
+    public static string AboutLicences => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

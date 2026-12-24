@@ -2250,4 +2250,28 @@
   <data name="OtherCopySilent" xml:space="preserve">
     <value>SMTx 已在运行，但没有响应。请先从托盘或系统的任务管理器中将其关闭，然后重新启动。</value>
   </data>
+  <data name="PanelAbout" xml:space="preserve">
+    <value>关于与许可证</value>
+  </data>
+  <data name="AboutIntroduction" xml:space="preserve">
+    <value>EVE Online 的实时地图与情报助手。免费开源，采用 MIT 许可证。</value>
+  </data>
+  <data name="AboutReport" xml:space="preserve">
+    <value>报告问题</value>
+  </data>
+  <data name="AboutCopyDetails" xml:space="preserve">
+    <value>复制报告所需信息</value>
+  </data>
+  <data name="AboutCopied" xml:space="preserve">
+    <value>已复制。请粘贴到您的报告中。</value>
+  </data>
+  <data name="AboutReportHint" xml:space="preserve">
+    <value>信息仅包括应用版本、系统和语言，不含任何关于您或您角色的内容。</value>
+  </data>
+  <data name="AboutHome" xml:space="preserve">
+    <value>项目主页</value>
+  </data>
+  <data name="AboutLicences" xml:space="preserve">
+    <value>许可证</value>
+  </data>
 </root>

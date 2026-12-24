@@ -8,6 +8,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/SMTx.App.Tests/SMTx.App.Tests.csproj" />
+    <Project Path="tests/SMTx.Build.Tests/SMTx.Build.Tests.csproj" />
     <Project Path="tests/SMTx.Core.Tests/SMTx.Core.Tests.csproj" />
     <Project Path="tests/SMTx.DataGen.Tests/SMTx.DataGen.Tests.csproj" />
     <Project Path="tests/SMTx.Desktop.Tests/SMTx.Desktop.Tests.csproj" />

@@ -1,0 +1,88 @@
+[
+  {
+    "name": ".NET runtime",
+    "licence": "MIT",
+    "url": "https://github.com/dotnet/runtime",
+    "notice": "Copyright (c) .NET Foundation and Contributors. All rights reserved.",
+    "packages": ["runtimepack.Microsoft.NETCore.App.Runtime.*"],
+    "texts": ["MIT.txt", "dotnet-third-party.txt"]
+  },
+  {
+    "name": "Avalonia",
+    "licence": "MIT",
+    "url": "https://github.com/AvaloniaUI/Avalonia",
+    "notice": "Copyright 2013-2026 © The AvaloniaUI Project",
+    "packages": ["Avalonia", "Avalonia.*"],
+    "texts": ["MIT.txt"]
+  },
+  {
+    "name": "ANGLE (Windows)",
+    "licence": "BSD-3-Clause",
+    "url": "https://chromium.googlesource.com/angle/angle",
+    "packages": ["Avalonia.Angle.Windows.Natives"],
+    "texts": ["angle.txt"]
+  },
+  {
+    "name": "Dock",
+    "licence": "MIT",
+    "url": "https://github.com/wieslawsoltes/Dock",
+    "notice": "Copyright © Wiesław Šoltés 2026",
+    "packages": ["Dock.*"],
+    "texts": ["MIT.txt"]
+  },
+  {
+    "name": "MVVM Toolkit",
+    "licence": "MIT",
+    "url": "https://github.com/CommunityToolkit/dotnet",
+    "notice": "Copyright © .NET Foundation and Contributors. All rights reserved.",
+    "packages": ["CommunityToolkit.Mvvm"],
+    "texts": ["MIT.txt", "mvvm-third-party.txt"]
+  },
+  {
+    "name": "SkiaSharp and HarfBuzzSharp, with Skia and HarfBuzz",
+    "licence": "MIT, and others for the parts inside",
+    "url": "https://github.com/mono/SkiaSharp",
+    "packages": ["SkiaSharp", "SkiaSharp.*", "HarfBuzzSharp", "HarfBuzzSharp.*"],
+    "texts": ["skiasharp.txt", "skia-third-party.txt"]
+  },
+  {
+    "name": "MicroCom",
+    "licence": "MIT",
+    "url": "https://github.com/kekekeks/MicroCom",
+    "notice": "Copyright 2021 © Nikita Tsukanov",
+    "packages": ["MicroCom.Runtime"],
+    "texts": ["MIT.txt"]
+  },
+  {
+    "name": "Tmds.DBus.Protocol",
+    "licence": "MIT",
+    "url": "https://github.com/tmds/Tmds.DBus",
+    "notice": "Copyright Tom Deseyn",
+    "packages": ["Tmds.DBus.Protocol"],
+    "texts": ["MIT.txt"]
+  },
+  {
+    "name": "EVE Online: map, ships, names and live data",
+    "licence": "CCP Developer License Agreement",
+    "url": "https://developers.eveonline.com/license-agreement",
+    "notice": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf.\n\nThe map data in this app was made from CCP's static data export. Live data comes from CCP's API (ESI). CCP does not endorse this app and is not affiliated with it.",
+    "packages": [],
+    "texts": []
+  },
+  {
+    "name": "zKillboard",
+    "licence": "Data asked for while the app runs. None of it is shipped",
+    "url": "https://zkillboard.com/",
+    "notice": "Kills and the records of pilots come from zKillboard. It does not endorse this app and is not affiliated with it.",
+    "packages": [],
+    "texts": []
+  },
+  {
+    "name": "EVE-Scout",
+    "licence": "Data asked for while the app runs. None of it is shipped",
+    "url": "https://www.eve-scout.com/",
+    "notice": "Wormhole connections and storms come from EVE-Scout. It does not endorse this app and is not affiliated with it.",
+    "packages": [],
+    "texts": []
+  }
+]

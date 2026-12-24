@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SMTx.App.About;
 using SMTx.App.Alerts;
 using SMTx.App.Characters;
 using SMTx.App.Details;
@@ -65,6 +66,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 SetupViewModel.Info(live, settings, services),
                 SharingViewModel.Info(maps, scans, world, settings, services, platform),
                 PreferencesViewModel.Info(settings, platform),
+                AboutViewModel.Info(MainWindowViewModel.ReadVersion(), services),
             ],
             platform.Device | (overlays is null ? Capabilities.None : Capabilities.Overlays));
         NeedsSetup = hasLogs && settings.Current.Logs?.IsSetUp != true;

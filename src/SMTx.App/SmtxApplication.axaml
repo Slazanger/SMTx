@@ -12,6 +12,7 @@
              xmlns:alerts="using:SMTx.App.Alerts"
              xmlns:setup="using:SMTx.App.Setup"
              xmlns:overlay="using:SMTx.App.Overlay"
+             xmlns:about="using:SMTx.App.About"
              xmlns:prefs="using:SMTx.App.Preferences"
              xmlns:travel="using:SMTx.App.Travel"
              xmlns:scans="using:SMTx.App.Scans"
@@ -41,6 +42,7 @@
     <DataTemplate DataType="log:GameLogViewModel"><log:GameLogView /></DataTemplate>
     <DataTemplate DataType="alerts:AlertsViewModel"><alerts:AlertsView /></DataTemplate>
     <DataTemplate DataType="setup:SetupViewModel"><setup:SetupView /></DataTemplate>
+    <DataTemplate DataType="about:AboutViewModel"><about:AboutView /></DataTemplate>
     <DataTemplate DataType="prefs:PreferencesViewModel"><prefs:PreferencesView /></DataTemplate>
   </Application.DataTemplates>
   <Application.Styles>

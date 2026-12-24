@@ -2250,4 +2250,28 @@
   <data name="OtherCopySilent" xml:space="preserve">
     <value>SMTx läuft schon, antwortet aber nicht. Schließe es zuerst: im Infobereich oder mit dem Task-Manager deines Systems. Starte es dann neu.</value>
   </data>
+  <data name="PanelAbout" xml:space="preserve">
+    <value>Über SMTx und Lizenzen</value>
+  </data>
+  <data name="AboutIntroduction" xml:space="preserve">
+    <value>Eine Live-Karte mit Intel für EVE Online. Kostenlos und quelloffen, unter der MIT-Lizenz.</value>
+  </data>
+  <data name="AboutReport" xml:space="preserve">
+    <value>Problem melden</value>
+  </data>
+  <data name="AboutCopyDetails" xml:space="preserve">
+    <value>Angaben für eine Meldung kopieren</value>
+  </data>
+  <data name="AboutCopied" xml:space="preserve">
+    <value>Kopiert. Füge es in deine Meldung ein.</value>
+  </data>
+  <data name="AboutReportHint" xml:space="preserve">
+    <value>Die Angaben sind die Version der App, das System und die Sprache. Über dich oder deine Charaktere steht nichts darin.</value>
+  </data>
+  <data name="AboutHome" xml:space="preserve">
+    <value>Projektseite</value>
+  </data>
+  <data name="AboutLicences" xml:space="preserve">
+    <value>Lizenzen</value>
+  </data>
 </root>

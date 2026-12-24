@@ -2250,4 +2250,28 @@
   <data name="OtherCopySilent" xml:space="preserve">
     <value>SMTx ya está en marcha, pero no responde. Ciérralo primero, desde la bandeja o con el administrador de tareas del sistema. Después ábrelo de nuevo.</value>
   </data>
+  <data name="PanelAbout" xml:space="preserve">
+    <value>Acerca de y licencias</value>
+  </data>
+  <data name="AboutIntroduction" xml:space="preserve">
+    <value>Un mapa en directo con intel para EVE Online. Gratuito y de código abierto, con licencia MIT.</value>
+  </data>
+  <data name="AboutReport" xml:space="preserve">
+    <value>Informar de un problema</value>
+  </data>
+  <data name="AboutCopyDetails" xml:space="preserve">
+    <value>Copiar los datos para un informe</value>
+  </data>
+  <data name="AboutCopied" xml:space="preserve">
+    <value>Copiado. Pégalo en tu informe.</value>
+  </data>
+  <data name="AboutReportHint" xml:space="preserve">
+    <value>Los datos son la versión de la aplicación, el sistema y el idioma. No contienen nada sobre ti ni sobre tus personajes.</value>
+  </data>
+  <data name="AboutHome" xml:space="preserve">
+    <value>Página del proyecto</value>
+  </data>
+  <data name="AboutLicences" xml:space="preserve">
+    <value>Licencias</value>
+  </data>
 </root>

@@ -2250,4 +2250,28 @@
   <data name="OtherCopySilent" xml:space="preserve">
     <value>SMTx はすでに起動していますが、応答しません。先にトレイまたはシステムのタスクマネージャーから終了し、もう一度起動してください。</value>
   </data>
+  <data name="PanelAbout" xml:space="preserve">
+    <value>このアプリとライセンス</value>
+  </data>
+  <data name="AboutIntroduction" xml:space="preserve">
+    <value>EVE Online のライブマップとインテルのツールです。MIT ライセンスの無料オープンソースソフトウェアです。</value>
+  </data>
+  <data name="AboutReport" xml:space="preserve">
+    <value>問題を報告</value>
+  </data>
+  <data name="AboutCopyDetails" xml:space="preserve">
+    <value>報告用の情報をコピー</value>
+  </data>
+  <data name="AboutCopied" xml:space="preserve">
+    <value>コピーしました。報告に貼り付けてください。</value>
+  </data>
+  <data name="AboutReportHint" xml:space="preserve">
+    <value>含まれるのはアプリのバージョン、システム、言語だけです。あなたやキャラクターに関する情報は含まれません。</value>
+  </data>
+  <data name="AboutHome" xml:space="preserve">
+    <value>プロジェクトのページ</value>
+  </data>
+  <data name="AboutLicences" xml:space="preserve">
+    <value>ライセンス</value>
+  </data>
 </root>
