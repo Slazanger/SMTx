@@ -60,7 +60,6 @@ about it. No file was really signed.
 
 ## Licences: what is still open
 
-- **Avalonia** ships no notices for the code of others inside it. Its repository may have some (`NOTICE.md`), which was not fetched.
 - **The updater that Velopack adds** (`Update.exe`) has code of others too, and Velopack lists none for it.
 - **The AppImage runtime** contains libfuse, which is under the LGPL. The notice names it with links. Whether that is enough for a program that contains it, the project does not say.
 

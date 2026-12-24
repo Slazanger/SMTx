@@ -9,11 +9,11 @@
   },
   {
     "name": "Avalonia",
-    "licence": "MIT",
+    "licence": "MIT, and others for the parts inside",
     "url": "https://github.com/AvaloniaUI/Avalonia",
     "notice": "Copyright 2013-2026 © The AvaloniaUI Project",
     "packages": ["Avalonia", "Avalonia.*"],
-    "texts": ["MIT.txt"]
+    "texts": ["MIT.txt", "avalonia-third-party.txt"]
   },
   {
     "name": "ANGLE (Windows)",

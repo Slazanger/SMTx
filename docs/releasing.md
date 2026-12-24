@@ -13,6 +13,8 @@ The [Release workflow](../.github/workflows/release.yml) makes every package fro
 
 A version that was published must never be changed. If it is bad, publish a higher one: apps do not go back by themselves.
 
+After moving to a newer Avalonia, copy its `NOTICE.md` from GitHub to `licences/texts/avalonia-third-party.txt` again (now from 12.2.2): its packages do not contain it.
+
 ## Before the first one
 
 - [ ] The secret `SMTX_CLIENT_ID` with the client ID of the application at EVE. A release is refused without it.
