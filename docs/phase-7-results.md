@@ -69,7 +69,8 @@ The beta begins without signatures (decided on 24 December 2026). [What certific
 
 The code stays private (decided on 24 December 2026). So the app no longer calls itself open source, and gives the public repository `Slazanger/SMTx-releases` as its address to EVE's servers and others.
 
+The setup keeps putting a shortcut on the desktop as well as in the start menu (decided on 24 December 2026).
+
 ## Questions
 
 1. Add the secret `SMTX_CLIENT_ID` on GitHub?
-2. The setup puts a shortcut on the desktop as well as in the start menu. Keep it?
