@@ -24,7 +24,7 @@ After moving to a newer Avalonia, copy its `NOTICE.md` from GitHub to `licences/
       It runs out on the day you choose, and then the last step of the workflow fails until there is a new one. It is never in the app.
 - [ ] A change to `release-site` here has to be copied there by hand.
 - [ ] Two-factor sign-in for everybody who can publish. Whoever can publish a release can run a program on every player's computer.
-- [ ] Certificates, or a decision to begin without.
+- [x] Certificates, or a decision to begin without: the beta begins without (24 December 2026).
 
 ## Signing
 
