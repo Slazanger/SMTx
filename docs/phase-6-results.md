@@ -55,8 +55,9 @@ The longest single rebuild was 53 ms, against 40 in phase 5. It happens once, at
 
 ## Seen in the real app
 
-The Release app on Windows, with live data: the panels for hubs, fleet, sharing, signatures, conflicts and sovereignty side by side, real storms on the map and in the list, the legend button and saved views, and minimising and
-closing to the tray. Every new panel was also drawn at the width of a phone with made-up data, and the overview of regions with made-up standings.
+The Release app on Windows, with live data: the panels for hubs, fleet, sharing, signatures, conflicts and sovereignty side by side, real storms on the map and in the list, the made-up session of `fake-session`
+on the map, and minimising and closing to the tray. Filled with made-up data, the panels were drawn by tests at the width of a phone, and so were the legend and the overview of regions with standings. That the legend and the saved
+views open with a click is tested, not seen.
 
 ## Found by comparing it with SMT
 

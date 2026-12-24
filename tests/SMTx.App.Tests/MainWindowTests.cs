@@ -364,6 +364,26 @@ public sealed class MainWindowTests
         Assert.True(done());
     }
 
+    [AvaloniaTheory]
+    [InlineData("LegendButton")]
+    [InlineData("OwnButton")]
+    public async Task The_buttons_of_the_map_open_with_a_click(string name)
+    {
+        var (window, main) = Open();
+        await main.LoadAsync(ShippedMapData.Load, TestContext.Current.CancellationToken);
+        Dispatcher.UIThread.RunJobs();
+        var button = window.GetVisualDescendants().OfType<Button>().Single(button => button.Name == name);
+        var place = button.TranslatePoint(new(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
+
+        window.MouseDown(place, MouseButton.Left);
+        window.MouseUp(place, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.True(button.Flyout!.IsOpen);
+        Assert.True(((Control)((Flyout)button.Flyout).Content!).Bounds.Height > 50);
+        window.Close();
+    }
+
     private (MainWindow Window, MainWindowViewModel Main) Open(string language = "en")
     {
         _settings.Change(s => s with { Language = language });
