@@ -1,6 +1,6 @@
 # 0017: Workspaces are fixed presets, and a change makes it the player's own
 
-Status: Accepted
+Status: Accepted, partly changed by [0018](0018-workspaces-of-the-player.md)
 Date: 2026-12-26
 
 ## Context

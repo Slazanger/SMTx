@@ -10,17 +10,6 @@ internal sealed class DockTree(Factory factory, PanelSet panels)
 {
     private readonly List<IDockWindow> _windows = [];
 
-    /// <summary>The layout of a new installation.</summary>
-    public static SavedLayout Default { get; } = new(new SavedArea(AreaKind.Row, Areas:
-    [
-        new SavedArea(AreaKind.Tabs, 0.77, Panels: ["map", "regions"], Front: "map", IsMain: true),
-        new SavedArea(AreaKind.Column, 0.23, Areas:
-        [
-            new SavedArea(AreaKind.Tabs, 0.5, Panels: ["details"], Front: "details"),
-            new SavedArea(AreaKind.Tabs, 0.5, Panels: ["intel", "kills", "camps", "game-log"], Front: "intel"),
-        ]),
-    ]));
-
     /// <summary>Makes everything in the main window. Follow it with <see cref="AddWindows"/>.</summary>
     public IRootDock Build(SavedLayout layout)
     {
@@ -96,7 +85,7 @@ internal sealed class DockTree(Factory factory, PanelSet panels)
             }
         }
 
-        return new SavedLayout(Capture(root, 1) ?? Default.Main, windows, folded);
+        return new SavedLayout(Capture(root, 1) ?? SavedLayout.Default.Main, windows, folded);
 
         void AddFolds(IList<IDockable>? dockables, WindowEdge edge) =>
             folded.AddRange((dockables ?? []).OfType<IPanelDockable>().Select(dockable => new SavedFold(dockable.Panel.Id, edge)));

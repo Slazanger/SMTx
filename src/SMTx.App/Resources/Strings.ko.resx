@@ -2544,6 +2544,36 @@
   <data name="WorkspaceCustomHint" xml:space="preserve">
     <value>모두 직접 설정</value>
   </data>
+  <data name="Workspaces" xml:space="preserve">
+    <value>작업 공간</value>
+  </data>
+  <data name="WorkspaceOwnHint" xml:space="preserve">
+    <value>직접 추가한 작업 공간</value>
+  </data>
+  <data name="WorkspaceNew" xml:space="preserve">
+    <value>새 작업 공간으로 복사</value>
+  </data>
+  <data name="WorkspaceNewName" xml:space="preserve">
+    <value>내 작업 공간</value>
+  </data>
+  <data name="WorkspaceTake" xml:space="preserve">
+    <value>화면에 있는 내용 사용</value>
+  </data>
+  <data name="WorkspaceReset" xml:space="preserve">
+    <value>원래대로 되돌리기</value>
+  </data>
+  <data name="WorkspaceChanged" xml:space="preserve">
+    <value>이 작업 공간을 변경했습니다.</value>
+  </data>
+  <data name="WorkspaceArrange" xml:space="preserve">
+    <value>배치하려면 화면에서 패널을 옮기세요. 그런 다음 여기에서 이 작업 공간을 선택하고 “{0}”을(를) 누르세요.</value>
+  </data>
+  <data name="WorkspaceLayers" xml:space="preserve">
+    <value>지도에 표시할 항목</value>
+  </data>
+  <data name="WorkspaceRange" xml:space="preserve">
+    <value>내 함선이 점프로 닿는 범위</value>
+  </data>
   <data name="IntelModeCompact" xml:space="preserve">
     <value>간단히</value>
   </data>

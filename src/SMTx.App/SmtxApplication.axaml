@@ -14,6 +14,7 @@
              xmlns:setup="using:SMTx.App.Setup"
              xmlns:overlay="using:SMTx.App.Overlay"
              xmlns:about="using:SMTx.App.About"
+             xmlns:spaces="using:SMTx.App.Workspaces"
              xmlns:options="using:SMTx.App.Options"
              xmlns:travel="using:SMTx.App.Travel"
              xmlns:scans="using:SMTx.App.Scans"
@@ -59,6 +60,7 @@
     <DataTemplate DataType="about:LicencesViewModel"><about:LicencesView /></DataTemplate>
     <DataTemplate DataType="options:GeneralOptionsViewModel"><options:GeneralOptionsView /></DataTemplate>
     <DataTemplate DataType="options:MapOptionsViewModel"><options:MapOptionsView /></DataTemplate>
+    <DataTemplate DataType="spaces:WorkspaceOptionsViewModel"><spaces:WorkspaceOptionsView /></DataTemplate>
     <DataTemplate DataType="options:ColourOptionsViewModel"><options:ColourOptionsView /></DataTemplate>
     <DataTemplate DataType="world:KillOptionsViewModel"><world:KillOptionsView /></DataTemplate>
     <DataTemplate DataType="world:SovereigntyOptionsViewModel"><world:SovereigntyOptionsView /></DataTemplate>

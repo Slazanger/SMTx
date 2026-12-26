@@ -2544,6 +2544,36 @@
   <data name="WorkspaceCustomHint" xml:space="preserve">
     <value>Entirely as you set it up</value>
   </data>
+  <data name="Workspaces" xml:space="preserve">
+    <value>Workspaces</value>
+  </data>
+  <data name="WorkspaceOwnHint" xml:space="preserve">
+    <value>A workspace that you added</value>
+  </data>
+  <data name="WorkspaceNew" xml:space="preserve">
+    <value>Copy as a new workspace</value>
+  </data>
+  <data name="WorkspaceNewName" xml:space="preserve">
+    <value>My workspace</value>
+  </data>
+  <data name="WorkspaceTake" xml:space="preserve">
+    <value>Use what is on the screen</value>
+  </data>
+  <data name="WorkspaceReset" xml:space="preserve">
+    <value>Back to the original</value>
+  </data>
+  <data name="WorkspaceChanged" xml:space="preserve">
+    <value>You have changed this workspace.</value>
+  </data>
+  <data name="WorkspaceArrange" xml:space="preserve">
+    <value>To arrange them, move the panels on the screen. Then choose this workspace here and press “{0}”.</value>
+  </data>
+  <data name="WorkspaceLayers" xml:space="preserve">
+    <value>Shown on the maps</value>
+  </data>
+  <data name="WorkspaceRange" xml:space="preserve">
+    <value>What my ship reaches by jumping</value>
+  </data>
   <data name="IntelModeCompact" xml:space="preserve">
     <value>Compact</value>
   </data>

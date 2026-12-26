@@ -1697,6 +1697,26 @@ public static class Strings
 
     public static string WorkspaceCustomHint => Get();
 
+    public static string Workspaces => Get();
+
+    public static string WorkspaceOwnHint => Get();
+
+    public static string WorkspaceNew => Get();
+
+    public static string WorkspaceNewName => Get();
+
+    public static string WorkspaceTake => Get();
+
+    public static string WorkspaceReset => Get();
+
+    public static string WorkspaceChanged => Get();
+
+    public static string WorkspaceArrange => Get();
+
+    public static string WorkspaceLayers => Get();
+
+    public static string WorkspaceRange => Get();
+
     public static string IntelModeCompact => Get();
 
     public static string IntelModeFeed => Get();

@@ -74,7 +74,7 @@ public sealed class DockingLayout : UserControl
             shell.LayoutLoadRequested += LoadAgain;
             shell.AnotherPanelRequested += ShowAnother;
             DockTexts.Apply(Application.Current!.Resources);
-            Load(shell.Layout ?? DockTree.Default);
+            Load(shell.Layout ?? SavedLayout.Default);
         }
     }
 
@@ -205,7 +205,7 @@ public sealed class DockingLayout : UserControl
     private void Replace(SavedLayout? layout)
     {
         Unload();
-        Load(layout ?? DockTree.Default);
+        Load(layout ?? SavedLayout.Default);
         SaveSoon();
     }
 

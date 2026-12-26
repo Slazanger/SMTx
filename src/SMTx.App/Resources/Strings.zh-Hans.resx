@@ -2544,6 +2544,36 @@
   <data name="WorkspaceCustomHint" xml:space="preserve">
     <value>完全由你配置</value>
   </data>
+  <data name="Workspaces" xml:space="preserve">
+    <value>工作区</value>
+  </data>
+  <data name="WorkspaceOwnHint" xml:space="preserve">
+    <value>你添加的工作区</value>
+  </data>
+  <data name="WorkspaceNew" xml:space="preserve">
+    <value>复制为新工作区</value>
+  </data>
+  <data name="WorkspaceNewName" xml:space="preserve">
+    <value>我的工作区</value>
+  </data>
+  <data name="WorkspaceTake" xml:space="preserve">
+    <value>使用屏幕上的内容</value>
+  </data>
+  <data name="WorkspaceReset" xml:space="preserve">
+    <value>恢复原样</value>
+  </data>
+  <data name="WorkspaceChanged" xml:space="preserve">
+    <value>你已更改此工作区。</value>
+  </data>
+  <data name="WorkspaceArrange" xml:space="preserve">
+    <value>要调整布局，请在屏幕上移动面板。然后在此处选择该工作区并按“{0}”。</value>
+  </data>
+  <data name="WorkspaceLayers" xml:space="preserve">
+    <value>在地图上显示</value>
+  </data>
+  <data name="WorkspaceRange" xml:space="preserve">
+    <value>我的舰船可跳跃到达的范围</value>
+  </data>
   <data name="IntelModeCompact" xml:space="preserve">
     <value>紧凑</value>
   </data>

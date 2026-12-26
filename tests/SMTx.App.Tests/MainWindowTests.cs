@@ -89,9 +89,9 @@ public sealed class MainWindowTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         ((MapViewModel)shell.Panels.Find("map-2")!.Content).Activate();
         var box = window.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "WorkspaceBox");
-        Assert.Equal(WorkspaceKind.Custom, ((WorkspaceChoice)box.SelectedItem!).Kind);
+        Assert.Equal(WorkspaceIds.Custom, ((WorkspaceChoice)box.SelectedItem!).Id);
 
-        box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Kind == WorkspaceKind.Sovereignty);
+        box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Id == WorkspaceIds.Sovereignty);
         Dispatcher.UIThread.RunJobs();
         string[] preset = ["conflicts", "details", "hubs", "map", "regions", "sovereignty"];
         Assert.Equal(preset, Layout(window).OpenPanels.Order());
@@ -100,22 +100,64 @@ public sealed class MainWindowTests : IDisposable
         // Another tab in front is no change.
         shell.Navigation.ShowPanel("hubs");
         Layout(window).Save();
-        box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Kind == WorkspaceKind.Custom);
+        box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Id == WorkspaceIds.Custom);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(["camps", "details", "kills", "map", "map-2", "regions"], Layout(window).OpenPanels.Order());
 
         // One more panel is, also if the player goes on to another workspace at once.
-        box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Kind == WorkspaceKind.Sovereignty);
+        box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Id == WorkspaceIds.Sovereignty);
         Dispatcher.UIThread.RunJobs();
         shell.Navigation.ShowPanel("route");
-        box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Kind == WorkspaceKind.Hunt);
+        box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Id == WorkspaceIds.Hunt);
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(WorkspaceKind.Hunt, _settings.Current.Workspace);
+        Assert.Equal(WorkspaceIds.Hunt, _settings.Current.Workspace);
         shell.Navigation.ShowPanel("jumps");
         Layout(window).Save();
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(WorkspaceKind.Custom, ((WorkspaceChoice)box.SelectedItem!).Kind);
+        Assert.Equal(WorkspaceIds.Custom, ((WorkspaceChoice)box.SelectedItem!).Id);
         Assert.Contains("jumps", Layout(window).OpenPanels);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task The_options_edit_the_workspace_that_is_on_the_screen()
+    {
+        var (window, main) = Open();
+        await LoadAsync(main);
+        var shell = main.Shell!;
+        shell.Workspaces.Current = shell.Workspaces.Choices.Single(choice => choice.Id == WorkspaceIds.Travel);
+        shell.Navigation.ShowOptions("workspaces");
+        Dispatcher.UIThread.RunJobs();
+        var options = window.OwnedWindows.OfType<OptionsWindow>().Single();
+        var page = options.GetVisualDescendants().OfType<WorkspaceOptionsView>().Single();
+        var model = (WorkspaceOptionsViewModel)page.DataContext!;
+        var edit = page.FindControl<ComboBox>("EditBox")!;
+        Assert.Equal(WorkspaceIds.Travel, ((WorkspaceChoice)edit.SelectedItem!).Id);
+
+        var ticks = page.FindControl<ItemsControl>("PanelList")!.GetVisualDescendants().OfType<CheckBox>().ToList();
+        Assert.True(ticks.Single(tick => ((WorkspacePart)tick.DataContext!).Id == "route").IsChecked);
+        ticks.Single(tick => ((WorkspacePart)tick.DataContext!).Id == "kills").IsChecked = true;
+        ticks.Single(tick => ((WorkspacePart)tick.DataContext!).Id == "route").IsChecked = false;
+        Dispatcher.UIThread.RunJobs();
+        Layout(window).Save();
+        Assert.Equal(["connections", "details", "jumps", "kills", "map", "regions"], Layout(window).OpenPanels.Order());
+        Assert.Equal(WorkspaceIds.Travel, _settings.Current.Workspace);
+
+        // A name that was just typed counts, also if the window is closed at once.
+        model.CopyCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        var box = window.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "WorkspaceBox");
+        Assert.True(model.IsOwn);
+        Assert.Equal(model.Selected, box.SelectedItem);
+        Assert.Equal(model.Selected.Id, _settings.Current.Workspace);
+        Assert.Equal(model.Selected, edit.SelectedItem);
+        var name = page.FindControl<TextBox>("NameBox")!;
+        Assert.Equal(Strings.WorkspaceNewName, name.Text);
+        name.Focus();
+        name.Text = "Roams";
+        options.Close();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal("Roams", ((WorkspaceChoice)box.SelectedItem!).Name);
         window.Close();
     }
 

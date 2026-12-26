@@ -1,20 +1,22 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using SMTx.App.Maps;
+using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
+using SMTx.App.World;
 
 namespace SMTx.App.Workspaces;
 
 /// <param name="Hint">What it is for.</param>
-public sealed record WorkspaceChoice(WorkspaceKind Kind, string Name, string Hint)
+public sealed record WorkspaceChoice(string Id, string Name, string Hint)
 {
     /// <summary>What a screen reader says.</summary>
     public override string ToString() => Name;
 }
 
 /// <summary>
-/// Which workspace is in use. All but the player's own are always as they came, so a change in one of them makes what is on the screen the player's own. The one
-/// in use lives in the ordinary settings, so nothing else has to know about workspaces; the player's own waits in <see cref="AppSettings.OwnWorkspace"/>.
+/// Which workspace is in use, and what is in each. A saved one only changes where the player edits it, in the options: a change on the screen makes what is there
+/// "Custom". The one in use lives in the ordinary settings, so nothing else has to know about workspaces; Custom waits in <see cref="AppSettings.OwnWorkspace"/>.
 /// </summary>
 public sealed class WorkspaceViewModel : ObservableObject, IDisposable
 {
@@ -22,7 +24,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
     private readonly MapWorkspace _maps;
     private readonly Action _saveLayout;
     private readonly Action _loadLayout;
-    private bool _isSwitching;
+    private bool _isSwitching, _isTelling;
 
     /// <param name="saveLayout">Puts the places of the panels into the settings.</param>
     /// <param name="loadLayout">Puts the panels where the settings say.</param>
@@ -33,36 +35,149 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         maps.LookChosen += MakeOwn;
     }
 
-    public IReadOnlyList<WorkspaceChoice> Choices { get; } =
+    /// <summary>What is in a workspace may have changed, or which one is in use.</summary>
+    public event Action? Changed;
+
+    public IReadOnlyList<WorkspaceChoice> Choices =>
     [
-        new(WorkspaceKind.Explore, Strings.WorkspaceExplore, Strings.WorkspaceExploreHint),
-        new(WorkspaceKind.Hunt, Strings.WorkspaceHunt, Strings.WorkspaceHuntHint),
-        new(WorkspaceKind.Intel, Strings.PanelIntel, Strings.WorkspaceIntelHint),
-        new(WorkspaceKind.Sovereignty, Strings.PanelSovereignty, Strings.WorkspaceSovereigntyHint),
-        new(WorkspaceKind.Travel, Strings.WorkspaceTravel, Strings.WorkspaceTravelHint),
-        new(WorkspaceKind.Custom, Strings.WorkspaceCustom, Strings.WorkspaceCustomHint),
+        new(WorkspaceIds.Explore, Strings.WorkspaceExplore, Strings.WorkspaceExploreHint),
+        new(WorkspaceIds.Hunt, Strings.WorkspaceHunt, Strings.WorkspaceHuntHint),
+        new(WorkspaceIds.Intel, Strings.PanelIntel, Strings.WorkspaceIntelHint),
+        new(WorkspaceIds.Sovereignty, Strings.PanelSovereignty, Strings.WorkspaceSovereigntyHint),
+        new(WorkspaceIds.Travel, Strings.WorkspaceTravel, Strings.WorkspaceTravelHint),
+        .. Stored.Where(own => own.Name is not null).Select(own => new WorkspaceChoice(own.Id, own.Name!, Strings.WorkspaceOwnHint)),
+        new(WorkspaceIds.Custom, Strings.WorkspaceCustom, Strings.WorkspaceCustomHint),
     ];
 
     public WorkspaceChoice Current
     {
-        get => Choices.FirstOrDefault(choice => choice.Kind == _settings.Current.Workspace) ?? Choices[^1];
+        get => Choices.FirstOrDefault(choice => choice.Id == _settings.Current.Workspace) ?? Choices[^1];
         set
         {
-            // A box sets null while its items change. That is not a choice.
-            if (value is not null && value.Kind != _settings.Current.Workspace)
+            // While its items change, a box sets null or what it had before. That is not a choice.
+            if (!_isTelling && value is not null && value.Id != _settings.Current.Workspace)
             {
-                Switch(value.Kind);
+                Switch(value.Id);
             }
         }
     }
 
-    /// <summary>The player changed something that belongs to a workspace, so what is on the screen is their own now.</summary>
+    /// <summary>The layout that the workspace in use has. Null for that of a new installation.</summary>
+    public SavedLayout? UsualLayout => SavedAs(_settings.Current.Workspace).Layout;
+
+    private IReadOnlyList<StoredWorkspace> Stored => _settings.Current.Workspaces ?? [];
+
+    /// <summary>The player added it, so it can have another name and be deleted.</summary>
+    public bool IsOwn(string id) => Stored.Any(own => own.Id == id && own.Name is not null);
+
+    /// <summary>It came with the app, and the player changed it.</summary>
+    public bool IsChanged(string id) => Stored.Any(own => own.Id == id && own.Name is null);
+
+    /// <summary>What is in a workspace.</summary>
+    public SavedWorkspace ContentOf(string id)
+    {
+        var now = _settings.Current;
+        return now.Workspace != id ? SavedAs(id)
+            : id == WorkspaceIds.Custom ? SavedWorkspace.Of(now, _maps.Looks)
+
+            // The screen knows the sizes of the panels better.
+            : SavedAs(id) with { Layout = now.Layout };
+    }
+
+    /// <summary>What a map is about in a workspace. One that the workspace says nothing about stays as it is.</summary>
+    public MapLook LookIn(SavedWorkspace content, string map) =>
+        content.Looks is null ? map == MapWorkspace.PanelId ? new() : _maps.LookOf(map) : content.Looks.TryGetValue(map, out var look) ? look : _maps.LookOf(map);
+
+    /// <summary>Changes what is in a workspace. If it is in use, the screen follows.</summary>
+    public void Edit(string id, Func<SavedWorkspace, SavedWorkspace> change)
+    {
+        // A panel that was moved a moment ago makes this Custom.
+        _saveLayout();
+        var before = ContentOf(id);
+        var after = change(before);
+        if (after != before)
+        {
+            Keep(id, before, after, settings => id == WorkspaceIds.Custom
+                ? settings with { OwnWorkspace = settings.Workspace == id ? null : after }
+                : settings with { Workspaces = With(settings, new(id, after, NameOf(id))) });
+        }
+    }
+
+    /// <summary>Makes a workspace that comes with the app as it came.</summary>
+    public void Reset(string id)
+    {
+        if (IsChanged(id))
+        {
+            _saveLayout();
+            Keep(id, ContentOf(id), WorkspacePresets.Of(id), settings => settings with { Workspaces = Without(settings, id) });
+        }
+    }
+
+    /// <summary>Saves what is in a workspace as another one. A copy of the one in use takes its place, as both look the same.</summary>
+    /// <returns>The ID of the new one.</returns>
+    public string Copy(string id)
+    {
+        _saveLayout();
+        string copy = Guid.NewGuid().ToString("N");
+        var added = new StoredWorkspace(copy, ContentOf(id), Free(Strings.WorkspaceNewName, copy));
+        Quietly(() => _settings.Change(s => s.Workspace == id ? Using(copy, s) with { Workspaces = With(s, added) } : s with { Workspaces = With(s, added) }));
+        TellAll();
+        return copy;
+    }
+
+    /// <summary>Puts what is on the screen into a workspace, which is then in use.</summary>
+    public void TakeScreen(string id)
+    {
+        _saveLayout();
+        if (id != WorkspaceIds.Custom && id != _settings.Current.Workspace)
+        {
+            var taken = new StoredWorkspace(id, SavedWorkspace.Of(_settings.Current, _maps.Looks), NameOf(id));
+            Quietly(() => _settings.Change(s => Using(id, s) with { Workspaces = With(s, taken) }));
+            TellAll();
+        }
+    }
+
+    /// <summary>Gives another name to a workspace that the player added.</summary>
+    public void Rename(string id, string name)
+    {
+        if (IsOwn(id) && name.Trim() is { Length: > 0 } wanted && wanted != NameOf(id))
+        {
+            string free = Free(wanted, id);
+            _settings.Change(s => s with { Workspaces = [.. (s.Workspaces ?? []).Select(own => own.Id == id ? own with { Name = free } : own)] });
+            TellAll();
+        }
+    }
+
+    /// <summary>Deletes a workspace that the player added. If it is in use, Custom comes back.</summary>
+    public void Delete(string id)
+    {
+        if (!IsOwn(id))
+        {
+            return;
+        }
+
+        _saveLayout();
+        if (_settings.Current.Workspace == id)
+        {
+            Switch(WorkspaceIds.Custom);
+        }
+
+        _settings.Change(s => s with { Workspaces = Without(s, id) });
+        TellAll();
+    }
+
+    /// <summary>The player changed something that belongs to a workspace, so what is on the screen is Custom now.</summary>
     public void MakeOwn()
     {
-        if (!_isSwitching && _settings.Current.Workspace != WorkspaceKind.Custom)
+        if (!_isSwitching && _settings.Current.Workspace != WorkspaceIds.Custom)
         {
-            _settings.Change(s => s with { Workspace = WorkspaceKind.Custom, OwnWorkspace = null });
+            Quietly(() => _settings.Change(s => s with { Workspace = WorkspaceIds.Custom, OwnWorkspace = null }));
             OnPropertyChanged(nameof(Current));
+        }
+
+        if (!_isSwitching)
+        {
+            Changed?.Invoke();
         }
     }
 
@@ -74,39 +189,121 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
 
     private void OnSettingsChanged(AppSettings before)
     {
-        if (SavedWorkspace.LayersOf(before) != SavedWorkspace.LayersOf(_settings.Current))
-        {
-            MakeOwn();
-        }
-    }
-
-    private void Switch(WorkspaceKind kind)
-    {
-        // A panel that was moved a moment ago makes this the player's own.
-        _saveLayout();
-        var now = _settings.Current;
-        if (now.Workspace == kind)
+        if (_isSwitching)
         {
             return;
         }
 
-        var own = now.Workspace == WorkspaceKind.Custom ? SavedWorkspace.Of(now, _maps.Looks) : now.OwnWorkspace;
-        var next = kind == WorkspaceKind.Custom ? own ?? WorkspacePresets.Of(kind) : WorkspacePresets.Of(kind);
-        _isSwitching = true;
-        try
+        if (SavedWorkspace.LayersOf(before) != SavedWorkspace.LayersOf(_settings.Current))
         {
-            _settings.Change(s => next.In(s) with { Workspace = kind, OwnWorkspace = kind == WorkspaceKind.Custom ? null : own });
-            _maps.SetLooks(next.Looks);
-            _loadLayout();
-
-            // Otherwise a crash would leave the looks of one workspace in another.
-            _maps.SaveViews();
+            MakeOwn();
         }
-        finally
+        else if (before.Layout != _settings.Current.Layout)
         {
-            _isSwitching = false;
+            Changed?.Invoke();
+        }
+    }
+
+    private void Switch(string id)
+    {
+        // A panel that was moved a moment ago makes this Custom.
+        _saveLayout();
+        if (_settings.Current.Workspace != id)
+        {
+            var next = SavedAs(id);
+            Quietly(() =>
+            {
+                _settings.Change(s => next.In(Using(id, s)));
+                Show(next, isOtherLayout: true);
+            });
         }
 
         OnPropertyChanged(nameof(Current));
+        Changed?.Invoke();
     }
+
+    /// <summary>What was saved as a workspace, or what it comes with.</summary>
+    private SavedWorkspace SavedAs(string id) =>
+        (id == WorkspaceIds.Custom ? _settings.Current.OwnWorkspace : Stored.FirstOrDefault(own => own.Id == id)?.Content) ?? WorkspacePresets.Of(id);
+
+    /// <summary>Settings that say another workspace is in use, with Custom set aside or taken back.</summary>
+    private AppSettings Using(string id, AppSettings settings) => settings with
+    {
+        Workspace = id,
+        OwnWorkspace = id == WorkspaceIds.Custom ? null : settings.Workspace == WorkspaceIds.Custom ? SavedWorkspace.Of(settings, _maps.Looks) : settings.OwnWorkspace,
+    };
+
+    /// <summary>Saves a changed workspace, and shows it if it is in use.</summary>
+    private void Keep(string id, SavedWorkspace before, SavedWorkspace after, Func<AppSettings, AppSettings> save)
+    {
+        bool isInUse = _settings.Current.Workspace == id;
+        Quietly(() =>
+        {
+            _settings.Change(s => isInUse ? after.In(save(s)) : save(s));
+            if (isInUse)
+            {
+                Show(after, before.Layout != after.Layout);
+            }
+        });
+        Changed?.Invoke();
+    }
+
+    private void Show(SavedWorkspace content, bool isOtherLayout)
+    {
+        _maps.SetLooks(content.Looks);
+        if (isOtherLayout)
+        {
+            _loadLayout();
+        }
+
+        // Otherwise a crash would leave the looks of one workspace in another.
+        _maps.SaveViews();
+    }
+
+    /// <summary>Does something that is no change by the player on the screen.</summary>
+    private void Quietly(Action change)
+    {
+        bool before = _isSwitching;
+        _isSwitching = true;
+        try
+        {
+            change();
+        }
+        finally
+        {
+            _isSwitching = before;
+        }
+    }
+
+    private void TellAll()
+    {
+        _isTelling = true;
+        OnPropertyChanged(nameof(Choices));
+        _isTelling = false;
+        OnPropertyChanged(nameof(Current));
+        Changed?.Invoke();
+    }
+
+    private string? NameOf(string id) => Stored.FirstOrDefault(own => own.Id == id)?.Name;
+
+    /// <summary>A name that no other workspace has, so that the player can tell them apart.</summary>
+    private string Free(string name, string id)
+    {
+        var taken = Choices.Where(choice => choice.Id != id).Select(choice => choice.Name).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
+        string free = name;
+        for (int number = 2; taken.Contains(free); number++)
+        {
+            free = $"{name} {number}";
+        }
+
+        return free;
+    }
+
+    private static IReadOnlyList<StoredWorkspace> With(AppSettings settings, StoredWorkspace changed)
+    {
+        var stored = settings.Workspaces ?? [];
+        return stored.Any(own => own.Id == changed.Id) ? [.. stored.Select(own => own.Id == changed.Id ? changed : own)] : [.. stored, changed];
+    }
+
+    private static IReadOnlyList<StoredWorkspace> Without(AppSettings settings, string id) => [.. (settings.Workspaces ?? []).Where(own => own.Id != id)];
 }

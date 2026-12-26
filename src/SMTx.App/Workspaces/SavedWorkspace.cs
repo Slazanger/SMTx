@@ -8,17 +8,18 @@ using SMTx.Map;
 
 namespace SMTx.App.Workspaces;
 
-/// <summary>What the player is doing. Saved, so never rename one.</summary>
-public enum WorkspaceKind
+/// <summary>The IDs of the workspaces that everybody has. Saved, so never change one. Those that the player added have other IDs.</summary>
+public static class WorkspaceIds
 {
-    /// <summary>The player's own. What somebody had before there were workspaces is this one.</summary>
-    Custom,
-    Explore,
-    Hunt,
-    Intel,
-    Sovereignty,
-    Travel,
+    /// <summary>What is on the screen without being saved as anything else. What somebody had before there were workspaces is this one.</summary>
+    public const string Custom = "Custom";
+
+    public const string Explore = "Explore", Hunt = "Hunt", Intel = "Intel", Sovereignty = "Sovereignty", Travel = "Travel";
 }
+
+/// <summary>A workspace that the player added, or how they changed one that comes with the app.</summary>
+/// <param name="Name">Null for one that comes with the app: its name depends on the language.</param>
+public sealed record StoredWorkspace(string Id, SavedWorkspace Content, string? Name = null);
 
 /// <summary>
 /// Everything that belongs to a workspace: which panels are open, what the maps are about and which layers they show. All else is the same in each of them,

@@ -1,0 +1,51 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:SMTx.App.Workspaces"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Workspaces.WorkspaceOptionsView"
+             x:DataType="local:WorkspaceOptionsViewModel">
+  <UserControl.DataTemplates>
+    <DataTemplate DataType="local:WorkspacePart">
+      <CheckBox IsChecked="{Binding IsOn}"><TextBlock Text="{Binding Name}" TextWrapping="Wrap" /></CheckBox>
+    </DataTemplate>
+  </UserControl.DataTemplates>
+  <ScrollViewer>
+    <StackPanel Margin="12" Spacing="10">
+      <ComboBox Name="EditBox" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" HorizontalAlignment="Stretch"
+                DisplayMemberBinding="{Binding Name, x:DataType=local:WorkspaceChoice}" AutomationProperties.Name="{x:Static res:Strings.Workspace}" />
+      <TextBlock Text="{Binding Selected.Hint}" TextWrapping="Wrap" Opacity="0.7" />
+      <StackPanel IsVisible="{Binding IsOwn}" Spacing="4">
+        <TextBlock Text="{x:Static res:Strings.SchemeName}" TextWrapping="Wrap" />
+        <TextBox Name="NameBox" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" MaxLength="60" AutomationProperties.Name="{x:Static res:Strings.SchemeName}" />
+      </StackPanel>
+      <TextBlock Text="{x:Static res:Strings.WorkspaceChanged}" TextWrapping="Wrap" IsVisible="{Binding IsChanged}" />
+      <WrapPanel ItemSpacing="6" LineSpacing="6">
+        <Button Name="CopyButton" Command="{Binding CopyCommand}"><TextBlock Text="{x:Static res:Strings.WorkspaceNew}" TextWrapping="Wrap" /></Button>
+        <Button Name="TakeButton" Command="{Binding TakeScreenCommand}" IsVisible="{Binding CanTakeScreen}"><TextBlock Text="{x:Static res:Strings.WorkspaceTake}" TextWrapping="Wrap" /></Button>
+        <Button Name="ResetButton" Command="{Binding ResetCommand}" IsVisible="{Binding IsChanged}"><TextBlock Text="{x:Static res:Strings.WorkspaceReset}" TextWrapping="Wrap" /></Button>
+        <Button Name="DeleteButton" Command="{Binding DeleteCommand}" IsVisible="{Binding IsOwn}"><TextBlock Text="{x:Static res:Strings.SchemeDelete}" TextWrapping="Wrap" /></Button>
+      </WrapPanel>
+
+      <TextBlock Text="{x:Static res:Strings.MenuPanels}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <TextBlock Text="{x:Static local:WorkspaceOptionsViewModel.ArrangeHint}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !IsCustom}" />
+      <ItemsControl Name="PanelList" ItemsSource="{Binding Panels}" />
+
+      <ItemsControl Name="MapList" ItemsSource="{Binding Maps}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="local:WorkspaceMap">
+            <StackPanel Spacing="6" Margin="0,12,0,0">
+              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{x:Static res:Strings.LensName}" TextWrapping="Wrap" />
+              <ComboBox ItemsSource="{Binding LensChoices}" SelectedItem="{Binding Lens}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding LensLabel}" />
+              <TextBlock Text="{x:Static res:Strings.GroundName}" TextWrapping="Wrap" />
+              <ComboBox ItemsSource="{Binding GroundChoices}" SelectedItem="{Binding Ground}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding GroundLabel}" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Text="{x:Static res:Strings.WorkspaceLayers}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <ItemsControl Name="LayerList" ItemsSource="{Binding Layers}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

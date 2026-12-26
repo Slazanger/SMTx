@@ -38,8 +38,9 @@ public sealed record DesktopSettings(bool OnTop = false, bool MinimiseToTray = f
 /// <param name="Scheme">The ID of a built-in or saved colour scheme.</param>
 /// <param name="Layout">Null for the layout the app comes with.</param>
 /// <param name="Characters">By name, because that is all the logs always say.</param>
-/// <param name="Workspace">The one in use. What belongs to it is in the other settings here.</param>
+/// <param name="Workspace">The ID of the one in use. What belongs to it is in the other settings here.</param>
 /// <param name="OwnWorkspace">The player's own while another is in use. Null while it is in use itself.</param>
+/// <param name="Workspaces">Those that the player added, and those of the app that they changed.</param>
 public sealed record AppSettings(
     int Version = AppSettings.CurrentVersion,
     string? Language = null,
@@ -68,8 +69,9 @@ public sealed record AppSettings(
     FleetSettings? Fleet = null,
     IReadOnlyList<SavedLens>? Lenses = null,
     UpdateSettings? Updates = null,
-    WorkspaceKind Workspace = WorkspaceKind.Custom,
-    SavedWorkspace? OwnWorkspace = null)
+    string Workspace = WorkspaceIds.Custom,
+    SavedWorkspace? OwnWorkspace = null,
+    IReadOnlyList<StoredWorkspace>? Workspaces = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 2;

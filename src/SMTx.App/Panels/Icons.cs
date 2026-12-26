@@ -7,6 +7,7 @@ public static class Icons
     public const string Regions = "M2 4 H10 V9 H2 Z M14 4 H22 V9 H14 Z M2 15 H10 V20 H2 Z M14 15 H22 V20 H14 Z M10 6 H14 V7 H10 Z M5.5 9 H6.5 V15 H5.5 Z M17.5 9 H18.5 V15 H17.5 Z";
     public const string Details = "M12 2 A10 10 0 1 1 11.99 2 Z M12 4 A8 8 0 1 0 12.01 4 Z M11 10.5 H13 V17 H11 Z M11 7 H13 V9 H11 Z";
     public const string Preferences = "M3 5 H13 V7 H3 Z M17 5 H21 V7 H17 Z M14 3 H16 V9 H14 Z M3 11 H7 V13 H3 Z M11 11 H21 V13 H11 Z M8 9 H10 V15 H8 Z M3 17 H12 V19 H3 Z M16 17 H21 V19 H16 Z M13 15 H15 V21 H13 Z";
+    public const string Workspaces = "M2 3 H22 V21 H2 Z M4 5 V19 H13 V5 Z M15 5 V11 H20 V5 Z M15 13 V19 H20 V13 Z";
     public const string Colours = "M12 2 A10 10 0 1 1 11.99 2 Z M12 4 V20 A8 8 0 0 0 12 4 Z";
     public const string Intel = "M3 3 H21 V16 H12 L7 21 V16 H3 Z M11 5.5 V10.5 H13 V5.5 Z M11 12 V14 H13 V12 Z";
     public const string Kills = "M12 2 C17 2 21 5.5 21 10 C21 13 19.5 15 17.5 16.2 V21 H6.5 V16.2 C4.5 15 3 13 3 10 C3 5.5 7 2 12 2 Z M8.5 8.5 A2 2 0 1 0 8.51 8.5 Z M15.5 8.5 A2 2 0 1 0 15.51 8.5 Z";

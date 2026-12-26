@@ -81,6 +81,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 [
                     GeneralOptionsViewModel.Info(settings, platform, Update),
                     MapOptionsViewModel.Info(settings, platform),
+                    WorkspaceOptionsViewModel.Info(Workspaces, Panels, platform),
                     ColourOptionsViewModel.Info(settings),
                     CharacterOptionsViewModel.Info(Switch, settings, platform),
                     AlertsViewModel.Info(alerts, settings),
@@ -252,7 +253,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>The layout that this workspace comes with. Null for that of a new installation.</summary>
-    public SavedLayout? UsualLayout => WorkspacePresets.Of(_settings.Current.Workspace).Layout;
+    public SavedLayout? UsualLayout => Workspaces.UsualLayout;
 
     public void SaveLayout() => LayoutSaveRequested?.Invoke();
 

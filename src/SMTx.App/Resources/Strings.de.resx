@@ -2544,6 +2544,36 @@
   <data name="WorkspaceCustomHint" xml:space="preserve">
     <value>Ganz so, wie du ihn einrichtest</value>
   </data>
+  <data name="Workspaces" xml:space="preserve">
+    <value>Arbeitsbereiche</value>
+  </data>
+  <data name="WorkspaceOwnHint" xml:space="preserve">
+    <value>Ein Arbeitsbereich, den du hinzugefügt hast</value>
+  </data>
+  <data name="WorkspaceNew" xml:space="preserve">
+    <value>Als neuen Arbeitsbereich kopieren</value>
+  </data>
+  <data name="WorkspaceNewName" xml:space="preserve">
+    <value>Mein Arbeitsbereich</value>
+  </data>
+  <data name="WorkspaceTake" xml:space="preserve">
+    <value>Übernehmen, was auf dem Bildschirm ist</value>
+  </data>
+  <data name="WorkspaceReset" xml:space="preserve">
+    <value>Zurück zum Original</value>
+  </data>
+  <data name="WorkspaceChanged" xml:space="preserve">
+    <value>Du hast diesen Arbeitsbereich geändert.</value>
+  </data>
+  <data name="WorkspaceArrange" xml:space="preserve">
+    <value>Um sie anzuordnen, verschiebe sie auf dem Bildschirm. Wähle dann hier diesen Arbeitsbereich und drücke „{0}“.</value>
+  </data>
+  <data name="WorkspaceLayers" xml:space="preserve">
+    <value>Auf den Karten zu sehen</value>
+  </data>
+  <data name="WorkspaceRange" xml:space="preserve">
+    <value>Was mein Schiff per Sprung erreicht</value>
+  </data>
   <data name="IntelModeCompact" xml:space="preserve">
     <value>Kompakt</value>
   </data>

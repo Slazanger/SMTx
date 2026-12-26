@@ -115,6 +115,12 @@ public sealed class PanelSet : IDisposable
             return made;
         }
 
+        return Describe(id) is var (info, name) ? _made[id] = new Panel(id, name, info, info.Create(id)) : null;
+    }
+
+    /// <summary>What is known about a panel without making it. Null if this device or version does not have it.</summary>
+    public (PanelInfo Info, string Name)? Describe(string id)
+    {
         int dash = id.LastIndexOf('-');
         int number = 1;
         string kind = id;
@@ -129,7 +135,7 @@ public sealed class PanelSet : IDisposable
             return null;
         }
 
-        return _made[id] = new Panel(id, kind == id ? info.Name() : $"{info.Name()} {number}", info, info.Create(id));
+        return (info, kind == id ? info.Name() : $"{info.Name()} {number}");
     }
 
     public void Dispose()

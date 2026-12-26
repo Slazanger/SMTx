@@ -1,0 +1,267 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using SMTx.App.Alerts;
+using SMTx.App.Maps;
+using SMTx.App.Panels;
+using SMTx.App.Resources;
+using SMTx.App.World;
+using SMTx.Map;
+
+namespace SMTx.App.Workspaces;
+
+/// <summary>A panel or layer that a workspace has or not.</summary>
+public sealed class WorkspacePart(string name, Func<bool> get, Action<bool> set, string id = "") : ObservableObject
+{
+    /// <summary>The ID of a panel. Empty for a layer.</summary>
+    public string Id => id;
+
+    public string Name => name;
+
+    public bool IsOn
+    {
+        get => get();
+        set
+        {
+            if (value != IsOn)
+            {
+                set(value);
+            }
+        }
+    }
+
+    public void Refresh() => OnPropertyChanged(nameof(IsOn));
+}
+
+/// <summary>What one map of a workspace is about.</summary>
+public sealed class WorkspaceMap(string id, string name, Func<MapLook> get, Action<MapLook> set) : ObservableObject
+{
+    public string Id => id;
+
+    public string Name => name;
+
+    public string LensLabel => $"{name}: {Strings.LensName}";
+
+    public string GroundLabel => $"{name}: {Strings.GroundName}";
+
+    public IReadOnlyList<Choice<LensKind>> LensChoices { get; } = Lenses.Kinds;
+
+    public IReadOnlyList<Choice<GroundKind>> GroundChoices { get; } = MapViewModel.Grounds;
+
+    // A box sets null while its items change. That is not a choice.
+    public Choice<LensKind> Lens
+    {
+        get => LensChoices.FirstOrDefault(choice => choice.Value == get().Lens) ?? LensChoices[0];
+        set
+        {
+            if (value is not null && value.Value != get().Lens)
+            {
+                set(get() with { Lens = value.Value });
+            }
+        }
+    }
+
+    public Choice<GroundKind> Ground
+    {
+        get => GroundChoices.FirstOrDefault(choice => choice.Value == get().Ground) ?? GroundChoices[0];
+        set
+        {
+            if (value is not null && value.Value != get().Ground)
+            {
+                set(get() with { Ground = value.Value });
+            }
+        }
+    }
+
+    public void Refresh()
+    {
+        OnPropertyChanged(nameof(Lens));
+        OnPropertyChanged(nameof(Ground));
+    }
+}
+
+/// <summary>What is in each workspace, and those that the player adds.</summary>
+public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
+{
+    private readonly WorkspaceViewModel _workspaces;
+    private readonly PanelSet _panels;
+    private string _selected;
+    private (WorkspaceChoice Selected, WorkspaceChoice[] Choices)? _told;
+    private bool _isTelling;
+
+    public WorkspaceOptionsViewModel(string id, WorkspaceViewModel workspaces, PanelSet panels, Platform platform)
+        : base(id)
+    {
+        (_workspaces, _panels, _selected) = (workspaces, panels, workspaces.Current.Id);
+        bool hasLogs = platform.Device.HasFlag(Capabilities.ClientLogs);
+        Layers =
+        [
+            Marker(SystemMarkers.PointsOfInterest, Strings.MarkerPoints),
+            Marker(SystemMarkers.Invasion, Strings.MarkerInvasion),
+            Marker(SystemMarkers.JoveObservatories, Strings.MarkerObservatories),
+            Marker(SystemMarkers.BlueStars, Strings.MarkerBlueStars),
+            Marker(SystemMarkers.IceBelts, Strings.MarkerIce),
+            Layer(Strings.ShowConstellationBorders, w => w.ConstellationBorders, (w, isOn) => w with { ConstellationBorders = isOn }),
+            .. !hasLogs ? Array.Empty<WorkspacePart>() :
+            [
+                Layer(Strings.CharacterNames, w => w.CharacterNames, (w, isOn) => w with { CharacterNames = isOn }),
+                Layer(Strings.OfflineCharacters, w => w.OfflineCharacters, (w, isOn) => w with { OfflineCharacters = isOn }),
+            ],
+            Layer(Strings.PanelFleet, w => w.Fleet, (w, isOn) => w with { Fleet = isOn }),
+            Layer(Strings.BridgesTitle, w => w.Bridges, (w, isOn) => w with { Bridges = isOn }),
+            Layer(Strings.HolesTitle, w => w.Holes, (w, isOn) => w with { Holes = isOn }),
+            Layer(Strings.BeaconsTitle, w => w.Beacons, (w, isOn) => w with { Beacons = isOn }),
+            Layer(Strings.WorkspaceRange, w => w.Range, (w, isOn) => w with { Range = isOn }),
+        ];
+        MakeParts();
+        workspaces.Changed += Refresh;
+        OnDispose(() => workspaces.Changed -= Refresh);
+    }
+
+    public static PanelInfo Info(WorkspaceViewModel workspaces, PanelSet panels, Platform platform) => new(
+        "workspaces", () => Strings.Workspaces, Icons.Workspaces, id => new WorkspaceOptionsViewModel(id, workspaces, panels, platform));
+
+    public IReadOnlyList<WorkspaceChoice> Choices => _workspaces.Choices;
+
+    /// <summary>The one to edit. It need not be the one in use.</summary>
+    public WorkspaceChoice Selected
+    {
+        get => Choices.FirstOrDefault(choice => choice.Id == _selected) ?? _workspaces.Current;
+        set
+        {
+            // While its items change, a box sets null or what it had before. That is not a choice.
+            if (!_isTelling && value is not null && value.Id != _selected)
+            {
+                Select(value.Id);
+            }
+        }
+    }
+
+    public string Name
+    {
+        get => Selected.Name;
+        set
+        {
+            _workspaces.Rename(Selected.Id, value ?? "");
+
+            // It may have been empty, or taken.
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>The player added it, so it can have another name and be deleted.</summary>
+    public bool IsOwn => _workspaces.IsOwn(Selected.Id);
+
+    /// <summary>It came with the app and is different now.</summary>
+    public bool IsChanged => _workspaces.IsChanged(Selected.Id);
+
+    /// <summary>What is on the screen goes into this one by itself.</summary>
+    public bool IsCustom => Selected.Id == WorkspaceIds.Custom;
+
+    /// <summary>The screen shows something else, which can be put into this one.</summary>
+    public bool CanTakeScreen => !IsCustom && Selected.Id != _workspaces.Current.Id;
+
+    public static string ArrangeHint => Strings.Format(Strings.WorkspaceArrange, Strings.WorkspaceTake);
+
+    /// <summary>All panels of this device, and further maps that are open in this workspace.</summary>
+    public IReadOnlyList<WorkspacePart> Panels { get; private set; } = [];
+
+    /// <summary>The maps that are open in this workspace.</summary>
+    public IReadOnlyList<WorkspaceMap> Maps { get; private set; } = [];
+
+    public IReadOnlyList<WorkspacePart> Layers { get; }
+
+    private SavedWorkspace Content => _workspaces.ContentOf(Selected.Id);
+
+    private SavedLayout Layout => Content.Layout ?? SavedLayout.Default;
+
+    /// <summary>Whoever comes back wants to edit what they see.</summary>
+    protected override void OnShown() => Select(_workspaces.Current.Id);
+
+    [RelayCommand]
+    private void Copy() => Select(_workspaces.Copy(Selected.Id));
+
+    [RelayCommand]
+    private void TakeScreen() => _workspaces.TakeScreen(Selected.Id);
+
+    [RelayCommand]
+    private void Reset() => _workspaces.Reset(Selected.Id);
+
+    [RelayCommand]
+    private void Delete()
+    {
+        _workspaces.Delete(Selected.Id);
+        Select(_workspaces.Current.Id);
+    }
+
+    private void Select(string id)
+    {
+        _selected = id;
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        // Only if they changed: a name that is being typed must stay. The list first, or a box would not find the selected one in it.
+        (WorkspaceChoice Selected, WorkspaceChoice[] Choices) now = (Selected, [.. Choices]);
+        if (_told is not { } told || told.Selected != now.Selected || !told.Choices.SequenceEqual(now.Choices))
+        {
+            _told = now;
+            _isTelling = true;
+            OnPropertyChanged(nameof(Choices));
+            _isTelling = false;
+            OnPropertyChanged(nameof(Selected));
+            OnPropertyChanged(nameof(Name));
+        }
+
+        foreach (string name in new[] { nameof(IsOwn), nameof(IsChanged), nameof(IsCustom), nameof(CanTakeScreen) })
+        {
+            OnPropertyChanged(name);
+        }
+
+        MakeParts();
+        foreach (var part in Panels.Concat(Layers))
+        {
+            part.Refresh();
+        }
+
+        foreach (var map in Maps)
+        {
+            map.Refresh();
+        }
+    }
+
+    /// <summary>Only makes new ones if there are others now, so that a box that was just ticked keeps the keyboard.</summary>
+    private void MakeParts()
+    {
+        string[] open = [.. Layout.Panels.Distinct()];
+        string[] ids = [.. _panels.Available.SelectMany(info => open.Where(id => id != info.Id && _panels.Describe(id)?.Info == info).Order(StringComparer.Ordinal).Prepend(info.Id))];
+        if (!ids.SequenceEqual(Panels.Select(panel => panel.Id)))
+        {
+            Panels = [.. ids.Select(id => new WorkspacePart(_panels.Describe(id)!.Value.Name, () => Layout.Panels.Contains(id), isOn => ShowPanel(id, isOn), id))];
+            OnPropertyChanged(nameof(Panels));
+        }
+
+        string[] maps = [.. ids.Where(id => open.Contains(id) && _panels.Describe(id)!.Value.Info.Id == MapWorkspace.PanelId)];
+        if (!maps.SequenceEqual(Maps.Select(map => map.Id)))
+        {
+            Maps = [.. maps.Select(id => new WorkspaceMap(id, _panels.Describe(id)!.Value.Name, () => LookOf(id), look => SetLook(id, look)))];
+            OnPropertyChanged(nameof(Maps));
+        }
+    }
+
+    private void ShowPanel(string id, bool isOn) => _workspaces.Edit(Selected.Id, w => w with
+    {
+        Layout = (w.Layout ?? SavedLayout.Default) is var layout && isOn ? layout.With(id, _panels.Describe(id)!.Value.Info.IsMain) : layout.Without(id),
+    });
+
+    private MapLook LookOf(string id) => _workspaces.LookIn(Content, id);
+
+    private void SetLook(string id, MapLook look) =>
+        _workspaces.Edit(Selected.Id, w => w with { Looks = new Dictionary<string, MapLook>(w.Looks ?? new Dictionary<string, MapLook>()) { [id] = look } });
+
+    private WorkspacePart Marker(SystemMarkers marker, string name) =>
+        Layer(name, w => w.Markers.HasFlag(marker), (w, isOn) => w with { Markers = isOn ? w.Markers | marker : w.Markers & ~marker });
+
+    private WorkspacePart Layer(string name, Func<SavedWorkspace, bool> get, Func<SavedWorkspace, bool, SavedWorkspace> set) =>
+        new(name, () => get(Content), isOn => _workspaces.Edit(Selected.Id, w => set(w, isOn)));
+}

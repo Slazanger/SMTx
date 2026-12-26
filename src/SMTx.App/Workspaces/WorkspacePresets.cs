@@ -5,30 +5,30 @@ using SMTx.Map;
 
 namespace SMTx.App.Workspaces;
 
-/// <summary>How each workspace is. The one of the player starts as a new installation does.</summary>
+/// <summary>How each workspace comes with the app. The one of the player starts as a new installation does.</summary>
 public static class WorkspacePresets
 {
-    public static SavedWorkspace Of(WorkspaceKind kind) => kind switch
+    public static SavedWorkspace Of(string id) => id switch
     {
         // As little as possible beside the map itself.
-        WorkspaceKind.Explore => new(
+        WorkspaceIds.Explore => new(
             Beside(["details"], ["bookmarks"], 0.65), Look(LensKind.Security), SystemMarkers.PointsOfInterest | SystemMarkers.JoveObservatories,
             OfflineCharacters: false, Bridges: false, Holes: false, Beacons: false),
 
         // Where players die, and where somebody is busy with computer players right now.
-        WorkspaceKind.Hunt => new(
+        WorkspaceIds.Hunt => new(
             Beside(["kills", "camps", "intel"], ["route", "local", "details"], 0.5), Look(LensKind.Intel, GroundKind.NpcChange), SystemMarkers.PointsOfInterest,
             OfflineCharacters: false, Beacons: false),
 
         // All characters, wherever they are.
-        WorkspaceKind.Intel => new(
+        WorkspaceIds.Intel => new(
             Beside(["intel", "game-log"], ["details", "local"], 0.6), Look(LensKind.Intel), SystemMarkers.None, Beacons: false),
 
-        WorkspaceKind.Sovereignty => new(
+        WorkspaceIds.Sovereignty => new(
             Beside(["sovereignty", "hubs"], ["details", "conflicts"], 0.6), Look(LensKind.Sovereignty, GroundKind.Timers), SystemMarkers.None,
             OfflineCharacters: false, Holes: false, Beacons: false),
 
-        WorkspaceKind.Travel => new(
+        WorkspaceIds.Travel => new(
             Beside(["route", "jumps"], ["connections", "details"], 0.55), Look(LensKind.Travel, GroundKind.Storms), SystemMarkers.PointsOfInterest, OfflineCharacters: false),
 
         _ => new(),
