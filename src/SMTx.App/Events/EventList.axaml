@@ -79,9 +79,9 @@
               <StackPanel Spacing="3">
                 <WrapPanel ItemSpacing="8" LineSpacing="3">
                   <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding Time}" />
-                  <PathIcon Classes="event" events:EventLook.Kind="{Binding Kind}" VerticalAlignment="Center" />
+                  <PathIcon Classes="event" events:EventLook.Kind="{Binding Kind}" VerticalAlignment="Center" AutomationProperties.Name="{Binding State}" />
                   <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Place}" TextWrapping="Wrap" IsVisible="{Binding Place, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                  <ContentControl Classes="badge" events:EventLook.Kind="{Binding Kind}" Content="{Binding State}" />
+                  <ContentControl Classes="badge" events:EventLook.Kind="{Binding Kind}" Content="{Binding State}" IsVisible="{Binding $parent[events:EventList].HasState}" />
                   <ContentControl Classes="badge distance" Content="{Binding Jumps}" ToolTip.Tip="{Binding Distance}" IsVisible="{Binding Jumps, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </WrapPanel>
                 <intel:IntelText Classes="secondary" Lines="{Binding Lines}" TextWrapping="Wrap" />

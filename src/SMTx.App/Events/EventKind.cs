@@ -62,7 +62,7 @@ public static class EventLook
             control.Classes.Add(ClassOf(kind));
             if (control is PathIcon icon)
             {
-                icon.Data = Converters.Shape(IconOf(kind));
+                icon.Data = IconOf(kind) is { } path ? Converters.Shape(path) : null;
             }
         }
     });
@@ -94,10 +94,10 @@ public static class EventLook
         _ => Strings.IntelQuestion,
     };
 
-    private static string IconOf(EventKind kind) => kind switch
+    /// <summary>Null for losses: they have the pictures of the game's overview, which are in the theme.</summary>
+    private static string? IconOf(EventKind kind) => kind switch
     {
-        EventKind.ShipLost => Icons.ShipLost,
-        EventKind.PodLost => Icons.PodLost,
+        EventKind.ShipLost or EventKind.PodLost => null,
         EventKind.Hostile or EventKind.Camp => Icons.Alerts,
         EventKind.Gang => Icons.Fleet,
         EventKind.Activity => Icons.Activity,

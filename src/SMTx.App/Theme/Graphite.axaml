@@ -12,6 +12,8 @@
       <SolidColorBrush x:Key="GraphiteMutedText" Color="#747D86" />
       <SolidColorBrush x:Key="GraphiteBorder" Color="#3A4047" />
       <SolidColorBrush x:Key="GraphiteAccent" Color="#7D9DB5" />
+      <Bitmap x:Key="PictureShipLost">avares://SMTx.App/Assets/wreck.png</Bitmap>
+      <Bitmap x:Key="PicturePodLost">avares://SMTx.App/Assets/capsule.png</Bitmap>
       <SolidColorBrush x:Key="EventShipLost" Color="#D16B70" />
       <SolidColorBrush x:Key="EventPodLost" Color="#A78BCA" />
       <SolidColorBrush x:Key="EventHostile" Color="#D6A65F" />
@@ -30,6 +32,8 @@
       <SolidColorBrush x:Key="GraphiteMutedText" Color="#66707A" />
       <SolidColorBrush x:Key="GraphiteBorder" Color="#CBD1D7" />
       <SolidColorBrush x:Key="GraphiteAccent" Color="#3F6685" />
+      <Bitmap x:Key="PictureShipLost">avares://SMTx.App/Assets/wreck-light.png</Bitmap>
+      <Bitmap x:Key="PicturePodLost">avares://SMTx.App/Assets/capsule-light.png</Bitmap>
       <SolidColorBrush x:Key="EventShipLost" Color="#B0383E" />
       <SolidColorBrush x:Key="EventPodLost" Color="#7552A8" />
       <SolidColorBrush x:Key="EventHostile" Color="#8A5A0F" />

@@ -304,6 +304,8 @@ public sealed class IntelPanelTests
         }
 
         Assert.Equal(order.Length, before);
+        var kills = EventColumns.For(500, 1, grouped: false, longTime: false, state: false);
+        Assert.Equal((false, true), (kills.Shows(RowPart.State, false), kills.Shows(RowPart.Worth, false)));
         var narrow = EventColumns.For(220, 1, grouped: false, longTime: false);
         Assert.Equal((true, false), (narrow.Shows(RowPart.System, false), narrow.Shows(RowPart.Detail, false)));
         Assert.Equal((false, true), (narrow.Shows(RowPart.System, false, hasPlace: false), narrow.Shows(RowPart.Detail, false, hasPlace: false)));

@@ -1,3 +1,7 @@
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
 using SMTx.App.Events;
 using SMTx.App.Intel;
 using SMTx.App.Live;
@@ -314,6 +318,32 @@ public sealed class KillTests
         Assert.Equal((FakeNewEden.Jita, null), (app.Navigation.Selected, shown));
         kills.List.Rows[0].Show.Execute(null);
         Assert.Equal(FakeNewEden.Jita, shown);
+    }
+
+    [AvaloniaTheory]
+    [InlineData(EventMode.Compact)]
+    [InlineData(EventMode.Feed)]
+    public void Losses_have_the_icons_of_the_overview_and_are_not_written_out(EventMode mode)
+    {
+        var app = new TestApp(web: _web);
+        var kills = app.Panel<KillsViewModel>("kills");
+        kills.Appear(true);
+        kills.List.Mode = mode;
+        _web.Kill(app, 1000, FakeNewEden.Jita, minutesAgo: 2);
+        _web.Kill(app, 1001, FakeNewEden.Perimeter, minutesAgo: 1, victim: 90000009, ship: 670);
+        app.Time.Advance(10);
+        var window = new Window { Width = 1000, Height = 400, Content = new KillsView { DataContext = kills } };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var list = window.FindDescendantOfType<ListBox>()!;
+        var pictures = list.GetVisualDescendants().OfType<PathIcon>().Where(icon => icon.Classes.Contains("event")).Select(icon => icon.FindDescendantOfType<Image>()?.Source).ToList();
+        Assert.Equal(2, pictures.Count);
+        Assert.DoesNotContain(null, pictures);
+        Assert.NotSame(pictures[0], pictures[1]);
+        Assert.DoesNotContain(list.GetVisualDescendants().OfType<TextBlock>(), text => text.IsEffectivelyVisible && (text.Text == Strings.ShipKill || text.Text == Strings.PodKill));
+        Assert.Contains(Strings.PodKill, kills.Items[0].Summary, StringComparison.Ordinal);
+        window.Close();
     }
 
     private static string NameOf(EventItem item) => $"{item.Place} · {item.Brief[0][0].Text}";

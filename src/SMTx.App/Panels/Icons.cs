@@ -37,8 +37,6 @@ public static class Icons
     public const string Constellation = "M12 2 L21 7 V17 L12 22 L3 17 V7 Z M12 4.4 L5 8.2 V15.8 L12 19.6 L19 15.8 V8.2 Z";
 
     // Kinds of events. A hostile is the sign of alerts.
-    public const string ShipLost = "M12 1 L15 8 V13 L22 18 V21 L15 19 V22 H9 V19 L2 21 V18 L9 13 V8 Z";
-    public const string PodLost = "M12 2 C16.5 2 18.5 8 18.5 13 C18.5 18.5 15.5 22 12 22 C8.5 22 5.5 18.5 5.5 13 C5.5 8 7.5 2 12 2 Z M12 6 A3 3.5 0 1 0 12.01 6 Z";
     public const string Activity = "M1 11 H7 L10 3 L14.2 16 L16.5 11 H23 V13.4 H18 L14 22 L9.8 9.5 L8.6 13.4 H1 Z";
     public const string Message = "M3 3 H21 V16 H12 L7 21 V16 H3 Z M7 6.5 V8.3 H17 V6.5 Z M7 10.5 V12.3 H14 V10.5 Z";
     public const string Clear = "M2 12.5 L4.8 9.7 L9.5 14.4 L19.2 4.7 L22 7.5 L9.5 20 Z";

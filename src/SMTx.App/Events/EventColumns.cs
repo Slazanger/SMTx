@@ -35,16 +35,18 @@ public readonly record struct EventColumns(double Unit, bool HasDistance, bool H
 
     /// <param name="width">What a row has, without its padding.</param>
     /// <param name="longTime">The time has "AM" or "PM" in it.</param>
-    public static EventColumns For(double width, double unit, bool grouped, bool longTime)
+    /// <param name="state">The kind of event is written out. If not, others get its room.</param>
+    public static EventColumns For(double width, double unit, bool grouped, bool longTime, bool state = true)
     {
         // What is left after the icon, the buttons and the name of the system, in units.
         double rest = (width - IconWidth - ActionsWidth - 2 * Gap) / unit - NameWidth;
         double time = (longTime ? LongTime : ShortTime) + Gap;
         const double Distance = DistanceWidth + Gap, Detail = 70 + Gap;
-        return new(unit, rest >= Distance - 24, rest >= Distance + Detail, rest >= Distance + Detail + time, rest >= 330, rest >= 420, rest >= 680, grouped, longTime);
+        double saved = state ? 0 : StateWidth + Gap;
+        return new(unit, rest >= Distance - 24, rest >= Distance + Detail, rest >= Distance + Detail + time, state && rest >= 330, rest >= 420 - saved, rest >= 680 - saved, grouped, longTime);
     }
 
-    private const double IconWidth = 14, ActionsWidth = 52, NameWidth = 100, DistanceWidth = 46, ShortTime = 34, LongTime = 56;
+    private const double IconWidth = 16, ActionsWidth = 52, NameWidth = 100, StateWidth = 112, DistanceWidth = 46, ShortTime = 34, LongTime = 56;
 
     /// <param name="hasPlace">Without a system the message takes its place, unless it has room of its own.</param>
     public bool Shows(RowPart part, bool isHeader, bool hasPlace = true) => part switch
@@ -64,7 +66,7 @@ public readonly record struct EventColumns(double Unit, bool HasDistance, bool H
         RowPart.Time => (HasLongTime ? LongTime : ShortTime) * Unit,
         RowPart.Icon => IconWidth,
         RowPart.System => (HasWho ? NameWidth + 40 : NameWidth) * Unit,
-        RowPart.State => 112 * Unit,
+        RowPart.State => StateWidth * Unit,
         RowPart.Worth => 80 * Unit,
         RowPart.Who => 190 * Unit,
         RowPart.Distance => DistanceWidth * Unit,

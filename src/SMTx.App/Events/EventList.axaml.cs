@@ -12,6 +12,9 @@ namespace SMTx.App.Events;
 /// <summary>The list of a panel with events: its rows, what clicks and keys on them do, and its place while events come and go.</summary>
 public sealed partial class EventList : UserControl
 {
+    /// <summary>The kind of event is written out. Not needed where the icon and the ship say it.</summary>
+    public static readonly StyledProperty<bool> HasStateProperty = AvaloniaProperty.Register<EventList, bool>(nameof(HasState), true);
+
     private const double UsualText = 14;
 
     // The padding of a row in the theme.
@@ -30,6 +33,12 @@ public sealed partial class EventList : UserControl
         List.Items.CollectionChanged += (_, e) => RememberPlace(e.Action);
         List.LayoutUpdated += (_, _) => KeepPlace();
         List.ContainerPrepared += (_, e) => e.Container.Classes.Set("group", (List.ItemsSource as IReadOnlyList<IEventRow>)?[e.Index] is EventGroup);
+    }
+
+    public bool HasState
+    {
+        get => GetValue(HasStateProperty);
+        set => SetValue(HasStateProperty, value);
     }
 
     protected override void OnDataContextChanged(EventArgs e)
@@ -54,7 +63,7 @@ public sealed partial class EventList : UserControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == BoundsProperty || change.Property == FontSizeProperty)
+        if (change.Property == BoundsProperty || change.Property == FontSizeProperty || change.Property == HasStateProperty)
         {
             Fit();
         }
@@ -92,7 +101,7 @@ public sealed partial class EventList : UserControl
         }
 
         bool longTime = Strings.Culture.DateTimeFormat.ShortTimePattern.Contains('t', StringComparison.Ordinal);
-        EventRowPanel.SetColumns(List, EventColumns.For(Bounds.Width - RowPadding, FontSize / UsualText, _model?.IsGrouped == true, longTime));
+        EventRowPanel.SetColumns(List, EventColumns.For(Bounds.Width - RowPadding, FontSize / UsualText, _model?.IsGrouped == true, longTime, HasState));
     }
 
     /// <summary>Where the rows are that the player reads, before the list is laid out with its changes. At the top there is nothing to keep: new events belong there.</summary>
