@@ -114,6 +114,7 @@
     <Style Selector="ListBox.events.feed"><Setter Property="ItemTemplate" Value="{StaticResource FeedTemplate}" /></Style>
     <Style Selector="ListBox.events.feed > ListBoxItem"><Setter Property="Padding" Value="0,0,12,0" /></Style>
     <Style Selector="ListBox.events > ListBoxItem" x:DataType="events:IEventRow">
+      <Setter Property="Background" Value="{Binding StandingColour, Converter={x:Static app:Converters.Tint}}" />
       <Setter Property="AutomationProperties.Name" Value="{Binding Summary}" />
       <Setter Property="ToolTip.Tip" Value="{Binding Summary}" />
       <Setter Property="ToolTip.ShowDelay" Value="700" />

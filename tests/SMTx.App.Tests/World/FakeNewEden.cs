@@ -61,14 +61,14 @@ internal static class FakeNewEden
 
     /// <summary>A kill as zKillboard sends it.</summary>
     /// <param name="gate">Where the gate leads to that it happened at.</param>
-    public static void Kill(this FakeWeb web, TestApp app, long number, SystemId system, double minutesAgo = 1, int ship = 587, int pilots = 1, SystemId? gate = null, long victim = 90000001)
+    public static void Kill(this FakeWeb web, TestApp app, long number, SystemId system, double minutesAgo = 1, int ship = 587, int pilots = 1, SystemId? gate = null, long victim = 90000001, long alliance = 99000001)
     {
         var time = app.Time.GetUtcNow().AddMinutes(-minutesAgo);
         var place = gate is { } to ? app.Maps.Data.StargatesIn(system).Single(stargate => stargate.Destination == to).Position : new SpacePosition(1, 1, 1);
         string attackers = string.Join(',', Enumerable.Range(0, pilots).Select(i => $$"""{"character_id":{{90000002 + i}},"corporation_id":98000001,"alliance_id":99000002,"final_blow":{{(i == 0 ? "true" : "false")}},"ship_type_id":587}"""));
         web.Put($"/{number}.json", FormattableString.Invariant($$"""
             {"killmail_id":{{number}},"hash":"0","esi":{"killmail_time":"{{time:yyyy-MM-ddTHH:mm:ssZ}}","solar_system_id":{{system.Value}},"attackers":[{{attackers}}],
-              "victim":{"alliance_id":99000001,"character_id":{{victim}},"corporation_id":98000001,"ship_type_id":{{ship}},"items":[],"position":{"x":{{place.X}},"y":{{place.Y}},"z":{{place.Z}} } } },
+              "victim":{"alliance_id":{{alliance}},"character_id":{{victim}},"corporation_id":98000001,"ship_type_id":{{ship}},"items":[],"position":{"x":{{place.X}},"y":{{place.Y}},"z":{{place.Z}} } } },
              "zkb":{"locationID":1,"totalValue":125000000,"npc":false},"uploaded_at":{{time.ToUnixTimeSeconds()}},"sequence_id":{{number}}}
             """));
     }

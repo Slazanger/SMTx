@@ -15,6 +15,10 @@ public static class Converters
     public static IValueConverter Brush { get; } = new FuncValueConverter<SKColor, IBrush>(colour =>
         new ImmutableSolidColorBrush(Color.FromArgb(colour.Alpha, colour.Red, colour.Green, colour.Blue)));
 
+    /// <summary>The same, but so light that text on it stays easy to read.</summary>
+    public static IValueConverter Tint { get; } = new FuncValueConverter<SKColor, IBrush>(colour =>
+        new ImmutableSolidColorBrush(Color.FromArgb((byte)(colour.Alpha * 0.12), colour.Red, colour.Green, colour.Blue)));
+
     /// <summary>An image file, such as a portrait.</summary>
     public static IValueConverter Image { get; } = new FuncValueConverter<byte[]?, IImage?>(file =>
     {

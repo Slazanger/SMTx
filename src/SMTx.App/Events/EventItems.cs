@@ -16,6 +16,9 @@ public interface IEventRow
     /// <summary>All of it as a text, for what does not fit and for screen readers.</summary>
     string Summary { get; }
 
+    /// <summary>What the active character thinks of who it is about, as a colour. Transparent if there is nothing to say.</summary>
+    SKColor StandingColour { get; }
+
     /// <summary>Brings the map there.</summary>
     IRelayCommand Show { get; }
 }
@@ -67,6 +70,9 @@ public sealed partial class EventGroup(SystemId? system, string name, IRelayComm
     public SystemId? System { get; } = system;
 
     public string Name { get; } = name;
+
+    /// <summary>None: the events in it can be about anybody.</summary>
+    public SKColor StandingColour => SKColors.Transparent;
 
     public IRelayCommand Show { get; } = show;
 

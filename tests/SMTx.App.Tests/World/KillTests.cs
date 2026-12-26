@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.Media;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SMTx.App.Events;
@@ -173,7 +174,7 @@ public sealed class KillTests
         Assert.Equal(2, app.World.Kills.Count());
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void The_list_says_what_the_active_character_thinks_of_the_victim()
     {
         var app = new TestApp(web: _web);
@@ -184,6 +185,19 @@ public sealed class KillTests
         app.Situation.Take("Example", [new("Example", new(new(new(98000009), null), [new(99000001, -10)], [], []))], false);
         Assert.Equal(LensColours.OfStanding(-2), kills.Items[0].Standing);
         Assert.Contains($"(Example Alliance) · Standings: {Strings.StandingTerrible}", kills.Items[0].Summary, StringComparison.Ordinal);
+
+        // The whole row has a little of that colour, and one without a standing has none.
+        _web.Kill(app, 1001, FakeNewEden.Perimeter, victim: 90000009, alliance: 99000002);
+        app.Time.Advance(10);
+        var window = new Window { Width = 600, Height = 400, Content = new KillsView { DataContext = kills } };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var tints = window.GetVisualDescendants().OfType<ListBoxItem>().ToDictionary(row => ((EventItem)row.DataContext!).Id, row => ((ISolidColorBrush)row.Background!).Color);
+        var red = LensColours.OfStanding(-2);
+        Assert.Equal((red.Red, red.Green, red.Blue), (tints[1000].R, tints[1000].G, tints[1000].B));
+        Assert.InRange(tints[1000].A, 1, 80);
+        Assert.Equal(0, tints[1001].A);
+        window.Close();
     }
 
     [Fact]
