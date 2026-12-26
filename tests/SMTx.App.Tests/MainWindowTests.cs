@@ -15,6 +15,7 @@ using SMTx.App.Options;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.Tests.Overlay;
+using SMTx.App.Workspaces;
 using WindowEdge = SMTx.App.Panels.WindowEdge;
 
 namespace SMTx.App.Tests;
@@ -73,6 +74,46 @@ public sealed class MainWindowTests
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(["characters", "details", "kills", "map", "regions"], Layout(again).OpenPanels.Order());
         again.Close();
+    }
+
+    [AvaloniaFact]
+    public async Task Another_workspace_moves_the_panels_and_the_own_one_comes_back()
+    {
+        var (window, main) = Open();
+        await LoadAsync(main);
+        var shell = main.Shell!;
+        shell.NewMapCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        ((MapViewModel)shell.Panels.Find("map-2")!.Content).Activate();
+        var box = window.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "WorkspaceBox");
+        Assert.Equal(WorkspaceKind.Custom, ((WorkspaceChoice)box.SelectedItem!).Kind);
+
+        box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Kind == WorkspaceKind.Sovereignty);
+        Dispatcher.UIThread.RunJobs();
+        string[] preset = ["conflicts", "details", "hubs", "map", "regions", "sovereignty"];
+        Assert.Equal(preset, Layout(window).OpenPanels.Order());
+        Assert.True(((MapViewModel)shell.Panels.Find("map")!.Content).IsActive);
+
+        // Another tab in front is no change.
+        shell.Navigation.ShowPanel("hubs");
+        Layout(window).Save();
+        box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Kind == WorkspaceKind.Custom);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(["characters", "details", "kills", "map", "map-2", "regions"], Layout(window).OpenPanels.Order());
+
+        // One more panel is, also if the player goes on to another workspace at once.
+        box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Kind == WorkspaceKind.Sovereignty);
+        Dispatcher.UIThread.RunJobs();
+        shell.Navigation.ShowPanel("route");
+        box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Kind == WorkspaceKind.Hunt);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(WorkspaceKind.Hunt, _settings.Current.Workspace);
+        shell.Navigation.ShowPanel("jumps");
+        Layout(window).Save();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(WorkspaceKind.Custom, ((WorkspaceChoice)box.SelectedItem!).Kind);
+        Assert.Contains("jumps", Layout(window).OpenPanels);
+        window.Close();
     }
 
     [AvaloniaFact]

@@ -53,6 +53,7 @@ public sealed partial class MapViewModel : PanelViewModel
         live.Ticked += OnTicked;
         settings.Changed += OnSettingsChanged;
         maps.OwnerPicked += OnOwnerPicked;
+        maps.LooksReplaced += ShowLook;
         Navigator.FollowingChanged += OnFollowingChanged;
         OnDispose(() =>
         {
@@ -64,6 +65,7 @@ public sealed partial class MapViewModel : PanelViewModel
             live.Ticked -= OnTicked;
             settings.Changed -= OnSettingsChanged;
             maps.OwnerPicked -= OnOwnerPicked;
+            maps.LooksReplaced -= ShowLook;
             maps.RegionChanged -= OnRegionChanged;
             Navigator.FollowingChanged -= OnFollowingChanged;
         });
@@ -298,13 +300,18 @@ public sealed partial class MapViewModel : PanelViewModel
             if (value != Look)
             {
                 _maps.SetLook(Id, value);
-                RenewLease();
-                Refresh();
-                foreach (string name in new[] { nameof(Lens), nameof(Ground), nameof(LensHint), nameof(GroundHint) })
-                {
-                    OnPropertyChanged(name);
-                }
+                ShowLook();
             }
+        }
+    }
+
+    private void ShowLook()
+    {
+        RenewLease();
+        Refresh();
+        foreach (string name in new[] { nameof(Lens), nameof(Ground), nameof(LensHint), nameof(GroundHint) })
+        {
+            OnPropertyChanged(name);
         }
     }
 

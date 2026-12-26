@@ -29,38 +29,65 @@ public sealed class MarkerChoice(SettingsService settings, SystemMarkers marker,
         get => settings.Current.Markers.HasFlag(marker);
         set => settings.Change(s => s with { Markers = value ? s.Markers | marker : s.Markers & ~marker });
     }
+
+    public void Refresh() => OnPropertyChanged(nameof(IsOn));
 }
 
 public sealed record MarkerPicture(string Path, SKColor Colour);
 
 /// <summary>What every map shows.</summary>
-public sealed class MapOptionsViewModel(string id, SettingsService settings, Platform platform) : PanelViewModel(id)
+public sealed class MapOptionsViewModel : PanelViewModel
 {
+    private readonly SettingsService _settings;
+
+    public MapOptionsViewModel(string id, SettingsService settings, Platform platform)
+        : base(id)
+    {
+        _settings = settings;
+        Markers = MarkerChoice.All(settings);
+        HasLogs = platform.Device.HasFlag(Capabilities.ClientLogs);
+        settings.Changed += OnSettingsChanged;
+        OnDispose(() => settings.Changed -= OnSettingsChanged);
+
+        // Another workspace changes them too.
+        void OnSettingsChanged(AppSettings before)
+        {
+            if (before.MapOptions != settings.Current.MapOptions || before.Live != settings.Current.Live)
+            {
+                OnPropertyChanged(string.Empty);
+                foreach (var marker in Markers)
+                {
+                    marker.Refresh();
+                }
+            }
+        }
+    }
+
     public static PanelInfo Info(SettingsService settings, Platform platform) => new(
         "map", () => Strings.MapSection, Icons.Map, id => new MapOptionsViewModel(id, settings, platform));
 
-    public IReadOnlyList<MarkerChoice> Markers { get; } = MarkerChoice.All(settings);
+    public IReadOnlyList<MarkerChoice> Markers { get; }
 
     public bool ConstellationBorders
     {
-        get => settings.Current.ConstellationBorders;
-        set => settings.Change(s => s with { ConstellationBorders = value });
+        get => _settings.Current.ConstellationBorders;
+        set => _settings.Change(s => s with { ConstellationBorders = value });
     }
 
     public bool TrueSecurity
     {
-        get => settings.Current.TrueSecurity;
-        set => settings.Change(s => s with { TrueSecurity = value });
+        get => _settings.Current.TrueSecurity;
+        set => _settings.Change(s => s with { TrueSecurity = value });
     }
 
     public bool SimpleSecurity
     {
-        get => settings.Current.SimpleSecurity;
-        set => settings.Change(s => s with { SimpleSecurity = value });
+        get => _settings.Current.SimpleSecurity;
+        set => _settings.Change(s => s with { SimpleSecurity = value });
     }
 
     /// <summary>Whether there can be reports and characters at all.</summary>
-    public bool HasLogs { get; } = platform.Device.HasFlag(Capabilities.ClientLogs);
+    public bool HasLogs { get; }
 
     public decimal? FreshSeconds
     {
@@ -85,29 +112,29 @@ public sealed class MapOptionsViewModel(string id, SettingsService settings, Pla
     public bool CharacterNames
     {
         get => Live.CharacterNames;
-        set => settings.Change(s => s with { Live = Live with { CharacterNames = value } });
+        set => _settings.Change(s => s with { Live = Live with { CharacterNames = value } });
     }
 
     public bool OfflineCharacters
     {
         get => Live.OfflineCharacters;
-        set => settings.Change(s => s with { Live = Live with { OfflineCharacters = value } });
+        set => _settings.Change(s => s with { Live = Live with { OfflineCharacters = value } });
     }
 
     public bool FollowWindow
     {
         get => Live.FollowWindow;
-        set => settings.Change(s => s with { Live = Live with { FollowWindow = value } });
+        set => _settings.Change(s => s with { Live = Live with { FollowWindow = value } });
     }
 
-    private LiveMapSettings Live => settings.Current.Live ?? new();
+    private LiveMapSettings Live => _settings.Current.Live ?? new();
 
     // A number box gives null while it is empty.
     private void ChangeLive(decimal? value, Func<LiveMapSettings, int, LiveMapSettings> change)
     {
         if (value is { } seconds)
         {
-            settings.Change(s => s with { Live = change(Live, (int)Math.Clamp(seconds, 0, LiveMapSettings.LongestSeconds)) });
+            _settings.Change(s => s with { Live = change(Live, (int)Math.Clamp(seconds, 0, LiveMapSettings.LongestSeconds)) });
         }
     }
 }

@@ -8,6 +8,7 @@
              xmlns:res="using:SMTx.App.Resources"
              xmlns:app="using:SMTx.App"
              xmlns:panels="using:SMTx.App.Panels"
+             xmlns:spaces="using:SMTx.App.Workspaces"
              x:Class="SMTx.App.Shell.ShellView"
              x:DataType="shell:ShellViewModel"
              Name="ShellRoot">
@@ -47,6 +48,20 @@
           <MenuItem Name="CharactersItem" Header="{x:Static res:Strings.PanelCharacters}" Command="{Binding OpenCharactersCommand}" />
           <MenuItem Name="OptionsItem" Header="{x:Static res:Strings.Options}" Command="{Binding OpenOptionsCommand}" />
         </Menu>
+        <ComboBox Name="WorkspaceBox" DockPanel.Dock="Left" DataContext="{Binding Workspaces}" ItemsSource="{Binding Choices}" SelectedItem="{Binding Current}" Margin="8,4,0,4"
+                  VerticalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.WorkspaceHint}" AutomationProperties.Name="{x:Static res:Strings.Workspace}">
+          <ComboBox.SelectionBoxItemTemplate>
+            <DataTemplate x:DataType="spaces:WorkspaceChoice"><TextBlock Text="{Binding Name}" /></DataTemplate>
+          </ComboBox.SelectionBoxItemTemplate>
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="spaces:WorkspaceChoice">
+              <StackPanel MaxWidth="340">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Hint}" Opacity="0.7" TextWrapping="Wrap" />
+              </StackPanel>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
         <Button Name="SwitchButton" DockPanel.Dock="Right" DataContext="{Binding Switch}" IsVisible="{Binding HasActive}" Margin="8,4" MaxWidth="320" ToolTip.Tip="{Binding Hint}"
                 AutomationProperties.Name="{Binding Hint}">
           <StackPanel Orientation="Horizontal" Spacing="8">

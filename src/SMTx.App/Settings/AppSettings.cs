@@ -8,6 +8,7 @@ using SMTx.App.Panels;
 using SMTx.App.Scans;
 using SMTx.App.Travel;
 using SMTx.App.Updates;
+using SMTx.App.Workspaces;
 using SMTx.App.World;
 using SMTx.Map;
 
@@ -37,6 +38,8 @@ public sealed record DesktopSettings(bool OnTop = false, bool MinimiseToTray = f
 /// <param name="Scheme">The ID of a built-in or saved colour scheme.</param>
 /// <param name="Layout">Null for the layout the app comes with.</param>
 /// <param name="Characters">By name, because that is all the logs always say.</param>
+/// <param name="Workspace">The one in use. What belongs to it is in the other settings here.</param>
+/// <param name="OwnWorkspace">The player's own while another is in use. Null while it is in use itself.</param>
 public sealed record AppSettings(
     int Version = AppSettings.CurrentVersion,
     string? Language = null,
@@ -64,7 +67,9 @@ public sealed record AppSettings(
     LocalSettings? Local = null,
     FleetSettings? Fleet = null,
     IReadOnlyList<SavedLens>? Lenses = null,
-    UpdateSettings? Updates = null)
+    UpdateSettings? Updates = null,
+    WorkspaceKind Workspace = WorkspaceKind.Custom,
+    SavedWorkspace? OwnWorkspace = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 1;

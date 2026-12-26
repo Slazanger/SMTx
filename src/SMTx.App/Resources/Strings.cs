@@ -1665,6 +1665,30 @@ public static class Strings
 
     public static string ShipAndSkill => Get();
 
+    public static string Workspace => Get();
+
+    public static string WorkspaceHint => Get();
+
+    public static string WorkspaceExplore => Get();
+
+    public static string WorkspaceHunt => Get();
+
+    public static string WorkspaceTravel => Get();
+
+    public static string WorkspaceCustom => Get();
+
+    public static string WorkspaceExploreHint => Get();
+
+    public static string WorkspaceHuntHint => Get();
+
+    public static string WorkspaceIntelHint => Get();
+
+    public static string WorkspaceSovereigntyHint => Get();
+
+    public static string WorkspaceTravelHint => Get();
+
+    public static string WorkspaceCustomHint => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

@@ -204,7 +204,31 @@ public sealed class MapWorkspace
     /// <summary>What the player chose to see on a map.</summary>
     public MapLook LookOf(string id) => _looks.TryGetValue(id, out var look) ? look : _settings.Current.Map(id) is var saved ? new MapLook(saved.Lens, saved.Ground) : default;
 
-    public void SetLook(string id, MapLook look) => _looks[id] = look;
+    public void SetLook(string id, MapLook look)
+    {
+        _looks[id] = look;
+        LookChosen?.Invoke();
+    }
+
+    /// <summary>The player chose what a map is about.</summary>
+    public event Action? LookChosen;
+
+    /// <summary>What every map shows, also those that are closed now.</summary>
+    public IReadOnlyDictionary<string, MapLook> Looks => _maps.Keys.Concat(_settings.Current.Maps?.Keys ?? []).Append(PanelId).Distinct().ToDictionary(id => id, LookOf);
+
+    /// <summary>Many maps are about something else now.</summary>
+    public event Action? LooksReplaced;
+
+    /// <param name="looks">By the ID of the map. Others stay as they are. Null for the look of a new installation on the first map.</param>
+    public void SetLooks(IReadOnlyDictionary<string, MapLook>? looks)
+    {
+        foreach (var (id, look) in looks ?? new Dictionary<string, MapLook> { [PanelId] = new() })
+        {
+            _looks[id] = look;
+        }
+
+        LooksReplaced?.Invoke();
+    }
 
     /// <summary>Takes over changed settings. Maps keep showing the old layout until the new one is ready.</summary>
     public async Task ApplyAsync(NameLanguage language)

@@ -21,6 +21,7 @@ using SMTx.App.Setup;
 using SMTx.App.Sharing;
 using SMTx.App.Travel;
 using SMTx.App.Updates;
+using SMTx.App.Workspaces;
 using SMTx.App.World;
 using SMTx.Map;
 
@@ -46,6 +47,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         bool hasLogs = platform.Device.HasFlag(Capabilities.ClientLogs);
         Sources = new SourcesViewModel(live, world, signIn, hasLogs, OpenSetup, () => navigation.ShowCharacters(), text => Notice = text);
         Rewind = new RewindViewModel(situation, live);
+        Workspaces = new WorkspaceViewModel(settings, maps, SaveLayout, () => LayoutLoadRequested?.Invoke());
         Switch = new CharacterSwitchViewModel(live, maps, settings, navigation);
         _characters = new CharacterList(live, world, signIn, travel, overlays, maps, navigation, settings);
         _signIn = new SignInViewModel(signIn, settings, services);
@@ -110,6 +112,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 maps.ShowOnly(maps.Active, null);
                 maps.Map(maps.Active).ShowAll();
             }),
+            .. Workspaces.Choices.Where(choice => choice != Workspaces.Current).Select(choice => new AppCommand($"{Strings.Workspace}: {choice.Name}", () => Workspaces.Current = choice)),
             .. PanelMenu.Select(panel => new AppCommand(panel.Name, () => panel.Show.Execute(null))),
             .. Options.Tabs.Select(tab => new AppCommand($"{Strings.Options}: {tab.Name}", () => navigation.ShowOptions(tab.Id))),
             new(Strings.ManageCharacters, OpenCharacters),
@@ -177,11 +180,14 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Put every panel back where it was in a new installation.</summary>
+    /// <summary>Put every panel back where the workspace has it.</summary>
     public event Action? LayoutResetRequested;
 
     /// <summary>Remember where every panel is now.</summary>
     public event Action? LayoutSaveRequested;
+
+    /// <summary>Put every panel where <see cref="Layout"/> says.</summary>
+    public event Action? LayoutLoadRequested;
 
     /// <summary>End the app.</summary>
     public event Action? QuitRequested;
@@ -206,6 +212,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>The last hour, to look at again.</summary>
     public RewindViewModel Rewind { get; }
+
+    /// <summary>What the player is doing, which decides about panels and layers.</summary>
+    public WorkspaceViewModel Workspaces { get; }
 
     /// <summary>Who the active character is.</summary>
     public CharacterSwitchViewModel Switch { get; }
@@ -241,6 +250,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         set => _settings.Change(s => s with { Layout = value });
     }
 
+    /// <summary>The layout that this workspace comes with. Null for that of a new installation.</summary>
+    public SavedLayout? UsualLayout => WorkspacePresets.Of(_settings.Current.Workspace).Layout;
+
     public void SaveLayout() => LayoutSaveRequested?.Invoke();
 
     /// <summary>Lets go of everything that outlives this shell.</summary>
@@ -253,6 +265,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         _characters.Dispose();
         Sources.Dispose();
         Rewind.Dispose();
+        Workspaces.Dispose();
         Switch.Dispose();
         Update.Dispose();
         _actions.Dispose();

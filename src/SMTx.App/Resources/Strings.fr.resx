@@ -2505,4 +2505,40 @@
   <data name="ShipAndSkill" xml:space="preserve">
     <value>{0}, niveau de compétence {1}</value>
   </data>
+  <data name="Workspace" xml:space="preserve">
+    <value>Espace de travail</value>
+  </data>
+  <data name="WorkspaceHint" xml:space="preserve">
+    <value>Choisissez les panneaux et les couches de la carte selon votre activité. Si vous y changez quelque chose, ce que vous voyez devient votre espace personnalisé</value>
+  </data>
+  <data name="WorkspaceExplore" xml:space="preserve">
+    <value>Exploration</value>
+  </data>
+  <data name="WorkspaceHunt" xml:space="preserve">
+    <value>Chasse</value>
+  </data>
+  <data name="WorkspaceTravel" xml:space="preserve">
+    <value>Voyage</value>
+  </data>
+  <data name="WorkspaceCustom" xml:space="preserve">
+    <value>Personnalisé</value>
+  </data>
+  <data name="WorkspaceExploreHint" xml:space="preserve">
+    <value>Une carte épurée, les lieux et les détails des systèmes</value>
+  </data>
+  <data name="WorkspaceHuntHint" xml:space="preserve">
+    <value>Activité, destructions, itinéraires et cibles</value>
+  </data>
+  <data name="WorkspaceIntelHint" xml:space="preserve">
+    <value>Signalements, menaces et position de vos personnages</value>
+  </data>
+  <data name="WorkspaceSovereigntyHint" xml:space="preserve">
+    <value>Propriétaires, ADM, timers et campagnes</value>
+  </data>
+  <data name="WorkspaceTravelHint" xml:space="preserve">
+    <value>Itinéraires, connexions de saut et dangers</value>
+  </data>
+  <data name="WorkspaceCustomHint" xml:space="preserve">
+    <value>Entièrement selon vos réglages</value>
+  </data>
 </root>

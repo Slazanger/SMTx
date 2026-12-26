@@ -27,6 +27,7 @@ public sealed class DockingLayout : UserControl
     private DockTree? _tree;
     private IRootDock? _root;
     private ShellViewModel? _shell;
+    private string _arrangement = "";
 
     public DockingLayout()
     {
@@ -50,7 +51,14 @@ public sealed class DockingLayout : UserControl
         _save.Stop();
         if (_root is not null && _shell is not null)
         {
-            _shell.Layout = DockTree.Capture(_root);
+            var layout = DockTree.Capture(_root);
+            if (ArrangementOf(layout) is var arrangement && arrangement != _arrangement)
+            {
+                _arrangement = arrangement;
+                _shell.Workspaces.MakeOwn();
+            }
+
+            _shell.Layout = layout;
         }
     }
 
@@ -63,6 +71,7 @@ public sealed class DockingLayout : UserControl
             shell.Navigation.PanelRequested += ShowPanel;
             shell.LayoutResetRequested += Reset;
             shell.LayoutSaveRequested += Save;
+            shell.LayoutLoadRequested += LoadAgain;
             shell.AnotherPanelRequested += ShowAnother;
             DockTexts.Apply(Application.Current!.Resources);
             Load(shell.Layout ?? DockTree.Default);
@@ -77,10 +86,19 @@ public sealed class DockingLayout : UserControl
             shell.Navigation.PanelRequested -= ShowPanel;
             shell.LayoutResetRequested -= Reset;
             shell.LayoutSaveRequested -= Save;
+            shell.LayoutLoadRequested -= LoadAgain;
             shell.AnotherPanelRequested -= ShowAnother;
             _shell = null;
             Unload();
         }
+    }
+
+    /// <summary>Which panels are open and how they lie to each other. Not their sizes, and not which one is in front: those change all the time while using them.</summary>
+    private static string ArrangementOf(SavedLayout layout)
+    {
+        return string.Join('|', [Of(layout.Main), .. (layout.Windows ?? []).Select(window => Of(window.Area)), .. (layout.Folded ?? []).Select(fold => $"{fold.Edge}:{fold.Panel}")]);
+
+        static string Of(SavedArea area) => $"{area.Kind}({string.Join(',', [.. area.Panels ?? [], .. (area.Areas ?? []).Select(Of)])})";
     }
 
     private void Load(SavedLayout layout)
@@ -129,6 +147,16 @@ public sealed class DockingLayout : UserControl
             }
         };
         _tree.AddWindows(_root);
+
+        _arrangement = ArrangementOf(DockTree.Capture(_root));
+
+        // "Show this system" goes to a map that is open.
+        var maps = DockTree.Panels(_root).Select(open => open.Panel.Content).OfType<MapViewModel>().ToList();
+        if (!maps.Any(map => map.IsActive))
+        {
+            maps.FirstOrDefault()?.Activate();
+        }
+
         if (_root.Windows is { Count: > 0 })
         {
             // Each window that opens takes the keyboard.
@@ -170,10 +198,14 @@ public sealed class DockingLayout : UserControl
         (_root, _tree, _factory) = (null, null, null);
     }
 
-    private void Reset()
+    private void Reset() => Replace(_shell!.UsualLayout);
+
+    private void LoadAgain() => Replace(_shell!.Layout);
+
+    private void Replace(SavedLayout? layout)
     {
         Unload();
-        Load(DockTree.Default);
+        Load(layout ?? DockTree.Default);
         SaveSoon();
     }
 
