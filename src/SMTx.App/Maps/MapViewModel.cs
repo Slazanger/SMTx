@@ -137,7 +137,7 @@ public sealed partial class MapViewModel : PanelViewModel
         {
             if (map == Navigator)
             {
-                foreach (string name in new[] { nameof(OnlyRegion), nameof(IsWhole), nameof(ShowAllText), nameof(IsSchematic), nameof(IsGeographic) })
+                foreach (string name in new[] { nameof(OnlyRegion), nameof(IsWhole), nameof(TabName), nameof(ShowAllText), nameof(IsSchematic), nameof(IsGeographic) })
                 {
                     OnPropertyChanged(name);
                 }
@@ -191,6 +191,9 @@ public sealed partial class MapViewModel : PanelViewModel
     }
 
     public bool IsWhole => Navigator.Scene.Region is null;
+
+    /// <summary>The region it shows, or New Eden for the whole map.</summary>
+    public override string TabName => IsWhole ? Strings.NewEden : OnlyRegion.Name;
 
     public string ShowAllText => IsWhole ? Strings.ShowAll : Strings.ShowRegion;
 

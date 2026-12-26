@@ -39,6 +39,9 @@ public abstract class PanelViewModel(string id) : ObservableObject, IDisposable
 
     public string Id { get; } = id;
 
+    /// <summary>What it shows now, for its tab. Null for the name of the panel.</summary>
+    public virtual string? TabName => null;
+
     /// <summary>The player can see it. Data from the internet is only asked for then.</summary>
     public bool IsShown => _places > 0;
 
@@ -104,7 +107,11 @@ public abstract class PanelViewModel(string id) : ObservableObject, IDisposable
 
 /// <summary>A panel in use.</summary>
 /// <param name="Id">The ID of this one, such as "map-2".</param>
-public sealed record Panel(string Id, string Name, PanelInfo Info, PanelViewModel Content);
+public sealed record Panel(string Id, string Name, PanelInfo Info, PanelViewModel Content)
+{
+    /// <summary>What its tab says.</summary>
+    public string Title => Content.TabName ?? Name;
+}
 
 /// <summary>All panels this device can show. Each is made when it is first needed and then kept, so closing one loses nothing.</summary>
 public sealed class PanelSet : IDisposable
@@ -116,6 +123,9 @@ public sealed class PanelSet : IDisposable
 
     public IReadOnlyList<PanelInfo> Available { get; }
 
+    /// <summary>The tab of a panel says something else now.</summary>
+    public event Action<Panel>? TitleChanged;
+
     /// <summary>The panel with an ID, or null if this device or version does not have it.</summary>
     public Panel? Find(string id)
     {
@@ -124,7 +134,20 @@ public sealed class PanelSet : IDisposable
             return made;
         }
 
-        return Describe(id) is var (info, name) ? _made[id] = new Panel(id, name, info, info.Create(id)) : null;
+        if (Describe(id) is not var (info, name))
+        {
+            return null;
+        }
+
+        var panel = _made[id] = new Panel(id, name, info, info.Create(id));
+        panel.Content.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(PanelViewModel.TabName))
+            {
+                TitleChanged?.Invoke(panel);
+            }
+        };
+        return panel;
     }
 
     /// <summary>What is known about a panel without making it. Null if this device or version does not have it.</summary>

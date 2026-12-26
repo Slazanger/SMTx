@@ -340,6 +340,47 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task The_tab_of_a_map_says_which_region_it_shows()
+    {
+        _settings.Change(s => s with
+        {
+            Layout = new SavedLayout(
+                new SavedArea(AreaKind.Tabs, 1, Panels: ["map"], IsMain: true),
+                [new SavedPanelWindow(50, 50, 500, 400, new SavedArea(AreaKind.Tabs, 1, Panels: ["map-2"], IsMain: true))]),
+        });
+        var (window, main) = Open();
+        await LoadAsync(main);
+        var other = Assert.Single(Layout(window).PanelWindows);
+        Assert.Contains("New Eden", Tabs(window));
+        Assert.Equal("New Eden - SMTx", other.Title);
+
+        Show("map", "Delve");
+        Show("map-2", "Domain");
+        Assert.Contains("Delve", Tabs(window));
+        Assert.DoesNotContain("New Eden", Tabs(window));
+        Assert.Contains("Domain", Tabs(other));
+        Assert.Equal("Domain - SMTx", other.Title);
+
+        main.Shell!.NewMapCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(["Delve", "New Eden"], Tabs(window).Order());
+
+        Show("map", Strings.WholeMap);
+        Assert.Equal(["New Eden", "New Eden"], Tabs(window));
+        window.Close();
+
+        void Show(string id, string region)
+        {
+            var map = (MapViewModel)main.Shell!.Panels.Find(id)!.Content;
+            map.OnlyRegion = map.RegionChoices.Single(choice => choice.Name == region);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        static List<string?> Tabs(Window window) =>
+            [.. window.GetVisualDescendants().OfType<Dock.Avalonia.Controls.DocumentTabStripItem>().Select(tab => tab.GetVisualDescendants().OfType<TextBlock>().First().Text)];
+    }
+
+    [AvaloniaFact]
     public async Task Every_panel_has_a_view()
     {
         var (window, main) = Open();

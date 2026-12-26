@@ -180,6 +180,9 @@
   <data name="ShowAll" xml:space="preserve">
     <value>显示整个新伊甸</value>
   </data>
+  <data name="NewEden" xml:space="preserve">
+    <value>新伊甸</value>
+  </data>
   <data name="WholeMap" xml:space="preserve">
     <value>整个新伊甸</value>
   </data>

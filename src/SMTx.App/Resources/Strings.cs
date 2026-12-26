@@ -130,6 +130,9 @@ public static class Strings
 
     public static string ShowAll => Get();
 
+    /// <summary>On the tab of a map that shows everything.</summary>
+    public static string NewEden => Get();
+
     /// <summary>In the list of regions.</summary>
     public static string WholeMap => Get();
 

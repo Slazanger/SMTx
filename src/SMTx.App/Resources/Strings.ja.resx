@@ -180,6 +180,9 @@
   <data name="ShowAll" xml:space="preserve">
     <value>ニューエデン全体を表示</value>
   </data>
+  <data name="NewEden" xml:space="preserve">
+    <value>ニューエデン</value>
+  </data>
   <data name="WholeMap" xml:space="preserve">
     <value>ニューエデン全体</value>
   </data>

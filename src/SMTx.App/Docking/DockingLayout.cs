@@ -73,6 +73,7 @@ public sealed class DockingLayout : UserControl
             shell.LayoutSaveRequested += Save;
             shell.LayoutLoadRequested += LoadAgain;
             shell.AnotherPanelRequested += ShowAnother;
+            shell.Panels.TitleChanged += Rename;
             DockTexts.Apply(Application.Current!.Resources);
             Load(shell.Layout ?? SavedLayout.Default);
         }
@@ -88,6 +89,7 @@ public sealed class DockingLayout : UserControl
             shell.LayoutSaveRequested -= Save;
             shell.LayoutLoadRequested -= LoadAgain;
             shell.AnotherPanelRequested -= ShowAnother;
+            shell.Panels.TitleChanged -= Rename;
             _shell = null;
             Unload();
         }
@@ -133,9 +135,9 @@ public sealed class DockingLayout : UserControl
         _factory.WindowMoveDragEnd += (_, _) => SaveSoon();
         _factory.WindowOpened += (_, e) =>
         {
-            if (e.Window?.Layout is { } inside)
+            if (e.Window is { } window)
             {
-                e.Window.Host?.SetTitle($"{string.Join(", ", DockTree.Panels(inside).Select(panel => panel.Panel.Name))} - {Strings.AppName}");
+                NameWindow(window);
             }
         };
         _factory.WindowClosed += (_, _) => SaveSoon();
@@ -213,6 +215,28 @@ public sealed class DockingLayout : UserControl
     {
         _save.Stop();
         _save.Start();
+    }
+
+    private void Rename(Panels.Panel panel)
+    {
+        if (_root is null || DockTree.Panels(_root).FirstOrDefault(open => open.Panel == panel) is not { } dockable)
+        {
+            return;
+        }
+
+        dockable.Title = panel.Title;
+        foreach (var window in _root.Windows ?? [])
+        {
+            NameWindow(window);
+        }
+    }
+
+    private static void NameWindow(IDockWindow window)
+    {
+        if (window.Layout is { } inside)
+        {
+            window.Host?.SetTitle($"{string.Join(", ", DockTree.Panels(inside).Select(panel => panel.Panel.Title))} - {Strings.AppName}");
+        }
     }
 
     private void ShowAnother(string kind) => ShowPanel(PanelSet.NextId(kind, OpenPanels));
