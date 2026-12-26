@@ -35,6 +35,35 @@ public sealed class RegionMapTests
     }
 
     [Fact]
+    public void A_region_is_always_schematic_and_the_whole_map_keeps_its_layout()
+    {
+        var map = _app.Panel<MapViewModel>("map");
+        map.IsGeographic = true;
+        Open(_app, TheForge);
+        Assert.True(map.IsSchematic);
+        map.IsGeographic = true;
+        Assert.True(map.IsSchematic);
+        Assert.False(Offers(Strings.UseGeographic));
+
+        _app.Maps.SaveViews();
+        var again = new TestApp(_app.Settings.Current).Panel<MapViewModel>("map");
+        Assert.Equal((true, map.Navigator.Camera), (again.IsSchematic, again.Navigator.Camera));
+        again.OnlyRegion = again.RegionChoices[0];
+        Assert.True(again.IsGeographic);
+
+        _app.Shell.Find.Text = Strings.ShowAll;
+        _app.Shell.Find.RunCommand.Execute(null);
+        Assert.Equal((true, true), (map.IsWhole, map.IsGeographic));
+        Assert.True(Offers(Strings.UseGeographic));
+
+        bool Offers(string command)
+        {
+            _app.Shell.Find.OpenCommand.Execute(null);
+            return _app.Shell.Find.Results.Any(result => result.Name == command);
+        }
+    }
+
+    [Fact]
     public void Requests_change_the_region_only_if_they_have_to()
     {
         var map = Open(_app, TheForge);

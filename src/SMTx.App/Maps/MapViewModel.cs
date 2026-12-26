@@ -123,7 +123,7 @@ public sealed partial class MapViewModel : PanelViewModel
         {
             if (map == Navigator)
             {
-                foreach (string name in new[] { nameof(OnlyRegion), nameof(IsWhole), nameof(ShowAllText) })
+                foreach (string name in new[] { nameof(OnlyRegion), nameof(IsWhole), nameof(ShowAllText), nameof(IsSchematic), nameof(IsGeographic) })
                 {
                     OnPropertyChanged(name);
                 }

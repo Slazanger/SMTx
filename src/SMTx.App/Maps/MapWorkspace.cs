@@ -198,7 +198,7 @@ public sealed class MapWorkspace
     }
 
     public void SaveViews() => _settings.Change(settings => _maps.Aggregate(settings, (current, map) =>
-        current.WithMap(map.Key, new SavedMap(map.Value.LayoutKind, map.Value.Camera.Centre.X, map.Value.Camera.Centre.Y, map.Value.IsPlaced ? map.Value.Camera.Scale : 0, map.Value.IsFollowing,
+        current.WithMap(map.Key, new SavedMap(map.Value.WholeLayout, map.Value.Camera.Centre.X, map.Value.Camera.Centre.Y, map.Value.IsPlaced ? map.Value.Camera.Scale : 0, map.Value.IsFollowing,
             LookOf(map.Key).Lens, LookOf(map.Key).Ground, map.Value.Scene.Region?.Value ?? 0))));
 
     /// <summary>What the player chose to see on a map.</summary>

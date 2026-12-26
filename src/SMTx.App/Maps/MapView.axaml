@@ -11,10 +11,10 @@
       <ComboBox Name="RegionBox" ItemsSource="{Binding RegionChoices}" SelectedItem="{Binding OnlyRegion}" ToolTip.Tip="{x:Static res:Strings.OnlyRegionHint}" AutomationProperties.Name="{x:Static res:Strings.KindRegion}" />
       <RadioButton Name="SchematicButton"
                    Content="{x:Static res:Strings.LayoutSchematic}" ToolTip.Tip="{x:Static res:Strings.LayoutSchematicHint}"
-                   IsChecked="{Binding IsSchematic}" />
+                   IsChecked="{Binding IsSchematic}" IsVisible="{Binding IsWhole}" />
       <RadioButton Name="GeographicButton"
                    Content="{x:Static res:Strings.LayoutGeographic}" ToolTip.Tip="{x:Static res:Strings.LayoutGeographicHint}"
-                   IsChecked="{Binding IsGeographic}" />
+                   IsChecked="{Binding IsGeographic}" IsVisible="{Binding IsWhole}" />
       <Button Content="−" Command="{Binding ZoomOutCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomOut}" AutomationProperties.Name="{x:Static res:Strings.ZoomOut}" />
       <Button Content="+" Command="{Binding ZoomInCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomIn}" AutomationProperties.Name="{x:Static res:Strings.ZoomIn}" />
       <Button Content="{Binding ShowAllText}" Command="{Binding ShowAllCommand}" />

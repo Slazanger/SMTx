@@ -18,7 +18,7 @@ public sealed class MapNavigator
     public MapNavigator(MapGeometrySet geometries, LayoutKind layout = LayoutKind.Schematic, MapCamera? camera = null)
     {
         _geometries = geometries;
-        LayoutKind = layout;
+        WholeLayout = layout;
         Camera = _target = camera ?? new MapCamera(default, 1);
         IsPlaced = camera is not null;
     }
@@ -32,7 +32,11 @@ public sealed class MapNavigator
 
     public MapScene Scene => _geometries.Scene;
 
-    public LayoutKind LayoutKind { get; private set; }
+    /// <summary>A region on its own is always schematic.</summary>
+    public LayoutKind LayoutKind => Scene.Region is null ? WholeLayout : LayoutKind.Schematic;
+
+    /// <summary>The layout that the player chose for the whole map. It is kept while the map shows one region.</summary>
+    public LayoutKind WholeLayout { get; private set; }
 
     public MapGeometry Geometry => _geometries[LayoutKind];
 
@@ -119,7 +123,7 @@ public sealed class MapNavigator
 
     /// <summary>
     /// Changes to another part of the map or to the whole of it, or to another text size, language or set of options. The camera stays where it is, because a part
-    /// has the places of the whole map.
+    /// has the places of the whole map. Only between a region and the geographic layout there is nothing in common, so say what to show next.
     /// </summary>
     public void Open(MapGeometrySet geometries)
     {
@@ -265,10 +269,10 @@ public sealed class MapNavigator
         return exit < 0 ? null : Scene.Systems[Geometry.Exits[exit].To].Id;
     }
 
-    /// <summary>Changes the layout around the selected system, or the one nearest the middle, which stays where it is on screen.</summary>
+    /// <summary>Changes the layout around the selected system, or the one nearest the middle, which stays where it is on screen. Not for a region on its own.</summary>
     public void SwitchTo(LayoutKind kind)
     {
-        if (kind == LayoutKind)
+        if (kind == LayoutKind || Scene.Region is not null)
         {
             return;
         }
@@ -283,7 +287,7 @@ public sealed class MapNavigator
         }
 
         var pixel = Camera.ToView(before.Points[anchor], View);
-        LayoutKind = kind;
+        WholeLayout = kind;
         HoveredIndex = -1;
         if (whole)
         {

@@ -8,7 +8,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Region map with pan, zoom and system search (the universe map, zoomed in) | 1 | done |
 | One region on its own, with the systems beyond its gates beside it, per map panel | 1 | done: CCP's layout instead of SMT's. Neighbours are the systems one gate away and the ends of jump bridges, placed by the app. The 158 systems further out that SMT also shows in 27 regions are left out ([decision 0015](decisions/0015-a-region-on-its-own.md)) |
 | Universe map | 1 | done |
-| Switch between schematic and geographic layouts, per map panel (new) | 1 | done |
+| Switch between schematic and geographic layouts, per map panel (new) | 1 | done for the whole map. A region on its own is always schematic |
 | Exits to neighbouring regions | 1 | done: labels at the gate on the whole map, the neighbour's systems on the map of one region |
 | Zoom levels, with a fixed place for each kind of mark (new) | 1 | done for the marks that exist |
 | Lenses: intel (2), ratting and sovereignty (3), travel (4), saved custom lenses, extra value as text or background colour (new) | 2-6 | done: the lenses, the background, and views that the player saves under a name. The extra value is the background or the second line of a card; it cannot be chosen freely as text |

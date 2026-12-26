@@ -76,9 +76,17 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         PanelMenu = [.. Panels.Available.Select(panel => new PanelMenuItem(panel.Name(), panel.Icon, new RelayCommand(() => navigation.ShowPanel(panel.Id))))];
         Find = new FindViewModel(maps, navigation, () =>
         [
-            new(Strings.UseSchematic, () => SwitchLayout(LayoutKind.Schematic)),
-            new(Strings.UseGeographic, () => SwitchLayout(LayoutKind.Geographic)),
-            new(Strings.ShowAll, () => maps.Map(maps.Active).ShowAll()),
+            // A region on its own has only one layout.
+            .. maps.Map(maps.Active).Scene.Region is not null ? Array.Empty<AppCommand>() :
+            [
+                new(Strings.UseSchematic, () => SwitchLayout(LayoutKind.Schematic)),
+                new(Strings.UseGeographic, () => SwitchLayout(LayoutKind.Geographic)),
+            ],
+            new(Strings.ShowAll, () =>
+            {
+                maps.ShowOnly(maps.Active, null);
+                maps.Map(maps.Active).ShowAll();
+            }),
             .. PanelMenu.Select(panel => new AppCommand(panel.Name, () => panel.Show.Execute(null))),
             .. World.Lenses.Kinds.Select(kind => new AppCommand(Strings.Format(Strings.ShowLens, kind.Name), () => SwitchLens(kind.Value))),
             .. (settings.Current.Lenses ?? []).Select(lens => new AppCommand(Strings.Format(Strings.ShowLens, lens.Name), () => SwitchOwnLens(lens))),
