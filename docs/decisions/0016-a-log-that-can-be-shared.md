@@ -11,7 +11,7 @@ is soon public too. The app handles sign-ins, names of characters and chat.
 
 ## Decision
 
-- Everything goes through `Trace`. `AppLog` in `SMTx.App` listens, keeps the last 1,000 entries for the panel "App log", and writes each at once to `log/smtx.log` in the
+- Everything goes through `Trace`. `AppLog` in `SMTx.App` listens, keeps the last 1,000 entries for the tab "App log" of the options, and writes each at once to `log/smtx.log` in the
   settings folder. At about 1 MB that becomes `smtx.old.log`, so there are never more than two files.
 - It also keeps unhandled exceptions, errors that background tasks lose, and each change in the state of a source. If the app did not end as usual, the next start says so.
 - The log is in English in every language of the app. Messages from the operating system stay as they are.
@@ -28,6 +28,6 @@ is soon public too. The app handles sign-ins, names of characters and chat.
 ## Consequences
 
 - `Trace` is global, unlike everything else here. It only goes one way: no part of the app reads it but `AppLog`.
-- Cleaning cannot be perfect, such as for names of other pilots in a message from a server. The panel and the form tell players to read the log first.
+- Cleaning cannot be perfect, such as for names of other pilots in a message from a server. The tab and the form tell players to read the log first.
 - A crash inside a native library, such as the graphics driver, leaves no message, only the note at the next start.
 - If the log turns out to say too little, a setting for more detail is the next step.

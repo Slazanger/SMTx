@@ -5,7 +5,7 @@
              x:Class="SMTx.App.Diagnostics.AppLogView"
              x:DataType="diagnostics:AppLogViewModel">
   <DockPanel>
-    <StackPanel DockPanel.Dock="Top" Margin="8" Spacing="6">
+    <StackPanel DockPanel.Dock="Top" Margin="12" Spacing="10">
       <TextBlock Text="{x:Static res:Strings.AppLogAbout}" TextWrapping="Wrap" Opacity="0.7" />
       <WrapPanel ItemSpacing="6" LineSpacing="6">
         <Button Name="CopyButton" Content="{x:Static res:Strings.AppLogCopy}" Command="{Binding CopyCommand}" />
@@ -23,7 +23,7 @@
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
             <DataTemplate x:DataType="diagnostics:AppLogItem">
-              <StackPanel Margin="10,4">
+              <StackPanel Margin="12,4">
                 <TextBlock Text="{Binding Side}" Opacity="0.7" TextWrapping="Wrap" />
                 <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" Classes.problem="{Binding IsProblem}" />
               </StackPanel>

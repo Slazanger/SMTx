@@ -72,7 +72,6 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 CharactersViewModel.Info(_characters, navigation),
                 GameLogViewModel.Info(live, navigation, settings),
                 .. overlays is null ? Array.Empty<PanelInfo>() : [OverlaysViewModel.Info(overlays, live, navigation)],
-                .. platform.Log is { } log ? [AppLogViewModel.Info(log, live, updates.Version, services)] : Array.Empty<PanelInfo>(),
             ],
             device);
         Options = new OptionsViewModel(
@@ -90,7 +89,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                     GameLogOptionsViewModel.Info(settings),
                     OverlayOptionsViewModel.Info(settings),
                     SharingViewModel.Info(maps, scans, world, settings, services, platform),
-                    AboutViewModel.Info(updates.Version, services, platform.Log is null ? null : () => navigation.ShowPanel(AppLogViewModel.PanelId)),
+                    .. platform.Log is { } log ? [AppLogViewModel.Info(log, live, updates.Version, services)] : Array.Empty<PanelInfo>(),
+                    AboutViewModel.Info(updates.Version, services, platform.Log is null ? null : () => navigation.ShowOptions(AppLogViewModel.PanelId)),
                     LicencesViewModel.Info(),
                 ],
                 device),

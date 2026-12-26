@@ -170,13 +170,13 @@ public sealed class AppLogTests : IDisposable
         Assert.Equal("~/.config/SMTx and /home/janet", new LogPrivacy("/home/jane", "jane").Clean("/home/jane/.config/SMTx and /home/janet"));
 
     [Fact]
-    public async Task The_panel_shows_the_newest_first_and_copies_a_report()
+    public async Task The_tab_shows_the_newest_first_and_copies_a_report()
     {
         using var log = new AppLog(_time, _privacy);
         log.Open(_folder, "SMTx");
         log.Write(LogLevel.Warning, "Something is wrong.");
         var app = new TestApp(platform: new Platform(Log: log));
-        var panel = app.Panel<AppLogViewModel>(AppLogViewModel.PanelId);
+        var panel = app.Options<AppLogViewModel>(AppLogViewModel.PanelId);
 
         Assert.Equal("Something is wrong.", panel.Items[0].Text);
         Assert.Contains("Warning", panel.Items[0].Side, StringComparison.Ordinal);
@@ -196,18 +196,16 @@ public sealed class AppLogTests : IDisposable
         await panel.OpenFolderCommand.ExecuteAsync(null);
         Assert.Equal(_folder, app.Services.OpenedFolder);
 
-        string? shown = null;
-        app.Navigation.PanelRequested += id => shown = id;
         app.Options<AboutViewModel>(AboutViewModel.PanelId).ShowLogCommand.Execute(null);
-        Assert.Equal(AppLogViewModel.PanelId, shown);
+        Assert.Equal((true, AppLogViewModel.PanelId), (app.Shell.Options.IsOpen, app.Shell.Options.Selected.Id));
     }
 
     [Fact]
-    public void Without_a_log_there_is_no_panel()
+    public void Without_a_log_there_is_no_tab()
     {
         var app = new TestApp();
 
-        Assert.Null(app.Shell.Panels.Find(AppLogViewModel.PanelId));
+        Assert.Null(app.Shell.Options.Find(AppLogViewModel.PanelId));
         Assert.False(app.Options<AboutViewModel>(AboutViewModel.PanelId).HasLog);
     }
 
@@ -239,7 +237,7 @@ public sealed class AppLogTests : IDisposable
         using var log = new AppLog(_time, _privacy);
         log.Write(LogLevel.Error, "Boom");
         var app = new TestApp(platform: new Platform(Log: log));
-        var view = new AppLogView { DataContext = app.Panel<AppLogViewModel>(AppLogViewModel.PanelId) };
+        var view = new AppLogView { DataContext = app.Options<AppLogViewModel>(AppLogViewModel.PanelId) };
         var window = new Window { Content = view, Width = 360, Height = 600 };
         window.Show();
         Dispatcher.UIThread.RunJobs();

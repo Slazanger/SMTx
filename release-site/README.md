@@ -49,7 +49,7 @@ SMTx can take over settings, channels, alerts and more: open **Options**, **Shar
 
 ## Reporting a problem
 
-1. In SMTx, open the panel **App log**. It shows what the app did and what went wrong, in English. Choose **Copy for a report**, which also copies the versions of the app and your system.
+1. In SMTx, open **Options**, **App log**. It shows what the app did and what went wrong, in English. Choose **Copy for a report**, which also copies the versions of the app and your system.
    If SMTx crashed, start it again first: the copy goes back to before the crash. If it does not start at all, attach the file `smtx.log` from the folder `log` inside the settings folder, which is named under "Removing it".
 2. Choose **Report a problem**. Say what you did, what happened and what you expected. A picture helps.
 

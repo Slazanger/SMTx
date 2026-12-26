@@ -9,7 +9,7 @@ body:
     id: details
     attributes:
       label: App log
-      description: In SMTx, open "App log", choose "Copy for a report", and paste it here. Read it first. If SMTx does not start, drag the file smtx.log here; the install guide says where it is.
+      description: In SMTx, open "Options", "App log", choose "Copy for a report", and paste it here. Read it first. If SMTx does not start, drag the file smtx.log here; the install guide says where it is.
     validations:
       required: true
   - type: textarea
