@@ -1092,9 +1092,6 @@
   <data name="GroundOccupierHint" xml:space="preserve">
     <value>Who holds each system in faction warfare. The frontline is stronger</value>
   </data>
-  <data name="LastHour" xml:space="preserve">
-    <value>In the last counted hour</value>
-  </data>
   <data name="JumpsCount" xml:space="preserve">
     <value>Jumps: {0}</value>
   </data>
@@ -1325,9 +1322,6 @@
   </data>
   <data name="StartRoute" xml:space="preserve">
     <value>Start the route here</value>
-  </data>
-  <data name="MoreTravel" xml:space="preserve">
-    <value>More for travelling</value>
   </data>
   <data name="AvoidNamed" xml:space="preserve">
     <value>Avoid {0}</value>
@@ -2714,5 +2708,86 @@
   </data>
   <data name="SystemsHeld" xml:space="preserve">
     <value>Systems held: {0} of {1}</value>
+  </data>
+  <data name="TabNavigation" xml:space="preserve">
+    <value>Navigation</value>
+  </data>
+  <data name="TabActivity" xml:space="preserve">
+    <value>Activity</value>
+  </data>
+  <data name="TabDetails" xml:space="preserve">
+    <value>Details</value>
+  </data>
+  <data name="MoreActions" xml:space="preserve">
+    <value>More actions</value>
+  </data>
+  <data name="ShipLosses" xml:space="preserve">
+    <value>Ship losses</value>
+  </data>
+  <data name="PodLosses" xml:space="preserve">
+    <value>Pod losses</value>
+  </data>
+  <data name="CountedAt" xml:space="preserve">
+    <value>Hour before {0} (EVE time)</value>
+  </data>
+  <data name="SystemInformation" xml:space="preserve">
+    <value>System information</value>
+  </data>
+  <data name="GoingOn" xml:space="preserve">
+    <value>Going on here</value>
+  </data>
+  <data name="ExternalLinks" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="OwnerNotKnown" xml:space="preserve">
+    <value>No known owner</value>
+  </data>
+  <data name="FactionNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="SystemNumber" xml:space="preserve">
+    <value>System ID</value>
+  </data>
+  <data name="EnglishName" xml:space="preserve">
+    <value>English name</value>
+  </data>
+  <data name="CopyValue" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="ForCharacter" xml:space="preserve">
+    <value>For character</value>
+  </data>
+  <data name="ForCharacterHint" xml:space="preserve">
+    <value>This is the active character of the whole app</value>
+  </data>
+  <data name="AdvancedNavigation" xml:space="preserve">
+    <value>Advanced navigation</value>
+  </data>
+  <data name="AvoidHint" xml:space="preserve">
+    <value>What you avoid counts for the routes of all characters, until you stop avoiding it</value>
+  </data>
+  <data name="SeveralCharacters" xml:space="preserve">
+    <value>Several characters</value>
+  </data>
+  <data name="CurrentRoute" xml:space="preserve">
+    <value>Current route</value>
+  </data>
+  <data name="CurrentSystem" xml:space="preserve">
+    <value>Current system</value>
+  </data>
+  <data name="RouteStatus" xml:space="preserve">
+    <value>Status</value>
+  </data>
+  <data name="NoRoute" xml:space="preserve">
+    <value>No destination yet</value>
+  </data>
+  <data name="OpenPanelNamed" xml:space="preserve">
+    <value>Open: {0}</value>
+  </data>
+  <data name="RelatedIntel" xml:space="preserve">
+    <value>Related intel</value>
+  </data>
+  <data name="NoReports" xml:space="preserve">
+    <value>No reports about this system</value>
   </data>
 </root>

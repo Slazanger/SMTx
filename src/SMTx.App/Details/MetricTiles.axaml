@@ -1,0 +1,22 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:details="using:SMTx.App.Details"
+             x:Class="SMTx.App.Details.MetricTiles"
+             Name="Root">
+  <ItemsControl ItemsSource="{Binding #Root.Items}">
+    <ItemsControl.ItemsPanel>
+      <ItemsPanelTemplate><UniformGrid Columns="{Binding $parent[details:MetricTiles].Columns}" ColumnSpacing="6" RowSpacing="6" /></ItemsPanelTemplate>
+    </ItemsControl.ItemsPanel>
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="details:Metric">
+        <Border Classes="tile" AutomationProperties.Name="{Binding}">
+          <StackPanel>
+            <TextBlock Classes="title" Text="{Binding Value}" TextWrapping="Wrap" />
+            <TextBlock Classes="secondary small" Text="{Binding Name}" TextWrapping="Wrap" />
+            <TextBlock Classes="muted" Text="{Binding Change}" TextWrapping="Wrap" IsVisible="{Binding Change, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
+        </Border>
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>

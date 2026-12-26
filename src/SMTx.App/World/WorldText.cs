@@ -53,6 +53,13 @@ public static class WorldText
         : claim.VulnerabilityAt(now) == Vulnerability.Now ? Strings.Format(Strings.VulnerableNow, Eve(until), Length(until - now))
         : Strings.Format(Strings.VulnerableLater, Eve(from), Eve(until), Length(from - now));
 
+    public static string Of(SecurityClass security) => security switch
+    {
+        SecurityClass.High => Strings.SecurityHigh,
+        SecurityClass.Low => Strings.SecurityLow,
+        _ => Strings.SecurityNull,
+    };
+
     public static string Of(CampaignKind kind) => kind switch
     {
         CampaignKind.SovereigntyHub => Strings.CampaignHub,

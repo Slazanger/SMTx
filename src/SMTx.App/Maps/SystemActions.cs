@@ -56,7 +56,16 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
     public string AvoidRegionText => TextOf(System?.Region.Value, System is { } system ? _maps.Data[system.Region].Name.In(_maps.Language) : "");
 
     /// <summary>What <see cref="ToggleReachCommand"/> would do.</summary>
-    public string ReachText => System is { } system && _travel.Jumps.Origins.Contains(system.Id) ? Strings.JumpHideFrom : Strings.JumpShowFrom;
+    public string ReachText => ShowsReach ? Strings.JumpHideFrom : Strings.JumpShowFrom;
+
+    // Whether what these commands turn on is on now. It stays on until the player turns it off.
+    public bool AvoidsSystem => IsAvoided(System?.Id.Value);
+
+    public bool AvoidsConstellation => IsAvoided(System?.Constellation.Value);
+
+    public bool AvoidsRegion => IsAvoided(System?.Region.Value);
+
+    public bool ShowsReach => System is { } system && _travel.Jumps.Origins.Contains(system.Id);
 
     private bool CanJump => System is { } system && (_travel.Jumps.Stops.IsEmpty || _travel.Jumps.CanJumpInto(system.Id));
 
@@ -82,6 +91,12 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
 
     [RelayCommand(CanExecute = nameof(HasSystem))]
     private void ShowInUniverse() => _navigation.ShowInUniverse(System!.Id);
+
+    [RelayCommand(CanExecute = nameof(HasSystem))]
+    private void ShowConstellation() => _navigation.ShowConstellation(System!.Constellation);
+
+    [RelayCommand(CanExecute = nameof(HasSystem))]
+    private void ShowRegion() => _navigation.ShowRegion(System!.Region);
 
     [RelayCommand(CanExecute = nameof(HasSystem))]
     private void ToggleBookmark()
@@ -174,6 +189,7 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
     private void OnJumpsChanged()
     {
         OnPropertyChanged(nameof(ReachText));
+        OnPropertyChanged(nameof(ShowsReach));
         AddJumpStopCommand.NotifyCanExecuteChanged();
     }
 
@@ -189,6 +205,10 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
         OnPropertyChanged(nameof(AvoidConstellationText));
         OnPropertyChanged(nameof(AvoidRegionText));
         OnPropertyChanged(nameof(ReachText));
+        OnPropertyChanged(nameof(AvoidsSystem));
+        OnPropertyChanged(nameof(AvoidsConstellation));
+        OnPropertyChanged(nameof(AvoidsRegion));
+        OnPropertyChanged(nameof(ShowsReach));
     }
 
     private void OnSelectionChanged()
@@ -196,7 +216,7 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
         OnPropertyChanged(nameof(Name));
         OnPropertyChanged(nameof(BookmarkText));
         TellTravel();
-        foreach (var command in new IRelayCommand[] { CopyNameCommand, CopyInGameLinkCommand, OpenDotlanCommand, OpenZKillboardCommand, ShowOnMapCommand, ShowInUniverseCommand, ToggleBookmarkCommand,
+        foreach (var command in new IRelayCommand[] { CopyNameCommand, CopyInGameLinkCommand, OpenDotlanCommand, OpenZKillboardCommand, ShowOnMapCommand, ShowInUniverseCommand, ShowConstellationCommand, ShowRegionCommand, ToggleBookmarkCommand,
             SetDestinationCommand, AddWaypointCommand, SetDestinationAllCommand, AddWaypointAllCommand, ChooseCharactersCommand, StartRouteCommand, AvoidCommand, AvoidConstellationCommand, AvoidRegionCommand, ToggleReachCommand, AddJumpStopCommand })
         {
             command.NotifyCanExecuteChanged();
@@ -205,7 +225,9 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
 
     private void Avoid(int id) => _travel.Routes.Avoid(id, !_travel.Routes.IsAvoided(id));
 
-    private string TextOf(int? id, string name) => Strings.Format(id is { } known && _travel.Routes.IsAvoided(known) ? Strings.AvoidNoLonger : Strings.AvoidNamed, name);
+    private bool IsAvoided(int? id) => id is { } known && _travel.Routes.IsAvoided(known);
+
+    private string TextOf(int? id, string name) => Strings.Format(IsAvoided(id) ? Strings.AvoidNoLonger : Strings.AvoidNamed, name);
 
     private async Task OpenAsync(Uri page)
     {

@@ -1,111 +1,387 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<events:EventPanelView xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:events="using:SMTx.App.Events"
              xmlns:details="using:SMTx.App.Details"
+             xmlns:chars="using:SMTx.App.Characters"
              xmlns:res="using:SMTx.App.Resources"
              xmlns:app="using:SMTx.App"
              xmlns:panels="using:SMTx.App.Panels"
              x:Class="SMTx.App.Details.DetailsView"
              x:DataType="details:DetailsViewModel">
-  <ScrollViewer>
-    <StackPanel Margin="12" Spacing="12">
-      <TextBlock Text="{x:Static res:Strings.NothingSelected}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !HasSystem}" />
-      <StackPanel Spacing="12" IsVisible="{Binding HasSystem}">
-        <StackPanel>
-          <SelectableTextBlock Name="SystemName" Text="{Binding Name}" FontWeight="SemiBold" Classes="large" TextWrapping="Wrap" />
-          <SelectableTextBlock Text="{Binding OtherName}" Opacity="0.7" IsVisible="{Binding OtherName, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        </StackPanel>
-        <WrapPanel ItemSpacing="6" LineSpacing="6">
-          <Button Content="{x:Static res:Strings.ShowOnMap}" Command="{Binding Actions.ShowOnMapCommand}" />
-          <Button Content="{x:Static res:Strings.ShowConstellation}" Command="{Binding ShowConstellationCommand}" />
-          <Button Content="{x:Static res:Strings.ShowRegion}" Command="{Binding ShowRegionCommand}" />
-          <Button Content="{x:Static res:Strings.ShowInUniverse}" Command="{Binding Actions.ShowInUniverseCommand}" />
-          <Button Content="{x:Static res:Strings.CopyName}" Command="{Binding Actions.CopyNameCommand}" />
-          <Button Content="{x:Static res:Strings.CopyInGameLink}" ToolTip.Tip="{x:Static res:Strings.CopyInGameLinkHint}" Command="{Binding Actions.CopyInGameLinkCommand}" />
-          <Button Content="{x:Static res:Strings.OpenDotlan}" Command="{Binding Actions.OpenDotlanCommand}" />
-          <Button Content="{x:Static res:Strings.OpenZKillboard}" Command="{Binding Actions.OpenZKillboardCommand}" />
-          <Button Name="BookmarkButton" Content="{Binding Actions.BookmarkText}" Command="{Binding Actions.ToggleBookmarkCommand}" />
+  <events:EventPanelView.Resources>
+    <!-- The value goes below its label where there is no room beside it. -->
+    <DataTemplate x:Key="FactRow" x:DataType="details:Fact">
+      <DockPanel Margin="12,3" HorizontalSpacing="6">
+        <Button DockPanel.Dock="Right" Classes="tool in-row" VerticalAlignment="Top" IsVisible="{Binding Copy, Converter={x:Static ObjectConverters.IsNotNull}}"
+                Command="{Binding $parent[details:DetailsView].((details:DetailsViewModel)DataContext).CopyCommand}" CommandParameter="{Binding Copy}"
+                ToolTip.Tip="{Binding CopyText}" AutomationProperties.Name="{Binding CopyText}">
+          <PathIcon Data="{Binding Source={x:Static panels:Icons.Copy}, Converter={x:Static app:Converters.Icon}}" />
+        </Button>
+        <WrapPanel ItemSpacing="8" VerticalAlignment="Center">
+          <TextBlock Classes="secondary" Text="{Binding Label}" TextWrapping="Wrap" MinWidth="130" />
+          <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
         </WrapPanel>
-        <WrapPanel Name="RouteButtons" ItemSpacing="6" LineSpacing="6">
-          <Button Content="{Binding Actions.DestinationText}" Command="{Binding Actions.SetDestinationCommand}" />
-          <Button Content="{Binding Actions.WaypointText}" Command="{Binding Actions.AddWaypointCommand}" />
-          <Button Content="{Binding Actions.ClearText}" Command="{Binding Actions.ClearRouteCommand}" />
-        </WrapPanel>
-        <Expander Header="{x:Static res:Strings.MoreTravel}" HorizontalAlignment="Stretch">
-          <WrapPanel ItemSpacing="6" LineSpacing="6">
-            <Button Name="ChooseButton" Content="{x:Static res:Strings.ChooseCharacters}" Command="{Binding Actions.ChooseCharactersCommand}" IsVisible="{Binding Actions.HasSeveral}" />
-            <Button Content="{x:Static res:Strings.SetDestinationAll}" Command="{Binding Actions.SetDestinationAllCommand}" />
-            <Button Content="{x:Static res:Strings.AddWaypointAll}" Command="{Binding Actions.AddWaypointAllCommand}" />
-            <Button Content="{x:Static res:Strings.ClearRouteAll}" Command="{Binding Actions.ClearRouteAllCommand}" />
-            <Button Content="{x:Static res:Strings.StartRoute}" Command="{Binding Actions.StartRouteCommand}" />
-            <Button Content="{Binding Actions.AvoidText}" Command="{Binding Actions.AvoidCommand}" />
-            <Button Content="{Binding Actions.AvoidConstellationText}" Command="{Binding Actions.AvoidConstellationCommand}" />
-            <Button Content="{Binding Actions.AvoidRegionText}" Command="{Binding Actions.AvoidRegionCommand}" />
-            <Button Content="{Binding Actions.ReachText}" Command="{Binding Actions.ToggleReachCommand}" />
-            <Button Content="{x:Static res:Strings.AddJumpStop}" Command="{Binding Actions.AddJumpStopCommand}" />
-          </WrapPanel>
-        </Expander>
-        <StackPanel Name="BookmarkBox" Spacing="6" IsVisible="{Binding HasBookmark}">
-          <WrapPanel ItemSpacing="8" LineSpacing="4">
-            <Path Data="{x:Static panels:Icons.Bookmarks}" Width="14" Height="18" Stretch="Uniform" VerticalAlignment="Center" Fill="{Binding BookmarkPaint, Converter={x:Static app:Converters.Brush}}" />
-            <ComboBox ItemsSource="{Binding BookmarkColours}" SelectedItem="{Binding BookmarkColour}" AutomationProperties.Name="{x:Static res:Strings.BookmarkColour}" />
-            <CheckBox IsChecked="{Binding BookmarkAlerts}"><TextBlock Text="{x:Static res:Strings.BookmarkAlerts}" TextWrapping="Wrap" /></CheckBox>
-          </WrapPanel>
-          <TextBox Name="NoteBox" Text="{Binding BookmarkNote}" PlaceholderText="{x:Static res:Strings.BookmarkNote}" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{x:Static res:Strings.BookmarkNote}" />
-        </StackPanel>
-        <StackPanel Spacing="4" IsVisible="{Binding HasReports}">
-          <TextBlock Text="{x:Static res:Strings.PanelIntel}" FontWeight="SemiBold" />
-          <ItemsControl Name="ReportList" ItemsSource="{Binding Reports}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="details:Fact">
-                <StackPanel Margin="0,2">
-                  <TextBlock Text="{Binding Label}" Opacity="0.7" TextWrapping="Wrap" />
-                  <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+      </DockPanel>
+    </DataTemplate>
+  </events:EventPanelView.Resources>
+
+  <events:EventPanelView.Styles>
+    <!-- Commands: two beside each other, one where that is too narrow, and more where there is room -->
+    <Style Selector="UniformGrid.commands">
+      <Setter Property="Columns" Value="2" />
+      <Setter Property="ColumnSpacing" Value="6" />
+      <Setter Property="RowSpacing" Value="6" />
+      <Setter Property="Margin" Value="12,8" />
+    </Style>
+    <Style Selector=":is(events|EventPanelView).narrow UniformGrid.commands.long, :is(events|EventPanelView).tiny UniformGrid.commands"><Setter Property="Columns" Value="1" /></Style>
+    <Style Selector=":is(events|EventPanelView).wide UniformGrid.commands"><Setter Property="Columns" Value="4" /></Style>
+    <Style Selector=":is(events|EventPanelView).wide UniformGrid.commands.long"><Setter Property="Columns" Value="3" /></Style>
+    <!-- The two halves of the overview, below or beside each other -->
+    <Style Selector="StackPanel.half"><Setter Property="Grid.ColumnSpan" Value="2" /></Style>
+    <Style Selector="StackPanel.half.second"><Setter Property="Grid.Row" Value="1" /></Style>
+    <Style Selector=":is(events|EventPanelView).wide StackPanel.half"><Setter Property="Grid.ColumnSpan" Value="1" /></Style>
+    <Style Selector=":is(events|EventPanelView).wide StackPanel.half.second">
+      <Setter Property="Grid.Row" Value="0" />
+      <Setter Property="Grid.Column" Value="1" />
+    </Style>
+  </events:EventPanelView.Styles>
+
+  <Panel>
+    <TextBlock Classes="secondary" Margin="12" Text="{x:Static res:Strings.NothingSelected}" TextWrapping="Wrap" IsVisible="{Binding !HasSystem}" />
+    <DockPanel IsVisible="{Binding HasSystem}">
+      <Border Name="Header" DockPanel.Dock="Top" Classes="toolbar" Padding="12,8,6,6">
+        <DockPanel HorizontalSpacing="6">
+          <Button Name="BookmarkButton" DockPanel.Dock="Right" Classes="tool" VerticalAlignment="Top" Command="{Binding Actions.ToggleBookmarkCommand}" ToolTip.Tip="{Binding Actions.BookmarkText}" AutomationProperties.Name="{Binding Actions.BookmarkText}">
+            <Panel>
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.BookmarkNone}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding !HasBookmark}" />
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.Bookmarks}, Converter={x:Static app:Converters.Icon}}" Foreground="{Binding BookmarkPaint, Converter={x:Static app:Converters.Brush}}" IsVisible="{Binding HasBookmark}" />
+            </Panel>
+          </Button>
+          <StackPanel Spacing="4">
+            <WrapPanel ItemSpacing="8">
+              <SelectableTextBlock Name="SystemName" Text="{Binding Name}" FontWeight="SemiBold" Classes="large" TextWrapping="Wrap" />
+              <SelectableTextBlock Text="{Binding OtherName}" Foreground="{DynamicResource GraphiteSecondaryText}" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding OtherName, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </WrapPanel>
+            <WrapPanel ItemSpacing="8" LineSpacing="2">
+              <Border Name="SecurityBadge" Classes="security" Background="{Binding SecurityColour, Converter={x:Static app:Converters.Brush}}" ToolTip.Tip="{Binding SecurityName}">
+                <TextBlock Text="{Binding Security}" Foreground="{Binding SecurityTextColour, Converter={x:Static app:Converters.Brush}}" />
+              </Border>
+              <TextBlock Classes="secondary small not-tiny" Text="{Binding SecurityName}" VerticalAlignment="Center" />
+              <TextBlock Name="RegionText" Classes="small" Text="{Binding Region}" ToolTip.Tip="{x:Static res:Strings.Region}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <TextBlock Name="ConstellationText" Classes="small" Text="{Binding Constellation}" ToolTip.Tip="{x:Static res:Strings.Constellation}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              <Panel Classes="roomy" VerticalAlignment="Center">
+                <TextBlock Name="OwnerText" Classes="secondary small" Text="{Binding Owner}" TextWrapping="Wrap" IsVisible="{Binding Owner, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              </Panel>
+            </WrapPanel>
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <Border Name="Toolbar" DockPanel.Dock="Top" Classes="toolbar" Padding="12,6,6,6">
+        <DockPanel HorizontalSpacing="6">
+          <Button Name="MoreButton" DockPanel.Dock="Right" Classes="tool" VerticalAlignment="Top" ToolTip.Tip="{x:Static res:Strings.MoreActions}" AutomationProperties.Name="{x:Static res:Strings.MoreActions}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.More}, Converter={x:Static app:Converters.Icon}}" />
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+                <MenuItem Header="{x:Static res:Strings.ShowOnMap}" Command="{Binding Actions.ShowOnMapCommand}" />
+                <MenuItem Header="{x:Static res:Strings.ShowConstellation}" Command="{Binding Actions.ShowConstellationCommand}" />
+                <MenuItem Header="{x:Static res:Strings.ShowRegion}" Command="{Binding Actions.ShowRegionCommand}" />
+                <MenuItem Header="{x:Static res:Strings.ShowInUniverse}" Command="{Binding Actions.ShowInUniverseCommand}" />
+                <Separator />
+                <MenuItem Header="{x:Static res:Strings.CopyName}" Command="{Binding Actions.CopyNameCommand}" />
+                <MenuItem Header="{x:Static res:Strings.CopyInGameLink}" Command="{Binding Actions.CopyInGameLinkCommand}" ToolTip.Tip="{x:Static res:Strings.CopyInGameLinkHint}" />
+                <Separator />
+                <MenuItem Header="{x:Static res:Strings.OpenDotlan}" Command="{Binding Actions.OpenDotlanCommand}" />
+                <MenuItem Header="{x:Static res:Strings.OpenZKillboard}" Command="{Binding Actions.OpenZKillboardCommand}" />
+                <Separator />
+                <MenuItem Header="{Binding Actions.BookmarkText}" Command="{Binding Actions.ToggleBookmarkCommand}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <StackPanel Spacing="4">
+            <WrapPanel ItemSpacing="6" LineSpacing="6">
+              <Button Name="MapButton" Classes="action" Command="{Binding Actions.ShowOnMapCommand}" ToolTip.Tip="{x:Static res:Strings.ShowOnMap}" AutomationProperties.Name="{x:Static res:Strings.ShowOnMap}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <PathIcon Classes="roomy" Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+                  <PathIcon Classes="only-tiny" Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+                  <TextBlock Classes="not-tiny" Text="{x:Static res:Strings.ShowOnMap}" VerticalAlignment="Center" />
                 </StackPanel>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
-        <ItemsControl Name="NewsList" IsVisible="{Binding HasNews}" ItemsSource="{Binding News}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="details:Fact">
-              <!-- The value goes below its label where there is no room beside it. -->
-              <WrapPanel Margin="0,2" ItemSpacing="8">
-                <TextBlock Text="{Binding Label}" Opacity="0.7" TextWrapping="Wrap" MinWidth="130" />
-                <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+              </Button>
+              <Button Name="DestinationButton" Classes="action" Command="{Binding Actions.SetDestinationCommand}" ToolTip.Tip="{Binding Actions.DestinationText}" AutomationProperties.Name="{Binding Actions.DestinationText}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <PathIcon Classes="roomy" Data="{Binding Source={x:Static panels:Icons.Destination}, Converter={x:Static app:Converters.Icon}}" />
+                  <PathIcon Classes="only-tiny" Data="{Binding Source={x:Static panels:Icons.Destination}, Converter={x:Static app:Converters.Icon}}" />
+                  <TextBlock Classes="not-tiny" Text="{x:Static res:Strings.SetDestination}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+              <Button Name="WaypointButton" Classes="action" Command="{Binding Actions.AddWaypointCommand}" ToolTip.Tip="{Binding Actions.WaypointText}" AutomationProperties.Name="{Binding Actions.WaypointText}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <PathIcon Classes="roomy" Data="{Binding Source={x:Static panels:Icons.Add}, Converter={x:Static app:Converters.Icon}}" />
+                  <PathIcon Classes="only-tiny" Data="{Binding Source={x:Static panels:Icons.Add}, Converter={x:Static app:Converters.Icon}}" />
+                  <TextBlock Classes="not-tiny" Text="{x:Static res:Strings.AddWaypoint}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </WrapPanel>
+            <TextBlock Name="ForWhomText" Classes="muted" Text="{Binding ForWhom}" TextWrapping="Wrap" IsVisible="{Binding ForWhom, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+
+      <Border DockPanel.Dock="Top" Classes="toolbar tabs">
+        <UniformGrid Name="Tabs" Rows="1">
+          <RadioButton Name="OverviewTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsOverview}" ToolTip.Tip="{x:Static res:Strings.TabOverview}" AutomationProperties.Name="{x:Static res:Strings.TabOverview}">
+            <TextBlock Text="{x:Static res:Strings.TabOverview}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+          <RadioButton Name="NavigationTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsNavigation}" ToolTip.Tip="{x:Static res:Strings.TabNavigation}" AutomationProperties.Name="{x:Static res:Strings.TabNavigation}">
+            <TextBlock Text="{x:Static res:Strings.TabNavigation}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+          <RadioButton Name="ActivityTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsActivity}" ToolTip.Tip="{x:Static res:Strings.TabActivity}" AutomationProperties.Name="{x:Static res:Strings.TabActivity}">
+            <TextBlock Text="{x:Static res:Strings.TabActivity}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+          <RadioButton Name="DetailsTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsDetails}" ToolTip.Tip="{x:Static res:Strings.TabDetails}" AutomationProperties.Name="{x:Static res:Strings.TabDetails}">
+            <TextBlock Text="{x:Static res:Strings.TabDetails}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+        </UniformGrid>
+      </Border>
+
+      <Panel>
+        <ScrollViewer Name="OverviewPage" IsVisible="{Binding IsOverview}">
+          <StackPanel Margin="0,0,0,8">
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding MetricsTime}" />
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.TabActivity}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <details:MetricTiles Name="OverviewTiles" Margin="12,8" Items="{Binding Metrics}" IsVisible="{Binding !!Metrics.Count}" />
+            <TextBlock Classes="secondary" Margin="12,8" Text="{Binding NoMetrics}" TextWrapping="Wrap" IsVisible="{Binding NoMetrics, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <StackPanel Name="BookmarkBox" Margin="12,4,12,10" Spacing="6" IsVisible="{Binding HasBookmark}">
+              <WrapPanel ItemSpacing="8" LineSpacing="4">
+                <ComboBox Classes="tool" ItemsSource="{Binding BookmarkColours}" SelectedItem="{Binding BookmarkColour}" ToolTip.Tip="{x:Static res:Strings.BookmarkColour}" AutomationProperties.Name="{x:Static res:Strings.BookmarkColour}" />
+                <CheckBox IsChecked="{Binding BookmarkAlerts}"><TextBlock Text="{x:Static res:Strings.BookmarkAlerts}" TextWrapping="Wrap" /></CheckBox>
               </WrapPanel>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <ItemsControl Name="FactList" ItemsSource="{Binding Facts}">
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="details:Fact">
-              <!-- The value goes below its label where there is no room beside it. -->
-              <WrapPanel Margin="0,2" ItemSpacing="8">
-                <TextBlock Text="{Binding Label}" Opacity="0.7" TextWrapping="Wrap" MinWidth="130" />
-                <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
-              </WrapPanel>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-        </ItemsControl>
-        <StackPanel Spacing="4">
-          <TextBlock Text="{x:Static res:Strings.Neighbours}" FontWeight="SemiBold" />
-          <ItemsControl Name="NeighbourList" ItemsSource="{Binding Neighbours}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="details:Neighbour">
-                <Button Command="{Binding Show}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Background="Transparent" Padding="4">
-                  <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Border Background="{Binding Colour, Converter={x:Static app:Converters.Brush}}" CornerRadius="3" Padding="5,1" VerticalAlignment="Center">
-                      <TextBlock Text="{Binding Security}" Foreground="{Binding TextColour, Converter={x:Static app:Converters.Brush}}" FontWeight="SemiBold" />
-                    </Border>
-                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding Region}" VerticalAlignment="Center" Opacity="0.65" />
-                  </StackPanel>
+              <TextBox Name="NoteBox" Text="{Binding BookmarkNote}" PlaceholderText="{x:Static res:Strings.BookmarkNote}" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{x:Static res:Strings.BookmarkNote}" />
+            </StackPanel>
+            <StackPanel IsVisible="{Binding !!Events.Count}">
+              <Border Classes="section">
+                <DockPanel HorizontalSpacing="8">
+                  <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.GoingOn}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </Border>
+              <ItemsControl Name="EventFacts" Margin="0,4" ItemsSource="{Binding Events}" ItemTemplate="{StaticResource FactRow}" />
+            </StackPanel>
+            <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+              <StackPanel Classes="half">
+                <Border Classes="section">
+                  <DockPanel HorizontalSpacing="8">
+                    <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.SystemInformation}" TextTrimming="CharacterEllipsis" />
+                  </DockPanel>
+                </Border>
+                <ItemsControl Name="SummaryList" Margin="0,4" ItemsSource="{Binding Summary}" ItemTemplate="{StaticResource FactRow}" />
+              </StackPanel>
+              <StackPanel Classes="half second">
+                <Border Classes="section">
+                  <DockPanel HorizontalSpacing="8">
+                    <TextBlock Name="NeighbourCount" DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding NeighbourCount}" />
+                    <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.Neighbours}" TextTrimming="CharacterEllipsis" />
+                  </DockPanel>
+                </Border>
+                <ItemsControl Name="NeighbourList" ItemsSource="{Binding Neighbours}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="details:Neighbour">
+                      <Button Classes="row" Command="{Binding Select}" ToolTip.Tip="{Binding Summary}" ToolTip.ShowDelay="700" AutomationProperties.Name="{Binding Summary}">
+                        <DockPanel Margin="12,1,8,1" HorizontalSpacing="8">
+                          <Button DockPanel.Dock="Right" Classes="tool in-row" MinWidth="32" MinHeight="32" Command="{Binding Show}" ToolTip.Tip="{x:Static res:Strings.ShowOnMap}" AutomationProperties.Name="{x:Static res:Strings.ShowOnMap}">
+                            <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+                          </Button>
+                          <Border Classes="security" Background="{Binding Colour, Converter={x:Static app:Converters.Brush}}">
+                            <TextBlock Text="{Binding Security}" Foreground="{Binding TextColour, Converter={x:Static app:Converters.Brush}}" />
+                          </Border>
+                          <WrapPanel ItemSpacing="8" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                            <TextBlock Classes="muted" Text="{Binding Region}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                          </WrapPanel>
+                        </DockPanel>
+                      </Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <ItemsControl Name="WayList" Margin="0,4" ItemsSource="{Binding Ways}" ItemTemplate="{StaticResource FactRow}" IsVisible="{Binding !!Ways.Count}" />
+              </StackPanel>
+            </Grid>
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.ExternalLinks}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <WrapPanel Name="Links" Margin="6,4" ItemSpacing="2" LineSpacing="2">
+              <Button Classes="link" Command="{Binding Actions.OpenDotlanCommand}" Content="{x:Static res:Strings.OpenDotlan}" />
+              <Button Classes="link" Command="{Binding Actions.OpenZKillboardCommand}" Content="{x:Static res:Strings.OpenZKillboard}" />
+              <Button Classes="link" Command="{Binding Actions.CopyNameCommand}" Content="{x:Static res:Strings.CopyName}" />
+              <Button ToolTip.Tip="{x:Static res:Strings.CopyInGameLinkHint}" Classes="link" Command="{Binding Actions.CopyInGameLinkCommand}" Content="{x:Static res:Strings.CopyInGameLink}" />
+            </WrapPanel>
+          </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer Name="NavigationPage" IsVisible="{Binding IsNavigation}">
+          <StackPanel Margin="0,0,0,8">
+            <StackPanel Margin="12,8,12,0" Spacing="4" DataContext="{Binding Characters}" x:DataType="chars:CharacterSwitchViewModel">
+              <TextBlock Classes="secondary small" Text="{x:Static res:Strings.ForCharacter}" />
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="320" /></Grid.ColumnDefinitions>
+                <ComboBox Name="CharacterBox" Classes="tool" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" IsEnabled="{Binding HasActive}" PlaceholderText="{x:Static res:Strings.NoCharacter}"
+                          ToolTip.Tip="{Binding Hint}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{x:Static res:Strings.ForCharacter}">
+                  <ComboBox.SelectionBoxItemTemplate><DataTemplate x:DataType="chars:CharacterChoice"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.SelectionBoxItemTemplate>
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="chars:CharacterChoice">
+                      <StackPanel MaxWidth="300">
+                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Classes="secondary small" Text="{Binding Place}" TextWrapping="Wrap" />
+                      </StackPanel>
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+              <TextBlock Classes="muted" Text="{x:Static res:Strings.ForCharacterHint}" TextWrapping="Wrap" IsVisible="{Binding HasSeveral}" />
+            </StackPanel>
+            <UniformGrid Name="RouteButtons" Classes="commands">
+              <Button ToolTip.Tip="{Binding Actions.DestinationText}" AutomationProperties.Name="{Binding Actions.DestinationText}" Classes="action fill" Command="{Binding Actions.SetDestinationCommand}">
+                <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Destination}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{x:Static res:Strings.SetDestination}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
+              </Button>
+              <Button ToolTip.Tip="{Binding Actions.WaypointText}" AutomationProperties.Name="{Binding Actions.WaypointText}" Classes="action fill" Command="{Binding Actions.AddWaypointCommand}">
+                <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Add}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{x:Static res:Strings.AddWaypoint}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
+              </Button>
+              <Button ToolTip.Tip="{Binding Actions.ClearText}" AutomationProperties.Name="{Binding Actions.ClearText}" Classes="action fill" Command="{Binding Actions.ClearRouteCommand}">
+                <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Cross}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{x:Static res:Strings.ClearRoute}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
+              </Button>
+              <Button Classes="action fill" Command="{Binding Actions.StartRouteCommand}">
+                <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Start}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{x:Static res:Strings.StartRoute}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
+              </Button>
+            </UniformGrid>
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <Button DockPanel.Dock="Right" Classes="link" Command="{Binding OpenRouteCommand}" Content="{Binding OpenRouteText}" />
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding RouteTitle}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <ItemsControl Name="RouteFactList" Margin="0,4" ItemsSource="{Binding RouteFacts}" ItemTemplate="{StaticResource FactRow}" IsVisible="{Binding !!RouteFacts.Count}" />
+            <TextBlock Classes="secondary" Margin="12,4,12,8" Text="{x:Static res:Strings.NoRoute}" TextWrapping="Wrap" IsVisible="{Binding !HasRoute}" />
+            <ToggleButton Name="ShowsAdvancedButton" Classes="section" IsChecked="{Binding ShowsAdvanced}">
+              <DockPanel HorizontalSpacing="8">
+                <Panel DockPanel.Dock="Left" VerticalAlignment="Center">
+                  <PathIcon Data="{Binding Source={x:Static panels:Icons.Collapse}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding ShowsAdvanced}" />
+                  <PathIcon Data="{Binding Source={x:Static panels:Icons.Expand}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding !ShowsAdvanced}" />
+                </Panel>
+                <TextBlock Text="{x:Static res:Strings.AdvancedNavigation}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </ToggleButton>
+            <StackPanel Name="AdvancedPart" IsVisible="{Binding ShowsAdvanced}">
+              <UniformGrid Classes="commands long">
+                <Button Classes.active="{Binding Actions.AvoidsSystem}" Classes="action fill" Command="{Binding Actions.AvoidCommand}">
+                  <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Avoid}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{Binding Actions.AvoidText}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
                 </Button>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </StackPanel>
-      </StackPanel>
-    </StackPanel>
-  </ScrollViewer>
-</UserControl>
+                <Button Classes.active="{Binding Actions.AvoidsConstellation}" Classes="action fill" Command="{Binding Actions.AvoidConstellationCommand}">
+                  <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Avoid}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{Binding Actions.AvoidConstellationText}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
+                </Button>
+                <Button Classes.active="{Binding Actions.AvoidsRegion}" Classes="action fill" Command="{Binding Actions.AvoidRegionCommand}">
+                  <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Avoid}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{Binding Actions.AvoidRegionText}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
+                </Button>
+                <Button Classes.active="{Binding Actions.ShowsReach}" Classes="action fill" Command="{Binding Actions.ToggleReachCommand}">
+                  <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Jumps}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{Binding Actions.ReachText}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
+                </Button>
+                <Button Classes="action fill" Command="{Binding Actions.AddJumpStopCommand}">
+                  <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Add}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{x:Static res:Strings.AddJumpStop}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
+                </Button>
+              </UniformGrid>
+              <TextBlock Classes="muted" Margin="12,0,12,10" Text="{x:Static res:Strings.AvoidHint}" TextWrapping="Wrap" />
+            </StackPanel>
+            <ToggleButton Name="ShowsSeveralButton" Classes="section" IsChecked="{Binding ShowsSeveral}">
+              <DockPanel HorizontalSpacing="8">
+                <Panel DockPanel.Dock="Left" VerticalAlignment="Center">
+                  <PathIcon Data="{Binding Source={x:Static panels:Icons.Collapse}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding ShowsSeveral}" />
+                  <PathIcon Data="{Binding Source={x:Static panels:Icons.Expand}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding !ShowsSeveral}" />
+                </Panel>
+                <TextBlock Text="{x:Static res:Strings.SeveralCharacters}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </ToggleButton>
+            <StackPanel Name="SeveralPart" IsVisible="{Binding ShowsSeveral}">
+              <UniformGrid Classes="commands long">
+                <Button Name="ChooseButton" IsVisible="{Binding Actions.HasSeveral}" Classes="action fill" Command="{Binding Actions.ChooseCharactersCommand}">
+                  <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Characters}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{x:Static res:Strings.ChooseCharacters}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
+                </Button>
+                <Button Classes="action fill" Command="{Binding Actions.SetDestinationAllCommand}">
+                  <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Destination}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{x:Static res:Strings.SetDestinationAll}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
+                </Button>
+                <Button Classes="action fill" Command="{Binding Actions.AddWaypointAllCommand}">
+                  <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Add}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{x:Static res:Strings.AddWaypointAll}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
+                </Button>
+                <Button Classes="action fill" Command="{Binding Actions.ClearRouteAllCommand}">
+                  <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Cross}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{x:Static res:Strings.ClearRouteAll}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
+                </Button>
+              </UniformGrid>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer Name="ActivityPage" IsVisible="{Binding IsActivity}">
+          <StackPanel Margin="0,0,0,8">
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding MetricsTime}" />
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.TabActivity}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <details:MetricTiles Name="ActivityTiles" Margin="12,8" Items="{Binding Metrics}" IsVisible="{Binding !!Metrics.Count}" />
+            <TextBlock Classes="secondary" Margin="12,8" Text="{Binding NoMetrics}" TextWrapping="Wrap" IsVisible="{Binding NoMetrics, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <StackPanel IsVisible="{Binding HasKills}">
+              <Border Classes="section">
+                <DockPanel HorizontalSpacing="8">
+                  <Button DockPanel.Dock="Right" Classes="link" Command="{Binding OpenKillsCommand}" Content="{Binding OpenKillsText}" />
+                  <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.LensIntel}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </Border>
+              <ItemsControl Name="RecentList" Margin="0,4" ItemsSource="{Binding Recent}" ItemTemplate="{StaticResource FactRow}" IsVisible="{Binding !!Recent.Count}" />
+              <TextBlock Classes="secondary" Margin="12,8" Text="{x:Static res:Strings.NothingNow}" TextWrapping="Wrap" IsVisible="{Binding !Recent.Count}" />
+            </StackPanel>
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <Button DockPanel.Dock="Right" Classes="link" Command="{Binding OpenIntelCommand}" Content="{Binding OpenIntelText}" IsVisible="{Binding HasReports}" />
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.RelatedIntel}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <ItemsControl Name="ReportList" Margin="0,4" ItemsSource="{Binding Reports}" IsVisible="{Binding HasReports}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="details:Fact">
+                  <StackPanel Margin="12,4">
+                    <TextBlock Classes="muted" Text="{Binding Label}" TextWrapping="Wrap" />
+                    <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="secondary" Margin="12,8" Text="{x:Static res:Strings.NoReports}" TextWrapping="Wrap" IsVisible="{Binding !HasReports}" />
+          </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer Name="DetailsPage" IsVisible="{Binding IsDetails}">
+          <StackPanel Margin="0,0,0,8">
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.SystemInformation}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <ItemsControl Name="FactList" Margin="0,4" ItemsSource="{Binding Facts}" ItemTemplate="{StaticResource FactRow}" />
+            <StackPanel IsVisible="{Binding !!News.Count}">
+              <Border Classes="section">
+                <DockPanel HorizontalSpacing="8">
+                  <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.GoingOn}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </Border>
+              <ItemsControl Name="NewsList" Margin="0,4" ItemsSource="{Binding News}" ItemTemplate="{StaticResource FactRow}" />
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Panel>
+    </DockPanel>
+  </Panel>
+</events:EventPanelView>

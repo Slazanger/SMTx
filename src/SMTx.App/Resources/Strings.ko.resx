@@ -1092,9 +1092,6 @@
   <data name="GroundOccupierHint" xml:space="preserve">
     <value>팩션 전쟁에서 각 성계를 점령한 쪽. 최전선은 더 진하게</value>
   </data>
-  <data name="LastHour" xml:space="preserve">
-    <value>마지막으로 집계된 한 시간</value>
-  </data>
   <data name="JumpsCount" xml:space="preserve">
     <value>점프: {0}</value>
   </data>
@@ -1325,9 +1322,6 @@
   </data>
   <data name="StartRoute" xml:space="preserve">
     <value>여기서 경로 시작</value>
-  </data>
-  <data name="MoreTravel" xml:space="preserve">
-    <value>이동 관련 추가 기능</value>
   </data>
   <data name="AvoidNamed" xml:space="preserve">
     <value>{0} 회피</value>
@@ -2714,5 +2708,86 @@
   </data>
   <data name="SystemsHeld" xml:space="preserve">
     <value>보유된 항성계: {1} 중 {0}</value>
+  </data>
+  <data name="TabNavigation" xml:space="preserve">
+    <value>내비게이션</value>
+  </data>
+  <data name="TabActivity" xml:space="preserve">
+    <value>활동</value>
+  </data>
+  <data name="TabDetails" xml:space="preserve">
+    <value>세부 정보</value>
+  </data>
+  <data name="MoreActions" xml:space="preserve">
+    <value>추가 작업</value>
+  </data>
+  <data name="ShipLosses" xml:space="preserve">
+    <value>함선 손실</value>
+  </data>
+  <data name="PodLosses" xml:space="preserve">
+    <value>캡슐 손실</value>
+  </data>
+  <data name="CountedAt" xml:space="preserve">
+    <value>{0} 이전 한 시간 (EVE 시간)</value>
+  </data>
+  <data name="SystemInformation" xml:space="preserve">
+    <value>성계 정보</value>
+  </data>
+  <data name="GoingOn" xml:space="preserve">
+    <value>이곳의 상황</value>
+  </data>
+  <data name="ExternalLinks" xml:space="preserve">
+    <value>링크</value>
+  </data>
+  <data name="OwnerNotKnown" xml:space="preserve">
+    <value>알려진 보유자 없음</value>
+  </data>
+  <data name="FactionNone" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="SystemNumber" xml:space="preserve">
+    <value>성계 ID</value>
+  </data>
+  <data name="EnglishName" xml:space="preserve">
+    <value>영어 이름</value>
+  </data>
+  <data name="CopyValue" xml:space="preserve">
+    <value>복사</value>
+  </data>
+  <data name="ForCharacter" xml:space="preserve">
+    <value>대상 캐릭터</value>
+  </data>
+  <data name="ForCharacterHint" xml:space="preserve">
+    <value>앱 전체의 활성 캐릭터입니다</value>
+  </data>
+  <data name="AdvancedNavigation" xml:space="preserve">
+    <value>고급 내비게이션</value>
+  </data>
+  <data name="AvoidHint" xml:space="preserve">
+    <value>회피 설정은 해제할 때까지 모든 캐릭터의 경로에 적용됩니다</value>
+  </data>
+  <data name="SeveralCharacters" xml:space="preserve">
+    <value>여러 캐릭터</value>
+  </data>
+  <data name="CurrentRoute" xml:space="preserve">
+    <value>현재 경로</value>
+  </data>
+  <data name="CurrentSystem" xml:space="preserve">
+    <value>현재 성계</value>
+  </data>
+  <data name="RouteStatus" xml:space="preserve">
+    <value>상태</value>
+  </data>
+  <data name="NoRoute" xml:space="preserve">
+    <value>아직 목적지가 없습니다</value>
+  </data>
+  <data name="OpenPanelNamed" xml:space="preserve">
+    <value>열기: {0}</value>
+  </data>
+  <data name="RelatedIntel" xml:space="preserve">
+    <value>관련 정보</value>
+  </data>
+  <data name="NoReports" xml:space="preserve">
+    <value>이 성계에 대한 보고가 없습니다</value>
   </data>
 </root>

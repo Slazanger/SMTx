@@ -1092,9 +1092,6 @@
   <data name="GroundOccupierHint" xml:space="preserve">
     <value>势力战争中各星系的占领方，前线颜色更深</value>
   </data>
-  <data name="LastHour" xml:space="preserve">
-    <value>最近统计的一小时</value>
-  </data>
   <data name="JumpsCount" xml:space="preserve">
     <value>跳跃：{0}</value>
   </data>
@@ -1325,9 +1322,6 @@
   </data>
   <data name="StartRoute" xml:space="preserve">
     <value>从这里开始路线</value>
-  </data>
-  <data name="MoreTravel" xml:space="preserve">
-    <value>更多出行选项</value>
   </data>
   <data name="AvoidNamed" xml:space="preserve">
     <value>避开 {0}</value>
@@ -2714,5 +2708,86 @@
   </data>
   <data name="SystemsHeld" xml:space="preserve">
     <value>有归属的星系：{0} / {1}</value>
+  </data>
+  <data name="TabNavigation" xml:space="preserve">
+    <value>导航</value>
+  </data>
+  <data name="TabActivity" xml:space="preserve">
+    <value>活动</value>
+  </data>
+  <data name="TabDetails" xml:space="preserve">
+    <value>详情</value>
+  </data>
+  <data name="MoreActions" xml:space="preserve">
+    <value>更多操作</value>
+  </data>
+  <data name="ShipLosses" xml:space="preserve">
+    <value>舰船损失</value>
+  </data>
+  <data name="PodLosses" xml:space="preserve">
+    <value>太空舱损失</value>
+  </data>
+  <data name="CountedAt" xml:space="preserve">
+    <value>{0} 前的一小时（EVE 时间）</value>
+  </data>
+  <data name="SystemInformation" xml:space="preserve">
+    <value>星系信息</value>
+  </data>
+  <data name="GoingOn" xml:space="preserve">
+    <value>此处动态</value>
+  </data>
+  <data name="ExternalLinks" xml:space="preserve">
+    <value>链接</value>
+  </data>
+  <data name="OwnerNotKnown" xml:space="preserve">
+    <value>无已知归属</value>
+  </data>
+  <data name="FactionNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="SystemNumber" xml:space="preserve">
+    <value>星系 ID</value>
+  </data>
+  <data name="EnglishName" xml:space="preserve">
+    <value>英文名称</value>
+  </data>
+  <data name="CopyValue" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="ForCharacter" xml:space="preserve">
+    <value>目标角色</value>
+  </data>
+  <data name="ForCharacterHint" xml:space="preserve">
+    <value>这是整个应用的当前角色</value>
+  </data>
+  <data name="AdvancedNavigation" xml:space="preserve">
+    <value>高级导航</value>
+  </data>
+  <data name="AvoidHint" xml:space="preserve">
+    <value>回避设置对所有角色的路线生效，直到取消为止</value>
+  </data>
+  <data name="SeveralCharacters" xml:space="preserve">
+    <value>多个角色</value>
+  </data>
+  <data name="CurrentRoute" xml:space="preserve">
+    <value>当前路线</value>
+  </data>
+  <data name="CurrentSystem" xml:space="preserve">
+    <value>当前星系</value>
+  </data>
+  <data name="RouteStatus" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="NoRoute" xml:space="preserve">
+    <value>尚无目的地</value>
+  </data>
+  <data name="OpenPanelNamed" xml:space="preserve">
+    <value>打开：{0}</value>
+  </data>
+  <data name="RelatedIntel" xml:space="preserve">
+    <value>相关情报</value>
+  </data>
+  <data name="NoReports" xml:space="preserve">
+    <value>没有关于此星系的情报</value>
   </data>
 </root>

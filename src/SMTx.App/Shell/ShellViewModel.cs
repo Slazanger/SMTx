@@ -58,7 +58,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             [
                 MapViewModel.Info(maps, live, world, situation, actions, settings, hasLogs),
                 RegionsViewModel.Info(maps, world, situation, navigation),
-                DetailsViewModel.Info(maps, live, world, situation, travel, scans, navigation, settings, actions),
+                DetailsViewModel.Info(maps, live, world, situation, travel, scans, navigation, settings, actions, Switch),
                 IntelViewModel.Info(live, world, situation, maps, navigation, settings, services, actions),
                 KillsViewModel.Info(live, world, situation, maps, navigation, settings, services, actions),
                 CampsViewModel.Info(live, world, situation, maps, navigation, settings, actions),

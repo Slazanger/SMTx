@@ -215,15 +215,15 @@ public sealed class LensTests
         details.Appear(true);
         app.Navigation.Select(FakeNewEden.Claimed);
         app.Time.Advance(1);
-        _ = details.News; // asks for the names
+        _ = (details.News, details.Facts); // asks for the names
         app.Time.Advance(2);
 
         var news = details.News.ToDictionary(fact => fact.Label, fact => fact.Value);
-        Assert.Equal("Example Alliance\nCapital system", news[Strings.GroundOwner]);
+        Assert.Equal("Example Alliance\nCapital system", details.Facts.Single(fact => fact.Label == Strings.GroundOwner).Value);
         Assert.Equal("5.8\nStrategic 4, military 5, industrial 2", news[Strings.Defence]);
         Assert.Equal("18:20 to 21:30 (EVE time), in 20 min", news[Strings.Vulnerable]);
         Assert.Equal("Station freeport\nStarts in 1 d 1 h, at 19:30 (EVE time)", news[Strings.Campaign]);
-        Assert.Equal("Jumps: 0\nShips lost: 0, pods: 0\nNPCs killed: 1,540", news[Strings.LastHour]);
+        Assert.Equal(["0", "0", "0", "1,540"], details.Metrics.Select(metric => metric.Value));
 
         app.Navigation.Select(FakeNewEden.Tama);
         news = details.News.ToDictionary(fact => fact.Label, fact => fact.Value);

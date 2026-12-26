@@ -781,8 +781,6 @@ public static class Strings
 
     public static string GroundOccupierHint => Get();
 
-    public static string LastHour => Get();
-
     public static string JumpsCount => Get();
 
     public static string NpcKillsCount => Get();
@@ -936,8 +934,6 @@ public static class Strings
     public static string ClearRouteAll => Get();
 
     public static string StartRoute => Get();
-
-    public static string MoreTravel => Get();
 
     public static string AvoidNamed => Get();
 
@@ -1804,6 +1800,60 @@ public static class Strings
     public static string ColumnShare => Get();
 
     public static string SystemsHeld => Get();
+
+    public static string TabNavigation => Get();
+
+    public static string TabActivity => Get();
+
+    public static string TabDetails => Get();
+
+    public static string MoreActions => Get();
+
+    public static string ShipLosses => Get();
+
+    public static string PodLosses => Get();
+
+    public static string CountedAt => Get();
+
+    public static string SystemInformation => Get();
+
+    public static string GoingOn => Get();
+
+    public static string ExternalLinks => Get();
+
+    public static string OwnerNotKnown => Get();
+
+    public static string FactionNone => Get();
+
+    public static string SystemNumber => Get();
+
+    public static string EnglishName => Get();
+
+    public static string CopyValue => Get();
+
+    public static string ForCharacter => Get();
+
+    public static string ForCharacterHint => Get();
+
+    public static string AdvancedNavigation => Get();
+
+    public static string AvoidHint => Get();
+
+    public static string SeveralCharacters => Get();
+
+    public static string CurrentRoute => Get();
+
+    public static string CurrentSystem => Get();
+
+    public static string RouteStatus => Get();
+
+    public static string NoRoute => Get();
+
+    public static string OpenPanelNamed => Get();
+
+    public static string RelatedIntel => Get();
+
+    public static string NoReports => Get();
 
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);

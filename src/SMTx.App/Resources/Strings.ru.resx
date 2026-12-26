@@ -1092,9 +1092,6 @@
   <data name="GroundOccupierHint" xml:space="preserve">
     <value>Кто держит систему в войне фракций. Передовая ярче</value>
   </data>
-  <data name="LastHour" xml:space="preserve">
-    <value>За последний посчитанный час</value>
-  </data>
   <data name="JumpsCount" xml:space="preserve">
     <value>Прыжков: {0}</value>
   </data>
@@ -1325,9 +1322,6 @@
   </data>
   <data name="StartRoute" xml:space="preserve">
     <value>Начать маршрут здесь</value>
-  </data>
-  <data name="MoreTravel" xml:space="preserve">
-    <value>Ещё о перелётах</value>
   </data>
   <data name="AvoidNamed" xml:space="preserve">
     <value>Избегать: {0}</value>
@@ -2714,5 +2708,86 @@
   </data>
   <data name="SystemsHeld" xml:space="preserve">
     <value>Систем с владельцем: {0} из {1}</value>
+  </data>
+  <data name="TabNavigation" xml:space="preserve">
+    <value>Навигация</value>
+  </data>
+  <data name="TabActivity" xml:space="preserve">
+    <value>Активность</value>
+  </data>
+  <data name="TabDetails" xml:space="preserve">
+    <value>Подробно</value>
+  </data>
+  <data name="MoreActions" xml:space="preserve">
+    <value>Другие действия</value>
+  </data>
+  <data name="ShipLosses" xml:space="preserve">
+    <value>Потери кораблей</value>
+  </data>
+  <data name="PodLosses" xml:space="preserve">
+    <value>Потери капсул</value>
+  </data>
+  <data name="CountedAt" xml:space="preserve">
+    <value>Час до {0} (время EVE)</value>
+  </data>
+  <data name="SystemInformation" xml:space="preserve">
+    <value>О системе</value>
+  </data>
+  <data name="GoingOn" xml:space="preserve">
+    <value>Что здесь происходит</value>
+  </data>
+  <data name="ExternalLinks" xml:space="preserve">
+    <value>Ссылки</value>
+  </data>
+  <data name="OwnerNotKnown" xml:space="preserve">
+    <value>Владелец неизвестен или отсутствует</value>
+  </data>
+  <data name="FactionNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="SystemNumber" xml:space="preserve">
+    <value>ID системы</value>
+  </data>
+  <data name="EnglishName" xml:space="preserve">
+    <value>Английское название</value>
+  </data>
+  <data name="CopyValue" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="ForCharacter" xml:space="preserve">
+    <value>Для персонажа</value>
+  </data>
+  <data name="ForCharacterHint" xml:space="preserve">
+    <value>Это активный персонаж всего приложения</value>
+  </data>
+  <data name="AdvancedNavigation" xml:space="preserve">
+    <value>Дополнительная навигация</value>
+  </data>
+  <data name="AvoidHint" xml:space="preserve">
+    <value>Обход действует для маршрутов всех персонажей, пока вы его не отмените</value>
+  </data>
+  <data name="SeveralCharacters" xml:space="preserve">
+    <value>Несколько персонажей</value>
+  </data>
+  <data name="CurrentRoute" xml:space="preserve">
+    <value>Текущий маршрут</value>
+  </data>
+  <data name="CurrentSystem" xml:space="preserve">
+    <value>Текущая система</value>
+  </data>
+  <data name="RouteStatus" xml:space="preserve">
+    <value>Состояние</value>
+  </data>
+  <data name="NoRoute" xml:space="preserve">
+    <value>Пункт назначения не задан</value>
+  </data>
+  <data name="OpenPanelNamed" xml:space="preserve">
+    <value>Открыть: {0}</value>
+  </data>
+  <data name="RelatedIntel" xml:space="preserve">
+    <value>Связанные донесения</value>
+  </data>
+  <data name="NoReports" xml:space="preserve">
+    <value>Донесений об этой системе нет</value>
   </data>
 </root>

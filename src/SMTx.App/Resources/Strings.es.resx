@@ -1092,9 +1092,6 @@
   <data name="GroundOccupierHint" xml:space="preserve">
     <value>Quién ocupa cada sistema en la guerra de facciones. La primera línea resalta más</value>
   </data>
-  <data name="LastHour" xml:space="preserve">
-    <value>En la última hora contada</value>
-  </data>
   <data name="JumpsCount" xml:space="preserve">
     <value>Saltos: {0}</value>
   </data>
@@ -1325,9 +1322,6 @@
   </data>
   <data name="StartRoute" xml:space="preserve">
     <value>Empezar la ruta aquí</value>
-  </data>
-  <data name="MoreTravel" xml:space="preserve">
-    <value>Más para viajar</value>
   </data>
   <data name="AvoidNamed" xml:space="preserve">
     <value>Evitar {0}</value>
@@ -2714,5 +2708,86 @@
   </data>
   <data name="SystemsHeld" xml:space="preserve">
     <value>Sistemas controlados: {0} de {1}</value>
+  </data>
+  <data name="TabNavigation" xml:space="preserve">
+    <value>Navegación</value>
+  </data>
+  <data name="TabActivity" xml:space="preserve">
+    <value>Actividad</value>
+  </data>
+  <data name="TabDetails" xml:space="preserve">
+    <value>Detalles</value>
+  </data>
+  <data name="MoreActions" xml:space="preserve">
+    <value>Más acciones</value>
+  </data>
+  <data name="ShipLosses" xml:space="preserve">
+    <value>Naves perdidas</value>
+  </data>
+  <data name="PodLosses" xml:space="preserve">
+    <value>Cápsulas perdidas</value>
+  </data>
+  <data name="CountedAt" xml:space="preserve">
+    <value>Hora anterior a las {0} (hora de EVE)</value>
+  </data>
+  <data name="SystemInformation" xml:space="preserve">
+    <value>Información del sistema</value>
+  </data>
+  <data name="GoingOn" xml:space="preserve">
+    <value>Qué ocurre aquí</value>
+  </data>
+  <data name="ExternalLinks" xml:space="preserve">
+    <value>Enlaces</value>
+  </data>
+  <data name="OwnerNotKnown" xml:space="preserve">
+    <value>Sin dueño conocido</value>
+  </data>
+  <data name="FactionNone" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="SystemNumber" xml:space="preserve">
+    <value>ID del sistema</value>
+  </data>
+  <data name="EnglishName" xml:space="preserve">
+    <value>Nombre en inglés</value>
+  </data>
+  <data name="CopyValue" xml:space="preserve">
+    <value>Copiar</value>
+  </data>
+  <data name="ForCharacter" xml:space="preserve">
+    <value>Para el personaje</value>
+  </data>
+  <data name="ForCharacterHint" xml:space="preserve">
+    <value>Es el personaje activo de toda la aplicación</value>
+  </data>
+  <data name="AdvancedNavigation" xml:space="preserve">
+    <value>Navegación avanzada</value>
+  </data>
+  <data name="AvoidHint" xml:space="preserve">
+    <value>Lo que evitas cuenta para las rutas de todos los personajes hasta que dejes de evitarlo</value>
+  </data>
+  <data name="SeveralCharacters" xml:space="preserve">
+    <value>Varios personajes</value>
+  </data>
+  <data name="CurrentRoute" xml:space="preserve">
+    <value>Ruta actual</value>
+  </data>
+  <data name="CurrentSystem" xml:space="preserve">
+    <value>Sistema actual</value>
+  </data>
+  <data name="RouteStatus" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="NoRoute" xml:space="preserve">
+    <value>Aún no hay destino</value>
+  </data>
+  <data name="OpenPanelNamed" xml:space="preserve">
+    <value>Abrir: {0}</value>
+  </data>
+  <data name="RelatedIntel" xml:space="preserve">
+    <value>Informes relacionados</value>
+  </data>
+  <data name="NoReports" xml:space="preserve">
+    <value>No hay informes sobre este sistema</value>
   </data>
 </root>

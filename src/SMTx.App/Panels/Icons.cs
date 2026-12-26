@@ -55,6 +55,16 @@ public static class Icons
     public const string Expand = "M8 3 L17 12 L8 21 L6 19 L13 12 L6 5 Z";
     public const string Collapse = "M5 7 L12 14 L19 7 L21 9 L12 18 L3 9 Z";
 
+    // What the system panel does.
+    public const string BookmarkNone = "M5 2 H19 V22 L12 16.5 L5 22 Z M7 4 V18 L12 14 L17 18 V4 Z";
+    public const string More = "M5 9.8 A2.2 2.2 0 1 1 4.99 9.8 Z M12 9.8 A2.2 2.2 0 1 1 11.99 9.8 Z M19 9.8 A2.2 2.2 0 1 1 18.99 9.8 Z";
+    public const string Destination = "M12 2 C7.5 2 4.5 5.2 4.5 9.3 C4.5 14.5 12 22 12 22 C12 22 19.5 14.5 19.5 9.3 C19.5 5.2 16.5 2 12 2 Z M12 6.3 A3 3 0 1 0 12.01 6.3 Z";
+    public const string Add = "M10.5 3 H13.5 V10.5 H21 V13.5 H13.5 V21 H10.5 V13.5 H3 V10.5 H10.5 Z";
+    public const string Start = "M6 3 L20 12 L6 21 Z";
+    public const string Avoid = "M12 2 A10 10 0 1 1 11.99 2 Z M12 4.5 A7.5 7.5 0 1 0 12.01 4.5 Z M7 10.8 H17 V13.2 H7 Z";
+    public const string Copy = "M3 2 H15 V6 H13 V4 H5 V15 H7 V17 H3 Z M9 8 H21 V22 H9 Z M11 10 V20 H19 V10 Z";
+    public const string Cross = SourceUnavailable;
+
     // A filled disc, a pause sign, a cross and a ring.
     public const string SourceLive = "M12 2 A10 10 0 1 1 11.99 2 Z";
     public const string SourceStale = "M4 3 H10 V21 H4 Z M14 3 H20 V21 H14 Z";

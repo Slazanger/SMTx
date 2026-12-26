@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using SMTx.App.Alerts;
 using SMTx.App.Characters;
+using SMTx.App.Details;
 using SMTx.App.Live;
 using SMTx.App.Overlay;
 using SMTx.App.Panels;
@@ -72,7 +73,8 @@ public sealed record AppSettings(
     string Workspace = WorkspaceIds.Custom,
     SavedWorkspace? OwnWorkspace = null,
     IReadOnlyList<StoredWorkspace>? Workspaces = null,
-    SovereigntySettings? Sovereignty = null)
+    SovereigntySettings? Sovereignty = null,
+    DetailsSettings? Details = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 3;

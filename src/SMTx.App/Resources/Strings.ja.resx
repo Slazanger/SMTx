@@ -1092,9 +1092,6 @@
   <data name="GroundOccupierHint" xml:space="preserve">
     <value>勢力戦争で各システムを占領している側。最前線は濃い色</value>
   </data>
-  <data name="LastHour" xml:space="preserve">
-    <value>最後に集計された1時間</value>
-  </data>
   <data name="JumpsCount" xml:space="preserve">
     <value>ジャンプ: {0}</value>
   </data>
@@ -1325,9 +1322,6 @@
   </data>
   <data name="StartRoute" xml:space="preserve">
     <value>ここからルートを開始</value>
-  </data>
-  <data name="MoreTravel" xml:space="preserve">
-    <value>移動のその他の操作</value>
   </data>
   <data name="AvoidNamed" xml:space="preserve">
     <value>{0} を避ける</value>
@@ -2714,5 +2708,86 @@
   </data>
   <data name="SystemsHeld" xml:space="preserve">
     <value>領有システム: {1} 中 {0}</value>
+  </data>
+  <data name="TabNavigation" xml:space="preserve">
+    <value>ナビゲーション</value>
+  </data>
+  <data name="TabActivity" xml:space="preserve">
+    <value>活動</value>
+  </data>
+  <data name="TabDetails" xml:space="preserve">
+    <value>詳細</value>
+  </data>
+  <data name="MoreActions" xml:space="preserve">
+    <value>その他の操作</value>
+  </data>
+  <data name="ShipLosses" xml:space="preserve">
+    <value>艦船損失</value>
+  </data>
+  <data name="PodLosses" xml:space="preserve">
+    <value>ポッド損失</value>
+  </data>
+  <data name="CountedAt" xml:space="preserve">
+    <value>{0}までの1時間 (EVE時間)</value>
+  </data>
+  <data name="SystemInformation" xml:space="preserve">
+    <value>システム情報</value>
+  </data>
+  <data name="GoingOn" xml:space="preserve">
+    <value>ここでの出来事</value>
+  </data>
+  <data name="ExternalLinks" xml:space="preserve">
+    <value>リンク</value>
+  </data>
+  <data name="OwnerNotKnown" xml:space="preserve">
+    <value>領有者不明・なし</value>
+  </data>
+  <data name="FactionNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="SystemNumber" xml:space="preserve">
+    <value>システムID</value>
+  </data>
+  <data name="EnglishName" xml:space="preserve">
+    <value>英語名</value>
+  </data>
+  <data name="CopyValue" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="ForCharacter" xml:space="preserve">
+    <value>対象キャラクター</value>
+  </data>
+  <data name="ForCharacterHint" xml:space="preserve">
+    <value>アプリ全体でアクティブなキャラクターです</value>
+  </data>
+  <data name="AdvancedNavigation" xml:space="preserve">
+    <value>高度なナビゲーション</value>
+  </data>
+  <data name="AvoidHint" xml:space="preserve">
+    <value>回避の設定は、解除するまで全キャラクターのルートに適用されます</value>
+  </data>
+  <data name="SeveralCharacters" xml:space="preserve">
+    <value>複数のキャラクター</value>
+  </data>
+  <data name="CurrentRoute" xml:space="preserve">
+    <value>現在のルート</value>
+  </data>
+  <data name="CurrentSystem" xml:space="preserve">
+    <value>現在のシステム</value>
+  </data>
+  <data name="RouteStatus" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="NoRoute" xml:space="preserve">
+    <value>目的地はまだありません</value>
+  </data>
+  <data name="OpenPanelNamed" xml:space="preserve">
+    <value>開く: {0}</value>
+  </data>
+  <data name="RelatedIntel" xml:space="preserve">
+    <value>関連する報告</value>
+  </data>
+  <data name="NoReports" xml:space="preserve">
+    <value>このシステムの報告はありません</value>
   </data>
 </root>
