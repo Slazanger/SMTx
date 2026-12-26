@@ -42,7 +42,7 @@ Nobody has signed in yet, because that needs the player. To finish this phase:
 
 1. At https://developers.eveonline.com, the application must have the callback `http://localhost:8763/callback/` and these scopes: `esi-location.read_location.v1`, `esi-location.read_online.v1`,
    `esi-characters.read_contacts.v1`, `esi-corporations.read_contacts.v1`, `esi-alliances.read_contacts.v1`.
-2. Build SMTx with the client ID ([decision 0011](decisions/0011-sign-in.md)). Otherwise the panel asks for it. In SMTx, open Panels > Characters and sign in two or more characters.
+2. Build SMTx with the client ID ([decision 0011](decisions/0011-sign-in.md)). Otherwise the panel asks for it. In SMTx, open Characters and sign in two or more characters.
 3. Fly for an hour or more. Each character should stay in the right system, and "Signed-in characters" and "EVE data (ESI)" at the bottom should stay green.
 4. Choose the ground "Standings" and compare a region with SMT.
 5. Restart SMTx. The characters should still be signed in.

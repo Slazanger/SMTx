@@ -263,10 +263,6 @@ public sealed partial class CharacterItem(
     [RelayCommand]
     private Task SignOut() => _now.Id is { } id ? signIn.SignOutAsync(id) : Task.CompletedTask;
 
-    /// <summary>Opens everything about this character in the window.</summary>
-    [RelayCommand]
-    private void Manage() => navigation.ShowCharacters(Name);
-
     [RelayCommand]
     private void ShowSignIn() => navigation.ShowCharacters(CharacterWindowViewModel.SignInPage);
 

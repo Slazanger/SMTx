@@ -2371,7 +2371,10 @@
     <value>{0} ist angeheftet und bleibt aktiv.</value>
   </data>
   <data name="SwitchHint" xml:space="preserve">
-    <value>Klicken zum Wechseln oder Anheften.</value>
+    <value>Wähle, wer aktiv ist.</value>
+  </data>
+  <data name="NoCharacter" xml:space="preserve">
+    <value>Kein Charakter</value>
   </data>
   <data name="SwitchTo" xml:space="preserve">
     <value>Zu {0} wechseln</value>

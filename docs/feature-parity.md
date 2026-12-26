@@ -24,7 +24,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Custom colour schemes | 1 | done: several of the player's own |
 | **Characters and intel** | | |
 | Characters and location from Local chat logs | 2 | done. Online means an open EVE window on Windows, and a log written in the last hour elsewhere |
-| Follow the active character; switch with the focused EVE window | 2 | done on Windows. The main window shows who it is and can change and pin it, on every system. Switching with the window is open on macOS (needs the screen recording permission) and Linux (Wayland does not allow it). On from the start, unlike SMT |
+| Follow the active character; switch with the focused EVE window | 2 | done on Windows. A drop-down at the top of the main window shows who it is and changes it, on every system. Pinning, and whether the EVE window decides, are in the options under Characters. Switching with the window is open on macOS (needs the screen recording permission) and Linux (Wayland does not allow it). On from the start, unlike SMT |
 | Intel channels, clear, ignore and alert filters | 2 | done: "clear" also ends older reports, and questions such as "status" show in the feed but do not alert |
 | Intel on the map with fresh, stale and historic ages | 2 | done: with the number of hostiles |
 | Danger zone per character | 2 | done. Alerts can also be off for a character |
@@ -32,7 +32,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Game log panel; decloak and combat notifications | 2 | done: one alert for each fight, for damage taken only. Decloaking is only recognised in English, as in SMT |
 | Clear old EVE logs | 2 | done: asks first, with a choice of age |
 | **Live data** | | |
-| EVE sign-in, several characters, portraits | 3 | wip: a window has a page for each character, with place, corporation, alliance, destination, what they allowed and their own options, and one for signing in. The panel only says where they are. Built and tested against a made-up sign-in server, not yet with a real character. The build adds the client ID ([decision 0011](decisions/0011-sign-in.md)) |
+| EVE sign-in, several characters, portraits | 3 | wip: a window has a page for each character, with place, corporation, alliance, destination, what they allowed and their own options, and one for signing in. Built and tested against a made-up sign-in server, not yet with a real character. The build adds the client ID ([decision 0011](decisions/0011-sign-in.md)) |
 | Location and online status from ESI | 3 | wip: built, works beside the logs, not yet tried with a real character. Logs count first because they are quicker |
 | Kills, pods, NPC kills and jumps on the map | 3 | done: as lenses, with totals for each constellation. One value at a time ([decision 0004](decisions/0004-map-information-density.md)) |
 | NPC kill change | 3 | done: from ESI's own hours instead of Dotlan, so it needs the app to have run for an hour |

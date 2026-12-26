@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:chars="using:SMTx.App.Characters"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Characters.CharacterOptionsView"
+             x:DataType="chars:CharacterOptionsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="12" Spacing="10">
+      <CheckBox Name="FollowWindowBox" IsChecked="{Binding FollowWindow}" IsVisible="{Binding CanFollowWindow}"><TextBlock Text="{x:Static res:Strings.FollowWindow}" TextWrapping="Wrap" /></CheckBox>
+      <CheckBox Name="PinBox" IsChecked="{Binding Switch.HasPin}" IsVisible="{Binding Switch.HasActive}"><TextBlock Text="{Binding Switch.PinText}" TextWrapping="Wrap" /></CheckBox>
+      <Button Name="ManageButton" Command="{Binding Switch.ManageCommand}"><TextBlock Text="{x:Static res:Strings.ManageCharacters}" TextWrapping="Wrap" /></Button>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

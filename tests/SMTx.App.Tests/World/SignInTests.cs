@@ -30,17 +30,16 @@ public sealed class SignInTests
     public void Characters_from_the_last_start_are_found_without_any_log()
     {
         var app = Start();
-        var panel = app.Panel<CharactersViewModel>("characters");
         app.Time.Advance(2);
 
-        Assert.Equal([(Pilot, "Jita · client running", true, false), (Other, "Perimeter · client closed", true, false)], panel.Items.Select(item => (item.Name, item.Place, item.IsSignedIn, item.IsLost)));
+        Assert.Equal([(Pilot, "Jita · client running", true, false), (Other, "Perimeter · client closed", true, false)], app.Characters.Select(item => (item.Name, item.Place, item.IsSignedIn, item.IsLost)));
         Assert.Equal(Pilot, app.Live.Active);
         Assert.Equal(2, app.Maps.Map("map").Live.Characters.Length);
         Assert.Contains(app.Shell.Sources.Items, item => item.Text == Strings.SourceSignIn);
 
         Place(FakeLogs.PilotId, FakeNewEden.Perimeter.Value);
         app.Time.Advance(6);
-        Assert.Equal("Perimeter · client running", panel.Items[0].Place);
+        Assert.Equal("Perimeter · client running", app.Characters[0].Place);
     }
 
     [Fact]
@@ -282,7 +281,7 @@ public sealed class SignInTests
     {
         var app = Start(known: [("refresh-2", FakeLogs.OtherId, Other)]);
         app.Time.Advance(2);
-        var item = app.Panel<CharactersViewModel>("characters").Items[0];
+        var item = app.Characters[0];
         Assert.Equal((true, Strings.SignInAgain), (item.IsLost, item.SignInText));
         var source = app.Shell.Sources.Items.Single(source => source.Text.StartsWith(Strings.SourceSignIn, StringComparison.Ordinal));
         Assert.Contains($"{Pilot} has to sign in again", source.Hint, StringComparison.Ordinal);
@@ -363,7 +362,7 @@ public sealed class SignInTests
         Assert.Equal("refresh-9", _store.Tokens[new(FakeLogs.PilotId)]);
         Assert.Equal(new SavedSignIn(FakeLogs.PilotId, Pilot, FakeSso.Client), Assert.Single(app.Settings.Current.SignIn!.Characters!));
         app.Time.Advance(2);
-        Assert.Equal("Jita · client running", Assert.Single(app.Panel<CharactersViewModel>("characters").Items).Place);
+        Assert.Equal("Jita · client running", Assert.Single(app.Characters).Place);
         string saved = System.Text.Json.JsonSerializer.Serialize(app.Settings.Current, SettingsJson.Default.AppSettings);
         Assert.DoesNotContain("refresh-9", saved, StringComparison.Ordinal);
     }

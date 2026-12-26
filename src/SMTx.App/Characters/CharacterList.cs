@@ -7,7 +7,7 @@ using SMTx.App.Travel;
 
 namespace SMTx.App.Characters;
 
-/// <summary>Every character whose client was seen or that signed in, for the panel and the window. Each item stays the same one while the character is there.</summary>
+/// <summary>Every character whose client was seen or that signed in, for the window. Each item stays the same one while the character is there.</summary>
 public sealed class CharacterList : IDisposable
 {
     private readonly LiveData _live;

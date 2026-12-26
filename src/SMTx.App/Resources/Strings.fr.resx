@@ -2371,7 +2371,10 @@
     <value>{0} est épinglé et reste actif.</value>
   </data>
   <data name="SwitchHint" xml:space="preserve">
-    <value>Cliquez pour changer ou épingler.</value>
+    <value>Choisissez qui est actif.</value>
+  </data>
+  <data name="NoCharacter" xml:space="preserve">
+    <value>Aucun personnage</value>
   </data>
   <data name="SwitchTo" xml:space="preserve">
     <value>Passer à {0}</value>

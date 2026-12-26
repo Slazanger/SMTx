@@ -2371,7 +2371,10 @@
     <value>{0} is pinned and stays active.</value>
   </data>
   <data name="SwitchHint" xml:space="preserve">
-    <value>Click to switch or to pin.</value>
+    <value>Choose who is active.</value>
+  </data>
+  <data name="NoCharacter" xml:space="preserve">
+    <value>No character</value>
   </data>
   <data name="SwitchTo" xml:space="preserve">
     <value>Switch to {0}</value>

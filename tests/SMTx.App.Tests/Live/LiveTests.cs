@@ -85,7 +85,7 @@ public sealed class LiveTests
     public void The_danger_zone_goes_with_the_character()
     {
         using var session = new LiveSession();
-        var pilot = session.App.Panel<CharactersViewModel>("characters").Items[0];
+        var pilot = session.App.Characters[0];
         Assert.Empty(session.Live.Marks.Danger);
         pilot.DangerZone = true;
         pilot.DangerJumps = 1;
@@ -154,7 +154,7 @@ public sealed class LiveTests
         using var session = new LiveSession(null,
             new AlertRule("near", AlertTrigger.Report, Area: AlertArea.Jumps, Jumps: 1, Actions: AlertActions.Notification),
             new AlertRule("hit", AlertTrigger.UnderAttack, Actions: AlertActions.Notification));
-        var pilot = session.App.Panel<CharactersViewModel>("characters").Items.Single(item => item.Name == FakeLogs.Pilot);
+        var pilot = session.App.Characters.Single(item => item.Name == FakeLogs.Pilot);
         var alerts = session.App.Options<AlertsViewModel>("alerts");
         Assert.Equal((true, null), (pilot.Alerts, alerts.OffFor));
 
@@ -306,7 +306,6 @@ public sealed class LiveTests
 
     [AvaloniaTheory]
     [InlineData("intel")]
-    [InlineData("characters")]
     [InlineData("game-log")]
     [InlineData("details")]
     [InlineData("bookmarks")]
@@ -318,6 +317,7 @@ public sealed class LiveTests
     [InlineData("general", true)]
     [InlineData("map", true)]
     [InlineData("colours", true)]
+    [InlineData("characters", true)]
     [InlineData("kills", true)]
     [InlineData("sovereignty", true)]
     [InlineData("game-log", true)]

@@ -93,7 +93,7 @@ public sealed class RouteTests
         var (app, routes) = (session.App, session.App.Travel.Routes);
         app.Live.Pin(FakeLogs.Pilot);
         var (panel, sizes) = (app.Panel<RouteViewModel>("route"), app.Panel<ConnectionsViewModel>("connections"));
-        var pilot = app.Panel<CharactersViewModel>("characters").Items.Single(item => item.Name == FakeLogs.Pilot);
+        var pilot = app.Characters.Single(item => item.Name == FakeLogs.Pilot);
         routes.SetDestination(Dodixie, [FakeLogs.Pilot, FakeLogs.Other]);
         var (shared, other) = (routes.Find(FakeLogs.Pilot), routes.Find(FakeLogs.Other));
         Assert.Contains(shared.Steps, step => step.System == Tama);

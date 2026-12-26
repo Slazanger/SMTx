@@ -66,8 +66,7 @@ public sealed class JumpTests
         panel.Skill = 4;
         Assert.NotEqual(shared, panel.RangeText);
         Assert.True(app.Travel.Jumps.Reach.Length > before);
-        var characters = app.Panel<CharactersViewModel>("characters");
-        Assert.Equal([(true, JumpClass.Industrial, 4m), (false, JumpClass.Capital, 5m)], new[] { FakeLogs.Pilot, FakeLogs.Other }.Select(name => characters.Items.Single(item => item.Name == name)).Select(item => (item.HasOwnShip, item.Ship!.Value, item.Skill!.Value)));
+        Assert.Equal([(true, JumpClass.Industrial, 4m), (false, JumpClass.Capital, 5m)], new[] { FakeLogs.Pilot, FakeLogs.Other }.Select(name => app.Characters.Single(item => item.Name == name)).Select(item => (item.HasOwnShip, item.Ship!.Value, item.Skill!.Value)));
 
         // The other one still has what everybody shares, and changes that.
         app.Live.Activate(FakeLogs.Other);

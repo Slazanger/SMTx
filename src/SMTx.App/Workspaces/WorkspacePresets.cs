@@ -12,7 +12,7 @@ public static class WorkspacePresets
     {
         // As little as possible beside the map itself.
         WorkspaceKind.Explore => new(
-            Beside(["details"], ["bookmarks", "characters"], 0.65), Look(LensKind.Security), SystemMarkers.PointsOfInterest | SystemMarkers.JoveObservatories,
+            Beside(["details"], ["bookmarks"], 0.65), Look(LensKind.Security), SystemMarkers.PointsOfInterest | SystemMarkers.JoveObservatories,
             OfflineCharacters: false, Bridges: false, Holes: false, Beacons: false),
 
         // Where players die, and where somebody is busy with computer players right now.
@@ -22,7 +22,7 @@ public static class WorkspacePresets
 
         // All characters, wherever they are.
         WorkspaceKind.Intel => new(
-            Beside(["intel", "game-log"], ["characters", "details", "local"], 0.6), Look(LensKind.Intel), SystemMarkers.None, Beacons: false),
+            Beside(["intel", "game-log"], ["details", "local"], 0.6), Look(LensKind.Intel), SystemMarkers.None, Beacons: false),
 
         WorkspaceKind.Sovereignty => new(
             Beside(["sovereignty", "hubs"], ["details", "conflicts"], 0.6), Look(LensKind.Sovereignty, GroundKind.Timers), SystemMarkers.None,

@@ -20,6 +20,8 @@ public sealed partial class CharacterChoice(Character character, LiveData live, 
 
     public bool IsActive => live.Active == Name;
 
+    public bool IsPinned => live.Pinned == Name;
+
     public bool HasWarning => live.HasWarning(Name);
 
     public void Update(Character character)
@@ -27,6 +29,9 @@ public sealed partial class CharacterChoice(Character character, LiveData live, 
         _now = character;
         OnPropertyChanged(string.Empty);
     }
+
+    /// <summary>What a screen reader says.</summary>
+    public override string ToString() => Name;
 
     [RelayCommand]
     private void Pick() => live.Activate(Name);
@@ -50,6 +55,20 @@ public sealed partial class CharacterSwitchViewModel : ObservableObject, IDispos
 
     public ImmutableArray<CharacterChoice> Choices { get; private set; } = [];
 
+    /// <summary>The active character. Null while there is none.</summary>
+    public CharacterChoice? Selected
+    {
+        get => Choices.FirstOrDefault(choice => choice.IsActive);
+        set
+        {
+            // A box sets null while its items change. That is not a choice.
+            if (value is { IsActive: false })
+            {
+                value.PickCommand.Execute(null);
+            }
+        }
+    }
+
     /// <summary>There is somebody to show.</summary>
     public bool HasActive => _live.ActiveCharacter is not null;
 
@@ -60,7 +79,7 @@ public sealed partial class CharacterSwitchViewModel : ObservableObject, IDispos
 
     public string? Place => _live.ActiveCharacter?.PlaceIn(_maps);
 
-    public string Hint => $"{Strings.ActiveCharacter}: {Name} · {Place}\n{(IsPinned ? Strings.Format(Strings.PinnedHint, _live.Pinned) : Strings.SwitchHint)}";
+    public string Hint => !HasActive ? Strings.NoCharacters : $"{Strings.ActiveCharacter}: {Name} · {Place}\n{(IsPinned ? Strings.Format(Strings.PinnedHint, _live.Pinned) : Strings.SwitchHint)}";
 
     /// <summary>The character on show is the pinned one.</summary>
     public bool IsPinned => _live.Pinned is { } pinned && pinned == _live.Active;
@@ -113,6 +132,7 @@ public sealed partial class CharacterSwitchViewModel : ObservableObject, IDispos
         }
 
         OnPropertyChanged(string.Empty);
+        OnPropertyChanged(nameof(Selected)); // the box forgot it with its old items
     }
 }
 

@@ -2371,7 +2371,10 @@
     <value>{0}已固定，将保持为当前角色。</value>
   </data>
   <data name="SwitchHint" xml:space="preserve">
-    <value>点击可切换或固定。</value>
+    <value>选择当前角色。</value>
+  </data>
+  <data name="NoCharacter" xml:space="preserve">
+    <value>没有角色</value>
   </data>
   <data name="SwitchTo" xml:space="preserve">
     <value>切换到{0}</value>

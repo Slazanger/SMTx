@@ -2371,7 +2371,10 @@
     <value>{0}: закреплён и остаётся активным.</value>
   </data>
   <data name="SwitchHint" xml:space="preserve">
-    <value>Нажмите, чтобы переключить или закрепить.</value>
+    <value>Выберите активного персонажа.</value>
+  </data>
+  <data name="NoCharacter" xml:space="preserve">
+    <value>Нет персонажа</value>
   </data>
   <data name="SwitchTo" xml:space="preserve">
     <value>Переключиться на {0}</value>

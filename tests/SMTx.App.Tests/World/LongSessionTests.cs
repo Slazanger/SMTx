@@ -98,7 +98,7 @@ public sealed partial class LongSessionTests(ITestOutputHelper output)
         map.Appear(true);
         map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Travel);
         map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.Standings);
-        foreach (string panel in new[] { "details", "kills", "sovereignty", "conflicts", "characters" })
+        foreach (string panel in new[] { "details", "kills", "sovereignty", "conflicts" })
         {
             app.Shell.Panels.Find(panel)!.Content.Appear(true);
         }

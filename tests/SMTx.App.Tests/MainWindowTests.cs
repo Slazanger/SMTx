@@ -39,7 +39,7 @@ public sealed class MainWindowTests
 
         var map = window.FindDescendantOfType<MapView>();
         Assert.True(((MapViewModel?)map?.DataContext)?.Navigator.View.Width > 0);
-        Assert.Equal(["characters", "details", "kills", "map", "regions"], Layout(window).OpenPanels.Order());
+        Assert.Equal(["details", "kills", "map", "regions"], Layout(window).OpenPanels.Order());
         window.Close();
     }
 
@@ -63,16 +63,16 @@ public sealed class MainWindowTests
         shell.Navigation.ShowPanel("route");
         shell.NewMapCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(["characters", "details", "kills", "map", "map-2", "regions", "route"], Layout(window).OpenPanels.Order());
+        Assert.Equal(["details", "kills", "map", "map-2", "regions", "route"], Layout(window).OpenPanels.Order());
         window.Close();
 
         var (again, second) = Open();
         await LoadAsync(second);
-        Assert.Equal(["characters", "details", "kills", "map", "map-2", "regions", "route"], Layout(again).OpenPanels.Order());
+        Assert.Equal(["details", "kills", "map", "map-2", "regions", "route"], Layout(again).OpenPanels.Order());
 
         second.Shell!.ResetLayoutCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(["characters", "details", "kills", "map", "regions"], Layout(again).OpenPanels.Order());
+        Assert.Equal(["details", "kills", "map", "regions"], Layout(again).OpenPanels.Order());
         again.Close();
     }
 
@@ -99,7 +99,7 @@ public sealed class MainWindowTests
         Layout(window).Save();
         box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Kind == WorkspaceKind.Custom);
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(["characters", "details", "kills", "map", "map-2", "regions"], Layout(window).OpenPanels.Order());
+        Assert.Equal(["details", "kills", "map", "map-2", "regions"], Layout(window).OpenPanels.Order());
 
         // One more panel is, also if the player goes on to another workspace at once.
         box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Kind == WorkspaceKind.Sovereignty);
@@ -395,7 +395,7 @@ public sealed class MainWindowTests
     }
 
     // German and Russian have the longest texts.
-    public static TheoryData<string, string> SmallPanels => new MatrixTheoryData<string, string>(["details", "characters", "signatures", "local", "hubs", "fleet", "map", "route", "connections", "jumps", "overlay"], ["en", "de", "ru"]);
+    public static TheoryData<string, string> SmallPanels => new MatrixTheoryData<string, string>(["details", "signatures", "local", "hubs", "fleet", "map", "route", "connections", "jumps", "overlay"], ["en", "de", "ru"]);
 
     [AvaloniaTheory]
     [MemberData(nameof(SmallPanels))]

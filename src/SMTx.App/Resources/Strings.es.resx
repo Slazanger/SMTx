@@ -2371,7 +2371,10 @@
     <value>{0} está fijado y sigue activo.</value>
   </data>
   <data name="SwitchHint" xml:space="preserve">
-    <value>Haz clic para cambiar o fijar.</value>
+    <value>Elige quién está activo.</value>
+  </data>
+  <data name="NoCharacter" xml:space="preserve">
+    <value>Sin personaje</value>
   </data>
   <data name="SwitchTo" xml:space="preserve">
     <value>Cambiar a {0}</value>

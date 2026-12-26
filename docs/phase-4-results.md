@@ -67,7 +67,7 @@ Differences that stay:
 Nothing was set in a real game, because that needs the player:
 
 1. At https://developers.eveonline.com, add these scopes to the application: `esi-ui.write_waypoint.v1`, `esi-search.search_structures.v1`, `esi-universe.read_structures.v1`.
-2. In SMTx, open Panels > Characters, tick the two new permissions and sign in each character again.
+2. In SMTx, open Characters, tick the two new permissions and sign in each character again.
 3. Set a destination and a waypoint on the map. The game's route should change within a second or two. Clear it. The game's route should be gone.
 4. Do the same for all characters at once.
 5. Under Panels > Bridges and wormholes, search for jump bridges with a character that may see them, and compare the list with the alliance's.

@@ -16,7 +16,7 @@ internal sealed class DockTree(Factory factory, PanelSet panels)
         new SavedArea(AreaKind.Tabs, 0.77, Panels: ["map", "regions"], Front: "map", IsMain: true),
         new SavedArea(AreaKind.Column, 0.23, Areas:
         [
-            new SavedArea(AreaKind.Tabs, 0.5, Panels: ["details", "characters"], Front: "details"),
+            new SavedArea(AreaKind.Tabs, 0.5, Panels: ["details"], Front: "details"),
             new SavedArea(AreaKind.Tabs, 0.5, Panels: ["intel", "kills", "game-log"], Front: "intel"),
         ]),
     ]));

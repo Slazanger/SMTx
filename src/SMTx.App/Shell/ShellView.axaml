@@ -62,40 +62,30 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-        <Button Name="SwitchButton" DockPanel.Dock="Right" DataContext="{Binding Switch}" IsVisible="{Binding HasActive}" Margin="8,4" MaxWidth="320" ToolTip.Tip="{Binding Hint}"
-                AutomationProperties.Name="{Binding Hint}">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <Path Data="{x:Static panels:Icons.Characters}" Width="12" Height="14" Stretch="Uniform" VerticalAlignment="Center" Fill="{Binding $parent[Button].Foreground}" />
-            <TextBlock Name="SwitchName" Text="{Binding Name}" MaxWidth="220" TextTrimming="CharacterEllipsis" />
-            <Path Name="PinMark" Data="{x:Static panels:Icons.Pin}" Width="10" Height="14" Stretch="Uniform" VerticalAlignment="Center" Fill="{Binding $parent[Button].Foreground}" IsVisible="{Binding IsPinned}" />
-          </StackPanel>
-          <Button.Flyout>
-            <Flyout Placement="BottomEdgeAlignedRight">
-              <StackPanel Spacing="8" MaxWidth="340">
-                <ScrollViewer MaxHeight="420">
-                  <ItemsControl Name="SwitchList" ItemsSource="{Binding Choices}">
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="chars:CharacterChoice">
-                        <Button Command="{Binding PickCommand}" Click="OnSwitched" Background="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,4">
-                          <StackPanel>
-                            <WrapPanel ItemSpacing="8">
-                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                              <TextBlock Text="{x:Static res:Strings.ActiveCharacter}" IsVisible="{Binding IsActive}" />
-                              <Path Data="{x:Static panels:Icons.Alerts}" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Fill="Orange" IsVisible="{Binding HasWarning}" />
-                            </WrapPanel>
-                            <TextBlock Text="{Binding Place}" Opacity="0.7" TextWrapping="Wrap" />
-                          </StackPanel>
-                        </Button>
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-                </ScrollViewer>
-                <CheckBox Name="PinBox" IsChecked="{Binding HasPin}"><TextBlock Text="{Binding PinText}" TextWrapping="Wrap" /></CheckBox>
-                <Button Name="ManageButton" Command="{Binding ManageCommand}" Click="OnSwitched"><TextBlock Text="{x:Static res:Strings.ManageCharacters}" TextWrapping="Wrap" /></Button>
+        <ComboBox Name="CharacterBox" DockPanel.Dock="Right" DataContext="{Binding Switch}" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" IsEnabled="{Binding HasActive}"
+                  PlaceholderText="{x:Static res:Strings.NoCharacter}" Margin="8,4" MinWidth="180" MaxWidth="320" VerticalAlignment="Center"
+                  ToolTip.Tip="{Binding Hint}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding Hint}">
+          <ComboBox.SelectionBoxItemTemplate>
+            <DataTemplate x:DataType="chars:CharacterChoice">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <Path Data="{x:Static panels:Icons.Characters}" Width="12" Height="14" Stretch="Uniform" VerticalAlignment="Center" Fill="{Binding $parent[ComboBox].Foreground}" />
+                <TextBlock Text="{Binding Name}" MaxWidth="220" TextTrimming="CharacterEllipsis" />
+                <Path Data="{x:Static panels:Icons.Pin}" Width="10" Height="14" Stretch="Uniform" VerticalAlignment="Center" Fill="{Binding $parent[ComboBox].Foreground}" IsVisible="{Binding IsPinned}" />
               </StackPanel>
-            </Flyout>
-          </Button.Flyout>
-        </Button>
+            </DataTemplate>
+          </ComboBox.SelectionBoxItemTemplate>
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="chars:CharacterChoice">
+              <StackPanel MaxWidth="340">
+                <WrapPanel ItemSpacing="8">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <Path Data="{x:Static panels:Icons.Alerts}" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Fill="Orange" IsVisible="{Binding HasWarning}" />
+                </WrapPanel>
+                <TextBlock Text="{Binding Place}" Opacity="0.7" TextWrapping="Wrap" />
+              </StackPanel>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
         <Button Name="FindButton" Command="{Binding Find.OpenCommand}" Margin="8,4" MinWidth="260" HorizontalAlignment="Left"
                 HorizontalContentAlignment="Stretch" ToolTip.Tip="{x:Static res:Strings.FindHint}">
           <DockPanel>

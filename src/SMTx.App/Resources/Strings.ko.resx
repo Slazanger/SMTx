@@ -2371,7 +2371,10 @@
     <value>{0}: 고정되어 계속 활성 상태입니다.</value>
   </data>
   <data name="SwitchHint" xml:space="preserve">
-    <value>클릭하여 전환하거나 고정합니다.</value>
+    <value>활성 캐릭터를 선택합니다.</value>
+  </data>
+  <data name="NoCharacter" xml:space="preserve">
+    <value>캐릭터 없음</value>
   </data>
   <data name="SwitchTo" xml:space="preserve">
     <value>{0}(으)로 전환</value>

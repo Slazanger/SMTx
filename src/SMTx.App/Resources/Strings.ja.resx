@@ -2371,7 +2371,10 @@
     <value>{0}は固定され、アクティブのままです。</value>
   </data>
   <data name="SwitchHint" xml:space="preserve">
-    <value>クリックして切り替えまたは固定します。</value>
+    <value>アクティブなキャラクターを選びます。</value>
+  </data>
+  <data name="NoCharacter" xml:space="preserve">
+    <value>キャラクターなし</value>
   </data>
   <data name="SwitchTo" xml:space="preserve">
     <value>{0}に切り替え</value>

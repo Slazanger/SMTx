@@ -27,7 +27,7 @@ public sealed class CharacterWindowTests
 
         navigation.ShowCharacters();
         Assert.Equal((true, FakeLogs.Pilot, 3), (window.IsOpen, window.SelectedId, window.Pages.Count));
-        session.App.Panel<CharactersViewModel>("characters").Items.Single(item => item.Name == FakeLogs.Other).ManageCommand.Execute(null);
+        navigation.ShowCharacters(FakeLogs.Other);
         Assert.Equal(FakeLogs.Other, window.SelectedId);
         window.Close();
         navigation.ShowCharacters();

@@ -121,12 +121,6 @@ public sealed class MapOptionsViewModel : PanelViewModel
         set => _settings.Change(s => s with { Live = Live with { OfflineCharacters = value } });
     }
 
-    public bool FollowWindow
-    {
-        get => Live.FollowWindow;
-        set => _settings.Change(s => s with { Live = Live with { FollowWindow = value } });
-    }
-
     private LiveMapSettings Live => _settings.Current.Live ?? new();
 
     // A number box gives null while it is empty.
