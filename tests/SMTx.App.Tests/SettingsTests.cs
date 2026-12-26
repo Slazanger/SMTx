@@ -65,6 +65,23 @@ public sealed class SettingsTests : IDisposable
         Assert.True(again.Current.ConstellationBorders);
     }
 
+    /// <summary>Up to version 2 the file said "no" for everybody who had never touched the option.</summary>
+    [Fact]
+    public void Three_security_colours_become_the_default_once_and_can_be_turned_off()
+    {
+        Write("""{"version":2,"simpleSecurity":false,"constellationBorders":true,"ownWorkspace":{"constellationBorders":true}}""");
+        using (var settings = new SettingsService(_folder, TimeProvider.System))
+        {
+            Assert.True(settings.Current.SimpleSecurity);
+            Assert.True(settings.Current.ConstellationBorders);
+            Assert.True(settings.Current.OwnWorkspace!.ConstellationBorders);
+            settings.Change(s => s with { SimpleSecurity = false });
+        }
+
+        using var again = new SettingsService(_folder, TimeProvider.System);
+        Assert.False(again.Current.SimpleSecurity);
+    }
+
     [Theory]
     [InlineData("{ not json")]
     [InlineData("null")]

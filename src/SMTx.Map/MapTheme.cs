@@ -120,7 +120,7 @@ public sealed record MapTheme
     {
         if (security.Class == SecurityClass.Null)
         {
-            return options.TrueSecurity && security.Exact < 0 ? Mix(Security[0], new(0xFF1C0A14), (float)Math.Min(-security.Exact, 1)) : Security[0];
+            return options.TrueSecurity && !options.SimpleSecurity && security.Exact < 0 ? Mix(Security[0], new(0xFF1C0A14), (float)Math.Min(-security.Exact, 1)) : Security[0];
         }
 
         return options.SimpleSecurity

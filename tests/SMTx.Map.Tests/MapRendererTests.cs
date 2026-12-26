@@ -135,6 +135,7 @@ public sealed class MapRendererTests : IDisposable
     [InlineData(0.3, false, 0xFFCE440F)]
     [InlineData(0.0, false, 0xFF8D3264)]
     [InlineData(-1.0, false, 0xFF1C0A14)]
+    [InlineData(-1.0, true, 0xFF8D3264)] // SMT darkens it here too
     public void Security_colours_are_those_of_SMT(double security, bool simple, uint colour) =>
         Assert.Equal(new SKColor(colour), MapTheme.Of(new SecurityStatus(security), new MapOptions(SimpleSecurity: simple)));
 

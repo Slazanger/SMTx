@@ -47,7 +47,7 @@ public sealed record AppSettings(
     float TextSize = 1,
     SystemMarkers Markers = SystemMarkers.All,
     bool TrueSecurity = true,
-    bool SimpleSecurity = false,
+    bool SimpleSecurity = true,
     bool ConstellationBorders = false,
     string Scheme = ColourSchemes.Default,
     IReadOnlyList<SavedScheme>? Schemes = null,
@@ -74,7 +74,7 @@ public sealed record AppSettings(
     IReadOnlyList<StoredWorkspace>? Workspaces = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 
     public const float SmallestText = 0.8f, LargestText = 2;
 
@@ -86,10 +86,14 @@ public sealed record AppSettings(
     /// <summary>Settings from an older file, as this version means them.</summary>
     public AppSettings Converted() => Version >= CurrentVersion ? this : this with
     {
-        // Up to version 1 borders were on unless turned off, so a file cannot say whether anybody wanted them.
         Version = CurrentVersion,
-        ConstellationBorders = false,
-        OwnWorkspace = OwnWorkspace is { } own ? own with { ConstellationBorders = false } : null,
+
+        // Up to version 1 borders were on unless turned off, so a file cannot say whether anybody wanted them.
+        ConstellationBorders = Version > 1 && ConstellationBorders,
+        OwnWorkspace = Version <= 1 && OwnWorkspace is { } own ? own with { ConstellationBorders = false } : OwnWorkspace,
+
+        // Up to version 2 the same went for more than three security colours.
+        SimpleSecurity = true,
     };
 
     public AppSettings WithMap(string id, SavedMap map) => this with

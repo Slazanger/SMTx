@@ -27,10 +27,10 @@ public enum MarkerIcon
 }
 
 /// <summary>What the player has chosen to see on the map.</summary>
-/// <param name="TrueSecurity">Darken null security by its exact value.</param>
+/// <param name="TrueSecurity">Darken null security by its exact value. Without effect while <paramref name="SimpleSecurity"/> is on.</param>
 /// <param name="SimpleSecurity">Three colours only: high, low and null security.</param>
 public sealed record MapOptions(
     SystemMarkers Markers = SystemMarkers.All,
     bool TrueSecurity = true,
-    bool SimpleSecurity = false,
+    bool SimpleSecurity = true,
     bool ConstellationBorders = false);
