@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Headless;
+using Avalonia.Threading;
 using SMTx.App.Alerts;
 using SMTx.App.Characters;
 using SMTx.App.Live;
@@ -29,6 +30,54 @@ public static class TestAppBuilder
 {
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<SmtxApplication>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+}
+
+/// <summary>
+/// Runs what the app's timers and downloads bring on the UI thread of one test, and ends the app with the test. Otherwise its timers go on in later tests, when their own UI
+/// thread is gone, and that ends the whole run.
+/// </summary>
+internal sealed class TestUi : IDisposable
+{
+    private readonly Lock _lock = new();
+    private readonly List<(Dispatcher Thread, MainWindowViewModel Main)> _open = [];
+    private bool _ended;
+
+    /// <summary>To be called in a test, not while its class is made.</summary>
+    /// <param name="make">Gets what runs something on the UI thread.</param>
+    public MainWindowViewModel Start(Func<Action<Action>, MainWindowViewModel> make)
+    {
+        var thread = Dispatcher.UIThread;
+        var main = make(run => Run(thread, run));
+        _open.Add((thread, main));
+        return main;
+    }
+
+    public void Dispose()
+    {
+        lock (_lock)
+        {
+            _ended = true;
+        }
+
+        _open.ForEach(open => open.Main.Dispose());
+    }
+
+    private void Run(Dispatcher thread, Action run)
+    {
+        if (thread.CheckAccess())
+        {
+            run();
+            return;
+        }
+
+        lock (_lock)
+        {
+            if (!_ended)
+            {
+                thread.Post(run);
+            }
+        }
+    }
 }
 
 /// <summary>Remembers what was copied and opened.</summary>

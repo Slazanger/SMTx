@@ -20,13 +20,16 @@ using WindowEdge = SMTx.App.Panels.WindowEdge;
 
 namespace SMTx.App.Tests;
 
-public sealed class MainWindowTests
+public sealed class MainWindowTests : IDisposable
 {
+    private readonly TestUi _ui = new();
     private readonly SettingsService _settings = new(null, TimeProvider.System);
     private readonly FakeOverlayPlatform _overlays = new();
     private readonly RealWindows _windows;
 
     public MainWindowTests() => _windows = new RealWindows(_overlays);
+
+    public void Dispose() => _ui.Dispose();
 
     [AvaloniaFact]
     public async Task Window_shows_the_real_map_once_it_is_loaded()
@@ -46,7 +49,7 @@ public sealed class MainWindowTests
     [AvaloniaFact]
     public async Task Broken_map_data_is_reported()
     {
-        var main = new MainWindowViewModel("1.2.3", _settings, new FakeServices(), Platform.Nothing, run => run());
+        var main = _ui.Start(run => new MainWindowViewModel("1.2.3", _settings, new FakeServices(), Platform.Nothing, run));
 
         await main.LoadAsync(() => throw new InvalidDataException("bad file"), TestContext.Current.CancellationToken);
 
@@ -539,7 +542,7 @@ public sealed class MainWindowTests
     private (MainWindow Window, MainWindowViewModel Main) Open(string language = "en")
     {
         _settings.Change(s => s with { Language = language });
-        var main = new MainWindowViewModel("1.2.3", _settings, new FakeServices(), new Platform(Overlays: _overlays), run => run(), overlayHost: _windows);
+        var main = _ui.Start(run => new MainWindowViewModel("1.2.3", _settings, new FakeServices(), new Platform(Overlays: _overlays), run, overlayHost: _windows));
         var window = new MainWindow(main, _settings);
         window.Show();
         return (window, main);

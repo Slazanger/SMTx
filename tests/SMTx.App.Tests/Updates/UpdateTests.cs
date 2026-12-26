@@ -174,7 +174,8 @@ public sealed class UpdateTests
     public async Task The_bar_leads_through_it_and_the_window_closes_for_the_new_version()
     {
         _settings.Change(s => s with { Language = "en", Desktop = new(CloseToTray: true) });
-        var main = new MainWindowViewModel("1.2.3", _settings, new FakeServices(), new Platform(Tray: new FakeTray(), Updater: _updater), run => run());
+        using var ui = new TestUi();
+        var main = ui.Start(run => new MainWindowViewModel("1.2.3", _settings, new FakeServices(), new Platform(Tray: new FakeTray(), Updater: _updater), run));
         var window = new MainWindow(main, _settings, new FakeTray());
         window.Show();
         await main.LoadAsync(ShippedMapData.Load, TestContext.Current.CancellationToken);

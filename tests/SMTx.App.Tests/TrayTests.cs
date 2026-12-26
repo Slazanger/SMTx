@@ -44,12 +44,15 @@ internal sealed class FakeTray : ITray
     }
 }
 
-public sealed class TrayTests
+public sealed class TrayTests : IDisposable
 {
+    private readonly TestUi _ui = new();
     private readonly SettingsService _settings = new(null, TimeProvider.System);
     private readonly FakeOverlayPlatform _platform = new();
     private readonly FakeOverlayHost _overlays = new();
     private readonly FakeTray _tray = new();
+
+    public void Dispose() => _ui.Dispose();
 
     [AvaloniaFact]
     public void The_window_stays_on_top_only_when_asked_and_at_once()
@@ -216,7 +219,7 @@ public sealed class TrayTests
     private (MainWindow Window, MainWindowViewModel Main) Open(DesktopSettings desktop)
     {
         _settings.Change(s => s with { Desktop = desktop, Language = "en" });
-        var main = new MainWindowViewModel("1.2.3", _settings, new FakeServices(), new Platform(Overlays: _platform, Tray: _tray), run => run(), overlayHost: _overlays);
+        var main = _ui.Start(run => new MainWindowViewModel("1.2.3", _settings, new FakeServices(), new Platform(Overlays: _platform, Tray: _tray), run, overlayHost: _overlays));
         var window = new MainWindow(main, _settings, _tray);
         window.Show();
         return (window, main);
