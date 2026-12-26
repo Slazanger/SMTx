@@ -40,6 +40,9 @@
     <DataTemplate DataType="scans:PilotsViewModel"><scans:PilotsView /></DataTemplate>
     <DataTemplate DataType="overlay:OverlaysViewModel"><overlay:OverlaysView /></DataTemplate>
     <DataTemplate DataType="chars:CharactersViewModel"><chars:CharactersView /></DataTemplate>
+    <DataTemplate DataType="chars:CharacterItem"><chars:CharacterPageView /></DataTemplate>
+    <DataTemplate DataType="chars:SignInViewModel"><chars:SignInView /></DataTemplate>
+    <DataTemplate DataType="chars:CharacterWindowViewModel"><chars:CharacterWindowView /></DataTemplate>
     <DataTemplate DataType="diagnostics:AppLogViewModel"><diagnostics:AppLogView /></DataTemplate>
     <DataTemplate DataType="log:GameLogViewModel"><log:GameLogView /></DataTemplate>
     <DataTemplate DataType="alerts:AlertsViewModel"><alerts:AlertsView /></DataTemplate>

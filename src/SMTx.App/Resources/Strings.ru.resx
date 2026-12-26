@@ -1423,7 +1423,7 @@
     <value>Задавать маршрут и в игре</value>
   </data>
   <data name="RouteInGameHint" xml:space="preserve">
-    <value>Для этого персонаж должен войти и разрешить это на панели «Персонажи».</value>
+    <value>Для этого персонаж должен войти и разрешить это в окне «Персонажи».</value>
   </data>
   <data name="RouteEverySystem" xml:space="preserve">
     <value>Задавать в игре каждую систему на пути, а не только остановки</value>
@@ -1519,7 +1519,7 @@
     <value>Найти мосты, доступные моим персонажам</value>
   </data>
   <data name="BridgesSearchHint" xml:space="preserve">
-    <value>Чтобы найти их в EVE, персонаж должен войти и разрешить это на панели «Персонажи». Можно и вставить список.</value>
+    <value>Чтобы найти их в EVE, персонаж должен войти и разрешить это в окне «Персонажи». Можно и вставить список.</value>
   </data>
   <data name="BridgesPaste" xml:space="preserve">
     <value>Вставьте ссылки из игры или строки вида «1DQ1-A --&gt; T5ZI-S»</value>
@@ -2104,7 +2104,7 @@
     <value>Участников: {0}, систем: {1}</value>
   </data>
   <data name="FleetNeedsSignIn" xml:space="preserve">
-    <value>Чтобы видеть свой флот, выберите разрешение на панели персонажей и войдите снова. Участников видит только босс флота.</value>
+    <value>Чтобы видеть свой флот, выберите разрешение в окне персонажей и войдите снова. Участников видит только босс флота.</value>
   </data>
   <data name="FleetWaiting" xml:space="preserve">
     <value>Пока ничего не известно. Персонаж, выполнивший вход, должен быть в игре.</value>
@@ -2401,7 +2401,7 @@
     <value>До {0}</value>
   </data>
   <data name="AlertsOffFor" xml:space="preserve">
-    <value>Без тревог: {0}. Это меняется на панели «Персонажи».</value>
+    <value>Без тревог: {0}. Это меняется в окне «Персонажи».</value>
   </data>
   <data name="CharacterAlerts" xml:space="preserve">
     <value>Тревоги об этом персонаже</value>
@@ -2415,14 +2415,8 @@
   <data name="OwnShipFor" xml:space="preserve">
     <value>Свой корабль и навык для {0}</value>
   </data>
-  <data name="OwnShipIs" xml:space="preserve">
-    <value>Свой корабль для прыжков: {0}, уровень навыка {1}</value>
-  </data>
   <data name="OwnWayFor" xml:space="preserve">
     <value>Свои настройки маршрута для {0}</value>
-  </data>
-  <data name="OwnWayIs" xml:space="preserve">
-    <value>Свои настройки маршрута: {0}</value>
   </data>
   <data name="OwnWayOnly" xml:space="preserve">
     <value>Действует только для {0}: у персонажа свои настройки маршрута.</value>
@@ -2468,5 +2462,47 @@
   </data>
   <data name="AppLogError" xml:space="preserve">
     <value>Ошибка</value>
+  </data>
+  <data name="ManageCharacters" xml:space="preserve">
+    <value>Управление персонажами</value>
+  </data>
+  <data name="CharacterPlace" xml:space="preserve">
+    <value>Местоположение</value>
+  </data>
+  <data name="CharacterDestination" xml:space="preserve">
+    <value>Пункт назначения</value>
+  </data>
+  <data name="CharacterSignIn" xml:space="preserve">
+    <value>Вход</value>
+  </data>
+  <data name="NotSignedIn" xml:space="preserve">
+    <value>Вход не выполнен</value>
+  </data>
+  <data name="PermissionsTitle" xml:space="preserve">
+    <value>Что разрешает этот персонаж</value>
+  </data>
+  <data name="PermissionPlace" xml:space="preserve">
+    <value>Видеть, где он и в сети ли он</value>
+  </data>
+  <data name="PermissionContacts" xml:space="preserve">
+    <value>Читать контакты, чтобы знать отношения</value>
+  </data>
+  <data name="PermissionGiven" xml:space="preserve">
+    <value>Разрешено</value>
+  </data>
+  <data name="PermissionMissing" xml:space="preserve">
+    <value>Не разрешено</value>
+  </data>
+  <data name="ChangePermissions" xml:space="preserve">
+    <value>Изменить разрешения</value>
+  </data>
+  <data name="CharacterOverlay" xml:space="preserve">
+    <value>Оверлей для этого персонажа</value>
+  </data>
+  <data name="SameAsAll" xml:space="preserve">
+    <value>Как у всех: {0}</value>
+  </data>
+  <data name="ShipAndSkill" xml:space="preserve">
+    <value>{0}, уровень навыка {1}</value>
   </data>
 </root>

@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:SMTx.App"
+             xmlns:chars="using:SMTx.App.Characters"
+             xmlns:panels="using:SMTx.App.Panels"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Characters.CharacterWindowView"
+             x:DataType="chars:CharacterWindowViewModel">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="2*" MaxWidth="300" />
+      <ColumnDefinition Width="3*" />
+    </Grid.ColumnDefinitions>
+    <ListBox Name="PageList" ItemsSource="{Binding Pages}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{x:Static res:Strings.PanelCharacters}">
+      <ListBox.DataTemplates>
+        <DataTemplate DataType="chars:CharacterItem">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <Panel Width="32" Height="32">
+              <PathIcon Width="18" Height="18" Data="{x:Static panels:Icons.Characters}" IsVisible="{Binding Portrait, Converter={x:Static ObjectConverters.IsNull}}" />
+              <Image Source="{Binding Portrait, Converter={x:Static app:Converters.Image}}" />
+            </Panel>
+            <StackPanel Grid.Column="1">
+              <WrapPanel ItemSpacing="8">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <Path Data="{x:Static panels:Icons.Alerts}" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Fill="Orange" IsVisible="{Binding HasWarning}" />
+              </WrapPanel>
+              <TextBlock Text="{Binding ActiveText}" TextWrapping="Wrap" IsVisible="{Binding IsActive}" />
+              <TextBlock Text="{Binding Place}" Opacity="0.7" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding SignInText}" TextWrapping="Wrap" IsVisible="{Binding IsLost}" />
+            </StackPanel>
+          </Grid>
+        </DataTemplate>
+        <DataTemplate DataType="chars:SignInViewModel">
+          <TextBlock Text="{x:Static res:Strings.SignInTitle}" TextWrapping="Wrap" />
+        </DataTemplate>
+      </ListBox.DataTemplates>
+    </ListBox>
+    <DockPanel Grid.Column="1">
+      <!-- Above every page: signing out can fail too, and then the page of the character is gone. -->
+      <SelectableTextBlock Name="SignInProblem" DockPanel.Dock="Top" Margin="16,12,16,0" Text="{Binding SignIn.Problem}" TextWrapping="Wrap" FontWeight="SemiBold"
+                           IsVisible="{Binding SignIn.Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <ContentControl Name="PageHost" Content="{Binding Selected}" />
+    </DockPanel>
+  </Grid>
+</UserControl>

@@ -183,6 +183,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
                 shell.Options.Open(old.Options.Selected.Id);
             }
 
+            if (old.Characters.IsOpen)
+            {
+                shell.Characters.Open(old.Characters.SelectedId);
+            }
+
             Shell = shell;
             old.Dispose();
             _overlays?.Renew();

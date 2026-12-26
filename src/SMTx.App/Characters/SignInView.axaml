@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:chars="using:SMTx.App.Characters"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Characters.SignInView"
+             x:DataType="chars:SignInViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="16,12" Spacing="8" MaxWidth="600" HorizontalAlignment="Left">
+      <TextBlock Text="{x:Static res:Strings.SignInTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <TextBlock Text="{x:Static res:Strings.LensNoInternet}" TextWrapping="Wrap" IsVisible="{Binding !HasInternet}" />
+      <StackPanel Spacing="8" IsVisible="{Binding HasInternet}">
+        <TextBlock Text="{x:Static res:Strings.SignInAbout}" TextWrapping="Wrap" Opacity="0.7" />
+        <CheckBox IsChecked="{Binding Contacts}"><TextBlock Text="{x:Static res:Strings.SignInContacts}" TextWrapping="Wrap" /></CheckBox>
+        <CheckBox IsChecked="{Binding Waypoints}"><TextBlock Text="{x:Static res:Strings.SignInWaypoints}" TextWrapping="Wrap" /></CheckBox>
+        <CheckBox IsChecked="{Binding Structures}"><TextBlock Text="{x:Static res:Strings.SignInStructures}" TextWrapping="Wrap" /></CheckBox>
+        <CheckBox IsChecked="{Binding Fleet}"><TextBlock Text="{x:Static res:Strings.SignInFleet}" TextWrapping="Wrap" /></CheckBox>
+        <TextBlock Text="{x:Static res:Strings.SignInScopesHint}" TextWrapping="Wrap" Opacity="0.7" />
+        <WrapPanel ItemSpacing="8" LineSpacing="4">
+          <Button Name="SignInButton" Command="{Binding StartSignInCommand}" IsEnabled="{Binding CanSignIn}"><TextBlock Text="{x:Static res:Strings.SignIn}" TextWrapping="Wrap" /></Button>
+          <Button Content="{x:Static res:Strings.CancelSignIn}" Command="{Binding CancelSignInCommand}" IsVisible="{Binding IsWaiting}" />
+        </WrapPanel>
+        <TextBlock Text="{x:Static res:Strings.SignInNeedsClient}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding NeedsClient}" />
+        <TextBlock Text="{x:Static res:Strings.SignInWaiting}" TextWrapping="Wrap" IsVisible="{Binding IsWaiting}" />
+        <StackPanel Name="ClientPart" Spacing="8" Margin="0,12,0,0" IsVisible="{Binding AsksForClient}">
+          <TextBlock Text="{x:Static res:Strings.ClientId}" TextWrapping="Wrap" />
+          <TextBox Name="ClientBox" Text="{Binding Client}" AutomationProperties.Name="{x:Static res:Strings.ClientId}" />
+          <SelectableTextBlock Text="{x:Static chars:SignInViewModel.ClientHint}" TextWrapping="Wrap" Opacity="0.7" />
+          <Button Command="{Binding OpenDevelopersCommand}"><TextBlock Text="{x:Static res:Strings.OpenDevelopers}" TextWrapping="Wrap" /></Button>
+        </StackPanel>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

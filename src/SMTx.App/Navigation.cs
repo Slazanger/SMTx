@@ -25,6 +25,9 @@ public sealed class Navigation
     /// <summary>Open the options at this tab, or where they were last.</summary>
     public event Action<string?>? OptionsRequested;
 
+    /// <summary>Open the window of the characters at the page of this one, or where it was last. An empty name is the page for signing in.</summary>
+    public event Action<string?>? CharactersRequested;
+
     public SystemId? Selected { get; private set; }
 
     public void Select(SystemId? system)
@@ -55,4 +58,6 @@ public sealed class Navigation
     public void ShowPanel(string id) => PanelRequested?.Invoke(id);
 
     public void ShowOptions(string? id = null) => OptionsRequested?.Invoke(id);
+
+    public void ShowCharacters(string? name = null) => CharactersRequested?.Invoke(name);
 }

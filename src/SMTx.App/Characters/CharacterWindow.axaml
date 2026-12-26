@@ -1,0 +1,10 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:chars="using:SMTx.App.Characters"
+        x:Class="SMTx.App.Characters.CharacterWindow"
+        x:DataType="chars:CharacterWindowViewModel"
+        Title="{Binding Title}"
+        Width="900" Height="720" MinWidth="480" MinHeight="300"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <ContentControl Content="{Binding}" />
+</Window>

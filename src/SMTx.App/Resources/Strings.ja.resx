@@ -1423,7 +1423,7 @@
     <value>ゲーム内にもルートを設定</value>
   </data>
   <data name="RouteInGameHint" xml:space="preserve">
-    <value>キャラクターパネルでログインし、許可する必要があります。</value>
+    <value>キャラクターウィンドウでログインし、許可する必要があります。</value>
   </data>
   <data name="RouteEverySystem" xml:space="preserve">
     <value>経由地だけでなく、途中の全システムをゲームに設定</value>
@@ -1519,7 +1519,7 @@
     <value>自分のキャラクターに見えるブリッジを探す</value>
   </data>
   <data name="BridgesSearchHint" xml:space="preserve">
-    <value>EVEから探すには、キャラクターパネルでログインし、許可してください。リストの貼り付けもできます。</value>
+    <value>EVEから探すには、キャラクターウィンドウでログインし、許可してください。リストの貼り付けもできます。</value>
   </data>
   <data name="BridgesPaste" xml:space="preserve">
     <value>ゲーム内リンク、または「1DQ1-A --&gt; T5ZI-S」のような行を貼り付け</value>
@@ -2104,7 +2104,7 @@
     <value>メンバー: {0}、システム: {1}</value>
   </data>
   <data name="FleetNeedsSignIn" xml:space="preserve">
-    <value>フリートを表示するには、キャラクターのパネルで権限を選び、もう一度サインインしてください。メンバーを見られるのはフリートのボスだけです。</value>
+    <value>フリートを表示するには、キャラクターのウィンドウで権限を選び、もう一度サインインしてください。メンバーを見られるのはフリートのボスだけです。</value>
   </data>
   <data name="FleetWaiting" xml:space="preserve">
     <value>まだ情報がありません。サインインしたキャラクターがゲーム中である必要があります。</value>
@@ -2401,7 +2401,7 @@
     <value>行き先: {0}</value>
   </data>
   <data name="AlertsOffFor" xml:space="preserve">
-    <value>{0} についての警告はありません。キャラクターパネルで変更できます。</value>
+    <value>{0} についての警告はありません。キャラクターウィンドウで変更できます。</value>
   </data>
   <data name="CharacterAlerts" xml:space="preserve">
     <value>このキャラクターについて警告する</value>
@@ -2415,14 +2415,8 @@
   <data name="OwnShipFor" xml:space="preserve">
     <value>{0} 専用の艦船とスキル</value>
   </data>
-  <data name="OwnShipIs" xml:space="preserve">
-    <value>専用のジャンプ艦: {0}、スキルレベル {1}</value>
-  </data>
   <data name="OwnWayFor" xml:space="preserve">
     <value>{0} 専用のルート設定</value>
-  </data>
-  <data name="OwnWayIs" xml:space="preserve">
-    <value>専用のルート設定: {0}</value>
   </data>
   <data name="OwnWayOnly" xml:space="preserve">
     <value>専用のルート設定を持つ {0} だけに適用されます。</value>
@@ -2468,5 +2462,47 @@
   </data>
   <data name="AppLogError" xml:space="preserve">
     <value>エラー</value>
+  </data>
+  <data name="ManageCharacters" xml:space="preserve">
+    <value>キャラクターの管理</value>
+  </data>
+  <data name="CharacterPlace" xml:space="preserve">
+    <value>現在地</value>
+  </data>
+  <data name="CharacterDestination" xml:space="preserve">
+    <value>目的地</value>
+  </data>
+  <data name="CharacterSignIn" xml:space="preserve">
+    <value>サインイン</value>
+  </data>
+  <data name="NotSignedIn" xml:space="preserve">
+    <value>サインインしていません</value>
+  </data>
+  <data name="PermissionsTitle" xml:space="preserve">
+    <value>このキャラクターが許可していること</value>
+  </data>
+  <data name="PermissionPlace" xml:space="preserve">
+    <value>現在地とオンライン状態の確認</value>
+  </data>
+  <data name="PermissionContacts" xml:space="preserve">
+    <value>コンタクトの読み取り(スタンディング用)</value>
+  </data>
+  <data name="PermissionGiven" xml:space="preserve">
+    <value>許可済み</value>
+  </data>
+  <data name="PermissionMissing" xml:space="preserve">
+    <value>未許可</value>
+  </data>
+  <data name="ChangePermissions" xml:space="preserve">
+    <value>許可を変更</value>
+  </data>
+  <data name="CharacterOverlay" xml:space="preserve">
+    <value>このキャラクターのオーバーレイ</value>
+  </data>
+  <data name="SameAsAll" xml:space="preserve">
+    <value>全員共通の設定：{0}</value>
+  </data>
+  <data name="ShipAndSkill" xml:space="preserve">
+    <value>{0}、スキルレベル {1}</value>
   </data>
 </root>

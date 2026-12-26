@@ -33,6 +33,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 {
     private readonly SettingsService _settings;
     private readonly SystemActions _actions;
+    private readonly CharacterList _characters;
+    private readonly SignInViewModel _signIn;
     private readonly OverlayService? _overlays;
     private bool _saidTaken;
 
@@ -42,9 +44,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Navigation = navigation;
         Update = new UpdateViewModel(updates, services);
         bool hasLogs = platform.Device.HasFlag(Capabilities.ClientLogs);
-        Sources = new SourcesViewModel(live, world, signIn, hasLogs, OpenSetup, () => navigation.ShowPanel(CharactersViewModel.PanelId), text => Notice = text);
+        Sources = new SourcesViewModel(live, world, signIn, hasLogs, OpenSetup, () => navigation.ShowCharacters(), text => Notice = text);
         Rewind = new RewindViewModel(situation, live);
-        Switch = new CharacterSwitchViewModel(live, maps, settings);
+        Switch = new CharacterSwitchViewModel(live, maps, settings, navigation);
+        _characters = new CharacterList(live, world, signIn, travel, overlays, maps, navigation, settings);
+        _signIn = new SignInViewModel(signIn, settings, services);
+        Characters = new CharacterWindowViewModel(_characters, _signIn, world, travel.Routes, navigation);
         var actions = _actions = new SystemActions(maps, live, travel, navigation, settings, services, text => Notice = text);
         var device = platform.Device | (overlays is null ? Capabilities.None : Capabilities.Overlays);
         Panels = new PanelSet(
@@ -64,7 +69,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 HubsViewModel.Info(scans, world, maps, navigation, actions),
                 SignaturesViewModel.Info(scans, live, maps, navigation, actions),
                 PilotsViewModel.Info(scans, live, world, situation, maps, settings, services),
-                CharactersViewModel.Info(live, world, signIn, maps, navigation, settings, services),
+                CharactersViewModel.Info(_characters, navigation),
                 GameLogViewModel.Info(live, navigation, settings),
                 .. overlays is null ? Array.Empty<PanelInfo>() : [OverlaysViewModel.Info(overlays, live, navigation)],
                 .. platform.Log is { } log ? [AppLogViewModel.Info(log, live, updates.Version, services)] : Array.Empty<PanelInfo>(),
@@ -106,6 +111,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             }),
             .. PanelMenu.Select(panel => new AppCommand(panel.Name, () => panel.Show.Execute(null))),
             .. Options.Tabs.Select(tab => new AppCommand($"{Strings.Options}: {tab.Name}", () => navigation.ShowOptions(tab.Id))),
+            new(Strings.ManageCharacters, OpenCharacters),
             .. World.Lenses.Kinds.Select(kind => new AppCommand(Strings.Format(Strings.ShowLens, kind.Name), () => SwitchLens(kind.Value))),
             .. (settings.Current.Lenses ?? []).Select(lens => new AppCommand(Strings.Format(Strings.ShowLens, lens.Name), () => SwitchOwnLens(lens))),
             .. MapViewModel.Grounds.Select(ground => new AppCommand(Strings.Format(Strings.ShowGround, ground.Name), () => SwitchGround(ground.Value))),
@@ -187,6 +193,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>What the player can choose, in a window of its own.</summary>
     public OptionsViewModel Options { get; }
 
+    /// <summary>Everything about the characters, in a window of its own.</summary>
+    public CharacterWindowViewModel Characters { get; }
+
     public Navigation Navigation { get; }
 
     public FindViewModel Find { get; }
@@ -238,6 +247,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     {
         Panels.Dispose();
         Options.Dispose();
+        Characters.Dispose();
+        _signIn.Dispose();
+        _characters.Dispose();
         Sources.Dispose();
         Rewind.Dispose();
         Switch.Dispose();
@@ -303,6 +315,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     [RelayCommand]
     private void OpenOptions() => Navigation.ShowOptions();
+
+    [RelayCommand]
+    private void OpenCharacters() => Navigation.ShowCharacters();
 
     [RelayCommand]
     private void SkipSetup()

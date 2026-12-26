@@ -1423,7 +1423,7 @@
     <value>Set the route in the game too</value>
   </data>
   <data name="RouteInGameHint" xml:space="preserve">
-    <value>For this, a character has to be signed in and allow it, in the Characters panel.</value>
+    <value>For this, a character has to be signed in and allow it, in the Characters window.</value>
   </data>
   <data name="RouteEverySystem" xml:space="preserve">
     <value>Set every system on the way in the game, not only the stops</value>
@@ -1519,7 +1519,7 @@
     <value>Find the bridges my characters can see</value>
   </data>
   <data name="BridgesSearchHint" xml:space="preserve">
-    <value>To find them in EVE, a character has to be signed in and allow it, in the Characters panel. You can also paste a list.</value>
+    <value>To find them in EVE, a character has to be signed in and allow it, in the Characters window. You can also paste a list.</value>
   </data>
   <data name="BridgesPaste" xml:space="preserve">
     <value>Paste links from the game, or lines such as “1DQ1-A --&gt; T5ZI-S”</value>
@@ -2104,7 +2104,7 @@
     <value>Members: {0}, systems: {1}</value>
   </data>
   <data name="FleetNeedsSignIn" xml:space="preserve">
-    <value>To see your fleet, choose its permission in the characters panel and sign in again. Only the boss of a fleet can see its members.</value>
+    <value>To see your fleet, choose its permission in the characters window and sign in again. Only the boss of a fleet can see its members.</value>
   </data>
   <data name="FleetWaiting" xml:space="preserve">
     <value>Nothing is known yet. A signed-in character has to be in the game.</value>
@@ -2401,7 +2401,7 @@
     <value>To {0}</value>
   </data>
   <data name="AlertsOffFor" xml:space="preserve">
-    <value>No alerts about {0}. The Characters panel changes that.</value>
+    <value>No alerts about {0}. The Characters window changes that.</value>
   </data>
   <data name="CharacterAlerts" xml:space="preserve">
     <value>Alerts about this character</value>
@@ -2415,14 +2415,8 @@
   <data name="OwnShipFor" xml:space="preserve">
     <value>Own ship and skill for {0}</value>
   </data>
-  <data name="OwnShipIs" xml:space="preserve">
-    <value>Own jump ship: {0}, skill level {1}</value>
-  </data>
   <data name="OwnWayFor" xml:space="preserve">
     <value>Own route options for {0}</value>
-  </data>
-  <data name="OwnWayIs" xml:space="preserve">
-    <value>Own route options: {0}</value>
   </data>
   <data name="OwnWayOnly" xml:space="preserve">
     <value>Counts only for {0}, who has own route options.</value>
@@ -2468,5 +2462,47 @@
   </data>
   <data name="AppLogError" xml:space="preserve">
     <value>Error</value>
+  </data>
+  <data name="ManageCharacters" xml:space="preserve">
+    <value>Manage characters</value>
+  </data>
+  <data name="CharacterPlace" xml:space="preserve">
+    <value>Location</value>
+  </data>
+  <data name="CharacterDestination" xml:space="preserve">
+    <value>Destination</value>
+  </data>
+  <data name="CharacterSignIn" xml:space="preserve">
+    <value>Sign-in</value>
+  </data>
+  <data name="NotSignedIn" xml:space="preserve">
+    <value>Not signed in</value>
+  </data>
+  <data name="PermissionsTitle" xml:space="preserve">
+    <value>What this character allows</value>
+  </data>
+  <data name="PermissionPlace" xml:space="preserve">
+    <value>See where they are and whether they are online</value>
+  </data>
+  <data name="PermissionContacts" xml:space="preserve">
+    <value>Read contacts, for standings</value>
+  </data>
+  <data name="PermissionGiven" xml:space="preserve">
+    <value>Allowed</value>
+  </data>
+  <data name="PermissionMissing" xml:space="preserve">
+    <value>Not allowed</value>
+  </data>
+  <data name="ChangePermissions" xml:space="preserve">
+    <value>Change what is allowed</value>
+  </data>
+  <data name="CharacterOverlay" xml:space="preserve">
+    <value>Overlay for this character</value>
+  </data>
+  <data name="SameAsAll" xml:space="preserve">
+    <value>As for everybody: {0}</value>
+  </data>
+  <data name="ShipAndSkill" xml:space="preserve">
+    <value>{0}, skill level {1}</value>
   </data>
 </root>

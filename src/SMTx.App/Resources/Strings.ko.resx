@@ -1423,7 +1423,7 @@
     <value>게임에도 경로 설정</value>
   </data>
   <data name="RouteInGameHint" xml:space="preserve">
-    <value>캐릭터 패널에서 로그인하고 허용해야 합니다.</value>
+    <value>캐릭터 창에서 로그인하고 허용해야 합니다.</value>
   </data>
   <data name="RouteEverySystem" xml:space="preserve">
     <value>경유지뿐 아니라 경로의 모든 항성계를 게임에 설정</value>
@@ -1519,7 +1519,7 @@
     <value>내 캐릭터가 볼 수 있는 브리지 찾기</value>
   </data>
   <data name="BridgesSearchHint" xml:space="preserve">
-    <value>EVE에서 찾으려면 캐릭터 패널에서 로그인하고 허용해야 합니다. 목록을 붙여넣을 수도 있습니다.</value>
+    <value>EVE에서 찾으려면 캐릭터 창에서 로그인하고 허용해야 합니다. 목록을 붙여넣을 수도 있습니다.</value>
   </data>
   <data name="BridgesPaste" xml:space="preserve">
     <value>게임 링크나 “1DQ1-A --&gt; T5ZI-S” 같은 줄을 붙여넣기</value>
@@ -2104,7 +2104,7 @@
     <value>함대원: {0}, 항성계: {1}</value>
   </data>
   <data name="FleetNeedsSignIn" xml:space="preserve">
-    <value>함대를 보려면 캐릭터 패널에서 권한을 선택하고 다시 로그인하세요. 함대 보스만 함대원을 볼 수 있습니다.</value>
+    <value>함대를 보려면 캐릭터 창에서 권한을 선택하고 다시 로그인하세요. 함대 보스만 함대원을 볼 수 있습니다.</value>
   </data>
   <data name="FleetWaiting" xml:space="preserve">
     <value>아직 정보가 없습니다. 로그인한 캐릭터가 게임에 접속해 있어야 합니다.</value>
@@ -2401,7 +2401,7 @@
     <value>목적지: {0}</value>
   </data>
   <data name="AlertsOffFor" xml:space="preserve">
-    <value>{0}에 대한 경고가 없습니다. 캐릭터 패널에서 바꿀 수 있습니다.</value>
+    <value>{0}에 대한 경고가 없습니다. 캐릭터 창에서 바꿀 수 있습니다.</value>
   </data>
   <data name="CharacterAlerts" xml:space="preserve">
     <value>이 캐릭터에 대한 경고</value>
@@ -2415,14 +2415,8 @@
   <data name="OwnShipFor" xml:space="preserve">
     <value>{0} 전용 함선과 스킬</value>
   </data>
-  <data name="OwnShipIs" xml:space="preserve">
-    <value>전용 점프 함선: {0}, 스킬 레벨 {1}</value>
-  </data>
   <data name="OwnWayFor" xml:space="preserve">
     <value>{0} 전용 경로 설정</value>
-  </data>
-  <data name="OwnWayIs" xml:space="preserve">
-    <value>전용 경로 설정: {0}</value>
   </data>
   <data name="OwnWayOnly" xml:space="preserve">
     <value>전용 경로 설정이 있는 {0}에게만 적용됩니다.</value>
@@ -2468,5 +2462,47 @@
   </data>
   <data name="AppLogError" xml:space="preserve">
     <value>오류</value>
+  </data>
+  <data name="ManageCharacters" xml:space="preserve">
+    <value>캐릭터 관리</value>
+  </data>
+  <data name="CharacterPlace" xml:space="preserve">
+    <value>위치</value>
+  </data>
+  <data name="CharacterDestination" xml:space="preserve">
+    <value>목적지</value>
+  </data>
+  <data name="CharacterSignIn" xml:space="preserve">
+    <value>로그인</value>
+  </data>
+  <data name="NotSignedIn" xml:space="preserve">
+    <value>로그인하지 않음</value>
+  </data>
+  <data name="PermissionsTitle" xml:space="preserve">
+    <value>이 캐릭터가 허용한 권한</value>
+  </data>
+  <data name="PermissionPlace" xml:space="preserve">
+    <value>위치와 접속 여부 확인</value>
+  </data>
+  <data name="PermissionContacts" xml:space="preserve">
+    <value>연락처 읽기(스탠딩용)</value>
+  </data>
+  <data name="PermissionGiven" xml:space="preserve">
+    <value>허용됨</value>
+  </data>
+  <data name="PermissionMissing" xml:space="preserve">
+    <value>허용 안 됨</value>
+  </data>
+  <data name="ChangePermissions" xml:space="preserve">
+    <value>권한 변경</value>
+  </data>
+  <data name="CharacterOverlay" xml:space="preserve">
+    <value>이 캐릭터의 오버레이</value>
+  </data>
+  <data name="SameAsAll" xml:space="preserve">
+    <value>모두와 동일: {0}</value>
+  </data>
+  <data name="ShipAndSkill" xml:space="preserve">
+    <value>{0}, 스킬 레벨 {1}</value>
   </data>
 </root>

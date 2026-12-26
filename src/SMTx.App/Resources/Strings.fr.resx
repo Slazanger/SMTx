@@ -1423,7 +1423,7 @@
     <value>Définir aussi l’itinéraire dans le jeu</value>
   </data>
   <data name="RouteInGameHint" xml:space="preserve">
-    <value>Pour cela, un personnage doit être connecté et l’autoriser, dans le panneau Personnages.</value>
+    <value>Pour cela, un personnage doit être connecté et l’autoriser, dans la fenêtre Personnages.</value>
   </data>
   <data name="RouteEverySystem" xml:space="preserve">
     <value>Définir dans le jeu chaque système du trajet, pas seulement les étapes</value>
@@ -1519,7 +1519,7 @@
     <value>Chercher les ponts visibles par mes personnages</value>
   </data>
   <data name="BridgesSearchHint" xml:space="preserve">
-    <value>Pour les chercher dans EVE, un personnage doit être connecté et l’autoriser, dans le panneau Personnages. Vous pouvez aussi coller une liste.</value>
+    <value>Pour les chercher dans EVE, un personnage doit être connecté et l’autoriser, dans la fenêtre Personnages. Vous pouvez aussi coller une liste.</value>
   </data>
   <data name="BridgesPaste" xml:space="preserve">
     <value>Collez des liens du jeu ou des lignes comme « 1DQ1-A --&gt; T5ZI-S »</value>
@@ -2104,7 +2104,7 @@
     <value>Membres : {0}, systèmes : {1}</value>
   </data>
   <data name="FleetNeedsSignIn" xml:space="preserve">
-    <value>Pour voir votre flotte, choisissez son autorisation dans le panneau des personnages et reconnectez-vous. Seul le chef d’une flotte peut voir ses membres.</value>
+    <value>Pour voir votre flotte, choisissez son autorisation dans la fenêtre des personnages et reconnectez-vous. Seul le chef d’une flotte peut voir ses membres.</value>
   </data>
   <data name="FleetWaiting" xml:space="preserve">
     <value>Rien n’est encore connu. Un personnage connecté doit être en jeu.</value>
@@ -2401,7 +2401,7 @@
     <value>Vers {0}</value>
   </data>
   <data name="AlertsOffFor" xml:space="preserve">
-    <value>Aucune alerte sur {0}. Cela se change dans le panneau Personnages.</value>
+    <value>Aucune alerte sur {0}. Cela se change dans la fenêtre Personnages.</value>
   </data>
   <data name="CharacterAlerts" xml:space="preserve">
     <value>Alertes sur ce personnage</value>
@@ -2415,14 +2415,8 @@
   <data name="OwnShipFor" xml:space="preserve">
     <value>Vaisseau et niveau propres à {0}</value>
   </data>
-  <data name="OwnShipIs" xml:space="preserve">
-    <value>Vaisseau de saut propre : {0}, niveau {1}</value>
-  </data>
   <data name="OwnWayFor" xml:space="preserve">
     <value>Options d’itinéraire propres à {0}</value>
-  </data>
-  <data name="OwnWayIs" xml:space="preserve">
-    <value>Options d’itinéraire propres : {0}</value>
   </data>
   <data name="OwnWayOnly" xml:space="preserve">
     <value>Ne compte que pour {0}, avec ses propres options d’itinéraire.</value>
@@ -2468,5 +2462,47 @@
   </data>
   <data name="AppLogError" xml:space="preserve">
     <value>Erreur</value>
+  </data>
+  <data name="ManageCharacters" xml:space="preserve">
+    <value>Gérer les personnages</value>
+  </data>
+  <data name="CharacterPlace" xml:space="preserve">
+    <value>Position</value>
+  </data>
+  <data name="CharacterDestination" xml:space="preserve">
+    <value>Destination</value>
+  </data>
+  <data name="CharacterSignIn" xml:space="preserve">
+    <value>Connexion</value>
+  </data>
+  <data name="NotSignedIn" xml:space="preserve">
+    <value>Non connecté</value>
+  </data>
+  <data name="PermissionsTitle" xml:space="preserve">
+    <value>Ce que ce personnage autorise</value>
+  </data>
+  <data name="PermissionPlace" xml:space="preserve">
+    <value>Voir où il se trouve et s’il est en ligne</value>
+  </data>
+  <data name="PermissionContacts" xml:space="preserve">
+    <value>Lire les contacts, pour les réputations</value>
+  </data>
+  <data name="PermissionGiven" xml:space="preserve">
+    <value>Autorisé</value>
+  </data>
+  <data name="PermissionMissing" xml:space="preserve">
+    <value>Non autorisé</value>
+  </data>
+  <data name="ChangePermissions" xml:space="preserve">
+    <value>Modifier les autorisations</value>
+  </data>
+  <data name="CharacterOverlay" xml:space="preserve">
+    <value>Superposition pour ce personnage</value>
+  </data>
+  <data name="SameAsAll" xml:space="preserve">
+    <value>Comme pour tous : {0}</value>
+  </data>
+  <data name="ShipAndSkill" xml:space="preserve">
+    <value>{0}, niveau de compétence {1}</value>
   </data>
 </root>

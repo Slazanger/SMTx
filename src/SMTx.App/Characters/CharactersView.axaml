@@ -2,66 +2,39 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="using:SMTx.App"
              xmlns:chars="using:SMTx.App.Characters"
+             xmlns:panels="using:SMTx.App.Panels"
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.Characters.CharactersView"
              x:DataType="chars:CharactersViewModel">
   <ScrollViewer>
     <StackPanel Margin="12" Spacing="8">
       <TextBlock Text="{x:Static res:Strings.NoCharacters}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding IsEmpty}" />
-      <WrapPanel ItemSpacing="8" LineSpacing="4" IsVisible="{Binding HasInternet}">
-        <Button Name="SignInButton" Content="{x:Static res:Strings.SignIn}" Command="{Binding StartSignInCommand}" IsEnabled="{Binding CanSignIn}" />
-        <Button Content="{x:Static res:Strings.CancelSignIn}" Command="{Binding CancelSignInCommand}" IsVisible="{Binding IsWaiting}" />
-      </WrapPanel>
-      <TextBlock Text="{x:Static res:Strings.SignInNeedsClient}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding NeedsClient}" />
-      <TextBlock Text="{x:Static res:Strings.SignInWaiting}" TextWrapping="Wrap" IsVisible="{Binding IsWaiting}" />
-      <TextBlock Name="SignInProblem" Text="{Binding Problem}" TextWrapping="Wrap" FontWeight="SemiBold" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <Button Name="ManageButton" Command="{Binding ManageCommand}"><TextBlock Text="{x:Static res:Strings.ManageCharacters}" TextWrapping="Wrap" /></Button>
       <ItemsControl Name="CharacterList" ItemsSource="{Binding Items}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="chars:CharacterItem">
-            <Border BorderThickness="0,0,0,1" BorderBrush="{DynamicResource SystemControlBackgroundBaseLowBrush}" Padding="0,8">
-              <StackPanel Spacing="6">
-                <WrapPanel ItemSpacing="8">
-                  <Image Source="{Binding Portrait, Converter={x:Static app:Converters.Image}}" Width="48" Height="48"
-                         IsVisible="{Binding Portrait, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding ActiveText}" IsVisible="{Binding IsActive}" />
-                  <TextBlock Text="{Binding Place}" Opacity="0.7" TextWrapping="Wrap" />
-                  <TextBlock Text="{Binding SignInText}" TextWrapping="Wrap" IsVisible="{Binding IsSignedIn}" />
-                </WrapPanel>
-                <WrapPanel ItemSpacing="8" LineSpacing="4">
-                  <Button Content="{x:Static res:Strings.FollowOnMap}" Command="{Binding FollowCommand}" />
-                  <Button Content="{x:Static res:Strings.ClearWarning}" Command="{Binding ClearWarningCommand}" IsVisible="{Binding HasWarning}" />
-                  <Button Content="{x:Static res:Strings.SignOut}" Command="{Binding SignOutCommand}" IsVisible="{Binding IsSignedIn}" />
-                </WrapPanel>
-                <WrapPanel ItemSpacing="8" LineSpacing="4">
-                  <CheckBox IsChecked="{Binding DangerZone}"><TextBlock Text="{x:Static res:Strings.DangerZoneJumps}" TextWrapping="Wrap" /></CheckBox>
-                  <NumericUpDown Value="{Binding DangerJumps}" Minimum="0" Maximum="{x:Static chars:CharacterItem.MostJumps}" Increment="1" FormatString="0" Width="120"
-                                 IsEnabled="{Binding DangerZone}" AutomationProperties.Name="{x:Static res:Strings.DangerZoneJumps}" />
-                </WrapPanel>
-                <CheckBox IsChecked="{Binding Alerts}"><TextBlock Text="{x:Static res:Strings.CharacterAlerts}" TextWrapping="Wrap" /></CheckBox>
-                <TextBlock Text="{x:Static res:Strings.CharacterAlertsOff}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !Alerts}" />
-                <TextBlock Text="{Binding WayText}" TextWrapping="Wrap" IsVisible="{Binding WayText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                <TextBlock Text="{Binding ShipText}" TextWrapping="Wrap" IsVisible="{Binding ShipText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-              </StackPanel>
+            <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource SystemControlBackgroundBaseLowBrush}" Padding="0,8">
+              <DockPanel>
+                <panels:OptionsButton DockPanel.Dock="Right" VerticalAlignment="Top" Command="{Binding ManageCommand}" />
+                <StackPanel Spacing="6">
+                  <WrapPanel ItemSpacing="8">
+                    <Image Source="{Binding Portrait, Converter={x:Static app:Converters.Image}}" Width="48" Height="48"
+                           IsVisible="{Binding Portrait, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding ActiveText}" IsVisible="{Binding IsActive}" />
+                    <TextBlock Text="{Binding Place}" Opacity="0.7" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding SignInText}" TextWrapping="Wrap" IsVisible="{Binding IsSignedIn}" />
+                  </WrapPanel>
+                  <WrapPanel ItemSpacing="8" LineSpacing="4">
+                    <Button Command="{Binding FollowCommand}"><TextBlock Text="{x:Static res:Strings.FollowOnMap}" TextWrapping="Wrap" /></Button>
+                    <Button Command="{Binding ClearWarningCommand}" IsVisible="{Binding HasWarning}"><TextBlock Text="{x:Static res:Strings.ClearWarning}" TextWrapping="Wrap" /></Button>
+                  </WrapPanel>
+                </StackPanel>
+              </DockPanel>
             </Border>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <StackPanel Spacing="8" Margin="0,12,0,0" IsVisible="{Binding HasInternet}">
-        <TextBlock Text="{x:Static res:Strings.SignInTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
-        <TextBlock Text="{x:Static res:Strings.SignInAbout}" TextWrapping="Wrap" Opacity="0.7" />
-        <CheckBox IsChecked="{Binding Contacts}"><TextBlock Text="{x:Static res:Strings.SignInContacts}" TextWrapping="Wrap" /></CheckBox>
-        <CheckBox IsChecked="{Binding Waypoints}"><TextBlock Text="{x:Static res:Strings.SignInWaypoints}" TextWrapping="Wrap" /></CheckBox>
-        <CheckBox IsChecked="{Binding Structures}"><TextBlock Text="{x:Static res:Strings.SignInStructures}" TextWrapping="Wrap" /></CheckBox>
-        <CheckBox IsChecked="{Binding Fleet}"><TextBlock Text="{x:Static res:Strings.SignInFleet}" TextWrapping="Wrap" /></CheckBox>
-        <TextBlock Text="{x:Static res:Strings.SignInScopesHint}" TextWrapping="Wrap" Opacity="0.7" />
-        <StackPanel Name="ClientPart" Spacing="8" IsVisible="{Binding AsksForClient}">
-          <TextBlock Text="{x:Static res:Strings.ClientId}" TextWrapping="Wrap" />
-          <TextBox Name="ClientBox" Text="{Binding Client}" AutomationProperties.Name="{x:Static res:Strings.ClientId}" />
-          <SelectableTextBlock Text="{x:Static chars:CharactersViewModel.ClientHint}" TextWrapping="Wrap" Opacity="0.7" />
-          <Button Command="{Binding OpenDevelopersCommand}"><TextBlock Text="{x:Static res:Strings.OpenDevelopers}" TextWrapping="Wrap" /></Button>
-        </StackPanel>
-      </StackPanel>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

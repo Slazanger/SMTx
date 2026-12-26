@@ -9,7 +9,7 @@ namespace SMTx.App.Options;
 public sealed record OptionsTab(string Id, string Name, string Icon);
 
 /// <summary>All options, with a tab for each subject. Like panels, a page is made when it is first needed.</summary>
-public sealed class OptionsViewModel : ObservableObject, IDisposable
+public sealed class OptionsViewModel : ObservableObject, ISideWindow, IDisposable
 {
     private readonly PanelSet _pages;
     private readonly Navigation _navigation;

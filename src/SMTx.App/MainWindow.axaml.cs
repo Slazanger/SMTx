@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using SMTx.App.Characters;
 using SMTx.App.Options;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
@@ -20,7 +21,7 @@ public sealed partial class MainWindow : Window
     private WindowState _beforeFullScreen, _beforeMinimised;
     private IDisposable? _trayPicture;
     private IReadOnlyList<Window> _hiddenToo = [];
-    private OptionsWindow? _options;
+    private readonly SideWindow[] _sides;
     private bool _isQuitting;
     private ShellViewModel? _shell;
 
@@ -28,6 +29,7 @@ public sealed partial class MainWindow : Window
     public MainWindow(MainWindowViewModel model, SettingsService settings, ITray? tray = null)
     {
         (_settings, _tray) = (settings, tray);
+        _sides = [new(this, shell => shell.Options, () => new OptionsWindow()), new(this, shell => shell.Characters, () => new CharacterWindow())];
         InitializeComponent();
         DataContext = model;
         using (var picture = new MemoryStream(AppPicture.Draw(256)))
@@ -83,7 +85,7 @@ public sealed partial class MainWindow : Window
             }
 
             _hiddenToo = [];
-            _options?.Show(this);
+            Array.ForEach(_sides, side => side.ComeBack());
         }
 
         _trayPicture?.Dispose();
@@ -164,7 +166,7 @@ public sealed partial class MainWindow : Window
         }
 
         Remember();
-        _options?.Close();
+        Array.ForEach(_sides, side => side.Close());
         (DataContext as MainWindowViewModel)?.CloseOverlays();
         _trayPicture?.Dispose();
         _trayPicture = null;
@@ -194,7 +196,7 @@ public sealed partial class MainWindow : Window
             window.Hide();
         }
 
-        _options?.Hide();
+        Array.ForEach(_sides, side => side.Hide());
         Hide();
         return true;
     }
@@ -232,38 +234,10 @@ public sealed partial class MainWindow : Window
             }
         };
         _shell = shell;
-        shell.Options.Requested += () =>
+        foreach (var side in _sides)
         {
-            if (shell == _shell)
-            {
-                ShowOptions(shell.Options);
-                _options!.Activate();
-            }
-        };
-
-        // Another language, chosen in the options: they stay where they are, with new texts.
-        if (shell.Options.IsOpen)
-        {
-            ShowOptions(shell.Options);
+            side.Watch(shell);
         }
-    }
-
-    private void ShowOptions(OptionsViewModel options)
-    {
-        if (_options is not null)
-        {
-            _options.DataContext = options;
-            return;
-        }
-
-        _options = new OptionsWindow { DataContext = options, Icon = Icon };
-        _options.AddHandler(KeyDownEvent, (_, e) => HandleShortcut(e), RoutingStrategies.Tunnel);
-        _options.Closed += (_, _) =>
-        {
-            _options = null;
-            _shell?.Options.Close();
-        };
-        _options.Show(this);
     }
 
     /// <summary>Leaving full screen goes back to how the window was, also when that was maximised.</summary>
@@ -276,6 +250,60 @@ public sealed partial class MainWindow : Window
         else if (!on && WindowState == WindowState.FullScreen)
         {
             WindowState = _beforeFullScreen;
+        }
+    }
+
+    /// <summary>A window beside this one. It hides, comes back and closes with it.</summary>
+    /// <param name="modelOf">What it shows. Every shell has its own.</param>
+    private sealed class SideWindow(MainWindow owner, Func<ShellViewModel, ISideWindow> modelOf, Func<Window> make)
+    {
+        private Window? _window;
+
+        public void Watch(ShellViewModel shell)
+        {
+            var model = modelOf(shell);
+            model.Requested += () =>
+            {
+                if (shell == owner._shell)
+                {
+                    Show(model);
+                    _window!.Activate();
+                }
+            };
+
+            // Another language, chosen in the options: the window stays where it is, with new texts.
+            if (model.IsOpen)
+            {
+                Show(model);
+            }
+        }
+
+        public void Hide() => _window?.Hide();
+
+        public void ComeBack() => _window?.Show(owner);
+
+        public void Close() => _window?.Close();
+
+        private void Show(ISideWindow model)
+        {
+            if (_window is not null)
+            {
+                _window.DataContext = model;
+                return;
+            }
+
+            _window = make();
+            (_window.DataContext, _window.Icon) = (model, owner.Icon);
+            _window.AddHandler(KeyDownEvent, (_, e) => owner.HandleShortcut(e), RoutingStrategies.Tunnel);
+            _window.Closed += (_, _) =>
+            {
+                _window = null;
+                if (owner._shell is { } shell)
+                {
+                    modelOf(shell).Close();
+                }
+            };
+            _window.Show(owner);
         }
     }
 }

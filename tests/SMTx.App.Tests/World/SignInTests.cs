@@ -302,10 +302,47 @@ public sealed class SignInTests
     }
 
     [Fact]
+    public void The_window_shows_the_corporation_and_what_was_allowed()
+    {
+        _web.Put("/characters/affiliation", """[{"character_id":90000001,"corporation_id":98000009,"alliance_id":99000001},{"character_id":90000002,"corporation_id":98000008}]""");
+        _web.Put("/universe/names", """[{"id":98000009,"name":"Example Corporation","category":"corporation"},{"id":99000001,"name":"Example Alliance","category":"alliance"}]""");
+        var app = Start(allowed: "esi-ui.write_waypoint.v1");
+        app.Time.Advance(2);
+        Assert.Equal(0, _web.Count("/characters/affiliation")); // nobody looks yet
+        app.Navigation.ShowCharacters();
+        app.Time.Advance(4);
+
+        var page = Assert.IsType<CharacterItem>(app.Shell.Characters.Selected);
+        Assert.Equal(Strings.UnknownName, Of(Strings.OrderCorporation)); // names are asked for once somebody wants them
+        app.Time.Advance(2);
+        Assert.Equal((Pilot, "Example Corporation", "Example Alliance", Strings.SignedIn), (page.Name, Of(Strings.OrderCorporation), Of(Strings.OrderAlliance), Of(Strings.CharacterSignIn)));
+        Assert.Equal(
+            [(Strings.PermissionPlace, Strings.PermissionGiven), (Strings.PermissionContacts, Strings.PermissionMissing), (Strings.SignInWaypoints, Strings.PermissionGiven), (Strings.SignInStructures, Strings.PermissionMissing), (Strings.SignInFleet, Strings.PermissionMissing)],
+            page.Permissions.Select(fact => (fact.Label, fact.Value)));
+        Assert.Equal(Strings.ChangePermissions, page.SignInAction);
+        page.ShowSignInCommand.Execute(null);
+        Assert.Same(app.Shell.Characters.SignIn, app.Shell.Characters.Selected);
+
+        string Of(string label) => page.Facts.Single(fact => fact.Label == label).Value;
+    }
+
+    [Fact]
+    public async Task The_page_of_somebody_who_signed_out_goes_away()
+    {
+        var app = Start();
+        app.Time.Advance(2);
+        var window = app.Shell.Characters;
+        app.Navigation.ShowCharacters(Other);
+        await ((CharacterItem)window.Selected).SignOutCommand.ExecuteAsync(null);
+        Assert.Equal((Pilot, 2), (window.SelectedId, window.Pages.Count));
+        Assert.NotNull(window.SignIn.Problem); // the window still says that EVE was not told
+    }
+
+    [Fact]
     public async Task The_whole_way_through_the_browser()
     {
         var app = Start(known: [], characters: []);
-        var panel = app.Panel<CharactersViewModel>("characters");
+        var panel = app.Shell.Characters.SignIn;
         Assert.Equal((false, true, true), (panel.CanSignIn, panel.NeedsClient, panel.AsksForClient));
         panel.Client = $" {FakeSso.Client} ";
         Assert.True(panel.CanSignIn);
@@ -326,7 +363,7 @@ public sealed class SignInTests
         Assert.Equal("refresh-9", _store.Tokens[new(FakeLogs.PilotId)]);
         Assert.Equal(new SavedSignIn(FakeLogs.PilotId, Pilot, FakeSso.Client), Assert.Single(app.Settings.Current.SignIn!.Characters!));
         app.Time.Advance(2);
-        Assert.Equal("Jita · client running", Assert.Single(panel.Items).Place);
+        Assert.Equal("Jita · client running", Assert.Single(app.Panel<CharactersViewModel>("characters").Items).Place);
         string saved = System.Text.Json.JsonSerializer.Serialize(app.Settings.Current, SettingsJson.Default.AppSettings);
         Assert.DoesNotContain("refresh-9", saved, StringComparison.Ordinal);
     }
@@ -337,7 +374,7 @@ public sealed class SignInTests
         var settings = new AppSettings { SignIn = new SignInSettings("entered-client") };
         var app = new TestApp(settings, new Platform(EveClientId: FakeSso.Client), web: _web, tokens: _store);
         _ = new FakeSso(_web, new ManualTime());
-        var panel = app.Panel<CharactersViewModel>("characters");
+        var panel = app.Shell.Characters.SignIn;
         Assert.Equal((true, false, false), (panel.CanSignIn, panel.NeedsClient, panel.AsksForClient));
 
         var signIn = app.SignIn.SignInAsync();

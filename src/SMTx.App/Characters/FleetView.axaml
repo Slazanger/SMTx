@@ -12,7 +12,7 @@
         <panels:OptionsButton DockPanel.Dock="Right" VerticalAlignment="Top" Command="{Binding OpenOptionsCommand}" />
         <TextBlock Name="NewsText" Text="{Binding News}" TextWrapping="Wrap" VerticalAlignment="Center" />
       </DockPanel>
-      <Button Command="{Binding OpenCharactersCommand}" IsVisible="{Binding NeedsSignIn}"><TextBlock Text="{x:Static res:Strings.PanelCharacters}" TextWrapping="Wrap" /></Button>
+      <Button Command="{Binding OpenCharactersCommand}" IsVisible="{Binding NeedsSignIn}"><TextBlock Text="{x:Static res:Strings.ManageCharacters}" TextWrapping="Wrap" /></Button>
       <world:RowList Name="MemberList" Items="{Binding Items}" />
     </StackPanel>
   </ScrollViewer>

@@ -107,6 +107,9 @@ public sealed class SignInService : IDisposable
     /// <summary>A character did not allow the app something. False while that is not known yet.</summary>
     internal bool Refuses(string name, string scope) => _characters.Values.Any(character => character.Name == name && character.Feed?.Session.Allowed?.Contains(scope) == false);
 
+    /// <summary>Everything a character allowed the app. Null while that is not known.</summary>
+    internal IReadOnlyCollection<string>? PermissionsOf(CharacterId id) => _characters.GetValueOrDefault(id)?.Feed?.Session.Allowed;
+
     /// <summary>Some character is signed in and allowed the app to read its fleet.</summary>
     public bool MayReadFleet => Allowing(Scopes.Fleet).Any();
 

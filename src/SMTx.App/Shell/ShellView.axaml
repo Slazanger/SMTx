@@ -44,6 +44,7 @@
             <Separator />
             <MenuItem Name="QuitItem" Header="{x:Static res:Strings.Quit}" Command="{Binding QuitCommand}" />
           </MenuItem>
+          <MenuItem Name="CharactersItem" Header="{x:Static res:Strings.PanelCharacters}" Command="{Binding OpenCharactersCommand}" />
           <MenuItem Name="OptionsItem" Header="{x:Static res:Strings.Options}" Command="{Binding OpenOptionsCommand}" />
         </Menu>
         <Button Name="SwitchButton" DockPanel.Dock="Right" DataContext="{Binding Switch}" IsVisible="{Binding HasActive}" Margin="8,4" MaxWidth="320" ToolTip.Tip="{Binding Hint}"
@@ -75,6 +76,7 @@
                   </ItemsControl>
                 </ScrollViewer>
                 <CheckBox Name="PinBox" IsChecked="{Binding HasPin}"><TextBlock Text="{Binding PinText}" TextWrapping="Wrap" /></CheckBox>
+                <Button Name="ManageButton" Command="{Binding ManageCommand}" Click="OnSwitched"><TextBlock Text="{x:Static res:Strings.ManageCharacters}" TextWrapping="Wrap" /></Button>
               </StackPanel>
             </Flyout>
           </Button.Flyout>

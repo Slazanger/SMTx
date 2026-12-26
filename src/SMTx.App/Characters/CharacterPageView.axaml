@@ -1,0 +1,76 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:SMTx.App"
+             xmlns:chars="using:SMTx.App.Characters"
+             xmlns:details="using:SMTx.App.Details"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Characters.CharacterPageView"
+             x:DataType="chars:CharacterItem">
+  <UserControl.Resources>
+    <!-- The value goes below its label where there is no room beside it. -->
+    <DataTemplate x:Key="FactTemplate" DataType="details:Fact">
+      <WrapPanel Margin="0,2" ItemSpacing="8">
+        <TextBlock Text="{Binding Label}" Opacity="0.7" TextWrapping="Wrap" MinWidth="130" />
+        <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+      </WrapPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <ScrollViewer>
+    <StackPanel Margin="16,12" Spacing="10" MaxWidth="600" HorizontalAlignment="Left">
+      <WrapPanel ItemSpacing="12">
+        <Image Source="{Binding Portrait, Converter={x:Static app:Converters.Image}}" Width="64" Height="64" IsVisible="{Binding Portrait, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <StackPanel VerticalAlignment="Center">
+          <SelectableTextBlock Name="NameText" Classes="large" Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+          <TextBlock Text="{Binding ActiveText}" TextWrapping="Wrap" IsVisible="{Binding IsActive}" />
+        </StackPanel>
+      </WrapPanel>
+      <WrapPanel ItemSpacing="8" LineSpacing="4">
+        <Button Command="{Binding FollowCommand}"><TextBlock Text="{x:Static res:Strings.FollowOnMap}" TextWrapping="Wrap" /></Button>
+        <Button Command="{Binding ClearWarningCommand}" IsVisible="{Binding HasWarning}"><TextBlock Text="{x:Static res:Strings.ClearWarning}" TextWrapping="Wrap" /></Button>
+      </WrapPanel>
+      <ItemsControl Name="FactList" ItemsSource="{Binding Facts}" ItemTemplate="{StaticResource FactTemplate}" />
+      <StackPanel IsVisible="{Binding HasPermissions}">
+        <TextBlock Text="{x:Static res:Strings.PermissionsTitle}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,2" />
+        <ItemsControl Name="PermissionList" ItemsSource="{Binding Permissions}" ItemTemplate="{StaticResource FactTemplate}" />
+      </StackPanel>
+      <WrapPanel ItemSpacing="8" LineSpacing="4">
+        <Button Name="SignInButton" Command="{Binding ShowSignInCommand}" IsVisible="{Binding SignInAction, Converter={x:Static ObjectConverters.IsNotNull}}"><TextBlock Text="{Binding SignInAction}" TextWrapping="Wrap" /></Button>
+        <Button Name="SignOutButton" Command="{Binding SignOutCommand}" IsVisible="{Binding IsSignedIn}"><TextBlock Text="{x:Static res:Strings.SignOut}" TextWrapping="Wrap" /></Button>
+      </WrapPanel>
+
+      <TextBlock Text="{x:Static res:Strings.Options}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <CheckBox Name="PinBox" IsChecked="{Binding IsPinned}"><TextBlock Text="{Binding PinText}" TextWrapping="Wrap" /></CheckBox>
+      <WrapPanel ItemSpacing="8" LineSpacing="4">
+        <CheckBox Name="ZoneBox" IsChecked="{Binding DangerZone}"><TextBlock Text="{x:Static res:Strings.DangerZoneJumps}" TextWrapping="Wrap" /></CheckBox>
+        <NumericUpDown Value="{Binding DangerJumps}" Minimum="0" Maximum="{x:Static chars:CharacterItem.MostJumps}" Increment="1" FormatString="0" MinWidth="120"
+                       IsEnabled="{Binding DangerZone}" AutomationProperties.Name="{x:Static res:Strings.DangerZoneJumps}" />
+      </WrapPanel>
+      <CheckBox IsChecked="{Binding Alerts}"><TextBlock Text="{x:Static res:Strings.CharacterAlerts}" TextWrapping="Wrap" /></CheckBox>
+      <TextBlock Text="{x:Static res:Strings.CharacterAlertsOff}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !Alerts}" />
+      <CheckBox Name="OverlayBox" IsChecked="{Binding HasOverlay}" IsVisible="{Binding HasOverlays}"><TextBlock Text="{x:Static res:Strings.CharacterOverlay}" TextWrapping="Wrap" /></CheckBox>
+
+      <CheckBox Name="OwnWayBox" IsChecked="{Binding HasOwnWay}"><TextBlock Text="{Binding OwnWayText}" TextWrapping="Wrap" /></CheckBox>
+      <TextBlock Text="{Binding SharedWayText}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !HasOwnWay}" />
+      <StackPanel Spacing="6" Margin="28,0,0,0" IsVisible="{Binding HasOwnWay}">
+        <ComboBox Name="ModeBox" ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.RouteOptions}" />
+        <CheckBox IsChecked="{Binding AroundDanger}"><TextBlock Text="{x:Static res:Strings.RouteAroundDanger}" TextWrapping="Wrap" /></CheckBox>
+        <CheckBox IsChecked="{Binding Bridges}"><TextBlock Text="{x:Static res:Strings.RouteBridges}" TextWrapping="Wrap" /></CheckBox>
+        <CheckBox IsChecked="{Binding Thera}"><TextBlock Text="{x:Static res:Strings.RouteThera}" TextWrapping="Wrap" /></CheckBox>
+        <CheckBox IsChecked="{Binding Turnur}"><TextBlock Text="{x:Static res:Strings.RouteTurnur}" TextWrapping="Wrap" /></CheckBox>
+        <CheckBox IsChecked="{Binding Zarzakh}"><TextBlock Text="{x:Static res:Strings.RouteZarzakh}" TextWrapping="Wrap" /></CheckBox>
+        <TextBlock Text="{x:Static res:Strings.HoleShip}" TextWrapping="Wrap" />
+        <ComboBox Name="SizeBox" ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.HoleShip}" />
+      </StackPanel>
+
+      <CheckBox Name="OwnShipBox" IsChecked="{Binding HasOwnShip}"><TextBlock Text="{Binding OwnShipText}" TextWrapping="Wrap" /></CheckBox>
+      <TextBlock Text="{Binding SharedShipText}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !HasOwnShip}" />
+      <StackPanel Spacing="6" Margin="28,0,0,0" IsVisible="{Binding HasOwnShip}">
+        <ComboBox Name="ShipBox" ItemsSource="{Binding Ships}" SelectedItem="{Binding Ship}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.JumpShip}" />
+        <WrapPanel ItemSpacing="8" LineSpacing="4">
+          <TextBlock Text="{x:Static res:Strings.JumpSkill}" TextWrapping="Wrap" VerticalAlignment="Center" />
+          <NumericUpDown Value="{Binding Skill}" Minimum="0" Maximum="{x:Static chars:CharacterItem.BestSkill}" Increment="1" FormatString="0" MinWidth="110" AutomationProperties.Name="{x:Static res:Strings.JumpSkill}" />
+        </WrapPanel>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

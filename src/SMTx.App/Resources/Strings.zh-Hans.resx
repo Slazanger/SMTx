@@ -1423,7 +1423,7 @@
     <value>同时在游戏中设置路线</value>
   </data>
   <data name="RouteInGameHint" xml:space="preserve">
-    <value>需要在角色面板中登录角色并授权。</value>
+    <value>需要在角色窗口中登录角色并授权。</value>
   </data>
   <data name="RouteEverySystem" xml:space="preserve">
     <value>在游戏中设置沿途每个星系，而不只是路径点</value>
@@ -1519,7 +1519,7 @@
     <value>查找我的角色可见的跳桥</value>
   </data>
   <data name="BridgesSearchHint" xml:space="preserve">
-    <value>要在EVE中查找，需要在角色面板中登录角色并授权。也可以粘贴列表。</value>
+    <value>要在EVE中查找，需要在角色窗口中登录角色并授权。也可以粘贴列表。</value>
   </data>
   <data name="BridgesPaste" xml:space="preserve">
     <value>粘贴游戏内链接，或“1DQ1-A --&gt; T5ZI-S”这样的行</value>
@@ -2104,7 +2104,7 @@
     <value>成员：{0}，星系：{1}</value>
   </data>
   <data name="FleetNeedsSignIn" xml:space="preserve">
-    <value>要查看舰队，请在角色面板中选择相应权限并重新登录。只有舰队老板才能看到成员。</value>
+    <value>要查看舰队，请在角色窗口中选择相应权限并重新登录。只有舰队老板才能看到成员。</value>
   </data>
   <data name="FleetWaiting" xml:space="preserve">
     <value>尚无信息。已登录的角色必须在游戏中。</value>
@@ -2401,7 +2401,7 @@
     <value>前往 {0}</value>
   </data>
   <data name="AlertsOffFor" xml:space="preserve">
-    <value>不会发出关于 {0} 的警报。可在角色面板中更改。</value>
+    <value>不会发出关于 {0} 的警报。可在角色窗口中更改。</value>
   </data>
   <data name="CharacterAlerts" xml:space="preserve">
     <value>关于此角色的警报</value>
@@ -2415,14 +2415,8 @@
   <data name="OwnShipFor" xml:space="preserve">
     <value>{0} 使用自己的舰船和技能</value>
   </data>
-  <data name="OwnShipIs" xml:space="preserve">
-    <value>自己的跳跃舰船：{0}，技能等级 {1}</value>
-  </data>
   <data name="OwnWayFor" xml:space="preserve">
     <value>{0} 使用自己的路线选项</value>
-  </data>
-  <data name="OwnWayIs" xml:space="preserve">
-    <value>自己的路线选项：{0}</value>
   </data>
   <data name="OwnWayOnly" xml:space="preserve">
     <value>仅适用于拥有自己路线选项的 {0}。</value>
@@ -2468,5 +2462,47 @@
   </data>
   <data name="AppLogError" xml:space="preserve">
     <value>错误</value>
+  </data>
+  <data name="ManageCharacters" xml:space="preserve">
+    <value>管理角色</value>
+  </data>
+  <data name="CharacterPlace" xml:space="preserve">
+    <value>位置</value>
+  </data>
+  <data name="CharacterDestination" xml:space="preserve">
+    <value>目的地</value>
+  </data>
+  <data name="CharacterSignIn" xml:space="preserve">
+    <value>登录</value>
+  </data>
+  <data name="NotSignedIn" xml:space="preserve">
+    <value>未登录</value>
+  </data>
+  <data name="PermissionsTitle" xml:space="preserve">
+    <value>此角色授予的权限</value>
+  </data>
+  <data name="PermissionPlace" xml:space="preserve">
+    <value>查看所在位置和是否在线</value>
+  </data>
+  <data name="PermissionContacts" xml:space="preserve">
+    <value>读取联系人，用于声望</value>
+  </data>
+  <data name="PermissionGiven" xml:space="preserve">
+    <value>已允许</value>
+  </data>
+  <data name="PermissionMissing" xml:space="preserve">
+    <value>未允许</value>
+  </data>
+  <data name="ChangePermissions" xml:space="preserve">
+    <value>更改权限</value>
+  </data>
+  <data name="CharacterOverlay" xml:space="preserve">
+    <value>此角色的悬浮窗</value>
+  </data>
+  <data name="SameAsAll" xml:space="preserve">
+    <value>与所有角色相同：{0}</value>
+  </data>
+  <data name="ShipAndSkill" xml:space="preserve">
+    <value>{0}，技能等级 {1}</value>
   </data>
 </root>

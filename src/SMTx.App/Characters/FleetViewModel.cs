@@ -47,7 +47,7 @@ public sealed partial class FleetViewModel : PanelViewModel
     protected override IDisposable? Lease() => _world.Use(WorldParts.Fleet);
 
     [RelayCommand]
-    private void OpenCharacters() => _navigation.ShowPanel(CharactersViewModel.PanelId);
+    private void OpenCharacters() => _navigation.ShowCharacters(CharacterWindowViewModel.SignInPage);
 
     [RelayCommand]
     private void OpenOptions() => _navigation.ShowOptions(FleetOptionsViewModel.PanelId);

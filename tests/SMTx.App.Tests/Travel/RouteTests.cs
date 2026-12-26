@@ -97,7 +97,7 @@ public sealed class RouteTests
         routes.SetDestination(Dodixie, [FakeLogs.Pilot, FakeLogs.Other]);
         var (shared, other) = (routes.Find(FakeLogs.Pilot), routes.Find(FakeLogs.Other));
         Assert.Contains(shared.Steps, step => step.System == Tama);
-        Assert.Equal((true, false, $"Own route options for {FakeLogs.Pilot}", Strings.RouteOptions, null, null), (panel.CanHaveOwn, panel.HasOwn, panel.OwnText, panel.OptionsText, sizes.SizeNote, pilot.WayText));
+        Assert.Equal((true, false, $"Own route options for {FakeLogs.Pilot}", Strings.RouteOptions, null, false), (panel.CanHaveOwn, panel.HasOwn, panel.OwnText, panel.OptionsText, sizes.SizeNote, pilot.HasOwnWay));
         var changed = new List<string>();
         routes.WayChanged += who => changed.AddRange(who);
 
@@ -108,7 +108,7 @@ public sealed class RouteTests
         Assert.Equal([FakeLogs.Pilot], changed);
         Assert.DoesNotContain(routes.Route.Steps, step => step.System == Tama);
         Assert.True(routes.Find(FakeLogs.Pilot).IsSameAs(routes.Route) && routes.Find(FakeLogs.Other).IsSameAs(other));
-        Assert.Equal($"Own route options: {Strings.RouteSafest}", pilot.WayText);
+        Assert.Equal((true, RouteMode.Safest), (pilot.HasOwnWay, pilot.Mode!.Value));
         sizes.Size = sizes.Sizes.Single(size => size.Value == HoleSize.Large);
 
         // The other one still has what everybody shares. A change there is no news for who has their own.

@@ -2415,14 +2415,8 @@
   <data name="OwnShipFor" xml:space="preserve">
     <value>Eigenes Schiff und eigene Stufe für {0}</value>
   </data>
-  <data name="OwnShipIs" xml:space="preserve">
-    <value>Eigenes Sprungschiff: {0}, Stufe {1}</value>
-  </data>
   <data name="OwnWayFor" xml:space="preserve">
     <value>Eigene Wegsuche für {0}</value>
-  </data>
-  <data name="OwnWayIs" xml:space="preserve">
-    <value>Eigene Wegsuche: {0}</value>
   </data>
   <data name="OwnWayOnly" xml:space="preserve">
     <value>Gilt nur für {0}, mit eigener Wegsuche.</value>
@@ -2468,5 +2462,47 @@
   </data>
   <data name="AppLogError" xml:space="preserve">
     <value>Fehler</value>
+  </data>
+  <data name="ManageCharacters" xml:space="preserve">
+    <value>Charaktere verwalten</value>
+  </data>
+  <data name="CharacterPlace" xml:space="preserve">
+    <value>Ort</value>
+  </data>
+  <data name="CharacterDestination" xml:space="preserve">
+    <value>Ziel</value>
+  </data>
+  <data name="CharacterSignIn" xml:space="preserve">
+    <value>Anmeldung</value>
+  </data>
+  <data name="NotSignedIn" xml:space="preserve">
+    <value>Nicht angemeldet</value>
+  </data>
+  <data name="PermissionsTitle" xml:space="preserve">
+    <value>Was dieser Charakter erlaubt</value>
+  </data>
+  <data name="PermissionPlace" xml:space="preserve">
+    <value>Sehen, wo er ist und ob er online ist</value>
+  </data>
+  <data name="PermissionContacts" xml:space="preserve">
+    <value>Kontakte lesen, für Ansehen</value>
+  </data>
+  <data name="PermissionGiven" xml:space="preserve">
+    <value>Erlaubt</value>
+  </data>
+  <data name="PermissionMissing" xml:space="preserve">
+    <value>Nicht erlaubt</value>
+  </data>
+  <data name="ChangePermissions" xml:space="preserve">
+    <value>Erlaubnisse ändern</value>
+  </data>
+  <data name="CharacterOverlay" xml:space="preserve">
+    <value>Overlay für diesen Charakter</value>
+  </data>
+  <data name="SameAsAll" xml:space="preserve">
+    <value>Wie bei allen: {0}</value>
+  </data>
+  <data name="ShipAndSkill" xml:space="preserve">
+    <value>{0}, Stufe {1}</value>
   </data>
 </root>

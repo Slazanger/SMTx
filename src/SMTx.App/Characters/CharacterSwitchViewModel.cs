@@ -38,10 +38,11 @@ public sealed partial class CharacterSwitchViewModel : ObservableObject, IDispos
     private readonly LiveData _live;
     private readonly MapWorkspace _maps;
     private readonly SettingsService _settings;
+    private readonly Navigation _navigation;
 
-    public CharacterSwitchViewModel(LiveData live, MapWorkspace maps, SettingsService settings)
+    public CharacterSwitchViewModel(LiveData live, MapWorkspace maps, SettingsService settings, Navigation navigation)
     {
-        (_live, _maps, _settings) = (live, maps, settings);
+        (_live, _maps, _settings, _navigation) = (live, maps, settings, navigation);
         live.CharactersChanged += Refresh;
         settings.Changed += OnSettingsChanged;
         Refresh();
@@ -84,6 +85,10 @@ public sealed partial class CharacterSwitchViewModel : ObservableObject, IDispos
         _live.CharactersChanged -= Refresh;
         _settings.Changed -= OnSettingsChanged;
     }
+
+    /// <summary>Opens everything about the active character.</summary>
+    [RelayCommand]
+    private void Manage() => _navigation.ShowCharacters(Name);
 
     private void OnSettingsChanged(AppSettings before)
     {

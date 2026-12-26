@@ -32,7 +32,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Game log panel; decloak and combat notifications | 2 | done: one alert for each fight, for damage taken only. Decloaking is only recognised in English, as in SMT |
 | Clear old EVE logs | 2 | done: asks first, with a choice of age |
 | **Live data** | | |
-| EVE sign-in, several characters, portraits | 3 | wip: built and tested against a made-up sign-in server, not yet with a real character. The build adds the client ID ([decision 0011](decisions/0011-sign-in.md)) |
+| EVE sign-in, several characters, portraits | 3 | wip: a window has a page for each character, with place, corporation, alliance, destination, what they allowed and their own options, and one for signing in. The panel only says where they are. Built and tested against a made-up sign-in server, not yet with a real character. The build adds the client ID ([decision 0011](decisions/0011-sign-in.md)) |
 | Location and online status from ESI | 3 | wip: built, works beside the logs, not yet tried with a real character. Logs count first because they are quicker |
 | Kills, pods, NPC kills and jumps on the map | 3 | done: as lenses, with totals for each constellation. One value at a time ([decision 0004](decisions/0004-map-information-density.md)) |
 | NPC kill change | 3 | done: from ESI's own hours instead of Dotlan, so it needs the app to have run for an hour |
@@ -63,7 +63,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | **App** | | |
 | Dockable panels, saved layout, reset | 1 | done |
 | Every language of CCP's export: English, German, Spanish, French, Japanese, Korean, Russian, Simplified Chinese (SMT has two) | 1, then with each feature | done. The app's own texts still need checking by native speakers |
-| Preferences | 1 on, with each feature | done: a window with a tab for each subject, opened from the menu, the find box or the button in a panel. Alerts, EVE logs and sharing are only there. What belongs to a character stays in its panel, and so do the options of a route |
+| Preferences | 1 on, with each feature | done: a window with a tab for each subject, opened from the menu, the find box or the button in a panel. Alerts, EVE logs and sharing are only there. What belongs to a character is in the window of the characters. The options of a route stay in its panel |
 | Text size; turn off route and jump bridge animations | 1, animations 4 | done: the dots on jump bridges are off by default, so that the map can rest |
 | Full screen | 1 | done |
 | Always on top, minimise and close to tray | 6 | done: for the main window. Closing to the tray no longer needs minimising to it. In the tray everything goes on and overlays stay open; "Quit" in both menus ends the app. A desktop without a tray (plain GNOME) says so. Looked at on Windows only |

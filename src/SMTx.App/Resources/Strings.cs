@@ -334,9 +334,7 @@ public static class Strings
     public static string CharacterAlertsOff => Get();
     public static string JumpRangeFollowsNamed => Get();
     public static string OwnShipFor => Get();
-    public static string OwnShipIs => Get();
     public static string OwnWayFor => Get();
-    public static string OwnWayIs => Get();
     public static string OwnWayOnly => Get();
     public static string OwnWayRest => Get();
     public static string SwitchTo => Get();
@@ -1638,6 +1636,34 @@ public static class Strings
     public static string AppLogWarning => Get();
 
     public static string AppLogError => Get();
+
+    public static string ManageCharacters => Get();
+
+    public static string CharacterPlace => Get();
+
+    public static string CharacterDestination => Get();
+
+    public static string CharacterSignIn => Get();
+
+    public static string NotSignedIn => Get();
+
+    public static string PermissionsTitle => Get();
+
+    public static string PermissionPlace => Get();
+
+    public static string PermissionContacts => Get();
+
+    public static string PermissionGiven => Get();
+
+    public static string PermissionMissing => Get();
+
+    public static string ChangePermissions => Get();
+
+    public static string CharacterOverlay => Get();
+
+    public static string SameAsAll => Get();
+
+    public static string ShipAndSkill => Get();
 
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);

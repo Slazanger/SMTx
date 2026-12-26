@@ -6,6 +6,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using SMTx.App.Characters;
 using SMTx.App.Docking;
 using SMTx.App.Maps;
 using SMTx.App.Overlay;
@@ -325,8 +326,35 @@ public sealed class MainWindowTests
         Strings.Culture = System.Globalization.CultureInfo.GetCultureInfo("en");
     }
 
+    [AvaloniaFact]
+    public async Task The_characters_have_a_window_that_stays_in_another_language_and_closes_with_the_app()
+    {
+        var (window, main) = Open();
+        await LoadAsync(main);
+        var before = main.Shell!;
+        before.OpenCharactersCommand.Execute(null);
+        before.OpenOptionsCommand.Execute(null);
+        var characters = Assert.Single(window.OwnedWindows.OfType<CharacterWindow>());
+        Assert.Equal("Characters - SMTx", characters.Title);
+
+        _settings.Change(s => s with { Language = "de" });
+        await WaitAsync(() => main.Shell != before);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Same(characters, Assert.Single(window.OwnedWindows.OfType<CharacterWindow>()));
+        Assert.Equal(("Charaktere - SMTx", 2), (characters.Title, window.OwnedWindows.Count));
+
+        characters.Close();
+        Assert.Equal((false, true), (main.Shell!.Characters.IsOpen, main.Shell.Options.IsOpen));
+        main.Shell.OpenCharactersCommand.Execute(null);
+        bool closed = false;
+        Assert.Single(window.OwnedWindows.OfType<CharacterWindow>()).Closed += (_, _) => closed = true;
+        window.Close();
+        Assert.True(closed);
+        Strings.Culture = System.Globalization.CultureInfo.GetCultureInfo("en");
+    }
+
     // German and Russian have the longest texts.
-    public static TheoryData<string, string> SmallPanels => new MatrixTheoryData<string, string>(["details", "signatures", "local", "hubs", "fleet", "map", "route", "connections", "jumps", "overlay", "about"], ["en", "de", "ru"]);
+    public static TheoryData<string, string> SmallPanels => new MatrixTheoryData<string, string>(["details", "characters", "signatures", "local", "hubs", "fleet", "map", "route", "connections", "jumps", "overlay", "about"], ["en", "de", "ru"]);
 
     [AvaloniaTheory]
     [MemberData(nameof(SmallPanels))]
