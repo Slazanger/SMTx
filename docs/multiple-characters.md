@@ -142,7 +142,7 @@ Each one works end to end and has tests.
 
 ## Found on the way, not part of this
 
-- **Danger zone alerts can name the wrong character.** The alert fires because of Bo's zone, but names whoever is nearest, even with their zone off (`AlertEngine.cs:101`, `:111`).
+- **Danger zone alerts can name the wrong character.** The alert fires because of Bo's zone, but names whoever is nearest, even with their zone off (`AlertEngine.cs:101`, `:111`). Fixed: it names the nearest one whose zone it is in.
 - **"For all" includes the active character even when they are offline** (`RouteService.cs:211`).
 - **After "for all", only the last character's result can be read** (`GameRoutes.cs:200`). Solved by slice 4.
 - **Routes do not know that most capital ships may no longer use jump bridges**, also since September 2026. No setting says what the player flies through gates.

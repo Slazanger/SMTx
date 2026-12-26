@@ -135,6 +135,24 @@ public sealed class AlertEngineTests
     }
 
     [Fact]
+    public void A_danger_zone_alert_names_whose_zone_it_is()
+    {
+        var zone = AlertRule.Defaults[0] with { Id = "zone", Area = AlertArea.DangerZone };
+        _online = [At(Other, Jita), At(Pilot, Perimeter, danger: 5)]; // the nearer one has no zone
+        Assert.Equal((Pilot, 1), Hear("Jita +3", zone) is { } one ? (one.Character, one.Jumps!.Value) : default);
+
+        // Also together with a rule that does not ask for a zone.
+        Assert.Equal(Pilot, Hear("Jita +4", AlertRule.Defaults[0], zone with { Id = "second" })?.Character);
+        Assert.Equal(Other, Hear("Jita +5", AlertRule.Defaults[0] with { Id = "any" })?.Character);
+
+        // Of two zones, the nearer one that reaches it. One that is too small does not count.
+        _online = [At(Other, Perimeter, danger: 0), At(Pilot, Amarr, danger: 100)];
+        Assert.Equal(Pilot, Hear("Jita +6", zone with { Id = "third" })?.Character);
+        _online = [At(Other, Perimeter, danger: 1), At(Pilot, Amarr, danger: 100)];
+        Assert.Equal(Other, Hear("Jita +7", zone with { Id = "fourth" })?.Character);
+    }
+
+    [Fact]
     public void Nothing_near_a_muted_character_alerts_unless_the_distance_does_not_matter()
     {
         var near = AlertRule.Defaults[0] with { Area = AlertArea.Jumps, Jumps = 1 };
