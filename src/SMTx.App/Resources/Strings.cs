@@ -316,6 +316,12 @@ public static class Strings
 
     public static string StandingsOf => Get();
     public static string StandingsUnknown => Get();
+    public static string ChooseCharacters => Get();
+    public static string ReasonNotAllowed => Get();
+    public static string ReasonNotSignedIn => Get();
+    public static string ReasonTurnedOff => Get();
+    public static string RouteOnlyInApp => Get();
+    public static string RouteTo => Get();
     public static string SwitchTo => Get();
 
     public static string Unpin => Get();

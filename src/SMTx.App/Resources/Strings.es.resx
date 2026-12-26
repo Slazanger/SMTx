@@ -2373,6 +2373,24 @@
   <data name="StandingsUnknown" xml:space="preserve">
     <value>{0} no ha iniciado sesión, así que no se conoce su reputación</value>
   </data>
+  <data name="ChooseCharacters" xml:space="preserve">
+    <value>Elegir quién recibe un destino</value>
+  </data>
+  <data name="ReasonNotAllowed" xml:space="preserve">
+    <value>no se permitió fijar puntos de ruta al iniciar sesión</value>
+  </data>
+  <data name="ReasonNotSignedIn" xml:space="preserve">
+    <value>sin sesión iniciada</value>
+  </data>
+  <data name="ReasonTurnedOff" xml:space="preserve">
+    <value>fijar rutas en el juego está desactivado</value>
+  </data>
+  <data name="RouteOnlyInApp" xml:space="preserve">
+    <value>Las rutas se quedan en esta aplicación: {0}</value>
+  </data>
+  <data name="RouteTo" xml:space="preserve">
+    <value>A {0}</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>Dejar de fijar el personaje activo</value>
   </data>

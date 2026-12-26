@@ -2373,6 +2373,24 @@
   <data name="StandingsUnknown" xml:space="preserve">
     <value>{0} n'est pas connecté à l'application : ses réputations sont inconnues</value>
   </data>
+  <data name="ChooseCharacters" xml:space="preserve">
+    <value>Choisir qui reçoit une destination</value>
+  </data>
+  <data name="ReasonNotAllowed" xml:space="preserve">
+    <value>la définition de points de passage n'a pas été autorisée à la connexion</value>
+  </data>
+  <data name="ReasonNotSignedIn" xml:space="preserve">
+    <value>non connecté</value>
+  </data>
+  <data name="ReasonTurnedOff" xml:space="preserve">
+    <value>la définition d'itinéraires dans le jeu est désactivée</value>
+  </data>
+  <data name="RouteOnlyInApp" xml:space="preserve">
+    <value>Les itinéraires restent dans cette application : {0}</value>
+  </data>
+  <data name="RouteTo" xml:space="preserve">
+    <value>Vers {0}</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>Désépingler le personnage actif</value>
   </data>

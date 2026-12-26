@@ -87,6 +87,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             [
                 new($"{actions.DestinationText}: {actions.Name}", () => actions.SetDestinationCommand.Execute(null)),
                 new($"{actions.WaypointText}: {actions.Name}", () => actions.AddWaypointCommand.Execute(null)),
+                .. actions.HasSeveral ? [new($"{Strings.ChooseCharacters}: {actions.Name}", () => actions.ChooseCharactersCommand.Execute(null))] : Array.Empty<AppCommand>(),
             ],
             .. Switch.Choices.Where(choice => !choice.IsActive).Select(choice => new AppCommand(Strings.Format(Strings.SwitchTo, choice.Name), () => choice.PickCommand.Execute(null))),
             .. !Switch.HasActive ? Array.Empty<AppCommand>() : [new(Switch.HasPin ? Strings.Unpin : Switch.PinText, () => Switch.HasPin = !Switch.HasPin)],

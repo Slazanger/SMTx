@@ -2373,6 +2373,24 @@
   <data name="StandingsUnknown" xml:space="preserve">
     <value>{0} is not signed in, so their standings are not known</value>
   </data>
+  <data name="ChooseCharacters" xml:space="preserve">
+    <value>Choose who gets a destination</value>
+  </data>
+  <data name="ReasonNotAllowed" xml:space="preserve">
+    <value>setting waypoints was not allowed at sign-in</value>
+  </data>
+  <data name="ReasonNotSignedIn" xml:space="preserve">
+    <value>not signed in</value>
+  </data>
+  <data name="ReasonTurnedOff" xml:space="preserve">
+    <value>setting routes in the game is turned off</value>
+  </data>
+  <data name="RouteOnlyInApp" xml:space="preserve">
+    <value>Routes stay in this app: {0}</value>
+  </data>
+  <data name="RouteTo" xml:space="preserve">
+    <value>To {0}</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>Unpin the active character</value>
   </data>

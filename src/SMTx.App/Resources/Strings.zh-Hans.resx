@@ -2373,6 +2373,24 @@
   <data name="StandingsUnknown" xml:space="preserve">
     <value>{0} 未登录，因此其声望未知</value>
   </data>
+  <data name="ChooseCharacters" xml:space="preserve">
+    <value>选择为哪些角色设置目的地</value>
+  </data>
+  <data name="ReasonNotAllowed" xml:space="preserve">
+    <value>登录时未允许设置路径点</value>
+  </data>
+  <data name="ReasonNotSignedIn" xml:space="preserve">
+    <value>未登录</value>
+  </data>
+  <data name="ReasonTurnedOff" xml:space="preserve">
+    <value>在游戏中设置路线已关闭</value>
+  </data>
+  <data name="RouteOnlyInApp" xml:space="preserve">
+    <value>路线仅保留在本应用中：{0}</value>
+  </data>
+  <data name="RouteTo" xml:space="preserve">
+    <value>前往 {0}</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>取消固定当前角色</value>
   </data>

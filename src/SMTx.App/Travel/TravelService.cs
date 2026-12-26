@@ -37,6 +37,8 @@ public sealed class TravelService : IDisposable
 
     public GameRoutes Game { get; }
 
+    public Recipients Recipients { get; } = new();
+
     /// <summary>Systems with a beacon that the player's ships can jump to.</summary>
     public ImmutableArray<SystemId> Beacons => [.. (_settings.Current.Travel?.Beacons ?? []).Select(id => new SystemId(id)).Where(id => _maps.Data.Find(id) is not null)];
 

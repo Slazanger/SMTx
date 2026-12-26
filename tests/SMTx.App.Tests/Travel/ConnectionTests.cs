@@ -3,8 +3,10 @@ using SMTx.App.Characters;
 using SMTx.App.Details;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
+using SMTx.App.Tests.Live;
 using SMTx.App.Tests.World;
 using SMTx.App.Travel;
+using SMTx.App.World;
 using SMTx.Core.Maps;
 using SMTx.Core.Routes;
 using SMTx.Map;
@@ -220,6 +222,64 @@ public sealed class ConnectionTests
         app.Time.Advance(3);
         Assert.Equal(2, Set().Length);
         Assert.Equal(2, _web.Requests.Where(request => request.Address.Contains("/ui/", StringComparison.Ordinal)).Select(request => request.Headers["Authorization"]).Distinct().Count());
+    }
+
+    [Fact]
+    public void Only_the_chosen_characters_get_it_and_each_has_an_answer()
+    {
+        var app = SignedIn(Waypoints);
+        _web.Put($"destination_id={Star.Value}", _ => _web.Requests[^1].Headers["Authorization"] == _web.Requests.First(request => request.Address.Contains($"/{FakeLogs.OtherId}/", StringComparison.Ordinal)).Headers["Authorization"]
+            ? FakeWeb.Answer("""{"error":"Character is offline"}""", HttpStatusCode.Forbidden) : FakeWeb.Answer("", HttpStatusCode.NoContent));
+        app.Navigation.Select(Star);
+        app.Panel<DetailsViewModel>("details").Actions.ChooseCharactersCommand.Execute(null);
+        var panel = app.Panel<RouteViewModel>("route");
+        var choice = panel.Recipients;
+        Assert.Equal((true, true, false, false), (choice.IsOpen, choice.HasSeveral, choice.SetDestinationCommand.CanExecute(null), choice.ClearCommand.CanExecute(null)));
+
+        choice.Items.Single(item => item.Name == FakeLogs.Other).IsPicked = true;
+        choice.SetDestinationCommand.Execute(null);
+        app.Time.Advance(3);
+        Assert.Single(Set());
+        Assert.False(panel.HasStops); // the active one was not chosen
+        Assert.Contains("Character is offline", Item(FakeLogs.Other).Game, StringComparison.Ordinal);
+        Assert.Equal((null, null), (Item(FakeLogs.Pilot).Way, Item(FakeLogs.Pilot).Game));
+
+        Item(FakeLogs.Pilot).IsPicked = true;
+        choice.SetDestinationCommand.Execute(null);
+        app.Time.Advance(3);
+        Assert.StartsWith($"To {app.Maps.Name(Star)} · Jumps: ", Item(FakeLogs.Pilot).Way, StringComparison.Ordinal);
+        Assert.Equal($"Set in the game for {FakeLogs.Pilot}", Item(FakeLogs.Pilot).Game);
+        Assert.Null(panel.News); // the list says it
+        choice.IsOpen = false;
+        string[] news = panel.News!.Split('\n');
+        choice.IsOpen = true;
+        Assert.Equal((2, true, true), (news.Length, news.Contains(Item(FakeLogs.Pilot).Game), news.Contains(Item(FakeLogs.Other).Game)));
+
+        panel.InGame = false;
+        choice.ClearCommand.Execute(null);
+        Assert.Equal((null, null, null), (Item(FakeLogs.Pilot).Way, Item(FakeLogs.Other).Way, app.Travel.Game.RouteNews));
+        Assert.Equal($"Routes stay in this app: {Strings.ReasonTurnedOff}", Item(FakeLogs.Pilot).Game);
+
+        RecipientItem Item(string name) => choice.Items.Single(item => item.Name == name);
+    }
+
+    [Fact]
+    public void Who_cannot_get_it_in_the_game_is_told_before_and_after()
+    {
+        using var session = new LiveSession();
+        var app = session.App;
+        app.Navigation.Select(Star);
+        app.Travel.Recipients.IsOpen = true;
+        var choice = app.Panel<RouteViewModel>("route").Recipients;
+        Assert.All(choice.Items, item => Assert.StartsWith("Routes stay in this app: ", item.Game, StringComparison.Ordinal));
+
+        app = SignedIn(Search);
+        app.Travel.Recipients.IsOpen = true;
+        Assert.All(app.Panel<RouteViewModel>("route").Recipients.Items, item => Assert.Equal($"Routes stay in this app: {Strings.ReasonNotAllowed}", item.Game));
+        app.Travel.Routes.SetDestination(Star, all: true);
+        app.Time.Advance(3);
+        Assert.Empty(Set());
+        Assert.Equal(new[] { FakeLogs.Pilot, FakeLogs.Other }.Select(name => $"Not set in the game for {name}: {Strings.ReasonNotAllowed}").Order(), app.Travel.Game.RouteNews!.Split('\n').Order());
     }
 
     [Fact]

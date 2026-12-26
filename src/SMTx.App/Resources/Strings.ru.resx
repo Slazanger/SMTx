@@ -2373,6 +2373,24 @@
   <data name="StandingsUnknown" xml:space="preserve">
     <value>{0}: вход не выполнен, поэтому отношения неизвестны</value>
   </data>
+  <data name="ChooseCharacters" xml:space="preserve">
+    <value>Выбрать, кому задать пункт назначения</value>
+  </data>
+  <data name="ReasonNotAllowed" xml:space="preserve">
+    <value>при входе не разрешено задавать точки маршрута</value>
+  </data>
+  <data name="ReasonNotSignedIn" xml:space="preserve">
+    <value>вход не выполнен</value>
+  </data>
+  <data name="ReasonTurnedOff" xml:space="preserve">
+    <value>задание маршрутов в игре выключено</value>
+  </data>
+  <data name="RouteOnlyInApp" xml:space="preserve">
+    <value>Маршруты остаются в этом приложении: {0}</value>
+  </data>
+  <data name="RouteTo" xml:space="preserve">
+    <value>До {0}</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>Открепить активного персонажа</value>
   </data>

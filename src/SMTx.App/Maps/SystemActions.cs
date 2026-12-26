@@ -43,6 +43,9 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
 
     public string WaypointText => For(Strings.AddWaypoint, Strings.AddWaypointFor);
 
+    /// <summary>There are several characters to choose from.</summary>
+    public bool HasSeveral => _live.Characters.Length > 1;
+
     public string ClearText => For(Strings.ClearRoute, Strings.ClearRouteFor);
 
     /// <summary>What <see cref="AvoidCommand"/> would do.</summary>
@@ -105,6 +108,14 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(HasSystem))]
     private void AddWaypointAll() => _travel.Routes.AddStop(System!.Id, all: true);
 
+    /// <summary>Shows the list of characters in the route panel, to send the selected system to some of them.</summary>
+    [RelayCommand(CanExecute = nameof(HasSystem))]
+    private void ChooseCharacters()
+    {
+        _travel.Recipients.IsOpen = true;
+        _navigation.ShowPanel(RouteViewModel.PanelId);
+    }
+
     [RelayCommand(CanExecute = nameof(HasSystem))]
     private void StartRoute() => _travel.Routes.StartAt(System!.Id);
 
@@ -155,9 +166,10 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
         OnPropertyChanged(nameof(DestinationText));
         OnPropertyChanged(nameof(WaypointText));
         OnPropertyChanged(nameof(ClearText));
+        OnPropertyChanged(nameof(HasSeveral));
     }
 
-    private string For(string all, string one) => _live.Characters.Length > 1 && _live.ActiveCharacter is { } character ? Strings.Format(one, character.Name) : all;
+    private string For(string all, string one) => HasSeveral && _live.ActiveCharacter is { } character ? Strings.Format(one, character.Name) : all;
 
     private void OnJumpsChanged()
     {
@@ -185,7 +197,7 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
         OnPropertyChanged(nameof(BookmarkText));
         TellTravel();
         foreach (var command in new IRelayCommand[] { CopyNameCommand, CopyInGameLinkCommand, OpenDotlanCommand, OpenZKillboardCommand, ShowOnMapCommand, ShowInUniverseCommand, ToggleBookmarkCommand,
-            SetDestinationCommand, AddWaypointCommand, SetDestinationAllCommand, AddWaypointAllCommand, StartRouteCommand, AvoidCommand, AvoidConstellationCommand, AvoidRegionCommand, ToggleReachCommand, AddJumpStopCommand })
+            SetDestinationCommand, AddWaypointCommand, SetDestinationAllCommand, AddWaypointAllCommand, ChooseCharactersCommand, StartRouteCommand, AvoidCommand, AvoidConstellationCommand, AvoidRegionCommand, ToggleReachCommand, AddJumpStopCommand })
         {
             command.NotifyCanExecuteChanged();
         }

@@ -2373,6 +2373,24 @@
   <data name="StandingsUnknown" xml:space="preserve">
     <value>{0} はログインしていないため、スタンディングは不明です</value>
   </data>
+  <data name="ChooseCharacters" xml:space="preserve">
+    <value>目的地を設定するキャラクターを選ぶ</value>
+  </data>
+  <data name="ReasonNotAllowed" xml:space="preserve">
+    <value>ログイン時にウェイポイントの設定が許可されていません</value>
+  </data>
+  <data name="ReasonNotSignedIn" xml:space="preserve">
+    <value>ログインしていません</value>
+  </data>
+  <data name="ReasonTurnedOff" xml:space="preserve">
+    <value>ゲーム内へのルート設定がオフになっています</value>
+  </data>
+  <data name="RouteOnlyInApp" xml:space="preserve">
+    <value>ルートはこのアプリ内だけです: {0}</value>
+  </data>
+  <data name="RouteTo" xml:space="preserve">
+    <value>行き先: {0}</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>アクティブなキャラクターの固定を解除</value>
   </data>

@@ -2373,6 +2373,24 @@
   <data name="StandingsUnknown" xml:space="preserve">
     <value>{0}: 로그인하지 않아 스탠딩을 알 수 없습니다</value>
   </data>
+  <data name="ChooseCharacters" xml:space="preserve">
+    <value>목적지를 받을 캐릭터 선택</value>
+  </data>
+  <data name="ReasonNotAllowed" xml:space="preserve">
+    <value>로그인할 때 경유지 설정을 허용하지 않았습니다</value>
+  </data>
+  <data name="ReasonNotSignedIn" xml:space="preserve">
+    <value>로그인하지 않았습니다</value>
+  </data>
+  <data name="ReasonTurnedOff" xml:space="preserve">
+    <value>게임 내 경로 설정이 꺼져 있습니다</value>
+  </data>
+  <data name="RouteOnlyInApp" xml:space="preserve">
+    <value>경로가 이 앱에만 남습니다: {0}</value>
+  </data>
+  <data name="RouteTo" xml:space="preserve">
+    <value>목적지: {0}</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>활성 캐릭터 고정 해제</value>
   </data>

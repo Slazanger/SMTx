@@ -1,6 +1,6 @@
 # Several characters at once: how it works today, and options
 
-Status: option 2 is chosen, see [decision 0014](decisions/0014-characters-by-their-own-facts.md). Slices 1, bridges by alliance, 2, the switch, and 3, whose standings, are built. The active character changes with the EVE window until the player pins one. The other slices are not built, and their questions are open. The rest is as written on 26 December 2026 from the code at commit d7c73dd, before slice 1, and says what was missing then.
+Status: option 2 is chosen, see [decision 0014](decisions/0014-characters-by-their-own-facts.md). Slices 1, bridges by alliance, 2, the switch, 3, whose standings, and 4, send to some, are built. "For all characters" stays as one click. The active character changes with the EVE window until the player pins one. The other slices are not built, and their questions are open. The rest is as written on 26 December 2026 from the code at commit d7c73dd, before slice 1, and says what was missing then.
 
 Examples use invented characters: **Ada**, a main in alliance North; **Bo**, a scout in alliance South; **Cy**, a hauler in a corporation without an alliance.
 
@@ -144,5 +144,5 @@ Each one works end to end and has tests.
 
 - **Danger zone alerts can name the wrong character.** The alert fires because of Bo's zone, but names whoever is nearest, even with their zone off (`AlertEngine.cs:101`, `:111`).
 - **"For all" includes the active character even when they are offline** (`RouteService.cs:211`).
-- **After "for all", only the last character's result can be read** (`GameRoutes.cs:200`). Slice 4 would solve it.
+- **After "for all", only the last character's result can be read** (`GameRoutes.cs:200`). Solved by slice 4.
 - **Routes do not know that most capital ships may no longer use jump bridges**, also since September 2026. No setting says what the player flies through gates.

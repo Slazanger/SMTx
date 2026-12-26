@@ -32,6 +32,7 @@
         </WrapPanel>
         <Expander Header="{x:Static res:Strings.MoreTravel}" HorizontalAlignment="Stretch">
           <WrapPanel ItemSpacing="6" LineSpacing="6">
+            <Button Name="ChooseButton" Content="{x:Static res:Strings.ChooseCharacters}" Command="{Binding Actions.ChooseCharactersCommand}" IsVisible="{Binding Actions.HasSeveral}" />
             <Button Content="{x:Static res:Strings.SetDestinationAll}" Command="{Binding Actions.SetDestinationAllCommand}" />
             <Button Content="{x:Static res:Strings.AddWaypointAll}" Command="{Binding Actions.AddWaypointAllCommand}" />
             <Button Content="{x:Static res:Strings.ClearRouteAll}" Command="{Binding Actions.ClearRouteAllCommand}" />

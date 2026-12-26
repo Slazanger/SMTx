@@ -101,6 +101,12 @@ public sealed class SignInService : IDisposable
     internal IEnumerable<(string Name, EsiSession Session)> Allowing(string scope) => _characters.Values
         .Where(character => !character.IsLost && character.Feed?.Session.Allowed?.Contains(scope) == true).Select(character => (character.Name, character.Feed!.Session));
 
+    /// <summary>A character is signed in, and EVE still accepts it.</summary>
+    internal bool Works(string name) => _characters.Values.Any(character => character.Name == name && !character.IsLost);
+
+    /// <summary>A character did not allow the app something. False while that is not known yet.</summary>
+    internal bool Refuses(string name, string scope) => _characters.Values.Any(character => character.Name == name && character.Feed?.Session.Allowed?.Contains(scope) == false);
+
     /// <summary>Some character is signed in and allowed the app to read its fleet.</summary>
     public bool MayReadFleet => Allowing(Scopes.Fleet).Any();
 

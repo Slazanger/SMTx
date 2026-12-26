@@ -2373,6 +2373,24 @@
   <data name="StandingsUnknown" xml:space="preserve">
     <value>{0} ist nicht angemeldet, daher ist das Ansehen aus dieser Sicht nicht bekannt</value>
   </data>
+  <data name="ChooseCharacters" xml:space="preserve">
+    <value>Auswählen, wer ein Ziel bekommt</value>
+  </data>
+  <data name="ReasonNotAllowed" xml:space="preserve">
+    <value>das Setzen von Wegpunkten wurde bei der Anmeldung nicht erlaubt</value>
+  </data>
+  <data name="ReasonNotSignedIn" xml:space="preserve">
+    <value>nicht angemeldet</value>
+  </data>
+  <data name="ReasonTurnedOff" xml:space="preserve">
+    <value>das Setzen von Routen im Spiel ist ausgeschaltet</value>
+  </data>
+  <data name="RouteOnlyInApp" xml:space="preserve">
+    <value>Routen bleiben in dieser App: {0}</value>
+  </data>
+  <data name="RouteTo" xml:space="preserve">
+    <value>Nach {0}</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>Aktiven Charakter lösen</value>
   </data>

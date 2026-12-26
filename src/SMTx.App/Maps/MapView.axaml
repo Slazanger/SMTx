@@ -96,6 +96,7 @@
           <MenuItem Header="{Binding Actions.WaypointText}" Command="{Binding Actions.AddWaypointCommand}" />
           <MenuItem Header="{Binding Actions.ClearText}" Command="{Binding Actions.ClearRouteCommand}" />
           <MenuItem Header="{x:Static res:Strings.PanelRoute}">
+            <MenuItem Header="{x:Static res:Strings.ChooseCharacters}" Command="{Binding Actions.ChooseCharactersCommand}" IsVisible="{Binding Actions.HasSeveral}" />
             <MenuItem Header="{x:Static res:Strings.SetDestinationAll}" Command="{Binding Actions.SetDestinationAllCommand}" />
             <MenuItem Header="{x:Static res:Strings.AddWaypointAll}" Command="{Binding Actions.AddWaypointAllCommand}" />
             <MenuItem Header="{x:Static res:Strings.ClearRouteAll}" Command="{Binding Actions.ClearRouteAllCommand}" />

@@ -20,6 +20,29 @@
         <Button Content="{x:Static res:Strings.ClearRoute}" Command="{Binding ClearCommand}" />
       </WrapPanel>
       <TextBlock Name="NewsText" Text="{Binding News}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding News, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <Expander Name="RecipientsPart" Header="{x:Static res:Strings.ChooseCharacters}" HorizontalAlignment="Stretch" DataContext="{Binding Recipients}" x:DataType="travel:RecipientsViewModel"
+                IsExpanded="{Binding IsOpen}" IsVisible="{Binding HasSeveral}">
+        <StackPanel Spacing="6">
+          <ItemsControl Name="RecipientList" ItemsSource="{Binding Items}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="travel:RecipientItem">
+                <CheckBox IsChecked="{Binding IsPicked}" AutomationProperties.Name="{Binding Name}">
+                  <StackPanel Margin="0,4">
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Text="{Binding Place}" TextWrapping="Wrap" Opacity="0.7" />
+                    <TextBlock Text="{Binding Way}" TextWrapping="Wrap" IsVisible="{Binding Way, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Text="{Binding Game}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding Game, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  </StackPanel>
+                </CheckBox>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Text="{x:Static res:Strings.AddStopNothing}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !HasSystem}" />
+          <Button Name="SendButton" Command="{Binding SetDestinationCommand}" IsVisible="{Binding HasSystem}"><TextBlock Text="{Binding DestinationText}" TextWrapping="Wrap" /></Button>
+          <Button Name="SendWaypointButton" Command="{Binding AddWaypointCommand}" IsVisible="{Binding HasSystem}"><TextBlock Text="{Binding WaypointText}" TextWrapping="Wrap" /></Button>
+          <Button Name="ClearPickedButton" Command="{Binding ClearCommand}"><TextBlock Text="{x:Static res:Strings.ClearRoute}" TextWrapping="Wrap" /></Button>
+        </StackPanel>
+      </Expander>
       <TextBlock Name="SummaryText" Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding Summary, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Name="BridgeNote" Text="{Binding BridgeNote}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding BridgeNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <StackPanel Spacing="4" IsVisible="{Binding OtherText, Converter={x:Static ObjectConverters.IsNotNull}}">

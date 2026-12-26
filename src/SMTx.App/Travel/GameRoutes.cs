@@ -25,6 +25,10 @@ public sealed class GameRoutes : IDisposable
     private readonly Dictionary<string, CancellationTokenSource> _setting = [];
     private readonly Dictionary<string, ImmutableArray<long>> _set = [];
     private readonly CancellationTokenSource _end = new();
+    private readonly Dictionary<string, string> _news = [];
+
+    // Whom the last change was for.
+    private ImmutableArray<string> _last = [];
 
     public GameRoutes(MapData map, WorldData world, RouteService routes, SignInService signIn, TimeProvider time, Action<Action> onUiThread)
     {
@@ -40,8 +44,8 @@ public sealed class GameRoutes : IDisposable
 
     public event Action? Changed;
 
-    /// <summary>What was done last, or why it was not.</summary>
-    public string? RouteNews { get; private set; }
+    /// <summary>What came of the last change, or why nothing did. A line for each character it was for.</summary>
+    public string? RouteNews => _last.Select(NewsOf).OfType<string>().ToArray() is { Length: > 0 } news ? string.Join('\n', news) : null;
 
     /// <summary>The same for the search for jump bridges.</summary>
     public string? SearchNews { get; private set; }
@@ -53,11 +57,22 @@ public sealed class GameRoutes : IDisposable
 
     public bool CanSearch => _signIn.Allowing(Scopes.SearchStructures).Any() && !IsSearching;
 
+    /// <summary>What came of the last change for one character. Null if nothing did.</summary>
+    public string? NewsOf(string character) => _news.GetValueOrDefault(character);
+
+    /// <summary>Why the routes of a character do not get into the game. Null if they do, or if that is not known yet.</summary>
+    public string? ObstacleFor(string character) => _autopilot is null ? Strings.LensNoInternet
+        : !_signIn.Works(character) ? Strings.ReasonNotSignedIn
+        : _signIn.Refuses(character, Scopes.Waypoints) ? Strings.ReasonNotAllowed
+        : !_routes.Settings.InGame ? Strings.ReasonTurnedOff
+        : null;
+
     /// <summary>Sets the way of the active character in the game now.</summary>
     public void Set()
     {
         if (_routes.Traveller is { } character)
         {
+            _last = [character];
             _ = SetAsync(character, TimeSpan.Zero);
         }
     }
@@ -112,20 +127,24 @@ public sealed class GameRoutes : IDisposable
 
     private void OnPlanned(ImmutableArray<string> characters)
     {
-        if (_routes.Settings.InGame)
+        _last = characters;
+        foreach (string character in characters)
         {
-            foreach (string character in characters)
+            if (_routes.Settings.InGame && !_routes.IsOnlyPlan(character) && MayBeSet(character))
             {
-                if (!_routes.IsOnlyPlan(character))
-                {
-                    _ = SetAsync(character, Calm);
-                }
-                else if (MayBeSet(character) && _routes.HasStops(character))
-                {
-                    Say(Strings.Format(Strings.RouteOnlyPlanned, character));
-                }
+                // What it says now holds until the game answers.
+                _ = SetAsync(character, Calm);
+                continue;
             }
+
+            // A single one sees the reason under the options. Of several, nobody may be left out without a word.
+            Tell(character, !_routes.HasStops(character) || !_routes.Settings.InGame ? null
+                : _routes.IsOnlyPlan(character) && MayBeSet(character) ? Strings.Format(Strings.RouteOnlyPlanned, character)
+                : characters.Length > 1 && ObstacleFor(character) is { } reason ? Strings.Format(Strings.RouteNotSetInGame, character, reason)
+                : null);
         }
+
+        Changed?.Invoke();
     }
 
     // Only for who has a route of this app in the game, and only if that is another one now.
@@ -135,6 +154,7 @@ public sealed class GameRoutes : IDisposable
         {
             foreach (string character in characters.Where(character => !_routes.IsOnlyPlan(character) && _set.ContainsKey(character)))
             {
+                _last = _last.Contains(character) ? _last : _last.Add(character);
                 _ = SetAsync(character, Calm, onlyIfOther: true);
             }
         }
@@ -164,7 +184,13 @@ public sealed class GameRoutes : IDisposable
             // ESI cannot clear a route. One that ends where the character is comes to the same, as in SMT.
             bool hasStops = _routes.HasStops(character);
             var places = hasStops ? RouteText.GameWaypoints(_routes.Find(character), _routes.Settings.EverySystem) : _routes.PlaceOf(character) is { } here ? [here.Value] : [];
-            if (places.IsEmpty || (onlyIfOther && _set.TryGetValue(character, out var set) && set.SequenceEqual(places)))
+            if (places.IsEmpty)
+            {
+                Say(character, null); // the last answer was about another way
+                return;
+            }
+
+            if (onlyIfOther && _set.TryGetValue(character, out var set) && set.SequenceEqual(places))
             {
                 return;
             }
@@ -176,7 +202,7 @@ public sealed class GameRoutes : IDisposable
                 _set[character] = places;
             }
 
-            Say(failed == places.Length ? Strings.Format(Strings.RouteNotSetInGame, character, problem!.Message)
+            Say(character, failed == places.Length ? Strings.Format(Strings.RouteNotSetInGame, character, problem!.Message)
                 : problem is not null ? Strings.Format(Strings.RoutePartlySetInGame, character, failed, problem.Message)
                 : Strings.Format(hasStops ? Strings.RouteSetInGame : Strings.RouteClearedInGame, character));
         }
@@ -186,7 +212,7 @@ public sealed class GameRoutes : IDisposable
         }
         catch (SourceException error)
         {
-            Say(Strings.Format(Strings.RouteNotSetInGame, character, error.Message));
+            Say(character, Strings.Format(Strings.RouteNotSetInGame, character, error.Message));
         }
         finally
         {
@@ -197,9 +223,21 @@ public sealed class GameRoutes : IDisposable
         }
     }
 
-    private void Say(string news) => _onUiThread(() =>
+    private void Tell(string character, string? news)
     {
-        RouteNews = news;
+        if (news is null)
+        {
+            _news.Remove(character);
+        }
+        else
+        {
+            _news[character] = news;
+        }
+    }
+
+    private void Say(string character, string? news) => _onUiThread(() =>
+    {
+        Tell(character, news);
         Changed?.Invoke();
     });
 }

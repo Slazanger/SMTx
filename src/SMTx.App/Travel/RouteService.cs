@@ -98,11 +98,18 @@ public sealed class RouteService : IDisposable
     public void AddStop(SystemId system, bool all = false) => Change(WhoOf(all), plan => AddStop(plan, system));
 
     /// <summary>For one character, active or not.</summary>
-    public void SetDestination(SystemId system, string character) => Change([character], plan => SetDestination(plan, system));
+    public void SetDestination(SystemId system, string character) => SetDestination(system, [character]);
 
-    public void AddStop(SystemId system, string character) => Change([character], plan => AddStop(plan, system));
+    /// <summary>For some characters, whoever is active.</summary>
+    public void SetDestination(SystemId system, ImmutableArray<string> characters) => Change(characters, plan => SetDestination(plan, system));
 
-    public void Clear(string character) => Change([character], Clear);
+    public void AddStop(SystemId system, string character) => AddStop(system, [character]);
+
+    public void AddStop(SystemId system, ImmutableArray<string> characters) => Change(characters, plan => AddStop(plan, system));
+
+    public void Clear(string character) => Clear([character]);
+
+    public void Clear(ImmutableArray<string> characters) => Change(characters, Clear);
 
     public void RemoveStop(int index) => Change([Key], plan =>
     {
@@ -134,6 +141,9 @@ public sealed class RouteService : IDisposable
     /// <summary>Which jump bridges a character may use. Everything is unknown for nobody.</summary>
     public BridgeRights RightsOf(string? character) =>
         character is not null && _live.Characters.FirstOrDefault(other => other.Name == character)?.Id is { } id ? new(_world.AffiliationOf(id), _world.Sovereignty) : BridgeRights.Unknown;
+
+    /// <summary>Where a character still goes, the last one being the destination.</summary>
+    public ImmutableArray<SystemId> StopsOf(string character) => _plans.GetValueOrDefault(character) is { } plan ? [.. plan.Stops] : [];
 
     public bool HasStops(string character) => _plans.GetValueOrDefault(character)?.Stops.Count > 0;
 

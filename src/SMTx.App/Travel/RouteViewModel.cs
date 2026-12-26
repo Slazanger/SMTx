@@ -29,20 +29,27 @@ public sealed partial class RouteViewModel : PanelViewModel
         : base(id)
     {
         (_travel, _routes, _live, _maps, _navigation, _actions) = (travel, travel.Routes, live, maps, navigation, actions);
+        Recipients = new RecipientsViewModel(travel, live, maps, navigation);
         _routes.Changed += Refresh;
         travel.Game.Changed += Refresh;
+        travel.Recipients.Changed += OnRecipientsChanged;
         navigation.SelectionChanged += OnSelectionChanged;
         OnDispose(() =>
         {
             _routes.Changed -= Refresh;
             travel.Game.Changed -= Refresh;
+            travel.Recipients.Changed -= OnRecipientsChanged;
             navigation.SelectionChanged -= OnSelectionChanged;
+            Recipients.Dispose();
         });
         Refresh();
     }
 
     public static PanelInfo Info(TravelService travel, LiveData live, MapWorkspace maps, Navigation navigation, SystemActions actions) => new(
         PanelId, () => Strings.PanelRoute, Icons.Route, id => new RouteViewModel(id, travel, live, maps, navigation, actions));
+
+    /// <summary>Sends a destination to some characters.</summary>
+    public RecipientsViewModel Recipients { get; }
 
     public IReadOnlyList<Choice<RouteMode>> Modes { get; } = TravelText.Modes;
 
@@ -155,7 +162,8 @@ public sealed partial class RouteViewModel : PanelViewModel
 
     public bool CannotSetInGame => !_travel.Game.CanSet;
 
-    public string? News => _travel.Game.RouteNews;
+    /// <summary>What came of the last change in the game. Null while the list of characters says it.</summary>
+    public string? News => Recipients is { IsOpen: true, HasSeveral: true } ? null : _travel.Game.RouteNews;
 
     /// <summary>What <see cref="AddSelectedCommand"/> would do.</summary>
     public string AddText => Selected is { } system ? Strings.Format(Strings.AddStopNamed, _maps.Name(system.Id)) : Strings.AddStopNothing;
@@ -185,6 +193,8 @@ public sealed partial class RouteViewModel : PanelViewModel
     private Task Copy() => _actions.CopyAsync(RouteText.InGame(_routes.Route, _maps.Data), Strings.PanelRoute);
 
     private int DangersOn(Route route) => route.Steps.Count(step => step.By is { } link && _routes.Dangers.Of(link).Kinds != DangerKinds.None);
+
+    private void OnRecipientsChanged() => OnPropertyChanged(nameof(News));
 
     private void OnSelectionChanged()
     {
