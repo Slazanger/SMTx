@@ -1,5 +1,5 @@
 <!-- Parts of Graphite that panels, lists of events and toolbars are made of. A control gets them through its class. -->
-<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:events="using:SMTx.App.Events">
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:app="using:SMTx.App" xmlns:events="using:SMTx.App.Events">
   <!-- Panels with events, and what they leave out when they are narrow -->
   <Style Selector=":is(events|EventPanelView)">
     <Setter Property="Background" Value="{DynamicResource GraphiteBackground}" />
@@ -117,6 +117,59 @@
     <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
     <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBorder}" />
   </Style>
+
+  <!-- A menu and its submenus. The icon of an item is the path data of one of Icons. The theme sets the rest, such as keys, touch and room on the screen. -->
+  <Style Selector="MenuFlyoutPresenter.graphite">
+    <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBorder}" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="MinWidth" Value="220" />
+    <Setter Property="MaxWidth" Value="340" />
+    <!-- So that long texts wrap -->
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+  </Style>
+  <Style Selector="MenuFlyoutPresenter.graphite MenuItem /template/ Popup#PART_Popup > Border">
+    <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBorder}" />
+    <Setter Property="CornerRadius" Value="5" />
+    <Setter Property="MinWidth" Value="160" />
+    <Setter Property="MaxWidth" Value="340" />
+  </Style>
+  <Style Selector="MenuFlyoutPresenter.graphite MenuItem">
+    <Setter Property="MinHeight" Value="26" />
+    <Setter Property="Padding" Value="10,3" />
+  </Style>
+  <Style Selector="MenuFlyoutPresenter.graphite MenuItem /template/ ContentPresenter#PART_HeaderPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteText}" /></Style>
+  <Style Selector="MenuFlyoutPresenter.graphite MenuItem AccessText"><Setter Property="TextWrapping" Value="Wrap" /></Style>
+  <Style Selector="MenuFlyoutPresenter.graphite MenuItem /template/ Path#PART_ChevronPath"><Setter Property="Fill" Value="{DynamicResource GraphiteSecondaryText}" /></Style>
+  <Style Selector="MenuFlyoutPresenter.graphite MenuItem /template/ ContentControl#PART_IconPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="ContentControl">
+        <PathIcon Width="14" Height="14" Data="{TemplateBinding Content, Converter={x:Static app:Converters.Icon}}" Foreground="{TemplateBinding Foreground}" />
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="MenuFlyoutPresenter.graphite MenuItem:selected /template/ Border#PART_LayoutRoot"><Setter Property="Background" Value="{DynamicResource GraphiteHover}" /></Style>
+  <Style Selector="MenuFlyoutPresenter.graphite MenuItem:selected /template/ ContentControl#PART_IconPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteAccent}" /></Style>
+  <Style Selector="MenuFlyoutPresenter.graphite MenuItem:open /template/ Border#PART_LayoutRoot, MenuFlyoutPresenter.graphite MenuItem:pressed /template/ Border#PART_LayoutRoot:pointerover">
+    <Setter Property="Background" Value="{DynamicResource GraphiteSelected}" />
+  </Style>
+  <Style Selector="MenuFlyoutPresenter.graphite MenuItem:disabled /template/ ContentPresenter#PART_HeaderPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteMutedText}" /></Style>
+  <Style Selector="MenuFlyoutPresenter.graphite MenuItem:disabled /template/ ContentControl#PART_IconPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteMutedText}" /></Style>
+  <Style Selector="MenuFlyoutPresenter.graphite Separator">
+    <Setter Property="Background" Value="{DynamicResource GraphiteBorder}" />
+    <Setter Property="Margin" Value="0,2" />
+  </Style>
+  <!-- What the menu is about. It is disabled, so that neither the pointer nor the keys stop there. -->
+  <Style Selector="MenuFlyoutPresenter.graphite MenuItem.heading">
+    <Setter Property="Padding" Value="10,5" />
+    <Setter Property="Margin" Value="0,0,0,2" />
+  </Style>
+  <!-- It has no arrow, so it can use the room for that -->
+  <Style Selector="MenuFlyoutPresenter.graphite MenuItem.heading /template/ ContentPresenter#PART_HeaderPresenter"><Setter Property="Grid.ColumnSpan" Value="3" /></Style>
+  <Style Selector="MenuFlyoutPresenter.graphite MenuItem.heading:disabled /template/ Border#PART_LayoutRoot"><Setter Property="Background" Value="{DynamicResource GraphiteElevated}" /></Style>
+  <Style Selector="MenuFlyoutPresenter.graphite MenuItem.heading:disabled /template/ ContentPresenter#PART_HeaderPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteText}" /></Style>
 
   <!-- Choices in a toolbar -->
   <Style Selector="ComboBox.tool">

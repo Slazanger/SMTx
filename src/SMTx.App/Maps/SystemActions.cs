@@ -1,11 +1,14 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SkiaSharp;
+using SMTx.App.Details;
 using SMTx.App.Live;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.Travel;
 using SMTx.App.World;
 using SMTx.Core.Maps;
+using SMTx.Map;
 
 namespace SMTx.App.Maps;
 
@@ -34,6 +37,26 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
 
     /// <summary>The name of the selected system, or an empty text.</summary>
     public string Name => System?.Name.In(_maps.Language) ?? "";
+
+    public string Security => System?.Security.ToShortText() ?? "";
+
+    public SKColor SecurityColour => System is { } system ? MapTheme.Of(system.Security, _settings.Current.MapOptions) : default;
+
+    public SKColor SecurityTextColour => MapTheme.TextOn(SecurityColour);
+
+    /// <summary>The kind of security, the constellation and the region.</summary>
+    public string Place => System is { } system ? $"{WorldText.Of(system.Security.Class)} · {_maps.Data[system.Constellation].Name.In(_maps.Language)} · {_maps.Data[system.Region].Name.In(_maps.Language)}" : "";
+
+    /// <summary>Who the commands for one character are for, if there are several, and how many jumps they are away, if that is known. Null if neither is there to say.</summary>
+    public string? Traveller
+    {
+        get
+        {
+            string? jumps = System is { } system && _live.JumpsBetween(_live.ActiveCharacter?.System, system.Id) is { } count ? Strings.Format(Strings.JumpsShort, count) : null;
+            string? name = HasSeveral ? _live.ActiveCharacter?.Name : null;
+            return name is null ? jumps : jumps is null ? name : $"{name} · {jumps}";
+        }
+    }
 
     /// <summary>What <see cref="ToggleBookmarkCommand"/> would do.</summary>
     public string BookmarkText => System is { } system && _settings.Find(system.Id) is not null ? Strings.RemoveBookmark : Strings.AddBookmark;
@@ -97,6 +120,10 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
 
     [RelayCommand(CanExecute = nameof(HasSystem))]
     private void ShowRegion() => _navigation.ShowRegion(System!.Region);
+
+    /// <summary>Brings the panel about the selected system to the front.</summary>
+    [RelayCommand(CanExecute = nameof(HasSystem))]
+    private void ShowDetails() => _navigation.ShowPanel(DetailsViewModel.PanelId);
 
     [RelayCommand(CanExecute = nameof(HasSystem))]
     private void ToggleBookmark()
@@ -182,6 +209,14 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
         OnPropertyChanged(nameof(WaypointText));
         OnPropertyChanged(nameof(ClearText));
         OnPropertyChanged(nameof(HasSeveral));
+        OnPropertyChanged(nameof(Traveller));
+    }
+
+    private void TellSecurity()
+    {
+        OnPropertyChanged(nameof(Security));
+        OnPropertyChanged(nameof(SecurityColour));
+        OnPropertyChanged(nameof(SecurityTextColour));
     }
 
     private string For(string all, string one) => HasSeveral && _live.ActiveCharacter is { } character ? Strings.Format(one, character.Name) : all;
@@ -196,6 +231,7 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
     private void OnSettingsChanged(AppSettings before)
     {
         OnPropertyChanged(nameof(BookmarkText));
+        TellSecurity();
         TellTravel();
     }
 
@@ -214,9 +250,12 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
     private void OnSelectionChanged()
     {
         OnPropertyChanged(nameof(Name));
+        OnPropertyChanged(nameof(Place));
+        OnPropertyChanged(nameof(Traveller));
         OnPropertyChanged(nameof(BookmarkText));
+        TellSecurity();
         TellTravel();
-        foreach (var command in new IRelayCommand[] { CopyNameCommand, CopyInGameLinkCommand, OpenDotlanCommand, OpenZKillboardCommand, ShowOnMapCommand, ShowInUniverseCommand, ShowConstellationCommand, ShowRegionCommand, ToggleBookmarkCommand,
+        foreach (var command in new IRelayCommand[] { CopyNameCommand, CopyInGameLinkCommand, OpenDotlanCommand, OpenZKillboardCommand, ShowOnMapCommand, ShowInUniverseCommand, ShowConstellationCommand, ShowRegionCommand, ShowDetailsCommand, ToggleBookmarkCommand,
             SetDestinationCommand, AddWaypointCommand, SetDestinationAllCommand, AddWaypointAllCommand, ChooseCharactersCommand, StartRouteCommand, AvoidCommand, AvoidConstellationCommand, AvoidRegionCommand, ToggleReachCommand, AddJumpStopCommand })
         {
             command.NotifyCanExecuteChanged();

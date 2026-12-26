@@ -2709,6 +2709,30 @@
   <data name="SystemsHeld" xml:space="preserve">
     <value>Систем с владельцем: {0} из {1}</value>
   </data>
+  <data name="ShowSystemDetails" xml:space="preserve">
+    <value>Показать сведения о системе</value>
+  </data>
+  <data name="ShowIn" xml:space="preserve">
+    <value>Где показать</value>
+  </data>
+  <data name="Universe" xml:space="preserve">
+    <value>Вселенная</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="SystemName" xml:space="preserve">
+    <value>Название системы</value>
+  </data>
+  <data name="InGameLink" xml:space="preserve">
+    <value>Игровая ссылка</value>
+  </data>
+  <data name="OpenExternally" xml:space="preserve">
+    <value>Открыть на другом сайте</value>
+  </data>
+  <data name="Dotlan" xml:space="preserve">
+    <value>Dotlan</value>
+  </data>
   <data name="TabNavigation" xml:space="preserve">
     <value>Навигация</value>
   </data>

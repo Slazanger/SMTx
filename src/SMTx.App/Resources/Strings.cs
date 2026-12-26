@@ -193,6 +193,22 @@ public static class Strings
 
     public static string OpenZKillboard => Get();
 
+    public static string ShowSystemDetails => Get();
+
+    public static string ShowIn => Get();
+
+    public static string Universe => Get();
+
+    public static string Copy => Get();
+
+    public static string SystemName => Get();
+
+    public static string InGameLink => Get();
+
+    public static string OpenExternally => Get();
+
+    public static string Dotlan => Get();
+
     public static string ShowInUniverse => Get();
 
     public static string ShowOnMap => Get();

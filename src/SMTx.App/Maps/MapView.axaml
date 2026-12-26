@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:maps="using:SMTx.App.Maps"
+             xmlns:panels="using:SMTx.App.Panels"
              xmlns:prefs="using:SMTx.App.Options"
              xmlns:app="using:SMTx.App"
              xmlns:res="using:SMTx.App.Resources"
@@ -84,37 +85,61 @@
     </WrapPanel>
     <maps:MapControl Name="Map" Navigator="{Binding Navigator}" MapTheme="{Binding Theme}">
       <maps:MapControl.ContextFlyout>
-        <MenuFlyout Placement="Pointer">
-          <MenuItem Header="{Binding Actions.Name}" IsEnabled="False" />
+        <MenuFlyout Placement="Pointer" FlyoutPresenterClasses="graphite">
+          <MenuItem Name="SystemHeading" Classes="heading" IsEnabled="False" AutomationProperties.Name="{Binding Actions.Name}">
+            <MenuItem.Header>
+              <StackPanel Spacing="1">
+                <WrapPanel ItemSpacing="6">
+                  <TextBlock Text="{Binding Actions.Name}" Classes="title" VerticalAlignment="Center" TextWrapping="Wrap" />
+                  <Border Background="{Binding Actions.SecurityColour, Converter={x:Static app:Converters.Brush}}" CornerRadius="3" Padding="4,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Actions.Security}" Classes="small" Foreground="{Binding Actions.SecurityTextColour, Converter={x:Static app:Converters.Brush}}" FontWeight="SemiBold" />
+                  </Border>
+                  <TextBlock Name="TravellerText" Text="{Binding Actions.Traveller}" Classes="small secondary" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding Actions.Traveller, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </WrapPanel>
+                <TextBlock Name="PlaceText" Text="{Binding Actions.Place}" Classes="small secondary" TextWrapping="Wrap" />
+              </StackPanel>
+            </MenuItem.Header>
+          </MenuItem>
+          <!-- For the character in the heading -->
+          <MenuItem Header="{x:Static res:Strings.SetDestination}" Icon="{x:Static panels:Icons.Destination}" Command="{Binding Actions.SetDestinationCommand}" />
+          <MenuItem Header="{x:Static res:Strings.AddWaypoint}" Icon="{x:Static panels:Icons.Add}" Command="{Binding Actions.AddWaypointCommand}" />
+          <MenuItem Header="{x:Static res:Strings.ShowSystemDetails}" Icon="{x:Static panels:Icons.Details}" Command="{Binding Actions.ShowDetailsCommand}" />
+          <MenuItem Header="{Binding Actions.BookmarkText}" Icon="{x:Static panels:Icons.Bookmarks}" Command="{Binding Actions.ToggleBookmarkCommand}" />
           <Separator />
-          <MenuItem Header="{x:Static res:Strings.CopyName}" Command="{Binding Actions.CopyNameCommand}" />
-          <MenuItem Header="{x:Static res:Strings.CopyInGameLink}" ToolTip.Tip="{x:Static res:Strings.CopyInGameLinkHint}" Command="{Binding Actions.CopyInGameLinkCommand}" />
-          <Separator />
-          <MenuItem Header="{x:Static res:Strings.OpenDotlan}" Command="{Binding Actions.OpenDotlanCommand}" />
-          <MenuItem Header="{x:Static res:Strings.OpenZKillboard}" Command="{Binding Actions.OpenZKillboardCommand}" />
-          <Separator />
-          <MenuItem Header="{Binding Actions.DestinationText}" Command="{Binding Actions.SetDestinationCommand}" />
-          <MenuItem Header="{Binding Actions.WaypointText}" Command="{Binding Actions.AddWaypointCommand}" />
-          <MenuItem Header="{Binding Actions.ClearText}" Command="{Binding Actions.ClearRouteCommand}" />
-          <MenuItem Header="{x:Static res:Strings.PanelRoute}">
-            <MenuItem Header="{x:Static res:Strings.ChooseCharacters}" Command="{Binding Actions.ChooseCharactersCommand}" IsVisible="{Binding Actions.HasSeveral}" />
-            <MenuItem Header="{x:Static res:Strings.SetDestinationAll}" Command="{Binding Actions.SetDestinationAllCommand}" />
-            <MenuItem Header="{x:Static res:Strings.AddWaypointAll}" Command="{Binding Actions.AddWaypointAllCommand}" />
-            <MenuItem Header="{x:Static res:Strings.ClearRouteAll}" Command="{Binding Actions.ClearRouteAllCommand}" />
-            <MenuItem Header="{x:Static res:Strings.StartRoute}" Command="{Binding Actions.StartRouteCommand}" />
+          <MenuItem Header="{x:Static res:Strings.PanelRoute}" Icon="{x:Static panels:Icons.Route}">
+            <MenuItem Header="{x:Static res:Strings.ClearRoute}" Icon="{x:Static panels:Icons.Cross}" Command="{Binding Actions.ClearRouteCommand}" />
+            <MenuItem Header="{x:Static res:Strings.StartRoute}" Icon="{x:Static panels:Icons.Start}" Command="{Binding Actions.StartRouteCommand}" />
             <Separator />
-            <MenuItem Header="{Binding Actions.AvoidText}" Command="{Binding Actions.AvoidCommand}" />
-            <MenuItem Header="{Binding Actions.AvoidConstellationText}" Command="{Binding Actions.AvoidConstellationCommand}" />
-            <MenuItem Header="{Binding Actions.AvoidRegionText}" Command="{Binding Actions.AvoidRegionCommand}" />
+            <MenuItem Header="{Binding Actions.AvoidText}" Icon="{x:Static panels:Icons.Avoid}" Command="{Binding Actions.AvoidCommand}" />
+            <MenuItem Header="{Binding Actions.AvoidConstellationText}" Icon="{x:Static panels:Icons.Avoid}" Command="{Binding Actions.AvoidConstellationCommand}" />
+            <MenuItem Header="{Binding Actions.AvoidRegionText}" Icon="{x:Static panels:Icons.Avoid}" Command="{Binding Actions.AvoidRegionCommand}" />
+            <Separator IsVisible="{Binding Actions.HasSeveral}" />
+            <!-- With one character these would do the same as the others. -->
+            <MenuItem Name="SeveralItem" Header="{x:Static res:Strings.SeveralCharacters}" Icon="{x:Static panels:Icons.Characters}" IsVisible="{Binding Actions.HasSeveral}">
+              <MenuItem Header="{x:Static res:Strings.ChooseCharacters}" Icon="{x:Static panels:Icons.Local}" Command="{Binding Actions.ChooseCharactersCommand}" />
+              <MenuItem Header="{x:Static res:Strings.SetDestinationAll}" Icon="{x:Static panels:Icons.Destination}" Command="{Binding Actions.SetDestinationAllCommand}" />
+              <MenuItem Header="{x:Static res:Strings.AddWaypointAll}" Icon="{x:Static panels:Icons.Add}" Command="{Binding Actions.AddWaypointAllCommand}" />
+              <MenuItem Header="{x:Static res:Strings.ClearRouteAll}" Icon="{x:Static panels:Icons.Cross}" Command="{Binding Actions.ClearRouteAllCommand}" />
+            </MenuItem>
           </MenuItem>
-          <MenuItem Header="{x:Static res:Strings.PanelJumps}">
-            <MenuItem Header="{Binding Actions.ReachText}" Command="{Binding Actions.ToggleReachCommand}" />
-            <MenuItem Header="{x:Static res:Strings.AddJumpStop}" Command="{Binding Actions.AddJumpStopCommand}" />
+          <MenuItem Header="{x:Static res:Strings.PanelJumps}" Icon="{x:Static panels:Icons.Jumps}">
+            <MenuItem Header="{Binding Actions.ReachText}" Icon="{x:Static panels:Icons.Highlight}" Command="{Binding Actions.ToggleReachCommand}" />
+            <MenuItem Header="{x:Static res:Strings.AddJumpStop}" Icon="{x:Static panels:Icons.Add}" Command="{Binding Actions.AddJumpStopCommand}" />
           </MenuItem>
-          <Separator />
-          <MenuItem Header="{Binding Actions.BookmarkText}" Command="{Binding Actions.ToggleBookmarkCommand}" />
-          <MenuItem Header="{x:Static res:Strings.ShowOnMap}" Command="{Binding Actions.ShowOnMapCommand}" />
-          <MenuItem Header="{x:Static res:Strings.ShowInUniverse}" Command="{Binding Actions.ShowInUniverseCommand}" />
+          <MenuItem Header="{x:Static res:Strings.ShowIn}" Icon="{x:Static panels:Icons.Map}">
+            <MenuItem Header="{x:Static res:Strings.PanelMap}" Icon="{x:Static panels:Icons.Locate}" Command="{Binding Actions.ShowOnMapCommand}" />
+            <MenuItem Header="{x:Static res:Strings.Constellation}" Icon="{x:Static panels:Icons.Constellation}" Command="{Binding Actions.ShowConstellationCommand}" />
+            <MenuItem Header="{x:Static res:Strings.Region}" Icon="{x:Static panels:Icons.Regions}" Command="{Binding Actions.ShowRegionCommand}" />
+            <MenuItem Header="{x:Static res:Strings.Universe}" Icon="{x:Static panels:Icons.Universe}" Command="{Binding Actions.ShowInUniverseCommand}" />
+          </MenuItem>
+          <MenuItem Header="{x:Static res:Strings.Copy}" Icon="{x:Static panels:Icons.Copy}">
+            <MenuItem Header="{x:Static res:Strings.SystemName}" Icon="{x:Static panels:Icons.System}" Command="{Binding Actions.CopyNameCommand}" />
+            <MenuItem Header="{x:Static res:Strings.InGameLink}" Icon="{x:Static panels:Icons.Message}" Command="{Binding Actions.CopyInGameLinkCommand}" ToolTip.Tip="{x:Static res:Strings.CopyInGameLinkHint}" />
+          </MenuItem>
+          <MenuItem Header="{x:Static res:Strings.OpenExternally}" Icon="{x:Static panels:Icons.OpenLink}">
+            <MenuItem Header="{x:Static res:Strings.Dotlan}" Icon="{x:Static panels:Icons.Map}" Command="{Binding Actions.OpenDotlanCommand}" />
+            <MenuItem Header="{x:Static res:Strings.SourceKills}" Icon="{x:Static panels:Icons.Kills}" Command="{Binding Actions.OpenZKillboardCommand}" />
+          </MenuItem>
         </MenuFlyout>
       </maps:MapControl.ContextFlyout>
     </maps:MapControl>

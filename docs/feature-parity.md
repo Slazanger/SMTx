@@ -20,7 +20,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | System details: everything about the selected system, in a panel with tabs for an overview, navigation, activity and details (SMT has a popup) | 1, grows with each phase | done for phase 1 |
 | Marker for blue A0 stars | 1 | done: from CCP's export, which gives the same systems as SMT's list |
 | Map legend | 6 | done: a button on each map explains its lens, its background, and the markers and colours in use |
-| Right-click menu: copy name, in-game link, Dotlan, zKillboard, show in universe | 1 | done: also selects the system |
+| Right-click menu: copy name, in-game link, Dotlan, zKillboard, show in universe | 1 | done: also selects the system. It says where the system is and how far, and has the rest of what can be done with it in submenus |
 | Custom colour schemes | 1 | done: several of the player's own |
 | **Characters and intel** | | |
 | Characters and location from Local chat logs | 2 | done. Online means an open EVE window on Windows, and a log written in the last hour elsewhere |

@@ -2709,6 +2709,30 @@
   <data name="SystemsHeld" xml:space="preserve">
     <value>Systèmes détenus : {0} sur {1}</value>
   </data>
+  <data name="ShowSystemDetails" xml:space="preserve">
+    <value>Afficher les détails du système</value>
+  </data>
+  <data name="ShowIn" xml:space="preserve">
+    <value>Afficher dans</value>
+  </data>
+  <data name="Universe" xml:space="preserve">
+    <value>Univers</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Copier</value>
+  </data>
+  <data name="SystemName" xml:space="preserve">
+    <value>Nom du système</value>
+  </data>
+  <data name="InGameLink" xml:space="preserve">
+    <value>Lien du jeu</value>
+  </data>
+  <data name="OpenExternally" xml:space="preserve">
+    <value>Ouvrir sur un autre site</value>
+  </data>
+  <data name="Dotlan" xml:space="preserve">
+    <value>Dotlan</value>
+  </data>
   <data name="TabNavigation" xml:space="preserve">
     <value>Navigation</value>
   </data>

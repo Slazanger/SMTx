@@ -55,6 +55,8 @@ public static class Icons
     public const string Expand = "M8 3 L17 12 L8 21 L6 19 L13 12 L6 5 Z";
     public const string Collapse = "M5 7 L12 14 L19 7 L21 9 L12 18 L3 9 Z";
 
+    public const string Universe = "M12 2 A10 10 0 1 1 11.99 2 Z M12 4 A8 8 0 1 0 12.01 4 Z M12 7 A5 5 0 1 1 11.99 7 Z M12 9 A3 3 0 1 0 12.01 9 Z";
+
     // What the system panel does.
     public const string BookmarkNone = "M5 2 H19 V22 L12 16.5 L5 22 Z M7 4 V18 L12 14 L17 18 V4 Z";
     public const string More = "M5 9.8 A2.2 2.2 0 1 1 4.99 9.8 Z M12 9.8 A2.2 2.2 0 1 1 11.99 9.8 Z M19 9.8 A2.2 2.2 0 1 1 18.99 9.8 Z";

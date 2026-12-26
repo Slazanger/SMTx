@@ -2709,6 +2709,30 @@
   <data name="SystemsHeld" xml:space="preserve">
     <value>보유된 항성계: {1} 중 {0}</value>
   </data>
+  <data name="ShowSystemDetails" xml:space="preserve">
+    <value>항성계 정보 보기</value>
+  </data>
+  <data name="ShowIn" xml:space="preserve">
+    <value>표시 위치</value>
+  </data>
+  <data name="Universe" xml:space="preserve">
+    <value>우주 지도</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>복사</value>
+  </data>
+  <data name="SystemName" xml:space="preserve">
+    <value>항성계 이름</value>
+  </data>
+  <data name="InGameLink" xml:space="preserve">
+    <value>게임 내 링크</value>
+  </data>
+  <data name="OpenExternally" xml:space="preserve">
+    <value>외부 사이트에서 열기</value>
+  </data>
+  <data name="Dotlan" xml:space="preserve">
+    <value>Dotlan</value>
+  </data>
   <data name="TabNavigation" xml:space="preserve">
     <value>내비게이션</value>
   </data>
