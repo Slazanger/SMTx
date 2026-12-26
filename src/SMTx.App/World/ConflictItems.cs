@@ -217,9 +217,13 @@ public sealed class ContestedItem(WarSystem system, string faction) : ConflictIt
 public sealed record MilitiaFacts(FactionId Faction, string Name, int Count, int Frontline, int Taken, SystemId Hardest);
 
 /// <param name="show">Goes to the most contested of their systems.</param>
-public sealed class MilitiaItem(MilitiaFacts facts, ICommand show)
+public sealed partial class MilitiaItem(MilitiaFacts facts, ICommand show) : ObservableObject
 {
     public MilitiaFacts Facts { get; } = facts;
+
+    /// <summary>An image file, or null while there is none.</summary>
+    [ObservableProperty]
+    public partial byte[]? Logo { get; set; }
 
     public ICommand Show { get; } = show;
 

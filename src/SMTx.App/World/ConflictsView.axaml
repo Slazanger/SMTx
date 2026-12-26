@@ -170,8 +170,17 @@
                 <Button Classes="row" Command="{Binding Show}" ToolTip.Tip="{Binding Summary}" ToolTip.ShowDelay="700" AutomationProperties.Name="{Binding Summary}" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
                   <Border Classes="edge" Padding="9,5,8,5" BorderBrush="{Binding Colour, Converter={x:Static app:Converters.Brush}}">
                     <StackPanel Spacing="2">
-                      <TextBlock FontWeight="SemiBold" Text="{Binding Facts.Name}" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Classes="small" Text="{Binding Systems}" TextTrimming="CharacterEllipsis" />
+                      <DockPanel HorizontalSpacing="8">
+                        <!-- Beside the name, which says it all, so it has no text of its own. The icon keeps the place until the logo is there. -->
+                        <Panel DockPanel.Dock="Left" Width="32" Height="32" VerticalAlignment="Center">
+                          <PathIcon Width="16" Height="16" Foreground="{DynamicResource GraphiteMutedText}" Data="{Binding Source={x:Static panels:Icons.Conflicts}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding Logo, Converter={x:Static ObjectConverters.IsNull}}" />
+                          <Image Source="{Binding Logo, Converter={x:Static app:Converters.Image}}" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                        </Panel>
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                          <TextBlock FontWeight="SemiBold" Text="{Binding Facts.Name}" TextTrimming="CharacterEllipsis" />
+                          <TextBlock Classes="small" Text="{Binding Systems}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                      </DockPanel>
                       <WrapPanel ItemSpacing="8">
                         <TextBlock Classes="muted" Text="{Binding Frontline}" TextTrimming="CharacterEllipsis" />
                         <TextBlock Classes="muted" Text="{Binding Taken}" TextTrimming="CharacterEllipsis" />

@@ -412,6 +412,11 @@ public sealed partial class ConflictsViewModel : PanelViewModel
     /// <summary>Only what is new is made again.</summary>
     private void Refresh(WorldParts parts)
     {
+        if (IsShown && parts.HasFlag(WorldParts.Names))
+        {
+            FindLogos();
+        }
+
         if (!IsShown || (parts & Parts) == 0)
         {
             return;
@@ -459,9 +464,19 @@ public sealed partial class ConflictsViewModel : PanelViewModel
         }
 
         _contested = KeepItems(_contested, war.Where(system => system.Points > 0).OrderByDescending(system => system.Progress).ThenBy(system => system.System.Value).Select(Make));
+        FindLogos();
         NoWar = Militias.Count > 0 ? null : Missing(_world.War is null);
         MakeFactionChoices();
         FilterContested();
+    }
+
+    /// <summary>They are asked for as soon as the factions are known, so that changing the tab asks for nothing.</summary>
+    private void FindLogos()
+    {
+        foreach (var militia in Militias)
+        {
+            militia.Logo = _world.LogoOf(militia.Facts.Faction);
+        }
     }
 
     private void TellTime()

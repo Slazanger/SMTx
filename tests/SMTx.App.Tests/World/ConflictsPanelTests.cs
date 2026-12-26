@@ -219,6 +219,30 @@ public sealed class ConflictsPanelTests
         void In(ContestedOrder order) => panel.ContestedBy = panel.ContestedOrders.Single(choice => choice.Value == order);
     }
 
+    [AvaloniaFact]
+    public void Factions_have_their_logos_without_a_new_list()
+    {
+        byte[] flag = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
+        var app = new TestApp(web: _web);
+        PutWar(app, 40);
+        string address = $"/corporations/{FactionWar.Gallente}/logo";
+        _web.Put(address + "?size=64", _ => new(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(flag) });
+        var panel = Open(app);
+        var before = panel.Militias;
+        app.Time.Advance(2);
+        Assert.Same(before, panel.Militias);
+        Assert.Equal(1, _web.Count(address));
+        Assert.All(panel.Militias, militia => Assert.Equal(militia.Facts.Faction == FactionWar.Gallente ? flag : null, militia.Logo));
+
+        panel.Tab = ConflictTab.War;
+        var window = new Window { Width = 420, Height = 400, Content = new ConflictsView { DataContext = panel } };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var images = window.GetVisualDescendants().OfType<Image>().Where(image => image.IsEffectivelyVisible).ToList();
+        Assert.Equal(panel.Militias.Select(militia => militia.Logo is not null), images.Select(image => image.Source is not null));
+        window.Close();
+    }
+
     [Fact]
     public void News_of_one_kind_leaves_the_others_alone()
     {
