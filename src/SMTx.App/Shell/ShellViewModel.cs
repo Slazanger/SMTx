@@ -43,7 +43,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         bool hasLogs = platform.Device.HasFlag(Capabilities.ClientLogs);
         Sources = new SourcesViewModel(live, world, signIn, hasLogs, OpenSetup, () => navigation.ShowPanel(CharactersViewModel.PanelId), text => Notice = text);
         Rewind = new RewindViewModel(situation, live);
-        var actions = _actions = new SystemActions(maps, travel, navigation, settings, services, text => Notice = text);
+        Switch = new CharacterSwitchViewModel(live, maps, settings);
+        var actions = _actions = new SystemActions(maps, live, travel, navigation, settings, services, text => Notice = text);
         Panels = new PanelSet(
             [
                 MapViewModel.Info(maps, live, world, situation, actions, settings, hasLogs),
@@ -84,11 +85,13 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             .. MapViewModel.Grounds.Select(ground => new AppCommand(Strings.Format(Strings.ShowGround, ground.Name), () => SwitchGround(ground.Value))),
             .. navigation.Selected is null ? Array.Empty<AppCommand>() :
             [
-                new($"{Strings.SetDestination}: {actions.Name}", () => actions.SetDestinationCommand.Execute(null)),
-                new($"{Strings.AddWaypoint}: {actions.Name}", () => actions.AddWaypointCommand.Execute(null)),
+                new($"{actions.DestinationText}: {actions.Name}", () => actions.SetDestinationCommand.Execute(null)),
+                new($"{actions.WaypointText}: {actions.Name}", () => actions.AddWaypointCommand.Execute(null)),
             ],
+            .. Switch.Choices.Where(choice => !choice.IsActive).Select(choice => new AppCommand(Strings.Format(Strings.SwitchTo, choice.Name), () => choice.PickCommand.Execute(null))),
+            .. !Switch.HasActive ? Array.Empty<AppCommand>() : [new(Switch.HasPin ? Strings.Unpin : Switch.PinText, () => Switch.HasPin = !Switch.HasPin)],
             new(Strings.PasteClipboard, () => _ = scans.PasteAsync()),
-            new(Strings.ClearRoute, () => travel.Routes.Clear()),
+            new(actions.ClearText, () => travel.Routes.Clear()),
             new(Strings.Rewind, () => Rewind.ToggleCommand.Execute(null)),
             .. overlays is null ? Array.Empty<AppCommand>() : [new(Strings.OverlayToggle, ToggleOverlay), new(Strings.OverlayThrough, ToggleClickThrough)],
             new(Strings.NewMap, NewMap),
@@ -164,6 +167,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>The last hour, to look at again.</summary>
     public RewindViewModel Rewind { get; }
 
+    /// <summary>Who the active character is.</summary>
+    public CharacterSwitchViewModel Switch { get; }
+
     /// <summary>How the sources of live data are doing.</summary>
     public SourcesViewModel Sources { get; }
 
@@ -203,6 +209,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Panels.Dispose();
         Sources.Dispose();
         Rewind.Dispose();
+        Switch.Dispose();
         Update.Dispose();
         _actions.Dispose();
         if (_overlays is not null)

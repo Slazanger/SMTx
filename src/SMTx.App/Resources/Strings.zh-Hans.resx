@@ -2352,4 +2352,31 @@
   <data name="RouteBridgesRefused" xml:space="preserve">
     <value>{0}无法使用{2}座跳桥中的{1}座，因为其联盟不拥有这些星系的主权。路线不会使用它们。</value>
   </data>
+  <data name="Pinned" xml:space="preserve">
+    <value>已固定</value>
+  </data>
+  <data name="PinCharacter" xml:space="preserve">
+    <value>无论使用哪个EVE窗口，重启后也保持{0}</value>
+  </data>
+  <data name="PinnedHint" xml:space="preserve">
+    <value>{0}已固定，将保持为当前角色。</value>
+  </data>
+  <data name="SwitchHint" xml:space="preserve">
+    <value>点击可切换或固定。</value>
+  </data>
+  <data name="SwitchTo" xml:space="preserve">
+    <value>切换到{0}</value>
+  </data>
+  <data name="Unpin" xml:space="preserve">
+    <value>取消固定当前角色</value>
+  </data>
+  <data name="SetDestinationFor" xml:space="preserve">
+    <value>为{0}设为目的地</value>
+  </data>
+  <data name="AddWaypointFor" xml:space="preserve">
+    <value>为{0}添加路径点</value>
+  </data>
+  <data name="ClearRouteFor" xml:space="preserve">
+    <value>清除{0}的路线</value>
+  </data>
 </root>

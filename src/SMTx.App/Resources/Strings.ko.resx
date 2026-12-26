@@ -2352,4 +2352,31 @@
   <data name="RouteBridgesRefused" xml:space="preserve">
     <value>{0}: 점프 브리지 {2}개 중 {1}개를 사용할 수 없습니다. 소속 얼라이언스가 해당 성계를 보유하지 않기 때문입니다. 경로에서 제외됩니다.</value>
   </data>
+  <data name="Pinned" xml:space="preserve">
+    <value>고정됨</value>
+  </data>
+  <data name="PinCharacter" xml:space="preserve">
+    <value>어떤 EVE 창을 사용하든, 재시작 후에도 {0} 유지</value>
+  </data>
+  <data name="PinnedHint" xml:space="preserve">
+    <value>{0}: 고정되어 계속 활성 상태입니다.</value>
+  </data>
+  <data name="SwitchHint" xml:space="preserve">
+    <value>클릭하여 전환하거나 고정합니다.</value>
+  </data>
+  <data name="SwitchTo" xml:space="preserve">
+    <value>{0}(으)로 전환</value>
+  </data>
+  <data name="Unpin" xml:space="preserve">
+    <value>활성 캐릭터 고정 해제</value>
+  </data>
+  <data name="SetDestinationFor" xml:space="preserve">
+    <value>{0}의 목적지로 설정</value>
+  </data>
+  <data name="AddWaypointFor" xml:space="preserve">
+    <value>{0}의 경유지 추가</value>
+  </data>
+  <data name="ClearRouteFor" xml:space="preserve">
+    <value>{0}의 경로 지우기</value>
+  </data>
 </root>

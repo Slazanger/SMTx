@@ -1,5 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SMTx.App.Live;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.Travel;
@@ -15,18 +16,20 @@ namespace SMTx.App.Maps;
 public sealed partial class SystemActions : ObservableObject, IDisposable
 {
     private readonly MapWorkspace _maps;
+    private readonly LiveData _live;
     private readonly TravelService _travel;
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
     private readonly ISystemServices _services;
     private readonly Action<string> _notify;
 
-    public SystemActions(MapWorkspace maps, TravelService travel, Navigation navigation, SettingsService settings, ISystemServices services, Action<string> notify)
+    public SystemActions(MapWorkspace maps, LiveData live, TravelService travel, Navigation navigation, SettingsService settings, ISystemServices services, Action<string> notify)
     {
-        (_maps, _travel, _navigation, _settings, _services, _notify) = (maps, travel, navigation, settings, services, notify);
+        (_maps, _live, _travel, _navigation, _settings, _services, _notify) = (maps, live, travel, navigation, settings, services, notify);
         navigation.SelectionChanged += OnSelectionChanged;
         settings.Changed += OnSettingsChanged;
         travel.Jumps.Changed += OnJumpsChanged;
+        live.CharactersChanged += TellWho;
     }
 
     /// <summary>The name of the selected system, or an empty text.</summary>
@@ -34,6 +37,13 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
 
     /// <summary>What <see cref="ToggleBookmarkCommand"/> would do.</summary>
     public string BookmarkText => System is { } system && _settings.Find(system.Id) is not null ? Strings.RemoveBookmark : Strings.AddBookmark;
+
+    /// <summary>What <see cref="SetDestinationCommand"/> would do. With several characters it says for whom.</summary>
+    public string DestinationText => For(Strings.SetDestination, Strings.SetDestinationFor);
+
+    public string WaypointText => For(Strings.AddWaypoint, Strings.AddWaypointFor);
+
+    public string ClearText => For(Strings.ClearRoute, Strings.ClearRouteFor);
 
     /// <summary>What <see cref="AvoidCommand"/> would do.</summary>
     public string AvoidText => TextOf(System?.Id.Value, Name);
@@ -137,7 +147,17 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
         _navigation.SelectionChanged -= OnSelectionChanged;
         _settings.Changed -= OnSettingsChanged;
         _travel.Jumps.Changed -= OnJumpsChanged;
+        _live.CharactersChanged -= TellWho;
     }
+
+    private void TellWho()
+    {
+        OnPropertyChanged(nameof(DestinationText));
+        OnPropertyChanged(nameof(WaypointText));
+        OnPropertyChanged(nameof(ClearText));
+    }
+
+    private string For(string all, string one) => _live.Characters.Length > 1 && _live.ActiveCharacter is { } character ? Strings.Format(one, character.Name) : all;
 
     private void OnJumpsChanged()
     {

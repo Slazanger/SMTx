@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
 
 namespace SMTx.App.Shell;
 
@@ -12,6 +13,8 @@ public sealed partial class ShellView : UserControl
 
     /// <summary>Remembers where every panel is.</summary>
     public void SaveLayout() => Layout.Save();
+
+    private void OnSwitched(object? sender, RoutedEventArgs e) => SwitchButton.Flyout?.Hide();
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {

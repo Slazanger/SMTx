@@ -115,15 +115,23 @@ public sealed class AlertService : IDisposable
         Alerted?.Invoke(alert);
     }
 
+    private SystemId? PlaceBehindPin(Alert alert) =>
+        alert.Line is { } line && _live.Pinned is { } pinned && pinned != line.Listener ? _live.Characters.FirstOrDefault(character => character.Name == line.Listener)?.System : null;
+
     private void Open(Alert alert)
     {
         if (alert.Line is { } line)
         {
-            _live.Activate(line.Listener);
+            // A pin is only moved by hand, so then the map goes there instead.
+            if (_live.Pinned is null)
+            {
+                _live.Activate(line.Listener);
+            }
+
             _live.ClearWarning(line.Listener);
         }
 
-        if (alert.System is { } system)
+        if ((alert.System ?? PlaceBehindPin(alert)) is { } system)
         {
             _navigation.ShowSystem(system);
         }

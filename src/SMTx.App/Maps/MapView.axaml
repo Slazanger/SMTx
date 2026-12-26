@@ -91,9 +91,9 @@
           <MenuItem Header="{x:Static res:Strings.OpenDotlan}" Command="{Binding Actions.OpenDotlanCommand}" />
           <MenuItem Header="{x:Static res:Strings.OpenZKillboard}" Command="{Binding Actions.OpenZKillboardCommand}" />
           <Separator />
-          <MenuItem Header="{x:Static res:Strings.SetDestination}" Command="{Binding Actions.SetDestinationCommand}" />
-          <MenuItem Header="{x:Static res:Strings.AddWaypoint}" Command="{Binding Actions.AddWaypointCommand}" />
-          <MenuItem Header="{x:Static res:Strings.ClearRoute}" Command="{Binding Actions.ClearRouteCommand}" />
+          <MenuItem Header="{Binding Actions.DestinationText}" Command="{Binding Actions.SetDestinationCommand}" />
+          <MenuItem Header="{Binding Actions.WaypointText}" Command="{Binding Actions.AddWaypointCommand}" />
+          <MenuItem Header="{Binding Actions.ClearText}" Command="{Binding Actions.ClearRouteCommand}" />
           <MenuItem Header="{x:Static res:Strings.PanelRoute}">
             <MenuItem Header="{x:Static res:Strings.SetDestinationAll}" Command="{Binding Actions.SetDestinationAllCommand}" />
             <MenuItem Header="{x:Static res:Strings.AddWaypointAll}" Command="{Binding Actions.AddWaypointAllCommand}" />

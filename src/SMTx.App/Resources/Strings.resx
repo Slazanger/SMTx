@@ -2352,4 +2352,31 @@
   <data name="RouteBridgesRefused" xml:space="preserve">
     <value>Jump bridges that {0} may not use, because their alliance does not hold the systems: {1} of {2}. The route leaves them out.</value>
   </data>
+  <data name="Pinned" xml:space="preserve">
+    <value>pinned</value>
+  </data>
+  <data name="PinCharacter" xml:space="preserve">
+    <value>Stay with {0}, whichever EVE window I use and after a restart</value>
+  </data>
+  <data name="PinnedHint" xml:space="preserve">
+    <value>{0} is pinned and stays active.</value>
+  </data>
+  <data name="SwitchHint" xml:space="preserve">
+    <value>Click to switch or to pin.</value>
+  </data>
+  <data name="SwitchTo" xml:space="preserve">
+    <value>Switch to {0}</value>
+  </data>
+  <data name="Unpin" xml:space="preserve">
+    <value>Unpin the active character</value>
+  </data>
+  <data name="SetDestinationFor" xml:space="preserve">
+    <value>Set destination for {0}</value>
+  </data>
+  <data name="AddWaypointFor" xml:space="preserve">
+    <value>Add waypoint for {0}</value>
+  </data>
+  <data name="ClearRouteFor" xml:space="preserve">
+    <value>Clear route of {0}</value>
+  </data>
 </root>

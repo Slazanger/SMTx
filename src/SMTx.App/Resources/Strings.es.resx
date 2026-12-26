@@ -2352,4 +2352,31 @@
   <data name="RouteBridgesRefused" xml:space="preserve">
     <value>{0} no puede usar {1} de los {2} puentes de salto, porque su alianza no controla los sistemas. La ruta los omite.</value>
   </data>
+  <data name="Pinned" xml:space="preserve">
+    <value>fijado</value>
+  </data>
+  <data name="PinCharacter" xml:space="preserve">
+    <value>Seguir con {0}, sea cual sea la ventana de EVE que use y también tras reiniciar</value>
+  </data>
+  <data name="PinnedHint" xml:space="preserve">
+    <value>{0} está fijado y sigue activo.</value>
+  </data>
+  <data name="SwitchHint" xml:space="preserve">
+    <value>Haz clic para cambiar o fijar.</value>
+  </data>
+  <data name="SwitchTo" xml:space="preserve">
+    <value>Cambiar a {0}</value>
+  </data>
+  <data name="Unpin" xml:space="preserve">
+    <value>Dejar de fijar el personaje activo</value>
+  </data>
+  <data name="SetDestinationFor" xml:space="preserve">
+    <value>Fijar destino para {0}</value>
+  </data>
+  <data name="AddWaypointFor" xml:space="preserve">
+    <value>Añadir punto de ruta para {0}</value>
+  </data>
+  <data name="ClearRouteFor" xml:space="preserve">
+    <value>Borrar ruta de {0}</value>
+  </data>
 </root>

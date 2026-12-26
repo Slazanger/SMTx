@@ -19,7 +19,7 @@ public sealed partial class CharacterItem(Character character, LiveData live, Wo
     public string Name => _now.Name;
 
     /// <summary>Where they are, and whether their client runs.</summary>
-    public string Place => $"{PlaceName} · {(_now.IsOnline ? Strings.Online : Strings.Offline)}";
+    public string Place => _now.PlaceIn(maps);
 
     /// <summary>Null while there is none, or for somebody whose number is not known.</summary>
     public byte[]? Portrait => _now.Id is { } id ? world.PortraitOf(id) : null;
@@ -32,6 +32,8 @@ public sealed partial class CharacterItem(Character character, LiveData live, Wo
     public string SignInText => IsLost ? Strings.SignInAgain : Strings.SignedIn;
 
     public bool IsActive => live.Active == Name;
+
+    public string ActiveText => live.Pinned == Name ? $"{Strings.ActiveCharacter} ({Strings.Pinned})" : Strings.ActiveCharacter;
 
     public bool HasWarning => live.HasWarning(Name);
 
@@ -57,8 +59,6 @@ public sealed partial class CharacterItem(Character character, LiveData live, Wo
     public static decimal MostJumps => CharacterSettings.MostJumps;
 
     private CharacterSettings Settings => live.SettingsOf(Name);
-
-    private string PlaceName => _now.System is { } system ? maps.Data[system].Name.In(maps.Language) : _now.Place ?? Strings.PlaceUnknown;
 
     public void Update(Character character)
     {

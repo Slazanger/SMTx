@@ -2352,4 +2352,31 @@
   <data name="RouteBridgesRefused" xml:space="preserve">
     <value>{0}はジャンプブリッジ{2}基のうち{1}基を使用できません。所属アライアンスがシステムを領有していないためです。ルートでは使用しません。</value>
   </data>
+  <data name="Pinned" xml:space="preserve">
+    <value>固定中</value>
+  </data>
+  <data name="PinCharacter" xml:space="preserve">
+    <value>どのEVEウィンドウを使っても、再起動後も{0}のままにする</value>
+  </data>
+  <data name="PinnedHint" xml:space="preserve">
+    <value>{0}は固定され、アクティブのままです。</value>
+  </data>
+  <data name="SwitchHint" xml:space="preserve">
+    <value>クリックして切り替えまたは固定します。</value>
+  </data>
+  <data name="SwitchTo" xml:space="preserve">
+    <value>{0}に切り替え</value>
+  </data>
+  <data name="Unpin" xml:space="preserve">
+    <value>アクティブなキャラクターの固定を解除</value>
+  </data>
+  <data name="SetDestinationFor" xml:space="preserve">
+    <value>{0}の目的地に設定</value>
+  </data>
+  <data name="AddWaypointFor" xml:space="preserve">
+    <value>{0}の経由地を追加</value>
+  </data>
+  <data name="ClearRouteFor" xml:space="preserve">
+    <value>{0}のルートを消去</value>
+  </data>
 </root>

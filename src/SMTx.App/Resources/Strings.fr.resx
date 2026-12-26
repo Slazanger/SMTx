@@ -2352,4 +2352,31 @@
   <data name="RouteBridgesRefused" xml:space="preserve">
     <value>{0} ne peut pas utiliser {1} des {2} ponts de saut, car son alliance ne détient pas les systèmes. L’itinéraire les évite.</value>
   </data>
+  <data name="Pinned" xml:space="preserve">
+    <value>épinglé</value>
+  </data>
+  <data name="PinCharacter" xml:space="preserve">
+    <value>Rester sur {0}, quelle que soit la fenêtre EVE utilisée et même après un redémarrage</value>
+  </data>
+  <data name="PinnedHint" xml:space="preserve">
+    <value>{0} est épinglé et reste actif.</value>
+  </data>
+  <data name="SwitchHint" xml:space="preserve">
+    <value>Cliquez pour changer ou épingler.</value>
+  </data>
+  <data name="SwitchTo" xml:space="preserve">
+    <value>Passer à {0}</value>
+  </data>
+  <data name="Unpin" xml:space="preserve">
+    <value>Désépingler le personnage actif</value>
+  </data>
+  <data name="SetDestinationFor" xml:space="preserve">
+    <value>Définir la destination pour {0}</value>
+  </data>
+  <data name="AddWaypointFor" xml:space="preserve">
+    <value>Ajouter un point de passage pour {0}</value>
+  </data>
+  <data name="ClearRouteFor" xml:space="preserve">
+    <value>Effacer l’itinéraire de {0}</value>
+  </data>
 </root>

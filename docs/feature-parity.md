@@ -23,7 +23,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Custom colour schemes | 1 | done: several of the player's own |
 | **Characters and intel** | | |
 | Characters and location from Local chat logs | 2 | done. Online means an open EVE window on Windows, and a log written in the last hour elsewhere |
-| Follow the active character; switch with the focused EVE window | 2 | done on Windows. Switching with the window is open on macOS (needs the screen recording permission) and Linux (Wayland does not allow it). On from the start, unlike SMT |
+| Follow the active character; switch with the focused EVE window | 2 | done on Windows. The main window shows who it is and can change and pin it, on every system. Switching with the window is open on macOS (needs the screen recording permission) and Linux (Wayland does not allow it). On from the start, unlike SMT |
 | Intel channels, clear, ignore and alert filters | 2 | done: "clear" also ends older reports, and questions such as "status" show in the feed but do not alert |
 | Intel on the map with fresh, stale and historic ages | 2 | done: with the number of hostiles |
 | Danger zone per character | 2 | done |

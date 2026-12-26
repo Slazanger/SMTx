@@ -23,9 +23,12 @@ public sealed record LogSettings(
 /// <param name="ShowCombat">For the game log.</param>
 public sealed record FeedSettings(int? Jumps = null, bool NearestFirst = false, bool HideQuiet = false, bool ShowCombat = true, bool Kills = true);
 
-/// <summary>How reports and characters look on the map.</summary>
+/// <summary>How reports and characters look on the map, and who is the active one.</summary>
+/// <param name="FollowWindow">The character whose EVE window is used becomes the active one.</param>
+/// <param name="Pinned">Stays the active one, whatever window is used and after a restart too. Null for nobody.</param>
 public sealed record LiveMapSettings(
-    int FreshSeconds = 30, int StaleSeconds = 120, int HistoricSeconds = 600, bool CharacterNames = true, bool OfflineCharacters = true, bool FollowWindow = true)
+    int FreshSeconds = 30, int StaleSeconds = 120, int HistoricSeconds = 600, bool CharacterNames = true, bool OfflineCharacters = true, bool FollowWindow = true,
+    string? Pinned = null)
 {
     public const int LongestSeconds = 3600;
 

@@ -2352,4 +2352,31 @@
   <data name="RouteBridgesRefused" xml:space="preserve">
     <value>{0} не может пользоваться частью гипермостов ({1} из {2}), потому что системы не принадлежат альянсу персонажа. Маршрут их не использует.</value>
   </data>
+  <data name="Pinned" xml:space="preserve">
+    <value>закреплён</value>
+  </data>
+  <data name="PinCharacter" xml:space="preserve">
+    <value>Оставаться на {0}, какое бы окно EVE ни использовалось, и после перезапуска</value>
+  </data>
+  <data name="PinnedHint" xml:space="preserve">
+    <value>{0}: закреплён и остаётся активным.</value>
+  </data>
+  <data name="SwitchHint" xml:space="preserve">
+    <value>Нажмите, чтобы переключить или закрепить.</value>
+  </data>
+  <data name="SwitchTo" xml:space="preserve">
+    <value>Переключиться на {0}</value>
+  </data>
+  <data name="Unpin" xml:space="preserve">
+    <value>Открепить активного персонажа</value>
+  </data>
+  <data name="SetDestinationFor" xml:space="preserve">
+    <value>Задать пункт назначения для {0}</value>
+  </data>
+  <data name="AddWaypointFor" xml:space="preserve">
+    <value>Добавить промежуточный пункт для {0}</value>
+  </data>
+  <data name="ClearRouteFor" xml:space="preserve">
+    <value>Очистить маршрут {0}</value>
+  </data>
 </root>

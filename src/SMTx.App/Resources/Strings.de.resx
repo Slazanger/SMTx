@@ -2352,4 +2352,31 @@
   <data name="RouteBridgesRefused" xml:space="preserve">
     <value>Sprungbrücken, die {0} nicht benutzen darf, weil die eigene Allianz die Systeme nicht hält: {1} von {2}. Die Route lässt sie aus.</value>
   </data>
+  <data name="Pinned" xml:space="preserve">
+    <value>angeheftet</value>
+  </data>
+  <data name="PinCharacter" xml:space="preserve">
+    <value>Bei {0} bleiben, egal welches EVE-Fenster ich benutze und auch nach einem Neustart</value>
+  </data>
+  <data name="PinnedHint" xml:space="preserve">
+    <value>{0} ist angeheftet und bleibt aktiv.</value>
+  </data>
+  <data name="SwitchHint" xml:space="preserve">
+    <value>Klicken zum Wechseln oder Anheften.</value>
+  </data>
+  <data name="SwitchTo" xml:space="preserve">
+    <value>Zu {0} wechseln</value>
+  </data>
+  <data name="Unpin" xml:space="preserve">
+    <value>Aktiven Charakter lösen</value>
+  </data>
+  <data name="SetDestinationFor" xml:space="preserve">
+    <value>Ziel setzen für {0}</value>
+  </data>
+  <data name="AddWaypointFor" xml:space="preserve">
+    <value>Wegpunkt hinzufügen für {0}</value>
+  </data>
+  <data name="ClearRouteFor" xml:space="preserve">
+    <value>Route löschen für {0}</value>
+  </data>
 </root>

@@ -86,10 +86,13 @@ public sealed class LiveData : IDisposable
     /// <summary>The last message in an intel channel, for checking that they arrive.</summary>
     public ChatLine? LastHeard { get; private set; }
 
-    /// <summary>The character that maps follow: the one whose client was used last, or the one the player picked.</summary>
+    /// <summary>The character that maps follow: the pinned one, or else the one whose client was used last or that the player picked.</summary>
     public string? Active { get; private set; }
 
     public Character? ActiveCharacter => _characters.Find(Active);
+
+    /// <summary>Who the player wants to stay the active one. They may not have been seen yet.</summary>
+    public string? Pinned => Look.Pinned;
 
     public LiveMarks Marks { get; private set; } = LiveMarks.None;
 
@@ -131,15 +134,22 @@ public sealed class LiveData : IDisposable
     /// <summary>How many gate jumps it is, or null if there is no way.</summary>
     public int? JumpsBetween(SystemId? from, SystemId to) => from is { } place && DistancesFrom(place).TryGetValue(to, out int jumps) ? jumps : null;
 
-    /// <summary>The player picked a character.</summary>
+    /// <summary>The player picked a character. If one is pinned, this one is from now on.</summary>
     public void Activate(string character)
     {
-        if (Active != character)
+        if (Pinned is not null && Pinned != character)
+        {
+            Pin(character);
+        }
+        else if (Active != character)
         {
             Active = character;
             TellCharacters();
         }
     }
+
+    /// <summary>Keeps a character the active one. Null lets it change again.</summary>
+    public void Pin(string? character) => _settings.Change(s => s with { Live = (s.Live ?? new()) with { Pinned = character } });
 
     /// <summary>The player signed a character in, or out.</summary>
     public void SignedIn(string name, CharacterId id, bool isSignedIn) => Update(() => _characters.SignedIn(name, id, isSignedIn));
@@ -369,7 +379,11 @@ public sealed class LiveData : IDisposable
     {
         var windows = _platform.EveWindows?.Look();
         _characters.Refresh(Now, windows?.Characters);
-        if (Look.FollowWindow && windows?.Focused is { } focused && _characters.Find(focused) is not null)
+        if (_characters.Find(Pinned) is { } pinned)
+        {
+            Active = pinned.Name;
+        }
+        else if (Look.FollowWindow && windows?.Focused is { } focused && _characters.Find(focused) is not null)
         {
             Active = focused;
         }
@@ -408,6 +422,11 @@ public sealed class LiveData : IDisposable
             {
                 _logs.Want(_filters.WantsChannel);
             }
+        }
+
+        if ((before.Live ?? new()).Pinned != Pinned)
+        {
+            Update(() => { });
         }
 
         MakeMarks();

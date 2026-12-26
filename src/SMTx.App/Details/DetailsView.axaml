@@ -26,9 +26,9 @@
           <Button Name="BookmarkButton" Content="{Binding Actions.BookmarkText}" Command="{Binding Actions.ToggleBookmarkCommand}" />
         </WrapPanel>
         <WrapPanel Name="RouteButtons" ItemSpacing="6" LineSpacing="6">
-          <Button Content="{x:Static res:Strings.SetDestination}" Command="{Binding Actions.SetDestinationCommand}" />
-          <Button Content="{x:Static res:Strings.AddWaypoint}" Command="{Binding Actions.AddWaypointCommand}" />
-          <Button Content="{x:Static res:Strings.ClearRoute}" Command="{Binding Actions.ClearRouteCommand}" />
+          <Button Content="{Binding Actions.DestinationText}" Command="{Binding Actions.SetDestinationCommand}" />
+          <Button Content="{Binding Actions.WaypointText}" Command="{Binding Actions.AddWaypointCommand}" />
+          <Button Content="{Binding Actions.ClearText}" Command="{Binding Actions.ClearRouteCommand}" />
         </WrapPanel>
         <Expander Header="{x:Static res:Strings.MoreTravel}" HorizontalAlignment="Stretch">
           <WrapPanel ItemSpacing="6" LineSpacing="6">

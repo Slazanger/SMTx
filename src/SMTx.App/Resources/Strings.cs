@@ -306,6 +306,24 @@ public static class Strings
 
     public static string ActiveCharacter => Get();
 
+    public static string Pinned => Get();
+
+    public static string PinCharacter => Get();
+
+    public static string PinnedHint => Get();
+
+    public static string SwitchHint => Get();
+
+    public static string SwitchTo => Get();
+
+    public static string Unpin => Get();
+
+    public static string SetDestinationFor => Get();
+
+    public static string AddWaypointFor => Get();
+
+    public static string ClearRouteFor => Get();
+
     public static string AddRule => Get();
 
     public static string RemoveRule => Get();

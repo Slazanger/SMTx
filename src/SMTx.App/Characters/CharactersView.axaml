@@ -24,7 +24,7 @@
                   <Image Source="{Binding Portrait, Converter={x:Static app:Converters.Image}}" Width="48" Height="48"
                          IsVisible="{Binding Portrait, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                  <TextBlock Text="{x:Static res:Strings.ActiveCharacter}" IsVisible="{Binding IsActive}" />
+                  <TextBlock Text="{Binding ActiveText}" IsVisible="{Binding IsActive}" />
                   <TextBlock Text="{Binding Place}" Opacity="0.7" TextWrapping="Wrap" />
                   <TextBlock Text="{Binding SignInText}" TextWrapping="Wrap" IsVisible="{Binding IsSignedIn}" />
                 </WrapPanel>
