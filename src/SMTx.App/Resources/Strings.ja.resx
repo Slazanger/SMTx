@@ -2619,4 +2619,100 @@
   <data name="CampsAllHidden" xml:space="preserve">
     <value>キャンプやギャングの可能性はありますが、上で選んだ範囲にはありません</value>
   </data>
+  <data name="TabOverview" xml:space="preserve">
+    <value>概要</value>
+  </data>
+  <data name="TabOwnership" xml:space="preserve">
+    <value>領有</value>
+  </data>
+  <data name="TabTimers" xml:space="preserve">
+    <value>タイマー</value>
+  </data>
+  <data name="AllianceCount" xml:space="preserve">
+    <value>アライアンス: {0}</value>
+  </data>
+  <data name="UpcomingTimers" xml:space="preserve">
+    <value>次のタイマー</value>
+  </data>
+  <data name="ShowAllCount" xml:space="preserve">
+    <value>すべて表示 ({0})</value>
+  </data>
+  <data name="OwnersNoRegion" xml:space="preserve">
+    <value>リージョンを拡大すると領有者が表示されます</value>
+  </data>
+  <data name="SystemsUnclaimed" xml:space="preserve">
+    <value>領有者不明・なし: {0} ({1})</value>
+  </data>
+  <data name="SortName" xml:space="preserve">
+    <value>並び順</value>
+  </data>
+  <data name="SortSoonest" xml:space="preserve">
+    <value>早い順</value>
+  </data>
+  <data name="SortLatest" xml:space="preserve">
+    <value>遅い順</value>
+  </data>
+  <data name="SortRegion" xml:space="preserve">
+    <value>リージョン順</value>
+  </data>
+  <data name="SortDefender" xml:space="preserve">
+    <value>防衛側順</value>
+  </data>
+  <data name="SortStructure" xml:space="preserve">
+    <value>ストラクチャ順</value>
+  </data>
+  <data name="AnyRegion" xml:space="preserve">
+    <value>すべてのリージョン</value>
+  </data>
+  <data name="StructureName" xml:space="preserve">
+    <value>ストラクチャ</value>
+  </data>
+  <data name="AnyStructure" xml:space="preserve">
+    <value>すべてのストラクチャ</value>
+  </data>
+  <data name="DefenderName" xml:space="preserve">
+    <value>防衛側</value>
+  </data>
+  <data name="AnyDefender" xml:space="preserve">
+    <value>すべての防衛側</value>
+  </data>
+  <data name="WithinHours" xml:space="preserve">
+    <value>{0}時間以内</value>
+  </data>
+  <data name="TimersAllHidden" xml:space="preserve">
+    <value>戦闘はありますが、フィルターで非表示になっています</value>
+  </data>
+  <data name="ClearFilters" xml:space="preserve">
+    <value>フィルターを解除</value>
+  </data>
+  <data name="HighlightOwner" xml:space="preserve">
+    <value>マップで強調</value>
+  </data>
+  <data name="SortMostSystems" xml:space="preserve">
+    <value>システムが多い順</value>
+  </data>
+  <data name="SortFewestSystems" xml:space="preserve">
+    <value>システムが少ない順</value>
+  </data>
+  <data name="SortOwnerName" xml:space="preserve">
+    <value>名前順</value>
+  </data>
+  <data name="SortStandings" xml:space="preserve">
+    <value>スタンディング順</value>
+  </data>
+  <data name="AnyStanding" xml:space="preserve">
+    <value>すべてのスタンディング</value>
+  </data>
+  <data name="OwnersAllHidden" xml:space="preserve">
+    <value>ここの領有者はすべてフィルターで非表示になっています</value>
+  </data>
+  <data name="ColumnSystems" xml:space="preserve">
+    <value>システム</value>
+  </data>
+  <data name="ColumnShare" xml:space="preserve">
+    <value>割合</value>
+  </data>
+  <data name="SystemsHeld" xml:space="preserve">
+    <value>領有システム: {1} 中 {0}</value>
+  </data>
 </root>

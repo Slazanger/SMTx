@@ -82,7 +82,7 @@ public sealed class WorldData : IDisposable
     private readonly KillFeed? _feed;
     private readonly NameService? _names;
     private readonly OwnAffiliations? _affiliations;
-    private readonly PortraitSource? _portraits;
+    private readonly PictureSource? _pictures;
     private readonly ITimer _timer;
     private DateTimeOffset _saved;
     private bool _disposed;
@@ -107,9 +107,9 @@ public sealed class WorldData : IDisposable
             _feed = new KillFeed(Web, map, Ships, time);
             _names = new NameService(Esi, time);
             _affiliations = new OwnAffiliations(Esi, time);
-            _portraits = new PortraitSource(Web, time);
+            _pictures = new PictureSource(Web, time);
             Remember();
-            _portraits.Changed += () => Tell(WorldParts.Names);
+            _pictures.Changed += () => Tell(WorldParts.Names);
             _public.Server.Changed += () => Tell(WorldParts.Server);
             _public.Activity.Changed += () => Tell(WorldParts.Activity);
             _public.Sovereignty.Changed += () => Tell(WorldParts.Sovereignty);
@@ -211,7 +211,12 @@ public sealed class WorldData : IDisposable
     public bool IsUsed(WorldParts part) => _uses.GetValueOrDefault(part) > 0;
 
     /// <summary>The portrait of a character as an image file, or null while there is none.</summary>
-    public byte[]? PortraitOf(CharacterId character) => _portraits?.Find(character);
+    public byte[]? PortraitOf(CharacterId character) => _pictures?.Find(character);
+
+    /// <summary>The logo of an alliance as an image file, or null while there is none.</summary>
+    public byte[]? LogoOf(AllianceId alliance) => _pictures?.FindLogo(alliance);
+
+    public byte[]? LogoOf(FactionId faction) => _pictures?.FindLogo(faction);
 
     /// <summary>Asks for some parts until the result is disposed.</summary>
     public IDisposable Use(WorldParts parts)
@@ -257,7 +262,7 @@ public sealed class WorldData : IDisposable
         _feed?.Dispose();
         _names?.Dispose();
         _affiliations?.Dispose();
-        _portraits?.Dispose();
+        _pictures?.Dispose();
     }
 
     internal static SourceStatus Worst(params IReadOnlyList<SourceStatus> all)

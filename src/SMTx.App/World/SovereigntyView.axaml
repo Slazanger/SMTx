@@ -1,20 +1,132 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<events:EventPanelView xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:events="using:SMTx.App.Events"
              xmlns:world="using:SMTx.App.World"
+             xmlns:app="using:SMTx.App"
              xmlns:panels="using:SMTx.App.Panels"
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.World.SovereigntyView"
              x:DataType="world:SovereigntyViewModel">
-  <ScrollViewer>
-    <StackPanel Margin="0,4,0,8">
-      <panels:OptionsButton HorizontalAlignment="Right" Margin="0,0,4,0" Command="{Binding OpenOptionsCommand}" />
-      <StackPanel IsVisible="{Binding HasOwners}" Spacing="4" Margin="0,0,0,12">
-        <TextBlock Margin="12,0" Text="{Binding OwnersTitle}" TextWrapping="Wrap" FontWeight="SemiBold" />
-        <TextBlock Name="WhoseText" Margin="12,0" Text="{Binding Whose}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding Whose, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <world:RowList Name="OwnerList" Items="{Binding Owners}" />
-      </StackPanel>
-      <TextBlock Name="EmptyText" Margin="12" Text="{Binding Empty}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <world:RowList Name="CampaignList" Items="{Binding Items}" />
-    </StackPanel>
-  </ScrollViewer>
-</UserControl>
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="toolbar tabs">
+      <DockPanel HorizontalSpacing="4">
+        <panels:OptionsButton DockPanel.Dock="Right" Classes="tool" Command="{Binding OpenOptionsCommand}" />
+        <UniformGrid Name="Tabs" Rows="1">
+          <RadioButton Name="OverviewTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsOverview}" ToolTip.Tip="{x:Static res:Strings.TabOverview}" AutomationProperties.Name="{x:Static res:Strings.TabOverview}">
+            <TextBlock Text="{x:Static res:Strings.TabOverview}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+          <RadioButton Name="OwnershipTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsOwnership}" ToolTip.Tip="{x:Static res:Strings.TabOwnership}" AutomationProperties.Name="{x:Static res:Strings.TabOwnership}">
+            <TextBlock Text="{x:Static res:Strings.TabOwnership}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+          <RadioButton Name="TimersTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsTimers}" ToolTip.Tip="{x:Static res:Strings.TabTimers}" AutomationProperties.Name="{x:Static res:Strings.TabTimers}">
+            <TextBlock Text="{x:Static res:Strings.TabTimers}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+        </UniformGrid>
+      </DockPanel>
+    </Border>
+    <Panel>
+      <ScrollViewer Name="OverviewPage" IsVisible="{Binding IsOverview}">
+        <StackPanel Margin="0,0,0,8">
+          <StackPanel Name="AboveTimers">
+            <StackPanel Margin="12,10" Spacing="4" IsVisible="{Binding RegionName, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <TextBlock Name="RegionText" Classes="title" Text="{Binding RegionName}" TextWrapping="Wrap" />
+              <WrapPanel ItemSpacing="12" LineSpacing="2" IsVisible="{Binding HasOwners}">
+                <TextBlock Classes="secondary" Text="{Binding AllianceText}" />
+                <TextBlock Classes="secondary" Text="{Binding HeldText}" />
+              </WrapPanel>
+              <TextBlock Name="WhoseText" Classes="muted" Text="{Binding Whose}" TextWrapping="Wrap" IsVisible="{Binding Whose, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+            <StackPanel IsVisible="{Binding HasOwners}">
+              <Border Classes="section">
+                <DockPanel HorizontalSpacing="8">
+                  <Button Name="AllOwnersButton" DockPanel.Dock="Right" Classes="link" Command="{Binding ShowOwnershipCommand}" Content="{Binding AllOwnersText}" />
+                  <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.TabOwnership}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </Border>
+              <world:OwnershipBar Name="OwnershipBar" Height="10" Margin="12,8" Background="{DynamicResource GraphiteElevated}" Items="{Binding Owners}" ToolTip.Tip="{Binding HeldText}" AutomationProperties.Name="{Binding HeldText}" />
+              <world:OwnerTable Name="TopOwnerTable" Classes="brief" Items="{Binding TopOwners}" SelectedOwner="{Binding SelectedTopOwner}" />
+            </StackPanel>
+            <TextBlock Classes="muted" Margin="12,6" Text="{Binding Unclaimed}" TextWrapping="Wrap" IsVisible="{Binding Unclaimed, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Classes="secondary" Margin="12" Text="{Binding NoOwners}" TextWrapping="Wrap" IsVisible="{Binding NoOwners, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <Button Name="AllTimersButton" DockPanel.Dock="Right" Classes="link" Command="{Binding ShowTimersCommand}" Content="{Binding AllTimersText}" />
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.UpcomingTimers}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+          </StackPanel>
+          <world:TimerList Name="NextTimerList" IsBrief="True" Items="{Binding NextTimers}" />
+          <TextBlock Classes="secondary" Margin="12" Text="{Binding NoNextTimers}" TextWrapping="Wrap" IsVisible="{Binding NoNextTimers, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+      </ScrollViewer>
+
+      <DockPanel Name="OwnershipPage" IsVisible="{Binding IsOwnership}">
+        <StackPanel DockPanel.Dock="Top" Margin="12,8,6,6" Spacing="6" IsVisible="{Binding HasOwners}">
+          <WrapPanel ItemSpacing="12" LineSpacing="2">
+            <TextBlock FontWeight="SemiBold" Text="{Binding OwnersTitle}" TextWrapping="Wrap" />
+            <TextBlock Classes="secondary" Text="{Binding SystemText}" />
+          </WrapPanel>
+          <TextBlock Classes="muted" Text="{Binding Whose}" TextWrapping="Wrap" IsVisible="{Binding Whose, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <DockPanel Margin="-6,0,0,0" HorizontalSpacing="6">
+            <Button Name="OwnerFilterButton" DockPanel.Dock="Right" Classes="tool" Classes.active="{Binding HasOwnerFilter}" IsVisible="{Binding HasStandings}" ToolTip.Tip="{x:Static res:Strings.MoreFilters}" AutomationProperties.Name="{x:Static res:Strings.MoreFilters}">
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.Filter}, Converter={x:Static app:Converters.Icon}}" />
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+                  <StackPanel Spacing="6" MaxWidth="280">
+                    <TextBlock Classes="muted" Text="{x:Static res:Strings.GroundStandings}" />
+                    <ComboBox Name="StandingBox" Classes="tool" ItemsSource="{Binding StandingChoices}" SelectedItem="{Binding OnlyStanding}" AutomationProperties.Name="{x:Static res:Strings.GroundStandings}" />
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+            <Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="260" /></Grid.ColumnDefinitions>
+              <ComboBox Name="OwnerOrderBox" Classes="tool" ItemsSource="{Binding OwnerOrders}" SelectedItem="{Binding OwnersBy}" ToolTip.Tip="{x:Static res:Strings.SortName}" AutomationProperties.Name="{x:Static res:Strings.SortName}">
+                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" x:DataType="x:Object" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+              </ComboBox>
+            </Grid>
+          </DockPanel>
+        </StackPanel>
+        <TextBlock DockPanel.Dock="Bottom" Classes="muted" Margin="12,6" Text="{Binding Unclaimed}" TextWrapping="Wrap" IsVisible="{Binding Unclaimed, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock DockPanel.Dock="Top" Classes="secondary" Margin="12" Text="{Binding NoOwners}" TextWrapping="Wrap" IsVisible="{Binding NoOwners, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <TextBlock DockPanel.Dock="Top" Classes="secondary" Margin="12" Text="{Binding AllOwnersHidden}" TextWrapping="Wrap" IsVisible="{Binding AllOwnersHidden, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <world:OwnerTable Name="OwnerTable" Items="{Binding ShownOwners}" SelectedOwner="{Binding SelectedOwner}" IsVisible="{Binding HasOwners}" />
+      </DockPanel>
+
+      <DockPanel Name="TimersPage" IsVisible="{Binding IsTimers}">
+        <DockPanel DockPanel.Dock="Top" Margin="6,4" HorizontalSpacing="6">
+          <Button Name="FilterButton" DockPanel.Dock="Right" Classes="tool" Classes.active="{Binding HasFilters}" ToolTip.Tip="{x:Static res:Strings.MoreFilters}" AutomationProperties.Name="{x:Static res:Strings.MoreFilters}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Filter}, Converter={x:Static app:Converters.Icon}}" />
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+                <StackPanel Name="FilterFields" Spacing="6" MaxWidth="280">
+                  <TextBlock Classes="muted" Text="{x:Static res:Strings.Region}" />
+                  <ComboBox Name="RegionBox" Classes="tool" ItemsSource="{Binding Regions}" SelectedItem="{Binding Region}" AutomationProperties.Name="{x:Static res:Strings.Region}" />
+                  <TextBlock Classes="muted" Text="{x:Static res:Strings.StructureName}" />
+                  <ComboBox Name="StructureBox" Classes="tool" ItemsSource="{Binding Structures}" SelectedItem="{Binding Structure}" AutomationProperties.Name="{x:Static res:Strings.StructureName}" />
+                  <TextBlock Classes="muted" Text="{x:Static res:Strings.DefenderName}" />
+                  <ComboBox Name="DefenderBox" Classes="tool" ItemsSource="{Binding Defenders}" SelectedItem="{Binding Defender}" AutomationProperties.Name="{x:Static res:Strings.DefenderName}" />
+                  <TextBlock Classes="muted" Text="{x:Static res:Strings.TimeRangeName}" />
+                  <ComboBox Name="TimeBox" Classes="tool" ItemsSource="{Binding Times}" SelectedItem="{Binding Time}" AutomationProperties.Name="{x:Static res:Strings.TimeRangeName}" />
+                  <Button Command="{Binding ClearFiltersCommand}" IsEnabled="{Binding HasFilters}"><TextBlock Text="{x:Static res:Strings.ClearFilters}" TextWrapping="Wrap" /></Button>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="260" /></Grid.ColumnDefinitions>
+            <ComboBox Name="OrderBox" Classes="tool" ItemsSource="{Binding Orders}" SelectedItem="{Binding Order}" ToolTip.Tip="{x:Static res:Strings.SortName}" AutomationProperties.Name="{x:Static res:Strings.SortName}">
+              <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" x:DataType="x:Object" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+        </DockPanel>
+        <ScrollViewer>
+          <StackPanel Margin="0,0,0,8">
+            <world:TimerList Name="TimerList" Items="{Binding Items}" />
+            <TextBlock Name="EmptyText" Classes="secondary" Margin="12" Text="{Binding Empty}" TextWrapping="Wrap" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Panel>
+  </DockPanel>
+</events:EventPanelView>

@@ -2619,4 +2619,100 @@
   <data name="CampsAllHidden" xml:space="preserve">
     <value>Puede haber campamentos o bandas, pero ninguno en el lugar elegido arriba</value>
   </data>
+  <data name="TabOverview" xml:space="preserve">
+    <value>Resumen</value>
+  </data>
+  <data name="TabOwnership" xml:space="preserve">
+    <value>Control</value>
+  </data>
+  <data name="TabTimers" xml:space="preserve">
+    <value>Tiempos</value>
+  </data>
+  <data name="AllianceCount" xml:space="preserve">
+    <value>Alianzas: {0}</value>
+  </data>
+  <data name="UpcomingTimers" xml:space="preserve">
+    <value>Próximos temporizadores</value>
+  </data>
+  <data name="ShowAllCount" xml:space="preserve">
+    <value>Ver todos ({0})</value>
+  </data>
+  <data name="OwnersNoRegion" xml:space="preserve">
+    <value>Acerca el mapa a una región para ver quién la controla</value>
+  </data>
+  <data name="SystemsUnclaimed" xml:space="preserve">
+    <value>Sin dueño conocido: {0} ({1})</value>
+  </data>
+  <data name="SortName" xml:space="preserve">
+    <value>Orden</value>
+  </data>
+  <data name="SortSoonest" xml:space="preserve">
+    <value>Primero los más próximos</value>
+  </data>
+  <data name="SortLatest" xml:space="preserve">
+    <value>Primero los más lejanos</value>
+  </data>
+  <data name="SortRegion" xml:space="preserve">
+    <value>Por región</value>
+  </data>
+  <data name="SortDefender" xml:space="preserve">
+    <value>Por defensor</value>
+  </data>
+  <data name="SortStructure" xml:space="preserve">
+    <value>Por estructura</value>
+  </data>
+  <data name="AnyRegion" xml:space="preserve">
+    <value>Todas las regiones</value>
+  </data>
+  <data name="StructureName" xml:space="preserve">
+    <value>Estructura</value>
+  </data>
+  <data name="AnyStructure" xml:space="preserve">
+    <value>Todas las estructuras</value>
+  </data>
+  <data name="DefenderName" xml:space="preserve">
+    <value>Defensor</value>
+  </data>
+  <data name="AnyDefender" xml:space="preserve">
+    <value>Todos los defensores</value>
+  </data>
+  <data name="WithinHours" xml:space="preserve">
+    <value>En las próximas {0} h</value>
+  </data>
+  <data name="TimersAllHidden" xml:space="preserve">
+    <value>Hay combates, pero los filtros los ocultan</value>
+  </data>
+  <data name="ClearFilters" xml:space="preserve">
+    <value>Quitar filtros</value>
+  </data>
+  <data name="HighlightOwner" xml:space="preserve">
+    <value>Resaltar en el mapa</value>
+  </data>
+  <data name="SortMostSystems" xml:space="preserve">
+    <value>Más sistemas</value>
+  </data>
+  <data name="SortFewestSystems" xml:space="preserve">
+    <value>Menos sistemas</value>
+  </data>
+  <data name="SortOwnerName" xml:space="preserve">
+    <value>Por nombre</value>
+  </data>
+  <data name="SortStandings" xml:space="preserve">
+    <value>Por reputación</value>
+  </data>
+  <data name="AnyStanding" xml:space="preserve">
+    <value>Cualquier reputación</value>
+  </data>
+  <data name="OwnersAllHidden" xml:space="preserve">
+    <value>El filtro oculta a todos los que controlan sistemas aquí</value>
+  </data>
+  <data name="ColumnSystems" xml:space="preserve">
+    <value>Sistemas</value>
+  </data>
+  <data name="ColumnShare" xml:space="preserve">
+    <value>Parte</value>
+  </data>
+  <data name="SystemsHeld" xml:space="preserve">
+    <value>Sistemas controlados: {0} de {1}</value>
+  </data>
 </root>

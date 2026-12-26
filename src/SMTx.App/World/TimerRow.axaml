@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:world="using:SMTx.App.World"
+             xmlns:app="using:SMTx.App"
+             xmlns:panels="using:SMTx.App.Panels"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.World.TimerRow"
+             Name="Root"
+             x:DataType="world:TimerItem">
+  <Button Classes="row" Command="{Binding Show}" ToolTip.Tip="{Binding Summary}" ToolTip.ShowDelay="700" AutomationProperties.Name="{Binding Summary}">
+    <Border Classes="edge" world:TimerLook.Urgency="{Binding Urgency}">
+      <Grid ColumnSpacing="10" RowDefinitions="Auto,Auto">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="Auto" />
+        </Grid.ColumnDefinitions>
+        <WrapPanel Classes="when">
+          <ContentControl Classes="badge countdown" world:TimerLook.Urgency="{Binding Urgency}" Content="{Binding Countdown}" />
+          <TextBlock Classes="muted" Text="{Binding Time}" ToolTip.Tip="{x:Static res:Strings.EveTimeHint}" VerticalAlignment="Center" />
+        </WrapPanel>
+        <StackPanel Classes="what" Spacing="2">
+          <TextBlock FontWeight="SemiBold" Text="{Binding System}" TextWrapping="Wrap" />
+          <TextBlock Classes="secondary small" Text="{Binding Place}" TextWrapping="Wrap" />
+          <TextBlock Classes="secondary small" Text="{Binding Defender}" TextWrapping="Wrap" />
+          <ProgressBar Classes="share" world:TimerLook.Urgency="{Binding Urgency}" Margin="0,2" Maximum="1" Value="{Binding Progress, Mode=OneWay}" IsVisible="{Binding HasProgress}" AutomationProperties.Name="{Binding Score}" />
+          <Panel IsVisible="{Binding !#Root.IsBrief}">
+            <TextBlock Classes="muted" Text="{Binding Score}" TextWrapping="Wrap" IsVisible="{Binding HasProgress}" />
+          </Panel>
+        </StackPanel>
+        <Button Grid.Column="2" Classes="tool in-row" VerticalAlignment="Top" Command="{Binding Show}" ToolTip.Tip="{x:Static res:Strings.ShowOnMap}" AutomationProperties.Name="{x:Static res:Strings.ShowOnMap}">
+          <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+        </Button>
+      </Grid>
+    </Border>
+  </Button>
+</UserControl>

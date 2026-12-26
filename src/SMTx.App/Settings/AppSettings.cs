@@ -71,7 +71,8 @@ public sealed record AppSettings(
     UpdateSettings? Updates = null,
     string Workspace = WorkspaceIds.Custom,
     SavedWorkspace? OwnWorkspace = null,
-    IReadOnlyList<StoredWorkspace>? Workspaces = null)
+    IReadOnlyList<StoredWorkspace>? Workspaces = null,
+    SovereigntySettings? Sovereignty = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 3;

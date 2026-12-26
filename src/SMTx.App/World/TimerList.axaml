@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:world="using:SMTx.App.World"
+             x:Class="SMTx.App.World.TimerList"
+             Name="Root">
+  <UserControl.Styles>
+    <!-- Beside each other, or above each other where there is too little room -->
+    <Style Selector="WrapPanel.when">
+      <Setter Property="Orientation" Value="Vertical" />
+      <Setter Property="ItemSpacing" Value="2" />
+      <Setter Property="MinWidth" Value="{DynamicResource CountdownColumn}" />
+    </Style>
+    <Style Selector="Button.tool.in-row">
+      <Setter Property="MinWidth" Value="32" />
+      <Setter Property="MinHeight" Value="32" />
+    </Style>
+    <Style Selector="StackPanel.what"><Setter Property="Grid.Column" Value="1" /></Style>
+    <Style Selector="world|TimerList.stacked WrapPanel.when">
+      <Setter Property="Orientation" Value="Horizontal" />
+      <Setter Property="ItemSpacing" Value="8" />
+      <Setter Property="MinWidth" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="2" />
+    </Style>
+    <Style Selector="world|TimerList.stacked StackPanel.what">
+      <Setter Property="Grid.Row" Value="1" />
+      <Setter Property="Grid.Column" Value="0" />
+      <Setter Property="Grid.ColumnSpan" Value="3" />
+    </Style>
+  </UserControl.Styles>
+  <ItemsControl Name="Rows" ItemsSource="{Binding #Root.Items}">
+    <!-- Makes only the rows in view, by the scroll viewer around it -->
+    <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+    <ItemsControl.ItemTemplate>
+      <DataTemplate x:DataType="world:TimerItem">
+        <world:TimerRow IsBrief="{Binding #Root.IsBrief}" />
+      </DataTemplate>
+    </ItemsControl.ItemTemplate>
+  </ItemsControl>
+</UserControl>

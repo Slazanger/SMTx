@@ -113,7 +113,7 @@ public sealed class SignInTests
         var owners = app.Panel<SovereigntyViewModel>("sovereignty");
         owners.Appear(true);
         Assert.Equal($"Standings of {Pilot}", owners.Whose);
-        Assert.Contains(owners.Owners, owner => owner.Text == $"Standings: Terrible\n{Other}: Excellent");
+        Assert.Contains(owners.Owners, owner => (owner.Standing, owner.Facts.Others) == ("Terrible", $"{Other}: Excellent"));
         app.Live.Activate(Other);
         Assert.Equal($"{Other}: Excellent (+10)\n{Pilot}: Terrible (−10)", Standings());
         Assert.All(new[] { map.Whose, regions.Whose }, whose => Assert.Equal($"Standings of {Other}", whose));

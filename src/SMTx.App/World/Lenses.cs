@@ -23,6 +23,9 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
     /// <summary>Muted, so that names and marks stay readable on it.</summary>
     private const byte Weak = 55, Strong = 100;
 
+    /// <summary>For the owner that is highlighted, and for the others then.</summary>
+    private const byte Highlighted = 150, Faint = 25;
+
     private const double ManyUpgrades = 6;
 
     /// <summary>Every subject, by its name in the player's language.</summary>
@@ -144,7 +147,7 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
         return kind switch
         {
             GroundKind.Owner => claims.Select(claim => (claim.System, Owner: claim.Alliance?.Value ?? claim.Faction?.Value)).Where(claim => claim.Owner is not null && (maps.PickedOwner is null || claim.Owner == maps.PickedOwner))
-                .Select(claim => new GroundMark(claim.System, LensColours.OfOwner(claim.Owner!.Value).WithAlpha(maps.PickedOwner is null ? Weak : Strong))),
+                .Select(claim => new GroundMark(claim.System, LensColours.OfOwner(claim.Owner!.Value).WithAlpha(OwnerAlpha(claim.Owner.Value)))),
             // An owner who is no contact gets no mark. One who is set to neutral does.
             GroundKind.Standings when situation.Standings is { } standings => claims.Where(claim => claim.Alliance is not null)
                 .Select(claim => (claim.System, Standing: standings.Of(claim.Alliance, claim.Corporation))).Where(claim => claim.Standing is not null)
@@ -166,6 +169,9 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
             _ => [],
         };
     }
+
+    /// <summary>The filter comes first: with only one owner on the map there is nobody to stand out from.</summary>
+    private byte OwnerAlpha(long owner) => maps.PickedOwner is not null ? Strong : maps.HighlightedOwner is not { } highlighted ? Weak : owner == highlighted ? Highlighted : Faint;
 
     private IEnumerable<GroundMark> Fights(DateTimeOffset now) => (world.Campaigns?.Campaigns ?? []).Where(campaign => campaign.Start - now <= SystemClaim.SoonIs)
         .Select(campaign => new GroundMark(campaign.System, LensColours.Campaign.WithAlpha(campaign.HasStarted(now) ? (byte)160 : Strong)));

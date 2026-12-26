@@ -53,6 +53,7 @@ public sealed partial class MapViewModel : PanelViewModel
         live.Ticked += OnTicked;
         settings.Changed += OnSettingsChanged;
         maps.OwnerPicked += OnOwnerPicked;
+        maps.OwnerHighlighted += OnOwnerHighlighted;
         maps.LooksReplaced += ShowLook;
         Navigator.FollowingChanged += OnFollowingChanged;
         OnDispose(() =>
@@ -65,6 +66,7 @@ public sealed partial class MapViewModel : PanelViewModel
             live.Ticked -= OnTicked;
             settings.Changed -= OnSettingsChanged;
             maps.OwnerPicked -= OnOwnerPicked;
+            maps.OwnerHighlighted -= OnOwnerHighlighted;
             maps.LooksReplaced -= ShowLook;
             maps.RegionChanged -= OnRegionChanged;
             Navigator.FollowingChanged -= OnFollowingChanged;
@@ -114,6 +116,16 @@ public sealed partial class MapViewModel : PanelViewModel
         void OnOwnerPicked()
         {
             if (maps.PickedOwner is not null && IsActive)
+            {
+                Look = Look with { Ground = GroundKind.Owner };
+            }
+
+            Refresh();
+        }
+
+        void OnOwnerHighlighted(bool show)
+        {
+            if (show && IsActive)
             {
                 Look = Look with { Ground = GroundKind.Owner };
             }

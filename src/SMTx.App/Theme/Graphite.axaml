@@ -20,6 +20,11 @@
       <SolidColorBrush x:Key="EventActivity" Color="#7D9DB5" />
       <SolidColorBrush x:Key="EventNeutral" Color="#89939D" />
       <SolidColorBrush x:Key="EventClear" Color="#7FB08A" />
+      <SolidColorBrush x:Key="TimerNormal" Color="#89939D" />
+      <SolidColorBrush x:Key="TimerUpcoming" Color="#D6A65F" />
+      <SolidColorBrush x:Key="TimerSoon" Color="#D58A55" />
+      <SolidColorBrush x:Key="TimerImminent" Color="#D16B70" />
+      <SolidColorBrush x:Key="TimerActive" Color="#7FBF9B" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
       <SolidColorBrush x:Key="GraphiteBackground" Color="#F7F8F9" />
@@ -40,6 +45,11 @@
       <SolidColorBrush x:Key="EventActivity" Color="#3F6685" />
       <SolidColorBrush x:Key="EventNeutral" Color="#5B6670" />
       <SolidColorBrush x:Key="EventClear" Color="#2F7A45" />
+      <SolidColorBrush x:Key="TimerNormal" Color="#5B6670" />
+      <SolidColorBrush x:Key="TimerUpcoming" Color="#8A5A0F" />
+      <SolidColorBrush x:Key="TimerSoon" Color="#A3480F" />
+      <SolidColorBrush x:Key="TimerImminent" Color="#B0383E" />
+      <SolidColorBrush x:Key="TimerActive" Color="#24755A" />
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

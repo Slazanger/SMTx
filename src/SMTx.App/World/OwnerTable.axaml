@@ -1,0 +1,129 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:world="using:SMTx.App.World"
+             xmlns:app="using:SMTx.App"
+             xmlns:panels="using:SMTx.App.Panels"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.World.OwnerTable"
+             Name="Root">
+  <UserControl.Resources>
+    <!-- Beside the name, which says it all, so it has no text of its own. A flag keeps the place until the logo is there. -->
+    <DataTemplate x:Key="Logo" x:DataType="world:OwnerItem">
+      <Panel Width="22" Height="22">
+        <PathIcon Width="12" Height="12" Foreground="{DynamicResource GraphiteMutedText}" Data="{Binding Source={x:Static panels:Icons.Sovereignty}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding Logo, Converter={x:Static ObjectConverters.IsNull}}" />
+        <Image Source="{Binding Logo, Converter={x:Static app:Converters.Image}}" RenderOptions.BitmapInterpolationMode="HighQuality" />
+      </Panel>
+    </DataTemplate>
+    <!-- The actions, in both layouts -->
+    <DataTemplate x:Key="Actions" x:DataType="world:OwnerItem">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+            <Button Classes="show tool in-row" Command="{Binding Show}" ToolTip.Tip="{x:Static res:Strings.ShowOnMap}" AutomationProperties.Name="{x:Static res:Strings.ShowOnMap}">
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+            </Button>
+            <Button Classes="highlight tool in-row" Command="{Binding Highlight}" ToolTip.Tip="{x:Static res:Strings.HighlightOwner}" AutomationProperties.Name="{x:Static res:Strings.HighlightOwner}">
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.Highlight}, Converter={x:Static app:Converters.Icon}}" />
+            </Button>
+            <Button Classes="pick tool in-row" Command="{Binding Pick}" ToolTip.Tip="{x:Static res:Strings.PickOwner}" AutomationProperties.Name="{x:Static res:Strings.PickOwner}">
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.Filter}, Converter={x:Static app:Converters.Icon}}" />
+            </Button>
+            <Button Classes="open tool in-row" Command="{Binding Open}" IsEnabled="{Binding HasOpen}" ToolTip.Tip="{x:Static res:Strings.OpenZKillboard}" AutomationProperties.Name="{x:Static res:Strings.OpenZKillboard}">
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.OpenLink}, Converter={x:Static app:Converters.Icon}}" />
+            </Button>
+      </StackPanel>
+    </DataTemplate>
+    <DataTemplate x:Key="NarrowRow" x:DataType="world:OwnerItem">
+      <Border Classes="edge" BorderBrush="{Binding Facts.Colour, Converter={x:Static app:Converters.Brush}}">
+        <StackPanel Spacing="4">
+          <DockPanel HorizontalSpacing="8">
+            <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Percent}" />
+            <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding Facts.Count}" />
+            <ContentControl DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource Logo}" VerticalAlignment="Top" />
+            <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Name}" TextWrapping="Wrap" />
+          </DockPanel>
+          <ProgressBar Classes="share" Maximum="1" Value="{Binding Facts.Share, Mode=OneWay}" Foreground="{Binding Facts.Colour, Converter={x:Static app:Converters.Brush}}" AutomationProperties.Name="{Binding Percent}" />
+          <DockPanel HorizontalSpacing="6">
+            <ContentControl DockPanel.Dock="Right" Content="{Binding}" ContentTemplate="{StaticResource Actions}" />
+            <Border Classes="badge" IsVisible="{Binding Standing, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <DockPanel HorizontalSpacing="5">
+                <Ellipse DockPanel.Dock="Left" Width="8" Height="8" VerticalAlignment="Center" IsVisible="{Binding HasStandingColour}" Fill="{Binding StandingColour, Converter={x:Static app:Converters.Brush}}" />
+                <TextBlock Classes="small" Text="{Binding Standing}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+          </DockPanel>
+          <TextBlock Classes="muted" Text="{Binding Facts.Others}" TextWrapping="Wrap" IsVisible="{Binding Facts.Others, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:Key="WideRow" x:DataType="world:OwnerItem">
+      <Border Classes="edge" BorderBrush="{Binding Facts.Colour, Converter={x:Static app:Converters.Brush}}">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="10">
+          <DockPanel VerticalAlignment="Center" HorizontalSpacing="8">
+            <ContentControl DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource Logo}" VerticalAlignment="Center" />
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+              <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Name}" TextWrapping="Wrap" />
+              <TextBlock Classes="muted" Text="{Binding Facts.Others}" TextWrapping="Wrap" IsVisible="{Binding Facts.Others, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+          </DockPanel>
+          <Panel Grid.Column="1" Classes="standing-column" VerticalAlignment="Center">
+            <Border Classes="badge" IsVisible="{Binding Standing, Converter={x:Static ObjectConverters.IsNotNull}}">
+              <DockPanel HorizontalSpacing="5">
+                <Ellipse DockPanel.Dock="Left" Width="8" Height="8" VerticalAlignment="Center" IsVisible="{Binding HasStandingColour}" Fill="{Binding StandingColour, Converter={x:Static app:Converters.Brush}}" />
+                <TextBlock Classes="small" Text="{Binding Standing}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+          </Panel>
+          <TextBlock Grid.Column="2" Classes="systems-column" VerticalAlignment="Center" Text="{Binding Facts.Count}" />
+          <DockPanel Grid.Column="3" Classes="share-column" VerticalAlignment="Center" HorizontalSpacing="8">
+            <TextBlock DockPanel.Dock="Right" Classes="percent" FontWeight="SemiBold" Text="{Binding Percent}" />
+            <ProgressBar Classes="share" VerticalAlignment="Center" Maximum="1" Value="{Binding Facts.Share, Mode=OneWay}" Foreground="{Binding Facts.Colour, Converter={x:Static app:Converters.Brush}}" AutomationProperties.Name="{Binding Percent}" />
+          </DockPanel>
+          <ContentControl Grid.Column="4" Classes="action-column" Content="{Binding}" ContentTemplate="{StaticResource Actions}" />
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <!-- The columns of a wide table. The code sets the widths, by the size of the text. -->
+    <Style Selector=":is(Control).standing-column"><Setter Property="Width" Value="{DynamicResource StandingColumn}" /></Style>
+    <Style Selector="TextBlock.systems-column">
+      <Setter Property="Width" Value="{DynamicResource SystemsColumn}" />
+      <Setter Property="TextAlignment" Value="Right" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector=":is(Control).share-column"><Setter Property="Width" Value="{DynamicResource ShareColumn}" /></Style>
+    <Style Selector="TextBlock.percent">
+      <Setter Property="Width" Value="{DynamicResource PercentColumn}" />
+      <Setter Property="TextAlignment" Value="Right" />
+    </Style>
+    <Style Selector=":is(Control).action-column"><Setter Property="Width" Value="128" /></Style>
+    <Style Selector="Button.tool.in-row">
+      <Setter Property="MinWidth" Value="32" />
+      <Setter Property="MinHeight" Value="32" />
+    </Style>
+    <Style Selector="world|OwnerTable.tight Button.tool.in-row"><Setter Property="MinWidth" Value="26" /></Style>
+    <Style Selector="ListBox.events"><Setter Property="ItemTemplate" Value="{StaticResource NarrowRow}" /></Style>
+    <Style Selector="world|OwnerTable.wide ListBox.events"><Setter Property="ItemTemplate" Value="{StaticResource WideRow}" /></Style>
+    <Style Selector="world|OwnerTable:not(.wide) Border.section, world|OwnerTable.brief Border.section"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="ListBox.events > ListBoxItem" x:DataType="world:OwnerItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="AutomationProperties.Name" Value="{Binding Summary}" />
+      <Setter Property="ToolTip.Tip" Value="{Binding Summary}" />
+      <Setter Property="ToolTip.ShowDelay" Value="700" />
+    </Style>
+    <Style Selector="Border.badge"><Setter Property="HorizontalAlignment" Value="Left" /></Style>
+  </UserControl.Styles>
+
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="section" Padding="12,2">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="10">
+        <TextBlock Classes="secondary small" VerticalAlignment="Center" Text="{x:Static res:Strings.GroundOwner}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="1" Classes="secondary small standing-column" VerticalAlignment="Center" Text="{x:Static res:Strings.GroundStandings}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="2" Classes="secondary small systems-column" VerticalAlignment="Center" Text="{x:Static res:Strings.ColumnSystems}" />
+        <TextBlock Grid.Column="3" Classes="secondary small share-column" VerticalAlignment="Center" Text="{x:Static res:Strings.ColumnShare}" TextTrimming="CharacterEllipsis" />
+        <Panel Grid.Column="4" Classes="action-column" />
+      </Grid>
+    </Border>
+    <ListBox Name="List" Classes="events" ItemsSource="{Binding #Root.Items}" SelectedItem="{Binding #Root.SelectedOwner, Mode=TwoWay}" AutoScrollToSelectedItem="False" AutomationProperties.Name="{x:Static res:Strings.TabOwnership}" />
+  </DockPanel>
+</UserControl>

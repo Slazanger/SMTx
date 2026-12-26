@@ -51,6 +51,7 @@ public static class Icons
     public const string Empty = "M9 2 H15 V4 H21 V6 H3 V4 H9 Z M5 8 H19 L18 22 H6 Z";
     public const string Locate = "M11 1 H13 V4.1 A8 8 0 0 1 19.9 11 H23 V13 H19.9 A8 8 0 0 1 13 19.9 V23 H11 V19.9 A8 8 0 0 1 4.1 13 H1 V11 H4.1 A8 8 0 0 1 11 4.1 Z M12 6 A6 6 0 1 0 12.01 6 Z M12 9 A3 3 0 1 1 11.99 9 Z";
     public const string OpenLink = "M13 3 H21 V11 H19 V6.4 L10.4 15 L9 13.6 L17.6 5 H13 Z M4 5 H10 V7 H6 V18 H17 V14 H19 V20 H4 Z";
+    public const string Highlight = "M1 12 C5 4.5 19 4.5 23 12 C19 19.5 5 19.5 1 12 Z M12 7.5 A4.5 4.5 0 1 0 12.01 7.5 Z M12 9.8 A2.2 2.2 0 1 1 11.99 9.8 Z";
     public const string Expand = "M8 3 L17 12 L8 21 L6 19 L13 12 L6 5 Z";
     public const string Collapse = "M5 7 L12 14 L19 7 L21 9 L12 18 L3 9 Z";
 

@@ -1741,6 +1741,70 @@ public static class Strings
 
     public static string PossibleGang => Get();
 
+    public static string TabOverview => Get();
+
+    public static string TabOwnership => Get();
+
+    public static string TabTimers => Get();
+
+    public static string AllianceCount => Get();
+
+    public static string UpcomingTimers => Get();
+
+    public static string ShowAllCount => Get();
+
+    public static string OwnersNoRegion => Get();
+
+    public static string SystemsUnclaimed => Get();
+
+    public static string SortName => Get();
+
+    public static string SortSoonest => Get();
+
+    public static string SortLatest => Get();
+
+    public static string SortRegion => Get();
+
+    public static string SortDefender => Get();
+
+    public static string SortStructure => Get();
+
+    public static string AnyRegion => Get();
+
+    public static string StructureName => Get();
+
+    public static string AnyStructure => Get();
+
+    public static string DefenderName => Get();
+
+    public static string AnyDefender => Get();
+
+    public static string WithinHours => Get();
+
+    public static string TimersAllHidden => Get();
+
+    public static string ClearFilters => Get();
+
+    public static string HighlightOwner => Get();
+
+    public static string SortMostSystems => Get();
+
+    public static string SortFewestSystems => Get();
+
+    public static string SortOwnerName => Get();
+
+    public static string SortStandings => Get();
+
+    public static string AnyStanding => Get();
+
+    public static string OwnersAllHidden => Get();
+
+    public static string ColumnSystems => Get();
+
+    public static string ColumnShare => Get();
+
+    public static string SystemsHeld => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

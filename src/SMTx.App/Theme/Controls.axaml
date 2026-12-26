@@ -1,4 +1,4 @@
-<!-- Parts of Graphite that lists of events and their toolbars are made of. A control gets them through its class. -->
+<!-- Parts of Graphite that panels, lists of events and toolbars are made of. A control gets them through its class. -->
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:events="using:SMTx.App.Events">
   <!-- Panels with events, and what they leave out when they are narrow -->
   <Style Selector=":is(events|EventPanelView)">
@@ -69,6 +69,15 @@
   <Style Selector="ContentControl.badge.distance">
     <Setter Property="Foreground" Value="{DynamicResource GraphiteText}" />
     <Setter Property="HorizontalAlignment" Value="Right" />
+  </Style>
+
+  <Style Selector="Border.badge">
+    <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="3" />
+    <Setter Property="Padding" Value="5,1" />
+    <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
   <!-- Buttons with an icon, in toolbars and in rows -->
@@ -144,4 +153,100 @@
   <Style Selector="ListBox.events > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteHover}" /></Style>
   <Style Selector="ListBox.events > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteSelected}" /></Style>
   <Style Selector="ListBox.events > ListBoxItem:selected TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" /></Style>
+
+  <!-- Tabs inside a panel: a light ground and a thin line under the chosen one -->
+  <Style Selector="Border.toolbar.tabs"><Setter Property="Padding" Value="0,0,4,0" /></Style>
+  <Style Selector="RadioButton.tab">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0,0,0,2" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="4,6,4,4" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="RadioButton.tab /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" /></Style>
+  <Style Selector="RadioButton.tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource GraphiteHover}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource GraphiteText}" />
+  </Style>
+  <Style Selector="RadioButton.tab:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource GraphiteSelected}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAccent}" />
+    <Setter Property="Foreground" Value="{DynamicResource GraphiteText}" />
+  </Style>
+
+  <!-- Parts of a summary: its title, the heads of its sections, and a button that leads on -->
+  <Style Selector="TextBlock.title">
+    <Setter Property="FontSize" Value="{DynamicResource LargeFontSize}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+  <Style Selector="TextBlock.small"><Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" /></Style>
+  <Style Selector="Border.section">
+    <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
+    <Setter Property="Padding" Value="12,2,8,2" />
+    <Setter Property="MinHeight" Value="28" />
+  </Style>
+  <Style Selector="Button.link">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="6,3" />
+    <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.link /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteAccent}" /></Style>
+  <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource GraphiteHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource GraphiteText}" />
+  </Style>
+
+  <!-- A row that is a button, with a coloured edge and a thin line below. It can have buttons of its own. -->
+  <Style Selector="Button.row">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GraphitePanel}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.row /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteText}" /></Style>
+  <Style Selector="Button.row:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource GraphiteHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GraphitePanel}" />
+  </Style>
+  <Style Selector="Button.row:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteSelected}" /></Style>
+  <Style Selector="Border.edge">
+    <Setter Property="BorderThickness" Value="3,0,0,0" />
+    <Setter Property="Padding" Value="9,6,12,6" />
+  </Style>
+  <Style Selector="ProgressBar.share">
+    <Setter Property="Height" Value="3" />
+    <Setter Property="MinHeight" Value="3" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="CornerRadius" Value="1" />
+    <Setter Property="Background" Value="{DynamicResource GraphiteElevated}" />
+  </Style>
+
+  <!-- How soon a timer runs out. TimerLook.Urgency sets the class. -->
+  <Style Selector="ContentControl.badge.countdown">
+    <Setter Property="FontSize" Value="{DynamicResource ControlContentThemeFontSize}" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector=":is(TemplatedControl).timer-normal"><Setter Property="Foreground" Value="{DynamicResource TimerNormal}" /></Style>
+  <Style Selector=":is(TemplatedControl).timer-upcoming"><Setter Property="Foreground" Value="{DynamicResource TimerUpcoming}" /></Style>
+  <Style Selector=":is(TemplatedControl).timer-soon"><Setter Property="Foreground" Value="{DynamicResource TimerSoon}" /></Style>
+  <Style Selector=":is(TemplatedControl).timer-imminent"><Setter Property="Foreground" Value="{DynamicResource TimerImminent}" /></Style>
+  <Style Selector=":is(TemplatedControl).timer-active"><Setter Property="Foreground" Value="{DynamicResource TimerActive}" /></Style>
+  <Style Selector="Border.timer-normal"><Setter Property="BorderBrush" Value="{DynamicResource TimerNormal}" /></Style>
+  <Style Selector="Border.timer-upcoming"><Setter Property="BorderBrush" Value="{DynamicResource TimerUpcoming}" /></Style>
+  <Style Selector="Border.timer-soon"><Setter Property="BorderBrush" Value="{DynamicResource TimerSoon}" /></Style>
+  <Style Selector="Border.timer-imminent"><Setter Property="BorderBrush" Value="{DynamicResource TimerImminent}" /></Style>
+  <Style Selector="Border.timer-active"><Setter Property="BorderBrush" Value="{DynamicResource TimerActive}" /></Style>
 </Styles>

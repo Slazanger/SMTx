@@ -197,6 +197,29 @@ public sealed class MapWorkspace
         OwnerPicked?.Invoke();
     }
 
+    /// <summary>The alliance or faction that stands out between the others where the maps colour systems by owner. Null for nobody. Not saved.</summary>
+    public long? HighlightedOwner { get; private set; }
+
+    /// <summary>Somebody else stands out. It says whether the map in use has to show owners for that.</summary>
+    public event Action<bool>? OwnerHighlighted;
+
+    /// <param name="show">Lets the map in use show owners, and all of them.</param>
+    public void HighlightOwner(long? owner, bool show = false)
+    {
+        if (owner == HighlightedOwner && !show)
+        {
+            return;
+        }
+
+        HighlightedOwner = owner;
+        if (show && PickedOwner is not null)
+        {
+            PickOwner(null);
+        }
+
+        OwnerHighlighted?.Invoke(show);
+    }
+
     public void SaveViews() => _settings.Change(settings => _maps.Aggregate(settings, (current, map) =>
         current.WithMap(map.Key, new SavedMap(map.Value.WholeLayout, map.Value.Camera.Centre.X, map.Value.Camera.Centre.Y, map.Value.IsPlaced ? map.Value.Camera.Scale : 0, map.Value.IsFollowing,
             LookOf(map.Key).Lens, LookOf(map.Key).Ground, map.Value.Scene.Region?.Value ?? 0))));

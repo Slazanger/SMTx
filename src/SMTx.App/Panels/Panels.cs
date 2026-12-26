@@ -59,6 +59,10 @@ public abstract class PanelViewModel(string id) : ObservableObject, IDisposable
             _lease = Lease();
             OnShown();
         }
+        else
+        {
+            OnHidden();
+        }
     }
 
     public void Dispose()
@@ -77,6 +81,11 @@ public abstract class PanelViewModel(string id) : ObservableObject, IDisposable
     protected virtual IDisposable? Lease() => null;
 
     protected virtual void OnShown()
+    {
+    }
+
+    /// <summary>Nobody sees it any more.</summary>
+    protected virtual void OnHidden()
     {
     }
 
