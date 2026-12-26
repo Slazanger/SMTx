@@ -268,6 +268,7 @@ public sealed partial class MapViewModel : PanelViewModel
         LensKind.War => Strings.LensWarHint,
         LensKind.Insurgency => Strings.LensInsurgencyHint,
         LensKind.Upgrades => Strings.LensUpgradesHint,
+        LensKind.Standings => Strings.GroundStandingsHint,
         _ => Strings.LensSecurityHint,
     };
 
@@ -301,8 +302,8 @@ public sealed partial class MapViewModel : PanelViewModel
 
     private static readonly string[] InLegend = ["gate", "constellationGate", "regionGate", "hostile", "clear", "character", "fleet", "kill", "route", "bridge", "wormhole", "reach", "dangerZone"];
 
-    /// <summary>Whose standings the ground shows. Null if it shows none, or if there is only one character.</summary>
-    public string? Whose => Look.Ground == GroundKind.Standings && Problem is null ? WorldText.Whose(_situation) : null;
+    /// <summary>Whose standings the values or the ground show. Null if neither does, or if there is only one character.</summary>
+    public string? Whose => (Look.Lens == LensKind.Standings || Look.Ground == GroundKind.Standings) && Problem is null ? WorldText.Whose(_situation) : null;
 
     /// <summary>Why something that was chosen is not there. Null if everything is.</summary>
     public string? Problem => _lenses.Problem(Look);

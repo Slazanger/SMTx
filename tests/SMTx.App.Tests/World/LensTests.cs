@@ -109,6 +109,29 @@ public sealed class LensTests
     }
 
     [Fact]
+    public void Standings_can_be_the_colour_of_the_systems()
+    {
+        var app = new TestApp(web: _web);
+        var map = Show(app, new MapLook(LensKind.Standings));
+        app.Time.Advance(1);
+        Assert.Equal(Strings.LensNeedsSignIn, map.Problem);
+        Assert.Empty(map.Navigator.Lens.Values);
+
+        // The first owner is no contact.
+        app.Situation.Take("Example", [new("Example", new Standings(new Affiliation(new(98000009), null), [new Contact(99000002, 0)], [], []))], false);
+        Assert.Null(map.Problem);
+        var neutral = Assert.Single(map.Navigator.Lens.Values);
+        Assert.Equal((FakeNewEden.Next, "", LensColours.OfStanding(0)), (neutral.System, neutral.Text, neutral.Colour));
+
+        app.Situation.Take("Example", [new("Example", new Standings(new Affiliation(new(98000009), new AllianceId(99000001)), [], [new Contact(99000002, -7.5)], []))], false);
+        app.Time.Advance(5);
+        Assert.Equal([("", LensColours.OfStanding(2)), ("", LensColours.OfStanding(-2))], new[] { FakeNewEden.Claimed, FakeNewEden.Next }
+            .Select(system => map.Navigator.Lens.Values.Single(value => value.System == system)).Select(value => (value.Text, value.Colour)));
+        Assert.Equal("EXMPL", map.Navigator.Lens.Values.Single(value => value.System == FakeNewEden.Claimed).Extra);
+        Assert.Empty(map.Navigator.Lens.Ground);
+    }
+
+    [Fact]
     public void The_overview_says_what_a_region_thinks_of_the_character()
     {
         var app = new TestApp(web: _web);

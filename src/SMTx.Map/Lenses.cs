@@ -33,6 +33,9 @@ public enum LensKind
 
     /// <summary>How many upgrades of a sovereignty hub are online.</summary>
     Upgrades,
+
+    /// <summary>What the active character thinks of the owner.</summary>
+    Standings,
 }
 
 /// <summary>What the ground under the systems says. One at a time, and muted. Saved with each map, so never rename one.</summary>
@@ -56,7 +59,7 @@ public enum GroundKind
     Storms,
 }
 
-/// <param name="Text">Short enough for a pill: four characters.</param>
+/// <param name="Text">Short enough for a pill: four characters. Empty for only a colour.</param>
 /// <param name="Extra">One more value, shown on the card. Null for the name of the constellation.</param>
 public readonly record struct LensValue(SystemId System, string Text, SKColor Colour, string? Extra = null);
 
@@ -74,7 +77,7 @@ public sealed record LensView(LensKind Kind, ImmutableArray<LensValue> Values, I
 }
 
 /// <summary>
-/// The colours of lens values. Like those of security they are not part of a scheme. The number is always there as well, so no colour has to be told from another.
+/// The colours of lens values. Like those of security they are not part of a scheme. The number is there as well, so no colour has to be told from another. Only standings go without.
 /// </summary>
 public static class LensColours
 {

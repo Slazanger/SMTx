@@ -107,6 +107,10 @@ public sealed class SignInTests
         app.Time.Advance(4);
 
         Assert.All(new[] { map.Whose, regions.Whose }, whose => Assert.Equal($"Standings of {Pilot}", whose));
+        map.Ground = map.GroundChoices[0];
+        Assert.Null(map.Whose);
+        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Standings);
+        Assert.Equal($"Standings of {Pilot}", map.Whose);
         Assert.Equal($"{Pilot}: Terrible (−10)\n{Other}: Excellent (+10)", Standings());
         app.Maps.Map("map").Resize(new(800, 600));
         app.Maps.Map("map").ShowRegion(app.Maps.Data[FakeNewEden.Next].Region, animate: false);

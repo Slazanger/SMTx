@@ -23,6 +23,7 @@ the background colour around each system. Lenses are set per map panel, and play
 | Ratting | NPC kills | Change since last hour |
 | Sovereignty | ADM | Owner, timers |
 | Travel | Jumps | Route, bridges, wormholes, jump range |
+| Standings (added on 2026-12-26) | What the active character thinks of the owner, as a colour without a number | Owner |
 
 **2. Detail follows zoom.**
 
