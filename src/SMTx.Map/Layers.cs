@@ -119,6 +119,13 @@ internal sealed class GateLayer : MapLayer
                     continue;
                 }
 
+                if (geometry.Scene.IsBeyond(gate.A) && geometry.Scene.IsBeyond(gate.B))
+                {
+                    // Only says that the two are joined. It would otherwise look like a part of the region.
+                    lines.Add(new(points[gate.A], points[gate.B], theme.RegionGate.WithAlpha(70), 0.9f));
+                    continue;
+                }
+
                 lines.Add(kind switch
                 {
                     GateKind.BetweenRegions => new(points[gate.A], points[gate.B], theme.RegionGate.WithAlpha(150), 0.9f, geometry.IsFar(gate)),
@@ -317,7 +324,18 @@ internal sealed class NameLayer : MapLayer
         for (int i = 0; i < systems.Length; i++)
         {
             var mark = geometry.Names[i];
-            sprites.Add(TextSprite(atlas, points[i], mark.Box, systems[i].Name.In(geometry.Text.Language), TextStyle.SystemName, theme.SystemName, mark.From, mark.Until));
+            string name = systems[i].Name.In(geometry.Text.Language);
+            if (!geometry.Scene.IsBeyond(i))
+            {
+                sprites.Add(TextSprite(atlas, points[i], mark.Box, name, TextStyle.SystemName, theme.SystemName, mark.From, mark.Until));
+                continue;
+            }
+
+            // Two lines in the box: the name, and the region it is in.
+            string region = geometry.RegionOf(i);
+            var (upper, lower) = (geometry.Text.Measure(name, TextStyle.SystemName), geometry.Text.Measure(region, TextStyle.CardDetail));
+            sprites.Add(TextSprite(atlas, points[i], Line(mark.Box, mark.Box.Top, upper), name, TextStyle.SystemName, theme.ExitText, mark.From, mark.Until));
+            sprites.Add(TextSprite(atlas, points[i], Line(mark.Box, mark.Box.Bottom - lower.Height, lower), region, TextStyle.CardDetail, theme.ExitText, mark.From, mark.Until));
         }
 
         foreach (var area in geometry.ConstellationNames)
@@ -349,6 +367,10 @@ internal sealed class NameLayer : MapLayer
         }
 
         return [.. sprites];
+
+        // Towards the system if the box is beside it, and otherwise in the middle.
+        static SKRect Line(SKRect box, float top, SKSize size) =>
+            SKRect.Create(box.Left > 0 ? box.Left : box.Right < 0 ? box.Right - size.Width : box.MidX - (size.Width / 2), top, size.Width, size.Height);
     }
 
     public override void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _mesh?.Draw(canvas, atlas);

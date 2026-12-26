@@ -32,9 +32,10 @@ public sealed class MapScene
 
     private readonly Dictionary<SystemId, int> _indexes;
 
-    public MapScene(MapData data)
+    /// <param name="region">The region that the scene is about, if it is about one.</param>
+    public MapScene(MapData data, RegionId? region = null)
     {
-        Data = data;
+        (Data, Region) = (data, region);
         Systems = [.. data.Systems.Where(system => !data[system.Region].Hidden)];
         _indexes = Systems.Select((system, index) => (system.Id, index)).ToDictionary(pair => pair.Id, pair => pair.index);
         Gates = [.. data.Gates.Where(gate => _indexes.ContainsKey(gate.A) && _indexes.ContainsKey(gate.B)).Select(ToScene)];
@@ -51,6 +52,9 @@ public sealed class MapScene
 
     public MapData Data { get; }
 
+    /// <summary>The one region that the scene is about. Systems of others are only there because a gate or bridge leads to them. Null for the whole map and other parts of it.</summary>
+    public RegionId? Region { get; }
+
     public SolarSystem[] Systems { get; }
 
     public SceneGate[] Gates { get; }
@@ -65,6 +69,9 @@ public sealed class MapScene
 
     /// <summary>The place of a system in <see cref="Systems"/>, or -1 if it is not on the map.</summary>
     public int IndexOf(SystemId id) => _indexes.GetValueOrDefault(id, -1);
+
+    /// <summary>A system that belongs to a neighbour of the region that the scene is about.</summary>
+    public bool IsBeyond(int system) => Region is { } region && Systems[system].Region != region;
 
     private SceneGate ToScene(Gate gate)
     {

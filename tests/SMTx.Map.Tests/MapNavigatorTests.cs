@@ -115,7 +115,7 @@ public sealed class MapNavigatorTests
         Finish();
         var camera = _navigator.Camera;
 
-        _navigator.Replace(new MapGeometrySet(Shared.Scene, new MapText(NameLanguage.Chinese, 1.3f), new MapOptions(SystemMarkers.None)));
+        _navigator.Open(new MapGeometrySet(Shared.Scene, new MapText(NameLanguage.Chinese, 1.3f), new MapOptions(SystemMarkers.None)));
 
         Assert.Equal((camera, Jita), (_navigator.Camera, _navigator.Selected!.Value));
         Assert.All(_navigator.Geometry.Icons, Assert.Empty);

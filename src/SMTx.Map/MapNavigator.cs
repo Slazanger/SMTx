@@ -117,14 +117,12 @@ public sealed class MapNavigator
     // Far enough to pull the closest pairs apart in the geographic layout.
     private float LargestScale => DetailLevels.StartOf(DetailLevel.Close, Geometry.Layout) * (LayoutKind == LayoutKind.Schematic ? 2.5f : 12);
 
-    /// <summary>Shows the same place with another text size, language or set of options. For the same scene only.</summary>
-    public void Replace(MapGeometrySet geometries)
+    /// <summary>
+    /// Changes to another part of the map or to the whole of it, or to another text size, language or set of options. The camera stays where it is, because a part
+    /// has the places of the whole map.
+    /// </summary>
+    public void Open(MapGeometrySet geometries)
     {
-        if (geometries.Scene != Scene)
-        {
-            throw new ArgumentException("Made for another scene.", nameof(geometries));
-        }
-
         _geometries = geometries;
         HoveredIndex = -1;
         Changed?.Invoke();
@@ -173,6 +171,9 @@ public sealed class MapNavigator
         Show(Geometry.Layout.Bounds, animate);
     }
 
+    /// <summary>Shows everything without ending <see cref="IsFollowing"/>, for when the character that is followed leads to another part of the map.</summary>
+    public void ShowAllAndFollow() => Show(Geometry.Layout.Bounds, animate: false);
+
     /// <summary>Selects a system and shows it from far away, with a good part of the map around it.</summary>
     public void ShowFromAfar(SystemId system)
     {
@@ -190,8 +191,8 @@ public sealed class MapNavigator
         }
     }
 
-    /// <summary>The region in the middle of the view, or null while the names of regions are on the map.</summary>
-    public RegionId? RegionInView => Level >= DetailLevel.Region && IsPlaced ? Scene.Systems[Geometry.Layout.Nearest(Camera.Centre)].Region : null;
+    /// <summary>The region in the middle of the view. Null while the names of regions are on the map, and when the map is about one region anyway.</summary>
+    public RegionId? RegionInView => Scene.Region is null && Level >= DetailLevel.Region && IsPlaced ? Scene.Systems[Geometry.Layout.Nearest(Camera.Centre)].Region : null;
 
     public void ShowRegion(RegionId region, bool animate = true) => ShowSystems(system => system.Region == region, animate);
 
@@ -238,10 +239,18 @@ public sealed class MapNavigator
         GoTo(new MapCamera(Geometry.Layout.Points[index], Math.Clamp(Math.Max(Camera.Scale, readable), SmallestScale, LargestScale)), TravelSeconds);
     }
 
-    /// <summary>Brings a system to the middle without selecting it, and without coming closer unless names cannot be read.</summary>
+    /// <summary>
+    /// Brings a system to the middle without selecting it, and without coming closer unless names cannot be read. A map of one region keeps still while the system
+    /// can be seen.
+    /// </summary>
     public void Follow(SystemId system)
     {
         int index = Scene.IndexOf(system);
+        if (index >= 0 && Scene.Region is not null && IsPlaced && View is { Width: > 0, Height: > 0 } && IsInView(Geometry.Layout.Points[index]))
+        {
+            return;
+        }
+
         if (index >= 0 && !WaitForSize(() => Follow(system)))
         {
             float readable = DetailLevels.StartOf(DetailLevel.Region, Geometry.Layout) * 1.2f;
@@ -353,7 +362,7 @@ public sealed class MapNavigator
             return;
         }
 
-        var camera = new MapCamera(new(area.MidX, area.MidY), Math.Clamp(FitScale(area), SmallestScale, LargestScale / 2));
+        var camera = new MapCamera(new(area.MidX, area.MidY), Math.Clamp(ReadableScale(FitScale(area)), SmallestScale, LargestScale / 2));
         if (animate)
         {
             GoTo(camera, TravelSeconds);
@@ -376,6 +385,10 @@ public sealed class MapNavigator
 
     private float FitScale(SKRect area) =>
         Math.Min(Math.Max(View.Width - (2 * Margin), 50) / Math.Max(area.Width, 1), Math.Max(View.Height - (2 * Margin), 50) / Math.Max(area.Height, 1));
+
+    /// <summary>A region on its own that only just misses the scale where names begin is shown with them, and its edges a little closer to those of the view.</summary>
+    private float ReadableScale(float scale) =>
+        Scene.Region is not null && DetailLevels.StartOf(DetailLevel.Region, Geometry.Layout) is var names && scale < names && scale > names * 0.85f ? names : scale;
 
     private bool IsInView(SKPoint place)
     {

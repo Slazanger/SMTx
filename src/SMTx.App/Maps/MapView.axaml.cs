@@ -11,6 +11,13 @@ public sealed partial class MapView : UserControl
     {
         InitializeComponent();
         Map.AddHandler(ContextRequestedEvent, OnContextRequested, RoutingStrategies.Tunnel);
+        Map.DoubleTapped += (_, e) =>
+        {
+            if (DataContext is MapViewModel model && e.GetPosition(Map) is var at)
+            {
+                model.GoBeyond(model.Navigator.SystemAt(new SKPoint((float)at.X, (float)at.Y)));
+            }
+        };
         AddHandler(PointerPressedEvent, (_, _) => (DataContext as MapViewModel)?.Activate(), RoutingStrategies.Tunnel);
         AddHandler(PointerWheelChangedEvent, (_, _) => (DataContext as MapViewModel)?.Activate(), RoutingStrategies.Tunnel);
     }

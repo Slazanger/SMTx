@@ -5,6 +5,8 @@ const string Usage = """
 
       pictures [region ...]   Draw regions (all of them if none are named) in both layouts, into artifacts/map-pictures
       live-pictures [...]     The same, with made-up intel and characters
+      region-pictures [region ...]
+                              Draw regions on their own, with the systems beyond their gates
       overlay-pictures [system ...]
                               Draw what overlays show around a system in both modes, over a stand-in for the game
       fake-session <folder>   Write a made-up EVE log folder, as if two characters were playing, until Ctrl+C or for 10 minutes.
@@ -21,6 +23,8 @@ switch (args)
         return Pictures.Draw(regions, live: false);
     case ["live-pictures", .. var regions]:
         return Pictures.Draw(regions, live: true);
+    case ["region-pictures", .. var regions]:
+        return Pictures.DrawRegions(regions);
     case ["overlay-pictures", .. var systems]:
         return Pictures.DrawOverlays(systems);
     case ["fake-session", var folder]:

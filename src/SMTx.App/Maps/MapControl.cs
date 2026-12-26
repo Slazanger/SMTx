@@ -38,6 +38,7 @@ public sealed class MapControl : Control
     private readonly DispatcherTimer _motion;
     private RendererOwner? _renderer;
     private Point? _pressed;
+    private MapScene? _pressedOn;
     private Point _last;
     private bool _dragging, _frameAsked;
 
@@ -147,6 +148,7 @@ public sealed class MapControl : Control
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || e.GetCurrentPoint(this).Properties.IsMiddleButtonPressed)
         {
             _pressed = _last = e.GetPosition(this);
+            _pressedOn = Navigator?.Scene;
             _dragging = false;
             e.Pointer.Capture(this);
             e.Handled = true;
@@ -182,7 +184,10 @@ public sealed class MapControl : Control
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
-        if (_pressed is not null && !_dragging && e.InitialPressMouseButton == MouseButton.Left && Navigator is { } navigator)
+        if (_pressed is not null && !_dragging && e.InitialPressMouseButton == MouseButton.Left && Navigator is { } navigator
+
+            // A double click may have opened another region, where something else is under the pointer.
+            && navigator.Scene == _pressedOn)
         {
             var pixel = Pixel(e.GetPosition(this));
             int system = navigator.SystemAt(pixel);

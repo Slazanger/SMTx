@@ -39,6 +39,12 @@ public sealed partial class MapViewModel : PanelViewModel
         Actions = actions;
         CanFollow = canFollow;
         Navigator = maps.Map(id);
+        RegionChoices =
+        [
+            new(null, Strings.WholeMap),
+            .. maps.Data.Regions.Where(region => !region.Hidden).Select(region => new Choice<RegionId?>(region.Id, region.Name.In(maps.Language))).OrderBy(choice => choice.Name, StringComparer.Create(Strings.Culture, ignoreCase: true)),
+        ];
+        maps.RegionChanged += OnRegionChanged;
         maps.ThemeChanged += OnThemeChanged;
         world.Changed += OnWorldChanged;
         situation.KillsChanged += OnKillsChanged;
@@ -58,6 +64,7 @@ public sealed partial class MapViewModel : PanelViewModel
             live.Ticked -= OnTicked;
             settings.Changed -= OnSettingsChanged;
             maps.OwnerPicked -= OnOwnerPicked;
+            maps.RegionChanged -= OnRegionChanged;
             Navigator.FollowingChanged -= OnFollowingChanged;
         });
 
@@ -112,6 +119,17 @@ public sealed partial class MapViewModel : PanelViewModel
             Refresh();
         }
 
+        void OnRegionChanged(MapNavigator map)
+        {
+            if (map == Navigator)
+            {
+                foreach (string name in new[] { nameof(OnlyRegion), nameof(IsWhole), nameof(ShowAllText) })
+                {
+                    OnPropertyChanged(name);
+                }
+            }
+        }
+
         void OnFollowingChanged() => OnPropertyChanged(nameof(IsFollowing));
         void OnThemeChanged()
         {
@@ -140,6 +158,38 @@ public sealed partial class MapViewModel : PanelViewModel
     {
         get => !IsSchematic;
         set => IsSchematic = !value;
+    }
+
+    /// <summary>The whole map, and every region by its name.</summary>
+    public IReadOnlyList<Choice<RegionId?>> RegionChoices { get; }
+
+    /// <summary>The only region that this map shows, with the systems beyond its gates beside them.</summary>
+    public Choice<RegionId?> OnlyRegion
+    {
+        get => RegionChoices.FirstOrDefault(choice => choice.Value == Navigator.Scene.Region) ?? RegionChoices[0];
+        set
+        {
+            if (value is not null)
+            {
+                _maps.ShowOnly(Id, value.Value);
+            }
+        }
+    }
+
+    public bool IsWhole => Navigator.Scene.Region is null;
+
+    public string ShowAllText => IsWhole ? Strings.ShowAll : Strings.ShowRegion;
+
+    /// <summary>Goes on to the region of a system beyond the one that is shown. Does nothing with any other system.</summary>
+    /// <param name="system">Its place in the scene, or -1.</param>
+    public void GoBeyond(int system)
+    {
+        if (system >= 0 && Navigator.Scene.IsBeyond(system))
+        {
+            var beyond = Navigator.Scene.Systems[system];
+            _maps.ShowOnly(Id, beyond.Region);
+            Navigator.Select(beyond.Id);
+        }
     }
 
     public IReadOnlyList<Choice<LensKind>> LensChoices { get; } = Lenses.Kinds;

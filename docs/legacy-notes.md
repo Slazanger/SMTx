@@ -67,6 +67,7 @@ Read from SMT at commit `8eebc98` (version 1.50). Line numbers refer to that com
 - Region layouts are SMT's own SVG files (`EVEData/data/SourceMaps/raw`). They started from Dotlan's maps in October 2022 and have
   been edited by hand since. The universe view is different:
   it shows the real 3D positions from above. SMTx uses CCP's data for both ([decision 0002](decisions/0002-data-sources.md)).
+- The systems from other regions on SMT's region maps are chosen by hand: 699 one gate away, 158 further out, and 7 that are one gate away are missing.
 - The NPC kill change figure comes from an undocumented Dotlan endpoint, called with a fake browser User-Agent (`EveManager.cs:3964`).
   ESI publishes hourly kill totals, so storing the previous sample gives the same kind of figure without Dotlan.
 - Storm locations are scraped from a web page by element position (`Storm.cs:20`). Any redesign of that page breaks it.

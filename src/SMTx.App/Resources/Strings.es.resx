@@ -177,6 +177,12 @@
   <data name="ShowAll" xml:space="preserve">
     <value>Mostrar todo Nuevo Edén</value>
   </data>
+  <data name="WholeMap" xml:space="preserve">
+    <value>Todo Nuevo Edén</value>
+  </data>
+  <data name="OnlyRegionHint" xml:space="preserve">
+    <value>Muestra una sola región, con los sistemas al otro lado de sus portales al lado. Haz doble clic en uno de ellos para pasar a su región.</value>
+  </data>
   <data name="NothingSelected" xml:space="preserve">
     <value>Haz clic en un sistema del mapa o búscalo por su nombre</value>
   </data>

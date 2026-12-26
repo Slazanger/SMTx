@@ -128,6 +128,11 @@ public static class Strings
 
     public static string ShowAll => Get();
 
+    /// <summary>In the list of regions.</summary>
+    public static string WholeMap => Get();
+
+    public static string OnlyRegionHint => Get();
+
     public static string NothingSelected => Get();
 
     public static string Region => Get();

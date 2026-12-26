@@ -212,8 +212,15 @@ internal sealed class SpriteAtlas : IDisposable
             AddText(text, count, TextStyle.Value, SKColors.White, null);
         }
 
-        foreach (var system in geometry.Scene.Systems)
+        for (int i = 0; i < geometry.Scene.Systems.Length; i++)
         {
+            var system = geometry.Scene.Systems[i];
+            if (geometry.Scene.IsBeyond(i))
+            {
+                AddText(text, system.Name.In(text.Language), TextStyle.SystemName, theme.ExitText, theme.Background);
+                AddText(text, geometry.RegionOf(i), TextStyle.CardDetail, theme.ExitText, theme.Background);
+            }
+
             var colour = MapTheme.Of(system.Security, geometry.Options);
             AddText(text, system.Name.In(text.Language), TextStyle.SystemName, theme.SystemName, theme.Background);
             AddText(text, system.Security.ToShortText(), TextStyle.Value, MapTheme.TextOn(colour), null);

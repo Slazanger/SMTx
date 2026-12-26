@@ -115,7 +115,7 @@ internal sealed class ValueLayer : MapLayer
             }
 
             // Below the name on the card.
-            string detail = value?.Extra ?? geometry.Scene.Data[system.Constellation].Name.In(geometry.Text.Language);
+            string detail = value?.Extra ?? (geometry.Scene.IsBeyond(i) ? geometry.RegionOf(i) : geometry.Scene.Data[system.Constellation].Name.In(geometry.Text.Language));
             var detailSize = geometry.Text.Measure(detail, TextStyle.CardDetail);
             var detailBox = SKRect.Create(bar.Right + 6, card.Box.Top + 5 + geometry.Text.LineHeight(TextStyle.SystemName), detailSize.Width, detailSize.Height);
             if (detail.Length == 0)
@@ -125,7 +125,7 @@ internal sealed class ValueLayer : MapLayer
 
             if (value?.Extra is null)
             {
-                marks.Add(TextSprite(atlas, place, detailBox, detail, TextStyle.CardDetail, theme.ConstellationName, card.From, card.Until));
+                marks.Add(TextSprite(atlas, place, detailBox, detail, TextStyle.CardDetail, geometry.Scene.IsBeyond(i) ? theme.ExitText : theme.ConstellationName, card.From, card.Until));
             }
             else
             {

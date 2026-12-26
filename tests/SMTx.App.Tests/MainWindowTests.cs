@@ -226,6 +226,33 @@ public sealed class MainWindowTests
     }
 
     [AvaloniaFact]
+    public async Task Double_click_on_a_system_beyond_the_region_opens_its_region()
+    {
+        var (window, main) = Open();
+        await LoadAsync(main);
+        var control = window.FindDescendantOfType<MapControl>()!;
+        var model = (MapViewModel)main.Shell!.Panels.Find("map")!.Content;
+        var box = control.FindAncestorOfType<MapView>()!.FindControl<ComboBox>("RegionBox")!;
+        box.SelectedItem = model.RegionChoices.Single(choice => choice.Name == "Delve");
+        Dispatcher.UIThread.RunJobs();
+        var (scene, navigator) = (model.Navigator.Scene, model.Navigator);
+        int index = Enumerable.Range(0, scene.Systems.Length).First(scene.IsBeyond);
+        var at = navigator.Camera.ToView(navigator.Geometry.Layout.Points[index], navigator.View);
+        var place = control.TranslatePoint(new Avalonia.Point(at.X, at.Y), window)!.Value;
+
+        for (int i = 0; i < 2; i++)
+        {
+            window.MouseDown(place, MouseButton.Left);
+            window.MouseUp(place, MouseButton.Left);
+        }
+
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal((scene.Systems[index].Region, scene.Systems[index].Id), (navigator.Scene.Region, navigator.Selected));
+        Assert.Equal(model.OnlyRegion, box.SelectedItem);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public async Task Every_panel_has_a_view()
     {
         var (window, main) = Open();

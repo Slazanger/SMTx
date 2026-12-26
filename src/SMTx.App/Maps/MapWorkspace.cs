@@ -32,13 +32,47 @@ public sealed class MapWorkspace
                 map.Select(navigation.Selected);
             }
         };
-        navigation.SystemRequested += system => InActiveMap(map => map.ShowSystem(system));
-        navigation.ConstellationRequested += constellation => InActiveMap(map => map.ShowConstellation(constellation));
-        navigation.RegionRequested += region => InActiveMap(map => map.ShowRegion(region));
-        navigation.UniverseRequested += system => InActiveMap(map => map.ShowFromAfar(system));
+        navigation.SystemRequested += system => InActiveMap(map =>
+        {
+            if (map.Scene.Region is not null && map.Scene.IndexOf(system) < 0 && Data.Find(system) is { } wanted)
+            {
+                Open(map, wanted.Region);
+            }
+
+            map.ShowSystem(system);
+        });
+        navigation.ConstellationRequested += constellation => InActiveMap(map =>
+        {
+            if (map.Scene.Region is not null)
+            {
+                Open(map, Data[constellation].Region);
+            }
+
+            map.ShowConstellation(constellation);
+        });
+        navigation.RegionRequested += region => InActiveMap(map =>
+        {
+            if (map.Scene.Region is not null)
+            {
+                Open(map, region);
+                map.ShowAll(animate: false);
+            }
+            else
+            {
+                map.ShowRegion(region);
+            }
+        });
+        navigation.UniverseRequested += system => InActiveMap(map =>
+        {
+            Open(map, null);
+            map.ShowFromAfar(system);
+        });
     }
 
     public event Action? ThemeChanged;
+
+    /// <summary>A map shows only one region now, another one, or the whole map again.</summary>
+    public event Action<MapNavigator>? RegionChanged;
 
     /// <summary>Maps are laid out for another language, text size or set of options now.</summary>
     public event Action? Replaced;
@@ -72,7 +106,7 @@ public sealed class MapWorkspace
         if (!_maps.TryGetValue(id, out var map))
         {
             var saved = _settings.Current.Map(id);
-            map = new MapNavigator(_geometries, saved.Layout, saved.Scale > 0 ? new MapCamera(new(saved.X, saved.Y), saved.Scale) : null);
+            map = new MapNavigator(saved.Region != 0 && new RegionId(saved.Region) is var region && IsOnMap(region) ? GeometryOf(region) : _geometries, saved.Layout, saved.Scale > 0 ? new MapCamera(new(saved.X, saved.Y), saved.Scale) : null);
             map.Select(_navigation.Selected);
             map.Live = _live;
             map.Travel = _travel;
@@ -99,10 +133,38 @@ public sealed class MapWorkspace
     /// <summary>Shows a route and everything else about travelling on every map.</summary>
     public void Show(TravelMarks travel)
     {
+        bool newBridges = !_travel.Bridges.Select(Ends).SequenceEqual(travel.Bridges.Select(Ends));
         _travel = travel;
         foreach (var map in _maps.Values)
         {
+            // The far ends of bridges are on the map of a region.
+            if (newBridges && map.Scene.Region is { } region)
+            {
+                map.Open(GeometryOf(region));
+            }
+
             map.Travel = travel;
+        }
+    }
+
+    /// <summary>Shows only one region on a map, with the systems beyond its gates. Null for the whole map, in the same place.</summary>
+    public void ShowOnly(string id, RegionId? region)
+    {
+        var map = Map(id);
+        var before = map.Scene.Region;
+        if (region == before || (region is { } wanted && !IsOnMap(wanted)))
+        {
+            return;
+        }
+
+        Open(map, region);
+        if (region is null)
+        {
+            map.ShowRegion(before!.Value, animate: false);
+        }
+        else
+        {
+            map.ShowAll(animate: false);
         }
     }
 
@@ -137,7 +199,7 @@ public sealed class MapWorkspace
 
     public void SaveViews() => _settings.Change(settings => _maps.Aggregate(settings, (current, map) =>
         current.WithMap(map.Key, new SavedMap(map.Value.LayoutKind, map.Value.Camera.Centre.X, map.Value.Camera.Centre.Y, map.Value.IsPlaced ? map.Value.Camera.Scale : 0, map.Value.IsFollowing,
-            LookOf(map.Key).Lens, LookOf(map.Key).Ground))));
+            LookOf(map.Key).Lens, LookOf(map.Key).Ground, map.Value.Scene.Region?.Value ?? 0))));
 
     /// <summary>What the player chose to see on a map.</summary>
     public MapLook LookOf(string id) => _looks.TryGetValue(id, out var look) ? look : _settings.Current.Map(id) is var saved ? new MapLook(saved.Lens, saved.Ground) : default;
@@ -182,7 +244,8 @@ public sealed class MapWorkspace
             _geometries = made;
             foreach (var map in _maps.Values)
             {
-                map.Replace(made);
+                // A region takes a few milliseconds, so it need not wait for another thread.
+                map.Open(map.Scene.Region is { } region ? GeometryOf(region) : made);
             }
 
             Replaced?.Invoke();
@@ -193,8 +256,30 @@ public sealed class MapWorkspace
     {
         if (map.IsFollowing && _followed is { } system)
         {
+            if (map.Scene.Region is { } region && Data.Find(system) is { } place && place.Region != region && IsOnMap(place.Region))
+            {
+                Open(map, place.Region);
+                map.ShowAllAndFollow();
+            }
+
             map.Follow(system);
             _navigation.Select(system);
+        }
+    }
+
+    private static (SystemId, SystemId) Ends(BridgeMark bridge) => (bridge.A, bridge.B);
+
+    private bool IsOnMap(RegionId region) => Data.Regions.Any(other => other.Id == region && !other.Hidden);
+
+    private MapGeometrySet GeometryOf(RegionId region) =>
+        new(new MapScene(RegionCut.Of(Data, region, Scene.Schematic.Spacing, _travel.Bridges.Select(Ends)), region), _geometries.Text, _geometries.Options);
+
+    private void Open(MapNavigator map, RegionId? region)
+    {
+        if (map.Scene.Region != region && (region is not { } wanted || IsOnMap(wanted)))
+        {
+            map.Open(region is { } only ? GeometryOf(only) : _geometries);
+            RegionChanged?.Invoke(map);
         }
     }
 

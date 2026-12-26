@@ -8,6 +8,7 @@
              x:DataType="maps:MapViewModel">
   <DockPanel>
     <WrapPanel DockPanel.Dock="Top" Margin="8,4" ItemSpacing="8" LineSpacing="4">
+      <ComboBox Name="RegionBox" ItemsSource="{Binding RegionChoices}" SelectedItem="{Binding OnlyRegion}" ToolTip.Tip="{x:Static res:Strings.OnlyRegionHint}" AutomationProperties.Name="{x:Static res:Strings.KindRegion}" />
       <RadioButton Name="SchematicButton"
                    Content="{x:Static res:Strings.LayoutSchematic}" ToolTip.Tip="{x:Static res:Strings.LayoutSchematicHint}"
                    IsChecked="{Binding IsSchematic}" />
@@ -16,7 +17,7 @@
                    IsChecked="{Binding IsGeographic}" />
       <Button Content="−" Command="{Binding ZoomOutCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomOut}" AutomationProperties.Name="{x:Static res:Strings.ZoomOut}" />
       <Button Content="+" Command="{Binding ZoomInCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomIn}" AutomationProperties.Name="{x:Static res:Strings.ZoomIn}" />
-      <Button Content="{x:Static res:Strings.ShowAll}" Command="{Binding ShowAllCommand}" />
+      <Button Content="{Binding ShowAllText}" Command="{Binding ShowAllCommand}" />
       <CheckBox Name="FollowBox" Content="{x:Static res:Strings.Follow}" IsChecked="{Binding IsFollowing}" IsVisible="{Binding CanFollow}"
                     ToolTip.Tip="{x:Static res:Strings.FollowHint}" />
       <ComboBox Name="LensBox" ItemsSource="{Binding LensChoices}" SelectedItem="{Binding Lens}" ToolTip.Tip="{Binding LensHint}" AutomationProperties.Name="{x:Static res:Strings.LensName}" />

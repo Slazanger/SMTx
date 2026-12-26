@@ -1,6 +1,6 @@
 # 0002: Built-in map data, separate live sources, CCP's positions
 
-Status: Accepted
+Status: Accepted. [Decision 0015](0015-a-region-on-its-own.md) adds a map of one region to the zoomed universe map
 Date: 2026-12-23
 
 ## Context

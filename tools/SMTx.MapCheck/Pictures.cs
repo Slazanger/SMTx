@@ -66,6 +66,38 @@ internal static class Pictures
         return 0;
     }
 
+    /// <summary>Regions on their own, with the systems beyond their gates beside them.</summary>
+    public static int DrawRegions(string[] names)
+    {
+        MapData data;
+        using (var stream = File.OpenRead(Path.Combine("data", "map.json")))
+        {
+            data = MapDataFile.Read(stream);
+        }
+
+        string folder = Path.Combine("artifacts", "map-pictures");
+        Directory.CreateDirectory(folder);
+        var whole = new MapScene(data);
+        using var renderer = new MapRenderer();
+        foreach (var region in data.Regions.Where(r => !r.Hidden && (names.Length == 0 || names.Contains(r.Name.English))))
+        {
+            var start = Stopwatch.GetTimestamp();
+            var cut = RegionCut.Of(data, region.Id, whole.Schematic.Spacing);
+            double placed = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            var navigator = new MapNavigator(new MapGeometrySet(new MapScene(cut, region.Id), new MapText(NameLanguage.English, 1), new MapOptions()));
+            double made = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+            navigator.Resize(View);
+            Save(navigator, renderer, folder, $"region-{region.Name.English}");
+            var (scene, scale) = (navigator.Scene, navigator.Camera.Scale);
+            int unnamed = Enumerable.Range(0, scene.Systems.Length).Count(i => !navigator.Geometry.Names[i].IsShownAt(scale) && !navigator.Geometry.Cards[i].IsShownAt(scale));
+            Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                $"{region.Name.English,-22} {navigator.Level,-10} {scene.Systems.Length,4} systems, {Enumerable.Range(0, scene.Systems.Length).Count(scene.IsBeyond),3} beyond, {unnamed,3} without a name. Placed in {placed:0} ms, made in {made:0} ms"));
+        }
+
+        Console.WriteLine($"Pictures are in {Path.GetFullPath(folder)}");
+        return 0;
+    }
+
     public static int DrawOverlays(string[] names)
     {
         MapData data;

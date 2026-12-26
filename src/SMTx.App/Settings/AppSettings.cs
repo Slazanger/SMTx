@@ -17,7 +17,9 @@ namespace SMTx.App.Settings;
 public sealed record SavedScheme(string Id, string Name, IReadOnlyDictionary<string, string> Colours);
 
 /// <summary>How one map panel was left. Without a scale it shows everything.</summary>
-public sealed record SavedMap(LayoutKind Layout, float X = 0, float Y = 0, float Scale = 0, bool Follow = false, LensKind Lens = LensKind.Security, GroundKind Ground = GroundKind.None);
+/// <param name="Region">The ID of the only region it shows. 0 for the whole map.</param>
+public sealed record SavedMap(LayoutKind Layout, float X = 0, float Y = 0, float Scale = 0, bool Follow = false, LensKind Lens = LensKind.Security, GroundKind Ground = GroundKind.None,
+    int Region = 0);
 
 /// <summary>What a map shows, under a name that the player gave it.</summary>
 public sealed record SavedLens(string Name, LensKind Lens, GroundKind Ground = GroundKind.None);

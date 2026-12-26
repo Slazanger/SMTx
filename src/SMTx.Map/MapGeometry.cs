@@ -119,6 +119,13 @@ public sealed class MapGeometry
         var numbers = constellations.Select((c, i) => (c.Id, i)).ToDictionary(x => x.Id, x => x.i);
         ConstellationOf = [.. scene.Systems.Select(s => numbers[s.Constellation])];
         Borders = kind == LayoutKind.Schematic ? ConstellationBorders.Find(Layout, ConstellationOf) : [];
+        if (scene.Region is { } only)
+        {
+            // Of the constellations next door there are only some systems, so their borders and names would say something wrong.
+            var inside = constellations.Select(c => c.Region == only).ToArray();
+            Borders = [.. Borders.Where(piece => inside[piece.Own] || (piece.Other >= 0 && inside[piece.Other]))];
+            constellations.RemoveAll(c => c.Region != only);
+        }
 
         var inConstellation = Enumerable.Range(0, count).ToLookup(i => scene.Systems[i].Constellation);
         var inRegion = Enumerable.Range(0, count).ToLookup(i => scene.Systems[i].Region);
@@ -129,7 +136,7 @@ public sealed class MapGeometry
         float total = text.Measure("99.9k", TextStyle.Value).Width + 5;
         ConstellationNames = AreaNames(constellations.Where(c => c.Name.English.Length > 0).Select(c => (c.Name.In(language), (ConstellationId?)c.Id, inConstellation[c.Id].ToArray())), TextStyle.ConstellationName,
             DetailLevels.StartOf(DetailLevel.WideRegion, Layout), region, total);
-        RegionNames = AreaNames(scene.Data.Regions.Where(r => !r.Hidden && r.Name.English.Length > 0).Select(r => (r.Name.In(language), (ConstellationId?)null, inRegion[r.Id].ToArray())), TextStyle.RegionName,
+        RegionNames = AreaNames(scene.Data.Regions.Where(r => !r.Hidden && r.Id == (scene.Region ?? r.Id) && r.Name.English.Length > 0).Select(r => (r.Name.In(language), (ConstellationId?)null, inRegion[r.Id].ToArray())), TextStyle.RegionName,
             0.2f / Layout.Spacing, DetailLevels.StartOf(DetailLevel.WideRegion, Layout) * 1.25f, 0);
     }
 
@@ -183,8 +190,11 @@ public sealed class MapGeometry
 
     /// <summary>A gate whose line crosses so much of the map that a label says more than the line does.</summary>
     public bool IsFar(in SceneGate gate) =>
-        Layout.Kind == LayoutKind.Schematic && gate.Kind is GateKind.BetweenRegions or GateKind.Jove
+        Layout.Kind == LayoutKind.Schematic && Scene.Region is null && gate.Kind is GateKind.BetweenRegions or GateKind.Jove
         && SKPoint.Distance(Layout.Points[gate.A], Layout.Points[gate.B]) > FarGate * Layout.Spacing;
+
+    /// <summary>What stands below the name of a system beyond the region that the map is about.</summary>
+    public string RegionOf(int system) => $"({Scene.Data[Scene.Systems[system].Region].Name.In(Text.Language)})";
 
     /// <summary>The box of one icon on the bottom edge of a body.</summary>
     public SKRect IconBox(SKRect body, int index, int shown)
@@ -396,6 +406,12 @@ public sealed class MapGeometry
     private SKRect[] NamePlaces(int system, SKRect body)
     {
         var size = Text.Measure(Scene.Systems[system].Name.In(Text.Language), TextStyle.SystemName);
+        if (Scene.IsBeyond(system))
+        {
+            var region = Text.Measure(RegionOf(system), TextStyle.CardDetail);
+            size = new SKSize(Math.Max(size.Width, region.Width), size.Height + region.Height);
+        }
+
         float half = size.Width / 2, below = body.Bottom, above = body.Top - size.Height;
 
         return

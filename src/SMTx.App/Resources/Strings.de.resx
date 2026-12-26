@@ -177,6 +177,12 @@
   <data name="ShowAll" xml:space="preserve">
     <value>Ganz New Eden zeigen</value>
   </data>
+  <data name="WholeMap" xml:space="preserve">
+    <value>Ganz New Eden</value>
+  </data>
+  <data name="OnlyRegionHint" xml:space="preserve">
+    <value>Eine Region allein zeigen, daneben die Systeme hinter ihren Toren. Ein Doppelklick auf eines davon öffnet dessen Region.</value>
+  </data>
   <data name="NothingSelected" xml:space="preserve">
     <value>Klicke auf der Karte auf ein System oder suche es nach Namen</value>
   </data>
