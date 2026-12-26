@@ -198,7 +198,7 @@ public sealed class AppLogTests : IDisposable
 
         string? shown = null;
         app.Navigation.PanelRequested += id => shown = id;
-        app.Panel<AboutViewModel>(AboutViewModel.PanelId).ShowLogCommand.Execute(null);
+        app.Options<AboutViewModel>(AboutViewModel.PanelId).ShowLogCommand.Execute(null);
         Assert.Equal(AppLogViewModel.PanelId, shown);
     }
 
@@ -208,7 +208,7 @@ public sealed class AppLogTests : IDisposable
         var app = new TestApp();
 
         Assert.Null(app.Shell.Panels.Find(AppLogViewModel.PanelId));
-        Assert.False(app.Panel<AboutViewModel>(AboutViewModel.PanelId).HasLog);
+        Assert.False(app.Options<AboutViewModel>(AboutViewModel.PanelId).HasLog);
     }
 
     [Fact]

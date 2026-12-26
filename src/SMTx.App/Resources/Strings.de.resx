@@ -2260,7 +2260,7 @@
     <value>SMTx läuft schon, antwortet aber nicht. Schließe es zuerst: im Infobereich oder mit dem Task-Manager deines Systems. Starte es dann neu.</value>
   </data>
   <data name="PanelAbout" xml:space="preserve">
-    <value>Über SMTx und Lizenzen</value>
+    <value>Über SMTx</value>
   </data>
   <data name="AboutIntroduction" xml:space="preserve">
     <value>Eine Live-Karte mit Intel für EVE Online. Kostenlos, unter der MIT-Lizenz.</value>

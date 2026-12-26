@@ -321,6 +321,8 @@ public sealed class LiveTests
     [InlineData("kills", true)]
     [InlineData("sovereignty", true)]
     [InlineData("game-log", true)]
+    [InlineData("about", true)]
+    [InlineData("licences", true)]
     public void Every_panel_can_be_shown_at_phone_width(string id, bool isOptions = false)
     {
         using var session = new LiveSession(World.FakeNewEden.Make(), new AppSettings { Bookmarks = [new(Perimeter.Value, Note: "A note that is long enough to need more than one line here", Alerts: true)] });

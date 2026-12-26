@@ -2260,7 +2260,7 @@
     <value>SMTx is already running, but does not answer. Close it first: in the tray, or with the task manager of your system. Then start it again.</value>
   </data>
   <data name="PanelAbout" xml:space="preserve">
-    <value>About and licences</value>
+    <value>About</value>
   </data>
   <data name="AboutIntroduction" xml:space="preserve">
     <value>A live map and intel companion for EVE Online. Free, under the MIT licence.</value>

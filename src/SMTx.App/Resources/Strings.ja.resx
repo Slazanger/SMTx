@@ -2260,7 +2260,7 @@
     <value>SMTx はすでに起動していますが、応答しません。先にトレイまたはシステムのタスクマネージャーから終了し、もう一度起動してください。</value>
   </data>
   <data name="PanelAbout" xml:space="preserve">
-    <value>このアプリとライセンス</value>
+    <value>このアプリについて</value>
   </data>
   <data name="AboutIntroduction" xml:space="preserve">
     <value>EVE Online のライブマップとインテルのツールです。MIT ライセンスの無料ソフトウェアです。</value>

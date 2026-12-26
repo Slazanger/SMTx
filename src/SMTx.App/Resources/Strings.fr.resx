@@ -2260,7 +2260,7 @@
     <value>SMTx est déjà lancé, mais ne répond pas. Fermez-le d'abord, depuis la zone de notification ou avec le gestionnaire de tâches du système. Relancez-le ensuite.</value>
   </data>
   <data name="PanelAbout" xml:space="preserve">
-    <value>À propos et licences</value>
+    <value>À propos</value>
   </data>
   <data name="AboutIntroduction" xml:space="preserve">
     <value>Une carte en direct avec intel pour EVE Online. Gratuite, sous licence MIT.</value>

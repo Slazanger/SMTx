@@ -354,7 +354,7 @@ public sealed class MainWindowTests
     }
 
     // German and Russian have the longest texts.
-    public static TheoryData<string, string> SmallPanels => new MatrixTheoryData<string, string>(["details", "characters", "signatures", "local", "hubs", "fleet", "map", "route", "connections", "jumps", "overlay", "about"], ["en", "de", "ru"]);
+    public static TheoryData<string, string> SmallPanels => new MatrixTheoryData<string, string>(["details", "characters", "signatures", "local", "hubs", "fleet", "map", "route", "connections", "jumps", "overlay"], ["en", "de", "ru"]);
 
     [AvaloniaTheory]
     [MemberData(nameof(SmallPanels))]

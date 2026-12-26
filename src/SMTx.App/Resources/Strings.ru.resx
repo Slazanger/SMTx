@@ -2260,7 +2260,7 @@
     <value>SMTx уже запущен, но не отвечает. Сначала закройте его через область уведомлений или диспетчер задач системы, а затем запустите снова.</value>
   </data>
   <data name="PanelAbout" xml:space="preserve">
-    <value>О программе и лицензии</value>
+    <value>О программе</value>
   </data>
   <data name="AboutIntroduction" xml:space="preserve">
     <value>Живая карта и помощник по разведданным для EVE Online. Бесплатно, по лицензии MIT.</value>

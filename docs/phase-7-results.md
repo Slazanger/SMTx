@@ -7,7 +7,7 @@ Measured on 24 December 2026 on the computer of [phase 1](phase-1-results.md), w
 - **Packages**: `package <system>` makes an installer and a portable zip for Windows, an AppImage for Linux, and a `.pkg` and a zip for macOS, with checksums ([decision 0013](decisions/0013-velopack-and-github-releases.md)).
 - **Updates**: the app looks at the start and once a day, and says so in a bar. It downloads and installs only after a click each, at once or when the player quits.
 - **Signing**: from certificates in the environment. Without them the names say `-unsigned`.
-- **Licences**: in every package and in the panel "About and licences". A package with a library that has no notice is refused.
+- **Licences**: in every package and in the options, under "Licences". A package with a library that has no notice is refused.
 - **Release workflow**: a version tag makes all packages and a draft release, which a person publishes. A tagged version without the client ID for EVE is refused.
 - **One running copy**: starting SMTx again shows the window that is open already, also from the tray.
 - **For the beta**: [how to install it, known limits and how to report a problem](../release-site/README.md), [how to make a release](releasing.md), and forms for reports.

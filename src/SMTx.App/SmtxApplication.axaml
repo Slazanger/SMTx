@@ -48,6 +48,7 @@
     <DataTemplate DataType="alerts:AlertsViewModel"><alerts:AlertsView /></DataTemplate>
     <DataTemplate DataType="setup:SetupViewModel"><setup:SetupView /></DataTemplate>
     <DataTemplate DataType="about:AboutViewModel"><about:AboutView /></DataTemplate>
+    <DataTemplate DataType="about:LicencesViewModel"><about:LicencesView /></DataTemplate>
     <DataTemplate DataType="options:GeneralOptionsViewModel"><options:GeneralOptionsView /></DataTemplate>
     <DataTemplate DataType="options:MapOptionsViewModel"><options:MapOptionsView /></DataTemplate>
     <DataTemplate DataType="options:ColourOptionsViewModel"><options:ColourOptionsView /></DataTemplate>
