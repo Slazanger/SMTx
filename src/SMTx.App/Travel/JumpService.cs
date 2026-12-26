@@ -16,6 +16,7 @@ public sealed class JumpService : IDisposable
     private readonly JumpPlanner _planner;
     private readonly List<SystemId> _stops = [];
     private SystemId? _place;
+    private (string? Pilot, bool HasSeveral, JumpSettings Settings) _used;
 
     public JumpService(MapData map, LiveData live, RouteService routes, SettingsService settings)
     {
@@ -23,12 +24,39 @@ public sealed class JumpService : IDisposable
         live.CharactersChanged += OnCharactersChanged;
         settings.Changed += OnSettingsChanged;
         _place = live.ActiveCharacter?.System;
+        _used = (Pilot, HasSeveral, Settings);
         FindReach();
     }
 
     public event Action? Changed;
 
-    public JumpSettings Settings => _settings.Current.Travel?.Jumps ?? new();
+    /// <summary>What is used now: the ship and the skill of the active character if they have their own, or else what everybody shares.</summary>
+    public JumpSettings Settings => Own is { } own ? Shared with { Ship = own.Ship, Skill = own.Skill } : Shared;
+
+    /// <summary>The active character, who jumps. Null for nobody.</summary>
+    public string? Pilot => _live.ActiveCharacter?.Name;
+
+    /// <summary>There are several characters, so it matters who jumps.</summary>
+    public bool HasSeveral => _live.Characters.Length > 1;
+
+    /// <summary>The active character has a ship and a skill of their own.</summary>
+    public bool HasOwn
+    {
+        get => Own is not null;
+        set
+        {
+            if (value != HasOwn && Pilot is { } pilot)
+            {
+                // It starts as what was used so far.
+                var now = value ? new OwnJumps(Settings.Ship, Settings.Skill) : null;
+                _settings.ChangeCharacter(pilot, s => s with { Jumps = now });
+            }
+        }
+    }
+
+    private JumpSettings Shared => _settings.Current.Travel?.Jumps ?? new();
+
+    private OwnJumps? Own => Pilot is { } pilot ? _live.SettingsOf(pilot).Jumps : null;
 
     public JumpDrive Drive => JumpDrive.Of(Settings.Ship, Settings.Skill);
 
@@ -54,6 +82,27 @@ public sealed class JumpService : IDisposable
         {
             field = value;
             Plan();
+        }
+    }
+
+    /// <summary>Changes the ship and the skill of whoever they belong to now, and the rest for everybody.</summary>
+    public void Change(JumpSettings changed)
+    {
+        if (HasOwn)
+        {
+            if (changed.ShowRange != Shared.ShowRange)
+            {
+                _routes.ChangeSettings(s => s with { Jumps = Shared with { ShowRange = changed.ShowRange } });
+            }
+
+            if ((changed.Ship, changed.Skill) != (Settings.Ship, Settings.Skill))
+            {
+                _settings.ChangeCharacter(Pilot!, s => s with { Jumps = new(changed.Ship, changed.Skill) });
+            }
+        }
+        else
+        {
+            _routes.ChangeSettings(s => s with { Jumps = changed });
         }
     }
 
@@ -146,23 +195,45 @@ public sealed class JumpService : IDisposable
     private void OnCharactersChanged()
     {
         var place = _live.ActiveCharacter?.System;
-        if (place != _place)
+        bool moved = place != _place;
+        _place = place;
+        if (!Renew() && moved && Settings.ShowRange)
         {
-            _place = place;
-            if (Settings.ShowRange)
-            {
-                FindReach();
-                Changed?.Invoke();
-            }
+            FindReach();
+            Changed?.Invoke();
         }
     }
 
     private void OnSettingsChanged(AppSettings before)
     {
-        if ((before.Travel?.Jumps ?? new()) != Settings || before.Travel?.Avoided != _settings.Current.Travel?.Avoided)
+        if (!Renew() && before.Travel?.Avoided != _settings.Current.Travel?.Avoided)
         {
             FindReach();
             Plan();
         }
+    }
+
+    /// <summary>Works everything out again if somebody else jumps now, or with something else.</summary>
+    private bool Renew()
+    {
+        var now = (Pilot, HasSeveral, Settings);
+        if (now == _used)
+        {
+            return false;
+        }
+
+        bool isOther = now.Settings != _used.Settings;
+        _used = now;
+        FindReach();
+        if (isOther)
+        {
+            Plan();
+        }
+        else
+        {
+            Changed?.Invoke(); // only the name
+        }
+
+        return true;
     }
 }

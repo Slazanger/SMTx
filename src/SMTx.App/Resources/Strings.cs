@@ -322,6 +322,12 @@ public static class Strings
     public static string ReasonTurnedOff => Get();
     public static string RouteOnlyInApp => Get();
     public static string RouteTo => Get();
+    public static string AlertsOffFor => Get();
+    public static string CharacterAlerts => Get();
+    public static string CharacterAlertsOff => Get();
+    public static string JumpRangeFollowsNamed => Get();
+    public static string OwnShipFor => Get();
+    public static string OwnShipIs => Get();
     public static string SwitchTo => Get();
 
     public static string Unpin => Get();

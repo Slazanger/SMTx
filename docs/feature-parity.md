@@ -26,7 +26,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Follow the active character; switch with the focused EVE window | 2 | done on Windows. The main window shows who it is and can change and pin it, on every system. Switching with the window is open on macOS (needs the screen recording permission) and Linux (Wayland does not allow it). On from the start, unlike SMT |
 | Intel channels, clear, ignore and alert filters | 2 | done: "clear" also ends older reports, and questions such as "status" show in the feed but do not alert |
 | Intel on the map with fresh, stale and historic ages | 2 | done: with the number of hostiles |
-| Danger zone per character | 2 | done |
+| Danger zone per character | 2 | done. Alerts can also be off for a character |
 | Alert sound, volume and window flash | 2 | done on Windows. Three sounds of its own. Sound is untested on macOS and Linux, and flashing is open there |
 | Game log panel; decloak and combat notifications | 2 | done: one alert for each fight, for damage taken only. Decloaking is only recognised in English, as in SMT |
 | Clear old EVE logs | 2 | done: asks first, with a choice of age |
@@ -46,7 +46,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Copy a route as text | 4 | done, for jumps too |
 | Ansiblex network: find, import, export, disable | 4 | done: exports to the clipboard. Bridges that are off stay off after a restart. SMT's search letter by letter is left out. Unlike in SMT, each character only travels over the bridges of its own alliance ([decision 0014](decisions/0014-characters-by-their-own-facts.md)) |
 | Thera, Turnur and Zarzakh connections | 4 | done: with the size of the ship. Zarzakh is off by default, because its gates lock |
-| Jump range display by ship class, in both layouts | 4 | done: marks on the systems, no circles |
+| Jump range display by ship class, in both layouts | 4 | done: marks on the systems, no circles. A character can have a ship and a skill of their own (new) |
 | Capital jump planner: waypoints, avoid list, alternate mids | 4 | done: one avoid list with gate routes |
 | Cyno beacons | 4 | done |
 | **Overlay** | | |

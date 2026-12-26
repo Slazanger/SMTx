@@ -69,13 +69,13 @@ public sealed class AlertService : IDisposable
     private HashSet<SystemId> Marked() => [.. _settings.All().Where(bookmark => bookmark.Alerts).Select(bookmark => bookmark.Id)];
 
     private List<AlertCharacter> Online() =>
-        _live.Characters.Where(character => character.IsOnline).Select(character => new AlertCharacter(
-            character.Name, character.System, _live.SettingsOf(character.Name) is { DangerZone: true } settings ? settings.DangerJumps : null,
-            system => _live.JumpsBetween(character.System, system))).ToList();
+        _live.Characters.Where(character => character.IsOnline).Select(character => (Now: character, Settings: _live.SettingsOf(character.Name))).Select(character => new AlertCharacter(
+            character.Now.Name, character.Now.System, character.Settings.DangerZone ? character.Settings.DangerJumps : null,
+            system => _live.JumpsBetween(character.Now.System, system), !character.Settings.Alerts)).ToList();
 
     private void OnGameEvent(GameLine line)
     {
-        var alert = _engine.On(line, Settings.ActiveRules, _live.Characters.FirstOrDefault(character => character.Name == line.Listener)?.System, _live.Now);
+        var alert = !_live.SettingsOf(line.Listener).Alerts ? null : _engine.On(line, Settings.ActiveRules, _live.Characters.FirstOrDefault(character => character.Name == line.Listener)?.System, _live.Now);
         // The mark on the map does not wait for a rule: it is there when the player looks.
         if (!line.IsOld && AlertEngine.TriggerOf(line) is not null)
         {

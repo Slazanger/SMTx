@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using SMTx.App.Live;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
@@ -174,6 +175,16 @@ public sealed partial class AlertsViewModel : PanelViewModel
     {
         (_alerts, _settings) = (alerts, settings);
         Rules = [.. Settings.ActiveRules.Select(Make)];
+        settings.Changed += OnSettingsChanged;
+        OnDispose(() => settings.Changed -= OnSettingsChanged);
+
+        void OnSettingsChanged(AppSettings before)
+        {
+            if (before.Characters != settings.Current.Characters)
+            {
+                OnPropertyChanged(nameof(OffFor));
+            }
+        }
     }
 
     public static PanelInfo Info(AlertService alerts, SettingsService settings) => new(
@@ -181,6 +192,10 @@ public sealed partial class AlertsViewModel : PanelViewModel
 
     [ObservableProperty]
     public partial ImmutableArray<RuleItem> Rules { get; private set; }
+
+    /// <summary>The characters that no alert is about. Null if there are none.</summary>
+    public string? OffFor => (_settings.Current.Characters ?? new Dictionary<string, CharacterSettings>()).Where(character => !character.Value.Alerts).Select(character => character.Key)
+        .Order(StringComparer.Ordinal).ToArray() is { Length: > 0 } names ? Strings.Format(Strings.AlertsOffFor, string.Join(", ", names)) : null;
 
     /// <summary>In percent.</summary>
     public double Volume

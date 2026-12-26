@@ -20,7 +20,8 @@ public sealed record Alert(
 /// <summary>A character, as far as alerts are concerned.</summary>
 /// <param name="JumpsTo">How far it is to a system, or null if there is no way.</param>
 /// <param name="DangerJumps">Null if the danger zone is off.</param>
-public sealed record AlertCharacter(string Name, SystemId? System, int? DangerJumps, Func<SystemId, int?> JumpsTo);
+/// <param name="IsMuted">The player wants no alerts about this one.</param>
+public sealed record AlertCharacter(string Name, SystemId? System, int? DangerJumps, Func<SystemId, int?> JumpsTo, bool IsMuted = false);
 
 /// <summary>Decides which news are worth an alert. Remembers only when it last did. Not safe for several threads.</summary>
 public sealed class AlertEngine
@@ -92,7 +93,15 @@ public sealed class AlertEngine
         {
             // Of several systems, the marked one is what the alert is about.
             var about = rule.Area == AlertArea.Bookmarks && marked is not null && places.Any(marked.Contains) ? [.. places.Where(marked.Contains)] : places;
-            var characters = online.Where(character => IsFor(rule, character.Name)).ToList();
+            var wanted = online.Where(character => IsFor(rule, character.Name)).ToList();
+            var characters = wanted.Where(character => !character.IsMuted).ToList();
+
+            // Not an unknown distance: the player said that nobody there counts.
+            if (characters.Count == 0 && wanted.Count > 0 && rule.Area is (AlertArea.Jumps or AlertArea.DangerZone))
+            {
+                continue;
+            }
+
             var near = Nearest(about, characters);
             bool isNear = rule.Area switch
             {

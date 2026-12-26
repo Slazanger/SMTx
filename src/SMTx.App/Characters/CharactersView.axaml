@@ -38,6 +38,9 @@
                   <NumericUpDown Value="{Binding DangerJumps}" Minimum="0" Maximum="{x:Static chars:CharacterItem.MostJumps}" Increment="1" FormatString="0" Width="120"
                                  IsEnabled="{Binding DangerZone}" AutomationProperties.Name="{x:Static res:Strings.DangerZoneJumps}" />
                 </WrapPanel>
+                <CheckBox IsChecked="{Binding Alerts}"><TextBlock Text="{x:Static res:Strings.CharacterAlerts}" TextWrapping="Wrap" /></CheckBox>
+                <TextBlock Text="{x:Static res:Strings.CharacterAlertsOff}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !Alerts}" />
+                <TextBlock Text="{Binding ShipText}" TextWrapping="Wrap" IsVisible="{Binding ShipText, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </StackPanel>
             </Border>
           </DataTemplate>

@@ -1,6 +1,6 @@
 # Several characters at once: how it works today, and options
 
-Status: option 2 is chosen, see [decision 0014](decisions/0014-characters-by-their-own-facts.md). Slices 1, bridges by alliance, 2, the switch, 3, whose standings, and 4, send to some, are built. "For all characters" stays as one click. The active character changes with the EVE window until the player pins one. The other slices are not built, and their questions are open. The rest is as written on 26 December 2026 from the code at commit d7c73dd, before slice 1, and says what was missing then.
+Status: option 2 is chosen, see [decision 0014](decisions/0014-characters-by-their-own-facts.md). Slices 1, bridges by alliance, 2, the switch, 3, whose standings, 4, send to some, and 5, own ship and alerts, are built. "For all characters" stays as one click. The active character changes with the EVE window until the player pins one. Slice 6, own route options, is not built. The plan for capital jumps is still one for all, with one fatigue; it uses the ship of the active character. The rest is as written on 26 December 2026 from the code at commit d7c73dd, before slice 1, and says what was missing then.
 
 Examples use invented characters: **Ada**, a main in alliance North; **Bo**, a scout in alliance South; **Cy**, a hauler in a corporation without an alliance.
 

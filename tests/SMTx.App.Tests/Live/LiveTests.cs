@@ -149,6 +149,31 @@ public sealed class LiveTests
     }
 
     [AvaloniaFact]
+    public void Alerts_can_be_off_for_one_character()
+    {
+        using var session = new LiveSession(null,
+            new AlertRule("near", AlertTrigger.Report, Area: AlertArea.Jumps, Jumps: 1, Actions: AlertActions.Notification),
+            new AlertRule("hit", AlertTrigger.UnderAttack, Actions: AlertActions.Notification));
+        var pilot = session.App.Panel<CharactersViewModel>("characters").Items.Single(item => item.Name == FakeLogs.Pilot);
+        var alerts = session.App.Panel<AlertsViewModel>("alerts");
+        Assert.Equal((true, null), (pilot.Alerts, alerts.OffFor));
+
+        pilot.Alerts = false;
+        Assert.Equal($"No alerts about {FakeLogs.Pilot}. The Characters panel changes that.", alerts.OffFor);
+        session.Say("Perimeter +3");
+        session.Happen("combat", Hit);
+        Assert.Empty(session.Notifier.Shown);
+        Assert.True(pilot.HasWarning); // the map still shows it
+
+        session.Say("Amarr +3"); // where the other one is
+        Assert.Single(session.Notifier.Shown);
+        pilot.Alerts = true;
+        session.App.Time.Advance(120);
+        session.Happen("combat", Hit);
+        Assert.Equal((2, null), (session.Notifier.Shown.Count, alerts.OffFor));
+    }
+
+    [AvaloniaFact]
     public void Where_nothing_can_speak_a_sound_plays()
     {
         using var session = new LiveSession(null, new AlertRule("spoken", AlertTrigger.Report, Actions: AlertActions.Speech));

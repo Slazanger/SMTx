@@ -6,6 +6,7 @@ using SMTx.App.Maps;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
+using SMTx.App.Travel;
 using SMTx.Core.Characters;
 using SMTx.Eve.SignIn;
 
@@ -56,6 +57,16 @@ public sealed partial class CharacterItem(Character character, LiveData live, Wo
         }
     }
 
+    /// <summary>Whether alerts may be about this character.</summary>
+    public bool Alerts
+    {
+        get => Settings.Alerts;
+        set => Change(Settings with { Alerts = value });
+    }
+
+    /// <summary>What they jump with, if that is not what everybody shares. Null if it is.</summary>
+    public string? ShipText => Settings.Jumps is { } jumps ? Strings.Format(Strings.OwnShipIs, TravelText.Of(jumps.Ship), jumps.Skill) : null;
+
     public static decimal MostJumps => CharacterSettings.MostJumps;
 
     private CharacterSettings Settings => live.SettingsOf(Name);
@@ -89,7 +100,7 @@ public sealed partial class CharacterItem(Character character, LiveData live, Wo
     {
         if (changed != Settings)
         {
-            settings.Change(s => s with { Characters = new Dictionary<string, CharacterSettings>(s.Characters ?? new Dictionary<string, CharacterSettings>()) { [Name] = changed } });
+            settings.ChangeCharacter(Name, _ => changed);
             OnPropertyChanged(string.Empty);
         }
     }
@@ -114,11 +125,13 @@ public sealed partial class CharactersViewModel : PanelViewModel
         live.CharactersChanged += Refresh;
         signIn.Changed += Refresh;
         world.Changed += OnWorldChanged;
+        settings.Changed += OnSettingsChanged;
         OnDispose(() =>
         {
             live.CharactersChanged -= Refresh;
             signIn.Changed -= Refresh;
             world.Changed -= OnWorldChanged;
+            settings.Changed -= OnSettingsChanged;
         });
         Refresh();
     }
@@ -198,6 +211,14 @@ public sealed partial class CharactersViewModel : PanelViewModel
         {
             _settings.Change(s => s with { SignIn = changed });
             OnPropertyChanged(string.Empty);
+        }
+    }
+
+    private void OnSettingsChanged(AppSettings before)
+    {
+        if (before.Characters != _settings.Current.Characters)
+        {
+            Refresh(); // the panel for jumps gives them a ship
         }
     }
 

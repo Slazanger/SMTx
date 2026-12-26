@@ -99,6 +99,20 @@ public sealed partial class JumpsViewModel : PanelViewModel
         }
     }
 
+    /// <summary>Whether the active character has a ship and a skill of their own. Then the boxes are about those.</summary>
+    public bool HasOwn
+    {
+        get => _jumps.HasOwn;
+        set => _jumps.HasOwn = value;
+    }
+
+    /// <summary>With one character there is no difference, unless they had their own before.</summary>
+    public bool CanHaveOwn => _jumps.Pilot is not null && (_jumps.HasSeveral || _jumps.HasOwn);
+
+    public string OwnText => Strings.Format(Strings.OwnShipFor, _jumps.Pilot);
+
+    public string FollowText => _jumps is { HasSeveral: true, Pilot: { } pilot } ? Strings.Format(Strings.JumpRangeFollowsNamed, pilot) : Strings.JumpRangeFollows;
+
     public string RangeText => Strings.Format(Strings.JumpRangeIs, TravelText.LightYears(_jumps.Drive.Range));
 
     public bool ShowRange
@@ -193,7 +207,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
     {
         if (changed != Settings)
         {
-            _travel.Routes.ChangeSettings(s => s with { Jumps = changed });
+            _jumps.Change(changed);
             OnPropertyChanged(string.Empty);
         }
     }

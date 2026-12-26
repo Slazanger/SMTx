@@ -2391,6 +2391,24 @@
   <data name="RouteTo" xml:space="preserve">
     <value>前往 {0}</value>
   </data>
+  <data name="AlertsOffFor" xml:space="preserve">
+    <value>不会发出关于 {0} 的警报。可在角色面板中更改。</value>
+  </data>
+  <data name="CharacterAlerts" xml:space="preserve">
+    <value>关于此角色的警报</value>
+  </data>
+  <data name="CharacterAlertsOff" xml:space="preserve">
+    <value>此角色遇到的事或其附近的事不会触发警报。适用于任何距离和书签的规则仍然有效。</value>
+  </data>
+  <data name="JumpRangeFollowsNamed" xml:space="preserve">
+    <value>从 {0} 所在位置显示</value>
+  </data>
+  <data name="OwnShipFor" xml:space="preserve">
+    <value>{0} 使用自己的舰船和技能</value>
+  </data>
+  <data name="OwnShipIs" xml:space="preserve">
+    <value>自己的跳跃舰船：{0}，技能等级 {1}</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>取消固定当前角色</value>
   </data>

@@ -2391,6 +2391,24 @@
   <data name="RouteTo" xml:space="preserve">
     <value>목적지: {0}</value>
   </data>
+  <data name="AlertsOffFor" xml:space="preserve">
+    <value>{0}에 대한 경고가 없습니다. 캐릭터 패널에서 바꿀 수 있습니다.</value>
+  </data>
+  <data name="CharacterAlerts" xml:space="preserve">
+    <value>이 캐릭터에 대한 경고</value>
+  </data>
+  <data name="CharacterAlertsOff" xml:space="preserve">
+    <value>이 캐릭터에게 일어난 일이나 가까운 일은 경고하지 않습니다. 모든 거리와 북마크에 대한 규칙은 계속 적용됩니다.</value>
+  </data>
+  <data name="JumpRangeFollowsNamed" xml:space="preserve">
+    <value>{0}의 위치에서 표시</value>
+  </data>
+  <data name="OwnShipFor" xml:space="preserve">
+    <value>{0} 전용 함선과 스킬</value>
+  </data>
+  <data name="OwnShipIs" xml:space="preserve">
+    <value>전용 점프 함선: {0}, 스킬 레벨 {1}</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>활성 캐릭터 고정 해제</value>
   </data>

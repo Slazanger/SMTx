@@ -1,5 +1,7 @@
+using SMTx.App.Settings;
 using SMTx.App.World;
 using SMTx.Core.Intel;
+using SMTx.Core.Routes;
 
 namespace SMTx.App.Live;
 
@@ -51,7 +53,23 @@ public sealed record WorldSettings(bool Kills = true, int KillMinutes = WorldSet
 /// <summary>What the player chose for one character.</summary>
 /// <param name="DangerZone">Show the systems around them on the map.</param>
 /// <param name="DangerJumps">How far that goes, in gate jumps.</param>
-public sealed record CharacterSettings(bool DangerZone = false, int DangerJumps = CharacterSettings.UsualJumps)
+/// <param name="Alerts">Whether alerts may be about this character.</param>
+/// <param name="Jumps">Null for the ship and the skill that everybody shares.</param>
+public sealed record CharacterSettings(bool DangerZone = false, int DangerJumps = CharacterSettings.UsualJumps, bool Alerts = true, OwnJumps? Jumps = null)
 {
     public const int UsualJumps = 5, MostJumps = 10;
+}
+
+/// <summary>What one character jumps with.</summary>
+/// <param name="Skill">The level of Jump Drive Calibration.</param>
+public sealed record OwnJumps(JumpClass Ship, int Skill);
+
+internal static class SavedCharacters
+{
+    public static void ChangeCharacter(this SettingsService settings, string name, Func<CharacterSettings, CharacterSettings> change) => settings.Change(s =>
+    {
+        var characters = new Dictionary<string, CharacterSettings>(s.Characters ?? new Dictionary<string, CharacterSettings>());
+        characters[name] = change(characters.GetValueOrDefault(name) ?? new());
+        return s with { Characters = characters };
+    });
 }

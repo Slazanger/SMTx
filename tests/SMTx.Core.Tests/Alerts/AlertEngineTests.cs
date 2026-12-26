@@ -134,6 +134,23 @@ public sealed class AlertEngineTests
         GameLine Hit() => Line("combat", "57 from Example Hostile - Hits") with { Incoming = true };
     }
 
+    [Fact]
+    public void Nothing_near_a_muted_character_alerts_unless_the_distance_does_not_matter()
+    {
+        var near = AlertRule.Defaults[0] with { Area = AlertArea.Jumps, Jumps = 1 };
+        _online = [At(Pilot, Jita) with { IsMuted = true }, At(Other, Amarr)];
+        Assert.Null(Hear("Perimeter +3", near));
+        Assert.Equal(Other, Hear("Amarr +3", near)?.Character);
+        Assert.Equal(Other, Hear("Perimeter +2")?.Character); // at any distance, but not from the muted one
+
+        // Nobody is left, which is not the same as an unknown distance.
+        _online = [At(Pilot, Jita, danger: 5) with { IsMuted = true }];
+        Assert.Null(Hear("Jita +3", near with { AlsoUnknown = true }));
+        Assert.Null(Hear("Jita +4", near with { Area = AlertArea.DangerZone, AlsoUnknown = true }));
+        _online = [];
+        Assert.NotNull(Hear("Jita +5", near with { AlsoUnknown = true }));
+    }
+
     private static AlertCharacter At(string name, SystemId system, int? danger = null)
     {
         var distances = Jumps.Within(system, 1000);

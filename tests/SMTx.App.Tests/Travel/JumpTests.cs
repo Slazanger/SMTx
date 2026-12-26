@@ -1,3 +1,4 @@
+using SMTx.App.Characters;
 using SMTx.App.Details;
 using SMTx.App.Resources;
 using SMTx.App.Tests.Live;
@@ -46,6 +47,57 @@ public sealed class JumpTests
         panel.Origins[0].Remove.Execute(null);
         panel.ShowRange = false;
         Assert.Empty(marks().Reach);
+    }
+
+    [Fact]
+    public void A_character_can_have_a_ship_of_its_own_and_the_range_changes_with_them()
+    {
+        using var session = new LiveSession();
+        var (app, panel) = (session.App, session.App.Panel<JumpsViewModel>("jumps"));
+        app.Live.Pin(FakeLogs.Pilot);
+        panel.ShowRange = true;
+        Assert.Equal((true, false, $"Own ship and skill for {FakeLogs.Pilot}", $"Show it from where {FakeLogs.Pilot} is"), (panel.CanHaveOwn, panel.HasOwn, panel.OwnText, panel.FollowText));
+        string shared = panel.RangeText;
+        int before = app.Travel.Jumps.Reach.Length;
+
+        panel.HasOwn = true;
+        Assert.Equal(shared, panel.RangeText); // it starts as what it was
+        panel.Ship = panel.Ships.Single(ship => ship.Value == JumpClass.Industrial);
+        panel.Skill = 4;
+        Assert.NotEqual(shared, panel.RangeText);
+        Assert.True(app.Travel.Jumps.Reach.Length > before);
+        var characters = app.Panel<CharactersViewModel>("characters");
+        Assert.Equal([$"Own jump ship: {Strings.ShipIndustrial}, skill level 4", null], new[] { FakeLogs.Pilot, FakeLogs.Other }.Select(name => characters.Items.Single(item => item.Name == name).ShipText));
+
+        // The other one still has what everybody shares, and changes that.
+        app.Live.Activate(FakeLogs.Other);
+        Assert.Equal((false, shared, $"Own ship and skill for {FakeLogs.Other}"), (panel.HasOwn, panel.RangeText, panel.OwnText));
+        panel.Ship = panel.Ships.Single(ship => ship.Value == JumpClass.BlackOps);
+        panel.ShowRange = false;
+        app.Live.Activate(FakeLogs.Pilot);
+        Assert.Equal((JumpClass.Industrial, 4m, false), (panel.Ship!.Value, panel.Skill, panel.ShowRange));
+        panel.ShowRange = true; // for everybody, and the own ship stays
+        Assert.Equal((JumpClass.Industrial, JumpClass.BlackOps), (panel.Ship!.Value, app.Settings.Current.Travel!.Jumps!.Ship));
+
+        panel.HasOwn = false;
+        Assert.Equal((JumpClass.BlackOps, 5m), (panel.Ship!.Value, panel.Skill));
+    }
+
+    [Fact]
+    public void A_plan_changes_with_the_ship_of_who_is_active_and_comes_back()
+    {
+        using var session = new LiveSession();
+        var (app, panel) = (session.App, session.App.Panel<JumpsViewModel>("jumps"));
+        app.Live.Pin(FakeLogs.Pilot);
+        app.Travel.Jumps.AddStop(Hed);
+        app.Travel.Jumps.AddStop(Delve);
+        int jumps = app.Travel.Jumps.Route.Jumps;
+        app.Live.Activate(FakeLogs.Other);
+        panel.HasOwn = true;
+        panel.Ship = panel.Ships.Single(ship => ship.Value == JumpClass.Industrial);
+        Assert.True(app.Travel.Jumps.Route.Jumps < jumps);
+        app.Live.Activate(FakeLogs.Pilot);
+        Assert.Equal(jumps, app.Travel.Jumps.Route.Jumps);
     }
 
     [Fact]

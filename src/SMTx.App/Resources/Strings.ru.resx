@@ -2391,6 +2391,24 @@
   <data name="RouteTo" xml:space="preserve">
     <value>До {0}</value>
   </data>
+  <data name="AlertsOffFor" xml:space="preserve">
+    <value>Без тревог: {0}. Это меняется на панели «Персонажи».</value>
+  </data>
+  <data name="CharacterAlerts" xml:space="preserve">
+    <value>Тревоги об этом персонаже</value>
+  </data>
+  <data name="CharacterAlertsOff" xml:space="preserve">
+    <value>То, что происходит с этим персонажем или рядом, не вызывает тревоги. Правила для любого расстояния и для закладок действуют по-прежнему.</value>
+  </data>
+  <data name="JumpRangeFollowsNamed" xml:space="preserve">
+    <value>Показывать от места персонажа {0}</value>
+  </data>
+  <data name="OwnShipFor" xml:space="preserve">
+    <value>Свой корабль и навык для {0}</value>
+  </data>
+  <data name="OwnShipIs" xml:space="preserve">
+    <value>Свой корабль для прыжков: {0}, уровень навыка {1}</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>Открепить активного персонажа</value>
   </data>

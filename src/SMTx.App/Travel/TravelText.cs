@@ -19,6 +19,8 @@ internal static class TravelText
 
     public static IReadOnlyList<Choice<HoleSize>> Sizes => [.. Enum.GetValues<HoleSize>().Select(size => new Choice<HoleSize>(size, Of(size)))];
 
+    public static string Of(JumpClass ship) => Ships.FirstOrDefault(choice => choice.Value == ship)?.Name ?? ship.ToString();
+
     public static IReadOnlyList<Choice<JumpClass>> Ships =>
     [
         new(JumpClass.Supercapital, Strings.ShipSupercapital), new(JumpClass.Capital, Strings.ShipCapital), new(JumpClass.CommandCarrier, Strings.ShipCommandCarrier),

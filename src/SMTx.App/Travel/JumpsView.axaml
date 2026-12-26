@@ -6,6 +6,7 @@
              x:DataType="travel:JumpsViewModel">
   <ScrollViewer>
     <StackPanel Margin="8" Spacing="8">
+      <CheckBox Name="OwnBox" IsChecked="{Binding HasOwn}" IsVisible="{Binding CanHaveOwn}"><TextBlock Text="{Binding OwnText}" TextWrapping="Wrap" /></CheckBox>
       <ComboBox Name="ShipBox" ItemsSource="{Binding Ships}" SelectedItem="{Binding Ship}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.JumpShip}" />
       <WrapPanel ItemSpacing="8" LineSpacing="4">
         <TextBlock Text="{x:Static res:Strings.JumpSkill}" TextWrapping="Wrap" VerticalAlignment="Center" />
@@ -14,7 +15,7 @@
       <TextBlock Name="RangeText" Text="{Binding RangeText}" TextWrapping="Wrap" />
 
       <TextBlock Text="{x:Static res:Strings.JumpRangeTitle}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
-      <CheckBox Name="FollowBox" IsChecked="{Binding ShowRange}"><TextBlock Text="{x:Static res:Strings.JumpRangeFollows}" TextWrapping="Wrap" /></CheckBox>
+      <CheckBox Name="FollowBox" IsChecked="{Binding ShowRange}"><TextBlock Text="{Binding FollowText}" TextWrapping="Wrap" /></CheckBox>
       <Button Name="ShowFromButton" Command="{Binding ShowFromCommand}"><TextBlock Text="{Binding ShowFromText}" TextWrapping="Wrap" /></Button>
       <travel:StopList Name="OriginList" Items="{Binding Origins}" />
       <Button Name="HideRangesButton" Content="{x:Static res:Strings.JumpHideAll}" Command="{Binding HideRangesCommand}" IsVisible="{Binding HasOrigins}" />

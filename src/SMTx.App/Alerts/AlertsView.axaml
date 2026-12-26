@@ -12,6 +12,7 @@
         <Button Content="{x:Static res:Strings.TrySound}" Command="{Binding TrySoundCommand}" />
         <CheckBox IsChecked="{Binding Muted}"><TextBlock Text="{x:Static res:Strings.Mute}" TextWrapping="Wrap" /></CheckBox>
       </WrapPanel>
+      <TextBlock Name="OffForText" Text="{Binding OffFor}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding OffFor, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <ItemsControl Name="RuleList" ItemsSource="{Binding Rules}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="alerts:RuleItem">
