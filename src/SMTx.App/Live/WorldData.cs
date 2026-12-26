@@ -188,6 +188,9 @@ public sealed class WorldData : IDisposable
 
     public string? NameOf(AllianceId? alliance) => alliance is { } id ? NameOf(id.Value) : null;
 
+    /// <summary>The same, but it is not asked for if it is not known.</summary>
+    public string? KnownNameOf(AllianceId alliance) => _names?.Peek(alliance.Value);
+
     public string? TickerOf(AllianceId alliance) => _names?.FindTicker(alliance.Value);
 
     /// <summary>How ESI is doing: as badly as the worst part that is in use.</summary>

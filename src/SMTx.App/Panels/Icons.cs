@@ -72,6 +72,12 @@ public static class Icons
     public const string Insurgency = "M4 2 H6 V3 H21 L18 6.5 L21 10 L17 12 L20 15 H6 V22 H4 Z";
     public const string Storm = "M12 9 A3 3 0 1 1 11.99 9 Z M12 2 C18 2 22 6.5 22 12 H19.5 C19.5 8 16.5 5 12 5 C9.5 5 7.5 6 6 7.5 L4.2 5.7 C6 3.5 8.8 2 12 2 Z M12 22 C6 22 2 17.5 2 12 H4.5 C4.5 16 7.5 19 12 19 C14.5 19 16.5 18 18 16.5 L19.8 18.3 C18 20.5 15.2 22 12 22 Z";
 
+    // What the overview of the regions does.
+    public const string Links = "M5 8.5 A3.5 3.5 0 1 1 4.99 8.5 Z M19 1.5 A3.5 3.5 0 1 1 18.99 1.5 Z M19 15.5 A3.5 3.5 0 1 1 18.99 15.5 Z M7.6 10 L15.4 5.4 L16.4 7.1 L8.6 11.7 Z M8.6 12.3 L16.4 16.9 L15.4 18.6 L7.6 14 Z";
+    public const string Focus = "M2 2 H9 V4.4 H4.4 V9 H2 Z M15 2 H22 V9 H19.6 V4.4 H15 Z M2 15 H4.4 V19.6 H9 V22 H2 Z M19.6 15 H22 V22 H15 V19.6 H19.6 Z M12 8 A4 4 0 1 1 11.99 8 Z";
+    public const string Fit = "M2 3 H22 V21 H2 Z M4.2 5.2 V18.8 H19.8 V5.2 Z M6 7 H11 L6 12 Z M18 17 H13 L18 12 Z";
+    public const string Search = "M10 2 A8 8 0 1 1 9.99 2 Z M10 4.4 A5.6 5.6 0 1 0 10.01 4.4 Z M15.2 17 L17 15.2 L22.2 20.4 L20.4 22.2 Z";
+
     // A filled disc, a pause sign, a cross and a ring.
     public const string SourceLive = "M12 2 A10 10 0 1 1 11.99 2 Z";
     public const string SourceStale = "M4 3 H10 V21 H4 Z M14 3 H20 V21 H14 Z";

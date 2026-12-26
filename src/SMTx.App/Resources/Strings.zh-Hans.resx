@@ -2922,4 +2922,79 @@
   <data name="HighlightOnMap" xml:space="preserve">
     <value>在地图上突出显示</value>
   </data>
+  <data name="RegionsHintSelect" xml:space="preserve">
+    <value>单击星域查看详情，双击打开其地图</value>
+  </data>
+  <data name="RegionsClickOpens" xml:space="preserve">
+    <value>单击即打开地图</value>
+  </data>
+  <data name="RegionOverlay" xml:space="preserve">
+    <value>星域上显示的内容</value>
+  </data>
+  <data name="HighlightConnections" xml:space="preserve">
+    <value>突出显示连接</value>
+  </data>
+  <data name="FocusMode" xml:space="preserve">
+    <value>专注模式</value>
+  </data>
+  <data name="FocusModeHint" xml:space="preserve">
+    <value>专注模式：淡化所选星域及其周边以外的一切</value>
+  </data>
+  <data name="FocusReach" xml:space="preserve">
+    <value>专注范围</value>
+  </data>
+  <data name="ConnectionCount" xml:space="preserve">
+    <value>连接：{0}</value>
+  </data>
+  <data name="FitMap" xml:space="preserve">
+    <value>适应整张地图</value>
+  </data>
+  <data name="FindRegion" xml:space="preserve">
+    <value>查找星域</value>
+  </data>
+  <data name="RegionDetails" xml:space="preserve">
+    <value>星域详情</value>
+  </data>
+  <data name="OpenRegionMap" xml:space="preserve">
+    <value>打开地图</value>
+  </data>
+  <data name="ShowOnlyRegion" xml:space="preserve">
+    <value>单独显示</value>
+  </data>
+  <data name="ClearSelection" xml:space="preserve">
+    <value>清除选择</value>
+  </data>
+  <data name="SelectRegionHint" xml:space="preserve">
+    <value>选择一个星域以查看其详情</value>
+  </data>
+  <data name="PlayerKills" xml:space="preserve">
+    <value>玩家击杀</value>
+  </data>
+  <data name="LargestOwner" xml:space="preserve">
+    <value>最大所有者</value>
+  </data>
+  <data name="ConnectedRegions" xml:space="preserve">
+    <value>相连星域</value>
+  </data>
+  <data name="GateCount" xml:space="preserve">
+    <value>星门：{0}</value>
+  </data>
+  <data name="TabRoutes" xml:space="preserve">
+    <value>路线</value>
+  </data>
+  <data name="NearestSystem" xml:space="preserve">
+    <value>最近的星系</value>
+  </data>
+  <data name="RouteInRegion" xml:space="preserve">
+    <value>此处的路线星系</value>
+  </data>
+  <data name="SystemsReported" xml:space="preserve">
+    <value>报告的星系：{0}</value>
+  </data>
+  <data name="RegionNoReports" xml:space="preserve">
+    <value>没有关于此星域的报告</value>
+  </data>
+  <data name="SystemsBySecurity" xml:space="preserve">
+    <value>按安全等级划分的星系</value>
+  </data>
 </root>

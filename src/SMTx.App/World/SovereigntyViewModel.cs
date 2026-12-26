@@ -34,7 +34,7 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
     private readonly Navigation _navigation;
     private readonly Situation _situation;
     private readonly SettingsService _settings;
-    private readonly ISystemServices _services;
+    private readonly RegionOwners _owners;
     private RegionId? _region;
     private int _untilLook;
 
@@ -48,9 +48,6 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
     private int? _onlyHours;
     private StandingLevel? _onlyStanding;
 
-    private readonly Dictionary<RegionId, int> _systems;
-    private (RegionId? Region, SovereigntyMap? Map) _claimsOf;
-    private IReadOnlyList<IReadOnlyList<SystemClaim>> _claims = [];
     private long? _selected;
     private bool _isChangingOwners;
     private int _nextCount = MostInOverview;
@@ -58,7 +55,7 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
     public SovereigntyViewModel(string id, LiveData live, WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services)
         : base(id)
     {
-        (_world, _situation, _maps, _navigation, _settings, _services) = (world, situation, maps, navigation, settings, services);
+        (_world, _situation, _maps, _navigation, _settings, _owners) = (world, situation, maps, navigation, settings, new RegionOwners(world, maps, situation, navigation, services));
         Orders =
         [
             new(TimerOrder.Soonest, Strings.SortSoonest), new(TimerOrder.Latest, Strings.SortLatest), new(TimerOrder.Region, Strings.SortRegion),
@@ -71,7 +68,6 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
             new(OwnerOrder.Standings, Strings.SortStandings),
         ];
         StandingChoices = [new(null, Strings.AnyStanding), .. Enum.GetValues<StandingLevel>().Reverse().Select(level => new Choice<StandingLevel?>(level, WorldText.Of(level)))];
-        _systems = maps.Data.Systems.CountBy(system => system.Region).ToDictionary();
         MakeChoices();
         situation.StandingsChanged += Refresh;
         world.Changed += OnWorldChanged;
@@ -566,23 +562,10 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
 
         RegionName = NameOf(region);
         OwnersTitle = Strings.Format(Strings.OwnersOf, RegionName);
-        int systems = _systems[region];
-        SystemText = Strings.Format(Strings.SystemCount, systems);
-        if (_claimsOf != (region, _world.Sovereignty))
-        {
-            _claimsOf = (region, _world.Sovereignty);
-            _claims =
-            [
-                .. (_world.Sovereignty?.Claims.Values ?? []).Where(claim => (claim.Alliance is not null || claim.Faction is not null) && _maps.Data.Find(claim.System)?.Region == region)
-                    .GroupBy(claim => (claim.Alliance, claim.Faction)).OrderByDescending(owner => owner.Count()).ThenBy(owner => owner.Key.Alliance?.Value ?? 0).Select(owner => owner.ToList()),
-            ];
-        }
-
-        int free = systems - _claims.Sum(owner => owner.Count);
-        HeldText = Strings.Format(Strings.SystemsHeld, systems - free, systems);
-        Unclaimed = _world.Sovereignty is not null && free > 0 ? Strings.Format(Strings.SystemsUnclaimed, free, WorldText.Percent((double)free / systems)) : null;
-        var before = Owners.ToDictionary(owner => owner.Facts);
-        ShowOwners([.. _claims.Select(owner => Make(owner, systems, before))]);
+        SystemText = Strings.Format(Strings.SystemCount, _owners.SystemsIn(region));
+        HeldText = _owners.HeldText(region);
+        Unclaimed = _owners.Unclaimed(region);
+        ShowOwners(_owners.Make(region, Owners, ToggleHighlight));
     }
 
     private void ShowOwners(IReadOnlyList<OwnerItem> owners)
@@ -645,29 +628,5 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
 
         Select(owner);
         _maps.HighlightOwner(owner, show: true);
-    }
-
-    private OwnerItem Make(IReadOnlyList<SystemClaim> claims, int systems, Dictionary<OwnerFacts, OwnerItem> before)
-    {
-        // The capital, or else the system that comes first by name.
-        var first = claims.FirstOrDefault(claim => claim.IsCapital) ?? claims.MinBy(claim => _maps.Name(claim.System), StringComparer.Ordinal)!;
-        long owner = first.Alliance?.Value ?? first.Faction!.Value.Value;
-        var standings = first.Alliance is null ? null : _situation.Standings;
-        double? standing = standings?.Of(first.Alliance, null);
-        string others = first.Alliance is null ? "" : WorldText.Disagreeing(_situation, first.Alliance, null);
-        var facts = new OwnerFacts(
-            owner, WorldText.Owner(first, _maps, _world) ?? Strings.UnknownName, first.Alliance is { } id ? _world.TickerOf(id) : null, LensColours.OfOwner(owner), claims.Count, (double)claims.Count / systems,
-            standing, standings is null ? null : Standings.LevelOf(standing), others.Length > 0 ? others : null);
-
-        // The capital can move while the rest stays the same.
-        var item = before.GetValueOrDefault(facts) is { } same && same.System == first.System ? same : new OwnerItem(facts, first.System)
-        {
-            Show = new RelayCommand(() => _navigation.ShowSystem(first.System)),
-            Highlight = new RelayCommand(() => ToggleHighlight(owner)),
-            Pick = new RelayCommand(() => _maps.PickOwner(owner)),
-            Open = first.Alliance is { } alliance ? new AsyncRelayCommand(() => _services.OpenAsync(new Uri($"https://zkillboard.com/alliance/{alliance.Value}/"))) : null,
-        };
-        item.Logo = first.Alliance is { } holder ? _world.LogoOf(holder) : _world.LogoOf(first.Faction!.Value);
-        return item;
     }
 }

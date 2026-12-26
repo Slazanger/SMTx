@@ -563,7 +563,7 @@ public sealed class MainWindowTests : IDisposable
         await LoadAsync(main);
         main.Shell!.Navigation.ShowPanel("regions");
         Dispatcher.UIThread.RunJobs();
-        var picture = window.FindDescendantOfType<SMTx.App.Regions.RegionsView>()!.FindDescendantOfType<Viewbox>()!;
+        var picture = window.FindDescendantOfType<SMTx.App.Regions.RegionsView>()!.FindControl<Viewbox>("Picture")!;
         double normal = picture.Width;
 
         Avalonia.Application.Current!.Resources["ControlContentThemeFontSize"] = 14.0 * 2;

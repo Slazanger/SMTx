@@ -2922,4 +2922,79 @@
   <data name="HighlightOnMap" xml:space="preserve">
     <value>Выделить на карте</value>
   </data>
+  <data name="RegionsHintSelect" xml:space="preserve">
+    <value>Щёлкните регион, чтобы увидеть сведения о нём, дважды — чтобы открыть его карту</value>
+  </data>
+  <data name="RegionsClickOpens" xml:space="preserve">
+    <value>Открывать карту одним щелчком</value>
+  </data>
+  <data name="RegionOverlay" xml:space="preserve">
+    <value>Что показано на регионах</value>
+  </data>
+  <data name="HighlightConnections" xml:space="preserve">
+    <value>Выделять связи</value>
+  </data>
+  <data name="FocusMode" xml:space="preserve">
+    <value>Режим фокусировки</value>
+  </data>
+  <data name="FocusModeHint" xml:space="preserve">
+    <value>Режим фокусировки: приглушает всё, кроме выбранного региона и соседних с ним</value>
+  </data>
+  <data name="FocusReach" xml:space="preserve">
+    <value>Охват фокусировки</value>
+  </data>
+  <data name="ConnectionCount" xml:space="preserve">
+    <value>Связи: {0}</value>
+  </data>
+  <data name="FitMap" xml:space="preserve">
+    <value>Вместить всю карту</value>
+  </data>
+  <data name="FindRegion" xml:space="preserve">
+    <value>Найти регион</value>
+  </data>
+  <data name="RegionDetails" xml:space="preserve">
+    <value>Сведения о регионе</value>
+  </data>
+  <data name="OpenRegionMap" xml:space="preserve">
+    <value>Открыть карту</value>
+  </data>
+  <data name="ShowOnlyRegion" xml:space="preserve">
+    <value>Показать отдельно</value>
+  </data>
+  <data name="ClearSelection" xml:space="preserve">
+    <value>Снять выделение</value>
+  </data>
+  <data name="SelectRegionHint" xml:space="preserve">
+    <value>Выберите регион, чтобы увидеть сведения о нём</value>
+  </data>
+  <data name="PlayerKills" xml:space="preserve">
+    <value>Потери игроков</value>
+  </data>
+  <data name="LargestOwner" xml:space="preserve">
+    <value>Крупнейший владелец</value>
+  </data>
+  <data name="ConnectedRegions" xml:space="preserve">
+    <value>Соседние регионы</value>
+  </data>
+  <data name="GateCount" xml:space="preserve">
+    <value>Врата: {0}</value>
+  </data>
+  <data name="TabRoutes" xml:space="preserve">
+    <value>Маршруты</value>
+  </data>
+  <data name="NearestSystem" xml:space="preserve">
+    <value>Ближайшая система</value>
+  </data>
+  <data name="RouteInRegion" xml:space="preserve">
+    <value>Систем маршрута здесь</value>
+  </data>
+  <data name="SystemsReported" xml:space="preserve">
+    <value>Систем в сообщениях: {0}</value>
+  </data>
+  <data name="RegionNoReports" xml:space="preserve">
+    <value>Нет сообщений об этом регионе</value>
+  </data>
+  <data name="SystemsBySecurity" xml:space="preserve">
+    <value>Системы по безопасности</value>
+  </data>
 </root>

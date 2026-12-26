@@ -2922,4 +2922,79 @@
   <data name="HighlightOnMap" xml:space="preserve">
     <value>Auf der Karte hervorheben</value>
   </data>
+  <data name="RegionsHintSelect" xml:space="preserve">
+    <value>Klick auf eine Region zeigt ihre Details, Doppelklick öffnet ihre Karte</value>
+  </data>
+  <data name="RegionsClickOpens" xml:space="preserve">
+    <value>Karte mit einem Klick öffnen</value>
+  </data>
+  <data name="RegionOverlay" xml:space="preserve">
+    <value>Anzeige auf den Regionen</value>
+  </data>
+  <data name="HighlightConnections" xml:space="preserve">
+    <value>Verbindungen hervorheben</value>
+  </data>
+  <data name="FocusMode" xml:space="preserve">
+    <value>Fokusmodus</value>
+  </data>
+  <data name="FocusModeHint" xml:space="preserve">
+    <value>Fokusmodus: blendet alles ab außer der gewählten Region und denen um sie herum</value>
+  </data>
+  <data name="FocusReach" xml:space="preserve">
+    <value>Reichweite des Fokus</value>
+  </data>
+  <data name="ConnectionCount" xml:space="preserve">
+    <value>Verbindungen: {0}</value>
+  </data>
+  <data name="FitMap" xml:space="preserve">
+    <value>Ganze Karte einpassen</value>
+  </data>
+  <data name="FindRegion" xml:space="preserve">
+    <value>Region suchen</value>
+  </data>
+  <data name="RegionDetails" xml:space="preserve">
+    <value>Details der Region</value>
+  </data>
+  <data name="OpenRegionMap" xml:space="preserve">
+    <value>Karte öffnen</value>
+  </data>
+  <data name="ShowOnlyRegion" xml:space="preserve">
+    <value>Allein anzeigen</value>
+  </data>
+  <data name="ClearSelection" xml:space="preserve">
+    <value>Auswahl aufheben</value>
+  </data>
+  <data name="SelectRegionHint" xml:space="preserve">
+    <value>Wähle eine Region, um ihre Details zu sehen</value>
+  </data>
+  <data name="PlayerKills" xml:space="preserve">
+    <value>Spieler-Abschüsse</value>
+  </data>
+  <data name="LargestOwner" xml:space="preserve">
+    <value>Größter Besitzer</value>
+  </data>
+  <data name="ConnectedRegions" xml:space="preserve">
+    <value>Verbundene Regionen</value>
+  </data>
+  <data name="GateCount" xml:space="preserve">
+    <value>Sternentore: {0}</value>
+  </data>
+  <data name="TabRoutes" xml:space="preserve">
+    <value>Routen</value>
+  </data>
+  <data name="NearestSystem" xml:space="preserve">
+    <value>Nächstes System</value>
+  </data>
+  <data name="RouteInRegion" xml:space="preserve">
+    <value>Routensysteme hier</value>
+  </data>
+  <data name="SystemsReported" xml:space="preserve">
+    <value>Gemeldete Systeme: {0}</value>
+  </data>
+  <data name="RegionNoReports" xml:space="preserve">
+    <value>Keine Meldungen zu dieser Region</value>
+  </data>
+  <data name="SystemsBySecurity" xml:space="preserve">
+    <value>Systeme nach Sicherheit</value>
+  </data>
 </root>

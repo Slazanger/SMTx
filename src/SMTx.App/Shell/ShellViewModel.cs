@@ -57,7 +57,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Panels = new PanelSet(
             [
                 MapViewModel.Info(maps, live, world, situation, actions, settings, hasLogs),
-                RegionsViewModel.Info(maps, world, situation, navigation),
+                RegionsViewModel.Info(maps, live, world, situation, travel, navigation, settings, services, Switch),
                 DetailsViewModel.Info(maps, live, world, situation, travel, scans, navigation, settings, actions, Switch),
                 IntelViewModel.Info(live, world, situation, maps, navigation, settings, services, actions),
                 KillsViewModel.Info(live, world, situation, maps, navigation, settings, services, actions),

@@ -1,34 +1,164 @@
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Data;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using SMTx.App.Events;
+using SMTx.App.Panels;
 
 namespace SMTx.App.Regions;
 
-public sealed partial class RegionsView : UserControl
+public sealed partial class RegionsView : EventPanelView
 {
-    private const double NameSize = 17, FactionSize = 12, NormalTextSize = 14, SmallestNameSize = 11;
+    /// <summary>Smaller than the place that the layout keeps free, so that lines show between neighbours. The middles stay where they are.</summary>
+    public const double NodeWidth = 176, NodeHeight = 42;
+
+    private const double NameSize = 16, DetailSize = 12, NormalTextSize = 14, SmallestNameSize = 11;
+    private const double MostScale = 2.5, WheelStep = 1.15, CardGap = 8, SideBySide = 700, LeastMapWidth = 220, SplitterSize = 5;
+
+    private RegionsViewModel? _model;
+    private RegionItem? _byKeyboard;
+
+    // How large the player made the picture. Null for as large as names need to be, or as fits.
+    private double? _chosen;
+
+    // Everything shows, however small the names get.
+    private bool _isWhole;
+    private double _scale = 1, _pinchedFrom;
+    private (Point Pointer, Vector Offset)? _drag;
+    private bool _isBeside, _hasStarted;
 
     public RegionsView()
     {
         InitializeComponent();
         Scroller.SizeChanged += (_, _) => Fit();
-        Hint.PropertyChanged += (_, e) =>
-        {
-            if (e.Property == TextBlock.FontSizeProperty)
-            {
-                Fit();
-            }
-        };
+        Scroller.ScrollChanged += (_, _) => PlacePreview();
+        PreviewCard.SizeChanged += (_, _) => PlacePreview();
+        Scroller.AddHandler(PointerWheelChangedEvent, OnWheel, RoutingStrategies.Tunnel);
+        Boxes.AddHandler(PointerPressedEvent, OnBoxPressed, RoutingStrategies.Tunnel);
+        Boxes.AddHandler(KeyDownEvent, OnBoxKey, RoutingStrategies.Tunnel);
+        Boxes.AddHandler(ContextRequestedEvent, OnMenu, RoutingStrategies.Tunnel);
+        Ground.PointerPressed += OnGroundPressed;
+        Ground.PointerMoved += OnGroundMoved;
+        Ground.PointerReleased += (_, _) => EndDrag();
+        Ground.PointerCaptureLost += (_, _) => EndDrag();
+        Ground.GestureRecognizers.Add(new PinchGestureRecognizer());
+        Ground.AddHandler(PinchEvent, OnPinch);
+        Ground.AddHandler(PinchEndedEvent, (_, _) => _pinchedFrom = 0);
+        Splitter.DragCompleted += (_, _) => KeepWidth();
     }
 
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
+        Listen(DataContext as RegionsViewModel);
+        Draw();
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        Listen(DataContext as RegionsViewModel);
+    }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        // The panel can outlive its view, such as when it moves to another window.
+        Listen(null);
+        base.OnDetachedFromVisualTree(e);
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == FontSizeProperty)
+        {
+            Fit();
+            Arrange(again: true);
+        }
+        else if (change.Property == BoundsProperty)
+        {
+            Arrange(again: false);
+        }
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (!e.Handled && e.Key == Key.Escape && _model is { HasSelection: true } model)
+        {
+            model.Selected = null;
+            e.Handled = true;
+        }
+    }
+
+    private static T? Above<T>(object? source) where T : Control => (source as Visual)?.FindAncestorOfType<T>(includeSelf: true);
+
+    private static RegionItem? ItemAt(object? source) => Above<Button>(source)?.Tag as RegionItem;
+
+    private void Listen(RegionsViewModel? model)
+    {
+        if (model == _model)
+        {
+            return;
+        }
+
+        if (_model is { } before)
+        {
+            before.PropertyChanged -= OnModelChanged;
+            before.Found -= Reveal;
+            before.PointTo(null);
+        }
+
+        _model = model;
+        if (model is not null)
+        {
+            model.PropertyChanged += OnModelChanged;
+            model.Found += Reveal;
+            Classes.Set("focus", model.IsFocused);
+            TakeRouteColour();
+            ShowPreview();
+            PlaceCard();
+            Arrange(again: true);
+        }
+    }
+
+    private void OnModelChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(RegionsViewModel.Preview):
+                ShowPreview();
+                break;
+            case nameof(RegionsViewModel.Card):
+                PlaceCard();
+                break;
+            case nameof(RegionsViewModel.IsFocused):
+                Classes.Set("focus", _model!.IsFocused);
+                break;
+            case nameof(RegionsViewModel.ShowsInspector):
+                Arrange(again: true);
+                KeepInView();
+                break;
+            case nameof(RegionsViewModel.RouteColour):
+                TakeRouteColour();
+                break;
+        }
+    }
+
+    private void TakeRouteColour() => Resources["RouteBrush"] = Converters.Brush.Convert(_model!.RouteColour, typeof(IBrush), null, System.Globalization.CultureInfo.InvariantCulture);
+
+    /// <summary>Makes every box and line once. After that only their classes change.</summary>
+    private void Draw()
+    {
         Lines.Children.Clear();
         Boxes.Children.Clear();
         if (DataContext is not RegionsViewModel model)
@@ -38,60 +168,342 @@ public sealed partial class RegionsView : UserControl
 
         foreach (var link in model.Links)
         {
-            var line = new Line { StartPoint = Middle(link.A), EndPoint = Middle(link.B) };
+            var line = new Line { StartPoint = new Point(link.A.CentreX, link.A.CentreY), EndPoint = new Point(link.B.CentreX, link.B.CentreY) };
+            line.Classes.Add("link");
             line.BindClass("linked", CompiledBinding.Create((RegionLink l) => l.IsLinked, link), null!);
+            line.BindClass("selected", CompiledBinding.Create((RegionLink l) => l.IsSelected, link), null!);
+            line.BindClass("near", CompiledBinding.Create((RegionLink l) => l.IsNear, link), null!);
+            line.BindClass("dim", CompiledBinding.Create((RegionLink l) => l.IsDim, link), null!);
+            line.BindClass("route", CompiledBinding.Create((RegionLink l) => l.IsRoute, link), null!);
             Lines.Children.Add(line);
         }
 
+        var menu = (MenuFlyout)Resources["RegionMenu"]!;
         foreach (var item in model.Items)
         {
-            var box = new Button { Command = item.Show, Content = Texts(item) };
+            var box = new Button { Content = Texts(item), Tag = item, ContextFlyout = menu };
             box.Classes.Add("region");
             box.BindClass("linked", CompiledBinding.Create((RegionItem i) => i.IsLinked, item), null!);
-            box.BindClass("current", CompiledBinding.Create((RegionItem i) => i.IsCurrent, item), null!);
+            box.BindClass("near", CompiledBinding.Create((RegionItem i) => i.IsNear, item), null!);
+            box.BindClass("selected", CompiledBinding.Create((RegionItem i) => i.IsSelected, item), null!);
+            box.BindClass("dim", CompiledBinding.Create((RegionItem i) => i.IsDim, item), null!);
             AutomationProperties.SetName(box, item.Name);
-            Canvas.SetLeft(box, item.X);
-            Canvas.SetTop(box, item.Y);
-            box.PointerEntered += (_, _) => model.PointTo(item);
+            box.Bind(AutomationProperties.HelpTextProperty, CompiledBinding.Create((RegionItem i) => i.Detail, item));
+            Canvas.SetLeft(box, item.CentreX - (NodeWidth / 2));
+            Canvas.SetTop(box, item.CentreY - (NodeHeight / 2));
+            box.Click += (_, _) => model.Activate(item);
+            box.PointerEntered += (_, e) =>
+            {
+                // A finger does not hover. It gets the same from selecting.
+                if (e.Pointer.Type != PointerType.Touch)
+                {
+                    model.PointTo(item);
+                }
+            };
             box.PointerExited += (_, _) => model.PointTo(null);
-            box.GotFocus += (_, _) => model.PointTo(item);
-            box.LostFocus += (_, _) => model.PointTo(null);
-
-            // Buttons let some of what is behind them through. The lines should end at the box.
-            var back = new Border { Width = RegionsLayout.BoxWidth, Height = RegionsLayout.BoxHeight, CornerRadius = new CornerRadius(3) };
-            back[!Border.BackgroundProperty] = new DynamicResourceExtension("SystemControlBackgroundAltHighBrush");
-            Canvas.SetLeft(back, item.X);
-            Canvas.SetTop(back, item.Y);
-            Boxes.Children.Add(back);
+            box.GotFocus += (_, e) =>
+            {
+                if (e.NavigationMethod is NavigationMethod.Tab or NavigationMethod.Directional)
+                {
+                    _byKeyboard = item;
+                    model.PointTo(item);
+                }
+            };
+            box.LostFocus += (_, _) =>
+            {
+                if (_byKeyboard == item)
+                {
+                    _byKeyboard = null;
+                    model.PointTo(null);
+                }
+            };
             Boxes.Children.Add(box);
-            var stripe = new Border { Width = 6, Height = RegionsLayout.BoxHeight, CornerRadius = new CornerRadius(3, 0, 0, 3), IsHitTestVisible = false };
-            stripe.Bind(Border.BackgroundProperty, CompiledBinding.Create((RegionItem i) => i.Edge, item, converter: Converters.Brush));
-            Canvas.SetLeft(stripe, item.X);
-            Canvas.SetTop(stripe, item.Y);
-            Boxes.Children.Add(stripe);
         }
     }
 
-    /// <summary>Shows everything at once, but never with names too small for the chosen text size. Then it scrolls.</summary>
+    // The sizes are fixed, because the whole picture is scaled.
+    private static Grid Texts(RegionItem item)
+    {
+        var edge = new Border { Width = 4, HorizontalAlignment = HorizontalAlignment.Left };
+        edge.Bind(Border.BackgroundProperty, CompiledBinding.Create((RegionItem i) => i.Edge, item, converter: Converters.Brush));
+
+        var here = new PathIcon { Data = Converters.Shape(Icons.Locate), Width = 12, Height = 12, Margin = new Thickness(4, 0, 0, 0) };
+        here[!ForegroundProperty] = new DynamicResourceExtension("GraphiteAccent");
+        here.Bind(IsVisibleProperty, CompiledBinding.Create((RegionItem i) => i.IsCurrent, item));
+        DockPanel.SetDock(here, Avalonia.Controls.Dock.Right);
+        var name = new DockPanel { Children = { here, new TextBlock { Text = item.Name, FontSize = NameSize, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis } } };
+
+        var empire = new Border { Width = 7, Height = 7, Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center };
+        empire.Bind(Border.BackgroundProperty, CompiledBinding.Create((RegionItem i) => i.Empire, item, converter: Converters.Brush));
+        empire.Bind(IsVisibleProperty, CompiledBinding.Create((RegionItem i) => i.Empire, item, converter: Avalonia.Data.Converters.ObjectConverters.IsNotNull));
+        var value = Small(CompiledBinding.Create((RegionItem i) => i.Value, item));
+        value.Margin = new Thickness(6, 0, 0, 0);
+        DockPanel.SetDock(value, Avalonia.Controls.Dock.Right);
+        var second = new DockPanel { Children = { empire, value, Small(CompiledBinding.Create((RegionItem i) => i.Detail, item)) } };
+        // Without it, the name has the box for itself.
+        second.Bind(IsVisibleProperty, CompiledBinding.Create((RegionItem i) => i.Detail, item, converter: Avalonia.Data.Converters.ObjectConverters.IsNotNull));
+        var texts = new StackPanel { Margin = new Thickness(11, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, Children = { name, second } };
+        return new Grid { Children = { edge, texts } };
+    }
+
+    /// <summary>Text of the second line.</summary>
+    private static TextBlock Small(CompiledBinding text)
+    {
+        var block = new TextBlock { FontSize = DetailSize, LineHeight = 15, TextTrimming = TextTrimming.CharacterEllipsis };
+        block[!ForegroundProperty] = new DynamicResourceExtension("GraphiteSecondaryText");
+        block.Bind(TextBlock.TextProperty, text);
+        return block;
+    }
+
+    /// <summary>Shows everything at once, but never with names too small for the chosen text size. Then it scrolls. The player can choose another size.</summary>
     private void Fit()
     {
         double wide = Scroller.Bounds.Width - Picture.Margin.Left - Picture.Margin.Right, high = Scroller.Bounds.Height - Picture.Margin.Top - Picture.Margin.Bottom;
+        if (wide <= 0 || high <= 0)
+        {
+            return;
+        }
+
         double all = Math.Min(wide / RegionsLayout.Width, high / RegionsLayout.Height);
-        double scale = Math.Max(all, SmallestNameSize / NameSize * Hint.FontSize / NormalTextSize);
-        (Picture.Width, Picture.Height) = (RegionsLayout.Width * scale, RegionsLayout.Height * scale);
+        double readable = Math.Max(all, SmallestNameSize / NameSize * FontSize / NormalTextSize);
+        _scale = _isWhole ? all : _chosen is { } chosen ? Math.Clamp(chosen, all, Math.Max(MostScale, all)) : readable;
+        (Picture.Width, Picture.Height) = (RegionsLayout.Width * _scale, RegionsLayout.Height * _scale);
+        if (!_hasStarted && _model is { } model)
+        {
+            // The corner of a map that is larger than the panel says little.
+            _hasStarted = true;
+            Dispatcher.UIThread.Post(() => Center(model.Selected ?? model.Items.FirstOrDefault(item => item.IsCurrent)), DispatcherPriority.Loaded);
+        }
+
+        PlaceCard();
+        PlacePreview();
     }
 
-    private static Point Middle(RegionItem item) => new(item.X + (RegionsLayout.BoxWidth / 2), item.Y + (RegionsLayout.BoxHeight / 2));
-
-    // The sizes are fixed, because the whole picture is scaled.
-    private static StackPanel Texts(RegionItem item)
+    /// <summary>Changes the size, and keeps what is at a point of the map there.</summary>
+    /// <param name="at">In <see cref="Scroller"/>.</param>
+    private void Zoom(double scale, Point at)
     {
-        var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
-        texts.Children.Add(new TextBlock { Text = item.Name, FontSize = NameSize, FontWeight = FontWeight.SemiBold, TextAlignment = TextAlignment.Center });
-        var detail = new TextBlock { FontSize = FactionSize, Opacity = 0.7, TextAlignment = TextAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
-        detail.Bind(TextBlock.TextProperty, CompiledBinding.Create((RegionItem i) => i.Detail, item));
-        detail.Bind(IsVisibleProperty, CompiledBinding.Create((RegionItem i) => i.Detail, item, converter: Avalonia.Data.Converters.ObjectConverters.IsNotNull));
-        texts.Children.Add(detail);
-        return texts;
+        var place = Scroller.TranslatePoint(at, World);
+        (_isWhole, _chosen) = (false, scale);
+        Fit();
+        _chosen = _scale;
+        Scroller.UpdateLayout();
+        if (place is { } point && World.TranslatePoint(point, Scroller) is { } now)
+        {
+            Scroller.Offset += now - at;
+        }
+    }
+
+    private void OnFit(object? sender, RoutedEventArgs e)
+    {
+        (_isWhole, _chosen) = (true, null);
+        Fit();
+    }
+
+    private void OnWheel(object? sender, PointerWheelEventArgs e)
+    {
+        // With Shift, and sideways, it scrolls as everywhere else.
+        if (e.KeyModifiers == KeyModifiers.Shift || e.Delta.Y == 0)
+        {
+            return;
+        }
+
+        Zoom(_scale * Math.Pow(WheelStep, e.Delta.Y), e.GetPosition(Scroller));
+        e.Handled = true;
+    }
+
+    private void OnPinch(object? sender, PinchEventArgs e)
+    {
+        if (_pinchedFrom == 0)
+        {
+            _pinchedFrom = _scale;
+        }
+
+        Zoom(_pinchedFrom * e.Scale, Ground.TranslatePoint(e.ScaleOrigin, Scroller) ?? default);
+        e.Handled = true;
+    }
+
+    // Fingers scroll by themselves. A mouse has to be told.
+    private void OnGroundPressed(object? sender, PointerPressedEventArgs e)
+    {
+        if (e.Pointer.Type != PointerType.Touch && (e.Properties.IsLeftButtonPressed || e.Properties.IsMiddleButtonPressed))
+        {
+            _drag = (e.GetPosition(Scroller), Scroller.Offset);
+            e.Pointer.Capture(Ground);
+            Ground.Cursor = new Cursor(StandardCursorType.SizeAll);
+        }
+    }
+
+    private void OnGroundMoved(object? sender, PointerEventArgs e)
+    {
+        if (_drag is { } drag)
+        {
+            var offset = drag.Offset - (e.GetPosition(Scroller) - drag.Pointer);
+            Scroller.Offset = new Vector(
+                Math.Clamp(offset.X, 0, Math.Max(0, Scroller.Extent.Width - Scroller.Viewport.Width)), Math.Clamp(offset.Y, 0, Math.Max(0, Scroller.Extent.Height - Scroller.Viewport.Height)));
+        }
+    }
+
+    private void EndDrag()
+    {
+        _drag = null;
+        Ground.Cursor = null;
+    }
+
+    private void OnBoxPressed(object? sender, PointerPressedEventArgs e)
+    {
+        // The first click selected it, or opened it already.
+        if (e.ClickCount == 2 && e.Properties.IsLeftButtonPressed && _model is { ClickOpens: false } model && ItemAt(e.Source) is { } item && item == model.Selected)
+        {
+            model.Open(item);
+            e.Handled = true;
+        }
+    }
+
+    private void OnBoxKey(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && _model is { ClickOpens: false } model && ItemAt(e.Source) is { } item && item == model.Selected)
+        {
+            model.Open(item);
+            e.Handled = true;
+        }
+    }
+
+    private void OnMenu(object? sender, ContextRequestedEventArgs e)
+    {
+        if (ItemAt(e.Source) is { } item)
+        {
+            _model!.Selected = item;
+        }
+    }
+
+    private void OnFindOpened(object? sender, EventArgs e)
+    {
+        FindBox.Focus();
+        FindBox.SelectAll();
+    }
+
+    /// <summary>Scrolls to a region that was found by name.</summary>
+    private void Reveal(RegionItem item)
+    {
+        FindButton.Flyout!.Hide();
+        Center(item);
+        Boxes.Children.FirstOrDefault(box => box.Tag == item)?.Focus();
+    }
+
+    /// <summary>Scrolls until a region is in the middle, or as near to it as the picture reaches. Null for the middle of the map.</summary>
+    private void Center(RegionItem? item)
+    {
+        Scroller.UpdateLayout();
+        var middle = item is null ? new Point(RegionsLayout.Width / 2, RegionsLayout.Height / 2) : new Point(item.CentreX, item.CentreY);
+        if (World.TranslatePoint(middle, Scroller) is { } at)
+        {
+            Scroller.Offset += at - new Point(Scroller.Viewport.Width / 2, Scroller.Viewport.Height / 2);
+        }
+
+        PlaceCard();
+    }
+
+    /// <summary>The inspector takes room from the map. What it is about should not be what goes.</summary>
+    private void KeepInView()
+    {
+        UpdateLayout();
+        if (_model?.Selected is { } selected && PlaceOf(selected) is { } box && !new Rect(Area.Bounds.Size).Contains(box))
+        {
+            Center(selected);
+        }
+    }
+
+    private Rect? PlaceOf(RegionItem item)
+    {
+        var corner = new Point(item.CentreX - (NodeWidth / 2), item.CentreY - (NodeHeight / 2));
+        return World.TranslatePoint(corner, Area) is { } from && World.TranslatePoint(corner + new Point(NodeWidth, NodeHeight), Area) is { } to ? new Rect(from, to) : null;
+    }
+
+    private void ShowPreview()
+    {
+        PreviewContent.Content = _model?.Preview;
+        PreviewCard.IsVisible = _model?.Preview is not null;
+        PlacePreview();
+    }
+
+    /// <summary>Beside the region where there is room, and never on top of it unless there is none anywhere.</summary>
+    private void PlacePreview()
+    {
+        if (_model?.Preview is not { } preview || PlaceOf(preview.Region) is not { } box)
+        {
+            return;
+        }
+
+        PreviewCard.Measure(Size.Infinity);
+        var (size, room) = (PreviewCard.DesiredSize, Area.Bounds.Size);
+        double x = Within(box.X, size.Width, room.Width), y = Within(box.Y, size.Height, room.Height);
+        Point[] places = [new(box.Right + CardGap, y), new(box.X - CardGap - size.Width, y), new(x, box.Bottom + CardGap), new(x, box.Y - CardGap - size.Height)];
+        var place = places.Where(at => new Rect(room).Contains(new Rect(at, size))).Cast<Point?>().FirstOrDefault() ?? new Point(Within(box.Right + CardGap, size.Width, room.Width), y);
+        Canvas.SetLeft(PreviewCard, place.X);
+        Canvas.SetTop(PreviewCard, place.Y);
+
+        static double Within(double at, double size, double room) => Math.Max(0, Math.Min(at, room - size));
+    }
+
+    /// <summary>Into the corner that is farthest from the selected region.</summary>
+    private void PlaceCard()
+    {
+        if (_model?.Card is { } card && PlaceOf(card.Region) is { } box)
+        {
+            SelectedCard.HorizontalAlignment = box.Center.X < Area.Bounds.Width / 2 ? HorizontalAlignment.Right : HorizontalAlignment.Left;
+            SelectedCard.VerticalAlignment = box.Center.Y < Area.Bounds.Height / 2 ? VerticalAlignment.Bottom : VerticalAlignment.Top;
+        }
+    }
+
+    /// <summary>Puts the inspector beside the map, or below it where that is too narrow.</summary>
+    private void Arrange(bool again)
+    {
+        if (_model is not { } model || Bounds.Width <= 0)
+        {
+            return;
+        }
+
+        double text = FontSize / NormalTextSize;
+        bool beside = Bounds.Width >= SideBySide * text;
+        if (!again && beside == _isBeside && Body.ColumnDefinitions.Count > 0)
+        {
+            return;
+        }
+
+        _isBeside = beside;
+        bool shows = model.ShowsInspector;
+        var columns = new ColumnDefinitions { new ColumnDefinition(GridLength.Star) { MinWidth = beside ? LeastMapWidth : 0 } };
+        var rows = new RowDefinitions { new RowDefinition(new GridLength(55, GridUnitType.Star)) };
+        if (shows && beside)
+        {
+            columns.Add(new ColumnDefinition(GridLength.Auto));
+            columns.Add(new ColumnDefinition(new GridLength(Math.Min(model.InspectorWidth * text, Bounds.Width - LeastMapWidth - SplitterSize))) { MinWidth = RegionsSettings.LeastWidth });
+        }
+        else if (shows)
+        {
+            rows.Add(new RowDefinition(GridLength.Auto));
+            rows.Add(new RowDefinition(new GridLength(45, GridUnitType.Star)));
+        }
+
+        (Body.ColumnDefinitions, Body.RowDefinitions) = (columns, rows);
+
+        // A grid only looks again where its children are when one of them moves, so they go back while the inspector is closed.
+        foreach (var (side, index) in new (Control, int)[] { (Splitter, 1), (InspectorSide, 2) })
+        {
+            Grid.SetColumn(side, shows && beside ? index : 0);
+            Grid.SetRow(side, shows && !beside ? index : 0);
+        }
+
+        Splitter.ResizeDirection = beside ? GridResizeDirection.Columns : GridResizeDirection.Rows;
+        (Splitter.Width, Splitter.Height) = beside ? (SplitterSize, double.NaN) : (double.NaN, SplitterSize);
+    }
+
+    private void KeepWidth()
+    {
+        if (_isBeside && _model is { ShowsInspector: true } model)
+        {
+            model.InspectorWidth = InspectorSide.Bounds.Width / (FontSize / NormalTextSize);
+        }
     }
 }

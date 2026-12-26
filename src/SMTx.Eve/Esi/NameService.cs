@@ -61,6 +61,9 @@ public sealed class NameService : IDisposable
         return null;
     }
 
+    /// <summary>The name, or null while it is not known. Asks for nothing.</summary>
+    public string? Peek(long id) => _known.GetValueOrDefault(id)?.Name;
+
     /// <summary>The ticker of an alliance, or null while it is not known. Each needs a request of its own, so ask only for those that are shown.</summary>
     public string? FindTicker(long alliance)
     {

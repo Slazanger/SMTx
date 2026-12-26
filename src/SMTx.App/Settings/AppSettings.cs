@@ -6,6 +6,7 @@ using SMTx.App.Details;
 using SMTx.App.Live;
 using SMTx.App.Overlay;
 using SMTx.App.Panels;
+using SMTx.App.Regions;
 using SMTx.App.Scans;
 using SMTx.App.Travel;
 using SMTx.App.Updates;
@@ -75,7 +76,8 @@ public sealed record AppSettings(
     IReadOnlyList<StoredWorkspace>? Workspaces = null,
     SovereigntySettings? Sovereignty = null,
     ConflictSettings? Conflicts = null,
-    DetailsSettings? Details = null)
+    DetailsSettings? Details = null,
+    RegionsSettings? Regions = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 3;

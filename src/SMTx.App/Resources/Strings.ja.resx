@@ -2922,4 +2922,79 @@
   <data name="HighlightOnMap" xml:space="preserve">
     <value>マップで強調表示</value>
   </data>
+  <data name="RegionsHintSelect" xml:space="preserve">
+    <value>リージョンをクリックすると詳細、ダブルクリックするとマップが開きます</value>
+  </data>
+  <data name="RegionsClickOpens" xml:space="preserve">
+    <value>1回のクリックでマップを開く</value>
+  </data>
+  <data name="RegionOverlay" xml:space="preserve">
+    <value>リージョンに表示する内容</value>
+  </data>
+  <data name="HighlightConnections" xml:space="preserve">
+    <value>接続を強調表示</value>
+  </data>
+  <data name="FocusMode" xml:space="preserve">
+    <value>フォーカスモード</value>
+  </data>
+  <data name="FocusModeHint" xml:space="preserve">
+    <value>フォーカスモード: 選択したリージョンとその周辺以外を暗くします</value>
+  </data>
+  <data name="FocusReach" xml:space="preserve">
+    <value>フォーカスの範囲</value>
+  </data>
+  <data name="ConnectionCount" xml:space="preserve">
+    <value>接続: {0}</value>
+  </data>
+  <data name="FitMap" xml:space="preserve">
+    <value>マップ全体を表示</value>
+  </data>
+  <data name="FindRegion" xml:space="preserve">
+    <value>リージョンを検索</value>
+  </data>
+  <data name="RegionDetails" xml:space="preserve">
+    <value>リージョンの詳細</value>
+  </data>
+  <data name="OpenRegionMap" xml:space="preserve">
+    <value>マップを開く</value>
+  </data>
+  <data name="ShowOnlyRegion" xml:space="preserve">
+    <value>単独で表示</value>
+  </data>
+  <data name="ClearSelection" xml:space="preserve">
+    <value>選択を解除</value>
+  </data>
+  <data name="SelectRegionHint" xml:space="preserve">
+    <value>リージョンを選択すると詳細が表示されます</value>
+  </data>
+  <data name="PlayerKills" xml:space="preserve">
+    <value>プレイヤーキル</value>
+  </data>
+  <data name="LargestOwner" xml:space="preserve">
+    <value>最大の所有者</value>
+  </data>
+  <data name="ConnectedRegions" xml:space="preserve">
+    <value>接続しているリージョン</value>
+  </data>
+  <data name="GateCount" xml:space="preserve">
+    <value>ゲート: {0}</value>
+  </data>
+  <data name="TabRoutes" xml:space="preserve">
+    <value>ルート</value>
+  </data>
+  <data name="NearestSystem" xml:space="preserve">
+    <value>最寄りのシステム</value>
+  </data>
+  <data name="RouteInRegion" xml:space="preserve">
+    <value>ここを通るルートのシステム</value>
+  </data>
+  <data name="SystemsReported" xml:space="preserve">
+    <value>報告されたシステム: {0}</value>
+  </data>
+  <data name="RegionNoReports" xml:space="preserve">
+    <value>このリージョンに関する報告はありません</value>
+  </data>
+  <data name="SystemsBySecurity" xml:space="preserve">
+    <value>セキュリティ別のシステム</value>
+  </data>
 </root>

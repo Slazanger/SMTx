@@ -1944,6 +1944,56 @@ public static class Strings
 
     public static string HighlightOnMap => Get();
 
+    public static string RegionsHintSelect => Get();
+
+    public static string RegionsClickOpens => Get();
+
+    public static string RegionOverlay => Get();
+
+    public static string HighlightConnections => Get();
+
+    public static string FocusMode => Get();
+
+    public static string FocusModeHint => Get();
+
+    public static string FocusReach => Get();
+
+    public static string ConnectionCount => Get();
+
+    public static string FitMap => Get();
+
+    public static string FindRegion => Get();
+
+    public static string RegionDetails => Get();
+
+    public static string OpenRegionMap => Get();
+
+    public static string ShowOnlyRegion => Get();
+
+    public static string ClearSelection => Get();
+
+    public static string SelectRegionHint => Get();
+
+    public static string PlayerKills => Get();
+
+    public static string LargestOwner => Get();
+
+    public static string ConnectedRegions => Get();
+
+    public static string GateCount => Get();
+
+    public static string TabRoutes => Get();
+
+    public static string NearestSystem => Get();
+
+    public static string RouteInRegion => Get();
+
+    public static string SystemsReported => Get();
+
+    public static string RegionNoReports => Get();
+
+    public static string SystemsBySecurity => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

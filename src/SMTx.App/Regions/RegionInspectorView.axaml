@@ -1,0 +1,142 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:regions="using:SMTx.App.Regions"
+             xmlns:details="using:SMTx.App.Details"
+             xmlns:world="using:SMTx.App.World"
+             xmlns:app="using:SMTx.App"
+             xmlns:panels="using:SMTx.App.Panels"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Regions.RegionInspectorView"
+             x:DataType="regions:RegionInspectorViewModel">
+  <UserControl.Resources>
+    <!-- The value goes below its label where there is no room beside it. -->
+    <DataTemplate x:Key="FactRow" x:DataType="details:Fact">
+      <WrapPanel Margin="12,3" ItemSpacing="8">
+        <TextBlock Classes="secondary" Text="{Binding Label}" TextWrapping="Wrap" MinWidth="130" />
+        <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+      </WrapPanel>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Panel Background="{DynamicResource GraphiteBackground}">
+    <TextBlock Classes="secondary" Margin="12" Text="{x:Static res:Strings.SelectRegionHint}" TextWrapping="Wrap" IsVisible="{Binding !HasRegion}" />
+    <DockPanel IsVisible="{Binding HasRegion}">
+      <Border DockPanel.Dock="Top" Classes="toolbar" Padding="12,6,6,6">
+        <DockPanel HorizontalSpacing="2" DataContext="{Binding $parent[regions:RegionsView].DataContext}" x:DataType="regions:RegionsViewModel">
+          <Button Name="ClearButton" DockPanel.Dock="Right" Classes="tool" VerticalAlignment="Top" Command="{Binding ClearSelectionCommand}" ToolTip.Tip="{x:Static res:Strings.ClearSelection}" AutomationProperties.Name="{x:Static res:Strings.ClearSelection}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Cross}, Converter={x:Static app:Converters.Icon}}" />
+          </Button>
+          <Button Name="OpenButton" DockPanel.Dock="Right" Classes="tool" VerticalAlignment="Top" Command="{Binding OpenSelectedCommand}" ToolTip.Tip="{x:Static res:Strings.OpenRegionMap}" AutomationProperties.Name="{x:Static res:Strings.OpenRegionMap}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+          </Button>
+          <StackPanel VerticalAlignment="Center">
+            <SelectableTextBlock Name="NameText" FontWeight="SemiBold" Text="{Binding Selected.Name, FallbackValue=''}" TextWrapping="Wrap" />
+            <TextBlock Classes="secondary small" Text="{Binding Selected.Faction, FallbackValue={x:Null}}" TextWrapping="Wrap" IsVisible="{Binding Selected.Faction, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <Border DockPanel.Dock="Top" Classes="toolbar tabs">
+        <UniformGrid Name="Tabs" Rows="1">
+          <RadioButton Name="OverviewTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsOverview}" ToolTip.Tip="{x:Static res:Strings.TabOverview}" AutomationProperties.Name="{x:Static res:Strings.TabOverview}">
+            <TextBlock Text="{x:Static res:Strings.TabOverview}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+          <RadioButton Name="ActivityTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsActivity}" ToolTip.Tip="{x:Static res:Strings.TabActivity}" AutomationProperties.Name="{x:Static res:Strings.TabActivity}">
+            <TextBlock Text="{x:Static res:Strings.TabActivity}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+          <RadioButton Name="SovereigntyTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsSovereignty}" ToolTip.Tip="{x:Static res:Strings.PanelSovereignty}" AutomationProperties.Name="{x:Static res:Strings.PanelSovereignty}">
+            <TextBlock Text="{x:Static res:Strings.PanelSovereignty}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+          <RadioButton Name="RoutesTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsRoutes}" ToolTip.Tip="{x:Static res:Strings.TabRoutes}" AutomationProperties.Name="{x:Static res:Strings.TabRoutes}">
+            <TextBlock Text="{x:Static res:Strings.TabRoutes}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+        </UniformGrid>
+      </Border>
+      <Panel>
+        <ScrollViewer Name="OverviewPage" IsVisible="{Binding IsOverview}">
+          <StackPanel Margin="0,0,0,8">
+            <ItemsControl Name="SummaryList" Margin="0,4" ItemsSource="{Binding Summary}" ItemTemplate="{StaticResource FactRow}" />
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.SystemsBySecurity}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <ItemsControl Name="SecurityList" Margin="0,4" ItemsSource="{Binding Security}" ItemTemplate="{StaticResource FactRow}" />
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.ConnectedRegions}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <ItemsControl Name="NeighbourList" ItemsSource="{Binding Neighbours}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="regions:RegionNeighbour">
+                  <Button Classes="row" Command="{Binding Select}" AutomationProperties.Name="{Binding Summary}">
+                    <DockPanel Margin="12,1,8,1" HorizontalSpacing="8">
+                      <Button DockPanel.Dock="Right" Classes="tool in-row" MinWidth="32" MinHeight="32" Command="{Binding Show}" ToolTip.Tip="{x:Static res:Strings.OpenRegionMap}" AutomationProperties.Name="{x:Static res:Strings.OpenRegionMap}">
+                        <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+                      </Button>
+                      <WrapPanel ItemSpacing="8" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                        <TextBlock Classes="muted" Text="{Binding Gates}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                      </WrapPanel>
+                    </DockPanel>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </ScrollViewer>
+
+        <ScrollViewer Name="ActivityPage" IsVisible="{Binding IsActivity}">
+          <StackPanel Margin="0,0,0,8">
+            <TextBlock Classes="muted" Margin="12,6" Text="{Binding MetricsTime}" TextWrapping="Wrap" IsVisible="{Binding MetricsTime, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <details:MetricTiles Margin="12,4,12,8" Items="{Binding Metrics}" IsVisible="{Binding !!Metrics.Count}" />
+            <TextBlock Classes="secondary" Margin="12,6" Text="{Binding NoMetrics}" TextWrapping="Wrap" IsVisible="{Binding NoMetrics, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.GoingOn}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <ItemsControl Name="EventsList" Margin="0,4" ItemsSource="{Binding Events}" ItemTemplate="{StaticResource FactRow}" />
+            <TextBlock Classes="secondary" Margin="12,4" Text="{x:Static res:Strings.NothingNow}" TextWrapping="Wrap" IsVisible="{Binding !Events.Count}" />
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.RelatedIntel}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <ItemsControl Name="ReportList" Margin="0,4" ItemsSource="{Binding Reports}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="details:Fact">
+                  <StackPanel Margin="12,4">
+                    <TextBlock Classes="muted" Text="{Binding Label}" TextWrapping="Wrap" />
+                    <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="secondary" Margin="12,4" Text="{x:Static res:Strings.RegionNoReports}" TextWrapping="Wrap" IsVisible="{Binding !Reports.Count}" />
+          </StackPanel>
+        </ScrollViewer>
+
+        <DockPanel Name="SovereigntyPage" IsVisible="{Binding IsSovereignty}">
+          <StackPanel DockPanel.Dock="Top">
+            <TextBlock Classes="secondary" Margin="12,6" Text="{Binding NoOwners}" TextWrapping="Wrap" IsVisible="{Binding NoOwners, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Classes="secondary" Margin="12,6" Text="{Binding HeldText}" TextWrapping="Wrap" IsVisible="{Binding HeldText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Classes="muted" Margin="12,6" Text="{Binding Whose}" TextWrapping="Wrap" IsVisible="{Binding Whose, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <world:OwnershipBar Height="10" Margin="12,4,12,8" Background="{DynamicResource GraphiteElevated}" Items="{Binding Owners}" AutomationProperties.Name="{Binding HeldText}" IsVisible="{Binding !!Owners.Count}" />
+          </StackPanel>
+          <Panel DockPanel.Dock="Bottom"><TextBlock Classes="muted" Margin="12,6" Text="{Binding Unclaimed}" TextWrapping="Wrap" IsVisible="{Binding Unclaimed, Converter={x:Static ObjectConverters.IsNotNull}}" /></Panel>
+          <world:OwnerTable Name="OwnerTable" Items="{Binding Owners}" IsVisible="{Binding !!Owners.Count}" />
+        </DockPanel>
+
+        <ScrollViewer Name="RoutesPage" IsVisible="{Binding IsRoutes}">
+          <StackPanel Margin="0,0,0,8">
+            <ItemsControl Name="RouteFactsList" Margin="0,4" ItemsSource="{Binding RouteFacts}" ItemTemplate="{StaticResource FactRow}" />
+            <WrapPanel Margin="12,6" ItemSpacing="6" LineSpacing="6" DataContext="{Binding $parent[regions:RegionsView].DataContext}" x:DataType="regions:RegionsViewModel">
+              <Button Name="AvoidButton" Classes="action" Classes.active="{Binding Avoids}" Command="{Binding AvoidCommand}"><TextBlock Text="{Binding AvoidText}" TextWrapping="Wrap" /></Button>
+              <Button Classes="action" Command="{Binding Inspector.OpenRouteCommand}"><TextBlock Text="{Binding Inspector.OpenRouteText}" TextWrapping="Wrap" /></Button>
+            </WrapPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </Panel>
+    </DockPanel>
+  </Panel>
+</UserControl>
