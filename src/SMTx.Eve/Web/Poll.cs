@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using SMTx.Core.Sources;
 
 namespace SMTx.Eve.Web;
@@ -139,6 +140,10 @@ public sealed class Poll<T> : IDisposable
         {
             // Nothing may stop the polling for good. The player sees the message in the status.
             problem = error;
+            if (error is not SourceException)
+            {
+                Trace.TraceError($"Something unexpected while asking for {typeof(T).Name}: {error}");
+            }
         }
 
         lock (_lock)

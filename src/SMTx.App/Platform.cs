@@ -1,4 +1,5 @@
 using System.Globalization;
+using SMTx.App.Diagnostics;
 using SMTx.App.Panels;
 using SMTx.App.Updates;
 using SMTx.Core.Characters;
@@ -9,6 +10,7 @@ namespace SMTx.App;
 /// <param name="FindLogFolders">Looks for EVE's "logs" folder. Can take a moment, so call it off the UI thread.</param>
 /// <param name="EveClientId">The client ID of the application at EVE that this build came with. Null if the player has to enter their own.</param>
 /// <param name="Updater">Null if this copy cannot update itself, such as one that a developer just built.</param>
+/// <param name="Log">What the app writes down about itself. Null if nobody keeps it.</param>
 /// <param name="FindSmt">The folder where SMT keeps its settings. Null if SMT was never used here. It is not read before the player asks for it.</param>
 public sealed record Platform(
     Capabilities Device = Capabilities.None,
@@ -23,7 +25,8 @@ public sealed record Platform(
     string? EveClientId = null,
     Func<string?>? FindSmt = null,
     IOnlyCopy? OnlyCopy = null,
-    IUpdater? Updater = null)
+    IUpdater? Updater = null,
+    AppLog? Log = null)
 {
     public static Platform Nothing { get; } = new();
 }

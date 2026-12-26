@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:diagnostics="using:SMTx.App.Diagnostics"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Diagnostics.AppLogView"
+             x:DataType="diagnostics:AppLogViewModel">
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Margin="8" Spacing="6">
+      <TextBlock Text="{x:Static res:Strings.AppLogAbout}" TextWrapping="Wrap" Opacity="0.7" />
+      <WrapPanel ItemSpacing="6" LineSpacing="6">
+        <Button Name="CopyButton" Content="{x:Static res:Strings.AppLogCopy}" Command="{Binding CopyCommand}" />
+        <Button Name="FolderButton" Content="{x:Static res:Strings.AppLogOpenFolder}" Command="{Binding OpenFolderCommand}" />
+        <Button Content="{x:Static res:Strings.AboutReport}" Command="{Binding ReportCommand}" />
+        <CheckBox Name="ProblemsBox" IsChecked="{Binding OnlyProblems}"><TextBlock Text="{x:Static res:Strings.AppLogOnlyProblems}" TextWrapping="Wrap" /></CheckBox>
+      </WrapPanel>
+      <SelectableTextBlock Text="{Binding Problem}" TextWrapping="Wrap" FontWeight="SemiBold" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <SelectableTextBlock Name="MessageText" Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </StackPanel>
+    <Panel>
+      <TextBlock Margin="12" Text="{x:Static res:Strings.AppLogEmpty}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding IsEmpty}" />
+      <ScrollViewer>
+        <ItemsControl Name="EntryList" ItemsSource="{Binding Items}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="diagnostics:AppLogItem">
+              <StackPanel Margin="10,4">
+                <TextBlock Text="{Binding Side}" Opacity="0.7" TextWrapping="Wrap" />
+                <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" Classes.problem="{Binding IsProblem}" />
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+          <ItemsControl.Styles><Style Selector="SelectableTextBlock.problem"><Setter Property="FontWeight" Value="SemiBold" /></Style></ItemsControl.Styles>
+        </ItemsControl>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</UserControl>

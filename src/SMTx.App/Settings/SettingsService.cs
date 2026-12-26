@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Text.Json;
 using SMTx.App.Resources;
 
@@ -70,6 +71,7 @@ public sealed class SettingsService : IDisposable
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
+                Trace.TraceWarning($"The settings cannot be saved: {error.Message}");
                 Failed?.Invoke(Strings.Format(Strings.SettingsNotSaved, error.Message));
             }
         }
@@ -101,6 +103,7 @@ public sealed class SettingsService : IDisposable
         }
         catch (Exception error) when (error is JsonException or IOException or UnauthorizedAccessException)
         {
+            Trace.TraceWarning($"The settings cannot be read, so the app starts with new ones: {error.Message}");
             LoadProblem = Strings.Format(Strings.SettingsNotRead, error.Message, KeepUnreadable());
             return new AppSettings();
         }

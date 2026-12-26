@@ -2439,4 +2439,31 @@
   <data name="ClearRouteFor" xml:space="preserve">
     <value>Очистить маршрут {0}</value>
   </data>
+  <data name="PanelAppLog" xml:space="preserve">
+    <value>Журнал приложения</value>
+  </data>
+  <data name="AppLogAbout" xml:space="preserve">
+    <value>Что делал SMTx и что пошло не так, на английском языке. Журнал остаётся на этом компьютере. SMTx не записывает данные для входа, ваше имя пользователя и имена ваших персонажей, но прочтите журнал, прежде чем делиться им.</value>
+  </data>
+  <data name="AppLogOnlyProblems" xml:space="preserve">
+    <value>Только проблемы</value>
+  </data>
+  <data name="AppLogEmpty" xml:space="preserve">
+    <value>Показывать нечего.</value>
+  </data>
+  <data name="AppLogCopy" xml:space="preserve">
+    <value>Скопировать для отчёта</value>
+  </data>
+  <data name="AppLogOpenFolder" xml:space="preserve">
+    <value>Открыть папку</value>
+  </data>
+  <data name="AppLogNotKept" xml:space="preserve">
+    <value>Журнал не сохраняется в файл: {0}</value>
+  </data>
+  <data name="AppLogWarning" xml:space="preserve">
+    <value>Предупреждение</value>
+  </data>
+  <data name="AppLogError" xml:space="preserve">
+    <value>Ошибка</value>
+  </data>
 </root>

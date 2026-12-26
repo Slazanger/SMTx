@@ -103,5 +103,7 @@ public sealed class SystemServices : ISystemServices
         }
     }
 
+    public async Task<bool> OpenFolderAsync(string folder) => Window is { } window && await window.Launcher.LaunchDirectoryInfoAsync(new DirectoryInfo(folder));
+
     public async Task<bool> OpenAsync(Uri page) => Window is { } window && await window.Launcher.LaunchUriAsync(page);
 }

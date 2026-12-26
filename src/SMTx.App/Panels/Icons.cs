@@ -27,6 +27,7 @@ public static class Icons
     public const string Overlay = "M2 3 H17 V6 H15 V5 H4 V14 H6 V16 H2 Z M8 8 H22 V21 H8 Z M10 11 V19 H20 V11 Z";
     public const string Command = "M4 5 L11 12 L4 19 L2.6 17.6 L8.2 12 L2.6 6.4 Z M12 17 H21 V19 H12 Z";
     public const string About = "M12 2 L21 5 V11 C21 17 17 20.5 12 22 C7 20.5 3 17 3 11 V5 Z M11 10 V17 H13 V10 Z M11 6.5 V8.5 H13 V6.5 Z";
+    public const string AppLog = "M4 3 H20 V21 H4 Z M11 6 V14 H13 V6 Z M11 16 V18 H13 V16 Z";
     public const string Pin = "M8 2 H16 V4 H15 V10 L18 13 V15 H13 V22 H11 V15 H6 V13 L9 10 V4 H8 Z";
     public const string System = "M12 6 A6 6 0 1 1 11.99 6 Z";
     public const string Constellation = "M12 2 L21 7 V17 L12 22 L3 17 V7 Z M12 4.4 L5 8.2 V15.8 L12 19.6 L19 15.8 V8.2 Z";

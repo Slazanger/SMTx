@@ -1619,6 +1619,24 @@ public static class Strings
 
     public static string UpdateSkip => Get();
 
+    public static string PanelAppLog => Get();
+
+    public static string AppLogAbout => Get();
+
+    public static string AppLogOnlyProblems => Get();
+
+    public static string AppLogEmpty => Get();
+
+    public static string AppLogCopy => Get();
+
+    public static string AppLogOpenFolder => Get();
+
+    public static string AppLogNotKept => Get();
+
+    public static string AppLogWarning => Get();
+
+    public static string AppLogError => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

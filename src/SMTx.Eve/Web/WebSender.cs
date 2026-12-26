@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 
 namespace SMTx.Eve.Web;
@@ -75,10 +76,12 @@ public sealed class WebSender(HttpMessageInvoker http, string version, TimeProvi
         }
         catch (OperationCanceledException) when (!cancel.IsCancellationRequested)
         {
+            Trace.TraceWarning($"{request.RequestUri?.Host}: no answer in {Patience.TotalSeconds:0} s.");
             throw new SourceException($"{request.RequestUri?.Host}: no answer in {Patience.TotalSeconds:0} s.");
         }
         catch (Exception error) when (error is HttpRequestException or IOException)
         {
+            Trace.TraceWarning($"{request.RequestUri?.Host}: {error.Message}{(error.InnerException is { } inner ? $" {inner.Message}" : "")}");
             throw new SourceException($"{request.RequestUri?.Host}: {error.Message}", inner: error);
         }
     }

@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.Net;
 using System.Text;
 using System.Text.Json;
@@ -140,6 +141,12 @@ public sealed partial class EsiClient(WebSender web, TimeProvider time)
             if (answer.Status == HttpStatusCode.Unauthorized)
             {
                 session?.Distrust();
+            }
+
+            if (answer.Status != HttpStatusCode.NotFound)
+            {
+                // "Not found" is a usual answer, such as for the fleet of somebody who is in none. The route is without the ID of the character.
+                Trace.TraceWarning($"ESI {route}: {(int)answer.Status} {Problem(answer)}");
             }
 
             throw new SourceException($"ESI {path}: {(int)answer.Status} {Problem(answer)}", answer.Status, answer.RetryAfter(time.GetUtcNow()));

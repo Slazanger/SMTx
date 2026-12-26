@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics;
 using SMTx.App.Characters;
 using SMTx.App.Live;
 using SMTx.App.Resources;
@@ -100,11 +101,13 @@ public sealed class GameRoutes : IDisposable
                 changes += _routes.Learn(answer.Ends);
                 if (answer.Problem is { } problem)
                 {
+                    Trace.TraceWarning($"Searching jump bridges, in part: {problem.Message}");
                     problems.Add($"{name}: {problem.Message}");
                 }
             }
             catch (SourceException error)
             {
+                Trace.TraceWarning($"Searching jump bridges: {error.Message}");
                 problems.Add($"{name}: {error.Message}");
             }
             catch (OperationCanceledException)
@@ -202,6 +205,11 @@ public sealed class GameRoutes : IDisposable
                 _set[character] = places;
             }
 
+            if (problem is not null)
+            {
+                Trace.TraceWarning($"Setting a route in the game, {failed} of {places.Length} failed: {problem.Message}");
+            }
+
             Say(character, failed == places.Length ? Strings.Format(Strings.RouteNotSetInGame, character, problem!.Message)
                 : problem is not null ? Strings.Format(Strings.RoutePartlySetInGame, character, failed, problem.Message)
                 : Strings.Format(hasStops ? Strings.RouteSetInGame : Strings.RouteClearedInGame, character));
@@ -212,6 +220,7 @@ public sealed class GameRoutes : IDisposable
         }
         catch (SourceException error)
         {
+            Trace.TraceWarning($"Setting a route in the game: {error.Message}");
             Say(character, Strings.Format(Strings.RouteNotSetInGame, character, error.Message));
         }
         finally

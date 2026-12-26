@@ -2439,4 +2439,31 @@
   <data name="ClearRouteFor" xml:space="preserve">
     <value>清除{0}的路线</value>
   </data>
+  <data name="PanelAppLog" xml:space="preserve">
+    <value>应用日志</value>
+  </data>
+  <data name="AppLogAbout" xml:space="preserve">
+    <value>SMTx 的运行记录和出现的问题（英文）。仅保存在这台电脑上。SMTx 会略去登录信息、您的用户名和角色名称，但分享之前请先查看内容。</value>
+  </data>
+  <data name="AppLogOnlyProblems" xml:space="preserve">
+    <value>仅显示问题</value>
+  </data>
+  <data name="AppLogEmpty" xml:space="preserve">
+    <value>没有可显示的内容。</value>
+  </data>
+  <data name="AppLogCopy" xml:space="preserve">
+    <value>复制用于报告</value>
+  </data>
+  <data name="AppLogOpenFolder" xml:space="preserve">
+    <value>打开文件夹</value>
+  </data>
+  <data name="AppLogNotKept" xml:space="preserve">
+    <value>日志未保存到文件：{0}</value>
+  </data>
+  <data name="AppLogWarning" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="AppLogError" xml:space="preserve">
+    <value>错误</value>
+  </data>
 </root>

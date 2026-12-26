@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics;
 using System.Text.Json;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -97,6 +98,7 @@ public sealed partial class SharingViewModel : PanelViewModel
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
+            Trace.TraceWarning($"A shared setup cannot be saved: {error.Message}");
             News = Strings.Format(Strings.SharingNotSaved, error.Message);
         }
     }
@@ -114,6 +116,7 @@ public sealed partial class SharingViewModel : PanelViewModel
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException or JsonException)
         {
+            Trace.TraceWarning($"A shared setup cannot be read: {error.Message}");
             (Parts, News) = ([], Strings.Format(Strings.SharingNotRead, error.Message));
         }
     }

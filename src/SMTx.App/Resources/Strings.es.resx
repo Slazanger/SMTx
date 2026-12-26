@@ -2439,4 +2439,31 @@
   <data name="ClearRouteFor" xml:space="preserve">
     <value>Borrar ruta de {0}</value>
   </data>
+  <data name="PanelAppLog" xml:space="preserve">
+    <value>Registro de la aplicación</value>
+  </data>
+  <data name="AppLogAbout" xml:space="preserve">
+    <value>Lo que hizo SMTx y lo que salió mal, en inglés. Se queda en este ordenador. SMTx omite los inicios de sesión, tu nombre de usuario y los nombres de tus personajes, pero léelo antes de compartirlo.</value>
+  </data>
+  <data name="AppLogOnlyProblems" xml:space="preserve">
+    <value>Solo problemas</value>
+  </data>
+  <data name="AppLogEmpty" xml:space="preserve">
+    <value>Nada que mostrar.</value>
+  </data>
+  <data name="AppLogCopy" xml:space="preserve">
+    <value>Copiar para un informe</value>
+  </data>
+  <data name="AppLogOpenFolder" xml:space="preserve">
+    <value>Abrir la carpeta</value>
+  </data>
+  <data name="AppLogNotKept" xml:space="preserve">
+    <value>El registro no se está guardando en un archivo: {0}</value>
+  </data>
+  <data name="AppLogWarning" xml:space="preserve">
+    <value>Advertencia</value>
+  </data>
+  <data name="AppLogError" xml:space="preserve">
+    <value>Error</value>
+  </data>
 </root>

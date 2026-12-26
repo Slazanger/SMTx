@@ -69,6 +69,14 @@ internal sealed class FakeServices : ISystemServices
         return Task.FromResult(true);
     }
 
+    public string? OpenedFolder { get; private set; }
+
+    public Task<bool> OpenFolderAsync(string folder)
+    {
+        OpenedFolder = folder;
+        return Task.FromResult(CanOpen);
+    }
+
     public Task<bool> OpenAsync(Uri page)
     {
         Opened = page;

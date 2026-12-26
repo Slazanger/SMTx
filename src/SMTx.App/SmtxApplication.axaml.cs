@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
@@ -83,6 +84,7 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
             async void Load(object? sender, EventArgs e)
             {
                 window.Opened -= Load;
+                Trace.TraceInformation($"Screens: {string.Join(", ", window.Screens.All.Select(screen => FormattableString.Invariant($"{screen.Bounds.Width}x{screen.Bounds.Height} at {screen.Scaling:0.##}")))}. Text size {FormattableString.Invariant($"{settings.Current.TextSize:0.##}")}.");
                 await main.LoadAsync(ShippedMapData.Load, closing.Token);
             }
         }

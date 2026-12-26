@@ -4,6 +4,7 @@ using SMTx.App.About;
 using SMTx.App.Alerts;
 using SMTx.App.Characters;
 using SMTx.App.Details;
+using SMTx.App.Diagnostics;
 using SMTx.App.Find;
 using SMTx.App.GameLog;
 using SMTx.App.Intel;
@@ -69,7 +70,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 SetupViewModel.Info(live, settings, services),
                 SharingViewModel.Info(maps, scans, world, settings, services, platform),
                 PreferencesViewModel.Info(settings, platform, Update),
-                AboutViewModel.Info(updates.Version, services),
+                .. platform.Log is { } log ? [AppLogViewModel.Info(log, live, updates.Version, services)] : Array.Empty<PanelInfo>(),
+                AboutViewModel.Info(updates.Version, services, platform.Log is null ? null : () => navigation.ShowPanel(AppLogViewModel.PanelId)),
             ],
             platform.Device | (overlays is null ? Capabilities.None : Capabilities.Overlays));
         NeedsSetup = hasLogs && settings.Current.Logs?.IsSetUp != true;

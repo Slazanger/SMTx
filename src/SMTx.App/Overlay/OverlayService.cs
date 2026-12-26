@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics;
 using SMTx.App.Live;
 using SMTx.App.Maps;
 using SMTx.App.Settings;
@@ -148,6 +149,7 @@ public sealed class OverlayService : IDisposable
 
         if (!worked)
         {
+            Trace.TraceWarning("The system did not let clicks through an overlay.");
             Refused?.Invoke();
         }
 
@@ -189,6 +191,7 @@ public sealed class OverlayService : IDisposable
         // Also when they do not go through: the window gets its place above the game that way.
         if (!window.LetClicksThrough(IsClickThrough) && IsClickThrough)
         {
+            Trace.TraceWarning("The system did not let clicks through a new overlay.");
             SetClickThrough(false);
             Refused?.Invoke();
         }

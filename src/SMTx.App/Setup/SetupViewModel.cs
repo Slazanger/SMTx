@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Diagnostics;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -156,6 +157,7 @@ public sealed partial class SetupViewModel : PanelViewModel
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
+            Trace.TraceWarning($"The channels cannot be read: {error.Message}");
             FolderProblem = error.Message;
         }
     }
@@ -170,6 +172,7 @@ public sealed partial class SetupViewModel : PanelViewModel
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
+            Trace.TraceWarning($"Old logs: {error.Message}");
             OldLogsText = error.Message;
             return;
         }

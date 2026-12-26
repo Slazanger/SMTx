@@ -94,6 +94,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Route strip on the overlay: the route as a row of dots, coloured by danger ahead | 5 | done |
 | Paste a local list (pilots by corporation and alliance) or a d-scan (ship summary) | 6 | done: one button tells by itself what was copied. Sorting, hiding friends and notes on pilots are from SLH. Not tried with lists from a running client |
 | Pilot details for a pasted local list: danger, usual ships, likely cyno. Only when asked, because it needs many zKillboard requests | 6 | done: threat, style, usual ships, busy hours, likely cyno and fleet commander, with the rules of SLH. One request per pilot every 1.5 seconds, 50 at most per click, kept for a week. Friends are never asked about |
+| App log: what the app did and what went wrong, in a panel and in a file, to read or to copy into a report. Sign-ins and names are left out | after 7 | done. Looked at on Windows only |
 | Share a setup: export and import lenses, alert rules, intel channels and bookmarks as a file. Never includes sign-ins | 6 | done: saved views, alert rules without those for single characters, intel channels and words, and bookmarks, which are off at first. What comes in is checked, shown, and added to what the player has |
 
 Starting point for a gate camp, to be tuned with real kills: two kills at one gate within 30 minutes, or one kill by four or more pilots within 15.

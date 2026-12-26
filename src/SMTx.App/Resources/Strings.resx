@@ -2439,4 +2439,31 @@
   <data name="ClearRouteFor" xml:space="preserve">
     <value>Clear route of {0}</value>
   </data>
+  <data name="PanelAppLog" xml:space="preserve">
+    <value>App log</value>
+  </data>
+  <data name="AppLogAbout" xml:space="preserve">
+    <value>What SMTx did and what went wrong, in English. It stays on this computer. SMTx leaves out sign-ins, your user name and the names of your characters, but read it before you share it.</value>
+  </data>
+  <data name="AppLogOnlyProblems" xml:space="preserve">
+    <value>Only problems</value>
+  </data>
+  <data name="AppLogEmpty" xml:space="preserve">
+    <value>Nothing to show.</value>
+  </data>
+  <data name="AppLogCopy" xml:space="preserve">
+    <value>Copy for a report</value>
+  </data>
+  <data name="AppLogOpenFolder" xml:space="preserve">
+    <value>Open the folder</value>
+  </data>
+  <data name="AppLogNotKept" xml:space="preserve">
+    <value>The log is not being saved to a file: {0}</value>
+  </data>
+  <data name="AppLogWarning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="AppLogError" xml:space="preserve">
+    <value>Error</value>
+  </data>
 </root>

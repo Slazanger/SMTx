@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
+using System.Diagnostics;
 using SMTx.App.Live;
 using SMTx.App.Resources;
 using SMTx.App.World;
@@ -167,6 +168,7 @@ public sealed class ScanService : IDisposable
         }
         catch (SourceException error)
         {
+            Trace.TraceWarning($"Looking up pilots: {error.Message}");
             news = error.RetryAt is { } until ? Strings.Format(Strings.PilotsPause, WorldText.Eve(until)) : Strings.Format(Strings.PilotsProblem, error.Message);
         }
 
@@ -251,6 +253,7 @@ public sealed class ScanService : IDisposable
         }
         catch (SourceException error)
         {
+            Trace.TraceWarning($"Finding pilots: {error.Message}");
             news = Strings.Format(Strings.PilotsProblem, error.Message);
         }
 

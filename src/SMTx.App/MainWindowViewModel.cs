@@ -1,8 +1,10 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
 using CommunityToolkit.Mvvm.ComponentModel;
 using SMTx.App.Alerts;
 using SMTx.App.Characters;
+using SMTx.App.Diagnostics;
 using SMTx.App.Live;
 using SMTx.App.Maps;
 using SMTx.App.Overlay;
@@ -41,6 +43,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private TravelService? _travel;
     private ScanService? _scans;
     private OverlayService? _overlays;
+    private SourceLog? _sourceLog;
 
     /// <param name="onUiThread">Runs something on the UI thread, soon.</param>
     /// <param name="http">The way to the internet. Null for none.</param>
@@ -77,6 +80,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         try
         {
+            var watch = Stopwatch.StartNew();
             var (settings, language) = (_settings.Current, Names);
             var (geometries, ships) = await Task.Run(() => (MapWorkspace.Prepare(load(), settings, language), ShippedMapData.LoadShips()), cancel);
             _maps = new MapWorkspace(geometries, _settings, _navigation);
@@ -88,6 +92,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             _live.CharactersChanged += () => _maps.Follow(_live.ActiveCharacter?.System);
             _alerts = new AlertService(_live, _world, _settings, _platform, _notifier, _navigation, system => _maps.Data.Find(system)?.Name.In(_maps.Language) ?? "", kill => World.WorldText.Ship(kill, _maps, _world), _window);
             _signIn = new SignInService(_maps.Data, _live, _world, _situation, _settings, _services, _platform.Tokens, TimeProvider.System, _onUiThread, _platform.EveClientId);
+            _sourceLog = new SourceLog(_live, _world, _signIn, _platform.Log?.Privacy);
             _fleet = new FleetService(_maps, _live, _world, _situation, _signIn, _settings);
             _travel = new TravelService(_maps, _live, _world, _situation, _signIn, _settings, TimeProvider.System, _onUiThread);
             _scans = new ScanService(_maps.Data, _live, _world, _situation, _navigation, _services, TimeProvider.System, _onUiThread, _settings.Folder);
@@ -95,6 +100,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             Shell = MakeShell(_maps, _live, _world, _situation, _alerts, _signIn, _fleet, _travel, _scans);
             Shell.Notice = _settings.LoadProblem;
             Message = "";
+            Trace.TraceInformation($"The map is ready after {watch.ElapsedMilliseconds} ms.");
             _overlays?.Restore();
             _updates.Start();
 
@@ -103,6 +109,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         }
         catch (Exception error) when (error is InvalidDataException or System.Text.Json.JsonException)
         {
+            Trace.TraceError($"The map cannot be loaded: {error}");
             Message = Strings.Format(Strings.LoadFailed, error.Message);
         }
     }
@@ -134,6 +141,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         _scans?.Dispose();
         _travel?.Dispose();
         _fleet?.Dispose();
+        _sourceLog?.Dispose();
         _signIn?.Dispose();
         _alerts?.Dispose();
         _situation?.Dispose();

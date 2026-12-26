@@ -11,6 +11,7 @@
       <WrapPanel ItemSpacing="6" LineSpacing="6">
         <Button Name="ReportButton" Content="{x:Static res:Strings.AboutReport}" Command="{Binding ReportCommand}" />
         <Button Name="DetailsButton" Content="{x:Static res:Strings.AboutCopyDetails}" Command="{Binding CopyDetailsCommand}" />
+        <Button Name="LogButton" Content="{x:Static res:Strings.PanelAppLog}" Command="{Binding ShowLogCommand}" IsVisible="{Binding HasLog}" />
         <Button Content="{x:Static res:Strings.AboutHome}" Command="{Binding OpenHomeCommand}" />
       </WrapPanel>
       <SelectableTextBlock Name="MessageText" Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />

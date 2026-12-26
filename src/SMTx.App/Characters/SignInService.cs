@@ -147,6 +147,7 @@ public sealed class SignInService : IDisposable
         }
         catch (SourceException error)
         {
+            Trace.TraceWarning($"Signing in failed: {error.Message}");
             OnUi(() => Problem = error.Code == "denied" ? Strings.SignInDenied : Strings.Format(Strings.SignInFailed, error.Message));
         }
         finally
@@ -185,6 +186,7 @@ public sealed class SignInService : IDisposable
         }
         catch (TokenStoreException error)
         {
+            Trace.TraceWarning($"A sign-in was not deleted: {error.Message}");
             problem = Strings.Format(Strings.SignOutNotForgotten, error.Message);
         }
 
@@ -197,6 +199,7 @@ public sealed class SignInService : IDisposable
         }
         catch (SourceException error)
         {
+            Trace.TraceWarning($"EVE was not told that a character signed out: {error.Message}");
             problem ??= Strings.Format(Strings.SignOutNotTold, error.Message);
         }
 
@@ -266,6 +269,7 @@ public sealed class SignInService : IDisposable
         var saved = new SavedSignIn(id.Value, name, client);
         _settings.Change(s => s with { SignIn = (s.SignIn ?? new()) with { Characters = [.. (s.SignIn?.Characters ?? []).Where(other => other.Id != id.Value), saved] } });
         _ = SaveAsync(character, tokens.RefreshToken);
+        Trace.TraceInformation("A character signed in.");
     }
 
     /// <summary>Goes on with a character from an earlier start.</summary>
@@ -281,6 +285,7 @@ public sealed class SignInService : IDisposable
         }
         catch (TokenStoreException error)
         {
+            Trace.TraceWarning($"A sign-in cannot be read: {error.Message}");
             Problem = Strings.Format(Strings.SignInNotRead, error.Message);
         }
 
@@ -291,6 +296,7 @@ public sealed class SignInService : IDisposable
 
         if (token is null)
         {
+            Trace.TraceWarning("A character has to sign in again, because its sign-in is not in the credential store.");
             character.IsLost = true;
         }
         else if (_sso is not null)
@@ -309,6 +315,7 @@ public sealed class SignInService : IDisposable
         session.Renewed += token => _ = SaveAsync(character, token);
         session.Lost += () => OnUi(() =>
         {
+            Trace.TraceWarning("A character has to sign in again, because EVE no longer accepts its sign-in.");
             character.IsLost = true;
             feed.Presence.Want(false);
             feed.Location.Want(false);

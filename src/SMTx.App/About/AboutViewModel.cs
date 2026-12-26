@@ -25,11 +25,13 @@ public sealed partial class AboutViewModel : PanelViewModel
     private static readonly Uri Home = new(PublicSite.Home), Issues = new(PublicSite.Issues);
 
     private readonly ISystemServices _services;
+    private readonly Action? _showLog;
 
-    public AboutViewModel(string id, string version, ISystemServices services)
+    /// <param name="showLog">Opens the log of the app. Null if there is none.</param>
+    public AboutViewModel(string id, string version, ISystemServices services, Action? showLog = null)
         : base(id)
     {
-        _services = services;
+        (_services, _showLog) = (services, showLog);
         Version = version;
         var notices = new Notices(Read);
         Licences =
@@ -40,7 +42,7 @@ public sealed partial class AboutViewModel : PanelViewModel
         Licence = Licences[0];
     }
 
-    public static PanelInfo Info(string version, ISystemServices services) => new(PanelId, () => Strings.PanelAbout, Icons.About, id => new AboutViewModel(id, version, services));
+    public static PanelInfo Info(string version, ISystemServices services, Action? showLog = null) => new(PanelId, () => Strings.PanelAbout, Icons.About, id => new AboutViewModel(id, version, services, showLog));
 
     public string Version { get; }
 
@@ -51,15 +53,22 @@ public sealed partial class AboutViewModel : PanelViewModel
     [ObservableProperty]
     public partial LicenceItem Licence { get; set; }
 
+    public bool HasLog => _showLog is not null;
+
+    public string Details => Describe(Version);
+
     /// <summary>What a report of a problem should say. Nothing in it is about the player.</summary>
-    public string Details => $"SMTx {Version}\n{RuntimeInformation.OSDescription.Trim()} ({RuntimeInformation.RuntimeIdentifier})\n{RuntimeInformation.FrameworkDescription}\n{Strings.Culture.Name}";
+    internal static string Describe(string version) => $"SMTx {version}\n{RuntimeInformation.OSDescription.Trim()} ({RuntimeInformation.RuntimeIdentifier})\n{RuntimeInformation.FrameworkDescription}\n{Strings.Culture.Name}";
 
     /// <summary>What came of the last click. Null if there is nothing to say.</summary>
     [ObservableProperty]
     public partial string? Message { get; private set; }
 
     [RelayCommand]
-    private async Task CopyDetailsAsync() => Message = await _services.CopyAsync(Details) ? Strings.AboutCopied : Strings.NotCopied;
+    private async Task CopyDetailsAsync() => Message = await _services.CopyAsync(Details) ? Strings.AboutCopied : Strings.Format(Strings.NotCopied, Details);
+
+    [RelayCommand]
+    private void ShowLog() => _showLog?.Invoke();
 
     [RelayCommand]
     private Task OpenHomeAsync() => OpenAsync(Home);

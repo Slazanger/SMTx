@@ -2439,4 +2439,31 @@
   <data name="ClearRouteFor" xml:space="preserve">
     <value>Route löschen für {0}</value>
   </data>
+  <data name="PanelAppLog" xml:space="preserve">
+    <value>App-Protokoll</value>
+  </data>
+  <data name="AppLogAbout" xml:space="preserve">
+    <value>Was SMTx getan hat und was schiefging, auf Englisch. Es bleibt auf diesem Computer. SMTx lässt Anmeldungen, deinen Benutzernamen und die Namen deiner Charaktere weg, aber lies es, bevor du es weitergibst.</value>
+  </data>
+  <data name="AppLogOnlyProblems" xml:space="preserve">
+    <value>Nur Probleme</value>
+  </data>
+  <data name="AppLogEmpty" xml:space="preserve">
+    <value>Nichts anzuzeigen.</value>
+  </data>
+  <data name="AppLogCopy" xml:space="preserve">
+    <value>Für eine Meldung kopieren</value>
+  </data>
+  <data name="AppLogOpenFolder" xml:space="preserve">
+    <value>Ordner öffnen</value>
+  </data>
+  <data name="AppLogNotKept" xml:space="preserve">
+    <value>Das Protokoll wird nicht in einer Datei gespeichert: {0}</value>
+  </data>
+  <data name="AppLogWarning" xml:space="preserve">
+    <value>Warnung</value>
+  </data>
+  <data name="AppLogError" xml:space="preserve">
+    <value>Fehler</value>
+  </data>
 </root>

@@ -1,6 +1,10 @@
+using System.Diagnostics;
+using System.Globalization;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using Avalonia;
 using SMTx.App;
+using SMTx.App.Diagnostics;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.Eve.ClientLogs;
@@ -19,6 +23,7 @@ internal static class Program
         // waits until the player wants it, instead of being installed at the next start.
         VelopackApp.Build().SetAutoApplyOnStartup(false).Run();
 
+        var log = StartLog();
         int option = Array.IndexOf(args, "--settings");
         string folder = option >= 0 && option + 1 < args.Length
             ? Path.GetFullPath(args[option + 1])
@@ -29,12 +34,32 @@ internal static class Program
             return 0;
         }
 
+        log.Open(Path.Combine(folder, "log"), Describe(), isFirst: copy is not null);
         using (copy)
         {
-            return Configure(AppBuilder.Configure(() => copy is null
+            int code = Configure(AppBuilder.Configure(() => copy is null
                 ? new SmtxApplication(null, Platform.Nothing, () => Strings.OtherCopySilent)
-                : new SmtxApplication(folder, MakePlatform() with { OnlyCopy = copy, Updater = VelopackUpdater.Find(ReadMetadata("UpdateFeed"), MainWindowViewModel.ReadVersion(), args) }))).StartWithClassicDesktopLifetime(args);
+                : new SmtxApplication(folder, MakePlatform() with { Log = log, OnlyCopy = copy, Updater = VelopackUpdater.Find(ReadMetadata("UpdateFeed"), MainWindowViewModel.ReadVersion(), args) }))).StartWithClassicDesktopLifetime(args);
+            log.End(); // not after a crash, so that the next start can tell
+            return code;
         }
+    }
+
+    /// <summary>Keeps everything that is written with Trace, and what ends the app or is lost in the background. It has no file yet, because that can belong to another copy.</summary>
+    private static AppLog StartLog()
+    {
+        var log = new AppLog(TimeProvider.System, LogPrivacy.ForThisComputer());
+        Trace.Listeners.Add(log);
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => log.Write(LogLevel.Error, $"The app crashed: {e.ExceptionObject}");
+        TaskScheduler.UnobservedTaskException += (_, e) => log.Write(LogLevel.Error, $"Something went wrong in the background: {e.Exception}");
+        return log;
+    }
+
+    /// <summary>The version and the system, for the log. The desktop decides what overlays can do on Linux.</summary>
+    private static string Describe()
+    {
+        string about = $"SMTx {MainWindowViewModel.ReadVersion()}, {RuntimeInformation.OSDescription.Trim()} ({RuntimeInformation.RuntimeIdentifier}), {RuntimeInformation.FrameworkDescription}, {CultureInfo.CurrentUICulture.Name}";
+        return OperatingSystem.IsLinux() ? $"{about}, {Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP")} {Environment.GetEnvironmentVariable("XDG_SESSION_TYPE")}" : about;
     }
 
     /// <summary>Compiled in by the project file, if whoever built this had one. Never write it to a log.</summary>

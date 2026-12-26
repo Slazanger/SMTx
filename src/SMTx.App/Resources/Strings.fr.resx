@@ -2439,4 +2439,31 @@
   <data name="ClearRouteFor" xml:space="preserve">
     <value>Effacer l’itinéraire de {0}</value>
   </data>
+  <data name="PanelAppLog" xml:space="preserve">
+    <value>Journal de l'application</value>
+  </data>
+  <data name="AppLogAbout" xml:space="preserve">
+    <value>Ce que SMTx a fait et ce qui a échoué, en anglais. Il reste sur cet ordinateur. SMTx omet les connexions, votre nom d'utilisateur et les noms de vos personnages, mais lisez-le avant de le partager.</value>
+  </data>
+  <data name="AppLogOnlyProblems" xml:space="preserve">
+    <value>Problèmes seulement</value>
+  </data>
+  <data name="AppLogEmpty" xml:space="preserve">
+    <value>Rien à afficher.</value>
+  </data>
+  <data name="AppLogCopy" xml:space="preserve">
+    <value>Copier pour un signalement</value>
+  </data>
+  <data name="AppLogOpenFolder" xml:space="preserve">
+    <value>Ouvrir le dossier</value>
+  </data>
+  <data name="AppLogNotKept" xml:space="preserve">
+    <value>Le journal n'est pas enregistré dans un fichier : {0}</value>
+  </data>
+  <data name="AppLogWarning" xml:space="preserve">
+    <value>Avertissement</value>
+  </data>
+  <data name="AppLogError" xml:space="preserve">
+    <value>Erreur</value>
+  </data>
 </root>

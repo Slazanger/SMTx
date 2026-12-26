@@ -8,6 +8,7 @@
              xmlns:intel="using:SMTx.App.Intel"
              xmlns:sharing="using:SMTx.App.Sharing"
              xmlns:chars="using:SMTx.App.Characters"
+             xmlns:diagnostics="using:SMTx.App.Diagnostics"
              xmlns:log="using:SMTx.App.GameLog"
              xmlns:alerts="using:SMTx.App.Alerts"
              xmlns:setup="using:SMTx.App.Setup"
@@ -39,6 +40,7 @@
     <DataTemplate DataType="scans:PilotsViewModel"><scans:PilotsView /></DataTemplate>
     <DataTemplate DataType="overlay:OverlaysViewModel"><overlay:OverlaysView /></DataTemplate>
     <DataTemplate DataType="chars:CharactersViewModel"><chars:CharactersView /></DataTemplate>
+    <DataTemplate DataType="diagnostics:AppLogViewModel"><diagnostics:AppLogView /></DataTemplate>
     <DataTemplate DataType="log:GameLogViewModel"><log:GameLogView /></DataTemplate>
     <DataTemplate DataType="alerts:AlertsViewModel"><alerts:AlertsView /></DataTemplate>
     <DataTemplate DataType="setup:SetupViewModel"><setup:SetupView /></DataTemplate>

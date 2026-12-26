@@ -49,10 +49,11 @@ SMTx can take over settings, channels, alerts and more: open the panel **Share a
 
 ## Reporting a problem
 
-1. In SMTx, open the panel **About and licences** and choose **Copy details for a report**. It copies the versions of the app and your system, and nothing about you.
+1. In SMTx, open the panel **App log**. It shows what the app did and what went wrong, in English. Choose **Copy for a report**, which also copies the versions of the app and your system.
+   If SMTx crashed, start it again first: the copy goes back to before the crash. If it does not start at all, attach the file `smtx.log` from the folder `log` inside the settings folder, which is named under "Removing it".
 2. Choose **Report a problem**. Say what you did, what happened and what you expected. A picture helps.
 
-Reports are public. Leave out anything you do not want others to read: names of characters, chat logs, the settings folder. Never send a sign-in, a token or a password to anybody. Nobody from SMTx will ask for one.
+Reports are public. SMTx leaves sign-ins, your user name and the names of your characters out of the log, but read it before you post it. Leave out anything you do not want others to read: names of characters, chat logs, the settings folder. Never send a sign-in, a token or a password to anybody. Nobody from SMTx will ask for one.
 
 ## Licence
 

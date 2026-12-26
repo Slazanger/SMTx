@@ -70,6 +70,7 @@ commit the changed `packages.lock.json` files: the build tool refuses to restore
 - **Finish slices.** A feature is done when it works end to end with real data and has tests. No mock data in the shipped UI.
 - **Platform code stays behind an interface** in `SMTx.App`, implemented in the entry-point project.
 - **Build steps live in `tools/SMTx.Build`**, never in workflow files, so that every build also works locally.
+- **Log with `Trace`** (`TraceError`, `TraceWarning`, `TraceInformation`), in English. It ends up in the app log, which players post in public: no names of characters, no chat, no tokens ([decision 0016](docs/decisions/0016-a-log-that-can-be-shared.md)).
 - **Secrets:** never commit, log or print access tokens, refresh tokens or an SSO client secret.
 
 ## Reference code

@@ -2439,4 +2439,31 @@
   <data name="ClearRouteFor" xml:space="preserve">
     <value>{0}のルートを消去</value>
   </data>
+  <data name="PanelAppLog" xml:space="preserve">
+    <value>アプリのログ</value>
+  </data>
+  <data name="AppLogAbout" xml:space="preserve">
+    <value>SMTx の動作と発生した問題の記録です（英語）。このコンピューターにのみ保存されます。サインイン情報、ユーザー名、キャラクター名は除かれますが、共有する前に内容を確認してください。</value>
+  </data>
+  <data name="AppLogOnlyProblems" xml:space="preserve">
+    <value>問題のみ</value>
+  </data>
+  <data name="AppLogEmpty" xml:space="preserve">
+    <value>表示するものはありません。</value>
+  </data>
+  <data name="AppLogCopy" xml:space="preserve">
+    <value>報告用にコピー</value>
+  </data>
+  <data name="AppLogOpenFolder" xml:space="preserve">
+    <value>フォルダーを開く</value>
+  </data>
+  <data name="AppLogNotKept" xml:space="preserve">
+    <value>ログはファイルに保存されていません：{0}</value>
+  </data>
+  <data name="AppLogWarning" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="AppLogError" xml:space="preserve">
+    <value>エラー</value>
+  </data>
 </root>
