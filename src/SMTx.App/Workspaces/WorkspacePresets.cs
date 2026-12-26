@@ -17,7 +17,7 @@ public static class WorkspacePresets
 
         // Where players die, and where somebody is busy with computer players right now.
         WorkspaceKind.Hunt => new(
-            Beside(["kills", "intel"], ["route", "local", "details"], 0.5), Look(LensKind.Intel, GroundKind.NpcChange), SystemMarkers.PointsOfInterest,
+            Beside(["kills", "camps", "intel"], ["route", "local", "details"], 0.5), Look(LensKind.Intel, GroundKind.NpcChange), SystemMarkers.PointsOfInterest,
             OfflineCharacters: false, Beacons: false),
 
         // All characters, wherever they are.

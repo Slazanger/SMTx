@@ -10,6 +10,7 @@ public static class Icons
     public const string Colours = "M12 2 A10 10 0 1 1 11.99 2 Z M12 4 V20 A8 8 0 0 0 12 4 Z";
     public const string Intel = "M3 3 H21 V16 H12 L7 21 V16 H3 Z M11 5.5 V10.5 H13 V5.5 Z M11 12 V14 H13 V12 Z";
     public const string Kills = "M12 2 C17 2 21 5.5 21 10 C21 13 19.5 15 17.5 16.2 V21 H6.5 V16.2 C4.5 15 3 13 3 10 C3 5.5 7 2 12 2 Z M8.5 8.5 A2 2 0 1 0 8.51 8.5 Z M15.5 8.5 A2 2 0 1 0 15.51 8.5 Z";
+    public const string Camps = "M12 3 L23 21 H15 L12 14 L9 21 H1 Z";
     public const string Sovereignty = "M4 2 H6 V4 H21 L17 9 L21 14 H6 V22 H4 Z";
     public const string Hubs = "M12 2 L16 6 V10 H8 V6 Z M4 12 H20 V15 H4 Z M6 17 H10 V22 H6 Z M14 17 H18 V22 H14 Z";
     public const string Fleet = "M12 2 L16 11 H8 Z M5 11 L9 20 H1 Z M19 11 L23 20 H15 Z M12 13 L14.5 19 H9.5 Z";
@@ -33,6 +34,26 @@ public static class Icons
     public const string Pin = "M8 2 H16 V4 H15 V10 L18 13 V15 H13 V22 H11 V15 H6 V13 L9 10 V4 H8 Z";
     public const string System = "M12 6 A6 6 0 1 1 11.99 6 Z";
     public const string Constellation = "M12 2 L21 7 V17 L12 22 L3 17 V7 Z M12 4.4 L5 8.2 V15.8 L12 19.6 L19 15.8 V8.2 Z";
+
+    // Kinds of events. A hostile is the sign of alerts.
+    public const string ShipLost = "M12 1 L15 8 V13 L22 18 V21 L15 19 V22 H9 V19 L2 21 V18 L9 13 V8 Z";
+    public const string PodLost = "M12 2 C16.5 2 18.5 8 18.5 13 C18.5 18.5 15.5 22 12 22 C8.5 22 5.5 18.5 5.5 13 C5.5 8 7.5 2 12 2 Z M12 6 A3 3.5 0 1 0 12.01 6 Z";
+    public const string Activity = "M1 11 H7 L10 3 L14.2 16 L16.5 11 H23 V13.4 H18 L14 22 L9.8 9.5 L8.6 13.4 H1 Z";
+    public const string Message = "M3 3 H21 V16 H12 L7 21 V16 H3 Z M7 6.5 V8.3 H17 V6.5 Z M7 10.5 V12.3 H14 V10.5 Z";
+    public const string Clear = "M2 12.5 L4.8 9.7 L9.5 14.4 L19.2 4.7 L22 7.5 L9.5 20 Z";
+
+    // What the toolbar and the rows of a list of events do.
+    public const string ModeCompact = "M2 4 H22 V6 H2 Z M2 9 H22 V11 H2 Z M2 14 H22 V16 H2 Z M2 19 H22 V21 H2 Z";
+    public const string ModeFeed = "M2 3 H22 V11 H2 Z M4 5 V9 H20 V5 Z M2 13 H22 V21 H2 Z M4 15 V19 H20 V15 Z";
+    public const string ModeGrouped = "M2 3 H22 V6 H2 Z M7 8 H22 V10 H7 Z M2 13 H22 V16 H2 Z M7 18 H22 V20 H7 Z";
+    public const string NearestFirst = "M5 3 H7.5 V16 H11 L6.2 21.5 L1.5 16 H5 Z M13 4 H16 V6 H13 Z M13 9 H18.5 V11 H13 Z M13 14 H22 V16 H13 Z";
+    public const string Quiet = "M3 3 H21 V16 H12 L7 21 V16 H3 Z M7 8.5 V10.5 H17 V8.5 Z";
+    public const string Filter = "M2 3 H22 L14.5 12.5 V21 L9.5 18 V12.5 Z";
+    public const string Empty = "M9 2 H15 V4 H21 V6 H3 V4 H9 Z M5 8 H19 L18 22 H6 Z";
+    public const string Locate = "M11 1 H13 V4.1 A8 8 0 0 1 19.9 11 H23 V13 H19.9 A8 8 0 0 1 13 19.9 V23 H11 V19.9 A8 8 0 0 1 4.1 13 H1 V11 H4.1 A8 8 0 0 1 11 4.1 Z M12 6 A6 6 0 1 0 12.01 6 Z M12 9 A3 3 0 1 1 11.99 9 Z";
+    public const string OpenLink = "M13 3 H21 V11 H19 V6.4 L10.4 15 L9 13.6 L17.6 5 H13 Z M4 5 H10 V7 H6 V18 H17 V14 H19 V20 H4 Z";
+    public const string Expand = "M8 3 L17 12 L8 21 L6 19 L13 12 L6 5 Z";
+    public const string Collapse = "M5 7 L12 14 L19 7 L21 9 L12 18 L3 9 Z";
 
     // A filled disc, a pause sign, a cross and a ring.
     public const string SourceLive = "M12 2 A10 10 0 1 1 11.99 2 Z";

@@ -1,0 +1,28 @@
+<events:EventPanelView xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:events="using:SMTx.App.Events"
+             xmlns:world="using:SMTx.App.World"
+             xmlns:panels="using:SMTx.App.Panels"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.World.CampsView"
+             x:DataType="world:CampsViewModel">
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="toolbar">
+      <DockPanel HorizontalSpacing="6">
+        <events:EventModes DockPanel.Dock="Left" DataContext="{Binding List}" />
+        <panels:OptionsButton DockPanel.Dock="Right" Classes="tool" Command="{Binding OpenOptionsCommand}" />
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="260" /></Grid.ColumnDefinitions>
+          <ComboBox Name="ScopeBox" Classes="tool" ItemsSource="{Binding Scopes}" SelectedItem="{Binding Scope}" ToolTip.Tip="{Binding Scope.Name}" AutomationProperties.Name="{x:Static res:Strings.RuleWhere}">
+            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" x:DataType="x:Object" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+        </Grid>
+      </DockPanel>
+    </Border>
+    <TextBlock Name="GuessText" DockPanel.Dock="Top" Classes="muted" Margin="8,4" Text="{x:Static res:Strings.KillGuesses}" TextWrapping="Wrap" IsVisible="{Binding HasItems}" />
+    <Panel>
+      <events:EventList Name="CampList" DataContext="{Binding List}" AutomationProperties.Name="{x:Static res:Strings.PanelCamps}" />
+      <TextBlock Name="EmptyText" Classes="secondary" Margin="12" Text="{Binding Empty}" TextWrapping="Wrap" VerticalAlignment="Top" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </Panel>
+  </DockPanel>
+</events:EventPanelView>

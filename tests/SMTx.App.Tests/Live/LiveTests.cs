@@ -3,6 +3,7 @@ using Avalonia.Headless.XUnit;
 using SMTx.App.Alerts;
 using SMTx.App.Characters;
 using SMTx.App.Details;
+using SMTx.App.Events;
 using SMTx.App.GameLog;
 using SMTx.App.Intel;
 using SMTx.App.Live;
@@ -295,7 +296,7 @@ public sealed class LiveTests
     public void Every_live_setting_is_saved()
     {
         var settings = new AppSettings(
-            Logs: new LogSettings("folder", ["a"], ["b"], ["c"], true), Live: new LiveMapSettings(1, 2, 3, false, false, false), Feed: new FeedSettings(5, true, true, false),
+            Logs: new LogSettings("folder", ["a"], ["b"], ["c"], true), Live: new LiveMapSettings(1, 2, 3, false, false, false), Feed: new FeedSettings(5, true, true, false, false, EventMode.Grouped, EventKind.PodLost, 15, EventMode.Feed, EventMode.Grouped),
             Characters: new Dictionary<string, CharacterSettings> { [FakeLogs.Pilot] = new(true, 3) }, Alerts: new AlertSettings(0.25, true, AlertRule.Defaults));
         string json = System.Text.Json.JsonSerializer.Serialize(settings, SettingsJson.Default.AppSettings);
         var read = System.Text.Json.JsonSerializer.Deserialize(json, SettingsJson.Default.AppSettings)!;
@@ -310,6 +311,7 @@ public sealed class LiveTests
     [InlineData("details")]
     [InlineData("bookmarks")]
     [InlineData("kills")]
+    [InlineData("camps")]
     [InlineData("sovereignty")]
     [InlineData("conflicts")]
     [InlineData("alerts", true)]

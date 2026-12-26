@@ -30,5 +30,7 @@ public static class Converters
     });
 
     public static IValueConverter Icon { get; } = new FuncValueConverter<string?, Geometry?>(path =>
-        path is null ? null : Shapes.GetOrAdd(path, Geometry.Parse));
+        path is null ? null : Shape(path));
+
+    public static Geometry Shape(string path) => Shapes.GetOrAdd(path, Geometry.Parse);
 }

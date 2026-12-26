@@ -98,6 +98,7 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
     public void ApplyLook(AppSettings settings)
     {
         Resources["ControlContentThemeFontSize"] = 14.0 * settings.TextSize;
+        Resources["SmallFontSize"] = 12.0 * settings.TextSize;
         Resources["LargeFontSize"] = 20.0 * settings.TextSize;
         Resources["DockFontSizeNormal"] = 13.0 * settings.TextSize;
         RequestedThemeVariant = ColourSchemes.IsLight(ColourSchemes.Current(settings).Theme) ? ThemeVariant.Light : ThemeVariant.Dark;

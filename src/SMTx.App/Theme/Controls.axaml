@@ -1,0 +1,136 @@
+<!-- Parts of Graphite that lists of events and their toolbars are made of. A control gets them through its class. -->
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:events="using:SMTx.App.Events">
+  <!-- Panels with events, and what they leave out when they are narrow -->
+  <Style Selector=":is(events|EventPanelView)">
+    <Setter Property="Background" Value="{DynamicResource GraphiteBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource GraphiteText}" />
+  </Style>
+  <Style Selector=":is(events|EventPanelView).tiny :is(Control).not-tiny"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector=":is(events|EventPanelView):not(.tiny) :is(Control).only-tiny"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector=":is(events|EventPanelView).narrow :is(Control).roomy"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector=":is(events|EventPanelView):not(.wide) :is(Control).spacious"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector="Border.toolbar">
+    <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBorder}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="Padding" Value="6,4" />
+  </Style>
+
+  <!-- Text -->
+  <Style Selector="TextBlock.secondary"><Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" /></Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedText}" />
+    <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
+  </Style>
+
+  <!-- What kind of event it is. EventLook.Kind sets the class. -->
+  <Style Selector=":is(TemplatedControl).event-ship-lost"><Setter Property="Foreground" Value="{DynamicResource EventShipLost}" /></Style>
+  <Style Selector=":is(TemplatedControl).event-pod-lost"><Setter Property="Foreground" Value="{DynamicResource EventPodLost}" /></Style>
+  <Style Selector=":is(TemplatedControl).event-hostile"><Setter Property="Foreground" Value="{DynamicResource EventHostile}" /></Style>
+  <Style Selector=":is(TemplatedControl).event-activity"><Setter Property="Foreground" Value="{DynamicResource EventActivity}" /></Style>
+  <Style Selector=":is(TemplatedControl).event-clear"><Setter Property="Foreground" Value="{DynamicResource EventClear}" /></Style>
+  <Style Selector=":is(TemplatedControl).event-question"><Setter Property="Foreground" Value="{DynamicResource EventNeutral}" /></Style>
+  <Style Selector="Border.event-ship-lost"><Setter Property="BorderBrush" Value="{DynamicResource EventShipLost}" /></Style>
+  <Style Selector="Border.event-pod-lost"><Setter Property="BorderBrush" Value="{DynamicResource EventPodLost}" /></Style>
+  <Style Selector="Border.event-hostile"><Setter Property="BorderBrush" Value="{DynamicResource EventHostile}" /></Style>
+  <Style Selector="Border.event-activity"><Setter Property="BorderBrush" Value="{DynamicResource EventActivity}" /></Style>
+  <Style Selector="Border.event-clear"><Setter Property="BorderBrush" Value="{DynamicResource EventClear}" /></Style>
+  <Style Selector="Border.event-question"><Setter Property="BorderBrush" Value="{DynamicResource EventNeutral}" /></Style>
+  <Style Selector="PathIcon.event">
+    <Setter Property="Width" Value="14" />
+    <Setter Property="Height" Value="14" />
+  </Style>
+
+  <!-- A small label with an outline in the colour of its text -->
+  <Style Selector="ContentControl.badge">
+    <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Padding" Value="5,1" />
+    <Setter Property="Template">
+      <ControlTemplate TargetType="ContentControl">
+        <Border Background="{DynamicResource GraphitePanel}" BorderBrush="{DynamicResource GraphiteBorder}" BorderThickness="1" CornerRadius="3" Padding="{TemplateBinding Padding}">
+          <TextBlock Text="{TemplateBinding Content}" TextTrimming="CharacterEllipsis" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+  </Style>
+  <Style Selector="ContentControl.badge.distance">
+    <Setter Property="Foreground" Value="{DynamicResource GraphiteText}" />
+    <Setter Property="HorizontalAlignment" Value="Right" />
+  </Style>
+
+  <!-- Buttons with an icon, in toolbars and in rows -->
+  <Style Selector="Button.tool, ToggleButton.tool, RadioButton.tool">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="MinWidth" Value="28" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.tool.in-row">
+    <Setter Property="MinWidth" Value="26" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector=":is(Button).tool PathIcon">
+    <Setter Property="Width" Value="14" />
+    <Setter Property="Height" Value="14" />
+    <Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" />
+  </Style>
+  <Style Selector="Button.tool.in-row PathIcon">
+    <Setter Property="Width" Value="12" />
+    <Setter Property="Height" Value="12" />
+  </Style>
+  <Style Selector=":is(Button).tool:pointerover PathIcon"><Setter Property="Foreground" Value="{DynamicResource GraphiteText}" /></Style>
+  <Style Selector=":is(Button).tool:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteHover}" /></Style>
+  <Style Selector="ToggleButton.tool:checked /template/ ContentPresenter#PART_ContentPresenter, RadioButton.tool:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource GraphiteSelected}" />
+  </Style>
+  <Style Selector="ToggleButton.tool:checked PathIcon, RadioButton.tool:checked PathIcon, Button.tool.active PathIcon"><Setter Property="Foreground" Value="{DynamicResource GraphiteAccent}" /></Style>
+
+  <Style Selector="Button.tool:disabled"><Setter Property="Opacity" Value="0" /></Style>
+
+  <Style Selector="FlyoutPresenter.graphite">
+    <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBorder}" />
+  </Style>
+
+  <!-- Choices in a toolbar -->
+  <Style Selector="ComboBox.tool">
+    <Setter Property="Background" Value="{DynamicResource GraphiteElevated}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBorder}" />
+    <Setter Property="Foreground" Value="{DynamicResource GraphiteText}" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
+    <Setter Property="Padding" Value="8,2,0,2" />
+    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+  </Style>
+
+  <!-- A list of events: rows close together, thin lines between them -->
+  <Style Selector="ListBox.events">
+    <Setter Property="Background" Value="{DynamicResource GraphiteBackground}" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+  </Style>
+  <Style Selector="ListBox.events > ListBoxItem">
+    <Setter Property="Padding" Value="8,0,12,0" />
+    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource GraphitePanel}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="ListBox.events > ListBoxItem /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteText}" /></Style>
+  <Style Selector="ListBox.events > ListBoxItem.group /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphitePanel}" /></Style>
+  <Style Selector="ListBox.events > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteHover}" /></Style>
+  <Style Selector="ListBox.events > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteSelected}" /></Style>
+  <Style Selector="ListBox.events > ListBoxItem:selected TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" /></Style>
+</Styles>

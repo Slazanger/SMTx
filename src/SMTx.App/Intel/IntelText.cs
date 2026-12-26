@@ -7,21 +7,34 @@ using SMTx.Core.Intel;
 
 namespace SMTx.App.Intel;
 
+/// <summary>Part of a message, to be shown in its own way.</summary>
+public sealed record IntelWord(string Text, IntelPartKind Kind, bool IsGuess);
+
 /// <summary>
-/// Shows a message with what was recognised in it: systems and gates bold, ships italic, pilots underlined, and guesses with dots below.
+/// Shows messages with what was recognised in them: systems and gates bold, ships italic, and guesses with dots below.
 /// The words themselves are never changed.
 /// </summary>
 public sealed class IntelText : TextBlock
 {
-    public static readonly StyledProperty<ImmutableArray<IntelWord>> WordsProperty = AvaloniaProperty.Register<IntelText, ImmutableArray<IntelWord>>(nameof(Words));
+    public static readonly StyledProperty<ImmutableArray<ImmutableArray<IntelWord>>> LinesProperty =
+        AvaloniaProperty.Register<IntelText, ImmutableArray<ImmutableArray<IntelWord>>>(nameof(Lines));
+
+    public static readonly StyledProperty<bool> IsOneLineProperty = AvaloniaProperty.Register<IntelText, bool>(nameof(IsOneLine));
 
     private static readonly TextDecorationCollection Guess =
         [new TextDecoration { Location = TextDecorationLocation.Underline, StrokeThickness = 1, StrokeDashArray = [1, 2], StrokeThicknessUnit = TextDecorationUnit.Pixel }];
 
-    public ImmutableArray<IntelWord> Words
+    public ImmutableArray<ImmutableArray<IntelWord>> Lines
     {
-        get => GetValue(WordsProperty);
-        set => SetValue(WordsProperty, value);
+        get => GetValue(LinesProperty);
+        set => SetValue(LinesProperty, value);
+    }
+
+    /// <summary>Puts the messages behind each other.</summary>
+    public bool IsOneLine
+    {
+        get => GetValue(IsOneLineProperty);
+        set => SetValue(IsOneLineProperty, value);
     }
 
     protected override Type StyleKeyOverride => typeof(TextBlock);
@@ -29,18 +42,28 @@ public sealed class IntelText : TextBlock
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == WordsProperty)
+        if (change.Property == LinesProperty || change.Property == IsOneLineProperty)
         {
-            Inlines = [];
-            foreach (var word in Words.IsDefault ? [] : Words)
+            var inlines = new InlineCollection();
+            foreach (var line in Lines.IsDefault ? [] : Lines)
             {
-                Inlines.Add(new Run(word.Text)
+                if (inlines.Count > 0)
                 {
-                    FontWeight = word.Kind is IntelPartKind.System or IntelPartKind.Gate or IntelPartKind.Count or IntelPartKind.Clear ? FontWeight.Bold : FontWeight.Normal,
-                    FontStyle = word.Kind is IntelPartKind.Ship or IntelPartKind.ShipClass ? FontStyle.Italic : FontStyle.Normal,
-                    TextDecorations = word.IsGuess && word.Kind != IntelPartKind.Text ? Guess : null,
-                });
+                    inlines.Add(IsOneLine ? new Run(" · ") : new LineBreak());
+                }
+
+                foreach (var word in line)
+                {
+                    inlines.Add(new Run(word.Text)
+                    {
+                        FontWeight = word.Kind is IntelPartKind.System or IntelPartKind.Gate or IntelPartKind.Count or IntelPartKind.Clear ? FontWeight.Bold : FontWeight.Normal,
+                        FontStyle = word.Kind is IntelPartKind.Ship or IntelPartKind.ShipClass ? FontStyle.Italic : FontStyle.Normal,
+                        TextDecorations = word.IsGuess && word.Kind != IntelPartKind.Text ? Guess : null,
+                    });
+                }
             }
+
+            Inlines = inlines;
         }
     }
 }

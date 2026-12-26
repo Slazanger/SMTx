@@ -1,8 +1,8 @@
-using Avalonia.Controls;
+using SMTx.App.Events;
 
 namespace SMTx.App.Intel;
 
-public sealed partial class IntelView : UserControl
+public sealed partial class IntelView : EventPanelView
 {
     public IntelView() => InitializeComponent();
 }

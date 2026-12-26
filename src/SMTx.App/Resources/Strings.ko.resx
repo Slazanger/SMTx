@@ -2544,4 +2544,49 @@
   <data name="WorkspaceCustomHint" xml:space="preserve">
     <value>모두 직접 설정</value>
   </data>
+  <data name="IntelModeCompact" xml:space="preserve">
+    <value>간단히</value>
+  </data>
+  <data name="IntelModeFeed" xml:space="preserve">
+    <value>자세히</value>
+  </data>
+  <data name="IntelModeGrouped" xml:space="preserve">
+    <value>항성계별</value>
+  </data>
+  <data name="EventKindName" xml:space="preserve">
+    <value>이벤트 종류</value>
+  </data>
+  <data name="AnyKind" xml:space="preserve">
+    <value>모든 이벤트</value>
+  </data>
+  <data name="TimeRangeName" xml:space="preserve">
+    <value>기간</value>
+  </data>
+  <data name="AnyTime" xml:space="preserve">
+    <value>시간 무관</value>
+  </data>
+  <data name="LastMinutes" xml:space="preserve">
+    <value>최근 {0}분</value>
+  </data>
+  <data name="JumpsShort" xml:space="preserve">
+    <value>{0}점프</value>
+  </data>
+  <data name="MoreFilters" xml:space="preserve">
+    <value>필터</value>
+  </data>
+  <data name="EventCount" xml:space="preserve">
+    <value>이벤트: {0}</value>
+  </data>
+  <data name="PossibleGang" xml:space="preserve">
+    <value>갱 가능성</value>
+  </data>
+  <data name="PanelCamps" xml:space="preserve">
+    <value>캠프와 갱</value>
+  </data>
+  <data name="CampsNone" xml:space="preserve">
+    <value>캠프나 갱의 징후가 없습니다</value>
+  </data>
+  <data name="CampsAllHidden" xml:space="preserve">
+    <value>캠프나 갱이 있을 수 있지만 위에서 고른 범위에는 없습니다</value>
+  </data>
 </root>

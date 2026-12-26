@@ -2544,4 +2544,49 @@
   <data name="WorkspaceCustomHint" xml:space="preserve">
     <value>完全由你配置</value>
   </data>
+  <data name="IntelModeCompact" xml:space="preserve">
+    <value>紧凑</value>
+  </data>
+  <data name="IntelModeFeed" xml:space="preserve">
+    <value>详细</value>
+  </data>
+  <data name="IntelModeGrouped" xml:space="preserve">
+    <value>按星系分组</value>
+  </data>
+  <data name="EventKindName" xml:space="preserve">
+    <value>事件类型</value>
+  </data>
+  <data name="AnyKind" xml:space="preserve">
+    <value>所有事件</value>
+  </data>
+  <data name="TimeRangeName" xml:space="preserve">
+    <value>时间范围</value>
+  </data>
+  <data name="AnyTime" xml:space="preserve">
+    <value>任意时间</value>
+  </data>
+  <data name="LastMinutes" xml:space="preserve">
+    <value>最近 {0} 分钟</value>
+  </data>
+  <data name="JumpsShort" xml:space="preserve">
+    <value>{0}跳</value>
+  </data>
+  <data name="MoreFilters" xml:space="preserve">
+    <value>筛选</value>
+  </data>
+  <data name="EventCount" xml:space="preserve">
+    <value>事件：{0}</value>
+  </data>
+  <data name="PossibleGang" xml:space="preserve">
+    <value>可能有团伙</value>
+  </data>
+  <data name="PanelCamps" xml:space="preserve">
+    <value>蹲点与团伙</value>
+  </data>
+  <data name="CampsNone" xml:space="preserve">
+    <value>没有蹲点或团伙的迹象</value>
+  </data>
+  <data name="CampsAllHidden" xml:space="preserve">
+    <value>可能有蹲点或团伙，但不在上面选择的范围内</value>
+  </data>
 </root>

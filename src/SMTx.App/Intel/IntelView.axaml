@@ -1,60 +1,68 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<events:EventPanelView xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:events="using:SMTx.App.Events"
              xmlns:intel="using:SMTx.App.Intel"
-             xmlns:imm="using:System.Collections.Immutable"
+             xmlns:app="using:SMTx.App"
+             xmlns:panels="using:SMTx.App.Panels"
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.Intel.IntelView"
              x:DataType="intel:IntelViewModel">
   <DockPanel>
-    <WrapPanel DockPanel.Dock="Top" Margin="8" ItemSpacing="8" LineSpacing="4">
-      <ComboBox Name="DistanceBox" ItemsSource="{Binding Distances}" SelectedItem="{Binding Distance}" DisplayMemberBinding="{Binding Name}"
-                AutomationProperties.Name="{x:Static res:Strings.AnyDistance}" />
-      <CheckBox Name="NearestBox" IsChecked="{Binding NearestFirst}"><TextBlock Text="{x:Static res:Strings.NearestFirst}" TextWrapping="Wrap" /></CheckBox>
-      <CheckBox Name="QuietBox" IsChecked="{Binding HideQuiet}"><TextBlock Text="{x:Static res:Strings.HideQuiet}" TextWrapping="Wrap" /></CheckBox>
-      <CheckBox Name="KillsBox" IsChecked="{Binding ShowKills}"><TextBlock Text="{x:Static res:Strings.FeedKills}" TextWrapping="Wrap" /></CheckBox>
-      <Button Content="{x:Static res:Strings.ClearList}" Command="{Binding ClearCommand}" ToolTip.Tip="{x:Static res:Strings.ClearIntelHint}" />
-    </WrapPanel>
-    <Panel>
-      <TextBlock Name="EmptyText" Margin="12" Text="{Binding Empty}" TextWrapping="Wrap" Opacity="0.7"
-                 IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <ScrollViewer>
-        <ItemsControl Name="ReportList" ItemsSource="{Binding Items}">
-          <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="intel:IntelItem">
-              <Button Command="{Binding Show}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="Transparent" Padding="8,5"
-                      Classes.hostile="{Binding IsHostile}" Classes.clear="{Binding IsClear}" Classes.old="{Binding IsOld}" Classes.kill="{Binding IsKill}" BorderThickness="3,0,0,0">
-                <StackPanel Spacing="2">
-                  <WrapPanel ItemSpacing="8">
-                    <TextBlock Text="{Binding Time}" Opacity="0.7" />
-                    <TextBlock Text="{Binding Place}" FontWeight="Bold" TextWrapping="Wrap" IsVisible="{Binding Place, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                    <TextBlock Text="{Binding State}" FontWeight="SemiBold" />
-                    <TextBlock Text="{Binding Distance}" TextWrapping="Wrap" IsVisible="{Binding Distance, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                  </WrapPanel>
-                  <ItemsControl ItemsSource="{Binding Lines}">
-                    <ItemsControl.ItemTemplate>
-                      <DataTemplate x:DataType="{x:Type imm:ImmutableArray, x:TypeArguments=intel:IntelWord}">
-                        <intel:IntelText Words="{Binding}" TextWrapping="Wrap" />
-                      </DataTemplate>
-                    </ItemsControl.ItemTemplate>
-                  </ItemsControl>
-                  <WrapPanel ItemSpacing="8">
-                    <TextBlock Opacity="0.6" TextWrapping="Wrap"><Run Text="{Binding Sender, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Channel, Mode=OneWay}" /></TextBlock>
-                    <Button Content="{x:Static res:Strings.OpenLink}" Command="{Binding OpenLink}" IsVisible="{Binding HasLink}" Padding="6,1" />
-                  </WrapPanel>
+    <Border Name="Toolbar" DockPanel.Dock="Top" Classes="toolbar">
+      <DockPanel HorizontalSpacing="6">
+        <events:EventModes DockPanel.Dock="Left" DataContext="{Binding List}" />
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="1">
+          <ToggleButton Classes="tool roomy" IsChecked="{Binding HideQuiet}" ToolTip.Tip="{x:Static res:Strings.HideQuiet}" AutomationProperties.Name="{x:Static res:Strings.HideQuiet}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Quiet}, Converter={x:Static app:Converters.Icon}}" />
+          </ToggleButton>
+          <ToggleButton Classes="tool roomy" IsChecked="{Binding ShowKills}" ToolTip.Tip="{x:Static res:Strings.FeedKills}" AutomationProperties.Name="{x:Static res:Strings.FeedKills}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Kills}, Converter={x:Static app:Converters.Icon}}" />
+          </ToggleButton>
+          <Button Name="FilterButton" Classes="tool" Classes.active="{Binding HasFilters}" ToolTip.Tip="{x:Static res:Strings.MoreFilters}" AutomationProperties.Name="{x:Static res:Strings.MoreFilters}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Filter}, Converter={x:Static app:Converters.Icon}}" />
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+                <StackPanel Spacing="6" MaxWidth="280">
+                  <TextBlock Classes="muted" Text="{x:Static res:Strings.EventKindName}" />
+                  <ComboBox Name="KindBox" Classes="tool" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" DisplayMemberBinding="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.EventKindName}" />
+                  <TextBlock Classes="muted" Text="{x:Static res:Strings.TimeRangeName}" />
+                  <ComboBox Name="TimeBox" Classes="tool" ItemsSource="{Binding Times}" SelectedItem="{Binding Time}" DisplayMemberBinding="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.TimeRangeName}" />
+                  <CheckBox Name="QuietBox" IsChecked="{Binding HideQuiet}"><TextBlock Text="{x:Static res:Strings.HideQuiet}" TextWrapping="Wrap" /></CheckBox>
+                  <CheckBox Name="KillsBox" IsChecked="{Binding ShowKills}"><TextBlock Text="{x:Static res:Strings.FeedKills}" TextWrapping="Wrap" /></CheckBox>
+                  <Button Command="{Binding ClearCommand}" ToolTip.Tip="{x:Static res:Strings.ClearIntelHint}"><TextBlock Text="{x:Static res:Strings.ClearList}" TextWrapping="Wrap" /></Button>
                 </StackPanel>
-              </Button>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-          <ItemsControl.Styles>
-            <Style Selector="Button.hostile"><Setter Property="BorderBrush" Value="#FFFF4B4B" /></Style>
-            <Style Selector="Button.clear"><Setter Property="BorderBrush" Value="#FF4CC76A" /></Style>
-            <Style Selector="Button.kill"><Setter Property="BorderBrush" Value="#FFBE7CFF" /></Style>
-            <Style Selector="Button.old"><Setter Property="Opacity" Value="0.7" /></Style>
-            <Style Selector="Button:disabled /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /><Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundBaseHighBrush}" /></Style>
-          </ItemsControl.Styles>
-        </ItemsControl>
-      </ScrollViewer>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <Button Name="ClearButton" Classes="tool not-tiny" Command="{Binding ClearCommand}" ToolTip.Tip="{x:Static res:Strings.ClearIntelHint}" AutomationProperties.Name="{x:Static res:Strings.ClearList}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Empty}, Converter={x:Static app:Converters.Icon}}" />
+          </Button>
+        </StackPanel>
+        <ToggleButton Name="NearestBox" DockPanel.Dock="Right" Classes="tool" IsChecked="{Binding NearestFirst}" ToolTip.Tip="{x:Static res:Strings.NearestFirst}" AutomationProperties.Name="{x:Static res:Strings.NearestFirst}">
+          <PathIcon Data="{Binding Source={x:Static panels:Icons.NearestFirst}, Converter={x:Static app:Converters.Icon}}" />
+        </ToggleButton>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" MaxWidth="220" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <ComboBox Name="DistanceBox" Classes="tool" ItemsSource="{Binding Distances}" SelectedItem="{Binding Distance}" ToolTip.Tip="{Binding Distance.Name}" AutomationProperties.Name="{x:Static res:Strings.AnyDistance}">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="intel:DistanceChoice"><TextBlock Text="{Binding Name}" /></DataTemplate></ComboBox.ItemTemplate>
+            <ComboBox.SelectionBoxItemTemplate><DataTemplate x:DataType="intel:DistanceChoice"><Panel>
+              <TextBlock Classes="not-tiny" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Classes="only-tiny" Text="{Binding Short}" TextTrimming="CharacterEllipsis" />
+            </Panel></DataTemplate></ComboBox.SelectionBoxItemTemplate>
+          </ComboBox>
+          <ComboBox Grid.Column="1" Classes="tool spacious" Width="150" Margin="6,0,0,0" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" DisplayMemberBinding="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.EventKindName}" />
+          <ComboBox Grid.Column="2" Classes="tool spacious" Width="130" Margin="6,0,0,0" ItemsSource="{Binding Times}" SelectedItem="{Binding Time}" DisplayMemberBinding="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.TimeRangeName}" />
+        </Grid>
+      </DockPanel>
+    </Border>
+    <Panel>
+      <events:EventList DataContext="{Binding List}" AutomationProperties.Name="{x:Static res:Strings.PanelIntel}" />
+      <TextBlock Name="EmptyText" Classes="secondary" Margin="12" Text="{Binding Empty}" TextWrapping="Wrap" VerticalAlignment="Top"
+                 IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </Panel>
   </DockPanel>
-</UserControl>
+</events:EventPanelView>

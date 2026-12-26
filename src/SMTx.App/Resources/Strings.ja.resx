@@ -2544,4 +2544,49 @@
   <data name="WorkspaceCustomHint" xml:space="preserve">
     <value>すべて自分で設定</value>
   </data>
+  <data name="IntelModeCompact" xml:space="preserve">
+    <value>コンパクト</value>
+  </data>
+  <data name="IntelModeFeed" xml:space="preserve">
+    <value>詳細</value>
+  </data>
+  <data name="IntelModeGrouped" xml:space="preserve">
+    <value>システム別</value>
+  </data>
+  <data name="EventKindName" xml:space="preserve">
+    <value>イベントの種類</value>
+  </data>
+  <data name="AnyKind" xml:space="preserve">
+    <value>すべてのイベント</value>
+  </data>
+  <data name="TimeRangeName" xml:space="preserve">
+    <value>期間</value>
+  </data>
+  <data name="AnyTime" xml:space="preserve">
+    <value>期間を問わない</value>
+  </data>
+  <data name="LastMinutes" xml:space="preserve">
+    <value>直近{0}分</value>
+  </data>
+  <data name="JumpsShort" xml:space="preserve">
+    <value>{0}J</value>
+  </data>
+  <data name="MoreFilters" xml:space="preserve">
+    <value>フィルター</value>
+  </data>
+  <data name="EventCount" xml:space="preserve">
+    <value>イベント: {0}</value>
+  </data>
+  <data name="PossibleGang" xml:space="preserve">
+    <value>ギャングの可能性</value>
+  </data>
+  <data name="PanelCamps" xml:space="preserve">
+    <value>キャンプとギャング</value>
+  </data>
+  <data name="CampsNone" xml:space="preserve">
+    <value>キャンプやギャングの兆候はありません</value>
+  </data>
+  <data name="CampsAllHidden" xml:space="preserve">
+    <value>キャンプやギャングの可能性はありますが、上で選んだ範囲にはありません</value>
+  </data>
 </root>

@@ -21,12 +21,20 @@
              x:Class="SMTx.App.SmtxApplication"
              Name="SMTx"
              RequestedThemeVariant="Dark">
+  <Application.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <ResourceInclude Source="avares://SMTx.App/Theme/Graphite.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </Application.Resources>
   <Application.DataTemplates>
     <DataTemplate DataType="maps:MapViewModel"><maps:MapView /></DataTemplate>
     <DataTemplate DataType="regions:RegionsViewModel"><regions:RegionsView /></DataTemplate>
     <DataTemplate DataType="details:DetailsViewModel"><details:DetailsView /></DataTemplate>
     <DataTemplate DataType="intel:IntelViewModel"><intel:IntelView /></DataTemplate>
     <DataTemplate DataType="world:KillsViewModel"><world:KillsView /></DataTemplate>
+    <DataTemplate DataType="world:CampsViewModel"><world:CampsView /></DataTemplate>
     <DataTemplate DataType="world:SovereigntyViewModel"><world:SovereigntyView /></DataTemplate>
     <DataTemplate DataType="world:ConflictsViewModel"><world:ConflictsView /></DataTemplate>
     <DataTemplate DataType="sharing:SharingViewModel"><sharing:SharingView /></DataTemplate>
@@ -68,6 +76,7 @@
     </FluentTheme>
     <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
     <dock:DockFluentTheme />
+    <StyleInclude Source="avares://SMTx.App/Theme/Controls.axaml" />
     <Style Selector="Window">
       <Setter Property="FontSize" Value="{DynamicResource ControlContentThemeFontSize}" />
     </Style>

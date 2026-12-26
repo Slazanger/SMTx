@@ -657,6 +657,12 @@ public static class Strings
 
     public static string PanelKills => Get();
 
+    public static string PanelCamps => Get();
+
+    public static string CampsNone => Get();
+
+    public static string CampsAllHidden => Get();
+
     public static string PanelSovereignty => Get();
 
     public static string PanelConflicts => Get();
@@ -1690,6 +1696,30 @@ public static class Strings
     public static string WorkspaceTravelHint => Get();
 
     public static string WorkspaceCustomHint => Get();
+
+    public static string IntelModeCompact => Get();
+
+    public static string IntelModeFeed => Get();
+
+    public static string IntelModeGrouped => Get();
+
+    public static string EventKindName => Get();
+
+    public static string AnyKind => Get();
+
+    public static string TimeRangeName => Get();
+
+    public static string AnyTime => Get();
+
+    public static string LastMinutes => Get();
+
+    public static string JumpsShort => Get();
+
+    public static string MoreFilters => Get();
+
+    public static string EventCount => Get();
+
+    public static string PossibleGang => Get();
 
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);

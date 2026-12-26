@@ -1,0 +1,41 @@
+<!-- The colours of Graphite, a neutral look for lists that are read all day. Anything may use them. Light goes with the light colour schemes. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="GraphiteBackground" Color="#17191C" />
+      <SolidColorBrush x:Key="GraphitePanel" Color="#25292E" />
+      <SolidColorBrush x:Key="GraphiteElevated" Color="#30353B" />
+      <SolidColorBrush x:Key="GraphiteHover" Color="#363C43" />
+      <SolidColorBrush x:Key="GraphiteSelected" Color="#34424D" />
+      <SolidColorBrush x:Key="GraphiteText" Color="#E6E8EB" />
+      <SolidColorBrush x:Key="GraphiteSecondaryText" Color="#A0A7AE" />
+      <SolidColorBrush x:Key="GraphiteMutedText" Color="#747D86" />
+      <SolidColorBrush x:Key="GraphiteBorder" Color="#3A4047" />
+      <SolidColorBrush x:Key="GraphiteAccent" Color="#7D9DB5" />
+      <SolidColorBrush x:Key="EventShipLost" Color="#D16B70" />
+      <SolidColorBrush x:Key="EventPodLost" Color="#A78BCA" />
+      <SolidColorBrush x:Key="EventHostile" Color="#D6A65F" />
+      <SolidColorBrush x:Key="EventActivity" Color="#7D9DB5" />
+      <SolidColorBrush x:Key="EventNeutral" Color="#89939D" />
+      <SolidColorBrush x:Key="EventClear" Color="#7FB08A" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="GraphiteBackground" Color="#F7F8F9" />
+      <SolidColorBrush x:Key="GraphitePanel" Color="#ECEEF1" />
+      <SolidColorBrush x:Key="GraphiteElevated" Color="#E1E5E9" />
+      <SolidColorBrush x:Key="GraphiteHover" Color="#E4E8EC" />
+      <SolidColorBrush x:Key="GraphiteSelected" Color="#D3DFE8" />
+      <SolidColorBrush x:Key="GraphiteText" Color="#1E2226" />
+      <SolidColorBrush x:Key="GraphiteSecondaryText" Color="#4F5860" />
+      <SolidColorBrush x:Key="GraphiteMutedText" Color="#66707A" />
+      <SolidColorBrush x:Key="GraphiteBorder" Color="#CBD1D7" />
+      <SolidColorBrush x:Key="GraphiteAccent" Color="#3F6685" />
+      <SolidColorBrush x:Key="EventShipLost" Color="#B0383E" />
+      <SolidColorBrush x:Key="EventPodLost" Color="#7552A8" />
+      <SolidColorBrush x:Key="EventHostile" Color="#8A5A0F" />
+      <SolidColorBrush x:Key="EventActivity" Color="#3F6685" />
+      <SolidColorBrush x:Key="EventNeutral" Color="#5B6670" />
+      <SolidColorBrush x:Key="EventClear" Color="#2F7A45" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

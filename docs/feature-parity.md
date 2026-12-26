@@ -39,7 +39,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Sovereignty owner, standings, ADM, vulnerability timers | 3 | done, standings not yet tried with a real character. They are read for every signed-in character: the active one counts, panels say whose they are, and the details and the list of owners name those who disagree. A local list is judged by the own character on it. The list of owners is in the sovereignty panel instead of on the map. A button there leaves only one owner on the map. The regions overview shows the average standing where it is not near zero, always and in high security too; the alliance counts before its corporation, where SMT adds both |
 | Sovereignty campaigns | 3 | done: with about how many nodes each side still needs, worked out from the score as in SMT |
 | Faction warfare (a map filter, replacing SMT's two warzone maps) and incursions | 3 | done |
-| zKillboard feed, panel and map markers | 3 | done. Losses to computer players are left out, because they say nothing about danger from players. SMT shows them |
+| zKillboard feed, panel and map markers | 3 | done: with the same rows and three views as the nearby feed. Losses to computer players are left out, because they say nothing about danger from players. SMT shows them |
 | Server status and EVE time | 3 | done: with each source's own state beside it |
 | **Navigation** | | |
 | Gate routes with waypoints and three modes | 4 | done: the same ways as SMT, except through Thera. Options are shared by all characters, and one can have their own |
@@ -82,8 +82,8 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Spoken alerts, such as "three hostiles, two jumps" | 2 | done on Windows, in languages that have a voice installed. Untested on macOS and Linux |
 | Alert rules: what happened, how near to which characters, what to do (sound, notification), and how long before repeating | 2 | done |
 | Structured intel: pilots, ships, gates, counts, "clear" and "no visual", following a report across several messages | 2 | done |
-| Nearby feed: intel and kills near the player's characters in one list, with sorting and filters | 2, kills 3 | done |
-| Gate camps: marked from recent kills at one gate, noting smartbombs and bubbles | 3 | done, and called a guess. The rule below has not been tuned beside a real camp |
+| Nearby feed: intel and kills near the player's characters in one list, with sorting and filters | 2, kills 3 | done: as lines in columns, in full, or grouped by system, which is remembered. Also filters by kind of event and by time |
+| Gate camps: marked from recent kills at one gate, noting smartbombs and bubbles | 3 | done, and called a guess. Listed with the gangs in a panel of their own. The rule below has not been tuned beside a real camp |
 | Roaming gangs: the same pilots across several kills, drawn as a path | 3 | done, and called a guess |
 | Bookmarks: the player's own colour and note on a system, with optional alerts | 3 | done |
 | Rewind: replay the last hour of intel and kills on the map | 3 | done. Characters and hourly data stay as they are now |

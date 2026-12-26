@@ -1,0 +1,145 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:events="using:SMTx.App.Events"
+             xmlns:intel="using:SMTx.App.Intel"
+             xmlns:app="using:SMTx.App"
+             xmlns:panels="using:SMTx.App.Panels"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Events.EventList"
+             x:DataType="events:EventRows">
+  <UserControl.Resources>
+    <DataTemplate x:Key="HeaderRow" x:DataType="events:EventGroup">
+      <events:EventRowPanel IsHeader="True">
+        <Panel events:EventRowPanel.Part="Icon" VerticalAlignment="Center">
+          <PathIcon Classes="chevron" Data="{Binding Source={x:Static panels:Icons.Collapse}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding IsExpanded}" />
+          <PathIcon Classes="chevron" Data="{Binding Source={x:Static panels:Icons.Expand}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding !IsExpanded}" />
+        </Panel>
+        <TextBlock events:EventRowPanel.Part="Time" Classes="muted" VerticalAlignment="Center" Text="{Binding Time}" />
+        <DockPanel events:EventRowPanel.Part="System" VerticalAlignment="Center" HorizontalSpacing="6">
+          <TextBlock DockPanel.Dock="Right" Classes="secondary count" VerticalAlignment="Center" Text="{Binding Count}" />
+          <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+        </DockPanel>
+        <ItemsControl events:EventRowPanel.Part="Detail" ItemsSource="{Binding Kinds}" VerticalAlignment="Center" ClipToBounds="True">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="events:KindCount"><PathIcon Classes="event" events:EventLook.Kind="{Binding Kind}" AutomationProperties.Name="{Binding Name}" /></DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ContentControl events:EventRowPanel.Part="Distance" Classes="badge distance" Content="{Binding Jumps}" IsEnabled="{Binding Jumps, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <StackPanel events:EventRowPanel.Part="Actions" Orientation="Horizontal">
+          <Button Classes="tool in-row" Command="{Binding Show}" ToolTip.Tip="{x:Static res:Strings.ShowOnMap}" AutomationProperties.Name="{x:Static res:Strings.ShowOnMap}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+          </Button>
+        </StackPanel>
+      </events:EventRowPanel>
+    </DataTemplate>
+
+    <events:EventRowTemplate x:Key="ColumnTemplate" Group="{StaticResource HeaderRow}">
+      <events:EventRowTemplate.Event>
+        <DataTemplate x:DataType="events:EventItem">
+          <Panel>
+          <Border Classes="standing" Background="{Binding StandingColour, Converter={x:Static app:Converters.Brush}}" IsVisible="{Binding HasStanding}" />
+          <events:EventRowPanel Classes.old="{Binding IsOld}" HasPlace="{Binding Place, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <TextBlock events:EventRowPanel.Part="Time" Classes="muted" VerticalAlignment="Center" Text="{Binding Time}" />
+            <PathIcon events:EventRowPanel.Part="Icon" Classes="event" events:EventLook.Kind="{Binding Kind}" VerticalAlignment="Center" AutomationProperties.Name="{Binding State}" />
+            <TextBlock events:EventRowPanel.Part="System" VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding Place, TargetNullValue=–}" TextTrimming="CharacterEllipsis" />
+            <ContentControl events:EventRowPanel.Part="State" Classes="badge" events:EventLook.Kind="{Binding Kind}" Content="{Binding State}" />
+            <intel:IntelText events:EventRowPanel.Part="Detail" Classes="secondary" VerticalAlignment="Center" Lines="{Binding Brief}" IsOneLine="True" TextTrimming="CharacterEllipsis" />
+            <TextBlock events:EventRowPanel.Part="Worth" Classes="secondary" VerticalAlignment="Center" Text="{Binding Worth}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
+            <TextBlock events:EventRowPanel.Part="Who" Classes="muted" VerticalAlignment="Center" Text="{Binding Sender}" TextTrimming="CharacterEllipsis" />
+            <ContentControl events:EventRowPanel.Part="Distance" Classes="badge distance" Content="{Binding Jumps}" IsEnabled="{Binding Jumps, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <StackPanel events:EventRowPanel.Part="Actions" Orientation="Horizontal">
+              <Button Classes="tool in-row" Command="{Binding Show}" ToolTip.Tip="{x:Static res:Strings.ShowOnMap}" AutomationProperties.Name="{x:Static res:Strings.ShowOnMap}">
+                <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+              </Button>
+              <Button Classes="tool in-row" Command="{Binding OpenLink}" IsVisible="{Binding HasLink}" ToolTip.Tip="{x:Static res:Strings.OpenLink}" AutomationProperties.Name="{x:Static res:Strings.OpenLink}">
+                <PathIcon Data="{Binding Source={x:Static panels:Icons.OpenLink}, Converter={x:Static app:Converters.Icon}}" />
+              </Button>
+            </StackPanel>
+          </events:EventRowPanel>
+          </Panel>
+        </DataTemplate>
+      </events:EventRowTemplate.Event>
+    </events:EventRowTemplate>
+
+    <events:EventRowTemplate x:Key="FeedTemplate">
+      <events:EventRowTemplate.Event>
+        <DataTemplate x:DataType="events:EventItem">
+          <Panel>
+          <Border events:EventLook.Kind="{Binding Kind}" BorderThickness="3,0,0,0" Padding="9,6,0,6" Classes.old="{Binding IsOld}">
+            <DockPanel>
+              <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                <Button Classes="tool in-row" Command="{Binding Show}" ToolTip.Tip="{x:Static res:Strings.ShowOnMap}" AutomationProperties.Name="{x:Static res:Strings.ShowOnMap}">
+                  <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+                </Button>
+                <Button Classes="tool in-row" Command="{Binding OpenLink}" IsVisible="{Binding HasLink}" ToolTip.Tip="{x:Static res:Strings.OpenLink}" AutomationProperties.Name="{x:Static res:Strings.OpenLink}">
+                  <PathIcon Data="{Binding Source={x:Static panels:Icons.OpenLink}, Converter={x:Static app:Converters.Icon}}" />
+                </Button>
+              </StackPanel>
+              <StackPanel Spacing="3">
+                <WrapPanel ItemSpacing="8" LineSpacing="3">
+                  <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding Time}" />
+                  <PathIcon Classes="event" events:EventLook.Kind="{Binding Kind}" VerticalAlignment="Center" />
+                  <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Place}" TextWrapping="Wrap" IsVisible="{Binding Place, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <ContentControl Classes="badge" events:EventLook.Kind="{Binding Kind}" Content="{Binding State}" />
+                  <ContentControl Classes="badge distance" Content="{Binding Jumps}" ToolTip.Tip="{Binding Distance}" IsVisible="{Binding Jumps, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </WrapPanel>
+                <intel:IntelText Classes="secondary" Lines="{Binding Lines}" TextWrapping="Wrap" />
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Source}" IsVisible="{Binding Source, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              </StackPanel>
+            </DockPanel>
+          </Border>
+          <Border Width="3" HorizontalAlignment="Left" Background="{Binding StandingColour, Converter={x:Static app:Converters.Brush}}" IsVisible="{Binding HasStanding}" />
+          </Panel>
+        </DataTemplate>
+      </events:EventRowTemplate.Event>
+    </events:EventRowTemplate>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <Style Selector="ContentControl.badge.distance:disabled"><Setter Property="Opacity" Value="0" /></Style>
+    <Style Selector="Border.standing">
+      <Setter Property="Width" Value="3" />
+      <Setter Property="Margin" Value="-8,0,0,0" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="PathIcon.chevron">
+      <Setter Property="Width" Value="10" />
+      <Setter Property="Height" Value="10" />
+      <Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" />
+    </Style>
+    <Style Selector="TextBlock.count"><Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" /></Style>
+    <Style Selector=":is(Control).old"><Setter Property="Opacity" Value="0.7" /></Style>
+    <Style Selector="ListBox.events"><Setter Property="ItemTemplate" Value="{StaticResource ColumnTemplate}" /></Style>
+    <Style Selector="ListBox.events.feed"><Setter Property="ItemTemplate" Value="{StaticResource FeedTemplate}" /></Style>
+    <Style Selector="ListBox.events.feed > ListBoxItem"><Setter Property="Padding" Value="0,0,12,0" /></Style>
+    <Style Selector="ListBox.events > ListBoxItem" x:DataType="events:IEventRow">
+      <Setter Property="AutomationProperties.Name" Value="{Binding Summary}" />
+      <Setter Property="ToolTip.Tip" Value="{Binding Summary}" />
+      <Setter Property="ToolTip.ShowDelay" Value="700" />
+    </Style>
+    <Style Selector="ListBox.events.feed > ListBoxItem" x:DataType="events:IEventRow"><Setter Property="ToolTip.Tip" Value="{x:Null}" /></Style>
+  </UserControl.Styles>
+
+  <ListBox Name="List" Classes="events" Classes.feed="{Binding IsFeed}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}" AutoScrollToSelectedItem="False">
+    <ListBox.ContextFlyout>
+      <MenuFlyout Placement="Pointer">
+        <MenuItem Header="{Binding Actions.Name}" IsEnabled="False" />
+        <Separator />
+        <MenuItem Name="LinkItem" Header="{x:Static res:Strings.OpenLink}" />
+        <MenuItem Header="{x:Static res:Strings.ShowOnMap}" Command="{Binding Actions.ShowOnMapCommand}" />
+        <MenuItem Header="{x:Static res:Strings.ShowInUniverse}" Command="{Binding Actions.ShowInUniverseCommand}" />
+        <Separator />
+        <MenuItem Header="{x:Static res:Strings.CopyName}" Command="{Binding Actions.CopyNameCommand}" />
+        <MenuItem Header="{x:Static res:Strings.CopyInGameLink}" ToolTip.Tip="{x:Static res:Strings.CopyInGameLinkHint}" Command="{Binding Actions.CopyInGameLinkCommand}" />
+        <MenuItem Header="{x:Static res:Strings.OpenDotlan}" Command="{Binding Actions.OpenDotlanCommand}" />
+        <MenuItem Header="{x:Static res:Strings.OpenZKillboard}" Command="{Binding Actions.OpenZKillboardCommand}" />
+        <Separator />
+        <MenuItem Header="{Binding Actions.DestinationText}" Command="{Binding Actions.SetDestinationCommand}" />
+        <MenuItem Header="{Binding Actions.WaypointText}" Command="{Binding Actions.AddWaypointCommand}" />
+        <MenuItem Header="{Binding Actions.AvoidText}" Command="{Binding Actions.AvoidCommand}" />
+        <MenuItem Header="{Binding Actions.BookmarkText}" Command="{Binding Actions.ToggleBookmarkCommand}" />
+      </MenuFlyout>
+    </ListBox.ContextFlyout>
+  </ListBox>
+</UserControl>

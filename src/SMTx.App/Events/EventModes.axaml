@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:events="using:SMTx.App.Events"
+             xmlns:app="using:SMTx.App"
+             xmlns:panels="using:SMTx.App.Panels"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Events.EventModes"
+             x:DataType="events:EventRows">
+  <StackPanel Orientation="Horizontal" Spacing="1">
+    <RadioButton Name="CompactButton" Classes="tool" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsCompact}" ToolTip.Tip="{x:Static res:Strings.IntelModeCompact}" AutomationProperties.Name="{x:Static res:Strings.IntelModeCompact}">
+      <PathIcon Data="{Binding Source={x:Static panels:Icons.ModeCompact}, Converter={x:Static app:Converters.Icon}}" />
+    </RadioButton>
+    <RadioButton Name="FeedButton" Classes="tool" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsFeed}" ToolTip.Tip="{x:Static res:Strings.IntelModeFeed}" AutomationProperties.Name="{x:Static res:Strings.IntelModeFeed}">
+      <PathIcon Data="{Binding Source={x:Static panels:Icons.ModeFeed}, Converter={x:Static app:Converters.Icon}}" />
+    </RadioButton>
+    <RadioButton Name="GroupedButton" Classes="tool" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsGrouped}" ToolTip.Tip="{x:Static res:Strings.IntelModeGrouped}" AutomationProperties.Name="{x:Static res:Strings.IntelModeGrouped}">
+      <PathIcon Data="{Binding Source={x:Static panels:Icons.ModeGrouped}, Converter={x:Static app:Converters.Icon}}" />
+    </RadioButton>
+  </StackPanel>
+</UserControl>

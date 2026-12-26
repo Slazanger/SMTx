@@ -2544,4 +2544,49 @@
   <data name="WorkspaceCustomHint" xml:space="preserve">
     <value>Ganz so, wie du ihn einrichtest</value>
   </data>
+  <data name="IntelModeCompact" xml:space="preserve">
+    <value>Kompakt</value>
+  </data>
+  <data name="IntelModeFeed" xml:space="preserve">
+    <value>Ausführlich</value>
+  </data>
+  <data name="IntelModeGrouped" xml:space="preserve">
+    <value>Nach System gruppiert</value>
+  </data>
+  <data name="EventKindName" xml:space="preserve">
+    <value>Art des Ereignisses</value>
+  </data>
+  <data name="AnyKind" xml:space="preserve">
+    <value>Alle Ereignisse</value>
+  </data>
+  <data name="TimeRangeName" xml:space="preserve">
+    <value>Zeitraum</value>
+  </data>
+  <data name="AnyTime" xml:space="preserve">
+    <value>Jederzeit</value>
+  </data>
+  <data name="LastMinutes" xml:space="preserve">
+    <value>Letzte {0} Min.</value>
+  </data>
+  <data name="JumpsShort" xml:space="preserve">
+    <value>{0} Spr.</value>
+  </data>
+  <data name="MoreFilters" xml:space="preserve">
+    <value>Filter</value>
+  </data>
+  <data name="EventCount" xml:space="preserve">
+    <value>Ereignisse: {0}</value>
+  </data>
+  <data name="PossibleGang" xml:space="preserve">
+    <value>Mögliche Gang</value>
+  </data>
+  <data name="PanelCamps" xml:space="preserve">
+    <value>Camps und Gangs</value>
+  </data>
+  <data name="CampsNone" xml:space="preserve">
+    <value>Keine Anzeichen für Camps oder Gangs</value>
+  </data>
+  <data name="CampsAllHidden" xml:space="preserve">
+    <value>Es gibt vielleicht Camps oder Gangs, aber keine im oben gewählten Gebiet</value>
+  </data>
 </root>

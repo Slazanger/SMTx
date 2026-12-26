@@ -1,3 +1,4 @@
+using SMTx.App.Events;
 using SMTx.App.Intel;
 using SMTx.App.Live;
 using SMTx.App.Maps;
@@ -5,6 +6,7 @@ using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.Tests.Live;
 using SMTx.App.World;
+using SMTx.Core.Maps;
 using SMTx.Map;
 using SMTx.Tests.Shared;
 
@@ -26,15 +28,15 @@ public sealed class KillTests
         app.Time.Advance(10);
 
         Assert.Equal(new KillMark(FakeNewEden.Jita, 2), Assert.Single(app.Maps.Map("map").Live.Kills));
-        Assert.Equal(["Jita · Capsule", "Jita · Rifter"], kills.Items.Select(item => item.Title));
-        Assert.Equal("Example Victim (Example Alliance)\nBy Example Attacker (Other Alliance). Attackers: 1 · 125 M ISK", kills.Items[0].Text);
-        kills.Items[1].Open!.Execute(null);
+        Assert.Equal(["Jita · Capsule", "Jita · Rifter"], kills.Items.Select(NameOf));
+        Assert.EndsWith("Capsule · 125 M ISK\nBy Example Attacker (Other Alliance). Attackers: 1\nExample Victim (Example Alliance) · zKillboard", kills.Items[0].Summary, StringComparison.Ordinal);
+        kills.Items[1].OpenLink!.Execute(null);
         Assert.Equal("https://zkillboard.com/kill/1000/", app.Services.Opened?.ToString());
         kills.Items[0].Show.Execute(null);
         Assert.Equal(FakeNewEden.Jita, app.Navigation.Selected);
 
         app.Options<KillOptionsViewModel>("kills").ShowPods = false;
-        Assert.Equal(["Jita · Rifter"], kills.Items.Select(item => item.Title));
+        Assert.Equal(["Jita · Rifter"], kills.Items.Select(NameOf));
         app.Time.Advance(31 * 60);
         Assert.Empty(app.Maps.Map("map").Live.Kills);
         Assert.Equal(Strings.KillsNothingYet, kills.Empty);
@@ -55,13 +57,14 @@ public sealed class KillTests
         app.Maps.Map("map").Resize(new(800, 600));
         app.Maps.Map("map").ShowRegion(app.Maps.Data[FakeNewEden.Claimed].Region, animate: false);
         app.Time.Advance(1);
-        Assert.StartsWith("1DQ1-A", Assert.Single(kills.Items).Title, StringComparison.Ordinal);
+        Assert.StartsWith("1DQ1-A", Assert.Single(kills.Items).Place, StringComparison.Ordinal);
 
         var options = app.Options<KillOptionsViewModel>("kills");
         options.Scope = options.Scopes.Single(scope => scope.Value == KillScope.Jumps5);
-        Assert.Equal(options.Scope.Name, kills.ScopeName);
-        Assert.StartsWith("Perimeter", Assert.Single(kills.Items).Title, StringComparison.Ordinal);
-        Assert.Contains($"Jumps: 1 ({FakeLogs.Pilot})", kills.Items[0].Side, StringComparison.Ordinal);
+        Assert.Equal(options.Scope.Name, app.Panel<CampsViewModel>("camps").Scope.Name);
+        Assert.Equal(options.Scope.Name, kills.Scope.Name);
+        Assert.StartsWith("Perimeter", Assert.Single(kills.Items).Place, StringComparison.Ordinal);
+        Assert.Contains($"Jumps: 1 ({FakeLogs.Pilot})", kills.Items[0].Distance, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -85,8 +88,12 @@ public sealed class KillTests
     public void Camps_and_gangs_are_marked_and_called_a_guess()
     {
         var app = new TestApp(web: _web);
-        var kills = app.Panel<KillsViewModel>("kills");
-        kills.Appear(true);
+        var camps = app.Panel<CampsViewModel>("camps");
+        camps.Appear(true);
+        Assert.Equal(Strings.KillsNothingYet, camps.Empty);
+        _web.Kill(app, 999, FakeNewEden.Jita, minutesAgo: 10);
+        app.Time.Advance(10);
+        Assert.Equal((Strings.CampsNone, false), (camps.Empty, camps.HasItems));
         _web.Kill(app, 1000, FakeNewEden.Jita, minutesAgo: 9, pilots: 5, gate: FakeNewEden.Perimeter);
         _web.Kill(app, 1001, FakeNewEden.Perimeter, minutesAgo: 3, pilots: 5, victim: 90000009);
         app.Time.Advance(10);
@@ -94,8 +101,21 @@ public sealed class KillTests
         var live = app.Maps.Map("map").Live;
         Assert.Equal(new CampMark(FakeNewEden.Jita, FakeNewEden.Perimeter), Assert.Single(live.Camps));
         Assert.Equal([FakeNewEden.Jita, FakeNewEden.Perimeter], Assert.Single(live.Gangs).Path);
-        Assert.Equal(["Possible camp: Jita, gate to Perimeter", "Possible gang, last in Perimeter"], kills.Guesses.Select(guess => guess.Title));
-        Assert.Contains("Jita → Perimeter", kills.Guesses[1].Text, StringComparison.Ordinal);
+        Assert.Equal(["Possible camp: Jita, gate to Perimeter", "Possible gang, last in Perimeter"], camps.Items.Select(guess => guess.Lines[0][0].Text));
+        Assert.Contains("Jita → Perimeter", camps.Items[1].Summary, StringComparison.Ordinal);
+        Assert.Equal([EventKind.Camp, EventKind.Gang], camps.Items.Select(guess => guess.Kind));
+        Assert.Null(camps.Empty);
+
+        // A selected one stays selected when another comes in above it.
+        camps.List.SelectedRow = camps.List.Rows[1];
+        _web.Kill(app, 1002, FakeNewEden.Perimeter, minutesAgo: 0, pilots: 5, victim: 90000010, gate: FakeNewEden.Jita);
+        app.Time.Advance(10);
+        Assert.True(camps.Items.Count > 2);
+        Assert.Equal(EventKind.Gang, Assert.IsType<EventItem>(camps.List.SelectedRow).Kind);
+
+        // The place is the same choice as for the kills, but the mode is its own.
+        camps.List.IsFeed = true;
+        Assert.Equal((EventMode.Feed, EventMode.Compact), (app.Settings.Current.Feed!.CampMode, app.Settings.Current.Feed.KillMode));
     }
 
     [Fact]
@@ -158,8 +178,8 @@ public sealed class KillTests
         _web.Kill(app, 1000, FakeNewEden.Jita);
         app.Time.Advance(10);
         app.Situation.Take("Example", [new("Example", new(new(new(98000009), null), [new(99000001, -10)], [], []))], false);
-        Assert.Equal(LensColours.OfStanding(-2), kills.Items[0].Colour);
-        Assert.Contains($"(Example Alliance) · Standings: {Strings.StandingTerrible}", kills.Items[0].Text, StringComparison.Ordinal);
+        Assert.Equal(LensColours.OfStanding(-2), kills.Items[0].Standing);
+        Assert.Contains($"(Example Alliance) · Standings: {Strings.StandingTerrible}", kills.Items[0].Summary, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -262,4 +282,39 @@ public sealed class KillTests
         Assert.Equal(0.45, Assert.Single(panel.Contested).Progress);
         Assert.Equal((null, null, null), (panel.NoIncursions, panel.NoInsurgencies, panel.NoWar));
     }
+
+    [Fact]
+    public void The_list_has_modes_of_its_own_and_keeps_rows_that_are_the_same()
+    {
+        var app = new TestApp(web: _web);
+        var kills = app.Panel<KillsViewModel>("kills");
+        kills.Appear(true);
+        _web.Kill(app, 1000, FakeNewEden.Jita, minutesAgo: 9, pilots: 5, gate: FakeNewEden.Perimeter);
+        _web.Kill(app, 1001, FakeNewEden.Perimeter, minutesAgo: 3, pilots: 5, victim: 90000009, ship: 670);
+        app.Time.Advance(10);
+        var jita = kills.Items.Single(item => item.Place == "Jita");
+
+        _web.Kill(app, 1002, FakeNewEden.Jita, minutesAgo: 0);
+        app.Time.Advance(10);
+        Assert.Equal(3, kills.Items.Count);
+        Assert.Same(jita, kills.Items[^1]);
+
+        kills.List.IsGrouped = true;
+        Assert.Equal([("Jita", 2), ("Perimeter", 1)], kills.List.Rows.Cast<EventGroup>().Select(group => (group.Name, group.Count)));
+        Assert.Equal((EventMode.Grouped, EventMode.Compact), (app.Settings.Current.Feed!.KillMode, app.Settings.Current.Feed.Mode));
+
+        kills.List.IsFeed = true;
+        kills.ShowPods = false;
+        Assert.Equal(["Jita", "Jita"], kills.List.Rows.Cast<EventItem>().Select(item => item.Place));
+        Assert.False(app.Options<KillOptionsViewModel>("kills").ShowPods);
+
+        SystemId? shown = null;
+        app.Navigation.SystemRequested += system => shown = system;
+        kills.List.SelectedRow = kills.List.Rows[0];
+        Assert.Equal((FakeNewEden.Jita, null), (app.Navigation.Selected, shown));
+        kills.List.Rows[0].Show.Execute(null);
+        Assert.Equal(FakeNewEden.Jita, shown);
+    }
+
+    private static string NameOf(EventItem item) => $"{item.Place} · {item.Brief[0][0].Text}";
 }

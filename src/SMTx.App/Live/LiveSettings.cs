@@ -1,3 +1,4 @@
+using SMTx.App.Events;
 using SMTx.App.Settings;
 using SMTx.App.Travel;
 using SMTx.App.World;
@@ -24,7 +25,14 @@ public sealed record LogSettings(
 /// <param name="HideQuiet">Leave out questions and "clear".</param>
 /// <param name="Kills">Put kills near a character between the reports.</param>
 /// <param name="ShowCombat">For the game log.</param>
-public sealed record FeedSettings(int? Jumps = null, bool NearestFirst = false, bool HideQuiet = false, bool ShowCombat = true, bool Kills = true);
+/// <param name="Mode">How the intel panel shows its events.</param>
+/// <param name="Kind">Only events of this kind. Null for all.</param>
+/// <param name="KillMode">How the kills panel shows its kills.</param>
+/// <param name="CampMode">The same for the panel with camps and gangs.</param>
+/// <param name="Minutes">Only events of the last minutes. Null for all that are kept.</param>
+public sealed record FeedSettings(
+    int? Jumps = null, bool NearestFirst = false, bool HideQuiet = false, bool ShowCombat = true, bool Kills = true, EventMode Mode = EventMode.Compact, EventKind? Kind = null, int? Minutes = null,
+    EventMode KillMode = EventMode.Compact, EventMode CampMode = EventMode.Compact);
 
 /// <summary>How reports and characters look on the map, and who is the active one.</summary>
 /// <param name="FollowWindow">The character whose EVE window is used becomes the active one.</param>
