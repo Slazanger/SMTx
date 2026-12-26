@@ -145,8 +145,10 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
         {
             GroundKind.Owner => claims.Select(claim => (claim.System, Owner: claim.Alliance?.Value ?? claim.Faction?.Value)).Where(claim => claim.Owner is not null && (maps.PickedOwner is null || claim.Owner == maps.PickedOwner))
                 .Select(claim => new GroundMark(claim.System, LensColours.OfOwner(claim.Owner!.Value).WithAlpha(maps.PickedOwner is null ? Weak : Strong))),
+            // An owner who is no contact gets no mark. One who is set to neutral does.
             GroundKind.Standings when situation.Standings is { } standings => claims.Where(claim => claim.Alliance is not null)
-                .Select(claim => (claim.System, Level: Standings.LevelOf(standings.Of(claim.Alliance, claim.Corporation))))
+                .Select(claim => (claim.System, Standing: standings.Of(claim.Alliance, claim.Corporation))).Where(claim => claim.Standing is not null)
+                .Select(claim => (claim.System, Level: Standings.LevelOf(claim.Standing)))
                 .Select(claim => new GroundMark(claim.System, LensColours.OfStanding(claim.Level - StandingLevel.Neutral).WithAlpha(claim.Level is StandingLevel.Terrible or StandingLevel.Excellent ? Strong : Weak))),
             // The first one counts where several are about one system: a fight, then a timer, then the constellation of a fight, and those of later days last.
             GroundKind.Timers => Fights(now)

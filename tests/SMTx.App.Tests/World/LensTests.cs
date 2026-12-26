@@ -97,6 +97,18 @@ public sealed class LensTests
     }
 
     [Fact]
+    public void An_owner_without_a_standing_is_not_marked_but_a_neutral_one_is()
+    {
+        var app = new TestApp(web: _web);
+        var map = Show(app, new MapLook(LensKind.Security, GroundKind.Standings));
+        app.Time.Advance(1);
+        app.Situation.Take("Example", [new("Example", new Standings(new Affiliation(new(98000009), null), [new Contact(99000002, 0)], [], []))], false);
+        Assert.Null(map.Problem);
+        var mark = Assert.Single(map.Navigator.Lens.Ground);
+        Assert.Equal((FakeNewEden.Next, LensColours.OfStanding(0)), (mark.System, mark.Colour.WithAlpha(255)));
+    }
+
+    [Fact]
     public void The_overview_says_what_a_region_thinks_of_the_character()
     {
         var app = new TestApp(web: _web);
