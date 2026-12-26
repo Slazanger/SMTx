@@ -43,6 +43,16 @@ internal static class Pictures
                 navigator.ShowRegion(region.Id, animate: false);
                 navigator.Live = live ? LiveSample.Around(data, data.Systems.First(system => system.Region == region.Id).Id, 12) : LiveMarks.None;
                 navigator.Travel = live ? LiveSample.Travel(data, data.Systems.First(system => system.Region == region.Id).Id, 12) : TravelMarks.None;
+                if (ground)
+                {
+                    // Once with and once without colours below it.
+                    navigator.Live = LiveMarks.None with { Danger = LiveSample.Around(data, data.Systems.First(system => system.Region == region.Id).Id, 0).Danger };
+                    var lens = navigator.Lens;
+                    navigator.Lens = LensView.Security;
+                    Save(navigator, renderer, folder, $"{kind}-{region.Name.English}-danger");
+                    navigator.Lens = lens;
+                }
+
                 Save(navigator, renderer, folder, $"{kind}-{region.Name.English}");
 
                 float scale = navigator.Camera.Scale;

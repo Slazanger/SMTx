@@ -105,6 +105,54 @@ public sealed class LiveLayerTests : IDisposable
     }
 
     [Fact]
+    public void The_danger_zone_has_one_line_around_all_of_it()
+    {
+        int jita = Shared.Scene.IndexOf(Jita);
+        var corners = _geometry.Areas[jita];
+        var next = Shared.Scene.Systems[corners.First(corner => corner.Beyond >= 0).Beyond].Id;
+        Assert.Equal(corners.Length, Lines(Jita));
+        Assert.Equal(Lines(Jita) + Lines(next) - 2, Lines(Jita, next)); // none between the two
+        Assert.Equal(0, Lines());
+
+        int Lines(params SystemId[] zone) => DangerLayer.Filled(_geometry, MapTheme.Dark, LiveMarks.None with { Danger = [.. zone] }).Outline.Length;
+    }
+
+    [Fact]
+    public void Gates_join_only_the_separate_parts_of_the_danger_zone()
+    {
+        var gates = Shared.Scene.Gates.Where(gate => gate.Kind == GateKind.WithinConstellation).ToList();
+        var near = gates.First(gate => Touch(gate));
+        var apart = gates.First(gate => !Touch(gate));
+        Assert.Empty(Links(near));
+        Assert.Single(Links(apart));
+
+        bool Touch(SceneGate gate) => _geometry.Areas[gate.A].Any(corner => corner.Beyond == gate.B);
+        Line[] Links(SceneGate gate) => DangerLayer.Filled(_geometry, MapTheme.Dark, LiveMarks.None with { Danger = [Shared.Scene.Systems[gate.A].Id, Shared.Scene.Systems[gate.B].Id] }).Links;
+    }
+
+    [Theory]
+    [InlineData(LayoutKind.Schematic, false, true)]
+    [InlineData(LayoutKind.Schematic, true, false)]
+    [InlineData(LayoutKind.Geographic, false, false)]
+    public void The_danger_zone_is_an_area_in_the_schematic_layout_but_never_over_a_game(LayoutKind layout, bool seeThrough, bool isArea)
+    {
+        using var renderer = new MapRenderer();
+        using var bitmap = new SKBitmap(640, 480);
+        using var canvas = new SKCanvas(bitmap);
+        int jita = Shared.Scene.IndexOf(Jita);
+
+        // Half way to a corner of the area, zoomed in so far that this is well away from the card.
+        var corner = _geometry.Areas[jita][0].Place - _geometry.Layout.Points[jita];
+        var camera = new MapCamera(Shared.Geometry(layout).Layout.Points[jita] + new SKPoint(corner.X / 2, corner.Y / 2), 1000 / _geometry.Layout.Spacing);
+        var frame = new MapFrame(Shared.Geometries, layout, MapTheme.Dark, camera, 1) { IsSeeThrough = seeThrough };
+        renderer.Draw(canvas, null, frame, new SKSize(640, 480));
+        var before = bitmap.GetPixel(320, 240);
+        canvas.Clear();
+        renderer.Draw(canvas, null, frame with { Live = LiveMarks.None with { Danger = [Jita] } }, new SKSize(640, 480));
+        Assert.Equal(isArea, bitmap.GetPixel(320, 240) != before);
+    }
+
+    [Fact]
     public void News_rebuild_only_the_layer_they_belong_to()
     {
         Draw();

@@ -27,7 +27,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Follow the active character; switch with the focused EVE window | 2 | done on Windows. A drop-down at the top of the main window shows who it is and changes it, on every system. Pinning, and whether the EVE window decides, are in the options under Characters. Switching with the window is open on macOS (needs the screen recording permission) and Linux (Wayland does not allow it). On from the start, unlike SMT |
 | Intel channels, clear, ignore and alert filters | 2 | done: "clear" also ends older reports, and questions such as "status" show in the feed but do not alert |
 | Intel on the map with fresh, stale and historic ages | 2 | done: with the number of hostiles |
-| Danger zone per character | 2 | done. Alerts can also be off for a character |
+| Danger zone per character | 2 | done. Alerts can also be off for a character. The schematic layout has a line around all zones |
 | Alert sound, volume and window flash | 2 | done on Windows. Three sounds of its own. Sound is untested on macOS and Linux, and flashing is open there |
 | Game log panel; decloak and combat notifications | 2 | done: one alert for each fight, for damage taken only. Decloaking is only recognised in English, as in SMT |
 | Clear old EVE logs | 2 | done: asks first, with a choice of age |

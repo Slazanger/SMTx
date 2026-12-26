@@ -3,13 +3,50 @@ using SMTx.Core.Intel;
 
 namespace SMTx.Map;
 
-/// <summary>The danger zone: the ground under its systems and the gates between them. Muted, because a report in it matters more.</summary>
+/// <summary>
+/// The danger zone. In the schematic layout a line around it, which also shows on a ground of any colour, and thin ones along gates that join its separate parts. Elsewhere, and over a game, the ground under its systems
+/// and the gates between them. Muted, because a report in it matters more.
+/// </summary>
 internal sealed class DangerLayer : MapLayer
 {
     private const float Reach = 8, ReachOfDot = 4;
-    private const byte Strength = 60;
-    private LineMesh? _gates;
+    private const byte Strength = 60, AreaStrength = 20, OutlineStrength = 210, LinkStrength = 130;
+    private AreaMesh? _areas;
+    private LineMesh? _outline, _gates;
     private SpriteMesh? _places;
+    private float _scale;
+
+    /// <summary>The zone as one area. Only for layouts that have them.</summary>
+    public static ((AreaCorner[] Corners, SKColor Colour)[] Areas, Line[] Outline, Line[] Links) Filled(MapGeometry geometry, MapTheme theme, LiveMarks live)
+    {
+        var inside = live.Danger.Select(geometry.Scene.IndexOf).Where(i => i >= 0).ToHashSet();
+        var (area, line) = (theme.DangerZone.WithAlpha(AreaStrength), theme.DangerZone.WithAlpha(OutlineStrength));
+        var outline = new List<Line>();
+        foreach (int system in inside)
+        {
+            var corners = geometry.Areas[system];
+            for (int k = 0; k < corners.Length; k++)
+            {
+                if (!inside.Contains(corners[k].Beyond))
+                {
+                    outline.Add(new Line(corners[k].Place, corners[(k + 1) % corners.Length].Place, line, 1.8f));
+                }
+            }
+        }
+
+        // Neighbours by gate are often far apart in this layout. Without these the zone would fall to pieces.
+        var points = geometry.Layout.Points;
+        var links = new List<Line>();
+        foreach (var gate in geometry.Scene.Gates)
+        {
+            if (inside.Contains(gate.A) && inside.Contains(gate.B) && !geometry.IsFar(gate) && !geometry.Areas[gate.A].Any(corner => corner.Beyond == gate.B))
+            {
+                links.Add(new Line(points[gate.A], points[gate.B], theme.DangerZone.WithAlpha(LinkStrength), 1.5f));
+            }
+        }
+
+        return ([.. inside.Select(system => (geometry.Areas[system], area))], [.. outline], [.. links]);
+    }
 
     public static (Line[] Gates, Sprite[] Places) Items(MapGeometry geometry, MapTheme theme, SpriteAtlas atlas, LiveMarks live)
     {
@@ -34,28 +71,42 @@ internal sealed class DangerLayer : MapLayer
 
     public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain)
     {
+        _areas?.Draw(canvas, plain, _scale);
+        _outline?.Draw(canvas, plain);
         _gates?.Draw(canvas, plain);
         _places?.Draw(canvas, atlas);
     }
 
-    protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Live.Danger != now.Live.Danger;
+    protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Live.Danger != now.Live.Danger || before.IsSeeThrough != now.IsSeeThrough;
 
     protected override void MakeItems(MapFrame frame, SpriteAtlas atlas)
     {
+        if (frame.Geometry.Areas.Length > 0 && !frame.IsSeeThrough)
+        {
+            var (areas, outline, links) = Filled(frame.Geometry, frame.Theme, frame.Live);
+            (_areas, _outline) = (new AreaMesh(areas), new LineMesh([.. outline, .. links]));
+            return;
+        }
+
         var (gates, places) = Items(frame.Geometry, frame.Theme, atlas, frame.Live);
         (_gates, _places) = (new LineMesh(gates), new SpriteMesh(places));
     }
 
     protected override void Build(MapFrame frame, bool snap)
     {
-        _gates!.Build(frame.Camera.Scale, frame.PixelScale);
-        _places!.Build(frame.Camera.Scale, frame.PixelScale, snap: false, resting: snap);
+        _scale = frame.Camera.Scale * frame.PixelScale;
+        _outline?.Build(frame.Camera.Scale, frame.PixelScale, growth: frame.Geometry.DotGrowth(frame.Camera.Scale));
+        _gates?.Build(frame.Camera.Scale, frame.PixelScale);
+        _places?.Build(frame.Camera.Scale, frame.PixelScale, snap: false, resting: snap);
     }
 
     protected override void DisposeMeshes()
     {
+        _areas?.Dispose();
+        _outline?.Dispose();
         _gates?.Dispose();
         _places?.Dispose();
+        (_areas, _outline, _gates, _places) = (null, null, null, null);
     }
 }
 

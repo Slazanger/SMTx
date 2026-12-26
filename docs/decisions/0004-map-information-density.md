@@ -57,6 +57,9 @@ border. The areas now carry the background instead: in the schematic layout it f
 geographic layout and overlays keep a patch around each system, because areas do not work in the first and would hide the game under the second. Settings files
 from before this have borders turned off once, because they cannot say whether the player had chosen them.
 
+The danger zone uses the areas in the same places, as a line around its systems with almost no colour inside, and thin lines along gates that join its
+separate parts. It has to show over any background.
+
 ## Alternatives
 
 - **Checkboxes for everything, as in SMT.** Most flexible, but leaves the player to work out which options clash.

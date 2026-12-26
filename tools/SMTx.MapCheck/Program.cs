@@ -5,7 +5,7 @@ const string Usage = """
 
       pictures [region ...]   Draw regions (all of them if none are named) in both layouts, into artifacts/map-pictures
       live-pictures [...]     The same, with made-up intel and characters
-      ground-pictures [...]   The same, with a made-up owner for every system and nothing else
+      ground-pictures [...]   The same, with a made-up owner for every system and a danger zone, and the zone without the owners
       region-pictures [region ...]
                               Draw regions on their own, with the systems beyond their gates
       overlay-pictures [system ...]
