@@ -74,6 +74,7 @@ public sealed record AppSettings(
     SavedWorkspace? OwnWorkspace = null,
     IReadOnlyList<StoredWorkspace>? Workspaces = null,
     SovereigntySettings? Sovereignty = null,
+    ConflictSettings? Conflicts = null,
     DetailsSettings? Details = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>

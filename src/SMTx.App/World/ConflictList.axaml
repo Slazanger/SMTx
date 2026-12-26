@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:world="using:SMTx.App.World"
+             xmlns:app="using:SMTx.App"
+             xmlns:panels="using:SMTx.App.Panels"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.World.ConflictList"
+             Name="Root">
+  <UserControl.Styles>
+    <Style Selector="ListBox.events > ListBoxItem" x:DataType="world:ConflictItem">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="AutomationProperties.Name" Value="{Binding Summary}" />
+      <Setter Property="ToolTip.Tip" Value="{Binding Summary}" />
+      <Setter Property="ToolTip.ShowDelay" Value="700" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <ContentControl Name="Header" DockPanel.Dock="Top" IsVisible="False" />
+    <ListBox Name="List" Classes="events" ItemsSource="{Binding #Root.Items}" AutoScrollToSelectedItem="False">
+      <ListBox.ContextFlyout>
+        <MenuFlyout Placement="Pointer" FlyoutPresenterClasses="graphite">
+          <!-- The same menu as on the map, without what is only about planning there. -->
+          <MenuItem Classes="heading" IsEnabled="False" AutomationProperties.Name="{Binding #Root.Actions.Name}">
+            <MenuItem.Header>
+              <StackPanel Spacing="1">
+                <WrapPanel ItemSpacing="6">
+                  <TextBlock Text="{Binding #Root.Actions.Name}" Classes="title" VerticalAlignment="Center" TextWrapping="Wrap" />
+                  <Border Background="{Binding #Root.Actions.SecurityColour, Converter={x:Static app:Converters.Brush}}" CornerRadius="3" Padding="4,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding #Root.Actions.Security}" Classes="small" Foreground="{Binding #Root.Actions.SecurityTextColour, Converter={x:Static app:Converters.Brush}}" FontWeight="SemiBold" />
+                  </Border>
+                  <TextBlock Text="{Binding #Root.Actions.Traveller}" Classes="small secondary" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding #Root.Actions.Traveller, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </WrapPanel>
+                <TextBlock Text="{Binding #Root.Actions.Place}" Classes="small secondary" TextWrapping="Wrap" />
+              </StackPanel>
+            </MenuItem.Header>
+          </MenuItem>
+          <MenuItem Header="{x:Static res:Strings.SetDestination}" Icon="{x:Static panels:Icons.Destination}" Command="{Binding #Root.Actions.SetDestinationCommand}" />
+          <MenuItem Header="{x:Static res:Strings.AddWaypoint}" Icon="{x:Static panels:Icons.Add}" Command="{Binding #Root.Actions.AddWaypointCommand}" />
+          <MenuItem Header="{x:Static res:Strings.ShowSystemDetails}" Icon="{x:Static panels:Icons.Details}" Command="{Binding #Root.Actions.ShowDetailsCommand}" />
+          <MenuItem Header="{Binding #Root.Actions.BookmarkText}" Icon="{x:Static panels:Icons.Bookmarks}" Command="{Binding #Root.Actions.ToggleBookmarkCommand}" />
+          <MenuItem Header="{Binding #Root.Actions.AvoidText}" Icon="{x:Static panels:Icons.Avoid}" Command="{Binding #Root.Actions.AvoidCommand}" />
+          <Separator />
+          <MenuItem Header="{x:Static res:Strings.ShowIn}" Icon="{x:Static panels:Icons.Map}">
+            <MenuItem Header="{x:Static res:Strings.PanelMap}" Icon="{x:Static panels:Icons.Locate}" Command="{Binding #Root.Actions.ShowOnMapCommand}" />
+            <MenuItem Header="{x:Static res:Strings.Constellation}" Icon="{x:Static panels:Icons.Constellation}" Command="{Binding #Root.Actions.ShowConstellationCommand}" />
+            <MenuItem Header="{x:Static res:Strings.Region}" Icon="{x:Static panels:Icons.Regions}" Command="{Binding #Root.Actions.ShowRegionCommand}" />
+            <MenuItem Header="{x:Static res:Strings.Universe}" Icon="{x:Static panels:Icons.Universe}" Command="{Binding #Root.Actions.ShowInUniverseCommand}" />
+          </MenuItem>
+          <MenuItem Header="{x:Static res:Strings.Copy}" Icon="{x:Static panels:Icons.Copy}">
+            <MenuItem Header="{x:Static res:Strings.SystemName}" Icon="{x:Static panels:Icons.System}" Command="{Binding #Root.Actions.CopyNameCommand}" />
+            <MenuItem Header="{x:Static res:Strings.InGameLink}" Icon="{x:Static panels:Icons.Message}" Command="{Binding #Root.Actions.CopyInGameLinkCommand}" ToolTip.Tip="{x:Static res:Strings.CopyInGameLinkHint}" />
+          </MenuItem>
+          <MenuItem Header="{x:Static res:Strings.OpenExternally}" Icon="{x:Static panels:Icons.OpenLink}">
+            <MenuItem Header="{x:Static res:Strings.Dotlan}" Icon="{x:Static panels:Icons.Map}" Command="{Binding #Root.Actions.OpenDotlanCommand}" />
+            <MenuItem Header="{x:Static res:Strings.SourceKills}" Icon="{x:Static panels:Icons.Kills}" Command="{Binding #Root.Actions.OpenZKillboardCommand}" />
+          </MenuItem>
+        </MenuFlyout>
+      </ListBox.ContextFlyout>
+    </ListBox>
+  </DockPanel>
+</UserControl>

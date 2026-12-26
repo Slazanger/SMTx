@@ -2814,4 +2814,109 @@
   <data name="NoReports" xml:space="preserve">
     <value>이 성계에 대한 보고가 없습니다</value>
   </data>
+  <data name="ConflictView" xml:space="preserve">
+    <value>보기</value>
+  </data>
+  <data name="TabIncursions" xml:space="preserve">
+    <value>인커전</value>
+  </data>
+  <data name="TabInsurgencies" xml:space="preserve">
+    <value>반란</value>
+  </data>
+  <data name="TabStorms" xml:space="preserve">
+    <value>폭풍</value>
+  </data>
+  <data name="NearbyConflicts" xml:space="preserve">
+    <value>가까운 분쟁</value>
+  </data>
+  <data name="NearbyAll" xml:space="preserve">
+    <value>모든 분쟁</value>
+  </data>
+  <data name="NearbyRegion" xml:space="preserve">
+    <value>내 캐릭터가 있는 지역</value>
+  </data>
+  <data name="NearbyNoPlace" xml:space="preserve">
+    <value>거리를 표시하려면 위치를 아는 캐릭터가 필요합니다</value>
+  </data>
+  <data name="NearbyNone" xml:space="preserve">
+    <value>이 범위에는 분쟁이 없습니다</value>
+  </data>
+  <data name="SortLongestThere" xml:space="preserve">
+    <value>오래 머문 순</value>
+  </data>
+  <data name="SortNewestThere" xml:space="preserve">
+    <value>최근 도착 순</value>
+  </data>
+  <data name="SortSystem" xml:space="preserve">
+    <value>항성계별</value>
+  </data>
+  <data name="SortKind" xml:space="preserve">
+    <value>종류별</value>
+  </data>
+  <data name="SortMostContested" xml:space="preserve">
+    <value>분쟁도 높은 순</value>
+  </data>
+  <data name="SortLeastContested" xml:space="preserve">
+    <value>분쟁도 낮은 순</value>
+  </data>
+  <data name="SortFaction" xml:space="preserve">
+    <value>팩션별</value>
+  </data>
+  <data name="AnyFaction" xml:space="preserve">
+    <value>모든 팩션</value>
+  </data>
+  <data name="ColumnSystem" xml:space="preserve">
+    <value>항성계</value>
+  </data>
+  <data name="ColumnKind" xml:space="preserve">
+    <value>종류</value>
+  </data>
+  <data name="ColumnThereFor" xml:space="preserve">
+    <value>머문 시간</value>
+  </data>
+  <data name="ThereForHint" xml:space="preserve">
+    <value>폭풍이 이 항성계에 머문 시간입니다. 언제 이동할지는 미리 알 수 없습니다.</value>
+  </data>
+  <data name="ColumnContested" xml:space="preserve">
+    <value>분쟁도</value>
+  </data>
+  <data name="Influence" xml:space="preserve">
+    <value>영향력</value>
+  </data>
+  <data name="Suppression" xml:space="preserve">
+    <value>진압</value>
+  </data>
+  <data name="NeededSystems" xml:space="preserve">
+    <value>항성계 {0} / {1}</value>
+  </data>
+  <data name="StagingIn" xml:space="preserve">
+    <value>거점: {0}</value>
+  </data>
+  <data name="BossPresent" xml:space="preserve">
+    <value>보스 출현</value>
+  </data>
+  <data name="StormNameElectric" xml:space="preserve">
+    <value>전기</value>
+  </data>
+  <data name="StormNameExotic" xml:space="preserve">
+    <value>이그조틱</value>
+  </data>
+  <data name="StormNameGamma" xml:space="preserve">
+    <value>감마</value>
+  </data>
+  <data name="StormNamePlasma" xml:space="preserve">
+    <value>플라즈마</value>
+  </data>
+  <data name="WarTaken" xml:space="preserve">
+    <value>점령: {0}</value>
+  </data>
+  <data name="ConflictsAllHidden" xml:space="preserve">
+    <value>있지만 필터에 가려져 있습니다</value>
+  </data>
+  <data name="NothingContested" xml:space="preserve">
+    <value>분쟁 중인 항성계가 없습니다</value>
+  </data>
+  <data name="HighlightOnMap" xml:space="preserve">
+    <value>지도에서 강조</value>
+  </data>
 </root>

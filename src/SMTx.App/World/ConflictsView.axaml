@@ -1,25 +1,203 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<events:EventPanelView xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:events="using:SMTx.App.Events"
              xmlns:world="using:SMTx.App.World"
+             xmlns:app="using:SMTx.App"
+             xmlns:panels="using:SMTx.App.Panels"
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.World.ConflictsView"
              x:DataType="world:ConflictsViewModel">
-  <ScrollViewer>
-    <StackPanel Margin="0,8" Spacing="4">
-      <TextBlock Text="{x:Static res:Strings.Incursions}" FontWeight="SemiBold" Margin="12,4" TextWrapping="Wrap" />
-      <TextBlock Text="{Binding NoIncursions}" Margin="12,0" Opacity="0.7" TextWrapping="Wrap" IsVisible="{Binding NoIncursions, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <world:RowList Name="IncursionList" Items="{Binding Incursions}" />
-      <TextBlock Text="{x:Static res:Strings.Insurgencies}" FontWeight="SemiBold" Margin="12,4" TextWrapping="Wrap" />
-      <TextBlock Text="{Binding NoInsurgencies}" Margin="12,0" Opacity="0.7" TextWrapping="Wrap" IsVisible="{Binding NoInsurgencies, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <world:RowList Name="InsurgencyList" Items="{Binding Insurgencies}" />
-      <TextBlock Text="{x:Static res:Strings.Storms}" FontWeight="SemiBold" Margin="12,4" TextWrapping="Wrap" />
-      <TextBlock Text="{Binding NoStorms}" Margin="12,0" Opacity="0.7" TextWrapping="Wrap" IsVisible="{Binding NoStorms, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <world:RowList Name="StormList" Items="{Binding Storms}" />
-      <TextBlock Text="{x:Static res:Strings.LensWar}" FontWeight="SemiBold" Margin="12,4" TextWrapping="Wrap" />
-      <TextBlock Text="{Binding NoWar}" Margin="12,0" Opacity="0.7" TextWrapping="Wrap" IsVisible="{Binding NoWar, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <world:RowList Name="MilitiaList" Items="{Binding Militias}" />
-      <TextBlock Text="{x:Static res:Strings.WarContested}" Opacity="0.7" Margin="12,4" TextWrapping="Wrap" IsVisible="{Binding Contested.Count}" />
-      <world:RowList Name="ContestedList" Items="{Binding Contested}" />
-    </StackPanel>
-  </ScrollViewer>
-</UserControl>
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries><MergeResourceInclude Source="avares://SMTx.App/World/ConflictRows.axaml" /></ResourceDictionary.MergedDictionaries>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Button.tool.in-row"><Setter Property="MinWidth" Value="32" /><Setter Property="MinHeight" Value="32" /></Style>
+    <Style Selector="Button.tile">
+      <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="CornerRadius" Value="4" />
+      <Setter Property="Padding" Value="8,6" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Button.tile /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteText}" /></Style>
+    <Style Selector="Button.tile:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteHover}" /></Style>
+    <Style Selector="Button.tile:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteSelected}" /></Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="toolbar tabs">
+      <Panel>
+        <!-- One of these two. The code knows whether there is room for all names. -->
+        <Grid Name="Tabs" ColumnDefinitions="*,*,*,*,*">
+          <RadioButton Name="OverviewTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsOverview}" ToolTip.Tip="{x:Static res:Strings.TabOverview}" AutomationProperties.Name="{x:Static res:Strings.TabOverview}">
+            <TextBlock Text="{x:Static res:Strings.TabOverview}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+          <RadioButton Name="IncursionsTab" Grid.Column="1" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsIncursions}" ToolTip.Tip="{x:Static res:Strings.TabIncursions}" AutomationProperties.Name="{x:Static res:Strings.TabIncursions}">
+            <TextBlock Text="{x:Static res:Strings.TabIncursions}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+          <RadioButton Name="InsurgenciesTab" Grid.Column="2" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsInsurgencies}" ToolTip.Tip="{x:Static res:Strings.TabInsurgencies}" AutomationProperties.Name="{x:Static res:Strings.TabInsurgencies}">
+            <TextBlock Text="{x:Static res:Strings.TabInsurgencies}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+          <RadioButton Name="StormsTab" Grid.Column="3" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsStorms}" ToolTip.Tip="{x:Static res:Strings.TabStorms}" AutomationProperties.Name="{x:Static res:Strings.TabStorms}">
+            <TextBlock Text="{x:Static res:Strings.TabStorms}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+          <RadioButton Name="WarTab" Grid.Column="4" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsWar}" ToolTip.Tip="{x:Static res:Strings.LensWar}" AutomationProperties.Name="{x:Static res:Strings.LensWar}">
+            <TextBlock Text="{x:Static res:Strings.LensWar}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+        </Grid>
+        <Panel Name="TabChoice" Margin="6,4,2,4" IsVisible="False">
+            <ComboBox Name="TabBox" Classes="tool" ItemsSource="{Binding Tabs}" SelectedItem="{Binding TabChoice}" ToolTip.Tip="{x:Static res:Strings.ConflictView}" AutomationProperties.Name="{x:Static res:Strings.ConflictView}">
+              <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" x:DataType="x:Object" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+            </ComboBox>
+        </Panel>
+      </Panel>
+    </Border>
+    <Panel>
+      <ScrollViewer Name="OverviewPage" IsVisible="{Binding IsOverview}">
+        <StackPanel>
+          <ItemsControl Name="SummaryTiles" Margin="8" ItemsSource="{Binding Summaries}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="{Binding $parent[world:ConflictsView].TileColumns}" ColumnSpacing="6" RowSpacing="6" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="world:ConflictSummary">
+                <Button Classes="tile" Command="{Binding $parent[world:ConflictsView].((world:ConflictsViewModel)DataContext).OpenCommand}" CommandParameter="{Binding Tab}" ToolTip.Tip="{Binding Summary}" ToolTip.ShowDelay="700" AutomationProperties.Name="{Binding Summary}">
+                  <StackPanel Spacing="2">
+                    <DockPanel HorizontalSpacing="6">
+                      <PathIcon DockPanel.Dock="Left" Classes="event" world:ConflictLook.Class="{Binding Look}" VerticalAlignment="Center" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}" />
+                      <PathIcon DockPanel.Dock="Right" Width="8" Height="8" Foreground="{DynamicResource GraphiteMutedText}" Data="{Binding Source={x:Static panels:Icons.Expand}, Converter={x:Static app:Converters.Icon}}" />
+                      <TextBlock DockPanel.Dock="Right" Classes="title" Text="{Binding Count}" />
+                      <TextBlock Classes="secondary small" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <TextBlock Classes="muted" Text="{Binding Text}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Border Classes="section">
+            <Grid ColumnSpacing="8">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="*" MaxWidth="260" /></Grid.ColumnDefinitions>
+              <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.NearbyConflicts}" TextTrimming="CharacterEllipsis" />
+              <ComboBox Name="AreaBox" Grid.Column="1" IsVisible="{Binding HasPlace}" Classes="tool" ItemsSource="{Binding Areas}" SelectedItem="{Binding Area}" ToolTip.Tip="{x:Static res:Strings.NearbyConflicts}" AutomationProperties.Name="{x:Static res:Strings.NearbyConflicts}">
+              <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" x:DataType="x:Object" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+            </ComboBox>
+            </Grid>
+          </Border>
+          <TextBlock Name="NoPlaceText" Classes="muted" Margin="12,6" Text="{x:Static res:Strings.NearbyNoPlace}" TextWrapping="Wrap" IsVisible="{Binding !HasPlace}" />
+          <TextBlock Classes="secondary" Margin="12" Text="{Binding NoNearby}" TextWrapping="Wrap" IsVisible="{Binding NoNearby, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <world:ConflictList Name="NearbyList" Items="{Binding Nearby}" SelectedSystem="{Binding SelectedSystem}" Actions="{Binding Actions}" NarrowRow="{StaticResource NearbyRow}" AutomationProperties.Name="{Binding TabChoice}" />
+        </StackPanel>
+      </ScrollViewer>
+
+      <DockPanel Name="IncursionsPage" IsVisible="{Binding IsIncursions}">
+        <Border DockPanel.Dock="Top" Classes="section">
+          <DockPanel HorizontalSpacing="8">
+          <ToggleButton Name="IncursionsHighlight" DockPanel.Dock="Right" Classes="tool" IsChecked="{Binding IsHighlighted}" ToolTip.Tip="{x:Static res:Strings.HighlightOnMap}" AutomationProperties.Name="{x:Static res:Strings.HighlightOnMap}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Highlight}, Converter={x:Static app:Converters.Icon}}" />
+          </ToggleButton>
+          <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.TabIncursions}" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+        </Border>
+        <TextBlock DockPanel.Dock="Top" Classes="secondary" Margin="12" Text="{Binding NoIncursions}" TextWrapping="Wrap" IsVisible="{Binding NoIncursions, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <world:ConflictList Name="IncursionsList" Items="{Binding Incursions}" SelectedSystem="{Binding SelectedSystem}" Actions="{Binding Actions}" NarrowRow="{StaticResource IncursionRow}" AutomationProperties.Name="{Binding TabChoice}" />
+      </DockPanel>
+
+      <DockPanel Name="InsurgenciesPage" IsVisible="{Binding IsInsurgencies}">
+        <Border DockPanel.Dock="Top" Classes="section">
+          <DockPanel HorizontalSpacing="8">
+          <ToggleButton Name="InsurgenciesHighlight" DockPanel.Dock="Right" Classes="tool" IsChecked="{Binding IsHighlighted}" ToolTip.Tip="{x:Static res:Strings.HighlightOnMap}" AutomationProperties.Name="{x:Static res:Strings.HighlightOnMap}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Highlight}, Converter={x:Static app:Converters.Icon}}" />
+          </ToggleButton>
+          <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.TabInsurgencies}" TextTrimming="CharacterEllipsis" />
+          </DockPanel>
+        </Border>
+        <TextBlock DockPanel.Dock="Top" Classes="secondary" Margin="12" Text="{Binding NoInsurgencies}" TextWrapping="Wrap" IsVisible="{Binding NoInsurgencies, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <world:ConflictList Name="InsurgenciesList" Items="{Binding Insurgencies}" SelectedSystem="{Binding SelectedSystem}" Actions="{Binding Actions}" NarrowRow="{StaticResource InsurgencyRow}" AutomationProperties.Name="{Binding TabChoice}" />
+      </DockPanel>
+
+      <DockPanel Name="StormsPage" IsVisible="{Binding IsStorms}">
+        <DockPanel DockPanel.Dock="Top" Margin="6,4" HorizontalSpacing="6">
+          <ToggleButton Name="StormsHighlight" DockPanel.Dock="Right" Classes="tool" IsChecked="{Binding IsHighlighted}" ToolTip.Tip="{x:Static res:Strings.HighlightOnMap}" AutomationProperties.Name="{x:Static res:Strings.HighlightOnMap}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Highlight}, Converter={x:Static app:Converters.Icon}}" />
+          </ToggleButton>
+          <Button Name="StormFilterButton" DockPanel.Dock="Right" Classes="tool" Classes.active="{Binding HasStormFilters}" ToolTip.Tip="{x:Static res:Strings.MoreFilters}" AutomationProperties.Name="{x:Static res:Strings.MoreFilters}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Filter}, Converter={x:Static app:Converters.Icon}}" />
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+                <StackPanel Spacing="6" MaxWidth="280">
+                  <TextBlock Classes="muted" Text="{x:Static res:Strings.Region}" />
+                  <ComboBox Name="StormRegionBox" Classes="tool" ItemsSource="{Binding StormRegions}" SelectedItem="{Binding StormRegion}" AutomationProperties.Name="{x:Static res:Strings.Region}" />
+                  <TextBlock Classes="muted" Text="{x:Static res:Strings.ColumnKind}" />
+                  <ComboBox Name="StormKindBox" Classes="tool" ItemsSource="{Binding StormKinds}" SelectedItem="{Binding StormKind}" AutomationProperties.Name="{x:Static res:Strings.ColumnKind}" />
+                  <Button Command="{Binding ClearStormFiltersCommand}" IsEnabled="{Binding HasStormFilters}"><TextBlock Text="{x:Static res:Strings.ClearFilters}" TextWrapping="Wrap" /></Button>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <Grid>
+            <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="260" /></Grid.ColumnDefinitions>
+            <ComboBox Name="StormOrderBox" Classes="tool" ItemsSource="{Binding StormOrders}" SelectedItem="{Binding StormsBy}" ToolTip.Tip="{x:Static res:Strings.SortName}" AutomationProperties.Name="{x:Static res:Strings.SortName}">
+              <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" x:DataType="x:Object" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+        </DockPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="secondary" Margin="12" Text="{Binding NoStorms}" TextWrapping="Wrap" IsVisible="{Binding NoStorms, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <!-- What the selected one does: there are no tooltips on a touch screen. Not in its row, because then others would move under a double click. -->
+        <Border DockPanel.Dock="Bottom" Classes="section" Padding="12,6" IsVisible="{Binding SelectedStorm, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <TextBlock Name="EffectText" Classes="small" Text="{Binding SelectedStorm.Effect}" TextWrapping="Wrap" />
+        </Border>
+        <world:ConflictList Name="StormsList" Items="{Binding Storms}" SelectedSystem="{Binding SelectedSystem}" Actions="{Binding Actions}" NarrowRow="{StaticResource StormRow}" WideRow="{StaticResource StormWideRow}" WideHeader="{StaticResource StormHeader}" AutomationProperties.Name="{Binding TabChoice}" />
+      </DockPanel>
+
+      <ScrollViewer Name="WarPage" IsVisible="{Binding IsWar}">
+        <StackPanel>
+          <Border Classes="section">
+            <DockPanel HorizontalSpacing="8">
+              <ToggleButton Name="WarHighlight" DockPanel.Dock="Right" Classes="tool" IsChecked="{Binding IsHighlighted}" ToolTip.Tip="{x:Static res:Strings.HighlightOnMap}" AutomationProperties.Name="{x:Static res:Strings.HighlightOnMap}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Highlight}, Converter={x:Static app:Converters.Icon}}" />
+          </ToggleButton>
+              <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.LensWar}" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+          </Border>
+          <TextBlock Classes="secondary" Margin="12" Text="{Binding NoWar}" TextWrapping="Wrap" IsVisible="{Binding NoWar, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <ItemsControl Name="MilitiaTiles" ItemsSource="{Binding Militias}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="{Binding $parent[world:ConflictsView].TileColumns}" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="world:MilitiaItem">
+                <Button Classes="row" Command="{Binding Show}" ToolTip.Tip="{Binding Summary}" ToolTip.ShowDelay="700" AutomationProperties.Name="{Binding Summary}" VerticalAlignment="Stretch" VerticalContentAlignment="Stretch">
+                  <Border Classes="edge" Padding="9,5,8,5" BorderBrush="{Binding Colour, Converter={x:Static app:Converters.Brush}}">
+                    <StackPanel Spacing="2">
+                      <TextBlock FontWeight="SemiBold" Text="{Binding Facts.Name}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Classes="small" Text="{Binding Systems}" TextTrimming="CharacterEllipsis" />
+                      <WrapPanel ItemSpacing="8">
+                        <TextBlock Classes="muted" Text="{Binding Frontline}" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="muted" Text="{Binding Taken}" TextTrimming="CharacterEllipsis" />
+                      </WrapPanel>
+                    </StackPanel>
+                  </Border>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <StackPanel IsVisible="{Binding Militias.Count}">
+            <Border Classes="section"><TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.ColumnContested}" TextTrimming="CharacterEllipsis" /></Border>
+            <Grid Margin="6,4" ColumnSpacing="6">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="260" /><ColumnDefinition Width="*" MaxWidth="260" /></Grid.ColumnDefinitions>
+              <ComboBox Name="ContestedOrderBox" Classes="tool" ItemsSource="{Binding ContestedOrders}" SelectedItem="{Binding ContestedBy}" ToolTip.Tip="{x:Static res:Strings.SortName}" AutomationProperties.Name="{x:Static res:Strings.SortName}">
+              <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" x:DataType="x:Object" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+            </ComboBox>
+              <ComboBox Name="FactionBox" Grid.Column="1" Classes="tool" ItemsSource="{Binding Factions}" SelectedItem="{Binding Faction}" ToolTip.Tip="{x:Static res:Strings.Faction}" AutomationProperties.Name="{x:Static res:Strings.Faction}">
+              <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" x:DataType="x:Object" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+            </ComboBox>
+            </Grid>
+            <TextBlock Classes="secondary" Margin="12" Text="{Binding NoContested}" TextWrapping="Wrap" IsVisible="{Binding NoContested, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <world:ConflictList Name="ContestedList" Items="{Binding Contested}" SelectedSystem="{Binding SelectedSystem}" Actions="{Binding Actions}" NarrowRow="{StaticResource ContestedRow}" WideRow="{StaticResource ContestedWideRow}" WideHeader="{StaticResource ContestedHeader}" AutomationProperties.Name="{Binding TabChoice}" />
+          </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</events:EventPanelView>

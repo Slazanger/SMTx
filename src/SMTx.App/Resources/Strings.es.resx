@@ -2814,4 +2814,109 @@
   <data name="NoReports" xml:space="preserve">
     <value>No hay informes sobre este sistema</value>
   </data>
+  <data name="ConflictView" xml:space="preserve">
+    <value>Vista</value>
+  </data>
+  <data name="TabIncursions" xml:space="preserve">
+    <value>Incursiones</value>
+  </data>
+  <data name="TabInsurgencies" xml:space="preserve">
+    <value>Insurgencias</value>
+  </data>
+  <data name="TabStorms" xml:space="preserve">
+    <value>Tormentas</value>
+  </data>
+  <data name="NearbyConflicts" xml:space="preserve">
+    <value>Conflictos cercanos</value>
+  </data>
+  <data name="NearbyAll" xml:space="preserve">
+    <value>Todos los conflictos</value>
+  </data>
+  <data name="NearbyRegion" xml:space="preserve">
+    <value>En la región de mi personaje</value>
+  </data>
+  <data name="NearbyNoPlace" xml:space="preserve">
+    <value>Las distancias necesitan un personaje cuya posición se conozca</value>
+  </data>
+  <data name="NearbyNone" xml:space="preserve">
+    <value>No hay conflictos en esta zona</value>
+  </data>
+  <data name="SortLongestThere" xml:space="preserve">
+    <value>Primero las que llevan más tiempo</value>
+  </data>
+  <data name="SortNewestThere" xml:space="preserve">
+    <value>Primero las más recientes</value>
+  </data>
+  <data name="SortSystem" xml:space="preserve">
+    <value>Por sistema</value>
+  </data>
+  <data name="SortKind" xml:space="preserve">
+    <value>Por tipo</value>
+  </data>
+  <data name="SortMostContested" xml:space="preserve">
+    <value>Primero los más disputados</value>
+  </data>
+  <data name="SortLeastContested" xml:space="preserve">
+    <value>Primero los menos disputados</value>
+  </data>
+  <data name="SortFaction" xml:space="preserve">
+    <value>Por facción</value>
+  </data>
+  <data name="AnyFaction" xml:space="preserve">
+    <value>Todas las facciones</value>
+  </data>
+  <data name="ColumnSystem" xml:space="preserve">
+    <value>Sistema</value>
+  </data>
+  <data name="ColumnKind" xml:space="preserve">
+    <value>Tipo</value>
+  </data>
+  <data name="ColumnThereFor" xml:space="preserve">
+    <value>Lleva allí</value>
+  </data>
+  <data name="ThereForHint" xml:space="preserve">
+    <value>Cuánto tiempo lleva la tormenta en este sistema. Nadie sabe de antemano cuándo se moverá.</value>
+  </data>
+  <data name="ColumnContested" xml:space="preserve">
+    <value>Disputado</value>
+  </data>
+  <data name="Influence" xml:space="preserve">
+    <value>Influencia</value>
+  </data>
+  <data name="Suppression" xml:space="preserve">
+    <value>Supresión</value>
+  </data>
+  <data name="NeededSystems" xml:space="preserve">
+    <value>{0} / {1} sistemas</value>
+  </data>
+  <data name="StagingIn" xml:space="preserve">
+    <value>Base: {0}</value>
+  </data>
+  <data name="BossPresent" xml:space="preserve">
+    <value>Jefe presente</value>
+  </data>
+  <data name="StormNameElectric" xml:space="preserve">
+    <value>Eléctrica</value>
+  </data>
+  <data name="StormNameExotic" xml:space="preserve">
+    <value>Exótica</value>
+  </data>
+  <data name="StormNameGamma" xml:space="preserve">
+    <value>Gamma</value>
+  </data>
+  <data name="StormNamePlasma" xml:space="preserve">
+    <value>Plasma</value>
+  </data>
+  <data name="WarTaken" xml:space="preserve">
+    <value>Tomados: {0}</value>
+  </data>
+  <data name="ConflictsAllHidden" xml:space="preserve">
+    <value>Hay algunos, pero los filtros los ocultan</value>
+  </data>
+  <data name="NothingContested" xml:space="preserve">
+    <value>Ningún sistema está disputado</value>
+  </data>
+  <data name="HighlightOnMap" xml:space="preserve">
+    <value>Resaltar en el mapa</value>
+  </data>
 </root>

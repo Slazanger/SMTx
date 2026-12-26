@@ -96,6 +96,14 @@ public static class WorldText
         _ => Strings.StormPlasma,
     };
 
+    public static string NameOf(StormKind kind) => kind switch
+    {
+        StormKind.Electric => Strings.StormNameElectric,
+        StormKind.Exotic => Strings.StormNameExotic,
+        StormKind.Gamma => Strings.StormNameGamma,
+        _ => Strings.StormNamePlasma,
+    };
+
     public static string Of(HubUpgrade upgrade) => upgrade.IsOnline switch
     {
         true => Strings.Format(Strings.UpgradeOnline, upgrade.FullName),

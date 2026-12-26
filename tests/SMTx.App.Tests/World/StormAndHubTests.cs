@@ -30,7 +30,7 @@ public sealed class StormAndHubTests : IDisposable
 
         var list = app.Panel<ConflictsViewModel>("conflicts");
         list.Appear(true);
-        Assert.Equal(("Tama · The Citadel", Strings.StormPlasma, "there for 1 d 2 h"), (Assert.Single(list.Storms).Title, list.Storms[0].Text, list.Storms[0].Side));
+        Assert.Equal(("Tama", "The Citadel", Strings.StormPlasma, "there for 1 d 2 h"), (Assert.Single(list.Storms).Name, list.Storms[0].Region, list.Storms[0].Effect, list.Storms[0].Since));
         app.Navigation.Select(FakeNewEden.Tama);
         Assert.Contains(app.Panel<DetailsViewModel>("details").News, fact => fact.Label == Strings.Storm && fact.Value.EndsWith(Strings.StormCenter, StringComparison.Ordinal));
 

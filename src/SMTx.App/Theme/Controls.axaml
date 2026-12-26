@@ -376,4 +376,34 @@
   <Style Selector="Border.timer-soon"><Setter Property="BorderBrush" Value="{DynamicResource TimerSoon}" /></Style>
   <Style Selector="Border.timer-imminent"><Setter Property="BorderBrush" Value="{DynamicResource TimerImminent}" /></Style>
   <Style Selector="Border.timer-active"><Setter Property="BorderBrush" Value="{DynamicResource TimerActive}" /></Style>
+
+  <!-- What a conflict is about. ConflictLook.Class sets the class. -->
+  <Style Selector=":is(TemplatedControl).conflict-incursion"><Setter Property="Foreground" Value="{DynamicResource ConflictIncursion}" /></Style>
+  <Style Selector=":is(TemplatedControl).conflict-insurgency"><Setter Property="Foreground" Value="{DynamicResource ConflictInsurgency}" /></Style>
+  <Style Selector=":is(TemplatedControl).conflict-suppression"><Setter Property="Foreground" Value="{DynamicResource ConflictStorm}" /></Style>
+  <Style Selector=":is(TemplatedControl).conflict-storm"><Setter Property="Foreground" Value="{DynamicResource ConflictStorm}" /></Style>
+  <Style Selector=":is(TemplatedControl).conflict-war"><Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" /></Style>
+  <Style Selector=":is(TemplatedControl).storm-electric"><Setter Property="Foreground" Value="{DynamicResource StormElectric}" /></Style>
+  <Style Selector=":is(TemplatedControl).storm-exotic"><Setter Property="Foreground" Value="{DynamicResource StormExotic}" /></Style>
+  <Style Selector=":is(TemplatedControl).storm-gamma"><Setter Property="Foreground" Value="{DynamicResource StormGamma}" /></Style>
+  <Style Selector=":is(TemplatedControl).storm-plasma"><Setter Property="Foreground" Value="{DynamicResource StormPlasma}" /></Style>
+  <Style Selector=":is(TemplatedControl).incursion-established"><Setter Property="Foreground" Value="{DynamicResource TimerUpcoming}" /></Style>
+  <Style Selector=":is(TemplatedControl).incursion-mobilizing"><Setter Property="Foreground" Value="{DynamicResource TimerSoon}" /></Style>
+  <Style Selector=":is(TemplatedControl).incursion-withdrawing"><Setter Property="Foreground" Value="{DynamicResource TimerNormal}" /></Style>
+  <Style Selector="Border.conflict-incursion"><Setter Property="BorderBrush" Value="{DynamicResource ConflictIncursion}" /></Style>
+  <Style Selector="Border.conflict-insurgency"><Setter Property="BorderBrush" Value="{DynamicResource ConflictInsurgency}" /></Style>
+  <Style Selector="Border.conflict-suppression"><Setter Property="BorderBrush" Value="{DynamicResource ConflictStorm}" /></Style>
+  <Style Selector="Border.conflict-storm"><Setter Property="BorderBrush" Value="{DynamicResource ConflictStorm}" /></Style>
+  <Style Selector="Border.conflict-war"><Setter Property="BorderBrush" Value="{DynamicResource GraphiteSecondaryText}" /></Style>
+  <Style Selector="Border.storm-electric"><Setter Property="BorderBrush" Value="{DynamicResource StormElectric}" /></Style>
+  <Style Selector="Border.storm-exotic"><Setter Property="BorderBrush" Value="{DynamicResource StormExotic}" /></Style>
+  <Style Selector="Border.storm-gamma"><Setter Property="BorderBrush" Value="{DynamicResource StormGamma}" /></Style>
+  <Style Selector="Border.storm-plasma"><Setter Property="BorderBrush" Value="{DynamicResource StormPlasma}" /></Style>
+
+  <!-- A link within the text of a row -->
+  <Style Selector="Button.link.inline">
+    <Setter Property="Padding" Value="0,1" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
 </Styles>

@@ -2814,4 +2814,109 @@
   <data name="NoReports" xml:space="preserve">
     <value>Донесений об этой системе нет</value>
   </data>
+  <data name="ConflictView" xml:space="preserve">
+    <value>Раздел</value>
+  </data>
+  <data name="TabIncursions" xml:space="preserve">
+    <value>Вторжения</value>
+  </data>
+  <data name="TabInsurgencies" xml:space="preserve">
+    <value>Мятежи</value>
+  </data>
+  <data name="TabStorms" xml:space="preserve">
+    <value>Штормы</value>
+  </data>
+  <data name="NearbyConflicts" xml:space="preserve">
+    <value>Конфликты поблизости</value>
+  </data>
+  <data name="NearbyAll" xml:space="preserve">
+    <value>Все конфликты</value>
+  </data>
+  <data name="NearbyRegion" xml:space="preserve">
+    <value>В регионе моего персонажа</value>
+  </data>
+  <data name="NearbyNoPlace" xml:space="preserve">
+    <value>Для расстояний нужен персонаж, чьё место известно</value>
+  </data>
+  <data name="NearbyNone" xml:space="preserve">
+    <value>В этой области нет конфликтов</value>
+  </data>
+  <data name="SortLongestThere" xml:space="preserve">
+    <value>Сначала самые давние</value>
+  </data>
+  <data name="SortNewestThere" xml:space="preserve">
+    <value>Сначала самые новые</value>
+  </data>
+  <data name="SortSystem" xml:space="preserve">
+    <value>По системе</value>
+  </data>
+  <data name="SortKind" xml:space="preserve">
+    <value>По типу</value>
+  </data>
+  <data name="SortMostContested" xml:space="preserve">
+    <value>Сначала самые оспариваемые</value>
+  </data>
+  <data name="SortLeastContested" xml:space="preserve">
+    <value>Сначала наименее оспариваемые</value>
+  </data>
+  <data name="SortFaction" xml:space="preserve">
+    <value>По фракции</value>
+  </data>
+  <data name="AnyFaction" xml:space="preserve">
+    <value>Все фракции</value>
+  </data>
+  <data name="ColumnSystem" xml:space="preserve">
+    <value>Система</value>
+  </data>
+  <data name="ColumnKind" xml:space="preserve">
+    <value>Тип</value>
+  </data>
+  <data name="ColumnThereFor" xml:space="preserve">
+    <value>Там уже</value>
+  </data>
+  <data name="ThereForHint" xml:space="preserve">
+    <value>Сколько времени шторм находится в этой системе. Никто не знает заранее, когда он уйдёт.</value>
+  </data>
+  <data name="ColumnContested" xml:space="preserve">
+    <value>Оспорено</value>
+  </data>
+  <data name="Influence" xml:space="preserve">
+    <value>Влияние</value>
+  </data>
+  <data name="Suppression" xml:space="preserve">
+    <value>Подавление</value>
+  </data>
+  <data name="NeededSystems" xml:space="preserve">
+    <value>Систем: {0} / {1}</value>
+  </data>
+  <data name="StagingIn" xml:space="preserve">
+    <value>База: {0}</value>
+  </data>
+  <data name="BossPresent" xml:space="preserve">
+    <value>Босс здесь</value>
+  </data>
+  <data name="StormNameElectric" xml:space="preserve">
+    <value>Электрический</value>
+  </data>
+  <data name="StormNameExotic" xml:space="preserve">
+    <value>Экзотический</value>
+  </data>
+  <data name="StormNameGamma" xml:space="preserve">
+    <value>Гамма</value>
+  </data>
+  <data name="StormNamePlasma" xml:space="preserve">
+    <value>Плазменный</value>
+  </data>
+  <data name="WarTaken" xml:space="preserve">
+    <value>Отбито: {0}</value>
+  </data>
+  <data name="ConflictsAllHidden" xml:space="preserve">
+    <value>Они есть, но фильтры их скрывают</value>
+  </data>
+  <data name="NothingContested" xml:space="preserve">
+    <value>Ни одна система не оспаривается</value>
+  </data>
+  <data name="HighlightOnMap" xml:space="preserve">
+    <value>Выделить на карте</value>
+  </data>
 </root>

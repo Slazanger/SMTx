@@ -1,0 +1,208 @@
+<!-- The rows of the conflicts panel, for ConflictList: narrow ones on a few lines, and wide ones in columns with their header -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:world="using:SMTx.App.World"
+                    xmlns:app="using:SMTx.App"
+                    xmlns:panels="using:SMTx.App.Panels"
+                    xmlns:res="using:SMTx.App.Resources">
+  <!-- Any kind, for the overview -->
+  <DataTemplate x:Key="NearbyRow" x:DataType="world:ConflictItem">
+    <Border Classes="edge" Padding="9,4,8,4" world:ConflictLook.Class="{Binding Look}">
+      <DockPanel HorizontalSpacing="8">
+        <Button DockPanel.Dock="Right" Classes="tool in-row" Command="{Binding Show}" ToolTip.Tip="{x:Static res:Strings.ShowOnMap}" AutomationProperties.Name="{x:Static res:Strings.ShowOnMap}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+          </Button>
+        <TextBlock DockPanel.Dock="Right" Classes="muted distance" VerticalAlignment="Center" Text="{Binding Distance}" IsVisible="{Binding Distance, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <PathIcon DockPanel.Dock="Left" Classes="event" world:ConflictLook.Class="{Binding Look}" VerticalAlignment="Center" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}" AutomationProperties.Name="{Binding Category}" />
+        <StackPanel VerticalAlignment="Center">
+          <WrapPanel ItemSpacing="6">
+            <TextBlock FontWeight="SemiBold" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="secondary small" VerticalAlignment="Center" Text="{Binding Region}" TextTrimming="CharacterEllipsis" />
+          </WrapPanel>
+          <TextBlock Classes="muted" Text="{Binding Status}" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </DataTemplate>
+
+  <DataTemplate x:Key="IncursionRow" x:DataType="world:IncursionItem">
+    <Border Classes="edge" Padding="9,6,8,6" world:ConflictLook.Class="{Binding Look}">
+      <DockPanel HorizontalSpacing="8">
+        <Button DockPanel.Dock="Right" VerticalAlignment="Top" Classes="tool in-row" Command="{Binding Show}" ToolTip.Tip="{x:Static res:Strings.ShowOnMap}" AutomationProperties.Name="{x:Static res:Strings.ShowOnMap}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+          </Button>
+        <StackPanel Spacing="4">
+          <DockPanel HorizontalSpacing="8">
+            <TextBlock DockPanel.Dock="Right" Classes="muted distance" VerticalAlignment="Center" Text="{Binding Distance}" IsVisible="{Binding Distance, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <WrapPanel ItemSpacing="8">
+              <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+              <Button Classes="link inline" Command="{Binding ShowRegion}" IsVisible="{Binding Region, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" ToolTip.Tip="{x:Static res:Strings.ShowRegion}">
+            <TextBlock Text="{Binding Region}" TextTrimming="CharacterEllipsis" />
+          </Button>
+            </WrapPanel>
+          </DockPanel>
+          <WrapPanel ItemSpacing="8" LineSpacing="3">
+            <ContentControl Classes="badge" world:ConflictLook.Class="{Binding StateLook}" Content="{Binding State}" />
+            <ContentControl Classes="badge event-ship-lost" Content="{x:Static res:Strings.BossPresent}" IsVisible="{Binding HasBoss}" />
+            <Button Classes="staging link inline" Command="{Binding ShowStaging}" ToolTip.Tip="{x:Static res:Strings.ShowOnMap}">
+              <TextBlock Text="{Binding Staging}" TextTrimming="CharacterEllipsis" />
+            </Button>
+          </WrapPanel>
+          <DockPanel HorizontalSpacing="8">
+            <TextBlock DockPanel.Dock="Left" Classes="secondary small" VerticalAlignment="Center" Text="{x:Static res:Strings.Influence}" />
+            <TextBlock DockPanel.Dock="Right" Classes="small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding InfluenceText}" />
+            <ProgressBar Classes="share" world:ConflictLook.Class="{Binding Look}" VerticalAlignment="Center" Maximum="1" Value="{Binding Influence, Mode=OneWay}" AutomationProperties.Name="{Binding InfluenceText}" />
+          </DockPanel>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </DataTemplate>
+
+  <DataTemplate x:Key="InsurgencyRow" x:DataType="world:InsurgencyItem">
+    <Border Classes="edge" Padding="9,6,8,6" world:ConflictLook.Class="{Binding Look}">
+      <DockPanel HorizontalSpacing="8">
+        <Button DockPanel.Dock="Right" VerticalAlignment="Top" Classes="tool in-row" Command="{Binding Show}" ToolTip.Tip="{x:Static res:Strings.ShowOnMap}" AutomationProperties.Name="{x:Static res:Strings.ShowOnMap}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+          </Button>
+        <StackPanel Spacing="4">
+          <DockPanel HorizontalSpacing="8">
+            <TextBlock DockPanel.Dock="Right" Classes="muted distance" VerticalAlignment="Center" Text="{Binding Distance}" IsVisible="{Binding Distance, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <WrapPanel ItemSpacing="8">
+              <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Classes="secondary" VerticalAlignment="Center" Text="{Binding Origin}" TextTrimming="CharacterEllipsis" />
+              <Button Classes="link inline" Command="{Binding ShowRegion}" IsVisible="{Binding Region, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" ToolTip.Tip="{x:Static res:Strings.ShowRegion}">
+            <TextBlock Text="{Binding Region}" TextTrimming="CharacterEllipsis" />
+          </Button>
+            </WrapPanel>
+          </DockPanel>
+          <UniformGrid Columns="{Binding $parent[world:ConflictsView].PairColumns}" ColumnSpacing="16" RowSpacing="4">
+            <StackPanel Spacing="3">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock DockPanel.Dock="Right" Classes="small" FontWeight="SemiBold" Text="{Binding Corruption.Text}" />
+                <TextBlock Classes="secondary small" Text="{x:Static res:Strings.LensInsurgency}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+              <ProgressBar Classes="share" world:ConflictLook.Class="conflict-insurgency" VerticalAlignment="Center" Maximum="1" Value="{Binding Corruption.Part, Mode=OneWay}" AutomationProperties.Name="{Binding Corruption.Text}" IsVisible="{Binding Corruption.HasGoal}" />
+            </StackPanel>
+            <StackPanel Spacing="3">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock DockPanel.Dock="Right" Classes="small" FontWeight="SemiBold" Text="{Binding Suppression.Text}" />
+                <TextBlock Classes="secondary small" Text="{x:Static res:Strings.Suppression}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+              <ProgressBar Classes="share" world:ConflictLook.Class="conflict-suppression" VerticalAlignment="Center" Maximum="1" Value="{Binding Suppression.Part, Mode=OneWay}" AutomationProperties.Name="{Binding Suppression.Text}" IsVisible="{Binding Suppression.HasGoal}" />
+            </StackPanel>
+          </UniformGrid>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </DataTemplate>
+
+  <DataTemplate x:Key="StormRow" x:DataType="world:StormItem">
+    <Border Classes="edge" Padding="9,5,8,5" world:ConflictLook.Class="{Binding Look}">
+      <DockPanel HorizontalSpacing="8">
+        <Button DockPanel.Dock="Right" VerticalAlignment="Top" Classes="tool in-row" Command="{Binding Show}" ToolTip.Tip="{x:Static res:Strings.ShowOnMap}" AutomationProperties.Name="{x:Static res:Strings.ShowOnMap}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+          </Button>
+        <StackPanel Spacing="3">
+          <DockPanel HorizontalSpacing="8">
+            <TextBlock DockPanel.Dock="Right" Classes="muted distance" VerticalAlignment="Center" Text="{Binding Distance}" IsVisible="{Binding Distance, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <WrapPanel ItemSpacing="8">
+              <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+              <Button Classes="link inline" Command="{Binding ShowRegion}" IsVisible="{Binding Region, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" ToolTip.Tip="{x:Static res:Strings.ShowRegion}">
+            <TextBlock Text="{Binding Region}" TextTrimming="CharacterEllipsis" />
+          </Button>
+            </WrapPanel>
+          </DockPanel>
+          <WrapPanel ItemSpacing="8" LineSpacing="3">
+            <ContentControl Classes="badge" world:ConflictLook.Class="{Binding Look}" Content="{Binding Kind}" />
+            <TextBlock Classes="secondary small" VerticalAlignment="Center" Text="{Binding Since}" ToolTip.Tip="{x:Static res:Strings.ThereForHint}" />
+          </WrapPanel>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </DataTemplate>
+
+  <DataTemplate x:Key="StormHeader">
+      <Border Classes="section" Padding="12,2">
+        <Grid ColumnDefinitions="3*,3*,3*,2*,40,32" ColumnSpacing="10">
+          <TextBlock Grid.Column="0" Classes="secondary small" VerticalAlignment="Center" Text="{x:Static res:Strings.ColumnSystem}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="1" Classes="secondary small" VerticalAlignment="Center" Text="{x:Static res:Strings.Region}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="2" Classes="secondary small" VerticalAlignment="Center" Text="{x:Static res:Strings.ColumnKind}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="3" Classes="secondary small" VerticalAlignment="Center" Text="{x:Static res:Strings.ColumnThereFor}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{x:Static res:Strings.ThereForHint}" />
+        </Grid>
+      </Border>
+  </DataTemplate>
+
+  <DataTemplate x:Key="StormWideRow" x:DataType="world:StormItem">
+    <Border Classes="edge" Padding="9,1,12,1" world:ConflictLook.Class="{Binding Look}">
+      <Grid ColumnDefinitions="3*,3*,3*,2*,40,32" ColumnSpacing="10">
+        <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+        <Button Grid.Column="1" Classes="link inline" Command="{Binding ShowRegion}" IsVisible="{Binding Region, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" ToolTip.Tip="{x:Static res:Strings.ShowRegion}">
+          <TextBlock Text="{Binding Region}" TextTrimming="CharacterEllipsis" />
+        </Button>
+        <ContentControl Grid.Column="2" Classes="badge" world:ConflictLook.Class="{Binding Look}" Content="{Binding Kind}" />
+        <TextBlock Grid.Column="3" VerticalAlignment="Center" Text="{Binding Length}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="4" Classes="muted distance" VerticalAlignment="Center" Text="{Binding Distance}" IsVisible="{Binding Distance, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Button Grid.Column="5" Classes="tool in-row" Command="{Binding Show}" ToolTip.Tip="{x:Static res:Strings.ShowOnMap}" AutomationProperties.Name="{x:Static res:Strings.ShowOnMap}">
+          <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+        </Button>
+      </Grid>
+    </Border>
+  </DataTemplate>
+
+  <DataTemplate x:Key="ContestedRow" x:DataType="world:ContestedItem">
+    <Border Classes="edge" Padding="9,5,8,5" BorderBrush="{Binding Colour, Converter={x:Static app:Converters.Brush}}">
+      <DockPanel HorizontalSpacing="8">
+        <Button DockPanel.Dock="Right" VerticalAlignment="Top" Classes="tool in-row" Command="{Binding Show}" ToolTip.Tip="{x:Static res:Strings.ShowOnMap}" AutomationProperties.Name="{x:Static res:Strings.ShowOnMap}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+          </Button>
+        <StackPanel Spacing="3">
+          <DockPanel HorizontalSpacing="8">
+            <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" Text="{Binding Percent}" />
+            <WrapPanel ItemSpacing="8">
+              <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+              <ContentControl Classes="badge event-hostile" Content="{x:Static res:Strings.WarVulnerable}" IsVisible="{Binding IsVulnerable}" />
+            </WrapPanel>
+          </DockPanel>
+          <WrapPanel ItemSpacing="8">
+            <TextBlock Classes="secondary small" Text="{Binding Position}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="secondary small" Text="{Binding Faction}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="muted distance" VerticalAlignment="Center" Text="{Binding Distance}" IsVisible="{Binding Distance, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </WrapPanel>
+          <ProgressBar Classes="share" Foreground="{Binding Colour, Converter={x:Static app:Converters.Brush}}" VerticalAlignment="Center" Maximum="1" Value="{Binding Progress, Mode=OneWay}" AutomationProperties.Name="{Binding Percent}" />
+        </StackPanel>
+      </DockPanel>
+    </Border>
+  </DataTemplate>
+
+  <DataTemplate x:Key="ContestedHeader">
+      <Border Classes="section" Padding="12,2">
+        <Grid ColumnDefinitions="3*,3*,3*,3*,40,32" ColumnSpacing="10">
+          <TextBlock Grid.Column="0" Classes="secondary small" VerticalAlignment="Center" Text="{x:Static res:Strings.ColumnSystem}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="1" Classes="secondary small" VerticalAlignment="Center" Text="{x:Static res:Strings.ColumnKind}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="2" Classes="secondary small" VerticalAlignment="Center" Text="{x:Static res:Strings.Faction}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Grid.Column="3" Classes="secondary small" VerticalAlignment="Center" Text="{x:Static res:Strings.ColumnContested}" TextTrimming="CharacterEllipsis" />
+        </Grid>
+      </Border>
+  </DataTemplate>
+
+  <DataTemplate x:Key="ContestedWideRow" x:DataType="world:ContestedItem">
+    <Border Classes="edge" Padding="9,1,12,1" BorderBrush="{Binding Colour, Converter={x:Static app:Converters.Brush}}">
+      <Grid ColumnDefinitions="3*,3*,3*,3*,40,32" ColumnSpacing="10">
+        <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+        <WrapPanel Grid.Column="1" ItemSpacing="6" VerticalAlignment="Center">
+          <TextBlock Classes="secondary" VerticalAlignment="Center" Text="{Binding Position}" TextTrimming="CharacterEllipsis" />
+          <ContentControl Classes="badge event-hostile" Content="{x:Static res:Strings.WarVulnerable}" IsVisible="{Binding IsVulnerable}" />
+        </WrapPanel>
+        <TextBlock Grid.Column="2" Classes="secondary" VerticalAlignment="Center" Text="{Binding Faction}" TextTrimming="CharacterEllipsis" />
+        <Grid Grid.Column="3" ColumnDefinitions="*,2*" ColumnSpacing="8" VerticalAlignment="Center">
+          <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Percent}" />
+          <ProgressBar Classes="share" Grid.Column="1" Foreground="{Binding Colour, Converter={x:Static app:Converters.Brush}}" VerticalAlignment="Center" Maximum="1" Value="{Binding Progress, Mode=OneWay}" AutomationProperties.Name="{Binding Percent}" />
+        </Grid>
+        <TextBlock Grid.Column="4" Classes="muted distance" VerticalAlignment="Center" Text="{Binding Distance}" IsVisible="{Binding Distance, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <Button Grid.Column="5" Classes="tool in-row" Command="{Binding Show}" ToolTip.Tip="{x:Static res:Strings.ShowOnMap}" AutomationProperties.Name="{x:Static res:Strings.ShowOnMap}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+          </Button>
+      </Grid>
+    </Border>
+  </DataTemplate>
+</ResourceDictionary>

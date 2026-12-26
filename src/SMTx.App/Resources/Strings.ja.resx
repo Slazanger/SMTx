@@ -2814,4 +2814,109 @@
   <data name="NoReports" xml:space="preserve">
     <value>このシステムの報告はありません</value>
   </data>
+  <data name="ConflictView" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="TabIncursions" xml:space="preserve">
+    <value>インカージョン</value>
+  </data>
+  <data name="TabInsurgencies" xml:space="preserve">
+    <value>反乱</value>
+  </data>
+  <data name="TabStorms" xml:space="preserve">
+    <value>ストーム</value>
+  </data>
+  <data name="NearbyConflicts" xml:space="preserve">
+    <value>近くの紛争</value>
+  </data>
+  <data name="NearbyAll" xml:space="preserve">
+    <value>すべての紛争</value>
+  </data>
+  <data name="NearbyRegion" xml:space="preserve">
+    <value>キャラクターのいるリージョン</value>
+  </data>
+  <data name="NearbyNoPlace" xml:space="preserve">
+    <value>距離を表示するには、現在地のわかるキャラクターが必要です</value>
+  </data>
+  <data name="NearbyNone" xml:space="preserve">
+    <value>この範囲に紛争はありません</value>
+  </data>
+  <data name="SortLongestThere" xml:space="preserve">
+    <value>滞在の長い順</value>
+  </data>
+  <data name="SortNewestThere" xml:space="preserve">
+    <value>滞在の短い順</value>
+  </data>
+  <data name="SortSystem" xml:space="preserve">
+    <value>システム順</value>
+  </data>
+  <data name="SortKind" xml:space="preserve">
+    <value>種類順</value>
+  </data>
+  <data name="SortMostContested" xml:space="preserve">
+    <value>争奪度の高い順</value>
+  </data>
+  <data name="SortLeastContested" xml:space="preserve">
+    <value>争奪度の低い順</value>
+  </data>
+  <data name="SortFaction" xml:space="preserve">
+    <value>勢力順</value>
+  </data>
+  <data name="AnyFaction" xml:space="preserve">
+    <value>すべての勢力</value>
+  </data>
+  <data name="ColumnSystem" xml:space="preserve">
+    <value>システム</value>
+  </data>
+  <data name="ColumnKind" xml:space="preserve">
+    <value>種類</value>
+  </data>
+  <data name="ColumnThereFor" xml:space="preserve">
+    <value>滞在時間</value>
+  </data>
+  <data name="ThereForHint" xml:space="preserve">
+    <value>ストームがこのシステムに留まっている時間です。いつ移動するかは事前にはわかりません。</value>
+  </data>
+  <data name="ColumnContested" xml:space="preserve">
+    <value>争奪度</value>
+  </data>
+  <data name="Influence" xml:space="preserve">
+    <value>影響度</value>
+  </data>
+  <data name="Suppression" xml:space="preserve">
+    <value>鎮圧</value>
+  </data>
+  <data name="NeededSystems" xml:space="preserve">
+    <value>{0} / {1} システム</value>
+  </data>
+  <data name="StagingIn" xml:space="preserve">
+    <value>拠点: {0}</value>
+  </data>
+  <data name="BossPresent" xml:space="preserve">
+    <value>ボス出現中</value>
+  </data>
+  <data name="StormNameElectric" xml:space="preserve">
+    <value>電気</value>
+  </data>
+  <data name="StormNameExotic" xml:space="preserve">
+    <value>エキゾチック</value>
+  </data>
+  <data name="StormNameGamma" xml:space="preserve">
+    <value>ガンマ</value>
+  </data>
+  <data name="StormNamePlasma" xml:space="preserve">
+    <value>プラズマ</value>
+  </data>
+  <data name="WarTaken" xml:space="preserve">
+    <value>奪取: {0}</value>
+  </data>
+  <data name="ConflictsAllHidden" xml:space="preserve">
+    <value>ありますが、フィルターで非表示になっています</value>
+  </data>
+  <data name="NothingContested" xml:space="preserve">
+    <value>争奪中のシステムはありません</value>
+  </data>
+  <data name="HighlightOnMap" xml:space="preserve">
+    <value>マップで強調表示</value>
+  </data>
 </root>

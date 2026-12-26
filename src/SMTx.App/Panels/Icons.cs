@@ -67,6 +67,11 @@ public static class Icons
     public const string Copy = "M3 2 H15 V6 H13 V4 H5 V15 H7 V17 H3 Z M9 8 H21 V22 H9 Z M11 10 V20 H19 V10 Z";
     public const string Cross = SourceUnavailable;
 
+    // Kinds of conflicts. Insurgents have a torn flag, a storm its spiral arms.
+    public const string Incursion = "M12 1 L15 9 L23 12 L15 15 L12 23 L9 15 L1 12 L9 9 Z M12 9 A3 3 0 1 0 12.01 9 Z";
+    public const string Insurgency = "M4 2 H6 V3 H21 L18 6.5 L21 10 L17 12 L20 15 H6 V22 H4 Z";
+    public const string Storm = "M12 9 A3 3 0 1 1 11.99 9 Z M12 2 C18 2 22 6.5 22 12 H19.5 C19.5 8 16.5 5 12 5 C9.5 5 7.5 6 6 7.5 L4.2 5.7 C6 3.5 8.8 2 12 2 Z M12 22 C6 22 2 17.5 2 12 H4.5 C4.5 16 7.5 19 12 19 C14.5 19 16.5 18 18 16.5 L19.8 18.3 C18 20.5 15.2 22 12 22 Z";
+
     // A filled disc, a pause sign, a cross and a ring.
     public const string SourceLive = "M12 2 A10 10 0 1 1 11.99 2 Z";
     public const string SourceStale = "M4 3 H10 V21 H4 Z M14 3 H20 V21 H14 Z";

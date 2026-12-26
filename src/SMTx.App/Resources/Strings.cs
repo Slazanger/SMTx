@@ -1871,6 +1871,76 @@ public static class Strings
 
     public static string NoReports => Get();
 
+    public static string ConflictView => Get();
+
+    public static string TabIncursions => Get();
+
+    public static string TabInsurgencies => Get();
+
+    public static string TabStorms => Get();
+
+    public static string NearbyConflicts => Get();
+
+    public static string NearbyAll => Get();
+
+    public static string NearbyRegion => Get();
+
+    public static string NearbyNoPlace => Get();
+
+    public static string NearbyNone => Get();
+
+    public static string SortLongestThere => Get();
+
+    public static string SortNewestThere => Get();
+
+    public static string SortSystem => Get();
+
+    public static string SortKind => Get();
+
+    public static string SortMostContested => Get();
+
+    public static string SortLeastContested => Get();
+
+    public static string SortFaction => Get();
+
+    public static string AnyFaction => Get();
+
+    public static string ColumnSystem => Get();
+
+    public static string ColumnKind => Get();
+
+    public static string ColumnThereFor => Get();
+
+    public static string ThereForHint => Get();
+
+    public static string ColumnContested => Get();
+
+    public static string Influence => Get();
+
+    public static string Suppression => Get();
+
+    public static string NeededSystems => Get();
+
+    public static string StagingIn => Get();
+
+    public static string BossPresent => Get();
+
+    public static string StormNameElectric => Get();
+
+    public static string StormNameExotic => Get();
+
+    public static string StormNameGamma => Get();
+
+    public static string StormNamePlasma => Get();
+
+    public static string WarTaken => Get();
+
+    public static string ConflictsAllHidden => Get();
+
+    public static string NothingContested => Get();
+
+    public static string HighlightOnMap => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 
