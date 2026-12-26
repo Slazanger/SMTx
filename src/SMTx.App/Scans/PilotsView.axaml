@@ -20,6 +20,7 @@
 
       <StackPanel Name="PilotPart" Spacing="8" IsVisible="{Binding PilotsTitle, Converter={x:Static ObjectConverters.IsNotNull}}">
         <TextBlock Name="PilotsTitle" Text="{Binding PilotsTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+        <TextBlock Name="WhoseText" Text="{Binding Whose}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding Whose, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <world:RowList Name="GroupList" Items="{Binding Groups}" />
         <Button Name="LookUpButton" Command="{Binding LookUpCommand}" IsVisible="{Binding CanLookUp}"><TextBlock Text="{Binding LookUpText}" TextWrapping="Wrap" /></Button>
         <WrapPanel ItemSpacing="8" LineSpacing="4" IsVisible="{Binding IsLooking}">

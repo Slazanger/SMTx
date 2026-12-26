@@ -2367,6 +2367,12 @@
   <data name="SwitchTo" xml:space="preserve">
     <value>Switch to {0}</value>
   </data>
+  <data name="StandingsOf" xml:space="preserve">
+    <value>Standings of {0}</value>
+  </data>
+  <data name="StandingsUnknown" xml:space="preserve">
+    <value>{0} is not signed in, so their standings are not known</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>Unpin the active character</value>
   </data>

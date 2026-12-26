@@ -77,6 +77,7 @@
       <Button Name="OwnerButton" Command="{Binding ShowAllOwnersCommand}" ToolTip.Tip="{x:Static res:Strings.AllOwners}" IsVisible="{Binding PickedOwner, Converter={x:Static ObjectConverters.IsNotNull}}">
         <TextBlock Text="{Binding PickedOwner}" TextWrapping="Wrap" />
       </Button>
+      <TextBlock Name="WhoseText" Text="{Binding Whose}" Opacity="0.8" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding Whose, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Name="ProblemText" Text="{Binding Problem}" Opacity="0.8" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Name="RegionText" Text="{Binding #Map.RegionName}" FontWeight="SemiBold" VerticalAlignment="Center" />
     </WrapPanel>

@@ -24,6 +24,7 @@ public sealed partial class PilotsViewModel : PanelViewModel
 
     private readonly ScanService _scans;
     private readonly WorldData _world;
+    private readonly Situation _situation;
     private readonly MapWorkspace _maps;
     private readonly SettingsService _settings;
     private readonly PilotText _text;
@@ -36,7 +37,7 @@ public sealed partial class PilotsViewModel : PanelViewModel
     public PilotsViewModel(string id, ScanService scans, LiveData live, WorldData world, Situation situation, MapWorkspace maps, SettingsService settings, ISystemServices services)
         : base(id)
     {
-        (_scans, _world, _maps, _settings, _text) = (scans, world, maps, settings, new PilotText(scans, world, maps, services));
+        (_scans, _world, _situation, _maps, _settings, _text) = (scans, world, situation, maps, settings, new PilotText(scans, world, maps, services));
         scans.Changed += Refresh;
         world.Changed += OnWorldChanged;
         situation.StandingsChanged += Refresh;
@@ -82,6 +83,10 @@ public sealed partial class PilotsViewModel : PanelViewModel
     /// <summary>Null without a list.</summary>
     [ObservableProperty]
     public partial string? PilotsTitle { get; private set; }
+
+    /// <summary>Whose standings these are. Null if there is only one character.</summary>
+    [ObservableProperty]
+    public partial string? Whose { get; private set; }
 
     [ObservableProperty]
     public partial IReadOnlyList<Row> Groups { get; private set; } = [];
@@ -224,6 +229,7 @@ public sealed partial class PilotsViewModel : PanelViewModel
 
         var all = pasted.Found?.Pilots ?? [];
         PilotsTitle = $"{Strings.Format(Strings.PilotsTitle, pasted.Names.Length)} · {WorldText.Eve(pasted.Time)}";
+        Whose = WorldText.Whose(_situation, _scans.Judge);
         Groups = [.. all.GroupBy(KeyOf).OrderByDescending(group => group.Count()).Take(MostGroups).Select(Make)];
         Filter = _only is { } only ? _text.NameOf(only) : null;
 

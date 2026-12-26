@@ -58,7 +58,7 @@ public sealed partial class RegionLink(RegionItem a, RegionItem b) : ObservableO
 }
 
 /// <summary>All regions as boxes with lines between those that a gate joins. Leads to the map.</summary>
-public sealed class RegionsViewModel : PanelViewModel
+public sealed partial class RegionsViewModel : PanelViewModel
 {
     /// <summary>Less than this is not worth a colour.</summary>
     private const double Least = 0.55;
@@ -121,6 +121,10 @@ public sealed class RegionsViewModel : PanelViewModel
         _ => null,
     };
 
+    /// <summary>Whose standings these are. Null if there is only one character.</summary>
+    [ObservableProperty]
+    public partial string? Whose { get; private set; }
+
     public IReadOnlyList<RegionItem> Items { get; }
 
     public IReadOnlyList<RegionLink> Links { get; }
@@ -139,6 +143,7 @@ public sealed class RegionsViewModel : PanelViewModel
             return;
         }
 
+        Whose = WorldText.Whose(_situation);
         var sums = new Dictionary<RegionId, double>();
         if (_situation.Standings is { } standings)
         {

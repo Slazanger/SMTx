@@ -5,6 +5,7 @@ using SMTx.App.Settings;
 using SMTx.App.World;
 using SMTx.Core.Characters;
 using SMTx.Map;
+using SMTx.Eve.SignIn;
 using SMTx.Tests.Shared;
 
 namespace SMTx.App.Tests.World;
@@ -30,6 +31,8 @@ public sealed partial class LongSessionTests(ITestOutputHelper output)
             web.Put($"/characters/{character.Id}/location", _ => FakeWeb.Answer($$"""{"solar_system_id":{{(app!.Time.GetUtcNow().Minute % 2 == 0 ? FakeNewEden.Jita : FakeNewEden.Perimeter).Value}}}"""));
         }
 
+        eve.Allowed = $"""["{FakeSso.Location}","{FakeSso.Online}","{string.Join("\",\"", Scopes.Standings)}"]""";
+        web.Put("/contacts", "[]");
         web.Put("/characters/affiliation", """[{"character_id":90000001,"corporation_id":98000001,"alliance_id":99000001}]""");
         var times = new List<(DateTimeOffset Time, string Address)>();
         eve.Know([.. saved.Select(character => ($"r{character.Id}", character.Id, character.Name))]);

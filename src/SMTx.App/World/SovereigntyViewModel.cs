@@ -73,6 +73,10 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
     [NotifyPropertyChangedFor(nameof(HasOwners))]
     public partial IReadOnlyList<Row> Owners { get; private set; } = [];
 
+    /// <summary>Whose standings these are. Null if there is only one character.</summary>
+    [ObservableProperty]
+    public partial string? Whose { get; private set; }
+
     public bool HasOwners => Owners.Count > 0;
 
     [ObservableProperty]
@@ -97,7 +101,7 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
 
     protected override void OnShown() => Refresh();
 
-    protected override IDisposable? Lease() => _world.Use(WorldParts.Campaigns | WorldParts.Sovereignty);
+    protected override IDisposable? Lease() => _world.Use(WorldParts.Campaigns | WorldParts.Sovereignty | WorldParts.Standings);
 
     private void Refresh()
     {
@@ -113,6 +117,7 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
         Items = [.. all.Where(campaign => !IsRegionOnly || _region is not { } region || _maps.Data.Find(campaign.System)?.Region == region).OrderBy(campaign => campaign.Start).ThenBy(campaign => campaign.Id).Select(campaign => Make(campaign, now))];
         Empty = Items.Count > 0 ? null : !_world.HasInternet ? Strings.LensNoInternet : _world.Campaigns is null ? Strings.LensWaiting : all.IsEmpty ? Strings.NoCampaigns : Strings.FightsElsewhere;
         OwnersTitle = _region is { } shown ? Strings.Format(Strings.OwnersOf, _maps.Data[shown].Name.In(_maps.Language)) : "";
+        Whose = WorldText.Whose(_situation);
         Owners = _region is not { } held ? []
             : [
                 .. (_world.Sovereignty?.Claims.Values ?? []).Where(claim => (claim.Alliance is not null || claim.Faction is not null) && _maps.Data.Find(claim.System)?.Region == held)
@@ -126,9 +131,10 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
         var first = claims.OrderByDescending(claim => claim.IsCapital).ThenBy(claim => _maps.Name(claim.System), StringComparer.Ordinal).First();
         string name = WorldText.Owner(first, _maps, _world) ?? Strings.UnknownName;
         string? ticker = first.Alliance is { } id ? _world.TickerOf(id) : null;
-        var standing = Standings.LevelOf(first.Alliance is null ? null : _situation.Standings?.Of(first.Alliance, null));
+        string own = first.Alliance is not null && _situation.Standings is { } standings ? $"{Strings.GroundStandings}: {WorldText.Of(Standings.LevelOf(standings.Of(first.Alliance, null)))}" : "";
+        string others = first.Alliance is null ? "" : WorldText.Disagreeing(_situation, first.Alliance, null);
         return new Row(
-            ticker is null ? name : $"[{ticker}] {name}", first.Alliance is not null && _situation.Standings is not null ? $"{Strings.GroundStandings}: {WorldText.Of(standing)}" : "",
+            ticker is null ? name : $"[{ticker}] {name}", string.Join('\n', new[] { own, others }.Where(text => text.Length > 0)),
             LensColours.OfOwner(first.Alliance?.Value ?? first.Faction!.Value.Value), new RelayCommand(() => _navigation.ShowSystem(first.System)), Strings.Format(Strings.SystemCount, claims.Count),
             first.Alliance is null ? null : Strings.OpenZKillboard,
             first.Alliance is { } alliance ? new AsyncRelayCommand(() => _services.OpenAsync(new Uri($"https://zkillboard.com/alliance/{alliance.Value}/"))) : null,

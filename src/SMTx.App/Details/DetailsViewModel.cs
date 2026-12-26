@@ -14,6 +14,7 @@ using SMTx.App.World;
 using SMTx.Core.Maps;
 using SMTx.Core.Organisations;
 using SMTx.Core.Scans;
+using SMTx.Core.Sovereignty;
 using SMTx.Map;
 
 namespace SMTx.App.Details;
@@ -229,9 +230,25 @@ public sealed partial class DetailsViewModel : PanelViewModel
     }
 
     protected override IDisposable? Lease() =>
-        _world.Use(WorldParts.Activity | WorldParts.Sovereignty | WorldParts.Campaigns | WorldParts.War | WorldParts.Incursions | WorldParts.Insurgencies | WorldParts.Storms);
+        _world.Use(WorldParts.Activity | WorldParts.Sovereignty | WorldParts.Campaigns | WorldParts.War | WorldParts.Incursions | WorldParts.Insurgencies | WorldParts.Storms | WorldParts.Standings);
 
     protected override void OnShown() => OnPropertyChanged(string.Empty);
+
+    /// <summary>What the active character thinks of the owner, and a line for each character who thinks otherwise. Empty if nobody is known to think anything.</summary>
+    private string StandingsOf(SystemClaim claim)
+    {
+        var lines = new List<string>();
+        if (_situation.Standings is { } own)
+        {
+            string text = Say(own.Of(claim.Alliance, claim.Corporation));
+            lines.Add(_situation.HasSeveral ? $"{_situation.Judge}: {text}" : text);
+        }
+
+        lines.AddRange(_situation.Disagreeing(claim.Alliance, claim.Corporation).Select(other => $"{other.Name}: {Say(other.Standing)}"));
+        return string.Join('\n', lines);
+
+        static string Say(double? standing) => $"{WorldText.Of(Standings.LevelOf(standing))}{(standing is { } value ? $" ({value.ToString("+0.#;−0.#;0", Strings.Culture)})" : "")}";
+    }
 
     private IEnumerable<Fact> NewsOf(SolarSystem system)
     {
@@ -275,10 +292,9 @@ public sealed partial class DetailsViewModel : PanelViewModel
                 yield return new(Strings.GroundOwner, owner + (claim.IsCapital ? $"\n{Strings.OwnerCapital}" : ""));
             }
 
-            if (claim.Alliance is not null && _situation.Standings is { } standings)
+            if (claim.Alliance is not null && StandingsOf(claim) is { Length: > 0 } standings)
             {
-                double? standing = standings.Of(claim.Alliance, claim.Corporation);
-                yield return new(Strings.GroundStandings, $"{WorldText.Of(Standings.LevelOf(standing))}{(standing is { } value ? $" ({value.ToString("+0.#;−0.#;0", Strings.Culture)})" : "")}");
+                yield return new(Strings.GroundStandings, standings);
             }
 
             if (claim.Defence is { } defence)

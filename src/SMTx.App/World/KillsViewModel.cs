@@ -88,6 +88,10 @@ public sealed partial class KillsViewModel : PanelViewModel
     [ObservableProperty]
     public partial IReadOnlyList<Row> Items { get; private set; } = [];
 
+    /// <summary>Whose standings these are. Null if there is only one character, or nothing to see.</summary>
+    [ObservableProperty]
+    public partial string? Whose { get; private set; }
+
     /// <summary>Why there is nothing to see. Null if there is something.</summary>
     [ObservableProperty]
     public partial string? Empty { get; private set; }
@@ -144,6 +148,8 @@ public sealed partial class KillsViewModel : PanelViewModel
 
     protected override void OnShown() => Refresh();
 
+    protected override IDisposable? Lease() => _world.Use(WorldParts.Standings);
+
     private void Change(WorldSettings settings)
     {
         if (settings != Settings)
@@ -166,6 +172,7 @@ public sealed partial class KillsViewModel : PanelViewModel
         var picture = _situation.Kills;
         Guesses = [.. picture.Camps.Where(camp => IsInScope(camp.System)).Select(Make), .. picture.Gangs.Where(gang => IsInScope(gang.System)).Select(Make)];
         Items = [.. picture.Kills.Where(kill => (Settings.Pods || !kill.IsPod) && IsInScope(kill.System)).Take(Most).Select(Make)];
+        Whose = Items.Count > 0 ? WorldText.Whose(_situation) : null;
         Empty = Items.Count > 0 ? null
             : !_world.HasInternet ? Strings.LensNoInternet
             : !Settings.Kills ? Strings.KillsOff

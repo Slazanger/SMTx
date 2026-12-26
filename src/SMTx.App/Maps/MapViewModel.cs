@@ -28,13 +28,14 @@ public sealed partial class MapViewModel : PanelViewModel
     private readonly MapWorkspace _maps;
     private readonly WorldData _world;
     private readonly SettingsService _settings;
+    private readonly Situation _situation;
     private readonly Lenses _lenses;
     private DateTimeOffset _looked;
 
     public MapViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, Situation situation, SystemActions actions, SettingsService settings, bool canFollow)
         : base(id)
     {
-        (_maps, _world, _settings, _lenses) = (maps, world, settings, new Lenses(maps, world, situation));
+        (_maps, _world, _settings, _situation, _lenses) = (maps, world, settings, situation, new Lenses(maps, world, situation));
         Actions = actions;
         CanFollow = canFollow;
         Navigator = maps.Map(id);
@@ -233,6 +234,9 @@ public sealed partial class MapViewModel : PanelViewModel
 
     private static readonly string[] InLegend = ["gate", "constellationGate", "regionGate", "hostile", "clear", "character", "fleet", "kill", "route", "bridge", "wormhole", "reach", "dangerZone"];
 
+    /// <summary>Whose standings the ground shows. Null if it shows none, or if there is only one character.</summary>
+    public string? Whose => Look.Ground == GroundKind.Standings && Problem is null ? WorldText.Whose(_situation) : null;
+
     /// <summary>Why something that was chosen is not there. Null if everything is.</summary>
     public string? Problem => _lenses.Problem(Look);
 
@@ -288,6 +292,7 @@ public sealed partial class MapViewModel : PanelViewModel
         _looked = _world.Now;
         Navigator.Lens = _lenses.Make(Look, Navigator.Lens);
         OnPropertyChanged(nameof(Problem));
+        OnPropertyChanged(nameof(Whose));
         OnPropertyChanged(nameof(PickedOwner));
     }
 

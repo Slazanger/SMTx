@@ -347,7 +347,7 @@ public sealed class SignInService : IDisposable
         }
     }
 
-    /// <summary>Contacts are asked for the active character only, and only while a map shows standings. Fleets are asked for all who are in the game, because the boss can be any of them.</summary>
+    /// <summary>Contacts are asked for while something shows standings, for everybody, because characters can disagree. Fleets are asked for all who are in the game, because the boss can be any of them.</summary>
     private void Refresh()
     {
         if (_disposed)
@@ -360,7 +360,7 @@ public sealed class SignInService : IDisposable
         bool fleet = (_settings.Current.Fleet ?? new()).OnMap || _world.IsUsed(WorldParts.Fleet);
         foreach (var character in _characters.Values)
         {
-            character.Feed?.Standings.Want(wanted && character == active && !character.IsLost);
+            character.Feed?.Standings.Want(wanted && !character.IsLost);
             character.Feed?.Fleet.Want(fleet && !character.IsLost && character.Feed.Presence.Value is { IsOnline: true } && character.Feed.Session.Allowed?.Contains(Scopes.Fleet) == true);
         }
 
@@ -368,8 +368,10 @@ public sealed class SignInService : IDisposable
         var fleets = _characters.Values.Where(character => character.Feed?.Fleet is { Status.State: not SourceState.Off, Last: { } last } && _time.GetUtcNow() - last.Time <= FleetHolds)
             .OrderByDescending(character => character.Feed!.Fleet.Value!.State == FleetState.Boss).ThenByDescending(character => character == active);
         Fleet = fleets.FirstOrDefault()?.Feed!.Fleet.Value;
-        _situation.HasSignedIn = active is { IsLost: false };
-        _situation.Standings = active is { IsLost: false } ? active.Feed?.Standings.Value : null;
+        _situation.Take(_live.Active, [.. _characters.Values.Where(character => !character.IsLost).Select(Opinion)], _live.Characters.Length > 1);
+
+        static Opinion Opinion(SignedIn character) =>
+            new(character.Name, character.Feed?.Standings.Value, character.Feed?.Session.Allowed is not { } allowed || Scopes.Standings.Any(allowed.Contains));
     }
 
     private async Task SaveAsync(SignedIn character, string token)

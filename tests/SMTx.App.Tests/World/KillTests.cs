@@ -155,7 +155,7 @@ public sealed class KillTests
         kills.Appear(true);
         _web.Kill(app, 1000, FakeNewEden.Jita);
         app.Time.Advance(10);
-        app.Situation.Standings = new(new(new(98000009), null), [new(99000001, -10)], [], []);
+        app.Situation.Take("Example", [new("Example", new(new(new(98000009), null), [new(99000001, -10)], [], []))], false);
         Assert.Equal(LensColours.OfStanding(-2), kills.Items[0].Colour);
         Assert.Contains($"(Example Alliance) · Standings: {Strings.StandingTerrible}", kills.Items[0].Text, StringComparison.Ordinal);
     }
@@ -170,7 +170,7 @@ public sealed class KillTests
         Assert.False(panel.HasOwners);
         app.Maps.Map("map").Resize(new(800, 600));
         app.Maps.Map("map").ShowRegion(app.Maps.Data[FakeNewEden.Claimed].Region, animate: false);
-        app.Situation.Standings = new(new(new(98000009), new(99000001)), [], [], []);
+        app.Situation.Take("Example", [new("Example", new(new(new(98000009), new(99000001)), [], [], []))], false);
         app.Time.Advance(3);
 
         Assert.Equal(("Who holds Delve", 2), (panel.OwnersTitle, panel.Owners.Count));

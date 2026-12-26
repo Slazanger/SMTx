@@ -91,7 +91,7 @@ public sealed class LensTests
         Assert.Equal(Strings.LensNeedsSignIn, map.Problem);
         Assert.Empty(map.Navigator.Lens.Ground);
 
-        app.Situation.Standings = new Standings(new Affiliation(new(98000009), new AllianceId(99000001)), [], [new Contact(99000002, -10)], []);
+        app.Situation.Take("Example", [new("Example", new Standings(new Affiliation(new(98000009), new AllianceId(99000001)), [], [new Contact(99000002, -10)], []))], false);
         Assert.Null(map.Problem);
         Assert.Equal([LensColours.OfStanding(2), LensColours.OfStanding(-2)], new[] { FakeNewEden.Claimed, FakeNewEden.Next }.Select(system => map.Navigator.Lens.Ground.Single(mark => mark.System == system).Colour.WithAlpha(255)));
     }
@@ -106,7 +106,7 @@ public sealed class LensTests
         Assert.All(regions.Items, region => Assert.Equal(region.Faction, region.Detail));
 
         // One system of many is no opinion.
-        app.Situation.Standings = new(new(new(98000009), null), [new(99000001, 10)], [], []);
+        app.Situation.Take("Example", [new("Example", new(new(new(98000009), null), [new(99000001, 10)], [], []))], false);
         Assert.All(regions.Items, region => Assert.Null(region.Standing));
 
         var delve = app.Maps.Data[FakeNewEden.Claimed].Region;

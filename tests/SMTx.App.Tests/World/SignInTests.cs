@@ -1,12 +1,19 @@
 using System.Net.Sockets;
 using System.Text;
 using SMTx.App.Characters;
+using SMTx.App.Details;
 using SMTx.App.Live;
 using SMTx.App.Maps;
+using SMTx.App.Regions;
 using SMTx.App.Resources;
+using SMTx.App.Scans;
 using SMTx.App.Settings;
 using SMTx.App.Tests.Live;
+using SMTx.App.World;
 using SMTx.Core.Characters;
+using SMTx.Core.Organisations;
+using SMTx.Core.Scans;
+using SMTx.Eve.SignIn;
 using SMTx.Map;
 using SMTx.Tests.Shared;
 
@@ -83,6 +90,111 @@ public sealed class SignInTests
         app.Live.Activate(Other);
         app.Time.Advance(2);
         Assert.Equal(FakeNewEden.Next, map.Navigator.Lens.Ground.MaxBy(mark => mark.Colour.Alpha).System);
+    }
+
+    [Fact]
+    public void Panels_say_whose_standings_they_show_and_the_details_who_disagrees()
+    {
+        Affiliate();
+        var app = Start(allowed: Scopes.Contacts);
+        app.Navigation.Select(FakeNewEden.Next);
+        var map = app.Panel<MapViewModel>("map");
+        map.Appear(true);
+        map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.Standings);
+        var details = app.Panel<DetailsViewModel>("details");
+        var regions = app.Panel<RegionsViewModel>("regions");
+        details.Appear(true);
+        regions.Appear(true);
+        app.Time.Advance(4);
+
+        Assert.All(new[] { map.Whose, regions.Whose }, whose => Assert.Equal($"Standings of {Pilot}", whose));
+        Assert.Equal($"{Pilot}: Terrible (−10)\n{Other}: Excellent (+10)", Standings());
+        app.Maps.Map("map").Resize(new(800, 600));
+        app.Maps.Map("map").ShowRegion(app.Maps.Data[FakeNewEden.Next].Region, animate: false);
+        var owners = app.Panel<SovereigntyViewModel>("sovereignty");
+        owners.Appear(true);
+        Assert.Equal($"Standings of {Pilot}", owners.Whose);
+        Assert.Contains(owners.Owners, owner => owner.Text == $"Standings: Terrible\n{Other}: Excellent");
+        app.Live.Activate(Other);
+        Assert.Equal($"{Other}: Excellent (+10)\n{Pilot}: Terrible (−10)", Standings());
+        Assert.All(new[] { map.Whose, regions.Whose }, whose => Assert.Equal($"Standings of {Other}", whose));
+
+        // They agree about nobody they know.
+        app.Situation.Take(Pilot, [.. app.Situation.Opinions.Where(opinion => opinion.Name == Pilot)], false);
+        Assert.Equal(("Terrible (−10)", null), (Standings(), map.Whose));
+
+        string Standings() => details.News.Single(fact => fact.Label == Strings.GroundStandings).Value;
+    }
+
+    [Fact]
+    public void Without_contacts_nobody_seems_to_be_neutral()
+    {
+        Affiliate();
+        var app = Start(allowed: Scopes.Contacts);
+        var known = new Standings(new(new(98000009), null), [new(99000002, -10)], [], []);
+        var stranger = new Standings(new(new(98000008), null), [], [], []);
+        app.Situation.Take(Pilot, [new(Pilot, known), new(Other, stranger, KnowsContacts: false)], true);
+        Assert.Empty(app.Situation.Disagreeing(new(99000002), null));
+        app.Situation.Take(Pilot, [new(Pilot, known), new(Other, stranger)], true);
+        Assert.Equal([(Other, null)], app.Situation.Disagreeing(new(99000002), null));
+        Assert.Empty(app.Situation.Disagreeing(new(99000001), null)); // neutral for both
+    }
+
+    [Fact]
+    public void An_active_character_that_is_not_signed_in_borrows_no_standings()
+    {
+        Affiliate();
+        var app = Start(logs: true, out var session, characters: [new(FakeLogs.OtherId, Other, FakeSso.Client)], known: [("refresh-1", FakeLogs.OtherId, Other)], allowed: Scopes.Contacts);
+        using (session)
+        {
+            app.Live.Activate(Pilot);
+            app.Navigation.Select(FakeNewEden.Next);
+            var map = app.Panel<MapViewModel>("map");
+            map.Appear(true);
+            map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.Standings);
+            var details = app.Panel<DetailsViewModel>("details");
+            details.Appear(true);
+            app.Time.Advance(4);
+            Assert.Equal(Pilot, app.Live.Active);
+            Assert.Equal(($"{Pilot} is not signed in, so their standings are not known", null), (map.Problem, map.Whose));
+            Assert.Empty(map.Navigator.Lens.Ground);
+            Assert.Equal($"{Other}: Excellent (+10)", details.News.Single(fact => fact.Label == Strings.GroundStandings).Value);
+        }
+    }
+
+    [Fact]
+    public void A_local_list_is_judged_by_the_own_character_on_it()
+    {
+        Affiliate();
+        _web.Put("/universe/ids", """{"characters":[{"id":90000011,"name":"Example Friend"}]}""");
+        var app = Start(allowed: Scopes.Contacts);
+        var panel = app.Panel<PilotsViewModel>("local");
+        panel.Appear(true);
+        app.Time.Advance(4);
+        var friend = new Pilot(new(90000011), "Example Friend", new(new(98000001), new(99000002)));
+
+        Paste("Example Friend");
+        Assert.Equal((Pilot, StandingLevel.Terrible), (app.Scans.Judge, app.Scans.StandingOf(friend)));
+        Paste($"Example Friend\r\n{Other}");
+        Assert.Equal((Other, StandingLevel.Excellent, $"Standings of {Other}"), (app.Scans.Judge, app.Scans.StandingOf(friend), panel.Whose));
+        Paste($"{Other}\r\n{Pilot}");
+        Assert.Equal(Pilot, app.Scans.Judge); // the active one
+
+        void Paste(string text)
+        {
+            app.Services.Clipboard = text;
+            panel.PasteCommand.Execute(null);
+            app.Time.Advance(1);
+        }
+    }
+
+    /// <summary>The first character is in the alliance that holds one system and an enemy of the one that holds the next, where the second character is.</summary>
+    private void Affiliate()
+    {
+        _web.Put("/characters/affiliation", _ => FakeWeb.Answer(_web.Requests[^1].Body.Contains("90000001", StringComparison.Ordinal)
+            ? """[{"character_id":90000001,"corporation_id":98000009,"alliance_id":99000001}]""" : """[{"character_id":90000002,"corporation_id":98000009,"alliance_id":99000002}]"""));
+        _web.Put("/characters/90000001/contacts", """[{"contact_id":99000002,"contact_type":"alliance","standing":-10}]""");
+        _web.Put("/characters/90000002/contacts", "[]");
     }
 
     [Fact]

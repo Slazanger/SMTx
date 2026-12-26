@@ -33,6 +33,7 @@
   </UserControl.Styles>
   <DockPanel>
     <TextBlock Name="Hint" DockPanel.Dock="Top" Margin="12,8" Opacity="0.7" TextWrapping="Wrap" Text="{x:Static res:Strings.RegionsHint}" />
+    <TextBlock Name="WhoseText" DockPanel.Dock="Top" Margin="12,0,12,8" Opacity="0.7" TextWrapping="Wrap" Text="{Binding Whose}" IsVisible="{Binding Whose, Converter={x:Static ObjectConverters.IsNotNull}}" />
     <ScrollViewer Name="Scroller" HorizontalScrollBarVisibility="Auto">
       <Viewbox Name="Picture" Margin="12" Stretch="Uniform">
         <Panel Width="{x:Static regions:RegionsLayout.Width}" Height="{x:Static regions:RegionsLayout.Height}">

@@ -2367,6 +2367,12 @@
   <data name="SwitchTo" xml:space="preserve">
     <value>{0}(으)로 전환</value>
   </data>
+  <data name="StandingsOf" xml:space="preserve">
+    <value>{0} 기준 스탠딩</value>
+  </data>
+  <data name="StandingsUnknown" xml:space="preserve">
+    <value>{0}: 로그인하지 않아 스탠딩을 알 수 없습니다</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>활성 캐릭터 고정 해제</value>
   </data>

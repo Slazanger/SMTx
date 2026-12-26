@@ -2367,6 +2367,12 @@
   <data name="SwitchTo" xml:space="preserve">
     <value>{0}に切り替え</value>
   </data>
+  <data name="StandingsOf" xml:space="preserve">
+    <value>{0} から見たスタンディング</value>
+  </data>
+  <data name="StandingsUnknown" xml:space="preserve">
+    <value>{0} はログインしていないため、スタンディングは不明です</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>アクティブなキャラクターの固定を解除</value>
   </data>

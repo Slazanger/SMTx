@@ -2367,6 +2367,12 @@
   <data name="SwitchTo" xml:space="preserve">
     <value>Cambiar a {0}</value>
   </data>
+  <data name="StandingsOf" xml:space="preserve">
+    <value>Reputación según {0}</value>
+  </data>
+  <data name="StandingsUnknown" xml:space="preserve">
+    <value>{0} no ha iniciado sesión, así que no se conoce su reputación</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>Dejar de fijar el personaje activo</value>
   </data>

@@ -314,6 +314,8 @@ public static class Strings
 
     public static string SwitchHint => Get();
 
+    public static string StandingsOf => Get();
+    public static string StandingsUnknown => Get();
     public static string SwitchTo => Get();
 
     public static string Unpin => Get();

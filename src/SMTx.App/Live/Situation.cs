@@ -7,6 +7,11 @@ using SMTx.Map;
 
 namespace SMTx.App.Live;
 
+/// <summary>What one signed-in character thinks of others.</summary>
+/// <param name="Standings">Null until EVE has answered.</param>
+/// <param name="KnowsContacts">They allowed the app to read contacts. Otherwise only their own alliance and corporation are known.</param>
+public sealed record Opinion(string Name, Standings? Standings, bool KnowsContacts = true);
+
 /// <summary>
 /// Puts the logs and the internet together: what goes on right now, or what went on at a moment of the last hour that the player looks back to. It outlives the
 /// shell. Use it on the UI thread.
@@ -46,7 +51,7 @@ public sealed class Situation : IDisposable
     /// <summary>The player looks at another moment, or stopped doing so.</summary>
     public event Action? RewindChanged;
 
-    /// <summary>The active character thinks differently of others, or another character is active.</summary>
+    /// <summary>A character thinks differently of others, or another one is active.</summary>
     public event Action? StandingsChanged;
 
     public KillPicture Kills { get; private set; } = KillPicture.Empty;
@@ -62,19 +67,17 @@ public sealed class Situation : IDisposable
 
     public DateTimeOffset Moment => Past ?? _live.Now;
 
-    /// <summary>What the active character thinks of others. Null without one that is signed in.</summary>
-    public Standings? Standings
-    {
-        get;
-        set
-        {
-            if (field != value)
-            {
-                field = value;
-                StandingsChanged?.Invoke();
-            }
-        }
-    }
+    /// <summary>The character whose view counts, which is the active one. It can be one that is not signed in.</summary>
+    public string? Judge { get; private set; }
+
+    /// <summary>What every signed-in character thinks of others.</summary>
+    public ImmutableArray<Opinion> Opinions { get; private set; } = [];
+
+    /// <summary>There are several characters, so it matters whose view something is.</summary>
+    public bool HasSeveral { get; private set; }
+
+    /// <summary>What the active character thinks of others. Null if that is not known.</summary>
+    public Standings? Standings => OpinionOf(Judge)?.Standings;
 
     /// <summary>The members of the fleet.</summary>
     public ImmutableArray<FleetMark> Fleet
@@ -90,17 +93,30 @@ public sealed class Situation : IDisposable
         }
     } = [];
 
-    /// <summary>The active character is signed in, so its standings can be known.</summary>
-    public bool HasSignedIn
+    public Opinion? OpinionOf(string? name) => Opinions.FirstOrDefault(opinion => opinion.Name == name);
+
+    /// <summary>Those who think differently of somebody than the active character does. Everybody who knows, if the active one does not.</summary>
+    public IEnumerable<(string Name, double? Standing)> Disagreeing(AllianceId? alliance, CorporationId? corporation)
     {
-        get;
-        set
+        var level = Standings is { } own ? Standings.LevelOf(own.Of(alliance, corporation)) : (StandingLevel?)null;
+        foreach (var opinion in Opinions.Where(opinion => opinion.Name != Judge && opinion.Standings is not null))
         {
-            if (field != value)
+            // Nobody is neutral for somebody whose contacts are not known.
+            double? standing = opinion.Standings!.Of(alliance, corporation);
+            if ((standing is not null || opinion.KnowsContacts) && Standings.LevelOf(standing) != level)
             {
-                field = value;
-                StandingsChanged?.Invoke();
+                yield return (opinion.Name, standing);
             }
+        }
+    }
+
+    /// <summary>Takes everything at once, so that nobody sees the view of one character under the name of another.</summary>
+    public void Take(string? judge, ImmutableArray<Opinion> opinions, bool hasSeveral)
+    {
+        if (judge != Judge || hasSeveral != HasSeveral || !opinions.SequenceEqual(Opinions))
+        {
+            (Judge, Opinions, HasSeveral) = (judge, opinions, hasSeveral);
+            StandingsChanged?.Invoke();
         }
     }
 

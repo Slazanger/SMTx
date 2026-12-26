@@ -65,7 +65,8 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
             || (needs.HasFlag(WorldParts.Incursions) && world.Incursions is null) || (needs.HasFlag(WorldParts.Insurgencies) && world.Insurgencies is null)
             || (needs.HasFlag(WorldParts.Storms) && world.Storms is null) ? Strings.LensWaiting
             : look.Lens == LensKind.Upgrades && world.Hubs.Systems.Count == 0 ? Strings.LensNoUpgrades
-            : look.Ground == GroundKind.Standings && situation.Standings is null ? situation.HasSignedIn ? Strings.LensWaiting : Strings.LensNeedsSignIn
+            : look.Ground == GroundKind.Standings && situation.Standings is null ? situation.OpinionOf(situation.Judge) is not null ? Strings.LensWaiting
+                : situation.Judge is { } judge ? Strings.Format(Strings.StandingsUnknown, judge) : Strings.LensNeedsSignIn
             : look.Ground == GroundKind.NpcChange && world.NpcChange is null ? Strings.LensNeedsHour
             : look.Lens == LensKind.Intel && situation.HasKills && world.KillStatus.State == SourceState.Unavailable ? Strings.LensKillsMissing
             : null;

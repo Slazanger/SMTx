@@ -2367,6 +2367,12 @@
   <data name="SwitchTo" xml:space="preserve">
     <value>Passer à {0}</value>
   </data>
+  <data name="StandingsOf" xml:space="preserve">
+    <value>Réputations selon {0}</value>
+  </data>
+  <data name="StandingsUnknown" xml:space="preserve">
+    <value>{0} n'est pas connecté à l'application : ses réputations sont inconnues</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>Désépingler le personnage actif</value>
   </data>

@@ -79,7 +79,7 @@ Read from SMT at commit `8eebc98` (version 1.50). Line numbers refer to that com
 ## Live data
 
 - SMT asks ESI every 20 minutes and keeps zKillboard's kills for 30 minutes (5 to 120).
-- Standings are those of the active character's corporation and alliance. Its own alliance counts as +10.
+- Standings are those of the active character's corporation and alliance. Its own alliance counts as +10. SMTx also says where other signed-in characters disagree.
 - ADM goes from green at 1 over yellow at 3.5 to red at 6. A system is "soon" vulnerable within 30 minutes.
 - ESI's `/sovereignty/map` and `/sovereignty/structures`, which SMT uses, no longer exist. `/sovereignty/systems` has both.
 

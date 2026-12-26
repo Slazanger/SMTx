@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Collections.Immutable;
 using SMTx.App.Live;
 using SMTx.App.Resources;
@@ -36,6 +37,7 @@ public sealed class ScanService : IDisposable
     private readonly PilotRecords? _records;
     // Not disposed: they have no timers, and a click can come while the last answer is on its way to the UI thread.
     private CancellationTokenSource? _searching, _looking;
+    private FrozenSet<string> _onList = [];
     private bool _disposed;
 
     /// <param name="onUiThread">Runs something on the UI thread, soon.</param>
@@ -93,7 +95,18 @@ public sealed class ScanService : IDisposable
 
     public PilotRecord? RecordOf(CharacterId pilot) => _records?.Find(pilot);
 
-    public StandingLevel StandingOf(Pilot pilot) => Standings.LevelOf(_situation.Standings?.Of(pilot.Affiliation.Alliance, pilot.Affiliation.Corporation));
+    /// <summary>The character whose standings count for the list: one of the player's own that is on it, because a list of a system holds the one who copied it. The active one if none is.</summary>
+    public string? Judge
+    {
+        get
+        {
+            var own = _live.Characters.Select(character => character.Name).Where(_onList.Contains).OrderByDescending(name => name == _live.Active).ToList();
+            return own.Count == 0 ? _situation.Judge : own.Find(name => _situation.OpinionOf(name)?.Standings is not null) ?? own[0];
+        }
+    }
+
+    /// <summary>What <see cref="Judge"/> thinks of a pilot.</summary>
+    public StandingLevel StandingOf(Pilot pilot) => Standings.LevelOf(_situation.OpinionOf(Judge)?.Standings?.Of(pilot.Affiliation.Alliance, pilot.Affiliation.Corporation));
 
     /// <summary>Somebody with a good standing, or one of the player's own characters.</summary>
     public bool IsFriend(Pilot pilot) => StandingOf(pilot) is StandingLevel.Good or StandingLevel.Excellent || _live.Characters.Any(own => own.Name == pilot.Name);
@@ -218,6 +231,7 @@ public sealed class ScanService : IDisposable
         _searching?.Cancel();
         _looking?.Cancel();
         var pasted = Local = new PastedPilots(_world.Now, names);
+        _onList = names.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
         if (_search is null)
         {
             Say(Strings.LensNoInternet);
