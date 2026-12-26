@@ -32,6 +32,7 @@ dotnet run --project tools/SMTx.Build -- data             # rebuilds data/map.js
 dotnet run --project tools/SMTx.Build -- data --update    # the same, from CCP's newest export
 
 dotnet run -c Release --project tools/SMTx.MapCheck -- pictures Domain Stain  # draws regions without a window
+dotnet run -c Release --project tools/SMTx.MapCheck -- ground-pictures Stain   # the same, with a made-up owner for every system
 dotnet run -c Release --project tools/SMTx.MapCheck -- region-pictures Delve  # the same for maps of one region
 dotnet run -c Release --project tools/SMTx.MapCheck -- speed                  # times the map in a window
 dotnet run -c Release --project tools/SMTx.MapCheck -- fake-session <folder>  # made-up EVE logs, to try live intel without EVE

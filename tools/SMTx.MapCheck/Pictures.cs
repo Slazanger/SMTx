@@ -11,7 +11,7 @@ internal static class Pictures
 {
     private static readonly SKSize View = new(1280, 800);
 
-    public static int Draw(string[] names, bool live)
+    public static int Draw(string[] names, bool live, bool ground = false)
     {
         var start = Stopwatch.GetTimestamp();
         MapData data;
@@ -25,7 +25,7 @@ internal static class Pictures
         var navigator = new MapNavigator(new MapGeometrySet(new MapScene(data), new MapText(NameLanguage.English, 1), new MapOptions()));
         navigator.Live = live ? LiveSample.Around(data, LiveSample.Jita, 30) : LiveMarks.None;
         navigator.Travel = live ? LiveSample.Travel(data, LiveSample.Jita, 12) : TravelMarks.None;
-        navigator.Lens = live ? LiveSample.Lens(data, LensKind.Sovereignty) : LensView.Security;
+        navigator.Lens = live ? LiveSample.Lens(data, LensKind.Sovereignty) : ground ? LensView.Security with { Ground = LiveSample.Lens(data, LensKind.Security).Ground } : LensView.Security;
         Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"Reading the map: {read:0} ms. Placing every mark in both layouts: {Stopwatch.GetElapsedTime(start).TotalMilliseconds:0} ms."));
 

@@ -99,7 +99,7 @@ public sealed class SettingsService : IDisposable
                 throw new JsonException($"Version {settings.Version} is from a newer SMTx.");
             }
 
-            return settings with { TextSize = Math.Clamp(settings.TextSize, AppSettings.SmallestText, AppSettings.LargestText) };
+            return settings.Converted() with { TextSize = Math.Clamp(settings.TextSize, AppSettings.SmallestText, AppSettings.LargestText) };
         }
         catch (Exception error) when (error is JsonException or IOException or UnauthorizedAccessException)
         {

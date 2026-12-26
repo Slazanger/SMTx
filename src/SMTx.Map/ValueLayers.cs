@@ -2,13 +2,44 @@ using SkiaSharp;
 
 namespace SMTx.Map;
 
-/// <summary>The ground under systems, in the colour of whoever holds them or of what goes on there. Neighbours of one colour join.</summary>
+/// <summary>
+/// The ground under systems, in the colour of whoever holds them or of what goes on there. In the schematic layout it fills the area of each system, with a line where
+/// the colour changes. Elsewhere, and over a game that has to stay visible, it is a patch around each system, and neighbours of one colour join.
+/// </summary>
 internal sealed class GroundLayer : MapLayer
 {
     private const float Reach = 11, ReachOfDot = 5;
-    private LineMesh? _gates;
+    private const byte EdgeStrength = 150;
+    private AreaMesh? _areas;
+    private LineMesh? _edges, _gates;
     private SpriteMesh? _places;
+    private float _scale;
+    private bool _edgesShown;
 
+    /// <summary>The ground as whole areas. Only for layouts that have them.</summary>
+    public static ((AreaCorner[] Corners, SKColor Colour)[] Areas, Line[] Edges) Filled(MapGeometry geometry, LensView lens)
+    {
+        var colours = ColoursOf(geometry, lens);
+        var edges = new List<Line>();
+        foreach (var (system, colour) in colours)
+        {
+            var corners = geometry.Areas[system];
+            for (int k = 0; k < corners.Length; k++)
+            {
+                // Another strength of the same colour is still the same owner or event. Between two colours, one of them draws the line.
+                int beyond = corners[k].Beyond;
+                bool known = colours.TryGetValue(beyond, out var other);
+                if (!known || (other.WithAlpha(0) != colour.WithAlpha(0) && system < beyond))
+                {
+                    edges.Add(new Line(corners[k].Place, corners[(k + 1) % corners.Length].Place, colour.WithAlpha(EdgeStrength), 1.2f));
+                }
+            }
+        }
+
+        return ([.. colours.Select(pair => (geometry.Areas[pair.Key], pair.Value))], [.. edges]);
+    }
+
+    /// <summary>The ground as patches around the systems.</summary>
     public static (Line[] Gates, Sprite[] Places) Items(MapGeometry geometry, SpriteAtlas atlas, LensView lens)
     {
         if (lens.Ground.IsEmpty)
@@ -16,15 +47,7 @@ internal sealed class GroundLayer : MapLayer
             return ([], []);
         }
 
-        var colours = new Dictionary<int, SKColor>();
-        foreach (var mark in lens.Ground)
-        {
-            if (geometry.Scene.IndexOf(mark.System) is >= 0 and var i)
-            {
-                colours[i] = mark.Colour;
-            }
-        }
-
+        var colours = ColoursOf(geometry, lens);
         var layout = geometry.Layout;
         var gates = geometry.Scene.Gates.Where(gate => colours.TryGetValue(gate.A, out var a) && colours.TryGetValue(gate.B, out var b) && a == b && !geometry.IsFar(gate))
             .Select(gate => new Line(layout.Points[gate.A], layout.Points[gate.B], colours[gate.A], Reach));
@@ -40,30 +63,68 @@ internal sealed class GroundLayer : MapLayer
 
     public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain)
     {
+        _areas?.Draw(canvas, plain, _scale);
+        if (_edgesShown)
+        {
+            _edges?.Draw(canvas, plain);
+        }
+
         _gates?.Draw(canvas, plain);
         _places?.Draw(canvas, atlas);
     }
 
-    protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Lens.Ground != now.Lens.Ground;
+    protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Lens.Ground != now.Lens.Ground || before.IsSeeThrough != now.IsSeeThrough;
 
     protected override void MakeItems(MapFrame frame, SpriteAtlas atlas)
     {
+        if (frame.Geometry.Areas.Length > 0 && !frame.IsSeeThrough)
+        {
+            var (areas, edges) = Filled(frame.Geometry, frame.Lens);
+            (_areas, _edges) = (new AreaMesh(areas), new LineMesh(edges));
+            return;
+        }
+
         var (gates, places) = Items(frame.Geometry, atlas, frame.Lens);
         (_gates, _places) = (new LineMesh(gates), new SpriteMesh(places));
     }
 
     protected override void Build(MapFrame frame, bool snap)
     {
-        _gates!.Build(frame.Camera.Scale, frame.PixelScale, growth: frame.Geometry.DotGrowth(frame.Camera.Scale));
+        _scale = frame.Camera.Scale * frame.PixelScale;
+        _edgesShown = frame.Camera.Scale >= DetailLevels.StartOf(DetailLevel.WideRegion, frame.Geometry.Layout);
+        if (_edgesShown)
+        {
+            // On the whole map the colours alone say enough.
+            _edges?.Build(frame.Camera.Scale, frame.PixelScale);
+        }
+
+        _gates?.Build(frame.Camera.Scale, frame.PixelScale, growth: frame.Geometry.DotGrowth(frame.Camera.Scale));
 
         // Smaller together with the dots. Otherwise neighbours cover each other far away, and the ground is no longer muted.
-        _places!.Build(frame.Camera.Scale, frame.PixelScale, snap: false, resting: snap, frame.Geometry.DotGrowth(frame.Camera.Scale));
+        _places?.Build(frame.Camera.Scale, frame.PixelScale, snap: false, resting: snap, frame.Geometry.DotGrowth(frame.Camera.Scale));
     }
 
     protected override void DisposeMeshes()
     {
+        _areas?.Dispose();
+        _edges?.Dispose();
         _gates?.Dispose();
         _places?.Dispose();
+        (_areas, _edges, _gates, _places) = (null, null, null, null);
+    }
+
+    private static Dictionary<int, SKColor> ColoursOf(MapGeometry geometry, LensView lens)
+    {
+        var colours = new Dictionary<int, SKColor>();
+        foreach (var mark in lens.Ground)
+        {
+            if (geometry.Scene.IndexOf(mark.System) is >= 0 and var i)
+            {
+                colours[i] = mark.Colour;
+            }
+        }
+
+        return colours;
     }
 }
 

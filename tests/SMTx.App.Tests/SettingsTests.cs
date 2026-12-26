@@ -47,6 +47,24 @@ public sealed class SettingsTests : IDisposable
         Assert.Equal(new AppSettings(), settings.Current);
     }
 
+    [Fact]
+    public void Constellation_borders_are_turned_off_once_in_files_from_before_that_was_usual()
+    {
+        Write("""{"version":1,"textSize":1.5,"constellationBorders":true,"workspace":"Hunt","ownWorkspace":{"constellationBorders":true,"range":true}}""");
+        using (var settings = new SettingsService(_folder, TimeProvider.System))
+        {
+            Assert.Null(settings.LoadProblem);
+            Assert.False(settings.Current.ConstellationBorders);
+            Assert.False(settings.Current.OwnWorkspace!.ConstellationBorders);
+            Assert.True(settings.Current.OwnWorkspace.Range);
+            Assert.Equal(1.5f, settings.Current.TextSize);
+            settings.Change(s => s with { ConstellationBorders = true });
+        }
+
+        using var again = new SettingsService(_folder, TimeProvider.System);
+        Assert.True(again.Current.ConstellationBorders);
+    }
+
     [Theory]
     [InlineData("{ not json")]
     [InlineData("null")]

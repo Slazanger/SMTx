@@ -31,7 +31,7 @@ public sealed record SavedWorkspace(
     SavedLayout? Layout = null,
     IReadOnlyDictionary<string, MapLook>? Looks = null,
     SystemMarkers Markers = SystemMarkers.All,
-    bool ConstellationBorders = true,
+    bool ConstellationBorders = false,
     bool CharacterNames = true,
     bool OfflineCharacters = true,
     bool Fleet = true,

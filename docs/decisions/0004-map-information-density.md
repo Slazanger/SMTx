@@ -52,6 +52,11 @@ in the system popup, and highlights one when sovereignty timers are on.
 A simple outline was drawn around each of the 764 constellations. It enclosed another constellation's system for 23 of them in the schematic layout, and for 400
 in the geographic one. So borders are drawn only in the schematic layout, built from each system's own area. The geographic layout has names and the highlight.
 
+**Changed on 2026-12-26.** With all borders on, the map was cluttered, so they are off unless the player turns them on. The selected constellation keeps its
+border. The areas now carry the background instead: in the schematic layout it fills the whole area of each system, with a line where the colour changes. The
+geographic layout and overlays keep a patch around each system, because areas do not work in the first and would hide the game under the second. Settings files
+from before this have borders turned off once, because they cannot say whether the player had chosen them.
+
 ## Alternatives
 
 - **Checkboxes for everything, as in SMT.** Most flexible, but leaves the player to work out which options clash.

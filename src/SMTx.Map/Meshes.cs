@@ -113,6 +113,43 @@ internal sealed class SpriteMesh(Sprite[] sprites) : IDisposable
     }
 }
 
+/// <summary>Areas of one colour each, as one mesh. It is in units of the layout and the canvas scales it, so zooming costs nothing.</summary>
+internal sealed class AreaMesh : IDisposable
+{
+    private readonly SKVertices? _vertices;
+
+    /// <param name="areas">Convex ones.</param>
+    public AreaMesh((AreaCorner[] Corners, SKColor Colour)[] areas)
+    {
+        var points = new List<SKPoint>();
+        var colours = new List<SKColor>();
+        foreach (var (corners, colour) in areas)
+        {
+            for (int k = 2; k < corners.Length; k++)
+            {
+                points.AddRange([corners[0].Place, corners[k - 1].Place, corners[k].Place]);
+                colours.AddRange([colour, colour, colour]);
+            }
+        }
+
+        _vertices = points.Count > 0 ? SKVertices.CreateCopy(SKVertexMode.Triangles, [.. points], null, [.. colours]) : null;
+    }
+
+    /// <param name="scale">Physical pixels for each unit of the layout.</param>
+    public void Draw(SKCanvas canvas, SKPaint plain, float scale)
+    {
+        if (_vertices is not null)
+        {
+            canvas.Save();
+            canvas.Scale(scale);
+            canvas.DrawVertices(_vertices, SKBlendMode.Dst, plain);
+            canvas.Restore();
+        }
+    }
+
+    public void Dispose() => _vertices?.Dispose();
+}
+
 /// <summary>Many straight lines as one mesh, with soft edges made from vertex colours.</summary>
 internal sealed class LineMesh : IDisposable
 {

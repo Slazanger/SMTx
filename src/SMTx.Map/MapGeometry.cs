@@ -118,7 +118,8 @@ public sealed class MapGeometry
         var constellations = scene.Data.Constellations.Where(c => !scene.Data[c.Region].Hidden).ToList();
         var numbers = constellations.Select((c, i) => (c.Id, i)).ToDictionary(x => x.Id, x => x.i);
         ConstellationOf = [.. scene.Systems.Select(s => numbers[s.Constellation])];
-        Borders = kind == LayoutKind.Schematic ? ConstellationBorders.Find(Layout, ConstellationOf) : [];
+        Areas = kind == LayoutKind.Schematic ? SystemAreas.Find(Layout) : [];
+        Borders = ConstellationBorders.Find(Areas, ConstellationOf);
         if (scene.Region is { } only)
         {
             // Of the constellations next door there are only some systems, so their borders and names would say something wrong.
@@ -181,6 +182,9 @@ public sealed class MapGeometry
 
     /// <summary>A number for the constellation of each system, as used in <see cref="Borders"/>.</summary>
     public int[] ConstellationOf { get; }
+
+    /// <summary>The area around each system, for a ground without gaps. Empty in the geographic layout, where systems of other heights would cut it to pieces.</summary>
+    public AreaCorner[][] Areas { get; }
 
     /// <summary>Empty in the geographic layout, where the areas of constellations overlap.</summary>
     public BorderPiece[] Borders { get; }

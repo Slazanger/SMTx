@@ -12,7 +12,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Exits to neighbouring regions | 1 | done: labels at the gate on the whole map, the neighbour's systems on the map of one region |
 | Zoom levels, with a fixed place for each kind of mark (new) | 1 | done for the marks that exist |
 | Lenses: intel (2), ratting and sovereignty (3), travel (4), saved custom lenses, extra value as text or background colour (new) | 2-6 | done: the lenses, the background, and views that the player saves under a name. The extra value is the background or the second line of a card; it cannot be chosen freely as text |
-| Constellation layer: names, borders, highlight, search and totals (new) | 1, totals 3 | done: the totals are those of the chosen lens |
+| Constellation layer: names, borders, highlight, search and totals (new) | 1, totals 3 | done: the totals are those of the chosen lens. All borders at once are an option, off by default |
 | Yasna Zakh map | 1 | done: a region like the others |
 | Regions overview | 1 | done: one click opens a region |
 | Security colouring, true security, simple view | 1 | done |

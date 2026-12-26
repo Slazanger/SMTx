@@ -72,6 +72,50 @@ public sealed class LensLayerTests : IDisposable
     }
 
     [Fact]
+    public void The_ground_fills_the_area_of_each_system_with_a_line_only_where_the_colour_changes()
+    {
+        var one = GroundLayer.Filled(_geometry, Ground(Colour));
+        int all = one.Edges.Length;
+        Assert.Equal(_geometry.Areas[Shared.Scene.IndexOf(Jita)].Length, all);
+
+        // Any neighbour in the layout will do. Whether there is a gate does not matter here.
+        var next = Shared.Scene.Systems[_geometry.Areas[Shared.Scene.IndexOf(Jita)].First(corner => corner.Beyond >= 0).Beyond].Id;
+        int others = GroundLayer.Filled(_geometry, Of((next, Colour))).Edges.Length;
+        var (areas, joined) = GroundLayer.Filled(_geometry, Of((Jita, Colour), (next, Colour)));
+        Assert.Equal(2, areas.Length);
+        Assert.Equal(all + others - 2, joined.Length);
+        Assert.Equal(joined.Length, GroundLayer.Filled(_geometry, Of((Jita, Colour), (next, Colour.WithAlpha(50)))).Edges.Length);
+        Assert.Equal(joined.Length + 1, GroundLayer.Filled(_geometry, Of((Jita, Colour), (next, SKColors.Red))).Edges.Length);
+
+        static LensView Ground(SKColor colour) => Of((Jita, colour));
+        static LensView Of(params (SystemId System, SKColor Colour)[] marks) => LensView.Security with { Ground = [.. marks.Select(mark => new GroundMark(mark.System, mark.Colour))] };
+    }
+
+    [Theory]
+    [InlineData(LayoutKind.Schematic, false, true)]
+    [InlineData(LayoutKind.Schematic, true, false)]
+    [InlineData(LayoutKind.Geographic, false, false)]
+    public void Areas_are_filled_in_the_schematic_layout_but_never_over_a_game(LayoutKind layout, bool seeThrough, bool filled)
+    {
+        using var renderer = new MapRenderer();
+        using var bitmap = new SKBitmap(640, 480);
+        using var canvas = new SKCanvas(bitmap);
+        var geometry = Shared.Geometry(layout);
+        int jita = Shared.Scene.IndexOf(Jita);
+
+        // Half way to a corner of the area, zoomed in so far that this is well away from the card.
+        const float Scale = 1000;
+        var place = geometry.Layout.Points[jita];
+        var corner = _geometry.Areas[jita][0].Place - _geometry.Layout.Points[jita];
+        float scale = Scale / _geometry.Layout.Spacing;
+        corner = new(corner.X / 2, corner.Y / 2);
+        var camera = new MapCamera(place + corner, scale);
+        var frame = new MapFrame(Shared.Geometries, layout, MapTheme.Dark, camera, 1) { Lens = LensView.Security with { Ground = [new(Jita, SKColors.Red)] }, IsSeeThrough = seeThrough };
+        renderer.Draw(canvas, null, frame, View);
+        Assert.Equal(filled, bitmap.GetPixel(320, 240) == SKColors.Red);
+    }
+
+    [Fact]
     public void Kills_camps_gangs_and_flags_have_places_that_hostiles_do_not_use()
     {
         for (int i = 0; i < Shared.Scene.Systems.Length; i++)

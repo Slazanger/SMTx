@@ -47,7 +47,7 @@ public sealed record AppSettings(
     SystemMarkers Markers = SystemMarkers.All,
     bool TrueSecurity = true,
     bool SimpleSecurity = false,
-    bool ConstellationBorders = true,
+    bool ConstellationBorders = false,
     string Scheme = ColourSchemes.Default,
     IReadOnlyList<SavedScheme>? Schemes = null,
     IReadOnlyDictionary<string, SavedMap>? Maps = null,
@@ -72,7 +72,7 @@ public sealed record AppSettings(
     SavedWorkspace? OwnWorkspace = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     public const float SmallestText = 0.8f, LargestText = 2;
 
@@ -80,6 +80,15 @@ public sealed record AppSettings(
     public MapOptions MapOptions => new(Markers, TrueSecurity, SimpleSecurity, ConstellationBorders);
 
     public SavedMap Map(string id) => Maps?.GetValueOrDefault(id) ?? new SavedMap(LayoutKind.Schematic);
+
+    /// <summary>Settings from an older file, as this version means them.</summary>
+    public AppSettings Converted() => Version >= CurrentVersion ? this : this with
+    {
+        // Up to version 1 borders were on unless turned off, so a file cannot say whether anybody wanted them.
+        Version = CurrentVersion,
+        ConstellationBorders = false,
+        OwnWorkspace = OwnWorkspace is { } own ? own with { ConstellationBorders = false } : null,
+    };
 
     public AppSettings WithMap(string id, SavedMap map) => this with
     {

@@ -33,4 +33,4 @@ public sealed record MapOptions(
     SystemMarkers Markers = SystemMarkers.All,
     bool TrueSecurity = true,
     bool SimpleSecurity = false,
-    bool ConstellationBorders = true);
+    bool ConstellationBorders = false);
