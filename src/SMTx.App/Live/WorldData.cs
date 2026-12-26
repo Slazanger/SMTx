@@ -54,7 +54,10 @@ public enum WorldParts
 
     /// <summary>Who is in the fleet. Asked for by the sign-in, not from here.</summary>
     Fleet = 8192,
-    All = 16383,
+
+    /// <summary>The corporation and alliance of the player's own characters.</summary>
+    Affiliations = 16384,
+    All = 32767,
 }
 
 /// <summary>
@@ -78,6 +81,7 @@ public sealed class WorldData : IDisposable
     private readonly Poll<StormList>? _storms;
     private readonly KillFeed? _feed;
     private readonly NameService? _names;
+    private readonly OwnAffiliations? _affiliations;
     private readonly PortraitSource? _portraits;
     private readonly ITimer _timer;
     private DateTimeOffset _saved;
@@ -102,6 +106,7 @@ public sealed class WorldData : IDisposable
             _storms = new StormSource(Web, new JumpMap(map), time).CreatePoll();
             _feed = new KillFeed(Web, map, Ships, time);
             _names = new NameService(Esi, time);
+            _affiliations = new OwnAffiliations(Esi, time);
             _portraits = new PortraitSource(Web, time);
             Remember();
             _portraits.Changed += () => Tell(WorldParts.Names);
@@ -115,6 +120,7 @@ public sealed class WorldData : IDisposable
             _wormholes.Changed += () => Tell(WorldParts.Wormholes);
             _storms.Changed += () => Tell(WorldParts.Storms);
             _names.Changed += () => Tell(WorldParts.Names);
+            _affiliations.Poll.Changed += () => Tell(WorldParts.Affiliations);
             _feed.StatusChanged += () => _onUiThread(() => StatusChanged?.Invoke());
             _feed.Arrived += kills => _onUiThread(() => Take(kills));
         }
@@ -186,7 +192,13 @@ public sealed class WorldData : IDisposable
 
     /// <summary>How ESI is doing: as badly as the worst part that is in use.</summary>
     public SourceStatus EsiStatus => _public is null ? new(SourceState.Off)
-        : Worst(_public.Server.Status, _public.Activity.Status, _public.Sovereignty.Status, _public.Campaigns.Status, _public.War.Status, _public.Incursions.Status);
+        : Worst(_public.Server.Status, _public.Activity.Status, _public.Sovereignty.Status, _public.Campaigns.Status, _public.War.Status, _public.Incursions.Status, _affiliations!.Poll.Status);
+
+    /// <summary>The corporation and alliance of one of the player's characters. Null while it is not known.</summary>
+    public Affiliation? AffiliationOf(CharacterId character) => _affiliations?.Poll.Value?.Characters.GetValueOrDefault(character);
+
+    /// <summary>Names the player's characters, for <see cref="AffiliationOf"/>.</summary>
+    public void Know(IEnumerable<CharacterId> own) => _affiliations?.Know(own);
 
     public SourceStatus KillStatus => _feed?.Status ?? new(SourceState.Off);
 
@@ -217,6 +229,7 @@ public sealed class WorldData : IDisposable
         _public?.Campaigns.Hurry();
         _public?.War.Hurry();
         _public?.Incursions.Hurry();
+        _affiliations?.Poll.Hurry();
         _insurgencies?.Hurry();
         _wormholes?.Hurry();
         _storms?.Hurry();
@@ -243,6 +256,7 @@ public sealed class WorldData : IDisposable
         _storms?.Dispose();
         _feed?.Dispose();
         _names?.Dispose();
+        _affiliations?.Dispose();
         _portraits?.Dispose();
     }
 
@@ -306,6 +320,9 @@ public sealed class WorldData : IDisposable
                 break;
             case WorldParts.Storms:
                 _storms!.Want(wanted);
+                break;
+            case WorldParts.Affiliations:
+                _affiliations!.Want(wanted);
                 break;
             case WorldParts.Kills:
                 _feed!.Want(wanted && Settings.Kills);

@@ -1,6 +1,9 @@
+using System.Collections.Frozen;
 using System.Collections.Immutable;
 using SMTx.Core.Maps;
+using SMTx.Core.Organisations;
 using SMTx.Core.Routes;
+using SMTx.Core.Sovereignty;
 using SMTx.Tests.Shared;
 using static SMTx.Core.Tests.Routes.SmtRoutes;
 
@@ -48,6 +51,28 @@ public sealed class JumpBridgeTests
         bridges = bridges.With(new(Delve, Hed, First));
         Assert.Equal(new JumpBridge(Delve, Hed, First), Assert.Single(bridges));
         Assert.Equal([new(Delve, Hed, LinkKind.Ansiblex, First), new(Hed, Delve, LinkKind.Ansiblex)], bridges.Links());
+    }
+
+    [Fact]
+    public void A_bridge_is_only_for_the_alliance_that_holds_the_system_the_jump_starts_in()
+    {
+        AllianceId ours = new(99000001), theirs = new(99000002);
+        var holders = new SovereigntyMap(default, new[] { new SystemClaim(Delve, ours), new SystemClaim(Next, theirs), new SystemClaim(Star, Faction: new(500004)) }.ToFrozenDictionary(claim => claim.System));
+        var rights = new BridgeRights(new Affiliation(new(98000001), ours), holders);
+        Assert.Equal([BridgeAccess.Allowed, BridgeAccess.Refused, BridgeAccess.Refused, BridgeAccess.Refused], new[] { Delve, Next, Star, Hed }.Select(rights.From));
+
+        ImmutableArray<JumpBridge> bridges = [new(Delve, Next, First, Second), new(Star, Hed)];
+        Assert.Equal([new TravelLink(Delve, Next, LinkKind.Ansiblex, First)], bridges.Links(rights));
+        Assert.Equal([false, true], bridges.Select(rights.Refuses));
+
+        // Who is in no alliance may use none, even before it is known who holds what.
+        Assert.Empty(bridges.Links(new BridgeRights(new Affiliation(new(98000001), null), null)));
+
+        // What is not known is used.
+        foreach (var unknown in new[] { BridgeRights.Unknown, rights with { Pilot = null }, rights with { Holders = null } })
+        {
+            Assert.Equal((BridgeAccess.Unknown, 4), (unknown.From(Delve), bridges.Links(unknown).Count()));
+        }
     }
 
     [Fact]

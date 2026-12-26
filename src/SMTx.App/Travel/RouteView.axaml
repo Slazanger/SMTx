@@ -21,6 +21,7 @@
       </WrapPanel>
       <TextBlock Name="NewsText" Text="{Binding News}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding News, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Name="SummaryText" Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding Summary, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <TextBlock Name="BridgeNote" Text="{Binding BridgeNote}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding BridgeNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <StackPanel Spacing="4" IsVisible="{Binding OtherText, Converter={x:Static ObjectConverters.IsNotNull}}">
         <TextBlock Name="OtherText" Text="{Binding OtherText}" TextWrapping="Wrap" />
         <Button Name="OtherButton" Command="{Binding TakeOtherCommand}"><TextBlock Text="{Binding OtherAction}" TextWrapping="Wrap" /></Button>

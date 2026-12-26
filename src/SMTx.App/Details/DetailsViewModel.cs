@@ -241,7 +241,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
             yield return new(Strings.PanelSignatures, Strings.Format(Strings.SignaturesCount, signatures.Length, signatures.Count(signature => signature.Kind == SignatureKind.Wormhole)));
         }
 
-        foreach (var (label, text) in _travel.Routes.Ways(system.Id, _maps, _live.Now))
+        foreach (var (label, text) in _travel.Routes.Ways(system.Id, _maps, _live.Now, _travel.Routes.Traveller))
         {
             yield return new(label, text);
         }
@@ -307,7 +307,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
             yield return new(Strings.Incursions, $"{WorldText.Of(incursion.State)} · {Strings.Format(Strings.IncursionInfluence, WorldText.Percent(incursion.Influence))}\n{Strings.Format(Strings.IncursionStaging, _maps.Name(incursion.Staging))}");
         }
 
-        foreach (var effect in _world.Storms?.Effects.GetValueOrDefault(system.Id) ?? [])
+        foreach (var effect in _world.Storms?.Effects.GetValueOrDefault(system.Id, []) ?? [])
         {
             yield return new(Strings.Storm, $"{WorldText.Of(effect.Storm.Kind)}\n{(effect.Jumps == 0 ? Strings.StormCenter : Strings.Format(effect.IsStrong ? Strings.StormStrong : Strings.StormWeak, _maps.Name(effect.Storm.Center), effect.Jumps))}");
         }

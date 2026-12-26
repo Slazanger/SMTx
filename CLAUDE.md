@@ -62,6 +62,7 @@ commit the changed `packages.lock.json` files: the build tool refuses to restore
 ## Rules that always apply
 
 - **No global state.** SMT hangs off `EveManager.Instance`. Here, dependencies arrive through constructors.
+- **Facts per character, choices shared.** Place, alliance, usable bridges and standings belong to a character; settings are for all unless [decision 0014](docs/decisions/0014-characters-by-their-own-facts.md) names an exception.
 - **Identify systems by ID, never by name.** Names are for display and for parsing input.
 - **UTC everywhere** (`DateTimeOffset`, `TimeProvider`); convert to local time only when displaying.
 - **One map renderer** for every platform. A second one is a decision for the user, not an implementation detail.

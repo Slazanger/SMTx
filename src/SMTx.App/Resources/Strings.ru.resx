@@ -2337,4 +2337,19 @@
   <data name="UpdateSkip" xml:space="preserve">
     <value>Пропустить эту версию</value>
   </data>
+  <data name="BridgeRefused" xml:space="preserve">
+    <value>{0} не может им пользоваться</value>
+  </data>
+  <data name="BridgeOnlyFrom" xml:space="preserve">
+    <value>{0} может пользоваться им только из {1}</value>
+  </data>
+  <data name="BridgeNotKnown" xml:space="preserve">
+    <value>неизвестно, может ли {0} им пользоваться</value>
+  </data>
+  <data name="BridgesRule" xml:space="preserve">
+    <value>Гипермостом могут пользоваться только пилоты альянса, которому принадлежит система. Маршруты учитывают это для каждого вашего персонажа.</value>
+  </data>
+  <data name="RouteBridgesRefused" xml:space="preserve">
+    <value>{0} не может пользоваться частью гипермостов ({1} из {2}), потому что системы не принадлежат альянсу персонажа. Маршрут их не использует.</value>
+  </data>
 </root>

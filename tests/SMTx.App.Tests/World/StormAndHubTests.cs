@@ -33,6 +33,10 @@ public sealed class StormAndHubTests : IDisposable
         Assert.Equal(("Tama · The Citadel", Strings.StormPlasma, "there for 1 d 2 h"), (Assert.Single(list.Storms).Title, list.Storms[0].Text, list.Storms[0].Side));
         app.Navigation.Select(FakeNewEden.Tama);
         Assert.Contains(app.Panel<DetailsViewModel>("details").News, fact => fact.Label == Strings.Storm && fact.Value.EndsWith(Strings.StormCenter, StringComparison.Ordinal));
+
+        // Far from any storm the news can still be read.
+        app.Navigation.Select(FakeNewEden.Claimed);
+        Assert.DoesNotContain(app.Panel<DetailsViewModel>("details").News, fact => fact.Label == Strings.Storm);
     }
 
     [Fact]

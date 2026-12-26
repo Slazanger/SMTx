@@ -187,6 +187,11 @@ public sealed partial class ConnectionsViewModel : PanelViewModel
             notes.Add(Strings.BridgeIncomplete);
         }
 
+        if (!bridge.IsOff && TravelText.Of(bridge, _routes.RightsOf(_routes.Traveller), _routes.Traveller, _maps) is { } access)
+        {
+            notes.Add(access);
+        }
+
         return string.Join(" · ", notes);
     }
 

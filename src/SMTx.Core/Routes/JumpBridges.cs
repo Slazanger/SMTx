@@ -46,9 +46,11 @@ public static partial class JumpBridges
         return [.. bridges.Where(bridge => !bridge.Touches(end.From) && !bridge.Touches(end.To)), new JumpBridge(end.From, end.To, end.Structure)];
     }
 
-    /// <summary>Both directions of every bridge that is to be used.</summary>
-    public static IEnumerable<TravelLink> Links(this IEnumerable<JumpBridge> bridges) => bridges.Where(bridge => !bridge.IsOff)
-        .SelectMany(bridge => new[] { new TravelLink(bridge.A, bridge.B, LinkKind.Ansiblex, bridge.AtA), new TravelLink(bridge.B, bridge.A, LinkKind.Ansiblex, bridge.AtB) });
+    /// <summary>Every bridge that is to be used, in each direction that the pilot may take.</summary>
+    /// <param name="rights">Null if it does not matter who travels.</param>
+    public static IEnumerable<TravelLink> Links(this IEnumerable<JumpBridge> bridges, BridgeRights? rights = null) => bridges.Where(bridge => !bridge.IsOff)
+        .SelectMany(bridge => new[] { new TravelLink(bridge.A, bridge.B, LinkKind.Ansiblex, bridge.AtA), new TravelLink(bridge.B, bridge.A, LinkKind.Ansiblex, bridge.AtB) })
+        .Where(link => rights is null || rights.From(link.From) != BridgeAccess.Refused);
 
     /// <summary>
     /// Finds jump bridges in a text: what SMT exports, what this app exports, what other tools list as "ID From --> To", or links copied in the game.

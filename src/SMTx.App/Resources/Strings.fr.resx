@@ -2337,4 +2337,19 @@
   <data name="UpdateSkip" xml:space="preserve">
     <value>Ignorer cette version</value>
   </data>
+  <data name="BridgeRefused" xml:space="preserve">
+    <value>{0} ne peut pas l’utiliser</value>
+  </data>
+  <data name="BridgeOnlyFrom" xml:space="preserve">
+    <value>{0} ne peut l’utiliser que depuis {1}</value>
+  </data>
+  <data name="BridgeNotKnown" xml:space="preserve">
+    <value>on ne sait pas si {0} peut l’utiliser</value>
+  </data>
+  <data name="BridgesRule" xml:space="preserve">
+    <value>Seuls les pilotes de l’alliance qui détient un système peuvent utiliser son pont de saut. Les itinéraires en tiennent compte pour chacun de vos personnages.</value>
+  </data>
+  <data name="RouteBridgesRefused" xml:space="preserve">
+    <value>{0} ne peut pas utiliser {1} des {2} ponts de saut, car son alliance ne détient pas les systèmes. L’itinéraire les évite.</value>
+  </data>
 </root>

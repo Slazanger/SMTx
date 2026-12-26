@@ -1122,6 +1122,16 @@ public static class Strings
 
     public static string BridgeOff => Get();
 
+    public static string BridgeRefused => Get();
+
+    public static string BridgeOnlyFrom => Get();
+
+    public static string BridgeNotKnown => Get();
+
+    public static string BridgesRule => Get();
+
+    public static string RouteBridgesRefused => Get();
+
     public static string HoleHere => Get();
 
     public static string BridgesClear => Get();

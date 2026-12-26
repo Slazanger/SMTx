@@ -44,7 +44,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Gate routes with waypoints and three modes | 4 | done: the same ways as SMT, except through Thera. Options are shared by all characters |
 | Set destination and waypoints in game, one or all characters | 4 | done, tested with made-up servers only |
 | Copy a route as text | 4 | done, for jumps too |
-| Ansiblex network: find, import, export, disable | 4 | done: exports to the clipboard. Bridges that are off stay off after a restart. SMT's search letter by letter is left out |
+| Ansiblex network: find, import, export, disable | 4 | done: exports to the clipboard. Bridges that are off stay off after a restart. SMT's search letter by letter is left out. Unlike in SMT, each character only travels over the bridges of its own alliance ([decision 0014](decisions/0014-characters-by-their-own-facts.md)) |
 | Thera, Turnur and Zarzakh connections | 4 | done: with the size of the ship. Zarzakh is off by default, because its gates lock |
 | Jump range display by ship class, in both layouts | 4 | done: marks on the systems, no circles |
 | Capital jump planner: waypoints, avoid list, alternate mids | 4 | done: one avoid list with gate routes |

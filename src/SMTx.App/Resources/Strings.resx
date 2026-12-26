@@ -2337,4 +2337,19 @@
   <data name="UpdateSkip" xml:space="preserve">
     <value>Skip this version</value>
   </data>
+  <data name="BridgeRefused" xml:space="preserve">
+    <value>{0} may not use it</value>
+  </data>
+  <data name="BridgeOnlyFrom" xml:space="preserve">
+    <value>{0} may only use it from {1}</value>
+  </data>
+  <data name="BridgeNotKnown" xml:space="preserve">
+    <value>not known whether {0} may use it</value>
+  </data>
+  <data name="BridgesRule" xml:space="preserve">
+    <value>Only pilots of the alliance that holds a system may use its jump bridge. Routes follow this for each of your characters.</value>
+  </data>
+  <data name="RouteBridgesRefused" xml:space="preserve">
+    <value>Jump bridges that {0} may not use, because their alliance does not hold the systems: {1} of {2}. The route leaves them out.</value>
+  </data>
 </root>

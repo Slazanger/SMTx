@@ -167,6 +167,26 @@ public sealed class ConnectionTests
     }
 
     [Fact]
+    public void A_bridge_that_changes_hands_changes_the_route_in_the_game()
+    {
+        _web.Put("/characters/affiliation", $$"""[{"character_id":{{FakeLogs.PilotId}},"corporation_id":98000001,"alliance_id":99000001}]""");
+        var app = SignedIn(Waypoints);
+        _web.Put($"destination_id={First}", "", HttpStatusCode.NoContent);
+        _web.Put($"destination_id={Hed.Value}", "", HttpStatusCode.NoContent);
+        app.Travel.Routes.Learn([new(Delve, Hed, First)]);
+        app.Time.Advance(2);
+        app.Travel.Routes.SetDestination(Delve);
+        app.Travel.Routes.AddStop(Hed);
+        app.Time.Advance(3);
+        Assert.Contains($"false&destination_id={First}", Set());
+        int before = Set().Length;
+
+        _web.Put("/sovereignty/systems", """{"solar_systems":[]}""");
+        app.Time.Advance(700);
+        Assert.Equal([$"true&destination_id={Delve.Value}", $"false&destination_id={Hed.Value}"], Set().Skip(before));
+    }
+
+    [Fact]
     public void One_bad_waypoint_does_not_stop_the_others()
     {
         var app = SignedIn(Waypoints);

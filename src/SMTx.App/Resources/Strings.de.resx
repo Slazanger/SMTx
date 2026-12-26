@@ -2337,4 +2337,19 @@
   <data name="UpdateSkip" xml:space="preserve">
     <value>Diese Version überspringen</value>
   </data>
+  <data name="BridgeRefused" xml:space="preserve">
+    <value>{0} darf sie nicht benutzen</value>
+  </data>
+  <data name="BridgeOnlyFrom" xml:space="preserve">
+    <value>{0} darf sie nur ab {1} benutzen</value>
+  </data>
+  <data name="BridgeNotKnown" xml:space="preserve">
+    <value>nicht bekannt, ob {0} sie benutzen darf</value>
+  </data>
+  <data name="BridgesRule" xml:space="preserve">
+    <value>Nur Piloten der Allianz, die ein System hält, dürfen dessen Sprungbrücke benutzen. Routen beachten das für jeden deiner Charaktere.</value>
+  </data>
+  <data name="RouteBridgesRefused" xml:space="preserve">
+    <value>Sprungbrücken, die {0} nicht benutzen darf, weil die eigene Allianz die Systeme nicht hält: {1} von {2}. Die Route lässt sie aus.</value>
+  </data>
 </root>

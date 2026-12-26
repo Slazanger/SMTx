@@ -43,12 +43,32 @@ internal static class TravelText
         _ => null,
     };
 
-    /// <summary>Everything that leads out of a system besides its stargates.</summary>
-    public static IEnumerable<(string Label, string Text)> Ways(this RouteService routes, SystemId system, MapWorkspace maps, DateTimeOffset now)
+    /// <summary>What a character has to know about a jump bridge before using it. Null if they may use it in both directions, or for nobody.</summary>
+    public static string? Of(JumpBridge bridge, BridgeRights rights, string? character, MapWorkspace maps) => character is null ? null : (rights.From(bridge.A), rights.From(bridge.B)) switch
     {
+        (BridgeAccess.Allowed, BridgeAccess.Allowed) => null,
+        (BridgeAccess.Allowed, BridgeAccess.Refused) => Strings.Format(Strings.BridgeOnlyFrom, character, maps.Name(bridge.A)),
+        (BridgeAccess.Refused, BridgeAccess.Allowed) => Strings.Format(Strings.BridgeOnlyFrom, character, maps.Name(bridge.B)),
+        (BridgeAccess.Refused, BridgeAccess.Refused) => Strings.Format(Strings.BridgeRefused, character),
+        _ => Strings.Format(Strings.BridgeNotKnown, character),
+    };
+
+    /// <summary>The same for a jump that starts in one system.</summary>
+    public static string? Of(BridgeAccess access, string? character) => character is null ? null : access switch
+    {
+        BridgeAccess.Refused => Strings.Format(Strings.BridgeRefused, character),
+        BridgeAccess.Unknown => Strings.Format(Strings.BridgeNotKnown, character),
+        _ => null,
+    };
+
+    /// <summary>Everything that leads out of a system besides its stargates.</summary>
+    /// <param name="character">Who wants to travel. Null for nobody.</param>
+    public static IEnumerable<(string Label, string Text)> Ways(this RouteService routes, SystemId system, MapWorkspace maps, DateTimeOffset now, string? character)
+    {
+        string? access = Of(routes.RightsOf(character).From(system), character);
         foreach (var bridge in routes.Bridges.Where(bridge => bridge.A == system || bridge.B == system))
         {
-            yield return (Strings.ShipAnsiblex, $"» {maps.Name(bridge.A == system ? bridge.B : bridge.A)}{(bridge.IsOff ? $" ({Strings.BridgeOff})" : "")}");
+            yield return (Strings.ShipAnsiblex, $"» {maps.Name(bridge.A == system ? bridge.B : bridge.A)}{(bridge.IsOff ? $" ({Strings.BridgeOff})" : access is not null ? $" ({access})" : "")}");
         }
 
         foreach (var hole in routes.Holes.Where(hole => hole.System == system || hole.Hub == system))

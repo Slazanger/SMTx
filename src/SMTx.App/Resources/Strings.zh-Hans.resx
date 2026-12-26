@@ -2337,4 +2337,19 @@
   <data name="UpdateSkip" xml:space="preserve">
     <value>跳过此版本</value>
   </data>
+  <data name="BridgeRefused" xml:space="preserve">
+    <value>{0}无法使用</value>
+  </data>
+  <data name="BridgeOnlyFrom" xml:space="preserve">
+    <value>{0}只能从{1}使用</value>
+  </data>
+  <data name="BridgeNotKnown" xml:space="preserve">
+    <value>不清楚{0}能否使用</value>
+  </data>
+  <data name="BridgesRule" xml:space="preserve">
+    <value>只有拥有星系主权的联盟的飞行员才能使用该星系的跳桥。路线会为你的每个角色考虑这一点。</value>
+  </data>
+  <data name="RouteBridgesRefused" xml:space="preserve">
+    <value>{0}无法使用{2}座跳桥中的{1}座，因为其联盟不拥有这些星系的主权。路线不会使用它们。</value>
+  </data>
 </root>

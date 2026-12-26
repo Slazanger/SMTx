@@ -123,6 +123,22 @@ public sealed partial class RouteViewModel : PanelViewModel
         : _routes.Route.Unreachable is { } stop ? Strings.Format(Strings.RouteNoWay, _maps.Name(stop))
         : Strings.Format(Strings.JumpsCount, _routes.Route.Jumps);
 
+    /// <summary>Why the route does not use some of the jump bridges. Null if the traveller may use all of them.</summary>
+    public string? BridgeNote
+    {
+        get
+        {
+            if (!HasStops || !Settings.Bridges || _routes.Traveller is not { } traveller)
+            {
+                return null;
+            }
+
+            var (rights, wanted) = (_routes.RightsOf(traveller), _routes.Bridges.Where(bridge => !bridge.IsOff).ToList());
+            int refused = wanted.Count(rights.Refuses);
+            return refused == 0 ? null : Strings.Format(Strings.RouteBridgesRefused, traveller, refused, wanted.Count);
+        }
+    }
+
     /// <summary>Another way, and what it is better at.</summary>
     public string? OtherText => _routes.Other is not { } other ? null
         : Strings.Format(Settings.AroundDanger ? Strings.RouteShorterWay : Strings.RouteSaferWay, other.Jumps, DangersOn(other), DangersOn(_routes.Route));
@@ -188,7 +204,8 @@ public sealed partial class RouteViewModel : PanelViewModel
     private Row Make(RouteStep step, int number)
     {
         var danger = step.By is { } link ? _routes.Dangers.Of(link) : _routes.Dangers.Of(step.System);
-        string text = string.Join('\n', new[] { TravelText.Of(step.By), TravelText.Of(danger) }.OfType<string>());
+        string? access = step.By is { Kind: LinkKind.Ansiblex } bridge ? TravelText.Of(_routes.RightsOf(_routes.Traveller).From(bridge.From), _routes.Traveller) : null;
+        string text = string.Join('\n', new[] { TravelText.Of(step.By), access, TravelText.Of(danger) }.OfType<string>());
         string name = _maps.Name(step.System);
         return new Row(
             number == 0 ? name : string.Create(CultureInfo.InvariantCulture, $"{number}  {name}"), text, TravelText.ColourOf(danger, _maps.ColourOf(step.System, _maps.Options)),

@@ -2337,4 +2337,19 @@
   <data name="UpdateSkip" xml:space="preserve">
     <value>Omitir esta versión</value>
   </data>
+  <data name="BridgeRefused" xml:space="preserve">
+    <value>{0} no puede usarlo</value>
+  </data>
+  <data name="BridgeOnlyFrom" xml:space="preserve">
+    <value>{0} solo puede usarlo desde {1}</value>
+  </data>
+  <data name="BridgeNotKnown" xml:space="preserve">
+    <value>no se sabe si {0} puede usarlo</value>
+  </data>
+  <data name="BridgesRule" xml:space="preserve">
+    <value>Solo los pilotos de la alianza que controla un sistema pueden usar su puente de salto. Las rutas lo tienen en cuenta para cada uno de tus personajes.</value>
+  </data>
+  <data name="RouteBridgesRefused" xml:space="preserve">
+    <value>{0} no puede usar {1} de los {2} puentes de salto, porque su alianza no controla los sistemas. La ruta los omite.</value>
+  </data>
 </root>

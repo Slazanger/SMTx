@@ -8,7 +8,7 @@ namespace SMTx.Map;
 public readonly record struct RouteLine(SystemId From, SystemId To, bool IsGate);
 
 /// <summary>Two systems joined by jump bridges.</summary>
-/// <param name="IsOff">The player does not want to use it.</param>
+/// <param name="IsOff">No route uses it, because the player does not want to or the character may not.</param>
 public readonly record struct BridgeMark(SystemId A, SystemId B, bool IsOff);
 
 /// <summary>A system with something that a pilot can travel by.</summary>

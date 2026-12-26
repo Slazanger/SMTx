@@ -31,6 +31,7 @@
       </WrapPanel>
       <TextBlock Name="ImportNews" Text="{Binding ImportNews}" TextWrapping="Wrap" IsVisible="{Binding ImportNews, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Name="BridgeSummary" Text="{Binding BridgeSummary}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding HasBridges}" />
+      <TextBlock Text="{x:Static res:Strings.BridgesRule}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding HasBridges}" />
       <ItemsControl Name="BridgeList" ItemsSource="{Binding Bridges}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="travel:BridgeItem">

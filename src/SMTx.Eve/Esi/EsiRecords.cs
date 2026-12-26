@@ -51,7 +51,7 @@ internal sealed record FleetRecord([property: JsonRequired] long FleetId, [prope
 
 internal sealed record FleetMemberRecord([property: JsonRequired] long CharacterId, [property: JsonRequired] int SolarSystemId, int ShipTypeId);
 
-internal sealed record AffiliationRecord([property: JsonRequired] long CorporationId, long? AllianceId);
+internal sealed record AffiliationRecord([property: JsonRequired] long CorporationId, long? AllianceId, long CharacterId = 0);
 
 internal sealed record ContactRecord([property: JsonRequired] long ContactId, string? ContactType, double Standing);
 

@@ -22,6 +22,7 @@ Danger and avoided areas are new, so there is nothing to compare them with.
 - Jump ranges and what counts for fatigue: the attributes of the ships in CCP's data. The range grows by a fifth of the ship's own range for each level, so level 4 is 90% of level 5, as in SMT.
 - Waits and fatigue: a tenth of the fatigue or one minute and one more for each light year, at most 30 minutes; fatigue at most five hours. The example of the EVE University wiki is a test.
 - Jump bridges reach 5 light years.
+- Since 22 September 2026 a jump bridge is only for pilots of the alliance that holds the system the jump starts in. Routes follow that for each character since December 2026: the alliance and the holders come from ESI, without a sign-in. An access list that shuts out some of the alliance cannot be read.
 - **Not settled:** whether an Ansiblex tires pilots since the changes of September 2026. Routes by gate say nothing about it.
 
 ## Speed of the map
@@ -74,6 +75,7 @@ Nothing was set in a real game, because that needs the player:
 
 ## Not checked
 
+- Whether the game agrees with the app about who may use a bridge. It was only seen with live data for characters without an alliance, and tested with made-up servers for the rest.
 - Everything in the list above: waypoints and the bridge search were tested against made-up servers only.
 - The app's window on macOS and Linux. All tests pass on Ubuntu 22.04 in WSL. Four are skipped there, because they are for Windows or macOS.
 - Whether the prices of dangers fit. They are guesses: a camp counts as 30 jumps, a gang or reported hostiles as 15.

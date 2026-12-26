@@ -50,6 +50,7 @@ public sealed class TravelService : IDisposable
         {
             Route = Keep(before.Route, Lines(route)),
             Stops = Keep(before.Stops, StopsOf(route)),
+            Bridges = Keep(before.Bridges, BridgesFor(character ?? Routes.Traveller)),
             Reach = [],
             Origins = [],
             Jumps = [],
@@ -81,7 +82,7 @@ public sealed class TravelService : IDisposable
         {
             Route = Keep(now.Route, Lines(Routes.Route)),
             Stops = Keep(now.Stops, StopsOf(Routes.Route)),
-            Bridges = Keep(now.Bridges, s.ShowBridges ? [.. Routes.Bridges.Select(bridge => new BridgeMark(bridge.A, bridge.B, bridge.IsOff))] : []),
+            Bridges = Keep(now.Bridges, BridgesFor(Routes.Traveller)),
             Gateways = Keep(now.Gateways,
             [
                 .. (s.ShowHoles ? Routes.Holes : []).Select(hole => new GatewayMark(hole.System, hole.Hub == RouteFinder.Thera ? GatewayKind.Thera : GatewayKind.Turnur)).Distinct()
@@ -101,6 +102,12 @@ public sealed class TravelService : IDisposable
         }
 
         Changed?.Invoke();
+    }
+
+    private ImmutableArray<BridgeMark> BridgesFor(string? character)
+    {
+        var rights = Routes.RightsOf(character);
+        return Routes.Settings.ShowBridges ? [.. Routes.Bridges.Select(bridge => new BridgeMark(bridge.A, bridge.B, bridge.IsOff || rights.Refuses(bridge)))] : [];
     }
 
     private static ImmutableArray<SystemId> StopsOf(Route route) => [.. route.Steps.Skip(1).Where(step => step.IsStop).Select(step => step.System)];

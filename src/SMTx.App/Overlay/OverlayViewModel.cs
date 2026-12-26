@@ -193,7 +193,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
             lines.AddRange(report.Messages.Select(message => $"{WorldText.Eve(message.Time)} {message.Sender}: {message.Text}"));
         }
 
-        lines.AddRange(_travel.Routes.Ways(system, _maps, _live.Now).Select(way => $"{way.Label} {way.Text}"));
+        lines.AddRange(_travel.Routes.Ways(system, _maps, _live.Now, Who?.Name).Select(way => $"{way.Label} {way.Text}"));
         return string.Join('\n', lines);
     }
 

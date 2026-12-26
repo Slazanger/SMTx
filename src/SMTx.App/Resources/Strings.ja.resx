@@ -2337,4 +2337,19 @@
   <data name="UpdateSkip" xml:space="preserve">
     <value>このバージョンをスキップ</value>
   </data>
+  <data name="BridgeRefused" xml:space="preserve">
+    <value>{0}は使用できません</value>
+  </data>
+  <data name="BridgeOnlyFrom" xml:space="preserve">
+    <value>{0}は{1}からのみ使用できます</value>
+  </data>
+  <data name="BridgeNotKnown" xml:space="preserve">
+    <value>{0}が使用できるか不明</value>
+  </data>
+  <data name="BridgesRule" xml:space="preserve">
+    <value>ジャンプブリッジを使用できるのは、そのシステムを領有するアライアンスのパイロットだけです。ルートはキャラクターごとにこれを考慮します。</value>
+  </data>
+  <data name="RouteBridgesRefused" xml:space="preserve">
+    <value>{0}はジャンプブリッジ{2}基のうち{1}基を使用できません。所属アライアンスがシステムを領有していないためです。ルートでは使用しません。</value>
+  </data>
 </root>

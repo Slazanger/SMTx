@@ -1,6 +1,6 @@
 # Several characters at once: how it works today, and options
 
-Status: for discussion, nothing is decided or built. Written on 26 December 2026 from the code at commit d7c73dd. The first two parts are facts. Everything from [Options](#options) on is a proposal.
+Status: option 2 is chosen, see [decision 0014](decisions/0014-characters-by-their-own-facts.md). Slice 1, bridges by alliance, is built; the other slices are not, and their questions are open. The rest is as written on 26 December 2026 from the code at commit d7c73dd, before slice 1.
 
 Examples use invented characters: **Ada**, a main in alliance North; **Bo**, a scout in alliance South; **Cy**, a hauler in a corporation without an alliance.
 
