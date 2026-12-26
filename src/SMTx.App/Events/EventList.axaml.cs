@@ -166,7 +166,8 @@ public sealed partial class EventList : UserControl
 
     private void OnDoubleTapped(object? sender, TappedEventArgs e)
     {
-        if (RowAt(e.Source) is { } row)
+        // A report that names no system has nowhere to go.
+        if (RowAt(e.Source) is { } row && row.Show.CanExecute(null))
         {
             row.Show.Execute(null);
         }

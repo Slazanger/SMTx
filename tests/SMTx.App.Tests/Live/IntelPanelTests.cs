@@ -183,6 +183,40 @@ public sealed class IntelPanelTests
         }
     }
 
+    [AvaloniaTheory]
+    [InlineData(EventMode.Compact)]
+    [InlineData(EventMode.Feed)]
+    [InlineData(EventMode.Grouped)]
+    public void A_double_click_on_a_report_without_a_system_goes_nowhere(EventMode mode)
+    {
+        using var session = new LiveSession(_web);
+        var intel = session.App.Panel<IntelViewModel>("intel");
+        intel.List.Mode = mode;
+        session.Say("no idea where +2");
+        if (mode == EventMode.Grouped)
+        {
+            intel.List.Toggle((EventGroup)intel.List.Rows[0]);
+        }
+
+        SystemId? shown = null;
+        session.App.Navigation.SystemRequested += system => shown = system;
+        var (window, list) = Show(intel, 400);
+        var row = list.ContainerFromIndex(intel.List.Rows.Count - 1)!;
+        Assert.Null(Assert.IsType<EventItem>(row.DataContext).System);
+
+        var place = row.TranslatePoint(new(row.Bounds.Width / 3, row.Bounds.Height / 2), window)!.Value;
+        for (int click = 0; click < 2; click++)
+        {
+            window.MouseDown(place, MouseButton.Left);
+            window.MouseUp(place, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        Assert.Same(row.DataContext, intel.List.SelectedRow);
+        Assert.Null(shown);
+        window.Close();
+    }
+
     [AvaloniaFact]
     public void A_group_opens_with_a_click_and_with_the_keyboard()
     {
