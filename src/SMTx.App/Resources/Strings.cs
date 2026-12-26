@@ -328,6 +328,10 @@ public static class Strings
     public static string JumpRangeFollowsNamed => Get();
     public static string OwnShipFor => Get();
     public static string OwnShipIs => Get();
+    public static string OwnWayFor => Get();
+    public static string OwnWayIs => Get();
+    public static string OwnWayOnly => Get();
+    public static string OwnWayRest => Get();
     public static string SwitchTo => Get();
 
     public static string Unpin => Get();

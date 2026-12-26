@@ -54,7 +54,7 @@ stopped everything after it, and turning a bridge off left the old way in the ga
 
 Differences that stay:
 
-- Route options (mode, bridges, wormholes) are the same for all characters. SMT keeps them for each.
+- Route options (mode, bridges, wormholes) were the same for all characters. SMT keeps them for each. Since [decision 0014](decisions/0014-characters-by-their-own-facts.md) a character can have their own.
 - The jump range follows the active character. SMT can tie it to any one.
 - The search for jump bridges asks once. SMT can repeat it with every letter, which finds more if EVE cuts a long answer short, and takes many requests. A pasted list fills the gap.
 - Bridges are exported to the clipboard and not to a file.

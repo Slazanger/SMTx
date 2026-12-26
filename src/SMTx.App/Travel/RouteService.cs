@@ -83,7 +83,26 @@ public sealed class RouteService : IDisposable
     /// <summary>Whose route this is. Null for nobody's.</summary>
     public string? Traveller => Key == Nobody ? null : Key;
 
-    public TravelSettings Settings => _settings.Current.Travel ?? new();
+    /// <summary>What counts for the active character: their own route options if they have some, and for the rest what everybody shares.</summary>
+    public TravelSettings Settings => SettingsOf(Key);
+
+    /// <summary>There are several characters, so it matters whose options these are.</summary>
+    public bool HasSeveral => _live.Characters.Length > 1;
+
+    /// <summary>The active character has route options of their own.</summary>
+    public bool HasOwnWay
+    {
+        get => _live.SettingsOf(Key).Way is not null;
+        set
+        {
+            if (value != HasOwnWay && Traveller is { } traveller)
+            {
+                // They start as what was used so far.
+                var way = value ? Settings.Own : null;
+                _settings.ChangeCharacter(traveller, s => s with { Way = way });
+            }
+        }
+    }
 
     private string Key => _live.ActiveCharacter?.Name ?? Nobody;
 
@@ -135,7 +154,7 @@ public sealed class RouteService : IDisposable
 
     /// <summary>The way of any character.</summary>
     public Route Find(string character) => StartOf(character) is { } start && _plans.GetValueOrDefault(character) is { Stops.Count: > 0 } plan
-        ? _finder.Plan(start, plan.Stops, Rules(character, Settings.AroundDanger))
+        ? _finder.Plan(start, plan.Stops, Rules(character, SettingsOf(character).AroundDanger))
         : Route.None;
 
     /// <summary>Which jump bridges a character may use. Everything is unknown for nobody.</summary>
@@ -184,6 +203,20 @@ public sealed class RouteService : IDisposable
 
     public void ForgetBridges() => Save([]);
 
+    /// <summary>Changes the route options of whoever they belong to now: the active character, or everybody.</summary>
+    public void ChangeWay(Func<OwnWay, OwnWay> change)
+    {
+        if (HasOwnWay)
+        {
+            _settings.ChangeCharacter(Key, s => s with { Way = change(Settings.Own) });
+        }
+        else
+        {
+            ChangeSettings(s => s.With(change(s.Own)));
+        }
+    }
+
+    /// <summary>Changes what everybody shares.</summary>
     public void ChangeSettings(Func<TravelSettings, TravelSettings> change) => _settings.Change(s => s with { Travel = change(s.Travel ?? new()) });
 
     public void Dispose()
@@ -199,6 +232,10 @@ public sealed class RouteService : IDisposable
         _activityUse?.Dispose();
         _bridgesUse?.Dispose();
     }
+
+    private TravelSettings SettingsOf(string character) => SettingsOf(_settings.Current, character);
+
+    private static TravelSettings SettingsOf(AppSettings settings, string character) => (settings.Travel ?? new()).With(settings.Characters?.GetValueOrDefault(character)?.Way);
 
     private void Save(IEnumerable<JumpBridge> bridges)
     {
@@ -330,25 +367,28 @@ public sealed class RouteService : IDisposable
 
     private void OnSettingsChanged(AppSettings before)
     {
-        var old = before.Travel ?? new();
-        if (old != Settings || (before.World ?? new()) != (_settings.Current.World ?? new()))
+        var (old, now) = (before.Travel ?? new(), _settings.Current.Travel ?? new());
+        var others = _plans.Keys.Append(Key).Distinct().Where(character => SettingsOf(before, character).Way != SettingsOf(character).Way).ToList();
+        if (old != now || others.Count > 0 || before.Characters?.GetValueOrDefault(Key)?.Way != _live.SettingsOf(Key).Way
+            || (before.World ?? new()) != (_settings.Current.World ?? new()))
         {
-            if (old.Network != Settings.Network)
+            if (old.Network != now.Network)
             {
-                Bridges = Settings.Network.Read(_map);
+                Bridges = now.Network.Read(_map);
                 _usable.Clear();
             }
 
-            if (old.Avoided != Settings.Avoided)
+            if (old.Avoided != now.Avoided)
             {
                 Avoided = FindAvoided();
             }
 
             _seenKills = null;
             Renew();
-            if (old.Way != Settings.Way)
+            ImmutableArray<string> travellers = [.. others.Where(character => character != Nobody && HasStops(character))];
+            if (travellers.Length > 0)
             {
-                WayChanged?.Invoke([.. _plans.Keys.Where(character => character != Nobody && HasStops(character))]);
+                WayChanged?.Invoke(travellers);
             }
         }
     }
@@ -362,8 +402,8 @@ public sealed class RouteService : IDisposable
 
         var plan = Current;
         bool travels = AnybodyTravels;
-        Use(ref _holesUse, WorldParts.Wormholes, Settings.ShowHoles || (travels && (Settings.Thera || Settings.Turnur)));
-        Use(ref _bridgesUse, WorldParts.Sovereignty | WorldParts.Affiliations, !Bridges.IsEmpty && (Settings.Bridges || Settings.ShowBridges));
+        Use(ref _holesUse, WorldParts.Wormholes, Settings.ShowHoles || _plans.Keys.Where(HasStops).Select(SettingsOf).Any(s => s.Thera || s.Turnur));
+        Use(ref _bridgesUse, WorldParts.Sovereignty | WorldParts.Affiliations, !Bridges.IsEmpty && (Settings.ShowBridges || _plans.Keys.Append(Key).Any(character => SettingsOf(character).Bridges)));
         Use(ref _activityUse, WorldParts.Activity, travels && !_situation.HasKills);
         _openHoles = Holes.Length;
         _hostiles = Hostiles();
@@ -407,9 +447,12 @@ public sealed class RouteService : IDisposable
         return links;
     }
 
-    private RouteRules Rules(string character, bool aroundDanger) => new(
-        Settings.Mode, [.. Settings.Bridges ? UsableBy(character) : [], .. _world.Wormholes?.Travel(_live.Now, Settings.Ship, Settings.Thera, Settings.Turnur) ?? []], Avoided,
-        aroundDanger ? Dangers : null, Settings.Zarzakh);
+    private RouteRules Rules(string character, bool aroundDanger)
+    {
+        var s = SettingsOf(character);
+        return new(
+            s.Mode, [.. s.Bridges ? UsableBy(character) : [], .. _world.Wormholes?.Travel(_live.Now, s.Ship, s.Thera, s.Turnur) ?? []], Avoided, aroundDanger ? Dangers : null, s.Zarzakh);
+    }
 
     private ImmutableArray<SystemId> Hostiles() => [.. _situation.Marks.Hostiles.Where(mark => !mark.IsClear && !mark.IsGuess).Select(mark => mark.System).Distinct().OrderBy(system => system.Value)];
 

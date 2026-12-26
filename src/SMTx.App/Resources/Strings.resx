@@ -2409,6 +2409,18 @@
   <data name="OwnShipIs" xml:space="preserve">
     <value>Own jump ship: {0}, skill level {1}</value>
   </data>
+  <data name="OwnWayFor" xml:space="preserve">
+    <value>Own route options for {0}</value>
+  </data>
+  <data name="OwnWayIs" xml:space="preserve">
+    <value>Own route options: {0}</value>
+  </data>
+  <data name="OwnWayOnly" xml:space="preserve">
+    <value>Counts only for {0}, who has own route options.</value>
+  </data>
+  <data name="OwnWayRest" xml:space="preserve">
+    <value>What follows, and what is avoided, counts for all characters.</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>Unpin the active character</value>
   </data>

@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using SMTx.App.Live;
 using SMTx.Core.Maps;
 using SMTx.Core.Routes;
 
@@ -23,6 +24,20 @@ public sealed record TravelSettings(
     IReadOnlyList<int>? Avoided = null, bool InGame = true, bool EverySystem = false, bool AnimateRoute = true, bool AnimateBridges = false, bool ShowBridges = true, bool ShowHoles = true,
     IReadOnlyList<SavedBridge>? Network = null, IReadOnlyList<int>? Beacons = null, JumpSettings? Jumps = null, bool ShowBeacons = true)
 {
+    /// <summary>The part that a character can have for themselves.</summary>
+    internal OwnWay Own => new(Mode, Bridges, Thera, Turnur, Zarzakh, Ship, AroundDanger);
+
+    internal TravelSettings With(OwnWay? own) => own is null ? this : this with
+    {
+        Mode = own.Mode,
+        Bridges = own.Bridges,
+        Thera = own.Thera,
+        Turnur = own.Turnur,
+        Zarzakh = own.Zarzakh,
+        Ship = own.Ship,
+        AroundDanger = own.AroundDanger,
+    };
+
     /// <summary>The same without what only changes the look, so that two can be compared for the way they give.</summary>
     internal TravelSettings Way => this with { InGame = true, AnimateRoute = true, AnimateBridges = false, ShowBridges = true, ShowHoles = true, ShowBeacons = true, Beacons = null, Jumps = null };
 }

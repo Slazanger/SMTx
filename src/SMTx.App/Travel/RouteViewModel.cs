@@ -51,6 +51,21 @@ public sealed partial class RouteViewModel : PanelViewModel
     /// <summary>Sends a destination to some characters.</summary>
     public RecipientsViewModel Recipients { get; }
 
+    /// <summary>Whether the active character has route options of their own. Then the boxes are about those.</summary>
+    public bool HasOwn
+    {
+        get => _routes.HasOwnWay;
+        set => _routes.HasOwnWay = value;
+    }
+
+    /// <summary>With one character there is no difference, unless they had their own before.</summary>
+    public bool CanHaveOwn => _routes.Traveller is not null && (_routes.HasSeveral || HasOwn);
+
+    public string OwnText => Strings.Format(Strings.OwnWayFor, _routes.Traveller);
+
+    /// <summary>Says whose options these are, also while they are closed.</summary>
+    public string OptionsText => HasOwn ? $"{Strings.RouteOptions} · {_routes.Traveller}" : Strings.RouteOptions;
+
     public IReadOnlyList<Choice<RouteMode>> Modes { get; } = TravelText.Modes;
 
     public Choice<RouteMode>? Mode
@@ -61,7 +76,7 @@ public sealed partial class RouteViewModel : PanelViewModel
             // A box sets null while its list changes. That is not a choice.
             if (value is not null)
             {
-                _routes.ChangeSettings(s => s with { Mode = value.Value });
+                _routes.ChangeWay(s => s with { Mode = value.Value });
             }
         }
     }
@@ -69,31 +84,31 @@ public sealed partial class RouteViewModel : PanelViewModel
     public bool AroundDanger
     {
         get => Settings.AroundDanger;
-        set => _routes.ChangeSettings(s => s with { AroundDanger = value });
+        set => _routes.ChangeWay(s => s with { AroundDanger = value });
     }
 
     public bool Bridges
     {
         get => Settings.Bridges;
-        set => _routes.ChangeSettings(s => s with { Bridges = value });
+        set => _routes.ChangeWay(s => s with { Bridges = value });
     }
 
     public bool Thera
     {
         get => Settings.Thera;
-        set => _routes.ChangeSettings(s => s with { Thera = value });
+        set => _routes.ChangeWay(s => s with { Thera = value });
     }
 
     public bool Turnur
     {
         get => Settings.Turnur;
-        set => _routes.ChangeSettings(s => s with { Turnur = value });
+        set => _routes.ChangeWay(s => s with { Turnur = value });
     }
 
     public bool Zarzakh
     {
         get => Settings.Zarzakh;
-        set => _routes.ChangeSettings(s => s with { Zarzakh = value });
+        set => _routes.ChangeWay(s => s with { Zarzakh = value });
     }
 
     public bool InGame
@@ -178,7 +193,7 @@ public sealed partial class RouteViewModel : PanelViewModel
     private void AddSelected() => _routes.AddStop(Selected!.Id);
 
     [RelayCommand]
-    private void TakeOther() => _routes.ChangeSettings(s => s with { AroundDanger = !s.AroundDanger });
+    private void TakeOther() => _routes.ChangeWay(s => s with { AroundDanger = !s.AroundDanger });
 
     [RelayCommand]
     private void StartHere() => _routes.StartAt(null);

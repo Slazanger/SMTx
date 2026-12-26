@@ -2409,6 +2409,18 @@
   <data name="OwnShipIs" xml:space="preserve">
     <value>自己的跳跃舰船：{0}，技能等级 {1}</value>
   </data>
+  <data name="OwnWayFor" xml:space="preserve">
+    <value>{0} 使用自己的路线选项</value>
+  </data>
+  <data name="OwnWayIs" xml:space="preserve">
+    <value>自己的路线选项：{0}</value>
+  </data>
+  <data name="OwnWayOnly" xml:space="preserve">
+    <value>仅适用于拥有自己路线选项的 {0}。</value>
+  </data>
+  <data name="OwnWayRest" xml:space="preserve">
+    <value>以下选项和要避开的地点适用于所有角色。</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>取消固定当前角色</value>
   </data>

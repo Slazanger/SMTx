@@ -1,4 +1,5 @@
 using SMTx.App.Settings;
+using SMTx.App.Travel;
 using SMTx.App.World;
 using SMTx.Core.Intel;
 using SMTx.Core.Routes;
@@ -55,7 +56,8 @@ public sealed record WorldSettings(bool Kills = true, int KillMinutes = WorldSet
 /// <param name="DangerJumps">How far that goes, in gate jumps.</param>
 /// <param name="Alerts">Whether alerts may be about this character.</param>
 /// <param name="Jumps">Null for the ship and the skill that everybody shares.</param>
-public sealed record CharacterSettings(bool DangerZone = false, int DangerJumps = CharacterSettings.UsualJumps, bool Alerts = true, OwnJumps? Jumps = null)
+/// <param name="Way">Null for the route options that everybody shares.</param>
+public sealed record CharacterSettings(bool DangerZone = false, int DangerJumps = CharacterSettings.UsualJumps, bool Alerts = true, OwnJumps? Jumps = null, OwnWay? Way = null)
 {
     public const int UsualJumps = 5, MostJumps = 10;
 }
@@ -63,6 +65,9 @@ public sealed record CharacterSettings(bool DangerZone = false, int DangerJumps 
 /// <summary>What one character jumps with.</summary>
 /// <param name="Skill">The level of Jump Drive Calibration.</param>
 public sealed record OwnJumps(JumpClass Ship, int Skill);
+
+/// <summary>How the routes of one character are found. Each part means the same as in <see cref="TravelSettings"/>.</summary>
+public sealed record OwnWay(RouteMode Mode, bool Bridges, bool Thera, bool Turnur, bool Zarzakh, HoleSize Ship, bool AroundDanger);
 
 internal static class SavedCharacters
 {

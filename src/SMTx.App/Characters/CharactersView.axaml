@@ -40,6 +40,7 @@
                 </WrapPanel>
                 <CheckBox IsChecked="{Binding Alerts}"><TextBlock Text="{x:Static res:Strings.CharacterAlerts}" TextWrapping="Wrap" /></CheckBox>
                 <TextBlock Text="{x:Static res:Strings.CharacterAlertsOff}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !Alerts}" />
+                <TextBlock Text="{Binding WayText}" TextWrapping="Wrap" IsVisible="{Binding WayText, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <TextBlock Text="{Binding ShipText}" TextWrapping="Wrap" IsVisible="{Binding ShipText, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </StackPanel>
             </Border>

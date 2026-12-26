@@ -49,14 +49,17 @@
         <TextBlock Name="OtherText" Text="{Binding OtherText}" TextWrapping="Wrap" />
         <Button Name="OtherButton" Command="{Binding TakeOtherCommand}"><TextBlock Text="{Binding OtherAction}" TextWrapping="Wrap" /></Button>
       </StackPanel>
-      <Expander Header="{x:Static res:Strings.RouteOptions}" HorizontalAlignment="Stretch">
+      <Expander Name="OptionsPart" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding OptionsText}">
+        <Expander.Header><TextBlock Text="{Binding OptionsText}" TextWrapping="Wrap" /></Expander.Header>
         <StackPanel Spacing="6">
+          <CheckBox Name="OwnBox" IsChecked="{Binding HasOwn}" IsVisible="{Binding CanHaveOwn}"><TextBlock Text="{Binding OwnText}" TextWrapping="Wrap" /></CheckBox>
           <ComboBox Name="ModeBox" ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.RouteOptions}" />
           <CheckBox IsChecked="{Binding AroundDanger}"><TextBlock Text="{x:Static res:Strings.RouteAroundDanger}" TextWrapping="Wrap" /></CheckBox>
           <CheckBox IsChecked="{Binding Bridges}"><TextBlock Text="{x:Static res:Strings.RouteBridges}" TextWrapping="Wrap" /></CheckBox>
           <CheckBox IsChecked="{Binding Thera}"><TextBlock Text="{x:Static res:Strings.RouteThera}" TextWrapping="Wrap" /></CheckBox>
           <CheckBox IsChecked="{Binding Turnur}"><TextBlock Text="{x:Static res:Strings.RouteTurnur}" TextWrapping="Wrap" /></CheckBox>
           <CheckBox IsChecked="{Binding Zarzakh}"><TextBlock Text="{x:Static res:Strings.RouteZarzakh}" TextWrapping="Wrap" /></CheckBox>
+          <TextBlock Text="{x:Static res:Strings.OwnWayRest}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding HasOwn}" />
           <CheckBox IsChecked="{Binding InGame}"><TextBlock Text="{x:Static res:Strings.RouteInGame}" TextWrapping="Wrap" /></CheckBox>
           <TextBlock Text="{x:Static res:Strings.RouteInGameHint}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding CannotSetInGame}" />
           <CheckBox IsChecked="{Binding EverySystem}"><TextBlock Text="{x:Static res:Strings.RouteEverySystem}" TextWrapping="Wrap" /></CheckBox>

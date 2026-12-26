@@ -12,6 +12,7 @@
       <CheckBox IsChecked="{Binding ShowHoles}"><TextBlock Text="{x:Static res:Strings.ShowOnTheMap}" TextWrapping="Wrap" /></CheckBox>
       <TextBlock Text="{x:Static res:Strings.HoleShip}" TextWrapping="Wrap" />
       <ComboBox Name="SizeBox" ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.HoleShip}" />
+      <TextBlock Name="SizeNote" Text="{Binding SizeNote}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding SizeNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Name="NoHolesText" Text="{Binding NoHoles}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding NoHoles, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <world:RowList Name="HoleList" Items="{Binding Holes}" />
 

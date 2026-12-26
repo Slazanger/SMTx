@@ -2409,6 +2409,18 @@
   <data name="OwnShipIs" xml:space="preserve">
     <value>Vaisseau de saut propre : {0}, niveau {1}</value>
   </data>
+  <data name="OwnWayFor" xml:space="preserve">
+    <value>Options d’itinéraire propres à {0}</value>
+  </data>
+  <data name="OwnWayIs" xml:space="preserve">
+    <value>Options d’itinéraire propres : {0}</value>
+  </data>
+  <data name="OwnWayOnly" xml:space="preserve">
+    <value>Ne compte que pour {0}, avec ses propres options d’itinéraire.</value>
+  </data>
+  <data name="OwnWayRest" xml:space="preserve">
+    <value>Ce qui suit et ce qui est évité compte pour tous les personnages.</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>Désépingler le personnage actif</value>
   </data>

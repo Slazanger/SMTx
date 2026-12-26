@@ -2409,6 +2409,18 @@
   <data name="OwnShipIs" xml:space="preserve">
     <value>Nave de salto propia: {0}, nivel {1}</value>
   </data>
+  <data name="OwnWayFor" xml:space="preserve">
+    <value>Opciones de ruta propias para {0}</value>
+  </data>
+  <data name="OwnWayIs" xml:space="preserve">
+    <value>Opciones de ruta propias: {0}</value>
+  </data>
+  <data name="OwnWayOnly" xml:space="preserve">
+    <value>Solo cuenta para {0}, con opciones de ruta propias.</value>
+  </data>
+  <data name="OwnWayRest" xml:space="preserve">
+    <value>Lo que sigue y lo que se evita cuenta para todos los personajes.</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>Dejar de fijar el personaje activo</value>
   </data>

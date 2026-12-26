@@ -2409,6 +2409,18 @@
   <data name="OwnShipIs" xml:space="preserve">
     <value>전용 점프 함선: {0}, 스킬 레벨 {1}</value>
   </data>
+  <data name="OwnWayFor" xml:space="preserve">
+    <value>{0} 전용 경로 설정</value>
+  </data>
+  <data name="OwnWayIs" xml:space="preserve">
+    <value>전용 경로 설정: {0}</value>
+  </data>
+  <data name="OwnWayOnly" xml:space="preserve">
+    <value>전용 경로 설정이 있는 {0}에게만 적용됩니다.</value>
+  </data>
+  <data name="OwnWayRest" xml:space="preserve">
+    <value>아래 설정과 피하는 곳은 모든 캐릭터에 적용됩니다.</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>활성 캐릭터 고정 해제</value>
   </data>

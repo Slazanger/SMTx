@@ -2409,6 +2409,18 @@
   <data name="OwnShipIs" xml:space="preserve">
     <value>Eigenes Sprungschiff: {0}, Stufe {1}</value>
   </data>
+  <data name="OwnWayFor" xml:space="preserve">
+    <value>Eigene Wegsuche für {0}</value>
+  </data>
+  <data name="OwnWayIs" xml:space="preserve">
+    <value>Eigene Wegsuche: {0}</value>
+  </data>
+  <data name="OwnWayOnly" xml:space="preserve">
+    <value>Gilt nur für {0}, mit eigener Wegsuche.</value>
+  </data>
+  <data name="OwnWayRest" xml:space="preserve">
+    <value>Das Folgende und alles Gemiedene gilt für alle Charaktere.</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>Aktiven Charakter lösen</value>
   </data>

@@ -1,3 +1,4 @@
+using SMTx.App.Characters;
 using SMTx.App.Details;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
@@ -83,6 +84,73 @@ public sealed class RouteTests
         Assert.Equal([Perimeter, Amarr], app.Travel.Routes.Stops);
         panel.ClearCommand.Execute(null);
         Assert.False(panel.HasStops);
+    }
+
+    [Fact]
+    public void A_character_can_have_route_options_of_its_own()
+    {
+        using var session = new LiveSession(_web);
+        var (app, routes) = (session.App, session.App.Travel.Routes);
+        app.Live.Pin(FakeLogs.Pilot);
+        var (panel, sizes) = (app.Panel<RouteViewModel>("route"), app.Panel<ConnectionsViewModel>("connections"));
+        var pilot = app.Panel<CharactersViewModel>("characters").Items.Single(item => item.Name == FakeLogs.Pilot);
+        routes.SetDestination(Dodixie, [FakeLogs.Pilot, FakeLogs.Other]);
+        var (shared, other) = (routes.Find(FakeLogs.Pilot), routes.Find(FakeLogs.Other));
+        Assert.Contains(shared.Steps, step => step.System == Tama);
+        Assert.Equal((true, false, $"Own route options for {FakeLogs.Pilot}", Strings.RouteOptions, null, null), (panel.CanHaveOwn, panel.HasOwn, panel.OwnText, panel.OptionsText, sizes.SizeNote, pilot.WayText));
+        var changed = new List<string>();
+        routes.WayChanged += who => changed.AddRange(who);
+
+        panel.HasOwn = true;
+        Assert.Empty(changed); // it starts as what it was
+        Assert.Equal(($"{Strings.RouteOptions} · {FakeLogs.Pilot}", $"Counts only for {FakeLogs.Pilot}, who has own route options."), (panel.OptionsText, sizes.SizeNote));
+        panel.Mode = panel.Modes.Single(mode => mode.Value == RouteMode.Safest);
+        Assert.Equal([FakeLogs.Pilot], changed);
+        Assert.DoesNotContain(routes.Route.Steps, step => step.System == Tama);
+        Assert.True(routes.Find(FakeLogs.Pilot).IsSameAs(routes.Route) && routes.Find(FakeLogs.Other).IsSameAs(other));
+        Assert.Equal($"Own route options: {Strings.RouteSafest}", pilot.WayText);
+        sizes.Size = sizes.Sizes.Single(size => size.Value == HoleSize.Large);
+
+        // The other one still has what everybody shares. A change there is no news for who has their own.
+        app.Live.Activate(FakeLogs.Other);
+        Assert.Equal((false, RouteMode.Shortest, HoleSize.Medium, null), (panel.HasOwn, panel.Mode!.Value, sizes.Size!.Value, sizes.SizeNote));
+        changed.Clear();
+        panel.Bridges = false;
+        Assert.Equal([FakeLogs.Other], changed);
+        panel.EverySystem = true;
+        app.Live.Activate(FakeLogs.Pilot);
+        Assert.Equal((true, RouteMode.Safest, true, true, HoleSize.Large), (panel.HasOwn, panel.Mode!.Value, panel.Bridges, panel.EverySystem, sizes.Size!.Value));
+
+        // What is avoided counts for all, and all of it is still so after a start.
+        changed.Clear();
+        routes.Avoid(Tama.Value, true);
+        Assert.Equal([FakeLogs.Pilot, FakeLogs.Other], changed.Order(StringComparer.Ordinal));
+        Assert.DoesNotContain(routes.Find(FakeLogs.Other).Steps, step => step.System == Tama);
+        Assert.Equal(RouteMode.Safest, new TestApp(app.Settings.Current).Settings.Current.Characters![FakeLogs.Pilot].Way!.Mode);
+        routes.Avoid(Tama.Value, false);
+        panel.HasOwn = false;
+        Assert.Equal((RouteMode.Shortest, false), (panel.Mode!.Value, panel.Bridges));
+        Assert.True(routes.Route.IsSameAs(shared));
+    }
+
+    [Fact]
+    public void The_wormholes_are_asked_for_whoever_uses_them()
+    {
+        using var session = new LiveSession(_web);
+        var app = session.App;
+        app.Live.Pin(FakeLogs.Other);
+        app.Panel<ConnectionsViewModel>("connections").ShowHoles = false;
+        var panel = app.Panel<RouteViewModel>("route");
+        panel.HasOwn = true;
+        panel.Thera = true;
+        app.Live.Activate(FakeLogs.Pilot);
+        Assert.False(panel.Thera);
+        app.Travel.Routes.SetDestination(FakeNewEden.Claimed, FakeLogs.Pilot);
+        app.Time.Advance(700);
+        int asked = _web.Count("eve-scout");
+        app.Travel.Routes.SetDestination(FakeNewEden.Claimed, FakeLogs.Other); // not the active one
+        app.Time.Advance(31);
+        Assert.Equal(asked + 1, _web.Count("eve-scout"));
     }
 
     [Fact]

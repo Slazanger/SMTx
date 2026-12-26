@@ -29,4 +29,4 @@ the only thing either app changes there.
 ## Consequences
 
 - Characters that signed in during phase 3 have to sign in again to set waypoints, and the EVE application needs three more scopes.
-- Route options are the same for all characters, unlike in SMT.
+- Route options are the same for all characters, unlike in SMT. Since [decision 0014](0014-characters-by-their-own-facts.md) a character can have their own.

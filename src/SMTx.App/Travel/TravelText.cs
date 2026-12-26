@@ -17,6 +17,8 @@ internal static class TravelText
 
     public static IReadOnlyList<Choice<RouteMode>> Modes => [new(RouteMode.Shortest, Strings.RouteShortest), new(RouteMode.Safest, Strings.RouteSafest), new(RouteMode.PreferLow, Strings.RoutePreferLow)];
 
+    public static string Of(RouteMode mode) => Modes.FirstOrDefault(choice => choice.Value == mode)?.Name ?? mode.ToString();
+
     public static IReadOnlyList<Choice<HoleSize>> Sizes => [.. Enum.GetValues<HoleSize>().Select(size => new Choice<HoleSize>(size, Of(size)))];
 
     public static string Of(JumpClass ship) => Ships.FirstOrDefault(choice => choice.Value == ship)?.Name ?? ship.ToString();

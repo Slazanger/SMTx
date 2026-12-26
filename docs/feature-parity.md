@@ -41,7 +41,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | zKillboard feed, panel and map markers | 3 | done. Losses to computer players are left out, because they say nothing about danger from players. SMT shows them |
 | Server status and EVE time | 3 | done: with each source's own state beside it |
 | **Navigation** | | |
-| Gate routes with waypoints and three modes | 4 | done: the same ways as SMT, except through Thera. Options are shared by all characters |
+| Gate routes with waypoints and three modes | 4 | done: the same ways as SMT, except through Thera. Options are shared by all characters, and one can have their own |
 | Set destination and waypoints in game, one or all characters | 4 | done, tested with made-up servers only. The route panel can also send to some characters, and says for each what came of it (new) |
 | Copy a route as text | 4 | done, for jumps too |
 | Ansiblex network: find, import, export, disable | 4 | done: exports to the clipboard. Bridges that are off stay off after a restart. SMT's search letter by letter is left out. Unlike in SMT, each character only travels over the bridges of its own alliance ([decision 0014](decisions/0014-characters-by-their-own-facts.md)) |

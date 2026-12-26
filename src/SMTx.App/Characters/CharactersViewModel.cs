@@ -67,6 +67,9 @@ public sealed partial class CharacterItem(Character character, LiveData live, Wo
     /// <summary>What they jump with, if that is not what everybody shares. Null if it is.</summary>
     public string? ShipText => Settings.Jumps is { } jumps ? Strings.Format(Strings.OwnShipIs, TravelText.Of(jumps.Ship), jumps.Skill) : null;
 
+    /// <summary>How their routes are found, if that is not as for everybody. Null if it is.</summary>
+    public string? WayText => Settings.Way is { } way ? Strings.Format(Strings.OwnWayIs, TravelText.Of(way.Mode)) : null;
+
     public static decimal MostJumps => CharacterSettings.MostJumps;
 
     private CharacterSettings Settings => live.SettingsOf(Name);

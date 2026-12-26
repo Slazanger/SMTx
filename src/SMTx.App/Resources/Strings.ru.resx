@@ -2409,6 +2409,18 @@
   <data name="OwnShipIs" xml:space="preserve">
     <value>Свой корабль для прыжков: {0}, уровень навыка {1}</value>
   </data>
+  <data name="OwnWayFor" xml:space="preserve">
+    <value>Свои настройки маршрута для {0}</value>
+  </data>
+  <data name="OwnWayIs" xml:space="preserve">
+    <value>Свои настройки маршрута: {0}</value>
+  </data>
+  <data name="OwnWayOnly" xml:space="preserve">
+    <value>Действует только для {0}: у персонажа свои настройки маршрута.</value>
+  </data>
+  <data name="OwnWayRest" xml:space="preserve">
+    <value>То, что ниже, и то, чего избегать, действует для всех персонажей.</value>
+  </data>
   <data name="Unpin" xml:space="preserve">
     <value>Открепить активного персонажа</value>
   </data>
