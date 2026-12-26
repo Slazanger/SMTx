@@ -44,6 +44,7 @@
             <Separator />
             <MenuItem Name="QuitItem" Header="{x:Static res:Strings.Quit}" Command="{Binding QuitCommand}" />
           </MenuItem>
+          <MenuItem Name="OptionsItem" Header="{x:Static res:Strings.Options}" Command="{Binding OpenOptionsCommand}" />
         </Menu>
         <Button Name="SwitchButton" DockPanel.Dock="Right" DataContext="{Binding Switch}" IsVisible="{Binding HasActive}" Margin="8,4" MaxWidth="320" ToolTip.Tip="{Binding Hint}"
                 AutomationProperties.Name="{Binding Hint}">

@@ -18,19 +18,33 @@ public sealed partial class GameLogViewModel : PanelViewModel
     private const string Combat = "combat";
 
     private readonly LiveData _live;
+    private readonly Navigation _navigation;
     private readonly SettingsService _settings;
 
-    public GameLogViewModel(string id, LiveData live, SettingsService settings)
+    public GameLogViewModel(string id, LiveData live, Navigation navigation, SettingsService settings)
         : base(id)
     {
-        (_live, _settings) = (live, settings);
+        (_live, _navigation, _settings) = (live, navigation, settings);
         live.GameLinesChanged += Refresh;
-        OnDispose(() => live.GameLinesChanged -= Refresh);
+        settings.Changed += OnSettingsChanged;
+        OnDispose(() =>
+        {
+            live.GameLinesChanged -= Refresh;
+            settings.Changed -= OnSettingsChanged;
+        });
         Refresh();
+
+        void OnSettingsChanged(AppSettings before)
+        {
+            if (before.Feed != settings.Current.Feed)
+            {
+                Refresh();
+            }
+        }
     }
 
-    public static PanelInfo Info(LiveData live, SettingsService settings) => new(
-        "game-log", () => Strings.PanelGameLog, Icons.GameLog, id => new GameLogViewModel(id, live, settings), Capabilities.ClientLogs);
+    public static PanelInfo Info(LiveData live, Navigation navigation, SettingsService settings) => new(
+        "game-log", () => Strings.PanelGameLog, Icons.GameLog, id => new GameLogViewModel(id, live, navigation, settings), Capabilities.ClientLogs);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
@@ -38,16 +52,10 @@ public sealed partial class GameLogViewModel : PanelViewModel
 
     public bool IsEmpty => Items.Count == 0;
 
-    /// <summary>In a fight, every shot is a line.</summary>
-    public bool ShowCombat
-    {
-        get => (_settings.Current.Feed ?? new()).ShowCombat;
-        set
-        {
-            _settings.Change(s => s with { Feed = (s.Feed ?? new()) with { ShowCombat = value } });
-            Refresh();
-        }
-    }
+    private bool ShowCombat => (_settings.Current.Feed ?? new()).ShowCombat;
+
+    [RelayCommand]
+    private void OpenOptions() => _navigation.ShowOptions(GameLogOptionsViewModel.PanelId);
 
     [RelayCommand]
     private void Clear() => _live.ClearGameLines();

@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:SMTx.App.Options"
+             xmlns:app="using:SMTx.App"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Options.MapOptionsView"
+             x:DataType="local:MapOptionsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="12" Spacing="10">
+      <CheckBox IsChecked="{Binding ConstellationBorders}"><TextBlock Text="{x:Static res:Strings.ShowConstellationBorders}" TextWrapping="Wrap" /></CheckBox>
+      <CheckBox IsChecked="{Binding TrueSecurity}"><TextBlock Text="{x:Static res:Strings.TrueSecurity}" TextWrapping="Wrap" /></CheckBox>
+      <CheckBox Name="SimpleSecurityBox" IsChecked="{Binding SimpleSecurity}"><TextBlock Text="{x:Static res:Strings.SimpleSecurity}" TextWrapping="Wrap" /></CheckBox>
+
+      <StackPanel Name="LiveSection" IsVisible="{Binding HasLogs}" Spacing="10">
+        <TextBlock Text="{x:Static res:Strings.LiveSection}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+        <TextBlock Text="{x:Static res:Strings.FreshSeconds}" TextWrapping="Wrap" />
+        <NumericUpDown Value="{Binding FreshSeconds}" Minimum="0" Maximum="{x:Static local:MapOptionsViewModel.LongestSeconds}" Increment="10" FormatString="0"
+                       HorizontalAlignment="Left" MinWidth="140" AutomationProperties.Name="{x:Static res:Strings.FreshSeconds}" />
+        <TextBlock Text="{x:Static res:Strings.StaleSeconds}" TextWrapping="Wrap" />
+        <NumericUpDown Value="{Binding StaleSeconds}" Minimum="0" Maximum="{x:Static local:MapOptionsViewModel.LongestSeconds}" Increment="10" FormatString="0"
+                       HorizontalAlignment="Left" MinWidth="140" AutomationProperties.Name="{x:Static res:Strings.StaleSeconds}" />
+        <TextBlock Text="{x:Static res:Strings.HistoricSeconds}" TextWrapping="Wrap" />
+        <NumericUpDown Value="{Binding HistoricSeconds}" Minimum="0" Maximum="{x:Static local:MapOptionsViewModel.LongestSeconds}" Increment="10" FormatString="0"
+                       HorizontalAlignment="Left" MinWidth="140" AutomationProperties.Name="{x:Static res:Strings.HistoricSeconds}" />
+        <CheckBox IsChecked="{Binding CharacterNames}"><TextBlock Text="{x:Static res:Strings.CharacterNames}" TextWrapping="Wrap" /></CheckBox>
+        <CheckBox IsChecked="{Binding OfflineCharacters}"><TextBlock Text="{x:Static res:Strings.OfflineCharacters}" TextWrapping="Wrap" /></CheckBox>
+        <CheckBox IsChecked="{Binding FollowWindow}"><TextBlock Text="{x:Static res:Strings.FollowWindow}" TextWrapping="Wrap" /></CheckBox>
+      </StackPanel>
+
+      <TextBlock Text="{x:Static res:Strings.MarkersSection}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <TextBlock Text="{x:Static res:Strings.MarkerStationsHint}" TextWrapping="Wrap" Opacity="0.7" />
+      <ItemsControl ItemsSource="{Binding Markers}">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="local:MarkerChoice">
+            <CheckBox IsChecked="{Binding IsOn}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                <ItemsControl ItemsSource="{Binding Icons}" VerticalAlignment="Center">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="local:MarkerPicture">
+                      <Path Width="14" Height="14" Stretch="Uniform" Data="{Binding Path, Converter={x:Static app:Converters.Icon}}"
+                            Fill="{Binding Colour, Converter={x:Static app:Converters.Brush}}" Stroke="#80000000" StrokeThickness="0.5" />
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" />
+              </Grid>
+            </CheckBox>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

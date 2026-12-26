@@ -14,7 +14,7 @@
              xmlns:setup="using:SMTx.App.Setup"
              xmlns:overlay="using:SMTx.App.Overlay"
              xmlns:about="using:SMTx.App.About"
-             xmlns:prefs="using:SMTx.App.Preferences"
+             xmlns:options="using:SMTx.App.Options"
              xmlns:travel="using:SMTx.App.Travel"
              xmlns:scans="using:SMTx.App.Scans"
              xmlns:world="using:SMTx.App.World"
@@ -45,7 +45,15 @@
     <DataTemplate DataType="alerts:AlertsViewModel"><alerts:AlertsView /></DataTemplate>
     <DataTemplate DataType="setup:SetupViewModel"><setup:SetupView /></DataTemplate>
     <DataTemplate DataType="about:AboutViewModel"><about:AboutView /></DataTemplate>
-    <DataTemplate DataType="prefs:PreferencesViewModel"><prefs:PreferencesView /></DataTemplate>
+    <DataTemplate DataType="options:GeneralOptionsViewModel"><options:GeneralOptionsView /></DataTemplate>
+    <DataTemplate DataType="options:MapOptionsViewModel"><options:MapOptionsView /></DataTemplate>
+    <DataTemplate DataType="options:ColourOptionsViewModel"><options:ColourOptionsView /></DataTemplate>
+    <DataTemplate DataType="world:KillOptionsViewModel"><world:KillOptionsView /></DataTemplate>
+    <DataTemplate DataType="world:SovereigntyOptionsViewModel"><world:SovereigntyOptionsView /></DataTemplate>
+    <DataTemplate DataType="travel:ConnectionOptionsViewModel"><travel:ConnectionOptionsView /></DataTemplate>
+    <DataTemplate DataType="chars:FleetOptionsViewModel"><chars:FleetOptionsView /></DataTemplate>
+    <DataTemplate DataType="log:GameLogOptionsViewModel"><log:GameLogOptionsView /></DataTemplate>
+    <DataTemplate DataType="overlay:OverlayOptionsViewModel"><overlay:OverlayOptionsView /></DataTemplate>
   </Application.DataTemplates>
   <Application.Styles>
     <FluentTheme>

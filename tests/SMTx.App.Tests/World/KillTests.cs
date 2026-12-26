@@ -33,7 +33,7 @@ public sealed class KillTests
         kills.Items[0].Show.Execute(null);
         Assert.Equal(FakeNewEden.Jita, app.Navigation.Selected);
 
-        kills.ShowPods = false;
+        app.Options<KillOptionsViewModel>("kills").ShowPods = false;
         Assert.Equal(["Jita · Rifter"], kills.Items.Select(item => item.Title));
         app.Time.Advance(31 * 60);
         Assert.Empty(app.Maps.Map("map").Live.Kills);
@@ -57,7 +57,9 @@ public sealed class KillTests
         app.Time.Advance(1);
         Assert.StartsWith("1DQ1-A", Assert.Single(kills.Items).Title, StringComparison.Ordinal);
 
-        kills.Scope = kills.Scopes.Single(scope => scope.Value == KillScope.Jumps5);
+        var options = app.Options<KillOptionsViewModel>("kills");
+        options.Scope = options.Scopes.Single(scope => scope.Value == KillScope.Jumps5);
+        Assert.Equal(options.Scope.Name, kills.ScopeName);
         Assert.StartsWith("Perimeter", Assert.Single(kills.Items).Title, StringComparison.Ordinal);
         Assert.Contains($"Jumps: 1 ({FakeLogs.Pilot})", kills.Items[0].Side, StringComparison.Ordinal);
     }
@@ -109,7 +111,7 @@ public sealed class KillTests
         Assert.Equal(Strings.KillsOff, kills.Empty);
         Assert.Equal("15", Assert.Single(map.Navigator.Lens.Values).Text);
 
-        kills.IsOn = true;
+        app.Options<KillOptionsViewModel>("kills").IsOn = true;
         _web.Kill(app, 1000, FakeNewEden.Perimeter);
         app.Time.Advance(10);
         Assert.Equal((FakeNewEden.Perimeter, "1"), (map.Navigator.Lens.Values.Single().System, map.Navigator.Lens.Values.Single().Text));
@@ -190,8 +192,7 @@ public sealed class KillTests
         Assert.True(map.Navigator.Lens.Ground.Length > 1);
 
         app.Maps.Map("map").ShowRegion(app.Maps.Data[FakeNewEden.Jita].Region, animate: false);
-        panel.IsRegionOnly = true;
-        app.Time.Advance(1);
+        app.Options<SovereigntyOptionsViewModel>("sovereignty").IsRegionOnly = true;
         Assert.Equal((0, Strings.FightsElsewhere), (panel.Items.Count, panel.Empty));
     }
 

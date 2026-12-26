@@ -102,8 +102,11 @@
   <data name="PanelDetails" xml:space="preserve">
     <value>Système</value>
   </data>
-  <data name="PanelPreferences" xml:space="preserve">
-    <value>Préférences</value>
+  <data name="Options" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="OptionsGeneral" xml:space="preserve">
+    <value>Général</value>
   </data>
   <data name="MenuPanels" xml:space="preserve">
     <value>Panneaux</value>
@@ -931,7 +934,7 @@
     <value>Pas encore de destructions. Elles arrivent au fur et à mesure</value>
   </data>
   <data name="KillsAllHidden" xml:space="preserve">
-    <value>Il y a des destructions, mais aucune dans la zone choisie ci-dessus</value>
+    <value>Il y a des destructions, mais aucune dans la zone choisie dans les options</value>
   </data>
   <data name="KilledBy" xml:space="preserve">
     <value>Par {0}. Attaquants : {1}</value>

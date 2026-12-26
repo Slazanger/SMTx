@@ -102,8 +102,11 @@
   <data name="PanelDetails" xml:space="preserve">
     <value>Sistema</value>
   </data>
-  <data name="PanelPreferences" xml:space="preserve">
-    <value>Preferencias</value>
+  <data name="Options" xml:space="preserve">
+    <value>Opciones</value>
+  </data>
+  <data name="OptionsGeneral" xml:space="preserve">
+    <value>General</value>
   </data>
   <data name="MenuPanels" xml:space="preserve">
     <value>Paneles</value>
@@ -931,7 +934,7 @@
     <value>Aún no hay bajas. Llegan según ocurren</value>
   </data>
   <data name="KillsAllHidden" xml:space="preserve">
-    <value>Hay bajas, pero ninguna en el lugar elegido arriba</value>
+    <value>Hay bajas, pero ninguna en el lugar elegido en las opciones</value>
   </data>
   <data name="KilledBy" xml:space="preserve">
     <value>Por {0}. Atacantes: {1}</value>

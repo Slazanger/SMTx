@@ -9,6 +9,7 @@ using Avalonia.Threading;
 using SMTx.App.Alerts;
 using SMTx.App.Docking;
 using SMTx.App.Maps;
+using SMTx.App.Options;
 using SMTx.App.Overlay;
 using SMTx.App.Settings;
 using SMTx.App.Shell;
@@ -34,6 +35,7 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
 
         // Not in XAML: those templates keep a view for the next view model of the same type, with its texts in the old language.
         DataTemplates.Add(new FuncDataTemplate<ShellViewModel>((_, _) => new ShellView()));
+        DataTemplates.Add(new FuncDataTemplate<OptionsViewModel>((_, _) => new OptionsView()));
         ApplyLook(new AppSettings());
     }
 

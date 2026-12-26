@@ -1,0 +1,16 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:SMTx.App.Travel"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Travel.ConnectionOptionsView"
+             x:DataType="local:ConnectionOptionsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="12" Spacing="10">
+      <TextBlock Text="{x:Static res:Strings.HolesTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <CheckBox IsChecked="{Binding ShowHoles}"><TextBlock Text="{x:Static res:Strings.ShowOnTheMap}" TextWrapping="Wrap" /></CheckBox>
+      <TextBlock Text="{x:Static res:Strings.BridgesTitle}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <CheckBox IsChecked="{Binding ShowBridges}"><TextBlock Text="{x:Static res:Strings.ShowOnTheMap}" TextWrapping="Wrap" /></CheckBox>
+      <CheckBox IsChecked="{Binding AnimateBridges}"><TextBlock Text="{x:Static res:Strings.BridgesAnimate}" TextWrapping="Wrap" /></CheckBox>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

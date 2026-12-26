@@ -1,7 +1,6 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SkiaSharp;
-using SMTx.App.Alerts;
 using SMTx.App.Live;
 using SMTx.App.Maps;
 using SMTx.App.Panels;
@@ -49,6 +48,7 @@ public sealed partial class KillsViewModel : PanelViewModel
         live.CharactersChanged += Refresh;
         situation.StandingsChanged += Refresh;
         live.Ticked += OnTicked;
+        settings.Changed += OnSettingsChanged;
         OnDispose(() =>
         {
             situation.KillsChanged -= Refresh;
@@ -56,12 +56,22 @@ public sealed partial class KillsViewModel : PanelViewModel
             live.CharactersChanged -= Refresh;
             situation.StandingsChanged -= Refresh;
             live.Ticked -= OnTicked;
+            settings.Changed -= OnSettingsChanged;
         });
 
         void OnWorldChanged(WorldParts parts)
         {
             if (parts.HasFlag(WorldParts.Names))
             {
+                Refresh();
+            }
+        }
+
+        void OnSettingsChanged(AppSettings before)
+        {
+            if (before.World != settings.Current.World)
+            {
+                OnPropertyChanged(nameof(ScopeName));
                 Refresh();
             }
         }
@@ -96,51 +106,15 @@ public sealed partial class KillsViewModel : PanelViewModel
     [ObservableProperty]
     public partial string? Empty { get; private set; }
 
-    public IReadOnlyList<Choice<KillScope>> Scopes { get; } =
-    [
-        new(KillScope.Region, Strings.KillsInRegion), new(KillScope.Everywhere, Strings.KillsEverywhere),
-        new(KillScope.Jumps5, Strings.Format(Strings.WithinJumps, 5)), new(KillScope.Jumps10, Strings.Format(Strings.WithinJumps, 10)), new(KillScope.Jumps20, Strings.Format(Strings.WithinJumps, 20)),
-    ];
-
-    public Choice<KillScope> Scope
+    /// <summary>What the list is about, which is chosen in the options.</summary>
+    public string ScopeName
     {
-        get => Scopes.FirstOrDefault(choice => choice.Value == Settings.Scope) ?? Scopes[0];
-        set
+        get
         {
-            if (value is not null)
-            {
-                Change(Settings with { Scope = value.Value });
-            }
+            var scopes = KillOptionsViewModel.ScopesByName();
+            return (scopes.FirstOrDefault(choice => choice.Value == Settings.Scope) ?? scopes[0]).Name;
         }
     }
-
-    public bool IsOn
-    {
-        get => Settings.Kills;
-        set => Change(Settings with { Kills = value });
-    }
-
-    public bool ShowPods
-    {
-        get => Settings.Pods;
-        set => Change(Settings with { Pods = value });
-    }
-
-    public decimal? Minutes
-    {
-        get => Settings.KillMinutes;
-        set
-        {
-            if (value is { } minutes)
-            {
-                Change(Settings with { KillMinutes = (int)Math.Clamp(minutes, WorldSettings.FewestMinutes, WorldSettings.MostMinutes) });
-            }
-        }
-    }
-
-    public static decimal FewestMinutes => WorldSettings.FewestMinutes;
-
-    public static decimal MostMinutes => WorldSettings.MostMinutes;
 
     private WorldSettings Settings => _settings.Current.World ?? new();
 
@@ -150,15 +124,8 @@ public sealed partial class KillsViewModel : PanelViewModel
 
     protected override IDisposable? Lease() => _world.Use(WorldParts.Standings);
 
-    private void Change(WorldSettings settings)
-    {
-        if (settings != Settings)
-        {
-            _settings.Change(s => s with { World = settings });
-            OnPropertyChanged(string.Empty);
-            Refresh();
-        }
-    }
+    [RelayCommand]
+    private void OpenOptions() => _navigation.ShowOptions(KillOptionsViewModel.PanelId);
 
     private void Refresh()
     {

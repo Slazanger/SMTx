@@ -26,7 +26,7 @@ Make the AppImage executable and start it: `chmod +x SMTx-*.AppImage`. Without F
 
 ## Updates
 
-SMTx looks for a new version when it starts and once a day, and says so in a bar at the top. It downloads and installs nothing until you click. You can turn this off in the preferences. Settings and sign-ins stay.
+SMTx looks for a new version when it starts and once a day, and says so in a bar at the top. It downloads and installs nothing until you click. You can turn this off under **Options**, **General**. Settings and sign-ins stay.
 
 ## Removing it
 
@@ -36,7 +36,7 @@ SMTx looks for a new version when it starts and once a day, and says so in a bar
 
 ## Coming from SMT
 
-SMTx can take over settings, channels, alerts and more: open the panel **Share and import**. SMT itself is not changed, and both can run side by side. Characters have to sign in again.
+SMTx can take over settings, channels, alerts and more: open **Options**, **Share and import**. SMT itself is not changed, and both can run side by side. Characters have to sign in again.
 
 ## Known limits
 

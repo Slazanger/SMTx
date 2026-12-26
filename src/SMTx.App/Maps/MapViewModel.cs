@@ -4,7 +4,7 @@ using SkiaSharp;
 using SMTx.App.Alerts;
 using SMTx.App.Live;
 using SMTx.App.Panels;
-using SMTx.App.Preferences;
+using SMTx.App.Options;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.Sharing;

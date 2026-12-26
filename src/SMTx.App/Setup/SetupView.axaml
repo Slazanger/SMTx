@@ -5,7 +5,7 @@
              x:Class="SMTx.App.Setup.SetupView"
              x:DataType="setup:SetupViewModel">
   <ScrollViewer>
-    <StackPanel Margin="12" Spacing="8" MaxWidth="560" HorizontalAlignment="Stretch">
+    <StackPanel Margin="12" Spacing="8">
       <TextBlock Name="StatusText" Text="{Binding Status}" FontWeight="SemiBold" TextWrapping="Wrap" />
       <TextBlock Text="{Binding StatusDetail}" TextWrapping="Wrap" Opacity="0.7" />
 

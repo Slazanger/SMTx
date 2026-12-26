@@ -10,7 +10,7 @@ using SMTx.App.Docking;
 using SMTx.App.Maps;
 using SMTx.App.Overlay;
 using SMTx.App.Panels;
-using SMTx.App.Preferences;
+using SMTx.App.Options;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.Tests.Overlay;
@@ -58,15 +58,15 @@ public sealed class MainWindowTests
         var (window, main) = Open();
         await LoadAsync(main);
         var shell = main.Shell!;
-        shell.Navigation.ShowPanel("preferences");
+        shell.Navigation.ShowPanel("route");
         shell.NewMapCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(["characters", "details", "kills", "map", "map-2", "preferences", "regions"], Layout(window).OpenPanels.Order());
+        Assert.Equal(["characters", "details", "kills", "map", "map-2", "regions", "route"], Layout(window).OpenPanels.Order());
         window.Close();
 
         var (again, second) = Open();
         await LoadAsync(second);
-        Assert.Equal(["characters", "details", "kills", "map", "map-2", "preferences", "regions"], Layout(again).OpenPanels.Order());
+        Assert.Equal(["characters", "details", "kills", "map", "map-2", "regions", "route"], Layout(again).OpenPanels.Order());
 
         second.Shell!.ResetLayoutCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
@@ -83,16 +83,16 @@ public sealed class MainWindowTests
                 new SavedArea(AreaKind.Column, Areas:
                 [
                     new SavedArea(AreaKind.Tabs, 0.5, Panels: ["details", "details", "future"]),
-                    new SavedArea(AreaKind.Tabs, double.NaN, Panels: ["gone"]),
+                    new SavedArea(AreaKind.Tabs, double.NaN, Panels: ["alerts", "gone"]),
                 ]),
                 [],
-                [new SavedFold("preferences", WindowEdge.Bottom), new SavedFold("details", WindowEdge.Left)]),
+                [new SavedFold("route", WindowEdge.Bottom), new SavedFold("details", WindowEdge.Left)]),
         });
         var (window, main) = Open();
         await LoadAsync(main);
-        Assert.Equal(["details", "preferences"], Layout(window).OpenPanels.Order());
+        Assert.Equal(["details", "route"], Layout(window).OpenPanels.Order());
         Layout(window).Save();
-        Assert.Equal([new SavedFold("preferences", WindowEdge.Bottom)], _settings.Current.Layout!.Folded!);
+        Assert.Equal([new SavedFold("route", WindowEdge.Bottom)], _settings.Current.Layout!.Folded!);
 
         main.Shell!.Navigation.ShowSystem(TestApp.Jita);
         Dispatcher.UIThread.RunJobs();
@@ -269,8 +269,64 @@ public sealed class MainWindowTests
         window.Close();
     }
 
+    [AvaloniaTheory]
+    [InlineData("en")]
+    [InlineData("de")]
+    [InlineData("ru")]
+    public async Task Every_tab_of_the_options_opens_and_fits_even_with_large_text(string language)
+    {
+        var (window, main) = Open(language);
+        await LoadAsync(main);
+        Avalonia.Application.Current!.Resources["ControlContentThemeFontSize"] = 14.0 * 1.5;
+        foreach (var tab in main.Shell!.Options.Tabs)
+        {
+            main.Shell.Navigation.ShowOptions(tab.Id);
+            var options = Assert.Single(window.OwnedWindows.OfType<OptionsWindow>());
+            options.Width = options.MinWidth;
+            Dispatcher.UIThread.RunJobs();
+            var page = options.FindDescendantOfType<OptionsView>()!.GetVisualDescendants().OfType<UserControl>().Single(view => view.DataContext == main.Shell.Options.Page);
+            Assert.True(main.Shell.Options.Page.IsShown);
+            Assert.All(page.GetVisualDescendants().OfType<Button>().Where(button => button.IsEffectivelyVisible), button =>
+                Assert.True(button.TranslatePoint(new(button.Bounds.Width, 0), options)!.Value.X <= options.MinWidth + 1, $"{button.Content} of {tab.Id} does not fit"));
+        }
+
+        window.Close();
+        Avalonia.Application.Current.Resources["ControlContentThemeFontSize"] = 14.0;
+    }
+
+    [AvaloniaFact]
+    public async Task Options_open_from_a_panel_stay_open_in_another_language_and_close_with_the_app()
+    {
+        var (window, main) = Open();
+        await LoadAsync(main);
+        var before = main.Shell!;
+        ((SMTx.App.World.KillsViewModel)before.Panels.Find("kills")!.Content).OpenOptionsCommand.Execute(null);
+        var options = Assert.Single(window.OwnedWindows.OfType<OptionsWindow>());
+        Assert.Equal(("kills", "Options - SMTx"), (before.Options.Selected.Id, options.Title));
+
+        _settings.Change(s => s with { Language = "de" });
+        await WaitAsync(() => main.Shell != before);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Same(options, Assert.Single(window.OwnedWindows.OfType<OptionsWindow>()));
+        Assert.Equal(("kills", "Optionen - SMTx"), (main.Shell!.Options.Selected.Id, options.Title));
+        Assert.Contains("Allgemein", options.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
+
+        // Closed, they do not come back with the next language.
+        options.Close();
+        Assert.False(main.Shell.Options.IsOpen);
+        main.Shell.OpenOptionsCommand.Execute(null);
+        var again = Assert.Single(window.OwnedWindows.OfType<OptionsWindow>());
+        Assert.Equal("kills", main.Shell.Options.Selected.Id);
+
+        bool closed = false;
+        again.Closed += (_, _) => closed = true;
+        window.Close();
+        Assert.True(closed);
+        Strings.Culture = System.Globalization.CultureInfo.GetCultureInfo("en");
+    }
+
     // German and Russian have the longest texts.
-    public static TheoryData<string, string> SmallPanels => new MatrixTheoryData<string, string>(["details", "preferences", "signatures", "local", "hubs", "fleet", "sharing", "map", "route", "connections", "jumps", "overlay", "about"], ["en", "de", "ru"]);
+    public static TheoryData<string, string> SmallPanels => new MatrixTheoryData<string, string>(["details", "signatures", "local", "hubs", "fleet", "map", "route", "connections", "jumps", "overlay", "about"], ["en", "de", "ru"]);
 
     [AvaloniaTheory]
     [MemberData(nameof(SmallPanels))]

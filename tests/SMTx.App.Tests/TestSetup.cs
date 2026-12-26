@@ -158,4 +158,8 @@ internal sealed class TestApp
 
     public T Panel<T>(string id)
         where T : PanelViewModel => (T)Shell.Panels.Find(id)!.Content;
+
+    /// <summary>One tab of the options.</summary>
+    public T Options<T>(string id)
+        where T : PanelViewModel => (T)Shell.Options.Find(id)!;
 }

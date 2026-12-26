@@ -5,7 +5,6 @@ using SMTx.App.Live;
 using SMTx.App.Maps;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
-using SMTx.App.Settings;
 using SMTx.App.World;
 using SMTx.Core.Characters;
 
@@ -21,19 +20,18 @@ public sealed partial class FleetViewModel : PanelViewModel
     private readonly WorldData _world;
     private readonly MapWorkspace _maps;
     private readonly Navigation _navigation;
-    private readonly SettingsService _settings;
 
-    public FleetViewModel(string id, FleetService fleet, SignInService signIn, WorldData world, MapWorkspace maps, Navigation navigation, SettingsService settings)
+    public FleetViewModel(string id, FleetService fleet, SignInService signIn, WorldData world, MapWorkspace maps, Navigation navigation)
         : base(id)
     {
-        (_fleet, _signIn, _world, _maps, _navigation, _settings) = (fleet, signIn, world, maps, navigation, settings);
+        (_fleet, _signIn, _world, _maps, _navigation) = (fleet, signIn, world, maps, navigation);
         fleet.Changed += Refresh;
         OnDispose(() => fleet.Changed -= Refresh);
         Refresh();
     }
 
-    public static PanelInfo Info(FleetService fleet, SignInService signIn, WorldData world, MapWorkspace maps, Navigation navigation, SettingsService settings) => new(
-        PanelId, () => Strings.PanelFleet, Icons.Fleet, id => new FleetViewModel(id, fleet, signIn, world, maps, navigation, settings));
+    public static PanelInfo Info(FleetService fleet, SignInService signIn, WorldData world, MapWorkspace maps, Navigation navigation) => new(
+        PanelId, () => Strings.PanelFleet, Icons.Fleet, id => new FleetViewModel(id, fleet, signIn, world, maps, navigation));
 
     [ObservableProperty]
     public partial IReadOnlyList<Row> Items { get; private set; } = [];
@@ -46,48 +44,13 @@ public sealed partial class FleetViewModel : PanelViewModel
     [ObservableProperty]
     public partial bool NeedsSignIn { get; private set; }
 
-    public bool OnMap
-    {
-        get => _fleet.Look.OnMap;
-        set => Change(_fleet.Look with { OnMap = value });
-    }
-
-    public bool Ships
-    {
-        get => _fleet.Look.Ships;
-        set => Change(_fleet.Look with { Ships = value });
-    }
-
-    // A number box gives null while it is empty.
-    public decimal? Names
-    {
-        get => _fleet.Look.Names;
-        set
-        {
-            if (value is { } names)
-            {
-                Change(_fleet.Look with { Names = (int)Math.Clamp(names, FleetSettings.FewestNames, FleetSettings.MostNames) });
-            }
-        }
-    }
-
-    public static decimal FewestNames => FleetSettings.FewestNames;
-
-    public static decimal MostNames => FleetSettings.MostNames;
-
     protected override IDisposable? Lease() => _world.Use(WorldParts.Fleet);
 
     [RelayCommand]
     private void OpenCharacters() => _navigation.ShowPanel(CharactersViewModel.PanelId);
 
-    private void Change(FleetSettings look)
-    {
-        if (look != _fleet.Look)
-        {
-            _settings.Change(s => s with { Fleet = look });
-            OnPropertyChanged(string.Empty);
-        }
-    }
+    [RelayCommand]
+    private void OpenOptions() => _navigation.ShowOptions(FleetOptionsViewModel.PanelId);
 
     private void Refresh()
     {

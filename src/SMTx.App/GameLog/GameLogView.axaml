@@ -1,14 +1,15 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:log="using:SMTx.App.GameLog"
+             xmlns:panels="using:SMTx.App.Panels"
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.GameLog.GameLogView"
              x:DataType="log:GameLogViewModel">
   <DockPanel>
-    <WrapPanel DockPanel.Dock="Top" Margin="8" ItemSpacing="8" LineSpacing="4">
-      <CheckBox Name="CombatBox" IsChecked="{Binding ShowCombat}"><TextBlock Text="{x:Static res:Strings.ShowCombat}" TextWrapping="Wrap" /></CheckBox>
-      <Button Content="{x:Static res:Strings.ClearList}" Command="{Binding ClearCommand}" />
-    </WrapPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="8,4,4,4">
+      <panels:OptionsButton DockPanel.Dock="Right" Command="{Binding OpenOptionsCommand}" />
+      <Button Content="{x:Static res:Strings.ClearList}" Command="{Binding ClearCommand}" HorizontalAlignment="Left" />
+    </DockPanel>
     <Panel>
       <TextBlock Margin="12" Text="{x:Static res:Strings.GameLogEmpty}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding IsEmpty}" />
       <ScrollViewer>

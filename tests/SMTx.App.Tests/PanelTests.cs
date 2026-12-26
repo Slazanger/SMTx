@@ -2,7 +2,7 @@ using SkiaSharp;
 using SMTx.App.Details;
 using SMTx.App.Maps;
 using SMTx.App.Panels;
-using SMTx.App.Preferences;
+using SMTx.App.Options;
 using SMTx.App.Regions;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
@@ -202,27 +202,27 @@ public sealed class PanelTests
     }
 
     [Fact]
-    public async Task Preferences_reach_the_map_and_built_in_colours_stay_as_they_are()
+    public async Task Options_reach_the_map_and_built_in_colours_stay_as_they_are()
     {
-        var preferences = _app.Panel<PreferencesViewModel>("preferences");
+        var colours = _app.Options<ColourOptionsViewModel>("colours");
         var map = _app.Panel<MapViewModel>("map");
 
-        preferences.Markers.Single(marker => marker.Name == Strings.MarkerIce).IsOn = false;
+        _app.Options<MapOptionsViewModel>("map").Markers.Single(marker => marker.Name == Strings.MarkerIce).IsOn = false;
         await _app.Maps.ApplyAsync(NameLanguage.English);
         Assert.DoesNotContain(map.Navigator.Geometry.Icons, icons => icons.Contains(MarkerIcon.IceBelt));
 
-        var gate = preferences.Colours.Single(colour => colour.Name == Strings.ColourGate);
+        var gate = colours.Colours.Single(colour => colour.Name == Strings.ColourGate);
         gate.Value = Avalonia.Media.Colors.Red;
-        Assert.Equal(MapTheme.Dark, preferences.Scheme.Theme);
+        Assert.Equal(MapTheme.Dark, colours.Scheme.Theme);
 
-        preferences.CopySchemeCommand.Execute(null);
+        colours.CopySchemeCommand.Execute(null);
         gate.Value = Avalonia.Media.Colors.Red;
-        preferences.SchemeName = " Night ";
+        colours.SchemeName = " Night ";
         await _app.Maps.ApplyAsync(NameLanguage.English);
         Assert.Equal(SKColors.Red, map.Theme.Gate);
-        Assert.Equal("Night", preferences.Schemes[^1].Name);
+        Assert.Equal("Night", colours.Schemes[^1].Name);
 
-        preferences.DeleteSchemeCommand.Execute(null);
+        colours.DeleteSchemeCommand.Execute(null);
         await _app.Maps.ApplyAsync(NameLanguage.English);
         Assert.Equal(MapTheme.Dark, map.Theme);
     }

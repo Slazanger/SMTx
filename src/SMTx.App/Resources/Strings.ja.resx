@@ -102,8 +102,11 @@
   <data name="PanelDetails" xml:space="preserve">
     <value>星系</value>
   </data>
-  <data name="PanelPreferences" xml:space="preserve">
+  <data name="Options" xml:space="preserve">
     <value>設定</value>
+  </data>
+  <data name="OptionsGeneral" xml:space="preserve">
+    <value>一般</value>
   </data>
   <data name="MenuPanels" xml:space="preserve">
     <value>パネル</value>
@@ -931,7 +934,7 @@
     <value>まだキルはありません。発生すると表示されます</value>
   </data>
   <data name="KillsAllHidden" xml:space="preserve">
-    <value>キルはありますが、上で選んだ範囲にはありません</value>
+    <value>キルはありますが、設定で選んだ範囲にはありません</value>
   </data>
   <data name="KilledBy" xml:space="preserve">
     <value>{0} による。攻撃者: {1}</value>

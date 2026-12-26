@@ -102,8 +102,11 @@
   <data name="PanelDetails" xml:space="preserve">
     <value>星系</value>
   </data>
-  <data name="PanelPreferences" xml:space="preserve">
+  <data name="Options" xml:space="preserve">
     <value>设置</value>
+  </data>
+  <data name="OptionsGeneral" xml:space="preserve">
+    <value>常规</value>
   </data>
   <data name="MenuPanels" xml:space="preserve">
     <value>面板</value>
@@ -931,7 +934,7 @@
     <value>还没有击杀，发生时会显示</value>
   </data>
   <data name="KillsAllHidden" xml:space="preserve">
-    <value>有击杀，但不在上面选择的范围内</value>
+    <value>有击杀，但不在设置中选择的范围内</value>
   </data>
   <data name="KilledBy" xml:space="preserve">
     <value>由 {0} 击杀。攻击者：{1}</value>

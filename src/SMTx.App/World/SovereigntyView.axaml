@@ -1,17 +1,18 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:world="using:SMTx.App.World"
+             xmlns:panels="using:SMTx.App.Panels"
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.World.SovereigntyView"
              x:DataType="world:SovereigntyViewModel">
   <ScrollViewer>
-    <StackPanel Margin="0,8">
+    <StackPanel Margin="0,4,0,8">
+      <panels:OptionsButton HorizontalAlignment="Right" Margin="0,0,4,0" Command="{Binding OpenOptionsCommand}" />
       <StackPanel IsVisible="{Binding HasOwners}" Spacing="4" Margin="0,0,0,12">
         <TextBlock Margin="12,0" Text="{Binding OwnersTitle}" TextWrapping="Wrap" FontWeight="SemiBold" />
         <TextBlock Name="WhoseText" Margin="12,0" Text="{Binding Whose}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding Whose, Converter={x:Static ObjectConverters.IsNotNull}}" />
         <world:RowList Name="OwnerList" Items="{Binding Owners}" />
       </StackPanel>
-      <CheckBox Name="RegionBox" Margin="12,0" IsChecked="{Binding IsRegionOnly}"><TextBlock Text="{x:Static res:Strings.FightsInRegion}" TextWrapping="Wrap" /></CheckBox>
       <TextBlock Name="EmptyText" Margin="12" Text="{Binding Empty}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <world:RowList Name="CampaignList" Items="{Binding Items}" />
     </StackPanel>

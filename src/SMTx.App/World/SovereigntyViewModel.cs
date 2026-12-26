@@ -35,16 +35,26 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
         situation.StandingsChanged += Refresh;
         world.Changed += OnWorldChanged;
         live.Ticked += OnTicked;
+        settings.Changed += OnSettingsChanged;
         OnDispose(() =>
         {
             situation.StandingsChanged -= Refresh;
             world.Changed -= OnWorldChanged;
             live.Ticked -= OnTicked;
+            settings.Changed -= OnSettingsChanged;
         });
 
         void OnWorldChanged(WorldParts parts)
         {
             if ((parts & (WorldParts.Campaigns | WorldParts.Sovereignty | WorldParts.Names)) != 0)
+            {
+                Refresh();
+            }
+        }
+
+        void OnSettingsChanged(AppSettings before)
+        {
+            if (before.World?.FightsInRegion != settings.Current.World?.FightsInRegion)
             {
                 Refresh();
             }
@@ -82,26 +92,16 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
     [ObservableProperty]
     public partial string OwnersTitle { get; private set; } = "";
 
-    /// <summary>Lists the fights of the region on the map only.</summary>
-    public bool IsRegionOnly
-    {
-        get => _settings.Current.World?.FightsInRegion == true;
-        set
-        {
-            if (value != IsRegionOnly)
-            {
-                _settings.Change(s => s with { World = (s.World ?? new()) with { FightsInRegion = value } });
-                OnPropertyChanged();
-                Refresh();
-            }
-        }
-    }
+    private bool IsRegionOnly => _settings.Current.World?.FightsInRegion == true;
 
     private RegionId? RegionInView => _maps.Map(_maps.Active).RegionInView;
 
     protected override void OnShown() => Refresh();
 
     protected override IDisposable? Lease() => _world.Use(WorldParts.Campaigns | WorldParts.Sovereignty | WorldParts.Standings);
+
+    [RelayCommand]
+    private void OpenOptions() => _navigation.ShowOptions(SovereigntyOptionsViewModel.PanelId);
 
     private void Refresh()
     {

@@ -3,45 +3,34 @@ using CommunityToolkit.Mvvm.Input;
 using SMTx.App.Live;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
-using SMTx.App.Settings;
 
 namespace SMTx.App.Overlay;
 
 /// <summary>An overlay that is open or can be.</summary>
 public sealed record OverlayItem(string Name, string ActionText, bool IsOpen, IRelayCommand Toggle);
 
-/// <summary>Opens and closes overlays, says how they look, and always has a way to make them take clicks again.</summary>
-public sealed class OverlaysViewModel : PanelViewModel
+/// <summary>Opens and closes overlays, and always has a way to make them take clicks again.</summary>
+public sealed partial class OverlaysViewModel : PanelViewModel
 {
     public const string PanelId = "overlay";
 
     private readonly OverlayService _overlays;
     private readonly LiveData _live;
-    private readonly SettingsService _settings;
+    private readonly Navigation _navigation;
     private string _shown = "";
 
-    public OverlaysViewModel(string id, OverlayService overlays, LiveData live, SettingsService settings)
+    public OverlaysViewModel(string id, OverlayService overlays, LiveData live, Navigation navigation)
         : base(id)
     {
-        (_overlays, _live, _settings) = (overlays, live, settings);
+        (_overlays, _live, _navigation) = (overlays, live, navigation);
         overlays.Changed += Refresh;
         live.CharactersChanged += Refresh;
-        settings.Changed += OnSettingsChanged;
         OnDispose(() =>
         {
             overlays.Changed -= Refresh;
             live.CharactersChanged -= Refresh;
-            settings.Changed -= OnSettingsChanged;
         });
         Refresh();
-
-        void OnSettingsChanged(AppSettings before)
-        {
-            if (before.Overlay != settings.Current.Overlay)
-            {
-                OnPropertyChanged(string.Empty);
-            }
-        }
     }
 
     /// <summary>The overlay of whoever is active, then one for each character.</summary>
@@ -64,66 +53,11 @@ public sealed class OverlaysViewModel : PanelViewModel
 
     public bool MayNotStayOnTop => !_overlays.Support.StaysOnTop;
 
-    /// <summary>From 5 to 100.</summary>
-    public double Ground
-    {
-        get => Math.Round(Look.Ground * 100);
-        set => Change(Look with { Ground = value / 100 });
-    }
+    public static PanelInfo Info(OverlayService overlays, LiveData live, Navigation navigation) => new(
+        PanelId, () => Strings.PanelOverlay, Icons.Overlay, id => new OverlaysViewModel(id, overlays, live, navigation), Capabilities.Overlays, SuitsSmallScreen: false);
 
-    public double Strength
-    {
-        get => Math.Round(Look.Strength * 100);
-        set => Change(Look with { Strength = value / 100 });
-    }
-
-    public static double Faintest => OverlaySettings.Faintest * 100;
-
-    // A number box gives null while it is empty.
-    public decimal? Jumps
-    {
-        get => Look.Jumps;
-        set => Change(value is { } jumps ? Look with { Jumps = (int)jumps } : Look);
-    }
-
-    public static decimal MostJumps => OverlaySettings.MostJumps;
-
-    public bool WholeRegion
-    {
-        get => Look.WholeRegion;
-        set => Change(Look with { WholeRegion = value });
-    }
-
-    public bool NpcKills
-    {
-        get => Look.NpcKills;
-        set => Change(Look with { NpcKills = value });
-    }
-
-    public bool NpcChange
-    {
-        get => Look.NpcChange;
-        set => Change(Look with { NpcChange = value });
-    }
-
-    public bool Strip
-    {
-        get => Look.Strip;
-        set => Change(Look with { Strip = value });
-    }
-
-    private OverlaySettings Look => (_settings.Current.Overlay ?? new()).Checked;
-
-    public static PanelInfo Info(OverlayService overlays, LiveData live, SettingsService settings) => new(
-        PanelId, () => Strings.PanelOverlay, Icons.Overlay, id => new OverlaysViewModel(id, overlays, live, settings), Capabilities.Overlays, SuitsSmallScreen: false);
-
-    private void Change(OverlaySettings changed)
-    {
-        if (changed.Checked != Look)
-        {
-            _settings.Change(s => s with { Overlay = changed.Checked });
-        }
-    }
+    [RelayCommand]
+    private void OpenOptions() => _navigation.ShowOptions(OverlayOptionsViewModel.PanelId);
 
     private void Refresh()
     {

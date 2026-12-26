@@ -6,6 +6,7 @@ using Avalonia.Interactivity;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using SMTx.App.Options;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.Shell;
@@ -19,6 +20,7 @@ public sealed partial class MainWindow : Window
     private WindowState _beforeFullScreen, _beforeMinimised;
     private IDisposable? _trayPicture;
     private IReadOnlyList<Window> _hiddenToo = [];
+    private OptionsWindow? _options;
     private bool _isQuitting;
     private ShellViewModel? _shell;
 
@@ -81,6 +83,7 @@ public sealed partial class MainWindow : Window
             }
 
             _hiddenToo = [];
+            _options?.Show(this);
         }
 
         _trayPicture?.Dispose();
@@ -161,6 +164,7 @@ public sealed partial class MainWindow : Window
         }
 
         Remember();
+        _options?.Close();
         (DataContext as MainWindowViewModel)?.CloseOverlays();
         _trayPicture?.Dispose();
         _trayPicture = null;
@@ -190,6 +194,7 @@ public sealed partial class MainWindow : Window
             window.Hide();
         }
 
+        _options?.Hide();
         Hide();
         return true;
     }
@@ -227,6 +232,38 @@ public sealed partial class MainWindow : Window
             }
         };
         _shell = shell;
+        shell.Options.Requested += () =>
+        {
+            if (shell == _shell)
+            {
+                ShowOptions(shell.Options);
+                _options!.Activate();
+            }
+        };
+
+        // Another language, chosen in the options: they stay where they are, with new texts.
+        if (shell.Options.IsOpen)
+        {
+            ShowOptions(shell.Options);
+        }
+    }
+
+    private void ShowOptions(OptionsViewModel options)
+    {
+        if (_options is not null)
+        {
+            _options.DataContext = options;
+            return;
+        }
+
+        _options = new OptionsWindow { DataContext = options, Icon = Icon };
+        _options.AddHandler(KeyDownEvent, (_, e) => HandleShortcut(e), RoutingStrategies.Tunnel);
+        _options.Closed += (_, _) =>
+        {
+            _options = null;
+            _shell?.Options.Close();
+        };
+        _options.Show(this);
     }
 
     /// <summary>Leaving full screen goes back to how the window was, also when that was maximised.</summary>

@@ -94,24 +94,6 @@ public sealed partial class ConnectionsViewModel : PanelViewModel
 
     public string? SearchNews => _travel.Game.SearchNews;
 
-    public bool ShowBridges
-    {
-        get => _routes.Settings.ShowBridges;
-        set => _routes.ChangeSettings(s => s with { ShowBridges = value });
-    }
-
-    public bool AnimateBridges
-    {
-        get => _routes.Settings.AnimateBridges;
-        set => _routes.ChangeSettings(s => s with { AnimateBridges = value });
-    }
-
-    public bool ShowHoles
-    {
-        get => _routes.Settings.ShowHoles;
-        set => _routes.ChangeSettings(s => s with { ShowHoles = value });
-    }
-
     public IReadOnlyList<Choice<HoleSize>> Sizes { get; } = TravelText.Sizes;
 
     public Choice<HoleSize>? Size
@@ -157,6 +139,9 @@ public sealed partial class ConnectionsViewModel : PanelViewModel
 
     [RelayCommand]
     private void Clear() => _routes.ForgetBridges();
+
+    [RelayCommand]
+    private void OpenOptions() => _navigation.ShowOptions(ConnectionOptionsViewModel.PanelId);
 
     [RelayCommand]
     private Task Search() => _travel.Game.SearchAsync();

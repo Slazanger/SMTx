@@ -102,8 +102,11 @@
   <data name="PanelDetails" xml:space="preserve">
     <value>System</value>
   </data>
-  <data name="PanelPreferences" xml:space="preserve">
-    <value>Einstellungen</value>
+  <data name="Options" xml:space="preserve">
+    <value>Optionen</value>
+  </data>
+  <data name="OptionsGeneral" xml:space="preserve">
+    <value>Allgemein</value>
   </data>
   <data name="MenuPanels" xml:space="preserve">
     <value>Bereiche</value>
@@ -931,7 +934,7 @@
     <value>Noch keine Abschüsse. Sie erscheinen, sobald sie geschehen</value>
   </data>
   <data name="KillsAllHidden" xml:space="preserve">
-    <value>Es gibt Abschüsse, aber keine im oben gewählten Gebiet</value>
+    <value>Es gibt Abschüsse, aber keine im Gebiet, das in den Optionen gewählt ist</value>
   </data>
   <data name="KilledBy" xml:space="preserve">
     <value>Von {0}. Angreifer: {1}</value>

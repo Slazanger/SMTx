@@ -139,7 +139,7 @@ public sealed class RouteTests
         using var session = new LiveSession(_web);
         var app = session.App;
         app.Live.Pin(FakeLogs.Other);
-        app.Panel<ConnectionsViewModel>("connections").ShowHoles = false;
+        app.Options<ConnectionOptionsViewModel>("connections").ShowHoles = false;
         var panel = app.Panel<RouteViewModel>("route");
         panel.HasOwn = true;
         panel.Thera = true;
@@ -263,7 +263,7 @@ public sealed class RouteTests
         Assert.Equal((true, false), (app.Maps.Map("map").Travel.MovesRoute, app.Maps.Map("map").Travel.MovesBridges));
         app.Panel<RouteViewModel>("route").Animate = false;
         Assert.False(app.Maps.Map("map").Travel.Moves);
-        app.Panel<ConnectionsViewModel>("connections").AnimateBridges = true;
+        app.Options<ConnectionOptionsViewModel>("connections").AnimateBridges = true;
         Assert.True(app.Maps.Map("map").Travel.Moves);
     }
 }

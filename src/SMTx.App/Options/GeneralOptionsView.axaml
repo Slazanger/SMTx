@@ -1,0 +1,36 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:SMTx.App.Options"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Options.GeneralOptionsView"
+             x:DataType="local:GeneralOptionsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="12" Spacing="10">
+      <TextBlock Text="{x:Static res:Strings.Language}" TextWrapping="Wrap" />
+      <ComboBox Name="LanguageBox" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" DisplayMemberBinding="{Binding Name}"
+                HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.Language}" />
+      <TextBlock Text="{x:Static res:Strings.TextSize}" TextWrapping="Wrap" />
+      <ComboBox Name="TextSizeBox" ItemsSource="{Binding TextSizes}" SelectedItem="{Binding TextSize}" DisplayMemberBinding="{Binding Name}"
+                HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.TextSize}" />
+
+      <TextBlock Text="{x:Static res:Strings.WindowSection}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <CheckBox Name="OnTopBox" IsChecked="{Binding OnTop}"><TextBlock Text="{x:Static res:Strings.WindowOnTop}" TextWrapping="Wrap" /></CheckBox>
+      <TextBlock Text="{x:Static res:Strings.WindowOnTopWayland}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding MayNotStayOnTop}" />
+      <CheckBox Name="MinimiseBox" IsChecked="{Binding MinimiseToTray}" IsEnabled="{Binding HasTray}"><TextBlock Text="{x:Static res:Strings.MinimiseToTray}" TextWrapping="Wrap" /></CheckBox>
+      <CheckBox Name="CloseBox" IsChecked="{Binding CloseToTray}" IsEnabled="{Binding HasTray}"><TextBlock Text="{x:Static res:Strings.CloseToTray}" TextWrapping="Wrap" /></CheckBox>
+      <TextBlock Text="{x:Static res:Strings.TrayHint}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding HasTray}" />
+      <TextBlock Name="NoTrayText" Text="{x:Static res:Strings.NoTray}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !HasTray}" />
+
+      <StackPanel Name="UpdateSection" DataContext="{Binding Update}" Spacing="10">
+        <TextBlock Text="{x:Static res:Strings.UpdateSection}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+        <TextBlock Name="UpdateText" Text="{Binding Text}" TextWrapping="Wrap" />
+        <WrapPanel ItemSpacing="6" LineSpacing="6">
+          <Button Name="CheckButton" Content="{x:Static res:Strings.UpdateCheck}" Command="{Binding CheckCommand}" IsEnabled="{Binding CanCheck}" IsVisible="{Binding CanUpdate}" />
+          <Button Content="{x:Static res:Strings.UpdatePage}" Command="{Binding OpenPageCommand}" />
+        </WrapPanel>
+        <CheckBox Name="CheckBySelfBox" IsChecked="{Binding ChecksByItself}" IsVisible="{Binding CanUpdate}"><TextBlock Text="{x:Static res:Strings.UpdateBySelf}" TextWrapping="Wrap" /></CheckBox>
+        <CheckBox Name="TestVersionsBox" IsChecked="{Binding TestVersions}" IsVisible="{Binding CanUpdate}"><TextBlock Text="{x:Static res:Strings.UpdateTests}" TextWrapping="Wrap" /></CheckBox>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

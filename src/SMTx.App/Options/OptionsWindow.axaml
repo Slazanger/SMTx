@@ -1,0 +1,10 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:SMTx.App.Options"
+        x:Class="SMTx.App.Options.OptionsWindow"
+        x:DataType="local:OptionsViewModel"
+        Title="{Binding Title}"
+        Width="860" Height="680" MinWidth="480" MinHeight="300"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False">
+  <ContentControl Content="{Binding}" />
+</Window>

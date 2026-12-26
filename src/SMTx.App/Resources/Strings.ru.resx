@@ -102,8 +102,11 @@
   <data name="PanelDetails" xml:space="preserve">
     <value>Система</value>
   </data>
-  <data name="PanelPreferences" xml:space="preserve">
+  <data name="Options" xml:space="preserve">
     <value>Настройки</value>
+  </data>
+  <data name="OptionsGeneral" xml:space="preserve">
+    <value>Общие</value>
   </data>
   <data name="MenuPanels" xml:space="preserve">
     <value>Панели</value>
@@ -931,7 +934,7 @@
     <value>Убийств пока нет. Они появляются по мере событий</value>
   </data>
   <data name="KillsAllHidden" xml:space="preserve">
-    <value>Убийства есть, но не в выбранном месте</value>
+    <value>Убийства есть, но не в месте, выбранном в настройках</value>
   </data>
   <data name="KilledBy" xml:space="preserve">
     <value>{0}. Нападавших: {1}</value>

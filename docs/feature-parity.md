@@ -63,7 +63,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | **App** | | |
 | Dockable panels, saved layout, reset | 1 | done |
 | Every language of CCP's export: English, German, Spanish, French, Japanese, Korean, Russian, Simplified Chinese (SMT has two) | 1, then with each feature | done. The app's own texts still need checking by native speakers |
-| Preferences | 1 on, with each feature | done: map, window, reports, characters, sign-in, colours, text size and language. Alerts, overlays and the fleet have theirs in their own panels |
+| Preferences | 1 on, with each feature | done: a window with a tab for each subject, opened from the menu, the find box or the button in a panel. Alerts, EVE logs and sharing are only there. What belongs to a character stays in its panel, and so do the options of a route |
 | Text size; turn off route and jump bridge animations | 1, animations 4 | done: the dots on jump bridges are off by default, so that the map can rest |
 | Full screen | 1 | done |
 | Always on top, minimise and close to tray | 6 | done: for the main window. Closing to the tray no longer needs minimising to it. In the tray everything goes on and overlays stay open; "Quit" in both menus ends the app. A desktop without a tray (plain GNOME) says so. Looked at on Windows only |

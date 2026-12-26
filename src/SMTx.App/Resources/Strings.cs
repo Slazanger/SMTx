@@ -78,7 +78,9 @@ public static class Strings
 
     public static string PanelDetails => Get();
 
-    public static string PanelPreferences => Get();
+    public static string Options => Get();
+
+    public static string OptionsGeneral => Get();
 
     public static string MenuPanels => Get();
 

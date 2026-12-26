@@ -102,8 +102,11 @@
   <data name="PanelDetails" xml:space="preserve">
     <value>항성계</value>
   </data>
-  <data name="PanelPreferences" xml:space="preserve">
+  <data name="Options" xml:space="preserve">
     <value>설정</value>
+  </data>
+  <data name="OptionsGeneral" xml:space="preserve">
+    <value>일반</value>
   </data>
   <data name="MenuPanels" xml:space="preserve">
     <value>패널</value>
@@ -931,7 +934,7 @@
     <value>아직 킬이 없습니다. 발생하는 대로 표시됩니다</value>
   </data>
   <data name="KillsAllHidden" xml:space="preserve">
-    <value>킬이 있지만 위에서 고른 범위에는 없습니다</value>
+    <value>킬이 있지만 설정에서 고른 범위에는 없습니다</value>
   </data>
   <data name="KilledBy" xml:space="preserve">
     <value>{0}. 공격자: {1}</value>

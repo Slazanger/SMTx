@@ -90,7 +90,7 @@ public sealed class ConnectionTests
         var app = new TestApp(web: _web);
         app.Time.Advance(700);
         Assert.Equal(3, _web.Count("eve-scout"));
-        app.Panel<ConnectionsViewModel>("connections").ShowHoles = false;
+        app.Options<ConnectionOptionsViewModel>("connections").ShowHoles = false;
         app.Time.Advance(700);
         Assert.Equal((3, true), (_web.Count("eve-scout"), app.Maps.Map("map").Travel.Gateways.IsEmpty));
         app.Panel<RouteViewModel>("route").Turnur = true;

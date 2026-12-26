@@ -22,6 +22,9 @@ public sealed class Navigation
     /// <summary>Bring a panel to the front, and open it if it is not open.</summary>
     public event Action<string>? PanelRequested;
 
+    /// <summary>Open the options at this tab, or where they were last.</summary>
+    public event Action<string?>? OptionsRequested;
+
     public SystemId? Selected { get; private set; }
 
     public void Select(SystemId? system)
@@ -50,4 +53,6 @@ public sealed class Navigation
     }
 
     public void ShowPanel(string id) => PanelRequested?.Invoke(id);
+
+    public void ShowOptions(string? id = null) => OptionsRequested?.Invoke(id);
 }

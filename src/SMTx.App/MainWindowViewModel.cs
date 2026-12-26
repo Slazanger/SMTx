@@ -178,6 +178,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             old.SaveLayout();
             var shell = MakeShell(_maps, _live, _world, _situation, _alerts, _signIn, _fleet, _travel, _scans);
             shell.Notice = old.Notice;
+            if (old.Options.IsOpen)
+            {
+                shell.Options.Open(old.Options.Selected.Id);
+            }
+
             Shell = shell;
             old.Dispose();
             _overlays?.Renew();

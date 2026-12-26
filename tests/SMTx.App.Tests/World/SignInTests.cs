@@ -215,14 +215,14 @@ public sealed class SignInTests
         Assert.Equal([new(FakeNewEden.Jita, "Fleet (1)", "Example Wing"), new FleetMark(FakeNewEden.Tama, "Fleet (1)", "Example Scout")], map.Live.Fleet);
         Assert.Equal(0, _web.Count("/characters/90000002/fleet")); // not in the game
 
-        panel.Ships = true;
+        app.Options<FleetOptionsViewModel>("fleet").Ships = true;
         Assert.Equal("Example Wing (Rifter)", map.Live.Fleet[0].Lines);
         app.Situation.LookBack(TimeSpan.FromMinutes(5));
         Assert.Empty(map.Live.Fleet);
         app.Situation.LookBack(TimeSpan.Zero);
 
         // Too many for their names.
-        panel.Names = 1;
+        app.Options<FleetOptionsViewModel>("fleet").Names = 1;
         _web.Put("/fleets/77/members", $$"""[{{members}},{"character_id":90000013,"solar_system_id":30000142,"ship_type_id":587}]""");
         app.Time.Advance(12);
         Assert.Equal("Fleet (2)", map.Live.Fleet[0].Lines);

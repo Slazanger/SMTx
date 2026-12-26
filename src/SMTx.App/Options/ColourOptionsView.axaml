@@ -1,0 +1,33 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:SMTx.App.Options"
+             xmlns:settings="using:SMTx.App.Settings"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Options.ColourOptionsView"
+             x:DataType="local:ColourOptionsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="12" Spacing="10">
+      <ComboBox Name="SchemeBox" ItemsSource="{Binding Schemes}" SelectedItem="{Binding Scheme}" HorizontalAlignment="Stretch"
+                DisplayMemberBinding="{Binding Name, x:DataType=settings:ColourScheme}" AutomationProperties.Name="{x:Static res:Strings.Scheme}" />
+      <WrapPanel ItemSpacing="6" LineSpacing="6">
+        <Button Content="{x:Static res:Strings.SchemeCopy}" Command="{Binding CopySchemeCommand}" />
+        <Button Content="{x:Static res:Strings.SchemeDelete}" Command="{Binding DeleteSchemeCommand}" IsVisible="{Binding IsOwnScheme}" />
+      </WrapPanel>
+      <TextBlock Text="{x:Static res:Strings.SchemeBuiltIn}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !IsOwnScheme}" />
+      <StackPanel IsVisible="{Binding IsOwnScheme}" Spacing="6">
+        <TextBox Text="{Binding SchemeName, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{x:Static res:Strings.SchemeName}" />
+        <ItemsControl ItemsSource="{Binding Colours}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="local:ColourChoice">
+              <DockPanel Margin="0,2">
+                <ColorPicker DockPanel.Dock="Left" Color="{Binding Value}" IsAlphaEnabled="False" IsAlphaVisible="False" Margin="0,0,10,0"
+                             AutomationProperties.Name="{Binding Name}" />
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

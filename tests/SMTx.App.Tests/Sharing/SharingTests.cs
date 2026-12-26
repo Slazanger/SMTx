@@ -52,7 +52,7 @@ public sealed class SharingTests : IDisposable
             Alerts = new(Rules: [secret, new("mine", AlertTrigger.Report, Texts: ["Tama"])], Version: AlertSettings.CurrentVersion),
             Bookmarks = [new(FakeNewEden.Jita.Value, Note: "Home")],
         });
-        var give = from.Panel<SharingViewModel>("sharing");
+        var give = from.Options<SharingViewModel>("sharing");
         give.SaveCommand.Execute(null);
         Assert.DoesNotContain("Home", from.Services.File, StringComparison.Ordinal); // only when asked
         give.Bookmarks = true;
@@ -62,7 +62,7 @@ public sealed class SharingTests : IDisposable
 
         var to = new TestApp(new AppSettings { Logs = new(Channels: ["Other"]), Lenses = [new("Roaming", LensKind.Intel), new("Mine", LensKind.War)], Bookmarks = [new(FakeNewEden.Tama.Value)] });
         to.Services.File = file;
-        var take = to.Panel<SharingViewModel>("sharing");
+        var take = to.Options<SharingViewModel>("sharing");
         take.OpenCommand.Execute(null);
         Assert.Equal([Strings.OwnLenses, Strings.SharingRules, Strings.SharingChannels, Strings.PanelBookmarks], take.Parts.Select(part => part.Name));
         Assert.Equal(["Other"], to.Settings.Current.Logs!.Channels!); // nothing before the player says so
@@ -88,7 +88,7 @@ public sealed class SharingTests : IDisposable
     {
         var app = new TestApp();
         app.Services.File = text;
-        var panel = app.Panel<SharingViewModel>("sharing");
+        var panel = app.Options<SharingViewModel>("sharing");
         panel.OpenCommand.Execute(null);
         Assert.False(panel.HasParts);
         Assert.StartsWith("The file could not be read", panel.News, StringComparison.Ordinal);
@@ -146,7 +146,7 @@ public sealed class SharingTests : IDisposable
         using var locked = new FileStream(Path.Combine(_folder, "Characters_03.dat"), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
 
         var app = new TestApp(platform: new Platform(FindSmt: () => _folder));
-        var panel = app.Panel<SharingViewModel>("sharing");
+        var panel = app.Options<SharingViewModel>("sharing");
         Assert.Equal((_folder, false), (panel.SmtFolder, panel.HasParts));
         await panel.LookAtSmtCommand.ExecuteAsync(null);
         Assert.Equal("Unknown systems were left out: Nowhere", panel.News);
@@ -192,7 +192,7 @@ public sealed class SharingTests : IDisposable
         Write("JumpBridges_01.dat", "");
         Write("JumpBridges_01.dat.bak", "<ArrayOfJumpBridge><JumpBridge><From>1DQ1-A</From><To>T5ZI-S</To></JumpBridge></ArrayOfJumpBridge>");
         var app = new TestApp(platform: new Platform(FindSmt: () => _folder));
-        var panel = app.Panel<SharingViewModel>("sharing");
+        var panel = app.Options<SharingViewModel>("sharing");
         await panel.LookAtSmtCommand.ExecuteAsync(null);
         Assert.Equal([Strings.SmtBridges, Strings.SmtBeacons], panel.Parts.Select(part => part.Name));
         Assert.StartsWith("MapConfig_05.dat: ", panel.News, StringComparison.Ordinal);
@@ -203,7 +203,7 @@ public sealed class SharingTests : IDisposable
     {
         var app = new TestApp();
         app.Services.Folder = _folder;
-        var panel = app.Panel<SharingViewModel>("sharing");
+        var panel = app.Options<SharingViewModel>("sharing");
         Assert.False(panel.HasSmt);
         await panel.ChooseSmtCommand.ExecuteAsync(null);
         Assert.Equal((Strings.SharingNothing, false), (panel.News, panel.HasParts));

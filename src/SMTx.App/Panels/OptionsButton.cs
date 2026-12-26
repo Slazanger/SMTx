@@ -1,0 +1,20 @@
+using Avalonia.Automation;
+using Avalonia.Controls;
+using Avalonia.Media;
+using SMTx.App.Resources;
+
+namespace SMTx.App.Panels;
+
+/// <summary>Opens the options of the panel it is in.</summary>
+public sealed class OptionsButton : Button
+{
+    public OptionsButton()
+    {
+        Content = new PathIcon { Data = Geometry.Parse(Icons.Preferences), Width = 14, Height = 14 };
+        Background = Brushes.Transparent;
+        ToolTip.SetTip(this, Strings.Options);
+        AutomationProperties.SetName(this, Strings.Options);
+    }
+
+    protected override Type StyleKeyOverride => typeof(Button);
+}

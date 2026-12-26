@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:SMTx.App.Options"
+             xmlns:res="using:SMTx.App.Resources"
+             xmlns:app="using:SMTx.App"
+             x:Class="SMTx.App.Options.OptionsView"
+             x:DataType="local:OptionsViewModel">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="*" MaxWidth="640" />
+    </Grid.ColumnDefinitions>
+
+    <!-- A list instead of a TabControl: that one cannot scroll its tabs. -->
+    <ListBox Name="TabList" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Selected}" MaxWidth="280" AutomationProperties.Name="{x:Static res:Strings.Options}">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="local:OptionsTab">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+            <PathIcon Width="14" Height="14" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}" />
+            <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" />
+          </Grid>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <ContentControl Name="PageHost" Grid.Column="1" Content="{Binding Page}" />
+  </Grid>
+</UserControl>

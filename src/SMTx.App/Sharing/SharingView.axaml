@@ -5,7 +5,7 @@
              x:Class="SMTx.App.Sharing.SharingView"
              x:DataType="sharing:SharingViewModel">
   <ScrollViewer>
-    <StackPanel Margin="8" Spacing="8">
+    <StackPanel Margin="12" Spacing="8">
       <TextBlock Name="NewsText" Text="{Binding News}" TextWrapping="Wrap" IsVisible="{Binding News, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <StackPanel Name="PartList" Spacing="6" IsVisible="{Binding HasParts}">
         <TextBlock Text="{x:Static res:Strings.SharingFound}" FontWeight="SemiBold" TextWrapping="Wrap" />

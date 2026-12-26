@@ -9,7 +9,7 @@ using SMTx.App.Docking;
 using SMTx.App.Maps;
 using SMTx.App.Overlay;
 using SMTx.App.Panels;
-using SMTx.App.Preferences;
+using SMTx.App.Options;
 using SMTx.App.Settings;
 using SMTx.App.Tests.Overlay;
 using SMTx.App.Updates;
@@ -176,12 +176,32 @@ public sealed class TrayTests
         Assert.Single(_settings.Current.Layout!.Windows!);
     }
 
-    [Fact]
-    public void The_preferences_say_when_there_is_no_tray()
+    [AvaloniaFact]
+    public async Task The_options_hide_and_come_back_too()
     {
-        Assert.False(new PreferencesViewModel("preferences", _settings, Platform.Nothing, Update()).HasTray);
-        var preferences = new PreferencesViewModel("preferences", _settings, new Platform(Tray: _tray), Update()) { OnTop = true, CloseToTray = true };
-        Assert.True(preferences.HasTray);
+        var (window, main) = Open(new(CloseToTray: true));
+        await LoadAsync(main);
+        main.Shell!.Navigation.ShowOptions();
+        var options = Assert.Single(window.OwnedWindows.OfType<OptionsWindow>());
+
+        window.Close();
+        Assert.False(options.IsVisible);
+        _tray.Open!();
+        Assert.True(options.IsVisible);
+
+        bool closed = false;
+        options.Closed += (_, _) => closed = true;
+        window.Close();
+        _tray.Quit!();
+        Assert.True(closed);
+    }
+
+    [Fact]
+    public void The_options_say_when_there_is_no_tray()
+    {
+        Assert.False(new GeneralOptionsViewModel("general", _settings, Platform.Nothing, Update()).HasTray);
+        var options = new GeneralOptionsViewModel("general", _settings, new Platform(Tray: _tray), Update()) { OnTop = true, CloseToTray = true };
+        Assert.True(options.HasTray);
         Assert.Equal(new DesktopSettings(OnTop: true, CloseToTray: true), _settings.Current.Desktop);
     }
 

@@ -293,6 +293,7 @@ public sealed class OverlayTests
         var panel = app.Panel<OverlaysViewModel>(OverlaysViewModel.PanelId);
         Assert.Equal((false, false, true, Strings.OverlayCannotThrough), (app.Overlays.IsClickThrough, app.OverlayHost.Only.Model.CanClickThrough, panel.MayNotStayOnTop, panel.KeysText));
         Assert.Null(new TestApp().Shell.Panels.Find(OverlaysViewModel.PanelId));
+        Assert.Null(new TestApp().Shell.Options.Find(OverlayOptionsViewModel.PanelId));
         Assert.False(new TestApp().Shell.HasOverlays);
     }
 
@@ -344,7 +345,7 @@ public sealed class OverlayTests
     public void The_look_is_kept_within_what_can_be_seen()
     {
         using var session = new LiveSession(new AppSettings { Overlay = new OverlaySettings(Ground: -3, Strength: double.NaN, Jumps: 99) });
-        var (panel, model) = (session.App.Panel<OverlaysViewModel>(OverlaysViewModel.PanelId), Open(session));
+        var (panel, model) = (session.App.Options<OverlayOptionsViewModel>(OverlayOptionsViewModel.PanelId), Open(session));
         Assert.Equal((5, 100, 10), (panel.Ground, panel.Strength, panel.Jumps));
         panel.Ground = 50;
         panel.Strength = 1;

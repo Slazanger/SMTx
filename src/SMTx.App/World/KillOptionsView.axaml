@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="using:SMTx.App.World"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.World.KillOptionsView"
+             x:DataType="local:KillOptionsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="12" Spacing="10">
+      <CheckBox Name="OnBox" IsChecked="{Binding IsOn}"><TextBlock Text="{x:Static res:Strings.KillsOn}" TextWrapping="Wrap" /></CheckBox>
+      <CheckBox Name="PodBox" IsChecked="{Binding ShowPods}"><TextBlock Text="{x:Static res:Strings.KillsPods}" TextWrapping="Wrap" /></CheckBox>
+      <TextBlock Text="{x:Static res:Strings.RuleWhere}" TextWrapping="Wrap" />
+      <ComboBox Name="ScopeBox" ItemsSource="{Binding Scopes}" SelectedItem="{Binding Scope}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.RuleWhere}" />
+      <TextBlock Text="{x:Static res:Strings.KillMinutes}" TextWrapping="Wrap" />
+      <NumericUpDown Value="{Binding Minutes}" Minimum="{x:Static local:KillOptionsViewModel.FewestMinutes}" Maximum="{x:Static local:KillOptionsViewModel.MostMinutes}" Increment="5" FormatString="0"
+                     HorizontalAlignment="Left" MinWidth="140" AutomationProperties.Name="{x:Static res:Strings.KillMinutes}" />
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

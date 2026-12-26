@@ -1,12 +1,16 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:overlay="using:SMTx.App.Overlay"
+             xmlns:panels="using:SMTx.App.Panels"
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.Overlay.OverlaysView"
              x:DataType="overlay:OverlaysViewModel">
   <ScrollViewer>
     <StackPanel Margin="12" Spacing="10" MaxWidth="520">
-      <TextBlock Text="{x:Static res:Strings.OverlayAbout}" TextWrapping="Wrap" Opacity="0.7" />
+      <DockPanel>
+        <panels:OptionsButton DockPanel.Dock="Right" VerticalAlignment="Top" Command="{Binding OpenOptionsCommand}" />
+        <TextBlock Text="{x:Static res:Strings.OverlayAbout}" TextWrapping="Wrap" Opacity="0.7" />
+      </DockPanel>
       <TextBlock Name="WaylandText" Text="{x:Static res:Strings.OverlayWayland}" TextWrapping="Wrap" FontWeight="SemiBold" IsVisible="{Binding MayNotStayOnTop}" />
       <ItemsControl Name="OverlayList" ItemsSource="{Binding Items}">
         <ItemsControl.ItemTemplate>
@@ -22,21 +26,6 @@
         <TextBlock Text="{x:Static res:Strings.OverlayThrough}" TextWrapping="Wrap" />
       </CheckBox>
       <TextBlock Name="KeysText" Text="{Binding KeysText}" TextWrapping="Wrap" Opacity="0.7" />
-
-      <TextBlock Text="{x:Static res:Strings.OverlayLook}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
-      <TextBlock Text="{x:Static res:Strings.OverlayGround}" TextWrapping="Wrap" />
-      <Slider Name="GroundSlider" Minimum="{x:Static overlay:OverlaysViewModel.Faintest}" Maximum="100" Value="{Binding Ground}" SmallChange="5" LargeChange="10" AutomationProperties.Name="{x:Static res:Strings.OverlayGround}" />
-      <TextBlock Text="{x:Static res:Strings.OverlayStrength}" TextWrapping="Wrap" />
-      <Slider Name="StrengthSlider" Minimum="{x:Static overlay:OverlaysViewModel.Faintest}" Maximum="100" Value="{Binding Strength}" SmallChange="5" LargeChange="10" AutomationProperties.Name="{x:Static res:Strings.OverlayStrength}" />
-      <TextBlock Text="{x:Static res:Strings.OverlayJumps}" TextWrapping="Wrap" />
-      <NumericUpDown Value="{Binding Jumps}" Minimum="1" Maximum="{x:Static overlay:OverlaysViewModel.MostJumps}" Increment="1" FormatString="0" HorizontalAlignment="Left" MinWidth="140"
-                     AutomationProperties.Name="{x:Static res:Strings.OverlayJumps}" />
-      <CheckBox IsChecked="{Binding Strip}"><TextBlock Text="{x:Static res:Strings.OverlayStrip}" TextWrapping="Wrap" /></CheckBox>
-
-      <TextBlock Text="{x:Static res:Strings.OverlayHunterLook}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
-      <CheckBox IsChecked="{Binding WholeRegion}"><TextBlock Text="{x:Static res:Strings.OverlayWholeRegion}" TextWrapping="Wrap" /></CheckBox>
-      <CheckBox IsChecked="{Binding NpcKills}"><TextBlock Text="{x:Static res:Strings.OverlayNpcKills}" TextWrapping="Wrap" /></CheckBox>
-      <CheckBox IsChecked="{Binding NpcChange}"><TextBlock Text="{x:Static res:Strings.OverlayNpcChange}" TextWrapping="Wrap" /></CheckBox>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

@@ -143,7 +143,7 @@ public sealed class LiveTests
         session.Notifier.Shown[0].Open();
         Assert.Equal(Perimeter, session.App.Navigation.Selected);
 
-        session.App.Panel<AlertsViewModel>("alerts").Muted = true;
+        session.App.Options<AlertsViewModel>("alerts").Muted = true;
         session.Say("Amarr +3");
         Assert.Equal((1, 2, 2), (session.Sounds.Played, session.Flasher.Flashed, session.Notifier.Shown.Count));
     }
@@ -155,7 +155,7 @@ public sealed class LiveTests
             new AlertRule("near", AlertTrigger.Report, Area: AlertArea.Jumps, Jumps: 1, Actions: AlertActions.Notification),
             new AlertRule("hit", AlertTrigger.UnderAttack, Actions: AlertActions.Notification));
         var pilot = session.App.Panel<CharactersViewModel>("characters").Items.Single(item => item.Name == FakeLogs.Pilot);
-        var alerts = session.App.Panel<AlertsViewModel>("alerts");
+        var alerts = session.App.Options<AlertsViewModel>("alerts");
         Assert.Equal((true, null), (pilot.Alerts, alerts.OffFor));
 
         pilot.Alerts = false;
@@ -218,7 +218,7 @@ public sealed class LiveTests
         session.Happen("notify", "Ship stopping");
         var log = session.App.Panel<GameLogViewModel>("game-log");
         Assert.Equal(["Ship stopping", "57 from Example Hostile - Hits"], log.Items.Select(item => item.Text));
-        log.ShowCombat = false;
+        session.App.Options<GameLogOptionsViewModel>("game-log").ShowCombat = false;
         Assert.Single(log.Items);
     }
 
@@ -226,7 +226,7 @@ public sealed class LiveTests
     public void Rules_can_be_added_changed_removed_and_reset()
     {
         using var session = new LiveSession();
-        var panel = session.App.Panel<AlertsViewModel>("alerts");
+        var panel = session.App.Options<AlertsViewModel>("alerts");
         panel.AddRuleCommand.Execute(null);
         var mine = panel.Rules[^1];
         mine.Texts = "titan\n\n dread ";
@@ -246,7 +246,7 @@ public sealed class LiveTests
     {
         using var session = new LiveSession();
         using var trade = session.Logs.Join("Example Trade");
-        var setup = session.App.Panel<SetupViewModel>(SetupViewModel.PanelId);
+        var setup = session.App.Options<SetupViewModel>(SetupViewModel.PanelId);
         await setup.LoadChannelsCommand.ExecuteAsync(null);
         Assert.False(setup.HasHeard);
         session.Say("hello");
@@ -278,7 +278,7 @@ public sealed class LiveTests
         }
 
         File.SetLastWriteTimeUtc(old, session.App.Time.GetUtcNow().AddDays(-40).UtcDateTime);
-        var setup = session.App.Panel<SetupViewModel>(SetupViewModel.PanelId);
+        var setup = session.App.Options<SetupViewModel>(SetupViewModel.PanelId);
         Assert.False(setup.DeleteOldLogsCommand.CanExecute(null));
         await setup.FindOldLogsCommand.ExecuteAsync(null);
         Assert.True(setup.IsAsking && File.Exists(old));
@@ -308,21 +308,26 @@ public sealed class LiveTests
     [InlineData("intel")]
     [InlineData("characters")]
     [InlineData("game-log")]
-    [InlineData("alerts")]
-    [InlineData("eve-logs")]
-    [InlineData("preferences")]
     [InlineData("details")]
     [InlineData("bookmarks")]
     [InlineData("kills")]
     [InlineData("sovereignty")]
     [InlineData("conflicts")]
-    public void Every_panel_can_be_shown_at_phone_width(string id)
+    [InlineData("alerts", true)]
+    [InlineData("eve-logs", true)]
+    [InlineData("general", true)]
+    [InlineData("map", true)]
+    [InlineData("colours", true)]
+    [InlineData("kills", true)]
+    [InlineData("sovereignty", true)]
+    [InlineData("game-log", true)]
+    public void Every_panel_can_be_shown_at_phone_width(string id, bool isOptions = false)
     {
         using var session = new LiveSession(World.FakeNewEden.Make(), new AppSettings { Bookmarks = [new(Perimeter.Value, Note: "A note that is long enough to need more than one line here", Alerts: true)] });
         session.App.Navigation.Select(Perimeter);
         session.Say("Perimeter Example Hostile +3 https://example.com/scan");
         session.Happen("notify", "Your cloak deactivates due to proximity to a nearby Stargate.");
-        var window = new Window { Width = 360, Height = 800, Content = session.App.Shell.Panels.Find(id)!.Content, FontSize = 28 };
+        var window = new Window { Width = 360, Height = 800, Content = isOptions ? session.App.Shell.Options.Find(id) : session.App.Shell.Panels.Find(id)!.Content, FontSize = 28 };
         window.Show();
         session.App.Time.Advance(2);
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();

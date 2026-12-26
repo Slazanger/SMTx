@@ -10,9 +10,9 @@ using SMTx.App.GameLog;
 using SMTx.App.Intel;
 using SMTx.App.Live;
 using SMTx.App.Maps;
+using SMTx.App.Options;
 using SMTx.App.Overlay;
 using SMTx.App.Panels;
-using SMTx.App.Preferences;
 using SMTx.App.Regions;
 using SMTx.App.Resources;
 using SMTx.App.Scans;
@@ -46,6 +46,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Rewind = new RewindViewModel(situation, live);
         Switch = new CharacterSwitchViewModel(live, maps, settings);
         var actions = _actions = new SystemActions(maps, live, travel, navigation, settings, services, text => Notice = text);
+        var device = platform.Device | (overlays is null ? Capabilities.None : Capabilities.Overlays);
         Panels = new PanelSet(
             [
                 MapViewModel.Info(maps, live, world, situation, actions, settings, hasLogs),
@@ -59,21 +60,35 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 RouteViewModel.Info(travel, live, maps, navigation, actions),
                 ConnectionsViewModel.Info(travel, live, world, maps, navigation, actions),
                 JumpsViewModel.Info(travel, maps, navigation, actions),
-                FleetViewModel.Info(fleet, signIn, world, maps, navigation, settings),
+                FleetViewModel.Info(fleet, signIn, world, maps, navigation),
                 HubsViewModel.Info(scans, world, maps, navigation, actions),
                 SignaturesViewModel.Info(scans, live, maps, navigation, actions),
                 PilotsViewModel.Info(scans, live, world, situation, maps, settings, services),
                 CharactersViewModel.Info(live, world, signIn, maps, navigation, settings, services),
-                GameLogViewModel.Info(live, settings),
-                .. overlays is null ? Array.Empty<PanelInfo>() : [OverlaysViewModel.Info(overlays, live, settings)],
-                AlertsViewModel.Info(alerts, settings),
-                SetupViewModel.Info(live, settings, services),
-                SharingViewModel.Info(maps, scans, world, settings, services, platform),
-                PreferencesViewModel.Info(settings, platform, Update),
+                GameLogViewModel.Info(live, navigation, settings),
+                .. overlays is null ? Array.Empty<PanelInfo>() : [OverlaysViewModel.Info(overlays, live, navigation)],
                 .. platform.Log is { } log ? [AppLogViewModel.Info(log, live, updates.Version, services)] : Array.Empty<PanelInfo>(),
                 AboutViewModel.Info(updates.Version, services, platform.Log is null ? null : () => navigation.ShowPanel(AppLogViewModel.PanelId)),
             ],
-            platform.Device | (overlays is null ? Capabilities.None : Capabilities.Overlays));
+            device);
+        Options = new OptionsViewModel(
+            new PanelSet(
+                [
+                    GeneralOptionsViewModel.Info(settings, platform, Update),
+                    MapOptionsViewModel.Info(settings, platform),
+                    ColourOptionsViewModel.Info(settings),
+                    AlertsViewModel.Info(alerts, settings),
+                    SetupViewModel.Info(live, settings, services),
+                    KillOptionsViewModel.Info(settings),
+                    SovereigntyOptionsViewModel.Info(settings),
+                    ConnectionOptionsViewModel.Info(travel.Routes),
+                    FleetOptionsViewModel.Info(settings),
+                    GameLogOptionsViewModel.Info(settings),
+                    OverlayOptionsViewModel.Info(settings),
+                    SharingViewModel.Info(maps, scans, world, settings, services, platform),
+                ],
+                device),
+            navigation);
         NeedsSetup = hasLogs && settings.Current.Logs?.IsSetUp != true;
         PanelMenu = [.. Panels.Available.Select(panel => new PanelMenuItem(panel.Name(), panel.Icon, new RelayCommand(() => navigation.ShowPanel(panel.Id))))];
         Find = new FindViewModel(maps, navigation, () =>
@@ -90,6 +105,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 maps.Map(maps.Active).ShowAll();
             }),
             .. PanelMenu.Select(panel => new AppCommand(panel.Name, () => panel.Show.Execute(null))),
+            .. Options.Tabs.Select(tab => new AppCommand($"{Strings.Options}: {tab.Name}", () => navigation.ShowOptions(tab.Id))),
             .. World.Lenses.Kinds.Select(kind => new AppCommand(Strings.Format(Strings.ShowLens, kind.Name), () => SwitchLens(kind.Value))),
             .. (settings.Current.Lenses ?? []).Select(lens => new AppCommand(Strings.Format(Strings.ShowLens, lens.Name), () => SwitchOwnLens(lens))),
             .. MapViewModel.Grounds.Select(ground => new AppCommand(Strings.Format(Strings.ShowGround, ground.Name), () => SwitchGround(ground.Value))),
@@ -168,6 +184,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     public PanelSet Panels { get; }
 
+    /// <summary>What the player can choose, in a window of its own.</summary>
+    public OptionsViewModel Options { get; }
+
     public Navigation Navigation { get; }
 
     public FindViewModel Find { get; }
@@ -218,6 +237,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         Panels.Dispose();
+        Options.Dispose();
         Sources.Dispose();
         Rewind.Dispose();
         Switch.Dispose();
@@ -278,8 +298,11 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private void OpenSetup()
     {
         SkipSetup();
-        Navigation.ShowPanel(SetupViewModel.PanelId);
+        Navigation.ShowOptions(SetupViewModel.PanelId);
     }
+
+    [RelayCommand]
+    private void OpenOptions() => Navigation.ShowOptions();
 
     [RelayCommand]
     private void SkipSetup()
