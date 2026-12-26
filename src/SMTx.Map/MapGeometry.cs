@@ -39,7 +39,7 @@ public sealed class MapGeometry
     public const int LargestCount = 99;
 
     internal const float Gap = 2;
-    internal const float PinSize = 21, SignSize = 11;
+    internal const float PinSize = 21, SignSize = 11, StationSize = 9;
     private const float FarGate = 4, IconSize = 10;
 
     private readonly List<int> _near = [];
@@ -205,6 +205,15 @@ public sealed class MapGeometry
     {
         float size = IconSize * Text.Size;
         return SKRect.Create(body.MidX - (shown * size / 2) + (index * size), body.Bottom - (size * 0.3f), size, size);
+    }
+
+    /// <summary>Where the stations of a system are shown: an icon and their number, below the value on the bar of its card.</summary>
+    public (SKRect Icon, SKRect Number) StationBoxes(SKRect bar, string count)
+    {
+        float size = StationSize * Text.Size;
+        var number = Text.Measure(count, TextStyle.Value);
+        float left = bar.MidX - ((size + Gap + number.Width) / 2), middle = bar.Bottom - 2 - (number.Height / 2);
+        return (SKRect.Create(left, middle - (size / 2), size, size), SKRect.Create(left + size + Gap, middle - (number.Height / 2), number.Width, number.Height));
     }
 
     /// <summary>Where hostiles are shown: on the top right corner of a body, or on its right side if the system's name is above it.</summary>

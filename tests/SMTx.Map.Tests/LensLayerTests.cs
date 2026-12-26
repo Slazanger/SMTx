@@ -116,6 +116,47 @@ public sealed class LensLayerTests : IDisposable
     }
 
     [Fact]
+    public void Systems_with_stations_are_square_at_every_level_and_their_cards_say_how_many()
+    {
+        var cards = CardLayer.Items(_geometry, MapTheme.Dark, _atlas);
+        var (dots, marks, _) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, LensView.Security, null);
+        var pictures = cards.Concat(dots).Concat(marks).ToLookup(sprite => sprite.Place, sprite => sprite.Picture);
+        foreach (var (name, squareName) in new[]
+        {
+            (SpriteAtlas.Shapes.Dot, SpriteAtlas.Shapes.SquareDot), (SpriteAtlas.Shapes.Pill, SpriteAtlas.Shapes.SquarePill),
+            (SpriteAtlas.Shapes.Card, SpriteAtlas.Shapes.SquareCard), (SpriteAtlas.Shapes.CardBar, SpriteAtlas.Shapes.SquareCardBar),
+        })
+        {
+            var (round, square) = (_atlas.Shape(name), _atlas.Shape(squareName));
+            for (int i = 0; i < Shared.Scene.Systems.Length; i++)
+            {
+                bool stations = Shared.Scene.Systems[i].NpcStations > 0;
+                Assert.Contains(stations ? square : round, pictures[_geometry.Layout.Points[i]]);
+                Assert.DoesNotContain(stations ? round : square, pictures[_geometry.Layout.Points[i]]);
+            }
+        }
+
+        for (int i = 0; i < Shared.Scene.Systems.Length; i++)
+        {
+            int count = Shared.Scene.Systems[i].NpcStations;
+            var here = pictures[_geometry.Layout.Points[i]];
+            Assert.Equal(count > 0, here.Contains(_atlas.Shape(SpriteAtlas.Shapes.Station)));
+            Assert.True(count == 0 || here.Contains(_atlas.Text($"{count}", TextStyle.Value, SKColors.White)));
+        }
+    }
+
+    [Fact]
+    public void Stations_fit_on_the_bar_below_the_value()
+    {
+        var card = _geometry.Cards[0].Box;
+        var bar = card with { Right = card.Left + _geometry.CardBar };
+        var (icon, number) = _geometry.StationBoxes(bar, $"{MapGeometry.LargestCount}");
+        Assert.True(bar.Contains(icon) && bar.Contains(number));
+        Assert.False(icon.IntersectsWith(number));
+        Assert.True(Math.Min(icon.Top, number.Top) >= bar.MidY + (_geometry.Text.LineHeight(TextStyle.Value) / 2));
+    }
+
+    [Fact]
     public void Kills_camps_gangs_and_flags_have_places_that_hostiles_do_not_use()
     {
         for (int i = 0; i < Shared.Scene.Systems.Length; i++)

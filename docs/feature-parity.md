@@ -16,7 +16,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Yasna Zakh map | 1 | done: a region like the others |
 | Regions overview | 1 | done: one click opens a region |
 | Security colouring, true security, simple view | 1 | done: the simple view (high, low, null) is the default, and true security does not darken it as in SMT |
-| Static markers: stations, ice belts, Jove observatories, points of interest, Triglavian and EDENCOM systems | 1 | done |
+| Static markers: stations, ice belts, Jove observatories, points of interest, Triglavian and EDENCOM systems | 1 | done: systems with stations are square at every zoom level, and their cards say how many |
 | System details: everything about the selected system, in a panel with tabs for an overview, navigation, activity and details (SMT has a popup) | 1, grows with each phase | done for phase 1 |
 | Marker for blue A0 stars | 1 | done: from CCP's export, which gives the same systems as SMT's list |
 | Map legend | 6 | done: a button on each map explains its lens, its background, and the markers and colours in use |

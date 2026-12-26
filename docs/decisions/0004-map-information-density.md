@@ -37,6 +37,9 @@ the background colour around each system. Lenses are set per map panel, and play
 **3. Each kind of mark has a fixed place.** Left bar: lens value. Top right: hostiles. Outline: the player's characters. Bottom edge: permanent features such
 as Jove observatories. At most three small icons, then "+2".
 
+**Added on 2026-12-26.** Square corners mean NPC stations at every level, from dot to card. On a card, an icon with their number stands below the value on the left
+bar. Beside the name there is no room for it: the longest names fill the card.
+
 **4. Supporting rules.**
 
 - Hostiles, the player's characters and the active route show in every lens and at every level.

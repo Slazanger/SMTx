@@ -246,7 +246,7 @@ internal sealed class CardLayer : MapLayer
         for (int i = 0; i < systems.Length; i++)
         {
             var (place, card) = (geometry.Layout.Points[i], geometry.Cards[i]);
-            marks.Add(new Sprite(place, card.Box, atlas.Shape(SpriteAtlas.Shapes.Card), SKColors.White, card.From, card.Until));
+            marks.Add(new Sprite(place, card.Box, atlas.Shape(systems[i].NpcStations > 0 ? SpriteAtlas.Shapes.SquareCard : SpriteAtlas.Shapes.Card), SKColors.White, card.From, card.Until));
             string name = systems[i].Name.In(geometry.Text.Language);
             var size = geometry.Text.Measure(name, TextStyle.SystemName);
             var box = SKRect.Create(card.Box.Left + geometry.CardBar + 6, card.Box.Top + 5, size.Width, size.Height);
