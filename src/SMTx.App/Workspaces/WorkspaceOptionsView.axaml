@@ -34,7 +34,10 @@
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="local:WorkspaceMap">
             <StackPanel Spacing="6" Margin="0,12,0,0">
-              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Command="{Binding CloseCommand}" AutomationProperties.Name="{Binding CloseLabel}"><TextBlock Text="{x:Static res:Strings.DockClose}" /></Button>
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+              </DockPanel>
               <TextBlock Text="{x:Static res:Strings.LensName}" TextWrapping="Wrap" />
               <ComboBox ItemsSource="{Binding LensChoices}" SelectedItem="{Binding Lens}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding LensLabel}" />
               <TextBlock Text="{x:Static res:Strings.GroundName}" TextWrapping="Wrap" />
@@ -43,6 +46,7 @@
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
+      <Button Name="AddMapButton" Command="{Binding AddMapCommand}"><TextBlock Text="{x:Static res:Strings.NewMap}" TextWrapping="Wrap" /></Button>
 
       <TextBlock Text="{x:Static res:Strings.WorkspaceLayers}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
       <ItemsControl Name="LayerList" ItemsSource="{Binding Layers}" />

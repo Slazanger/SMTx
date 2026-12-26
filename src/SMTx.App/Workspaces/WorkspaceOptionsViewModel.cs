@@ -33,11 +33,15 @@ public sealed class WorkspacePart(string name, Func<bool> get, Action<bool> set,
 }
 
 /// <summary>What one map of a workspace is about.</summary>
-public sealed class WorkspaceMap(string id, string name, Func<MapLook> get, Action<MapLook> set) : ObservableObject
+public sealed class WorkspaceMap(string id, string name, Func<MapLook> get, Action<MapLook> set, Action close) : ObservableObject
 {
     public string Id => id;
 
     public string Name => name;
+
+    public string CloseLabel => $"{Strings.DockClose}: {name}";
+
+    public IRelayCommand CloseCommand { get; } = new RelayCommand(close);
 
     public string LensLabel => $"{name}: {Strings.LensName}";
 
@@ -244,7 +248,7 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
         string[] maps = [.. ids.Where(id => open.Contains(id) && _panels.Describe(id)!.Value.Info.Id == MapWorkspace.PanelId)];
         if (!maps.SequenceEqual(Maps.Select(map => map.Id)))
         {
-            Maps = [.. maps.Select(id => new WorkspaceMap(id, _panels.Describe(id)!.Value.Name, () => LookOf(id), look => SetLook(id, look)))];
+            Maps = [.. maps.Select(id => new WorkspaceMap(id, _panels.Describe(id)!.Value.Name, () => LookOf(id), look => SetLook(id, look), () => ShowPanel(id, false)))];
             OnPropertyChanged(nameof(Maps));
         }
     }
@@ -254,10 +258,22 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
         Layout = (w.Layout ?? SavedLayout.Default) is var layout && isOn ? layout.With(id, _panels.Describe(id)!.Value.Info.IsMain) : layout.Without(id),
     });
 
+    /// <summary>One more map, as a tab before the others.</summary>
+    [RelayCommand]
+    private void AddMap() => _workspaces.Edit(Selected.Id, w =>
+    {
+        var layout = w.Layout ?? SavedLayout.Default;
+        string id = PanelSet.NextId(MapWorkspace.PanelId, layout.Panels.ToHashSet());
+        return w with { Layout = layout.With(id, isMain: true, inFront: true), Looks = WithLook(w, id, new()) };
+    });
+
     private MapLook LookOf(string id) => _workspaces.LookIn(Content, id);
 
     private void SetLook(string id, MapLook look) =>
-        _workspaces.Edit(Selected.Id, w => w with { Looks = new Dictionary<string, MapLook>(w.Looks ?? new Dictionary<string, MapLook>()) { [id] = look } });
+        _workspaces.Edit(Selected.Id, w => w with { Looks = WithLook(w, id, look) });
+
+    private static Dictionary<string, MapLook> WithLook(SavedWorkspace workspace, string id, MapLook look) =>
+        new(workspace.Looks ?? new Dictionary<string, MapLook> { [MapWorkspace.PanelId] = new() }) { [id] = look };
 
     private WorkspacePart Marker(SystemMarkers marker, string name) =>
         Layer(name, w => w.Markers.HasFlag(marker), (w, isOn) => w with { Markers = isOn ? w.Markers | marker : w.Markers & ~marker });

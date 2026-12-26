@@ -60,7 +60,8 @@ public sealed record SavedLayout(SavedArea Main, IReadOnlyList<SavedPanelWindow>
 
     /// <summary>With one more panel, where panels of its kind go.</summary>
     /// <param name="isMain">It goes beside the maps.</param>
-    public SavedLayout With(string panel, bool isMain)
+    /// <param name="inFront">Before the others in the same place.</param>
+    public SavedLayout With(string panel, bool isMain, bool inFront = false)
     {
         if (Panels.Contains(panel))
         {
@@ -94,7 +95,7 @@ public sealed record SavedLayout(SavedArea Main, IReadOnlyList<SavedPanelWindow>
             }
 
             isPlaced = true;
-            return area with { Panels = [.. area.Panels ?? [], panel], Front = area.Front ?? panel };
+            return area with { Panels = [.. area.Panels ?? [], panel], Front = inFront ? panel : area.Front ?? panel };
         }
     }
 

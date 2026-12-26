@@ -252,6 +252,40 @@ public sealed class WorkspaceTests
     }
 
     [Fact]
+    public void A_workspace_can_have_more_maps_each_about_something_else()
+    {
+        var app = new TestApp();
+        Pick(app, WorkspaceIds.Hunt);
+        var page = Page(app);
+
+        page.AddMapCommand.Execute(null);
+        page.AddMapCommand.Execute(null);
+
+        Assert.Equal(["map", "map-2", "map-3"], page.Maps.Select(map => map.Id));
+        Assert.Equal((LensKind.Security, GroundKind.None), (page.Maps[1].Lens.Value, page.Maps[1].Ground.Value));
+        page.Maps[1].Lens = Lenses.Kinds.Single(kind => kind.Value == LensKind.War);
+        Assert.Equal(LensKind.War, app.Panel<MapViewModel>("map-2").Lens.Value);
+        Assert.Equal(LensKind.Intel, app.Panel<MapViewModel>("map").Lens.Value);
+        Assert.Equal(WorkspaceIds.Hunt, app.Shell.Workspaces.Current.Id);
+
+        Pick(app, WorkspaceIds.Travel);
+        Assert.DoesNotContain("map-2", app.Settings.Current.Layout!.Panels);
+        Pick(app, WorkspaceIds.Hunt);
+        Assert.Contains("map-2", app.Settings.Current.Layout!.Panels);
+
+        // The free number is used again.
+        page.Maps[1].CloseCommand.Execute(null);
+        Assert.Equal(["map", "map-3"], page.Maps.Select(map => map.Id));
+        page.AddMapCommand.Execute(null);
+        Assert.Equal(LensKind.Security, page.Maps.Single(map => map.Id == "map-2").Lens.Value);
+
+        // Custom has nothing saved yet, and a layout of its own only once something moves.
+        var fresh = Page(new TestApp());
+        fresh.AddMapCommand.Execute(null);
+        Assert.Equal(["map", "map-2"], fresh.Maps.Select(map => map.Id));
+    }
+
+    [Fact]
     public void What_is_on_the_screen_can_be_put_into_a_workspace()
     {
         var app = new TestApp();
