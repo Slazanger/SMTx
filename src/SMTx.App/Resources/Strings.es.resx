@@ -1078,7 +1078,7 @@
     <value>Nada detrás de los sistemas</value>
   </data>
   <data name="GroundOwnerHint" xml:space="preserve">
-    <value>Un color por alianza o facción. El panel del sistema tiene el nombre</value>
+    <value>Un color por propietario: en las alianzas, el principal del logotipo. La lista del mapa tiene los nombres</value>
   </data>
   <data name="GroundStandingsHint" xml:space="preserve">
     <value>Lo que tu personaje activo opina del propietario: rojo y naranja, malo; azul, bueno; gris, neutral</value>
@@ -3302,5 +3302,8 @@
   </data>
   <data name="ShowHidden" xml:space="preserve">
     <value>Volver a mostrar los mensajes ocultos</value>
+  </data>
+  <data name="OwnersInView" xml:space="preserve">
+    <value>Propietarios visibles</value>
   </data>
 </root>

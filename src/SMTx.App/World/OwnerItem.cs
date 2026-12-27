@@ -11,21 +11,24 @@ namespace SMTx.App.World;
 /// <summary>What is known about somebody who holds systems of a region.</summary>
 /// <param name="Id">The alliance or faction.</param>
 /// <param name="Ticker">Null for factions, and while it is not known.</param>
-/// <param name="Colour">The one that the ground of the map has.</param>
 /// <param name="Count">How many systems they hold.</param>
 /// <param name="Share">The part of all systems of the region, from 0 to 1.</param>
 /// <param name="Standing">What the active character thinks of them. Null for no contact.</param>
 /// <param name="Level">The same in steps. Null for factions, and while no standings are known at all.</param>
 /// <param name="Others">Who disagrees. Null if nobody does.</param>
-public sealed record OwnerFacts(long Id, string Name, string? Ticker, SKColor Colour, int Count, double Share, double? Standing, StandingLevel? Level, string? Others);
+public sealed record OwnerFacts(long Id, string Name, string? Ticker, int Count, double Share, double? Standing, StandingLevel? Level, string? Others);
 
-/// <summary>One owner in a list, with what a player can do. It stays the same when its logo arrives, so that the list does not have to be made again.</summary>
+/// <summary>One owner in a list, with what a player can do. It stays the same when its logo arrives, and its colour with it, so that the list does not have to be made again.</summary>
 public sealed partial class OwnerItem(OwnerFacts facts, SystemId system) : ObservableObject
 {
     public OwnerFacts Facts { get; } = facts;
 
     /// <summary>Their capital, or else one of their systems.</summary>
     public SystemId System { get; } = system;
+
+    /// <summary>The one that the ground of the map has.</summary>
+    [ObservableProperty]
+    public partial SKColor Colour { get; set; }
 
     /// <summary>An image file, or null while there is none.</summary>
     [ObservableProperty]

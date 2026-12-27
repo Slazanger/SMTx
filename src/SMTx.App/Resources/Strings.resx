@@ -1078,7 +1078,7 @@
     <value>Nothing behind the systems</value>
   </data>
   <data name="GroundOwnerHint" xml:space="preserve">
-    <value>One colour for each alliance or faction. The system panel has the name</value>
+    <value>One colour for each owner: the main one of the logo for an alliance. The key on the map has the names</value>
   </data>
   <data name="GroundStandingsHint" xml:space="preserve">
     <value>What your active character thinks of the owner: red and orange are bad, blue is good, grey is neutral</value>
@@ -3302,5 +3302,8 @@
   </data>
   <data name="ShowHidden" xml:space="preserve">
     <value>Show hidden messages again</value>
+  </data>
+  <data name="OwnersInView" xml:space="preserve">
+    <value>Owners in view</value>
   </data>
 </root>

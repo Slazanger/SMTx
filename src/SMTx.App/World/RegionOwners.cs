@@ -5,7 +5,6 @@ using SMTx.App.Resources;
 using SMTx.Core.Maps;
 using SMTx.Core.Organisations;
 using SMTx.Core.Sovereignty;
-using SMTx.Map;
 
 namespace SMTx.App.World;
 
@@ -63,12 +62,12 @@ public sealed class RegionOwners(WorldData world, MapWorkspace maps, Situation s
     {
         // The capital, or else the system that comes first by name.
         var first = claims.FirstOrDefault(claim => claim.IsCapital) ?? claims.MinBy(claim => maps.Name(claim.System), StringComparer.Ordinal)!;
-        long owner = first.Alliance?.Value ?? first.Faction!.Value.Value;
+        long owner = first.Owner!.Value;
         var standings = first.Alliance is null ? null : situation.Standings;
         double? standing = standings?.Of(first.Alliance, null);
         string others = first.Alliance is null ? "" : WorldText.Disagreeing(situation, first.Alliance, null);
         var facts = new OwnerFacts(
-            owner, WorldText.Owner(first, maps, world) ?? Strings.UnknownName, first.Alliance is { } id ? world.TickerOf(id) : null, LensColours.OfOwner(owner), claims.Count, (double)claims.Count / systems,
+            owner, WorldText.Owner(first, maps, world) ?? Strings.UnknownName, first.Alliance is { } id ? world.TickerOf(id) : null, claims.Count, (double)claims.Count / systems,
             standing, standings is null ? null : Standings.LevelOf(standing), others.Length > 0 ? others : null);
 
         // The capital can move while the rest stays the same.
@@ -79,6 +78,7 @@ public sealed class RegionOwners(WorldData world, MapWorkspace maps, Situation s
             Pick = new RelayCommand(() => maps.PickOwner(owner)),
             Open = first.Alliance is { } alliance ? new AsyncRelayCommand(() => services.OpenAsync(new Uri($"https://zkillboard.com/alliance/{alliance.Value}/"))) : null,
         };
+        item.Colour = world.ColourOf(first);
         item.Logo = first.Alliance is { } holder ? world.LogoOf(holder) : world.LogoOf(first.Faction!.Value);
         return item;
     }

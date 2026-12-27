@@ -1,0 +1,173 @@
+using System.Net;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using SkiaSharp;
+using SMTx.App.Maps;
+using SMTx.App.World;
+using SMTx.Core.Maps;
+using SMTx.Map;
+using SMTx.Tests.Shared;
+
+namespace SMTx.App.Tests.World;
+
+public sealed class OwnerKeyTests
+{
+    private static readonly SKColor Green = SKColor.FromHsl(120, 60, 50), Grey = new(0xFF808080);
+    private readonly FakeWeb _web = FakeNewEden.Make();
+
+    [Fact]
+    public void An_alliance_has_the_colour_of_its_logo_on_the_map()
+    {
+        PutLogo(1, Grey);
+        PutLogo(99000001, Green);
+        PutLogo(99000002, Grey); // the one that everybody has at first
+        var app = new TestApp(web: _web);
+        var map = Show(app);
+
+        Assert.InRange(HueOf(ColourAt(map, FakeNewEden.Claimed)), 115, 125);
+        Assert.Equal(LensColours.OfOwner(99000002), ColourAt(map, FakeNewEden.Next));
+        Assert.Equal(LensColours.OfFaction(new(500001)), ColourAt(map, FakeNewEden.Jita));
+    }
+
+    [Fact]
+    public void Without_any_logo_the_colour_is_made_up()
+    {
+        PutLogo(99000001, Green); // it cannot be compared with the usual one
+        var app = new TestApp(web: _web);
+        Assert.Equal(LensColours.OfOwner(99000001), ColourAt(Show(app), FakeNewEden.Claimed));
+    }
+
+    [Fact]
+    public void Grey_logos_are_told_from_each_other()
+    {
+        PutLogo(1, Green);
+        PutLogo(99000001, Grey);
+        PutLogo(99000002, Grey);
+        var app = new TestApp(web: _web);
+        var map = Show(app);
+        var (one, other) = (ColourAt(map, FakeNewEden.Claimed), ColourAt(map, FakeNewEden.Next));
+        Assert.All([one, other], colour => Assert.Equal((colour.Red, colour.Red), (colour.Green, colour.Blue)));
+        Assert.NotEqual(one, other);
+    }
+
+    [Fact]
+    public void Colours_are_kept_over_a_restart()
+    {
+        string folder = Directory.CreateTempSubdirectory("smtx-colours").FullName;
+        try
+        {
+            PutLogo(1, Grey);
+            PutLogo(99000001, Green);
+            var app = new TestApp(web: _web, folder: folder);
+            var before = ColourAt(Show(app), FakeNewEden.Claimed);
+            app.World.Dispose();
+
+            _web.Put("/alliances/99000001/logo?size=64", "", HttpStatusCode.NotFound);
+            var next = new TestApp(web: _web, folder: folder);
+            Assert.Equal(before, ColourAt(Show(next), FakeNewEden.Claimed));
+            next.World.Dispose();
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public void The_key_names_who_is_in_view()
+    {
+        PutLogo(1, Grey);
+        PutLogo(99000001, Green);
+        var app = new TestApp(web: _web);
+        var map = Show(app);
+        Assert.Equal(["Caldari State", "Example Alliance", "Other Alliance"], map.Owners.Items.Select(item => item.Name).Order(StringComparer.Ordinal));
+        var example = map.Owners.Items.Single(item => item.Name == "Example Alliance");
+        Assert.Equal((ColourAt(map, FakeNewEden.Claimed), 1, true), (example.Colour, example.Count, example.Logo is not null));
+
+        // The rows of those who stay are the same ones.
+        map.Navigator.ShowRegion(app.Maps.Data[FakeNewEden.Claimed].Region, animate: false);
+        Assert.Equal(["Example Alliance", "Other Alliance"], map.Owners.Items.Select(item => item.Name));
+        Assert.Same(example, map.Owners.Items[0]);
+        map.Navigator.ShowRegion(app.Maps.Data[FakeNewEden.Jita].Region, animate: false);
+        Assert.Equal(["Caldari State"], map.Owners.Items.Select(item => item.Name));
+
+        // On the way somewhere else it waits.
+        map.Navigator.ShowRegion(app.Maps.Data[FakeNewEden.Claimed].Region);
+        map.Navigator.Advance(TimeSpan.Zero);
+        Assert.Equal(["Caldari State"], map.Owners.Items.Select(item => item.Name));
+        map.Navigator.Advance(TimeSpan.FromSeconds(5));
+        Assert.Equal(2, map.Owners.Items.Count);
+    }
+
+    [Fact]
+    public void The_key_is_only_about_what_has_a_colour()
+    {
+        var app = new TestApp(web: _web);
+        var map = Show(app);
+        app.Maps.PickOwner(99000001);
+        Assert.Equal([99000001L], map.Owners.Items.Select(item => item.Id));
+        app.Maps.PickOwner(null);
+        Assert.Equal(3, map.Owners.Items.Count);
+
+        map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.Incursions);
+        Assert.False(map.Owners.HasItems);
+        map.Navigator.ZoomBy(2, new(400, 300));
+        Assert.False(map.Owners.HasItems);
+    }
+
+    [AvaloniaFact]
+    public void The_key_can_be_closed_and_stays_closed_on_every_map()
+    {
+        var app = new TestApp(web: _web);
+        var map = Show(app);
+        var window = new Window { Width = 900, Height = 600, Content = new MapView { DataContext = map } };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var key = window.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "OwnerKey");
+        var rows = key.GetVisualDescendants().OfType<ItemsControl>().Single(list => list.Name == "OwnerKeyList");
+        Assert.True(key.IsEffectivelyVisible);
+        Assert.Equal(map.Owners.Items.Count, rows.GetRealizedContainers().Count());
+        double open = key.Bounds.Height;
+
+        map.IsKeyOpen = false;
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(rows.IsEffectivelyVisible);
+        Assert.InRange(key.Bounds.Height, 1, open - 1);
+        Assert.False(app.Panel<MapViewModel>("map-2").IsKeyOpen);
+
+        map.Ground = map.GroundChoices[0];
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(key.IsEffectivelyVisible);
+        window.Close();
+    }
+
+    private static MapViewModel Show(TestApp app)
+    {
+        var map = app.Panel<MapViewModel>("map");
+        map.Navigator.Resize(new(800, 600));
+        map.Navigator.ShowAll(animate: false);
+        map.Appear(true);
+        map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.Owner);
+        app.Time.Advance(5);
+        return map;
+    }
+
+    private static SKColor ColourAt(MapViewModel map, SystemId system) => map.Navigator.Lens.Ground.Single(mark => mark.System == system).Colour.WithAlpha(255);
+
+    private static float HueOf(SKColor colour)
+    {
+        colour.ToHsl(out float hue, out _, out _);
+        return hue;
+    }
+
+    private void PutLogo(long alliance, SKColor colour)
+    {
+        using var picture = new SKBitmap(64, 64);
+        picture.Erase(colour);
+        using var file = picture.Encode(SKEncodedImageFormat.Png, 100);
+        byte[] bytes = file.ToArray();
+        _web.Put($"/alliances/{alliance}/logo?size=64", _ => new(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) });
+    }
+}

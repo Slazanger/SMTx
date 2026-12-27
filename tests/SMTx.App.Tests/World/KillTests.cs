@@ -215,7 +215,7 @@ public sealed class KillTests
 
         Assert.Equal(("Who holds Delve", "Delve", 2), (panel.OwnersTitle, panel.RegionName, panel.Owners.Count));
         var owner = panel.Owners.Single(row => row.Name == "[EXMPL] Example Alliance");
-        Assert.Equal((LensColours.OfOwner(99000001), "Systems: 1", Strings.StandingExcellent), (owner.Facts.Colour, owner.Systems, owner.Standing));
+        Assert.Equal((LensColours.OfOwner(99000001), "Systems: 1", Strings.StandingExcellent), (owner.Colour, owner.Systems, owner.Standing));
         owner.Open!.Execute(null);
         Assert.Equal("https://zkillboard.com/alliance/99000001/", app.Services.Opened?.ToString());
 

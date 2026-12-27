@@ -2198,6 +2198,8 @@ public static class Strings
 
     public static string ShowHidden => Get();
 
+    public static string OwnersInView => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

@@ -1078,7 +1078,7 @@
     <value>성계 뒤에 아무것도 표시하지 않음</value>
   </data>
   <data name="GroundOwnerHint" xml:space="preserve">
-    <value>얼라이언스나 팩션마다 한 색. 이름은 성계 패널에 표시</value>
+    <value>소유자마다 한 색. 얼라이언스는 로고의 주된 색. 이름은 지도 위 목록에 표시</value>
   </data>
   <data name="GroundStandingsHint" xml:space="preserve">
     <value>활성 캐릭터가 보는 소유자: 빨강·주황은 나쁨, 파랑은 좋음, 회색은 중립</value>
@@ -3302,5 +3302,8 @@
   </data>
   <data name="ShowHidden" xml:space="preserve">
     <value>숨긴 메시지 다시 표시</value>
+  </data>
+  <data name="OwnersInView" xml:space="preserve">
+    <value>보이는 소유자</value>
   </data>
 </root>

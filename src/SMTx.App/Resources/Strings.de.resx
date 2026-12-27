@@ -1078,7 +1078,7 @@
     <value>Nichts hinter den Systemen</value>
   </data>
   <data name="GroundOwnerHint" xml:space="preserve">
-    <value>Eine Farbe je Allianz oder Fraktion. Das Systemfenster nennt den Namen</value>
+    <value>Eine Farbe je Besitzer, bei Allianzen die Hauptfarbe des Logos. Die Liste auf der Karte nennt die Namen</value>
   </data>
   <data name="GroundStandingsHint" xml:space="preserve">
     <value>Was dein aktiver Charakter vom Besitzer hält: Rot und Orange sind schlecht, Blau ist gut, Grau neutral</value>
@@ -3302,5 +3302,8 @@
   </data>
   <data name="ShowHidden" xml:space="preserve">
     <value>Ausgeblendete Meldungen wieder zeigen</value>
+  </data>
+  <data name="OwnersInView" xml:space="preserve">
+    <value>Sichtbare Besitzer</value>
   </data>
 </root>

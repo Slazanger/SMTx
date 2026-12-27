@@ -302,6 +302,9 @@ public sealed class MapNavigator
         Changed?.Invoke();
     }
 
+    /// <summary>A system is somewhere in the view now.</summary>
+    public bool Shows(SystemId system) => IsPlaced && View is { Width: > 0, Height: > 0 } && Scene.IndexOf(system) is >= 0 and var index && IsInView(Geometry.Layout.Points[index]);
+
     public int SystemAt(SKPoint pixel) => Geometry.HitTest(pixel, Camera, View);
 
     public void Select(SystemId? system)

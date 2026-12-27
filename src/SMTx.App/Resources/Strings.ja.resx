@@ -1078,7 +1078,7 @@
     <value>システムの背景に何も表示しない</value>
   </data>
   <data name="GroundOwnerHint" xml:space="preserve">
-    <value>アライアンスや勢力ごとの色。名前はシステムパネルに表示</value>
+    <value>所有者ごとの色。アライアンスはロゴの主な色。名前はマップ上の一覧に表示</value>
   </data>
   <data name="GroundStandingsHint" xml:space="preserve">
     <value>アクティブキャラクターから見た所有者。赤と橙は悪い、青は良い、灰色は中立</value>
@@ -3302,5 +3302,8 @@
   </data>
   <data name="ShowHidden" xml:space="preserve">
     <value>隠したメッセージを再び表示</value>
+  </data>
+  <data name="OwnersInView" xml:space="preserve">
+    <value>表示中の所有者</value>
   </data>
 </root>

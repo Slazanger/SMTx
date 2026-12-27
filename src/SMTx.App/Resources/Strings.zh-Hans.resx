@@ -1078,7 +1078,7 @@
     <value>星系背后不显示内容</value>
   </data>
   <data name="GroundOwnerHint" xml:space="preserve">
-    <value>每个联盟或势力一种颜色，名称见星系面板</value>
+    <value>每个所有者一种颜色，联盟使用其徽标的主色。名称见地图上的列表</value>
   </data>
   <data name="GroundStandingsHint" xml:space="preserve">
     <value>当前角色对所有者的声望：红橙为差，蓝为好，灰为中立</value>
@@ -3302,5 +3302,8 @@
   </data>
   <data name="ShowHidden" xml:space="preserve">
     <value>重新显示隐藏的消息</value>
+  </data>
+  <data name="OwnersInView" xml:space="preserve">
+    <value>当前可见的所有者</value>
   </data>
 </root>

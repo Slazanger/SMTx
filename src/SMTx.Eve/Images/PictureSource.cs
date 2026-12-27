@@ -10,15 +10,16 @@ namespace SMTx.Eve.Images;
 /// <summary>Portraits and logos from EVE's image server, one request at a time. Keeps them until the app closes. Safe for several threads; its event comes from any.</summary>
 public sealed class PictureSource(WebSender web, TimeProvider time) : IDisposable
 {
-    private const int PortraitSize = 128, LogoSize = 64;
+    private const int PortraitSize = 128, LogoSize = 64, BetweenNews = 10;
     private static readonly TimeSpan Retry = TimeSpan.FromMinutes(10);
 
     private readonly ConcurrentDictionary<string, byte[]> _known = [];
     private readonly ConcurrentDictionary<string, DateTimeOffset> _asked = [];
     private readonly SemaphoreSlim _one = new(1);
     private readonly CancellationTokenSource _closing = new();
+    private int _waiting, _untold;
 
-    /// <summary>Another picture is there.</summary>
+    /// <summary>More pictures are there.</summary>
     public event Action? Changed;
 
     /// <summary>An image file, or null while there is none. It is asked for then.</summary>
@@ -43,6 +44,7 @@ public sealed class PictureSource(WebSender web, TimeProvider time) : IDisposabl
         if (!_closing.IsCancellationRequested && !(now - _asked.GetValueOrDefault(address) < Retry))
         {
             _asked[address] = now;
+            Interlocked.Increment(ref _waiting);
             _ = LoadAsync(address, _closing.Token);
         }
 
@@ -64,13 +66,13 @@ public sealed class PictureSource(WebSender web, TimeProvider time) : IDisposabl
                 }
 
                 _known[address] = answer.Body;
+                Interlocked.Exchange(ref _untold, 1);
             }
             finally
             {
                 _one.Release();
             }
 
-            Changed?.Invoke();
         }
         catch (OperationCanceledException) when (cancel.IsCancellationRequested)
         {
@@ -79,6 +81,12 @@ public sealed class PictureSource(WebSender web, TimeProvider time) : IDisposabl
         {
             // A picture is only an ornament: its place stays empty, and it is tried again later.
             System.Diagnostics.Trace.TraceWarning(error.Message);
+        }
+
+        // With owners on the map there are many. Tell now and then, not for each.
+        if (Interlocked.Decrement(ref _waiting) % BetweenNews == 0 && !cancel.IsCancellationRequested && Interlocked.Exchange(ref _untold, 0) == 1)
+        {
+            Changed?.Invoke();
         }
     }
 }

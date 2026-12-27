@@ -32,7 +32,7 @@
       </StackPanel>
     </DataTemplate>
     <DataTemplate x:Key="NarrowRow" x:DataType="world:OwnerItem">
-      <Border Classes="edge" BorderBrush="{Binding Facts.Colour, Converter={x:Static app:Converters.Brush}}">
+      <Border Classes="edge" BorderBrush="{Binding Colour, Converter={x:Static app:Converters.Brush}}">
         <StackPanel Spacing="4">
           <DockPanel HorizontalSpacing="8">
             <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Percent}" />
@@ -40,7 +40,7 @@
             <ContentControl DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource Logo}" VerticalAlignment="Top" />
             <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Name}" TextWrapping="Wrap" />
           </DockPanel>
-          <ProgressBar Classes="share" Maximum="1" Value="{Binding Facts.Share, Mode=OneWay}" Foreground="{Binding Facts.Colour, Converter={x:Static app:Converters.Brush}}" AutomationProperties.Name="{Binding Percent}" />
+          <ProgressBar Classes="share" Maximum="1" Value="{Binding Facts.Share, Mode=OneWay}" Foreground="{Binding Colour, Converter={x:Static app:Converters.Brush}}" AutomationProperties.Name="{Binding Percent}" />
           <DockPanel HorizontalSpacing="6">
             <ContentControl DockPanel.Dock="Right" Content="{Binding}" ContentTemplate="{StaticResource Actions}" />
             <Border Classes="badge" IsVisible="{Binding Standing, Converter={x:Static ObjectConverters.IsNotNull}}">
@@ -55,7 +55,7 @@
       </Border>
     </DataTemplate>
     <DataTemplate x:Key="WideRow" x:DataType="world:OwnerItem">
-      <Border Classes="edge" BorderBrush="{Binding Facts.Colour, Converter={x:Static app:Converters.Brush}}">
+      <Border Classes="edge" BorderBrush="{Binding Colour, Converter={x:Static app:Converters.Brush}}">
         <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="10">
           <DockPanel VerticalAlignment="Center" HorizontalSpacing="8">
             <ContentControl DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource Logo}" VerticalAlignment="Center" />
@@ -75,7 +75,7 @@
           <TextBlock Grid.Column="2" Classes="systems-column" VerticalAlignment="Center" Text="{Binding Facts.Count}" />
           <DockPanel Grid.Column="3" Classes="share-column" VerticalAlignment="Center" HorizontalSpacing="8">
             <TextBlock DockPanel.Dock="Right" Classes="percent" FontWeight="SemiBold" Text="{Binding Percent}" />
-            <ProgressBar Classes="share" VerticalAlignment="Center" Maximum="1" Value="{Binding Facts.Share, Mode=OneWay}" Foreground="{Binding Facts.Colour, Converter={x:Static app:Converters.Brush}}" AutomationProperties.Name="{Binding Percent}" />
+            <ProgressBar Classes="share" VerticalAlignment="Center" Maximum="1" Value="{Binding Facts.Share, Mode=OneWay}" Foreground="{Binding Colour, Converter={x:Static app:Converters.Brush}}" AutomationProperties.Name="{Binding Percent}" />
           </DockPanel>
           <ContentControl Grid.Column="4" Classes="action-column" Content="{Binding}" ContentTemplate="{StaticResource Actions}" />
         </Grid>

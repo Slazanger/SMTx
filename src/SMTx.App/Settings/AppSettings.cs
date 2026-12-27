@@ -43,6 +43,7 @@ public sealed record DesktopSettings(bool OnTop = false, bool MinimiseToTray = f
 /// <param name="Characters">By name, because that is all the logs always say.</param>
 /// <param name="Workspace">The ID of the one in use. What belongs to it is in the other settings here.</param>
 /// <param name="OwnWorkspace">The player's own while another is in use. Null while it is in use itself.</param>
+/// <param name="ShowsOwnerKey">The key of owners is open on every map that has one.</param>
 /// <param name="Workspaces">Those that the player added, and those of the app that they changed.</param>
 public sealed record AppSettings(
     int Version = AppSettings.CurrentVersion,
@@ -80,7 +81,8 @@ public sealed record AppSettings(
     DetailsSettings? Details = null,
     RegionsSettings? Regions = null,
     CharacterWindowSettings? CharacterWindow = null,
-    GameLogSettings? GameLog = null)
+    GameLogSettings? GameLog = null,
+    bool ShowsOwnerKey = true)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 3;

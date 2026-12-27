@@ -82,7 +82,7 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
         RegionOverlay.Sovereignty => maps.Data.Regions.Where(region => owners.ClaimsIn(region.Id).Count > 0).ToDictionary(region => region.Id, region =>
         {
             var claims = owners.ClaimsIn(region.Id)[0];
-            return new RegionReading(WorldText.Owner(claims[0], maps, world), ShareOf(region.Id), LensColours.OfOwner(claims[0].Alliance?.Value ?? claims[0].Faction!.Value.Value));
+            return new RegionReading(WorldText.Owner(claims[0], maps, world), ShareOf(region.Id), world.ColourOf(claims[0]));
         }),
         RegionOverlay.NpcKills => Counts(LensKind.Ratting, activity => activity.NpcKills),
         RegionOverlay.PlayerKills => Counts(LensKind.Intel, activity => activity.ShipKills + activity.PodKills),

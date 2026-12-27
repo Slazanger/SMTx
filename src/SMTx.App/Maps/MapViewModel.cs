@@ -39,6 +39,7 @@ public sealed partial class MapViewModel : PanelViewModel
         Actions = actions;
         CanFollow = canFollow;
         Navigator = maps.Map(id);
+        Owners = new OwnerKey(Navigator, _lenses, maps, world);
         RegionChoices =
         [
             new(null, Strings.WholeMap),
@@ -56,6 +57,7 @@ public sealed partial class MapViewModel : PanelViewModel
         maps.OwnerHighlighted += OnOwnerHighlighted;
         maps.LooksReplaced += ShowLook;
         Navigator.FollowingChanged += OnFollowingChanged;
+        Navigator.Changed += Owners.Follow;
         OnDispose(() =>
         {
             maps.ThemeChanged -= OnThemeChanged;
@@ -70,6 +72,7 @@ public sealed partial class MapViewModel : PanelViewModel
             maps.LooksReplaced -= ShowLook;
             maps.RegionChanged -= OnRegionChanged;
             Navigator.FollowingChanged -= OnFollowingChanged;
+            Navigator.Changed -= Owners.Follow;
         });
 
         Refresh();
@@ -105,6 +108,11 @@ public sealed partial class MapViewModel : PanelViewModel
             if (before.Lenses != settings.Current.Lenses)
             {
                 OnPropertyChanged(nameof(OwnLenses));
+            }
+
+            if (before.ShowsOwnerKey != settings.Current.ShowsOwnerKey)
+            {
+                OnPropertyChanged(nameof(IsKeyOpen));
             }
 
             if (before.Markers != settings.Current.Markers)
@@ -288,6 +296,16 @@ public sealed partial class MapViewModel : PanelViewModel
     public string? PickedOwner => Look.Ground == GroundKind.Owner && _maps.PickedOwner is { } owner
         ? Strings.Format(Strings.OnlyOwner, _world.NameOf(owner) ?? _maps.Name(new FactionId((int)owner)) ?? Strings.UnknownName) : null;
 
+    /// <summary>Whose the colours in view are. Empty unless the ground is about owners.</summary>
+    public OwnerKey Owners { get; }
+
+    /// <summary>Closed, only its heading is left. The same for all maps.</summary>
+    public bool IsKeyOpen
+    {
+        get => _settings.Current.ShowsOwnerKey;
+        set => _settings.Change(settings => settings with { ShowsOwnerKey = value });
+    }
+
     [RelayCommand]
     private void ShowAllOwners() => _maps.PickOwner(null);
 
@@ -360,6 +378,8 @@ public sealed partial class MapViewModel : PanelViewModel
 
     protected override void OnShown() => Refresh();
 
+    protected override void OnHidden() => Owners.Clear();
+
     private void Refresh()
     {
         _looked = _world.Now;
@@ -367,6 +387,14 @@ public sealed partial class MapViewModel : PanelViewModel
         OnPropertyChanged(nameof(Problem));
         OnPropertyChanged(nameof(Whose));
         OnPropertyChanged(nameof(PickedOwner));
+        if (IsShown && Look.Ground == GroundKind.Owner)
+        {
+            Owners.Refresh();
+        }
+        else
+        {
+            Owners.Clear();
+        }
     }
 
     private SKPoint Middle => new(Navigator.View.Width / 2, Navigator.View.Height / 2);

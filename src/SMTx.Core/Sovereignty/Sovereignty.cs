@@ -34,6 +34,9 @@ public sealed record SystemClaim(
 {
     public static readonly TimeSpan SoonIs = TimeSpan.FromMinutes(30);
 
+    /// <summary>The ID of the alliance, or else of the faction. Null if nobody holds the system.</summary>
+    public long? Owner => Alliance?.Value ?? Faction?.Value;
+
     /// <summary>Whether it can be attacked at a time. A window that is over counts as no, until the server names the next one.</summary>
     public Vulnerability VulnerabilityAt(DateTimeOffset now) =>
         VulnerableFrom is not { } from || VulnerableUntil is not { } until || now >= until ? Vulnerability.No

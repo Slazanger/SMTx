@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
+using SkiaSharp;
 using SMTx.App.Settings;
 using SMTx.App.World;
 using SMTx.Core.Characters;
@@ -18,6 +19,7 @@ using SMTx.Eve.Images;
 using SMTx.Eve.Insurgencies;
 using SMTx.Eve.Web;
 using SMTx.Eve.ZKillboard;
+using SMTx.Map;
 
 namespace SMTx.App.Live;
 
@@ -83,6 +85,7 @@ public sealed class WorldData : IDisposable
     private readonly NameService? _names;
     private readonly OwnAffiliations? _affiliations;
     private readonly PictureSource? _pictures;
+    private readonly AllianceColours _colours;
     private readonly ITimer _timer;
     private DateTimeOffset _saved;
     private bool _disposed;
@@ -95,6 +98,7 @@ public sealed class WorldData : IDisposable
         (_settings, _time, _onUiThread, _cache, _saved) = (settings, time, onUiThread, new WorldCacheFile(folder), time.GetUtcNow());
         Ships = new ShipKinds(ships);
         Hubs = new HubBook(folder);
+        _colours = new AllianceColours(LogoOf, time);
         Hubs.Changed += () => Tell(WorldParts.Hubs);
         if (http is not null)
         {
@@ -220,6 +224,9 @@ public sealed class WorldData : IDisposable
     public byte[]? LogoOf(AllianceId alliance) => _pictures?.FindLogo(alliance);
 
     public byte[]? LogoOf(FactionId faction) => _pictures?.FindLogo(faction);
+
+    /// <summary>The colour that an owner has everywhere: that of the logo for an alliance. Without an owner it is transparent.</summary>
+    public SKColor ColourOf(SystemClaim claim) => claim.Alliance is { } alliance ? _colours.Of(alliance) : claim.Faction is { } faction ? LensColours.OfFaction(faction) : SKColors.Transparent;
 
     /// <summary>Asks for some parts until the result is disposed.</summary>
     public IDisposable Use(WorldParts parts)
@@ -413,6 +420,7 @@ public sealed class WorldData : IDisposable
     {
         var cache = _cache.Load();
         _names!.Remember(cache.Names ?? new Dictionary<long, KnownName>());
+        _colours.Remember(cache.Colours ?? []);
         foreach (var sample in cache.NpcKills ?? [])
         {
             _npcKills.Add(new NpcKillSample(sample.Time, sample.Kills.ToFrozenDictionary(system => new SystemId(system.Key), system => system.Value)));
@@ -427,7 +435,7 @@ public sealed class WorldData : IDisposable
 
     private WorldCache Snapshot() => new(
         WorldCache.CurrentVersion, _names!.Known.ToDictionary(), [.. _npcKills.Samples.Select(sample => new SavedNpcKills(sample.Time, sample.Kills.ToDictionary(system => system.Key.Value, system => system.Value)))],
-        _feed!.Safe, _kills.All);
+        _feed!.Safe, _kills.All, _colours.Known);
 
     private sealed class Usage(Action release) : IDisposable
     {

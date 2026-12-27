@@ -168,8 +168,7 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
         var now = situation.Moment;
         return kind switch
         {
-            GroundKind.Owner => claims.Select(claim => (claim.System, Owner: claim.Alliance?.Value ?? claim.Faction?.Value)).Where(claim => claim.Owner is not null && (maps.PickedOwner is null || claim.Owner == maps.PickedOwner))
-                .Select(claim => new GroundMark(claim.System, LensColours.OfOwner(claim.Owner!.Value).WithAlpha(OwnerAlpha(claim.Owner.Value)))),
+            GroundKind.Owner => Owned().Select(claim => new GroundMark(claim.System, world.ColourOf(claim).WithAlpha(OwnerAlpha(claim.Owner!.Value)))),
             GroundKind.Standings => Judged().Select(judged => (judged.Claim.System, Level: Standings.LevelOf(judged.Standing)))
                 .Select(claim => new GroundMark(claim.System, LensColours.OfStanding(claim.Level - StandingLevel.Neutral).WithAlpha(claim.Level is StandingLevel.Terrible or StandingLevel.Excellent ? Strong : Weak))),
             // The first one counts where several are about one system: a fight, then a timer, then the constellation of a fight, and those of later days last.
@@ -188,6 +187,9 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
             _ => [],
         };
     }
+
+    /// <summary>Every system that has a colour where the ground is about owners.</summary>
+    public IEnumerable<SystemClaim> Owned() => (world.Sovereignty?.Claims.Values ?? []).Where(claim => claim.Owner is { } owner && (maps.PickedOwner is null || owner == maps.PickedOwner));
 
     /// <summary>The filter comes first: with only one owner on the map there is nobody to stand out from.</summary>
     private byte OwnerAlpha(long owner) => maps.PickedOwner is not null ? Strong : maps.HighlightedOwner is not { } highlighted ? Weak : owner == highlighted ? Highlighted : Faint;

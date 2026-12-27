@@ -1078,7 +1078,7 @@
     <value>За системами ничего нет</value>
   </data>
   <data name="GroundOwnerHint" xml:space="preserve">
-    <value>Свой цвет у каждого альянса или фракции. Имя — в панели системы</value>
+    <value>Свой цвет у каждого владельца: у альянса — основной цвет логотипа. Имена — в списке на карте</value>
   </data>
   <data name="GroundStandingsHint" xml:space="preserve">
     <value>Как активный персонаж относится к владельцу: красный и оранжевый — плохо, синий — хорошо, серый — нейтрально</value>
@@ -3302,5 +3302,8 @@
   </data>
   <data name="ShowHidden" xml:space="preserve">
     <value>Снова показать скрытые сообщения</value>
+  </data>
+  <data name="OwnersInView" xml:space="preserve">
+    <value>Владельцы на экране</value>
   </data>
 </root>
