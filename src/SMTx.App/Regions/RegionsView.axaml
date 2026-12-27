@@ -186,7 +186,7 @@
                   <TextBlock Classes="muted" Text="{x:Static res:Strings.FocusReach}" TextWrapping="Wrap" />
                   <ComboBox Name="ReachBox" Classes="tool" ItemsSource="{Binding Reaches}" SelectedItem="{Binding Reach}" AutomationProperties.Name="{x:Static res:Strings.FocusReach}" />
                   <TextBlock Classes="muted" Text="{x:Static res:Strings.ForCharacter}" TextWrapping="Wrap" />
-                  <ComboBox Classes="tool" ItemsSource="{Binding Characters.Choices}" SelectedItem="{Binding Characters.Selected}" IsEnabled="{Binding Characters.HasActive}" PlaceholderText="{x:Static res:Strings.NoCharacter}"
+                  <ComboBox Classes="tool" ItemsSource="{Binding Characters.Choices}" SelectedItem="{Binding Characters.Selected}" IsEnabled="{Binding Characters.HasChoices}" PlaceholderText="{x:Static res:Strings.NoCharacter}"
                             SelectionBoxItemTemplate="{StaticResource CharacterName}" ItemTemplate="{StaticResource CharacterRow}" AutomationProperties.Name="{x:Static res:Strings.ForCharacter}" />
                 </StackPanel>
               </Flyout>
@@ -201,7 +201,7 @@
           <ComboBox Name="OverlayBox" Classes="tool" ItemsSource="{Binding Overlays}" SelectedItem="{Binding Overlay}" ToolTip.Tip="{x:Static res:Strings.RegionOverlay}" AutomationProperties.Name="{x:Static res:Strings.RegionOverlay}">
             <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" x:DataType="x:Object" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
           </ComboBox>
-          <ComboBox Name="CharacterBox" Grid.Column="1" Classes="tool spacious" ItemsSource="{Binding Characters.Choices}" SelectedItem="{Binding Characters.Selected}" IsEnabled="{Binding Characters.HasActive}"
+          <ComboBox Name="CharacterBox" Grid.Column="1" Classes="tool spacious" ItemsSource="{Binding Characters.Choices}" SelectedItem="{Binding Characters.Selected}" IsEnabled="{Binding Characters.HasChoices}"
                     PlaceholderText="{x:Static res:Strings.NoCharacter}" SelectionBoxItemTemplate="{StaticResource CharacterName}" ItemTemplate="{StaticResource CharacterRow}"
                     ToolTip.Tip="{Binding Characters.Hint}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{x:Static res:Strings.ForCharacter}" />
         </Grid>

@@ -72,6 +72,9 @@ public sealed partial class CharacterSwitchViewModel : ObservableObject, IDispos
     /// <summary>There is somebody to show.</summary>
     public bool HasActive => _live.ActiveCharacter is not null;
 
+    /// <summary>There is somebody to choose, also if nobody is in the game.</summary>
+    public bool HasChoices => !Choices.IsEmpty;
+
     /// <summary>More than one, so it matters for whom a command is.</summary>
     public bool HasSeveral => Choices.Length > 1;
 
@@ -79,7 +82,7 @@ public sealed partial class CharacterSwitchViewModel : ObservableObject, IDispos
 
     public string? Place => _live.ActiveCharacter?.PlaceIn(_maps);
 
-    public string Hint => !HasActive ? Strings.NoCharacters : $"{Strings.ActiveCharacter}: {Name} · {Place}\n{(IsPinned ? Strings.Format(Strings.PinnedHint, _live.Pinned) : Strings.SwitchHint)}";
+    public string Hint => !HasChoices ? Strings.NoCharacters : !HasActive ? Strings.SwitchHint : $"{Strings.ActiveCharacter}: {Name} · {Place}\n{(IsPinned ? Strings.Format(Strings.PinnedHint, _live.Pinned) : Strings.SwitchHint)}";
 
     /// <summary>The character on show is the pinned one.</summary>
     public bool IsPinned => _live.Pinned is { } pinned && pinned == _live.Active;

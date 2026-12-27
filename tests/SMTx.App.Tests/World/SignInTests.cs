@@ -1,5 +1,8 @@
 using System.Net.Sockets;
 using System.Text;
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
 using SMTx.App.Characters;
 using SMTx.App.Details;
 using SMTx.App.Live;
@@ -127,6 +130,34 @@ public sealed class SignInTests
         Assert.Equal(("Terrible (−10)", null), (Standings(), map.Whose));
 
         string Standings() => details.News.Single(fact => fact.Label == Strings.GroundStandings).Value;
+    }
+
+    [AvaloniaFact]
+    public void A_signed_in_character_can_be_chosen_while_nobody_is_in_the_game()
+    {
+        Affiliate();
+        var app = Start(characters: [new(FakeLogs.OtherId, Other, FakeSso.Client)], known: [("refresh-1", FakeLogs.OtherId, Other)], allowed: Scopes.Contacts);
+        var regions = app.Panel<RegionsViewModel>("regions");
+        regions.Appear(true);
+        app.Time.Advance(4);
+        var switcher = app.Shell.Switch;
+        Assert.Equal((null, true, Strings.SwitchHint), (app.Live.Active, switcher.HasChoices, switcher.Hint));
+        Assert.Equal(Strings.LensNeedsSignIn, regions.Problem);
+
+        var view = new RegionsView { DataContext = regions };
+        var window = new Window { Width = 1000, Height = 700, Content = view };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var box = view.FindControl<ComboBox>("CharacterBox")!;
+        Assert.True(box.IsEffectivelyEnabled);
+        box.SelectedIndex = 0;
+        app.Time.Advance(4);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal((Other, Other), (app.Live.Active, (box.SelectedItem as CharacterChoice)?.Name));
+        Assert.False(app.Live.ActiveCharacter!.IsOnline);
+        Assert.NotNull(app.Situation.Standings);
+        Assert.Null(regions.Problem);
+        window.Close();
     }
 
     [Fact]

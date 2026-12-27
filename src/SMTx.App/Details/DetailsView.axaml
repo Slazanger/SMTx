@@ -229,7 +229,7 @@
               <TextBlock Classes="secondary small" Text="{x:Static res:Strings.ForCharacter}" />
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="320" /></Grid.ColumnDefinitions>
-                <ComboBox Name="CharacterBox" Classes="tool" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" IsEnabled="{Binding HasActive}" PlaceholderText="{x:Static res:Strings.NoCharacter}"
+                <ComboBox Name="CharacterBox" Classes="tool" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" IsEnabled="{Binding HasChoices}" PlaceholderText="{x:Static res:Strings.NoCharacter}"
                           ToolTip.Tip="{Binding Hint}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{x:Static res:Strings.ForCharacter}">
                   <ComboBox.SelectionBoxItemTemplate><DataTemplate x:DataType="chars:CharacterChoice"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.SelectionBoxItemTemplate>
                   <ComboBox.ItemTemplate>

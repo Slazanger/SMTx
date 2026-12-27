@@ -62,7 +62,7 @@
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-        <ComboBox Name="CharacterBox" DockPanel.Dock="Right" DataContext="{Binding Switch}" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" IsEnabled="{Binding HasActive}"
+        <ComboBox Name="CharacterBox" DockPanel.Dock="Right" DataContext="{Binding Switch}" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" IsEnabled="{Binding HasChoices}"
                   PlaceholderText="{x:Static res:Strings.NoCharacter}" Margin="8,4" MinWidth="180" MaxWidth="320" VerticalAlignment="Center"
                   ToolTip.Tip="{Binding Hint}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding Hint}">
           <ComboBox.SelectionBoxItemTemplate>
