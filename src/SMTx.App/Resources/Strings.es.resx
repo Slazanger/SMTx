@@ -3087,4 +3087,127 @@
   <data name="SystemsBySecurity" xml:space="preserve">
     <value>Sistemas por seguridad</value>
   </data>
+  <data name="FindCharacter" xml:space="preserve">
+    <value>Buscar un personaje o sistema</value>
+  </data>
+  <data name="FilterCharacters" xml:space="preserve">
+    <value>Qué personajes mostrar en la lista</value>
+  </data>
+  <data name="AllCharacters" xml:space="preserve">
+    <value>Todos los personajes</value>
+  </data>
+  <data name="OtherCharacters" xml:space="preserve">
+    <value>Otros personajes</value>
+  </data>
+  <data name="NeedsAttention" xml:space="preserve">
+    <value>Requiere atención</value>
+  </data>
+  <data name="NoCharacterFits" xml:space="preserve">
+    <value>Ningún personaje coincide con la búsqueda y el filtro</value>
+  </data>
+  <data name="ClientRunning" xml:space="preserve">
+    <value>Cliente abierto</value>
+  </data>
+  <data name="ClientClosed" xml:space="preserve">
+    <value>Cliente cerrado</value>
+  </data>
+  <data name="ClientUnknown" xml:space="preserve">
+    <value>Cliente desconocido</value>
+  </data>
+  <data name="EveClient" xml:space="preserve">
+    <value>Cliente de EVE</value>
+  </data>
+  <data name="SignInNoAnswer" xml:space="preserve">
+    <value>Sesión iniciada, pero EVE no responde</value>
+  </data>
+  <data name="CharacterWarned" xml:space="preserve">
+    <value>Una alerta fue sobre este personaje</value>
+  </data>
+  <data name="TabMapAlerts" xml:space="preserve">
+    <value>Mapa y alertas</value>
+  </data>
+  <data name="TabPermissions" xml:space="preserve">
+    <value>Permisos</value>
+  </data>
+  <data name="CharacterInformation" xml:space="preserve">
+    <value>Personaje</value>
+  </data>
+  <data name="CharacterNumber" xml:space="preserve">
+    <value>ID del personaje</value>
+  </data>
+  <data name="LastUpdate" xml:space="preserve">
+    <value>Última actualización</value>
+  </data>
+  <data name="Tracking" xml:space="preserve">
+    <value>Seguimiento</value>
+  </data>
+  <data name="TrackingFollowed" xml:space="preserve">
+    <value>El mapa lo sigue</value>
+  </data>
+  <data name="TrackingActive" xml:space="preserve">
+    <value>Activo, el mapa no se mueve</value>
+  </data>
+  <data name="TrackingNone" xml:space="preserve">
+    <value>Sin seguir</value>
+  </data>
+  <data name="MapTracking" xml:space="preserve">
+    <value>Seguimiento en el mapa</value>
+  </data>
+  <data name="QuickSettings" xml:space="preserve">
+    <value>Ajustes rápidos</value>
+  </data>
+  <data name="DangerRadius" xml:space="preserve">
+    <value>Radio en saltos</value>
+  </data>
+  <data name="UseSharedWay" xml:space="preserve">
+    <value>Usar las opciones de ruta de todos los personajes</value>
+  </data>
+  <data name="UseSharedShip" xml:space="preserve">
+    <value>Usar la nave y el nivel de todos los personajes</value>
+  </data>
+  <data name="InUseNow" xml:space="preserve">
+    <value>En uso ahora</value>
+  </data>
+  <data name="OwnValue" xml:space="preserve">
+    <value>Propio: {0}</value>
+  </data>
+  <data name="SwitchedOn" xml:space="preserve">
+    <value>Activado</value>
+  </data>
+  <data name="SwitchedOff" xml:space="preserve">
+    <value>Desactivado</value>
+  </data>
+  <data name="PermissionExpired" xml:space="preserve">
+    <value>Caducado</value>
+  </data>
+  <data name="PermissionUnknown" xml:space="preserve">
+    <value>Aún no se sabe</value>
+  </data>
+  <data name="PermissionsNone" xml:space="preserve">
+    <value>Los permisos pertenecen a un inicio de sesión en EVE. Este personaje no tiene la sesión iniciada.</value>
+  </data>
+  <data name="PermissionsCount" xml:space="preserve">
+    <value>{0} de {1} permitidos</value>
+  </data>
+  <data name="ScopePlace" xml:space="preserve">
+    <value>Ubicación del personaje</value>
+  </data>
+  <data name="ScopeContacts" xml:space="preserve">
+    <value>Contactos y posturas</value>
+  </data>
+  <data name="ScopeWaypoints" xml:space="preserve">
+    <value>Rutas en el juego</value>
+  </data>
+  <data name="ShowPlace" xml:space="preserve">
+    <value>Mostrar ubicación</value>
+  </data>
+  <data name="ManagePermissions" xml:space="preserve">
+    <value>Gestionar permisos de ESI</value>
+  </data>
+  <data name="Account" xml:space="preserve">
+    <value>Cuenta</value>
+  </data>
+  <data name="SignOutHint" xml:space="preserve">
+    <value>SMTx olvida aquí la sesión y avisa a EVE. Lo que elegiste para este personaje se conserva.</value>
+  </data>
 </root>

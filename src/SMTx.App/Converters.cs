@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -12,6 +13,9 @@ public static class Converters
 {
     private static readonly ConcurrentDictionary<string, Geometry> Shapes = new();
 
+    /// <summary>The same file is shown again and again, in several places. A picture goes when its file does.</summary>
+    private static readonly ConditionalWeakTable<byte[], Bitmap> Pictures = [];
+
     public static IValueConverter Brush { get; } = new FuncValueConverter<SKColor, IBrush>(colour =>
         new ImmutableSolidColorBrush(Color.FromArgb(colour.Alpha, colour.Red, colour.Green, colour.Blue)));
 
@@ -24,7 +28,7 @@ public static class Converters
     {
         try
         {
-            return file is null ? null : new Bitmap(new MemoryStream(file));
+            return file is null ? null : Pictures.GetValue(file, bytes => new Bitmap(new MemoryStream(bytes)));
         }
         catch (Exception error) when (error is ArgumentException or InvalidOperationException)
         {

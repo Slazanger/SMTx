@@ -47,9 +47,9 @@ public sealed class JumpService : IDisposable
         {
             if (value != HasOwn && Pilot is { } pilot)
             {
-                // It starts as what was used so far.
-                var now = value ? new OwnJumps(Settings.Ship, Settings.Skill) : null;
-                _settings.ChangeCharacter(pilot, s => s with { Jumps = now });
+                // At first it is what was used so far.
+                var used = new OwnJumps(Settings.Ship, Settings.Skill);
+                _settings.ChangeCharacter(pilot, s => s.WithOwnJumps(value, used));
             }
         }
     }

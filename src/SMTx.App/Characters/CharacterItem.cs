@@ -16,12 +16,27 @@ using SMTx.Eve.SignIn;
 
 namespace SMTx.App.Characters;
 
+/// <summary>
+/// What the boxes of a character's page offer. All characters have the same lists: when the page changes to somebody else, a box with a new list keeps its place in it
+/// for a moment, and would write that to the settings of that character.
+/// </summary>
+public sealed class CharacterChoices
+{
+    public IReadOnlyList<Choice<JumpClass>> Ships { get; } = TravelText.Ships;
+
+    public IReadOnlyList<Choice<RouteMode>> Modes { get; } = TravelText.Modes;
+
+    public IReadOnlyList<Choice<HoleSize>> Sizes { get; } = TravelText.Sizes;
+}
+
 /// <summary>One of the player's characters: what is known about them, and what the player chose for them.</summary>
 public sealed partial class CharacterItem(
-    Character character, LiveData live, WorldData world, SignInService signIn, TravelService travel, OverlayService? overlays, MapWorkspace maps, Navigation navigation, SettingsService settings) : ObservableObject
+    Character character, LiveData live, WorldData world, SignInService signIn, TravelService travel, OverlayService? overlays, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions,
+    CharacterChoices choices) : ObservableObject
 {
     private Character _now = character;
-    private ImmutableArray<Fact> _facts = [], _permissions = [];
+    private ImmutableArray<Fact> _facts = [];
+    private ImmutableArray<CharacterPermission> _permissions = [];
 
     public string Name => _now.Name;
 
@@ -50,8 +65,8 @@ public sealed partial class CharacterItem(
     /// <summary>What is known about them. The same list as before while nothing in it changed, so that the view stays as it is.</summary>
     public ImmutableArray<Fact> Facts => _facts = Keep(_facts, FindFacts());
 
-    /// <summary>What they allowed the app at the sign-in. Empty while that is not known.</summary>
-    public ImmutableArray<Fact> Permissions => _permissions = Keep(_permissions, FindPermissions());
+    /// <summary>What they allowed the app at the sign-in. Empty for somebody who is not signed in.</summary>
+    public ImmutableArray<CharacterPermission> Permissions => _permissions = Keep(_permissions, FindPermissions());
 
     public bool HasPermissions => !Permissions.IsEmpty;
 
@@ -96,18 +111,31 @@ public sealed partial class CharacterItem(
         set => Change(Settings with { Alerts = value });
     }
 
-    /// <summary>They have a ship and a skill for jumps of their own, which start as what everybody shares.</summary>
+    /// <summary>They have a ship and a skill for jumps of their own. At first those are what everybody shares, later what the player chose before.</summary>
     public bool HasOwnShip
     {
         get => Settings.Jumps is not null;
-        set => Change(Settings with { Jumps = value ? Settings.Jumps ?? SharedJumps : null });
+        set => Change(Settings.WithOwnJumps(value, SharedJumps));
+    }
+
+    // For two buttons. One that goes up says nothing: it also does when the page changes to another character.
+    public bool IsSharedShip
+    {
+        get => !HasOwnShip;
+        set => HasOwnShip = !value && HasOwnShip;
+    }
+
+    public bool IsOwnShip
+    {
+        get => HasOwnShip;
+        set => HasOwnShip = value || HasOwnShip;
     }
 
     public string OwnShipText => Strings.Format(Strings.OwnShipFor, Name);
 
     public string SharedShipText => Strings.Format(Strings.SameAsAll, Strings.Format(Strings.ShipAndSkill, TravelText.Of(SharedJumps.Ship), SharedJumps.Skill));
 
-    public IReadOnlyList<Choice<JumpClass>> Ships { get; } = TravelText.Ships;
+    public IReadOnlyList<Choice<JumpClass>> Ships => choices.Ships;
 
     public Choice<JumpClass>? Ship
     {
@@ -134,18 +162,31 @@ public sealed partial class CharacterItem(
         }
     }
 
-    /// <summary>They have route options of their own, which start as what everybody shares.</summary>
+    /// <summary>The same for route options.</summary>
     public bool HasOwnWay
     {
         get => Settings.Way is not null;
-        set => Change(Settings with { Way = value ? Settings.Way ?? SharedWay : null });
+        set => Change(Settings.WithOwnWay(value, SharedWay));
+    }
+
+    // For two buttons. One that goes up says nothing: it also does when the page changes to another character.
+    public bool IsSharedWay
+    {
+        get => !HasOwnWay;
+        set => HasOwnWay = !value && HasOwnWay;
+    }
+
+    public bool IsOwnWay
+    {
+        get => HasOwnWay;
+        set => HasOwnWay = value || HasOwnWay;
     }
 
     public string OwnWayText => Strings.Format(Strings.OwnWayFor, Name);
 
     public string SharedWayText => Strings.Format(Strings.SameAsAll, TravelText.Of(SharedWay.Mode));
 
-    public IReadOnlyList<Choice<RouteMode>> Modes { get; } = TravelText.Modes;
+    public IReadOnlyList<Choice<RouteMode>> Modes => choices.Modes;
 
     public Choice<RouteMode>? Mode
     {
@@ -159,7 +200,7 @@ public sealed partial class CharacterItem(
         }
     }
 
-    public IReadOnlyList<Choice<HoleSize>> Sizes { get; } = TravelText.Sizes;
+    public IReadOnlyList<Choice<HoleSize>> Sizes => choices.Sizes;
 
     /// <summary>What has to fit through a wormhole.</summary>
     public Choice<HoleSize>? Size
@@ -242,7 +283,11 @@ public sealed partial class CharacterItem(
     }
 
     /// <summary>Their route may be another.</summary>
-    internal void LookAtRoute() => OnPropertyChanged(nameof(Facts));
+    internal void LookAtRoute()
+    {
+        OnPropertyChanged(nameof(Facts));
+        OnPropertyChanged(nameof(HasRoute));
+    }
 
     /// <summary>Makes this the active character, and the map follow it from now on.</summary>
     [RelayCommand]
@@ -266,19 +311,67 @@ public sealed partial class CharacterItem(
     [RelayCommand]
     private void ShowSignIn() => navigation.ShowCharacters(CharacterWindowViewModel.SignInPage);
 
-    private static ImmutableArray<Fact> Keep(ImmutableArray<Fact> before, ImmutableArray<Fact> now) => before.SequenceEqual(now) ? before : now;
+    [RelayCommand]
+    private void ShowPlace()
+    {
+        if (_now.System is { } system)
+        {
+            navigation.ShowSystem(system);
+        }
+    }
+
+    [RelayCommand]
+    private void ShowPermissions() => Tab = CharacterTab.Permissions;
+
+    [RelayCommand]
+    private void SetDestination()
+    {
+        if (navigation.Selected is { } system)
+        {
+            travel.Routes.SetDestination(system, Name);
+        }
+    }
+
+    [RelayCommand]
+    private void AddWaypoint()
+    {
+        if (navigation.Selected is { } system)
+        {
+            travel.Routes.AddStop(system, Name);
+        }
+    }
+
+    [RelayCommand]
+    private void ClearRoute() => travel.Routes.Clear(Name);
+
+    [RelayCommand]
+    private Task Copy(string text) => actions.CopyAsync(text);
+
+    private static ImmutableArray<T> Keep<T>(ImmutableArray<T> before, ImmutableArray<T> now) => before.SequenceEqual(now) ? before : now;
 
     private ImmutableArray<Fact> FindFacts()
     {
         var facts = ImmutableArray.CreateBuilder<Fact>();
-        facts.Add(new(Strings.CharacterPlace, Place));
-        if (_now.Id is { } id && world.AffiliationOf(id) is { } affiliation)
+        facts.Add(new(Strings.OrderName, Name, Name));
+        if (_now.Id is { } id)
         {
-            facts.Add(new(Strings.OrderCorporation, world.NameOf(affiliation.Corporation.Value) ?? Strings.UnknownName));
-            if (affiliation.Alliance is { } alliance)
+            facts.Add(new(Strings.CharacterNumber, id.ToString(), id.ToString()));
+            if (world.AffiliationOf(id) is { } affiliation)
             {
-                facts.Add(new(Strings.OrderAlliance, world.NameOf(alliance) ?? Strings.UnknownName));
+                facts.Add(new(Strings.OrderCorporation, world.NameOf(affiliation.Corporation.Value) ?? Strings.UnknownName));
+                if (affiliation.Alliance is { } alliance)
+                {
+                    facts.Add(new(Strings.OrderAlliance, world.NameOf(alliance) ?? Strings.UnknownName));
+                }
             }
+        }
+
+        facts.Add(new(Strings.CharacterSignIn, SignInStatus.Text));
+        facts.Add(new(Strings.EveClient, ClientStatus.Text));
+        facts.Add(new(Strings.CharacterPlace, Location));
+        if (LastUpdate is { } updated)
+        {
+            facts.Add(new(Strings.LastUpdate, updated));
         }
 
         if (travel.Routes.StopsOf(Name) is [.., var last])
@@ -287,24 +380,27 @@ public sealed partial class CharacterItem(
             facts.Add(new(Strings.CharacterDestination, route.Jumps > 0 ? $"{maps.Name(last)} · {Strings.Format(Strings.JumpsCount, route.Jumps)}" : maps.Name(last)));
         }
 
-        facts.Add(new(Strings.CharacterSignIn, IsSignedIn ? SignInText : Strings.NotSignedIn));
+        facts.Add(new(Strings.Tracking, TrackingStatus.Text));
         return facts.ToImmutable();
     }
 
-    private ImmutableArray<Fact> FindPermissions()
+    private ImmutableArray<CharacterPermission> FindPermissions()
     {
-        if (_now.Id is not { } id || IsLost || signIn.PermissionsOf(id) is not { } allowed)
+        if (_now.Id is not { } id || !IsSignedIn)
         {
             return [];
         }
 
+        var allowed = signIn.PermissionsOf(id);
         return
         [
-            Say(Strings.PermissionPlace, [.. Scopes.Always]), Say(Strings.PermissionContacts, [.. Scopes.Standings]), Say(Strings.SignInWaypoints, Scopes.Waypoints),
-            Say(Strings.SignInStructures, [.. Scopes.Structures]), Say(Strings.SignInFleet, Scopes.Fleet),
+            Say(Strings.ScopePlace, Strings.PermissionPlace, [.. Scopes.Always]), Say(Strings.ScopeContacts, Strings.PermissionContacts, [.. Scopes.Standings]),
+            Say(Strings.ScopeWaypoints, Strings.SignInWaypoints, Scopes.Waypoints), Say(Strings.BridgesTitle, Strings.SignInStructures, [.. Scopes.Structures]),
+            Say(Strings.PanelFleet, Strings.SignInFleet, Scopes.Fleet),
         ];
 
-        Fact Say(string what, params string[] scopes) => new(what, scopes.All(allowed.Contains) ? Strings.PermissionGiven : Strings.PermissionMissing);
+        CharacterPermission Say(string name, string about, params string[] scopes) => new(name, about,
+            allowed is null ? PermissionState.Unknown : !scopes.All(allowed.Contains) ? PermissionState.Missing : IsLost ? PermissionState.Expired : PermissionState.Allowed);
     }
 
     private void ChangeWay(Func<OwnWay, OwnWay> change)

@@ -1,76 +1,377 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<events:EventPanelView xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="using:SMTx.App"
              xmlns:chars="using:SMTx.App.Characters"
+             xmlns:panels="using:SMTx.App.Panels"
              xmlns:details="using:SMTx.App.Details"
+             xmlns:events="using:SMTx.App.Events"
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.Characters.CharacterPageView"
              x:DataType="chars:CharacterItem">
   <UserControl.Resources>
-    <!-- The value goes below its label where there is no room beside it. -->
-    <DataTemplate x:Key="FactTemplate" DataType="details:Fact">
-      <WrapPanel Margin="0,2" ItemSpacing="8">
-        <TextBlock Text="{Binding Label}" Opacity="0.7" TextWrapping="Wrap" MinWidth="130" />
-        <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
-      </WrapPanel>
-    </DataTemplate>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries><MergeResourceInclude Source="avares://SMTx.App/Characters/CharacterParts.axaml" /></ResourceDictionary.MergedDictionaries>
+      <!-- The value goes below its label where there is no room beside it. -->
+      <DataTemplate x:Key="FactRow" x:DataType="details:Fact">
+        <DockPanel Margin="12,2" HorizontalSpacing="6">
+          <Button DockPanel.Dock="Right" Classes="tool in-row" VerticalAlignment="Top" IsVisible="{Binding Copy, Converter={x:Static ObjectConverters.IsNotNull}}"
+                  Command="{Binding $parent[chars:CharacterPageView].((chars:CharacterItem)DataContext).CopyCommand}" CommandParameter="{Binding Copy}"
+                  ToolTip.Tip="{Binding CopyText}" AutomationProperties.Name="{Binding CopyText}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Copy}, Converter={x:Static app:Converters.Icon}}" />
+          </Button>
+          <WrapPanel ItemSpacing="8" VerticalAlignment="Center">
+            <TextBlock Classes="secondary" Text="{Binding Label}" TextWrapping="Wrap" MinWidth="130" />
+            <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+          </WrapPanel>
+        </DockPanel>
+      </DataTemplate>
+    </ResourceDictionary>
   </UserControl.Resources>
-  <ScrollViewer>
-    <StackPanel Margin="16,12" Spacing="10" MaxWidth="600" HorizontalAlignment="Left">
-      <WrapPanel ItemSpacing="12">
-        <Image Source="{Binding Portrait, Converter={x:Static app:Converters.Image}}" Width="64" Height="64" IsVisible="{Binding Portrait, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <StackPanel VerticalAlignment="Center">
-          <SelectableTextBlock Name="NameText" Classes="large" Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
-          <TextBlock Text="{Binding ActiveText}" TextWrapping="Wrap" IsVisible="{Binding IsActive}" />
-        </StackPanel>
-      </WrapPanel>
-      <WrapPanel ItemSpacing="8" LineSpacing="4">
-        <Button Command="{Binding FollowCommand}"><TextBlock Text="{x:Static res:Strings.FollowOnMap}" TextWrapping="Wrap" /></Button>
-        <Button Command="{Binding ClearWarningCommand}" IsVisible="{Binding HasWarning}"><TextBlock Text="{x:Static res:Strings.ClearWarning}" TextWrapping="Wrap" /></Button>
-      </WrapPanel>
-      <ItemsControl Name="FactList" ItemsSource="{Binding Facts}" ItemTemplate="{StaticResource FactTemplate}" />
-      <StackPanel IsVisible="{Binding HasPermissions}">
-        <TextBlock Text="{x:Static res:Strings.PermissionsTitle}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,8,0,2" />
-        <ItemsControl Name="PermissionList" ItemsSource="{Binding Permissions}" ItemTemplate="{StaticResource FactTemplate}" />
+  <UserControl.Styles>
+    <!-- The summary is beside the page where there is room, and its settings are in the overview where there is not. The code sets the class. -->
+    <Style Selector="chars|CharacterPageView:not(.with-summary) Border#SummaryPart"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="chars|CharacterPageView.with-summary StackPanel#InUsePart"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="StackPanel.fields">
+      <Setter Property="Margin" Value="12,8,12,12" />
+      <Setter Property="Spacing" Value="4" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <Border Name="Header" DockPanel.Dock="Top" Classes="toolbar" Padding="12,8,6,8">
+      <StackPanel Spacing="8">
+        <DockPanel HorizontalSpacing="10">
+          <ContentControl DockPanel.Dock="Left" Width="52" Height="52" VerticalAlignment="Top" Content="{Binding}" ContentTemplate="{StaticResource Portrait}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+          <StackPanel Spacing="3" VerticalAlignment="Center">
+            <WrapPanel ItemSpacing="10">
+              <SelectableTextBlock Name="NameText" Classes="large" Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Name="PlaceText" Classes="secondary" Text="{Binding Location}" ToolTip.Tip="{x:Static res:Strings.CharacterPlace}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </WrapPanel>
+            <WrapPanel ItemSpacing="6" LineSpacing="4">
+              <ContentControl Name="SignInBadge" Content="{Binding SignInStatus}" ContentTemplate="{StaticResource StatusBadge}" ToolTip.Tip="{x:Static res:Strings.CharacterSignIn}" />
+              <ContentControl Name="ClientBadge" Content="{Binding ClientStatus}" ContentTemplate="{StaticResource StatusBadge}" ToolTip.Tip="{x:Static res:Strings.EveClient}" />
+              <ContentControl Name="TrackingBadge" Content="{Binding TrackingStatus}" ContentTemplate="{StaticResource StatusBadge}" ToolTip.Tip="{x:Static res:Strings.Tracking}" IsVisible="{Binding IsActive}" />
+            </WrapPanel>
+          </StackPanel>
+        </DockPanel>
+        <DockPanel HorizontalSpacing="6">
+          <Button Name="MoreButton" DockPanel.Dock="Right" Classes="tool" VerticalAlignment="Top" ToolTip.Tip="{x:Static res:Strings.MoreActions}" AutomationProperties.Name="{x:Static res:Strings.MoreActions}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.More}, Converter={x:Static app:Converters.Icon}}" />
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+                <MenuItem Name="DestinationItem" Header="{Binding DestinationText}" Command="{Binding SetDestinationCommand}" IsEnabled="{Binding HasSelectedSystem}" Icon="{x:Static panels:Icons.Destination}" />
+                <MenuItem Header="{Binding WaypointText}" Command="{Binding AddWaypointCommand}" IsEnabled="{Binding HasSelectedSystem}" Icon="{x:Static panels:Icons.Add}" />
+                <MenuItem Header="{x:Static res:Strings.ClearRoute}" Command="{Binding ClearRouteCommand}" IsEnabled="{Binding HasRoute}" Icon="{x:Static panels:Icons.Cross}" />
+                <MenuItem Header="{x:Static res:Strings.ClearWarning}" Command="{Binding ClearWarningCommand}" IsVisible="{Binding HasWarning}" Icon="{x:Static panels:Icons.Clear}" />
+                <Separator IsVisible="{Binding IsSignedIn}" />
+                <MenuItem Header="{x:Static res:Strings.SignOut}" Command="{Binding SignOutCommand}" IsVisible="{Binding IsSignedIn}" Icon="{x:Static panels:Icons.KeyOff}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <WrapPanel ItemSpacing="6" LineSpacing="6">
+            <Button Name="FollowButton" Classes="action" Command="{Binding FollowCommand}" Classes.active="{Binding IsFollowed}" ToolTip.Tip="{x:Static res:Strings.FollowOnMap}" AutomationProperties.Name="{x:Static res:Strings.FollowOnMap}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{Binding Source={x:Static panels:Icons.Highlight}, Converter={x:Static app:Converters.Icon}}" />
+                <TextBlock Classes="not-tiny" Text="{x:Static res:Strings.FollowOnMap}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Name="PlaceButton" Classes="action" Command="{Binding ShowPlaceCommand}" IsEnabled="{Binding HasLocation}" ToolTip.Tip="{x:Static res:Strings.ShowPlace}" AutomationProperties.Name="{x:Static res:Strings.ShowPlace}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+                <TextBlock Classes="not-tiny" Text="{x:Static res:Strings.ShowPlace}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Name="PermissionsButton" Classes="action" Command="{Binding ShowPermissionsCommand}" ToolTip.Tip="{x:Static res:Strings.ManagePermissions}" AutomationProperties.Name="{x:Static res:Strings.ManagePermissions}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{Binding Source={x:Static panels:Icons.Key}, Converter={x:Static app:Converters.Icon}}" />
+                <TextBlock Classes="not-tiny" Text="{x:Static res:Strings.ManagePermissions}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </WrapPanel>
+        </DockPanel>
       </StackPanel>
-      <WrapPanel ItemSpacing="8" LineSpacing="4">
-        <Button Name="SignInButton" Command="{Binding ShowSignInCommand}" IsVisible="{Binding SignInAction, Converter={x:Static ObjectConverters.IsNotNull}}"><TextBlock Text="{Binding SignInAction}" TextWrapping="Wrap" /></Button>
-        <Button Name="SignOutButton" Command="{Binding SignOutCommand}" IsVisible="{Binding IsSignedIn}"><TextBlock Text="{x:Static res:Strings.SignOut}" TextWrapping="Wrap" /></Button>
-      </WrapPanel>
+    </Border>
 
-      <TextBlock Text="{x:Static res:Strings.Options}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
-      <CheckBox Name="PinBox" IsChecked="{Binding IsPinned}"><TextBlock Text="{Binding PinText}" TextWrapping="Wrap" /></CheckBox>
-      <WrapPanel ItemSpacing="8" LineSpacing="4">
-        <CheckBox Name="ZoneBox" IsChecked="{Binding DangerZone}"><TextBlock Text="{x:Static res:Strings.DangerZoneJumps}" TextWrapping="Wrap" /></CheckBox>
-        <NumericUpDown Value="{Binding DangerJumps}" Minimum="0" Maximum="{x:Static chars:CharacterItem.MostJumps}" Increment="1" FormatString="0" MinWidth="120"
-                       IsEnabled="{Binding DangerZone}" AutomationProperties.Name="{x:Static res:Strings.DangerZoneJumps}" />
-      </WrapPanel>
-      <CheckBox IsChecked="{Binding Alerts}"><TextBlock Text="{x:Static res:Strings.CharacterAlerts}" TextWrapping="Wrap" /></CheckBox>
-      <TextBlock Text="{x:Static res:Strings.CharacterAlertsOff}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !Alerts}" />
-      <CheckBox Name="OverlayBox" IsChecked="{Binding HasOverlay}" IsVisible="{Binding HasOverlays}"><TextBlock Text="{x:Static res:Strings.CharacterOverlay}" TextWrapping="Wrap" /></CheckBox>
-
-      <CheckBox Name="OwnWayBox" IsChecked="{Binding HasOwnWay}"><TextBlock Text="{Binding OwnWayText}" TextWrapping="Wrap" /></CheckBox>
-      <TextBlock Text="{Binding SharedWayText}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !HasOwnWay}" />
-      <StackPanel Spacing="6" Margin="28,0,0,0" IsVisible="{Binding HasOwnWay}">
-        <ComboBox Name="ModeBox" ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.RouteOptions}" />
-        <CheckBox IsChecked="{Binding AroundDanger}"><TextBlock Text="{x:Static res:Strings.RouteAroundDanger}" TextWrapping="Wrap" /></CheckBox>
-        <CheckBox IsChecked="{Binding Bridges}"><TextBlock Text="{x:Static res:Strings.RouteBridges}" TextWrapping="Wrap" /></CheckBox>
-        <CheckBox IsChecked="{Binding Thera}"><TextBlock Text="{x:Static res:Strings.RouteThera}" TextWrapping="Wrap" /></CheckBox>
-        <CheckBox IsChecked="{Binding Turnur}"><TextBlock Text="{x:Static res:Strings.RouteTurnur}" TextWrapping="Wrap" /></CheckBox>
-        <CheckBox IsChecked="{Binding Zarzakh}"><TextBlock Text="{x:Static res:Strings.RouteZarzakh}" TextWrapping="Wrap" /></CheckBox>
-        <TextBlock Text="{x:Static res:Strings.HoleShip}" TextWrapping="Wrap" />
-        <ComboBox Name="SizeBox" ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.HoleShip}" />
-      </StackPanel>
-
-      <CheckBox Name="OwnShipBox" IsChecked="{Binding HasOwnShip}"><TextBlock Text="{Binding OwnShipText}" TextWrapping="Wrap" /></CheckBox>
-      <TextBlock Text="{Binding SharedShipText}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !HasOwnShip}" />
-      <StackPanel Spacing="6" Margin="28,0,0,0" IsVisible="{Binding HasOwnShip}">
-        <ComboBox Name="ShipBox" ItemsSource="{Binding Ships}" SelectedItem="{Binding Ship}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.JumpShip}" />
+    <Border Name="AttentionPart" DockPanel.Dock="Top" Classes="section" Padding="12,6" IsVisible="{Binding Attention, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <DockPanel HorizontalSpacing="8">
+        <PathIcon DockPanel.Dock="Left" Classes="status" chars:StatusLook.Tone="Attention" Data="{Binding Source={x:Static panels:Icons.Alerts}, Converter={x:Static app:Converters.Icon}}" />
         <WrapPanel ItemSpacing="8" LineSpacing="4">
-          <TextBlock Text="{x:Static res:Strings.JumpSkill}" TextWrapping="Wrap" VerticalAlignment="Center" />
-          <NumericUpDown Value="{Binding Skill}" Minimum="0" Maximum="{x:Static chars:CharacterItem.BestSkill}" Increment="1" FormatString="0" MinWidth="110" AutomationProperties.Name="{x:Static res:Strings.JumpSkill}" />
+          <TextBlock Text="{Binding Attention}" TextWrapping="Wrap" VerticalAlignment="Center" />
+          <Button Classes="action" Command="{Binding ShowSignInCommand}" IsVisible="{Binding CanSignInAgain}"><TextBlock Text="{x:Static res:Strings.SignIn}" TextWrapping="Wrap" /></Button>
+          <Button Classes="action" Command="{Binding ClearWarningCommand}" IsVisible="{Binding HasWarning}"><TextBlock Text="{x:Static res:Strings.ClearWarning}" TextWrapping="Wrap" /></Button>
         </WrapPanel>
-      </StackPanel>
-    </StackPanel>
-  </ScrollViewer>
-</UserControl>
+      </DockPanel>
+    </Border>
+
+    <Border DockPanel.Dock="Top" Classes="toolbar tabs">
+      <UniformGrid Name="Tabs" Rows="1">
+          <RadioButton Name="OverviewTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsOverview}" ToolTip.Tip="{x:Static res:Strings.TabOverview}" AutomationProperties.Name="{x:Static res:Strings.TabOverview}">
+            <TextBlock Text="{x:Static res:Strings.TabOverview}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+          <RadioButton Name="MapTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsMap}" ToolTip.Tip="{x:Static res:Strings.TabMapAlerts}" AutomationProperties.Name="{x:Static res:Strings.TabMapAlerts}">
+            <TextBlock Text="{x:Static res:Strings.TabMapAlerts}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+          <RadioButton Name="NavigationTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsNavigation}" ToolTip.Tip="{x:Static res:Strings.TabNavigation}" AutomationProperties.Name="{x:Static res:Strings.TabNavigation}">
+            <TextBlock Text="{x:Static res:Strings.TabNavigation}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+          <RadioButton Name="PermissionsTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsPermissions}" ToolTip.Tip="{x:Static res:Strings.TabPermissions}" AutomationProperties.Name="{x:Static res:Strings.TabPermissions}">
+            <TextBlock Text="{x:Static res:Strings.TabPermissions}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+      </UniformGrid>
+    </Border>
+
+    <Border Name="SummaryPart" DockPanel.Dock="Right" Width="250" BorderBrush="{DynamicResource GraphiteBorder}" BorderThickness="1,0,0,0">
+      <ScrollViewer>
+        <StackPanel>
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.InUseNow}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <StackPanel Classes="fields" Spacing="8">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" Text="{x:Static res:Strings.Tracking}" TextWrapping="Wrap" VerticalAlignment="Center" MinWidth="90" />
+                <ContentControl HorizontalAlignment="Right" Content="{Binding TrackingStatus}" ContentTemplate="{StaticResource StatusText}" />
+              </DockPanel>
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" Text="{x:Static res:Strings.PanelAlerts}" TextWrapping="Wrap" VerticalAlignment="Center" MinWidth="90" />
+                <ContentControl HorizontalAlignment="Right" Content="{Binding AlertStatus}" ContentTemplate="{StaticResource StatusText}" />
+              </DockPanel>
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" Text="{x:Static res:Strings.ColourDangerZone}" TextWrapping="Wrap" VerticalAlignment="Center" MinWidth="90" />
+                <ContentControl HorizontalAlignment="Right" Content="{Binding DangerStatus}" ContentTemplate="{StaticResource StatusText}" />
+              </DockPanel>
+              <Panel IsVisible="{Binding HasOverlays}">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" Text="{x:Static res:Strings.PanelOverlay}" TextWrapping="Wrap" VerticalAlignment="Center" MinWidth="90" />
+                <ContentControl HorizontalAlignment="Right" Content="{Binding OverlayStatus}" ContentTemplate="{StaticResource StatusText}" />
+              </DockPanel>
+              </Panel>
+              <StackPanel Spacing="1">
+                <TextBlock Classes="secondary small" Text="{x:Static res:Strings.PanelRoute}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding WayInUse}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Spacing="1">
+                <TextBlock Classes="secondary small" Text="{x:Static res:Strings.PanelJumps}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding ShipInUse}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Spacing="1" IsVisible="{Binding LastUpdate, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TextBlock Classes="secondary small" Text="{x:Static res:Strings.LastUpdate}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding LastUpdate}" TextWrapping="Wrap" />
+              </StackPanel>
+            </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <Panel>
+      <ScrollViewer Name="OverviewPage" IsVisible="{Binding IsOverview}">
+        <StackPanel>
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.CharacterInformation}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <ItemsControl Name="FactList" Margin="0,4" ItemsSource="{Binding Facts}" ItemTemplate="{StaticResource FactRow}" />
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.QuickSettings}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <StackPanel Name="QuickPart" Classes="fields" Spacing="0">
+              <CheckBox Name="FollowBox" IsChecked="{Binding IsFollowed}"><TextBlock Text="{x:Static res:Strings.FollowOnMap}" TextWrapping="Wrap" /></CheckBox>
+              <CheckBox IsChecked="{Binding Alerts}"><TextBlock Text="{x:Static res:Strings.CharacterAlerts}" TextWrapping="Wrap" /></CheckBox>
+              <CheckBox IsChecked="{Binding HasOverlay}" IsVisible="{Binding HasOverlays}"><TextBlock Text="{x:Static res:Strings.CharacterOverlay}" TextWrapping="Wrap" /></CheckBox>
+              <CheckBox IsChecked="{Binding DangerZone}"><TextBlock Text="{x:Static res:Strings.ColourDangerZone}" TextWrapping="Wrap" /></CheckBox>
+            </StackPanel>
+            <StackPanel Name="InUsePart">
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.InUseNow}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <StackPanel Classes="fields" Spacing="8">
+              <StackPanel Spacing="1">
+                <TextBlock Classes="secondary small" Text="{x:Static res:Strings.PanelRoute}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding WayInUse}" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Spacing="1">
+                <TextBlock Classes="secondary small" Text="{x:Static res:Strings.PanelJumps}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding ShipInUse}" TextWrapping="Wrap" />
+              </StackPanel>
+            </StackPanel>
+            </StackPanel>
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <Button Name="OpenPermissions" DockPanel.Dock="Right" Classes="link" Command="{Binding ShowPermissionsCommand}" Content="{x:Static res:Strings.TabDetails}" />
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.TabPermissions}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <StackPanel Classes="fields">
+              <TextBlock Text="{Binding PermissionsText}" TextWrapping="Wrap" IsVisible="{Binding HasPermissions}" />
+              <TextBlock Classes="secondary" Text="{x:Static res:Strings.PermissionsNone}" TextWrapping="Wrap" IsVisible="{Binding !HasPermissions}" />
+              <ItemsControl ItemsSource="{Binding Permissions}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="14" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="chars:CharacterPermission">
+                    <DockPanel HorizontalSpacing="6">
+                      <ContentControl Content="{Binding Status}" ContentTemplate="{StaticResource StatusIcon}" />
+                      <TextBlock Classes="small" Text="{Binding Name}" TextWrapping="Wrap" />
+                    </DockPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+
+      <ScrollViewer Name="MapPage" IsVisible="{Binding IsMap}">
+        <StackPanel>
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.MapTracking}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <StackPanel Classes="fields" Spacing="0">
+              <CheckBox IsChecked="{Binding IsFollowed}"><TextBlock Text="{x:Static res:Strings.FollowOnMap}" TextWrapping="Wrap" /></CheckBox>
+              <CheckBox Name="PinBox" IsChecked="{Binding IsPinned}"><TextBlock Text="{Binding PinText}" TextWrapping="Wrap" /></CheckBox>
+            </StackPanel>
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.ColourDangerZone}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <StackPanel Classes="fields">
+              <CheckBox Name="ZoneBox" IsChecked="{Binding DangerZone}"><TextBlock Text="{x:Static res:Strings.ColourDangerZone}" TextWrapping="Wrap" /></CheckBox>
+              <WrapPanel ItemSpacing="8" LineSpacing="4">
+              <TextBlock Classes="secondary" Text="{x:Static res:Strings.DangerRadius}" TextWrapping="Wrap" VerticalAlignment="Center" />
+              <NumericUpDown Name="ZoneJumps" Value="{Binding DangerJumps}" Minimum="0" Maximum="{x:Static chars:CharacterItem.MostJumps}" Increment="1" FormatString="0" MinWidth="120" IsEnabled="{Binding DangerZone}" AutomationProperties.Name="{x:Static res:Strings.DangerRadius}" />
+            </WrapPanel>
+            </StackPanel>
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.PanelAlerts}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <StackPanel Classes="fields">
+              <CheckBox Name="AlertBox" IsChecked="{Binding Alerts}"><TextBlock Text="{x:Static res:Strings.CharacterAlerts}" TextWrapping="Wrap" /></CheckBox>
+              <TextBlock Classes="secondary small" Text="{x:Static res:Strings.CharacterAlertsOff}" TextWrapping="Wrap" IsVisible="{Binding !Alerts}" />
+            </StackPanel>
+            <StackPanel IsVisible="{Binding HasOverlays}">
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.PanelOverlay}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <StackPanel Classes="fields">
+              <CheckBox Name="OverlayBox" IsChecked="{Binding HasOverlay}"><TextBlock Text="{x:Static res:Strings.CharacterOverlay}" TextWrapping="Wrap" /></CheckBox>
+              <TextBlock Classes="secondary small" Text="{x:Static res:Strings.OverlayAbout}" TextWrapping="Wrap" />
+            </StackPanel>
+            </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+
+      <ScrollViewer Name="NavigationPage" IsVisible="{Binding IsNavigation}">
+        <StackPanel>
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.PanelRoute}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <StackPanel Classes="fields">
+              <StackPanel>
+                <RadioButton Name="SharedWayButton" IsChecked="{Binding IsSharedWay}"><TextBlock Text="{x:Static res:Strings.UseSharedWay}" TextWrapping="Wrap" /></RadioButton>
+                <RadioButton Name="OwnWayButton" IsChecked="{Binding IsOwnWay}"><TextBlock Text="{Binding OwnWayText}" TextWrapping="Wrap" /></RadioButton>
+              </StackPanel>
+              <TextBlock Name="WayText" Text="{Binding WayInUse}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,4" />
+              <!-- While everybody's options count these show them, and cannot be changed. -->
+              <StackPanel Name="WayPart" Spacing="4" IsEnabled="{Binding HasOwnWay}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="360" /></Grid.ColumnDefinitions>
+                <ComboBox Name="ModeBox" Classes="tool" ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" AutomationProperties.Name="{x:Static res:Strings.RouteOptions}">
+                  <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" x:DataType="x:Object" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+              <CheckBox IsChecked="{Binding AroundDanger}"><TextBlock Text="{x:Static res:Strings.RouteAroundDanger}" TextWrapping="Wrap" /></CheckBox>
+              <CheckBox IsChecked="{Binding Bridges}"><TextBlock Text="{x:Static res:Strings.RouteBridges}" TextWrapping="Wrap" /></CheckBox>
+              <CheckBox IsChecked="{Binding Thera}"><TextBlock Text="{x:Static res:Strings.RouteThera}" TextWrapping="Wrap" /></CheckBox>
+              <CheckBox IsChecked="{Binding Turnur}"><TextBlock Text="{x:Static res:Strings.RouteTurnur}" TextWrapping="Wrap" /></CheckBox>
+              <CheckBox IsChecked="{Binding Zarzakh}"><TextBlock Text="{x:Static res:Strings.RouteZarzakh}" TextWrapping="Wrap" /></CheckBox>
+              <TextBlock Classes="secondary small" Text="{x:Static res:Strings.HoleShip}" TextWrapping="Wrap" />
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="360" /></Grid.ColumnDefinitions>
+                <ComboBox Name="SizeBox" Classes="tool" ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}" AutomationProperties.Name="{x:Static res:Strings.HoleShip}">
+                  <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" x:DataType="x:Object" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+              </StackPanel>
+            </StackPanel>
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.PanelJumps}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <StackPanel Classes="fields">
+              <StackPanel>
+                <RadioButton Name="SharedShipButton" IsChecked="{Binding IsSharedShip}"><TextBlock Text="{x:Static res:Strings.UseSharedShip}" TextWrapping="Wrap" /></RadioButton>
+                <RadioButton Name="OwnShipButton" IsChecked="{Binding IsOwnShip}"><TextBlock Text="{Binding OwnShipText}" TextWrapping="Wrap" /></RadioButton>
+              </StackPanel>
+              <TextBlock Name="ShipText" Text="{Binding ShipInUse}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,4" />
+              <StackPanel Name="ShipPart" Spacing="4" IsEnabled="{Binding HasOwnShip}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="360" /></Grid.ColumnDefinitions>
+                <ComboBox Name="ShipBox" Classes="tool" ItemsSource="{Binding Ships}" SelectedItem="{Binding Ship}" AutomationProperties.Name="{x:Static res:Strings.JumpShip}">
+                  <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" x:DataType="x:Object" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+                </ComboBox>
+              </Grid>
+              <WrapPanel ItemSpacing="8" LineSpacing="4">
+                <TextBlock Classes="secondary" Text="{x:Static res:Strings.JumpSkill}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <NumericUpDown Value="{Binding Skill}" Minimum="0" Maximum="{x:Static chars:CharacterItem.BestSkill}" Increment="1" FormatString="0" MinWidth="110" AutomationProperties.Name="{x:Static res:Strings.JumpSkill}" />
+              </WrapPanel>
+              </StackPanel>
+            </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+
+      <ScrollViewer Name="PermissionsPage" IsVisible="{Binding IsPermissions}">
+        <StackPanel>
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.PermissionsTitle}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <ItemsControl Name="PermissionList" ItemsSource="{Binding Permissions}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="chars:CharacterPermission">
+                  <Border Padding="12,6" BorderBrush="{DynamicResource GraphitePanel}" BorderThickness="0,0,0,1">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                      <StackPanel>
+                        <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                        <TextBlock Classes="secondary small" Text="{Binding About}" TextWrapping="Wrap" />
+                      </StackPanel>
+                      <ContentControl Grid.Column="1" VerticalAlignment="Center" Content="{Binding Status}" ContentTemplate="{StaticResource StatusText}" />
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <StackPanel Classes="fields" Spacing="8">
+              <TextBlock Classes="secondary" Text="{x:Static res:Strings.PermissionsNone}" TextWrapping="Wrap" IsVisible="{Binding !HasPermissions}" />
+              <TextBlock Classes="secondary small" Text="{x:Static res:Strings.SignInScopesHint}" TextWrapping="Wrap" IsVisible="{Binding HasPermissions}" />
+              <Button Name="SignInButton" Classes="action" Command="{Binding ShowSignInCommand}" IsVisible="{Binding SignInAction, Converter={x:Static ObjectConverters.IsNotNull}}"><TextBlock Text="{Binding SignInAction}" TextWrapping="Wrap" /></Button>
+            </StackPanel>
+            <StackPanel Name="AccountPart" IsVisible="{Binding IsSignedIn}">
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.Account}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <StackPanel Classes="fields" Spacing="8">
+              <TextBlock Classes="secondary small" Text="{x:Static res:Strings.SignOutHint}" TextWrapping="Wrap" />
+              <Button Name="SignOutButton" Classes="action" Command="{Binding SignOutCommand}"><TextBlock Text="{x:Static res:Strings.SignOut}" TextWrapping="Wrap" /></Button>
+            </StackPanel>
+            </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+    </Panel>
+  </DockPanel>
+</events:EventPanelView>

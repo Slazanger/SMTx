@@ -3087,4 +3087,127 @@
   <data name="SystemsBySecurity" xml:space="preserve">
     <value>Системы по безопасности</value>
   </data>
+  <data name="FindCharacter" xml:space="preserve">
+    <value>Найти персонажа или систему</value>
+  </data>
+  <data name="FilterCharacters" xml:space="preserve">
+    <value>Каких персонажей показывать в списке</value>
+  </data>
+  <data name="AllCharacters" xml:space="preserve">
+    <value>Все персонажи</value>
+  </data>
+  <data name="OtherCharacters" xml:space="preserve">
+    <value>Другие персонажи</value>
+  </data>
+  <data name="NeedsAttention" xml:space="preserve">
+    <value>Требует внимания</value>
+  </data>
+  <data name="NoCharacterFits" xml:space="preserve">
+    <value>Нет персонажей, подходящих под поиск и фильтр</value>
+  </data>
+  <data name="ClientRunning" xml:space="preserve">
+    <value>Клиент запущен</value>
+  </data>
+  <data name="ClientClosed" xml:space="preserve">
+    <value>Клиент закрыт</value>
+  </data>
+  <data name="ClientUnknown" xml:space="preserve">
+    <value>О клиенте ничего не известно</value>
+  </data>
+  <data name="EveClient" xml:space="preserve">
+    <value>Клиент EVE</value>
+  </data>
+  <data name="SignInNoAnswer" xml:space="preserve">
+    <value>Вход выполнен, но EVE не отвечает</value>
+  </data>
+  <data name="CharacterWarned" xml:space="preserve">
+    <value>Была тревога об этом персонаже</value>
+  </data>
+  <data name="TabMapAlerts" xml:space="preserve">
+    <value>Карта и тревоги</value>
+  </data>
+  <data name="TabPermissions" xml:space="preserve">
+    <value>Разрешения</value>
+  </data>
+  <data name="CharacterInformation" xml:space="preserve">
+    <value>Персонаж</value>
+  </data>
+  <data name="CharacterNumber" xml:space="preserve">
+    <value>ID персонажа</value>
+  </data>
+  <data name="LastUpdate" xml:space="preserve">
+    <value>Последнее обновление</value>
+  </data>
+  <data name="Tracking" xml:space="preserve">
+    <value>Слежение</value>
+  </data>
+  <data name="TrackingFollowed" xml:space="preserve">
+    <value>Карта следует</value>
+  </data>
+  <data name="TrackingActive" xml:space="preserve">
+    <value>Активен, карта стоит на месте</value>
+  </data>
+  <data name="TrackingNone" xml:space="preserve">
+    <value>Не отслеживается</value>
+  </data>
+  <data name="MapTracking" xml:space="preserve">
+    <value>Слежение на карте</value>
+  </data>
+  <data name="QuickSettings" xml:space="preserve">
+    <value>Быстрые настройки</value>
+  </data>
+  <data name="DangerRadius" xml:space="preserve">
+    <value>Радиус в прыжках</value>
+  </data>
+  <data name="UseSharedWay" xml:space="preserve">
+    <value>Общие для всех персонажей настройки маршрута</value>
+  </data>
+  <data name="UseSharedShip" xml:space="preserve">
+    <value>Общие для всех персонажей корабль и навык</value>
+  </data>
+  <data name="InUseNow" xml:space="preserve">
+    <value>Действует сейчас</value>
+  </data>
+  <data name="OwnValue" xml:space="preserve">
+    <value>Своё: {0}</value>
+  </data>
+  <data name="SwitchedOn" xml:space="preserve">
+    <value>Вкл.</value>
+  </data>
+  <data name="SwitchedOff" xml:space="preserve">
+    <value>Выкл.</value>
+  </data>
+  <data name="PermissionExpired" xml:space="preserve">
+    <value>Истекло</value>
+  </data>
+  <data name="PermissionUnknown" xml:space="preserve">
+    <value>Пока неизвестно</value>
+  </data>
+  <data name="PermissionsNone" xml:space="preserve">
+    <value>Разрешения даются при входе в EVE. Этот персонаж не вошёл.</value>
+  </data>
+  <data name="PermissionsCount" xml:space="preserve">
+    <value>Разрешено: {0} из {1}</value>
+  </data>
+  <data name="ScopePlace" xml:space="preserve">
+    <value>Местоположение персонажа</value>
+  </data>
+  <data name="ScopeContacts" xml:space="preserve">
+    <value>Контакты и отношения</value>
+  </data>
+  <data name="ScopeWaypoints" xml:space="preserve">
+    <value>Маршруты в игре</value>
+  </data>
+  <data name="ShowPlace" xml:space="preserve">
+    <value>Показать место</value>
+  </data>
+  <data name="ManagePermissions" xml:space="preserve">
+    <value>Управлять разрешениями ESI</value>
+  </data>
+  <data name="Account" xml:space="preserve">
+    <value>Учётная запись</value>
+  </data>
+  <data name="SignOutHint" xml:space="preserve">
+    <value>SMTx забудет вход здесь и сообщит об этом EVE. Настройки этого персонажа останутся.</value>
+  </data>
 </root>

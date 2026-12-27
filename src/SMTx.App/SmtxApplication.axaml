@@ -50,6 +50,7 @@
     <DataTemplate DataType="overlay:OverlaysViewModel"><overlay:OverlaysView /></DataTemplate>
     <DataTemplate DataType="chars:CharacterOptionsViewModel"><chars:CharacterOptionsView /></DataTemplate>
     <DataTemplate DataType="chars:CharacterItem"><chars:CharacterPageView /></DataTemplate>
+    <DataTemplate DataType="chars:EveryoneViewModel"><chars:EveryoneView /></DataTemplate>
     <DataTemplate DataType="chars:SignInViewModel"><chars:SignInView /></DataTemplate>
     <DataTemplate DataType="chars:CharacterWindowViewModel"><chars:CharacterWindowView /></DataTemplate>
     <DataTemplate DataType="diagnostics:AppLogViewModel"><diagnostics:AppLogView /></DataTemplate>

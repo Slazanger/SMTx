@@ -352,12 +352,37 @@ public sealed class SignInTests
         Assert.Equal((Pilot, "Example Corporation", "Example Alliance", Strings.SignedIn), (page.Name, Of(Strings.OrderCorporation), Of(Strings.OrderAlliance), Of(Strings.CharacterSignIn)));
         Assert.Equal(
             [(Strings.PermissionPlace, Strings.PermissionGiven), (Strings.PermissionContacts, Strings.PermissionMissing), (Strings.SignInWaypoints, Strings.PermissionGiven), (Strings.SignInStructures, Strings.PermissionMissing), (Strings.SignInFleet, Strings.PermissionMissing)],
-            page.Permissions.Select(fact => (fact.Label, fact.Value)));
+            page.Permissions.Select(permission => (permission.About, permission.Status.Text)));
         Assert.Equal(Strings.ChangePermissions, page.SignInAction);
         page.ShowSignInCommand.Execute(null);
         Assert.Same(app.Shell.Characters.SignIn, app.Shell.Characters.Selected);
 
         string Of(string label) => page.Facts.Single(fact => fact.Label == label).Value;
+    }
+
+    [Fact]
+    public void The_sign_in_and_the_client_have_states_of_their_own()
+    {
+        var app = Start(known: [("refresh-1", FakeLogs.PilotId, Pilot)]);
+        app.Time.Advance(2);
+        var window = app.Shell.Characters;
+        app.Navigation.ShowCharacters(Pilot);
+        var (pilot, other) = (window.Characters.Single(item => item.Name == Pilot), window.Characters.Single(item => item.Name == Other));
+        Assert.Equal((SignInState.SignedIn, ClientState.Running), (pilot.SignIn, pilot.Client));
+        Assert.Contains(pilot.Facts, fact => fact.Label == Strings.LastUpdate);
+
+        // Nothing is known of the other one: EVE may not be asked, and there are no logs.
+        Assert.Equal((SignInState.Expired, ClientState.Unknown, true, true), (other.SignIn, other.Client, other.NeedsAttention, other.CanSignInAgain));
+        Assert.All(other.Permissions, permission => Assert.Equal(PermissionState.Unknown, permission.State));
+        Assert.Equal((2, 0), (window.SignedIn.Count, window.Others.Count));
+        window.Filter = window.Filters.Single(filter => filter.Value == CharacterFilter.Attention);
+        Assert.Equal([Other], window.SignedIn.Items.Select(item => item.Name));
+
+        // A sign-in that ends while the app runs. What was never allowed did not run out.
+        Assert.Equal((PermissionState.Allowed, PermissionState.Missing), (pilot.Permissions[0].State, pilot.Permissions[^1].State));
+        _eve!.Know();
+        app.Time.Advance(1300);
+        Assert.Equal((SignInState.Expired, PermissionState.Expired, PermissionState.Missing), (pilot.SignIn, pilot.Permissions[0].State, pilot.Permissions[^1].State));
     }
 
     [Fact]
@@ -368,7 +393,7 @@ public sealed class SignInTests
         var window = app.Shell.Characters;
         app.Navigation.ShowCharacters(Other);
         await ((CharacterItem)window.Selected).SignOutCommand.ExecuteAsync(null);
-        Assert.Equal((Pilot, 2), (window.SelectedId, window.Pages.Count));
+        Assert.Equal((Pilot, 1), (window.SelectedId, window.Characters.Length));
         Assert.NotNull(window.SignIn.Problem); // the window still says that EVE was not told
     }
 

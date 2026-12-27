@@ -35,6 +35,10 @@
       <SolidColorBrush x:Key="JumpEnd" Color="#7FBF9B" />
       <SolidColorBrush x:Key="JumpWaiting" Color="#D6A65F" />
       <SolidColorBrush x:Key="JumpFatigue" Color="#A78BCA" />
+      <SolidColorBrush x:Key="StatusGood" Color="#7FBF9B" />
+      <SolidColorBrush x:Key="StatusAttention" Color="#D6A65F" />
+      <SolidColorBrush x:Key="StatusError" Color="#D16B70" />
+      <SolidColorBrush x:Key="StatusIdle" Color="#89939D" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
       <SolidColorBrush x:Key="GraphiteBackground" Color="#F7F8F9" />
@@ -70,6 +74,10 @@
       <SolidColorBrush x:Key="JumpEnd" Color="#24755A" />
       <SolidColorBrush x:Key="JumpWaiting" Color="#8A5A0F" />
       <SolidColorBrush x:Key="JumpFatigue" Color="#7552A8" />
+      <SolidColorBrush x:Key="StatusGood" Color="#24755A" />
+      <SolidColorBrush x:Key="StatusAttention" Color="#8A5A0F" />
+      <SolidColorBrush x:Key="StatusError" Color="#B0383E" />
+      <SolidColorBrush x:Key="StatusIdle" Color="#5B6670" />
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

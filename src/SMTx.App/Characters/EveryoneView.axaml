@@ -1,0 +1,68 @@
+<events:EventPanelView xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:SMTx.App"
+             xmlns:chars="using:SMTx.App.Characters"
+             xmlns:panels="using:SMTx.App.Panels"
+             xmlns:events="using:SMTx.App.Events"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Characters.EveryoneView"
+             x:DataType="chars:EveryoneViewModel">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries><MergeResourceInclude Source="avares://SMTx.App/Characters/CharacterParts.axaml" /></ResourceDictionary.MergedDictionaries>
+      <DataTemplate x:Key="EveryoneRow" x:DataType="chars:CharacterItem">
+        <Button Classes="row" Command="{Binding $parent[chars:EveryoneView].((chars:EveryoneViewModel)DataContext).Window.ShowCommand}" CommandParameter="{Binding}" AutomationProperties.Name="{Binding Summary}">
+          <DockPanel Margin="12,5" HorizontalSpacing="10">
+            <ContentControl DockPanel.Dock="Left" Width="32" Height="32" Content="{Binding}" ContentTemplate="{StaticResource Portrait}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" VerticalAlignment="Center" />
+            <Panel VerticalAlignment="Center">
+              <Grid Classes="spacious" ColumnDefinitions="4*,3*,4*,4*,2*,4*" ColumnSpacing="8">
+                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Classes="small" Text="{Binding Location}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <ContentControl Grid.Column="2" Content="{Binding SignInStatus}" ContentTemplate="{StaticResource StatusText}" />
+                <ContentControl Grid.Column="3" Content="{Binding ClientStatus}" ContentTemplate="{StaticResource StatusText}" />
+                <ContentControl Grid.Column="4" Content="{Binding AlertStatus}" ContentTemplate="{StaticResource StatusText}" />
+                <ContentControl Grid.Column="5" Content="{Binding TrackingStatus}" ContentTemplate="{StaticResource StatusText}" />
+              </Grid>
+              <StackPanel Classes="not-wide" Spacing="2">
+                <WrapPanel ItemSpacing="10">
+                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                  <TextBlock Classes="secondary small" Text="{Binding Location}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                </WrapPanel>
+                <WrapPanel ItemSpacing="12" LineSpacing="2">
+                  <ContentControl Content="{Binding SignInStatus}" ContentTemplate="{StaticResource StatusText}" />
+                  <ContentControl Content="{Binding ClientStatus}" ContentTemplate="{StaticResource StatusText}" />
+                  <WrapPanel ItemSpacing="4">
+                    <TextBlock Classes="muted" Text="{x:Static res:Strings.PanelAlerts}" VerticalAlignment="Center" />
+                    <ContentControl Content="{Binding AlertStatus}" ContentTemplate="{StaticResource StatusText}" />
+                  </WrapPanel>
+                  <ContentControl Content="{Binding TrackingStatus}" ContentTemplate="{StaticResource StatusText}" />
+                </WrapPanel>
+              </StackPanel>
+            </Panel>
+          </DockPanel>
+        </Button>
+      </DataTemplate>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <DockPanel DataContext="{Binding Window}" x:DataType="chars:CharacterWindowViewModel">
+    <Border DockPanel.Dock="Top" Classes="toolbar" Padding="12,8">
+      <StackPanel Spacing="6">
+        <TextBlock Classes="title" Text="{x:Static res:Strings.AllCharacters}" TextWrapping="Wrap" />
+        <chars:CharacterFilterBar Classes="only-portrait" />
+      </StackPanel>
+    </Border>
+    <Border DockPanel.Dock="Top" Classes="section spacious">
+      <!-- The columns of the rows, after the place of the portrait -->
+      <Grid Margin="42,0,4,0" ColumnDefinitions="4*,3*,4*,4*,2*,4*" ColumnSpacing="8">
+        <TextBlock Grid.Column="0" Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.OrderName}" TextTrimming="CharacterEllipsis" /><TextBlock Grid.Column="1" Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.CharacterPlace}" TextTrimming="CharacterEllipsis" /><TextBlock Grid.Column="2" Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.CharacterSignIn}" TextTrimming="CharacterEllipsis" /><TextBlock Grid.Column="3" Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.EveClient}" TextTrimming="CharacterEllipsis" /><TextBlock Grid.Column="4" Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.PanelAlerts}" TextTrimming="CharacterEllipsis" /><TextBlock Grid.Column="5" Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.Tracking}" TextTrimming="CharacterEllipsis" />
+      </Grid>
+    </Border>
+    <ScrollViewer>
+      <StackPanel>
+        <TextBlock Classes="secondary" Margin="12" Text="{Binding Nobody}" TextWrapping="Wrap" IsVisible="{Binding Nobody, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        <ItemsControl Name="SignedInTable" ItemsSource="{Binding SignedIn.Items}" ItemTemplate="{StaticResource EveryoneRow}" />
+        <ItemsControl Name="OthersTable" ItemsSource="{Binding Others.Items}" ItemTemplate="{StaticResource EveryoneRow}" />
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</events:EventPanelView>

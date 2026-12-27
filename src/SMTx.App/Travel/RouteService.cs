@@ -97,9 +97,9 @@ public sealed class RouteService : IDisposable
         {
             if (value != HasOwnWay && Traveller is { } traveller)
             {
-                // They start as what was used so far.
-                var way = value ? Settings.Own : null;
-                _settings.ChangeCharacter(traveller, s => s with { Way = way });
+                // At first they are what was used so far.
+                var used = Settings.Own;
+                _settings.ChangeCharacter(traveller, s => s.WithOwnWay(value, used));
             }
         }
     }

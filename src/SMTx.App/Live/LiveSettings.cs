@@ -65,9 +65,21 @@ public sealed record WorldSettings(bool Kills = true, int KillMinutes = WorldSet
 /// <param name="Alerts">Whether alerts may be about this character.</param>
 /// <param name="Jumps">Null for the ship and the skill that everybody shares.</param>
 /// <param name="Way">Null for the route options that everybody shares.</param>
-public sealed record CharacterSettings(bool DangerZone = false, int DangerJumps = CharacterSettings.UsualJumps, bool Alerts = true, OwnJumps? Jumps = null, OwnWay? Way = null)
+/// <param name="EarlierJumps">What <paramref name="Jumps"/> was before the player went back to what everybody shares. It counts for nothing until they want their own again.</param>
+/// <param name="EarlierWay">The same for <paramref name="Way"/>.</param>
+public sealed record CharacterSettings(
+    bool DangerZone = false, int DangerJumps = CharacterSettings.UsualJumps, bool Alerts = true, OwnJumps? Jumps = null, OwnWay? Way = null, OwnJumps? EarlierJumps = null, OwnWay? EarlierWay = null)
 {
     public const int UsualJumps = 5, MostJumps = 10;
+
+    /// <summary>Turns a ship and a skill of their own on or off. What the player chose earlier comes back.</summary>
+    /// <param name="first">What they start as if the player never chose any.</param>
+    internal CharacterSettings WithOwnJumps(bool own, OwnJumps first) => own == Jumps is not null ? this
+        : own ? this with { Jumps = EarlierJumps ?? first, EarlierJumps = null } : this with { Jumps = null, EarlierJumps = Jumps };
+
+    /// <summary>The same for route options.</summary>
+    internal CharacterSettings WithOwnWay(bool own, OwnWay first) => own == Way is not null ? this
+        : own ? this with { Way = EarlierWay ?? first, EarlierWay = null } : this with { Way = null, EarlierWay = Way };
 }
 
 /// <summary>What one character jumps with.</summary>

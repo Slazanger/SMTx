@@ -23,7 +23,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Right-click menu: copy name, in-game link, Dotlan, zKillboard, show in universe | 1 | done: also selects the system. It says where the system is and how far, and has the rest of what can be done with it in submenus |
 | Custom colour schemes | 1 | done: several of the player's own |
 | **Characters and intel** | | |
-| Characters and location from Local chat logs | 2 | done. Online means an open EVE window on Windows, and a log written in the last hour elsewhere |
+| Characters and location from Local chat logs | 2 | done. Online means an open EVE window on Windows, and a log written in the last hour elsewhere. A game log from before a character is chosen names nobody and is left alone |
 | Follow the active character; switch with the focused EVE window | 2 | done on Windows. A drop-down at the top of the main window shows who it is and changes it, on every system. Pinning, and whether the EVE window decides, are in the options under Characters. Switching with the window is open on macOS (needs the screen recording permission) and Linux (Wayland does not allow it). On from the start, unlike SMT |
 | Intel channels, clear, ignore and alert filters | 2 | done: "clear" also ends older reports, and questions such as "status" show in the feed but do not alert |
 | Intel on the map with fresh, stale and historic ages | 2 | done: with the number of hostiles |
@@ -32,7 +32,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Game log panel; decloak and combat notifications | 2 | done: one alert for each fight, for damage taken only. Decloaking is only recognised in English, as in SMT |
 | Clear old EVE logs | 2 | done: asks first, with a choice of age |
 | **Live data** | | |
-| EVE sign-in, several characters, portraits | 3 | wip: a window has a page for each character, with place, corporation, alliance, destination, what they allowed and their own options, and one for signing in. Built and tested against a made-up sign-in server, not yet with a real character. The build adds the client ID ([decision 0011](decisions/0011-sign-in.md)) |
+| EVE sign-in, several characters, portraits | 3 | wip: a window has a list of the characters that can be searched and filtered, and a page for each with tabs for an overview, the map and alerts, navigation and permissions. Another page compares all of them, and one is for signing in. Sign-in, the EVE client and following on the map each have a state of their own. Built and tested against a made-up sign-in server, not yet with a real character. The build adds the client ID ([decision 0011](decisions/0011-sign-in.md)) |
 | Location and online status from ESI | 3 | wip: built, works beside the logs, not yet tried with a real character. Logs count first because they are quicker |
 | Kills, pods, NPC kills and jumps on the map | 3 | done: as lenses, with totals for each constellation. One value at a time ([decision 0004](decisions/0004-map-information-density.md)) |
 | NPC kill change | 3 | done: from ESI's own hours instead of Dotlan, so it needs the app to have run for an hour |
@@ -42,7 +42,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | zKillboard feed, panel and map markers | 3 | done: with the same rows and three views as the nearby feed. Losses to computer players are left out, because they say nothing about danger from players. SMT shows them |
 | Server status and EVE time | 3 | done: with each source's own state beside it |
 | **Navigation** | | |
-| Gate routes with waypoints and three modes | 4 | done: the same ways as SMT, except through Thera. Options are shared by all characters, and one can have their own |
+| Gate routes with waypoints and three modes | 4 | done: the same ways as SMT, except through Thera. Options are shared by all characters, and one can have their own, which are kept while the shared ones are in use |
 | Set destination and waypoints in game, one or all characters | 4 | done, tested with made-up servers only. The route panel can also send to some characters, and says for each what came of it (new) |
 | Copy a route as text | 4 | done, for jumps too |
 | Ansiblex network: find, import, export, disable | 4 | done: exports to the clipboard. Bridges that are off stay off after a restart. SMT's search letter by letter is left out. Unlike in SMT, each character only travels over the bridges of its own alliance ([decision 0014](decisions/0014-characters-by-their-own-facts.md)) |

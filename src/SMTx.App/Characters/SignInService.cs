@@ -110,6 +110,16 @@ public sealed class SignInService : IDisposable
     /// <summary>Everything a character allowed the app. Null while that is not known.</summary>
     internal IReadOnlyCollection<string>? PermissionsOf(CharacterId id) => _characters.GetValueOrDefault(id)?.Feed?.Session.Allowed;
 
+    /// <summary>EVE said lately whether the client of a character runs.</summary>
+    internal bool KnowsPresenceOf(CharacterId id) => _characters.GetValueOrDefault(id)?.Feed?.Presence is { Status.State: SourceState.Live, Last: not null };
+
+    /// <summary>A character is signed in, but EVE cannot be asked about them now.</summary>
+    internal bool IsUnanswered(CharacterId id) => _characters.TryGetValue(id, out var character) && !character.IsLost
+        && (!HasInternet || character.Feed is { Presence.Status.State: SourceState.Unavailable } or { Location.Status.State: SourceState.Unavailable });
+
+    /// <summary>For when EVE last said where a character is. Null if it never did.</summary>
+    internal DateTimeOffset? LocatedAt(CharacterId id) => _characters.GetValueOrDefault(id)?.Feed?.Location.Last?.Time;
+
     /// <summary>Some character is signed in and allowed the app to read its fleet.</summary>
     public bool MayReadFleet => Allowing(Scopes.Fleet).Any();
 

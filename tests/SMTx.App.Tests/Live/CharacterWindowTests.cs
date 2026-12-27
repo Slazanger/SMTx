@@ -26,7 +26,7 @@ public sealed class CharacterWindowTests
         Assert.False(window.IsOpen);
 
         navigation.ShowCharacters();
-        Assert.Equal((true, FakeLogs.Pilot, 3), (window.IsOpen, window.SelectedId, window.Pages.Count));
+        Assert.Equal((true, FakeLogs.Pilot, 2), (window.IsOpen, window.SelectedId, window.Characters.Length));
         navigation.ShowCharacters(FakeLogs.Other);
         Assert.Equal(FakeLogs.Other, window.SelectedId);
         window.Close();
@@ -36,6 +36,10 @@ public sealed class CharacterWindowTests
         Assert.Same(window.SignIn, window.Selected);
         navigation.ShowCharacters("Nobody Known");
         Assert.Same(window.SignIn, window.Selected);
+        window.ShowEveryoneCommand.Execute(null);
+        Assert.Equal((true, CharacterWindowViewModel.EveryonePage), (window.IsEveryone, window.SelectedId));
+        window.ShowCommand.Execute(window.Characters[1]);
+        Assert.Equal(FakeLogs.Other, window.SelectedId);
     }
 
     [Fact]
@@ -77,6 +81,168 @@ public sealed class CharacterWindowTests
         (page.HasOwnWay, page.HasOwnShip) = (false, false);
         saved = app.Settings.Current.Characters[FakeLogs.Other];
         Assert.Equal((null, null), (saved.Way, saved.Jumps));
+
+        // What they had comes back, from here and from the panels.
+        (page.HasOwnWay, page.HasOwnShip) = (true, true);
+        Assert.Equal((RouteMode.Safest, false, JumpClass.BlackOps), (page.Mode!.Value, page.Bridges, page.Ship!.Value));
+        app.Live.Activate(FakeLogs.Other);
+        app.Live.Pin(FakeLogs.Other);
+        (routes.HasOwnWay, app.Travel.Jumps.HasOwn) = (false, false);
+        Assert.Equal((RouteMode.Shortest, true, true), (page.Mode!.Value, page.IsSharedWay, page.IsSharedShip));
+        (routes.HasOwnWay, app.Travel.Jumps.HasOwn) = (true, true);
+        Assert.Equal((RouteMode.Safest, JumpClass.BlackOps), (page.Mode!.Value, page.Ship!.Value));
+    }
+
+    [Fact]
+    public void The_list_can_be_searched_by_name_and_place_and_filtered()
+    {
+        using var session = new LiveSession();
+        var window = session.App.Shell.Characters;
+        session.App.Navigation.ShowCharacters(FakeLogs.Pilot);
+        window.Search = "sECOND";
+        Assert.Equal([FakeLogs.Other], window.Others.Items.Select(item => item.Name));
+        Assert.Equal(FakeLogs.Pilot, window.SelectedId); // the page stays
+        window.Search = " jit ";
+        Assert.Equal([FakeLogs.Pilot], window.Others.Items.Select(item => item.Name));
+        window.Search = "nobody";
+        Assert.Equal(Strings.NoCharacterFits, window.Nobody);
+        window.Search = "";
+        Assert.Equal((2, null), (window.Others.Count, window.Nobody));
+
+        Pick(CharacterFilter.SignedIn);
+        Assert.Equal(0, window.Others.Count);
+        Pick(CharacterFilter.Attention);
+        Assert.Equal(0, window.Others.Count);
+        session.Live.Warn(FakeLogs.Other);
+        Assert.Equal([FakeLogs.Other], window.Others.Items.Select(item => item.Name));
+        Assert.Equal(Strings.CharacterWarned, window.Others.Items[0].Attention);
+        Pick(CharacterFilter.Running);
+        Assert.Equal(2, window.Others.Count);
+
+        void Pick(CharacterFilter filter) => window.Filter = window.Filters.Single(choice => choice.Value == filter);
+    }
+
+    [Fact]
+    public void A_client_without_a_character_is_not_somebody()
+    {
+        using var session = new LiveSession();
+        var window = session.App.Shell.Characters;
+
+        // What EVE writes before a character is chosen.
+        string line = new('-', 60);
+        File.WriteAllText(Path.Combine(session.Logs.Game, $"{session.App.Time.GetUtcNow():yyyyMMdd_HHmmss}.txt"), $"{line}\r\n  Gamelog\r\n  Session Started: 2026.12.23 18:00:00\r\n{line}\r\n");
+        session.App.Time.Advance(15);
+        Assert.Equal((2, 2), (window.Characters.Length, session.Live.Characters.Length));
+        Assert.Equal(FakeLogs.Pilot, session.Live.Active);
+    }
+
+    [Fact]
+    public void Following_the_tab_and_a_destination_work_from_the_page()
+    {
+        using var session = new LiveSession();
+        var app = session.App;
+        app.Navigation.ShowCharacters(FakeLogs.Other);
+        var page = app.Shell.Characters.SelectedCharacter!;
+        Assert.Equal((false, Strings.TrackingNone), (page.IsFollowed, page.TrackingStatus.Text));
+        page.IsFollowed = true;
+        Assert.Equal((true, FakeLogs.Other, Strings.TrackingFollowed), (app.Maps.Map(app.Maps.Active).IsFollowing, app.Live.Active, page.TrackingStatus.Text));
+
+        // The player moves the map away. No EVE window is in front.
+        session.Windows.Now = session.Windows.Now with { Focused = null };
+        bool told = false;
+        page.PropertyChanged += (_, e) => told |= e.PropertyName == nameof(page.IsFollowed);
+        app.Maps.Map(app.Maps.Active).IsFollowing = false;
+        app.Time.Advance(1);
+        Assert.Equal((true, false, Strings.TrackingActive), (told, page.IsFollowed, page.TrackingStatus.Text));
+
+        Assert.True(page.IsOverview);
+        page.ShowPermissionsCommand.Execute(null);
+        page.IsPermissions = false; // the button that goes up
+        Assert.True(app.Shell.Characters.Characters[0].IsPermissions);
+        Assert.Equal(CharacterTab.Permissions, app.Settings.Current.CharacterWindow!.Tab);
+
+        app.Navigation.Select(FakeNewEden.Tama);
+        Assert.Equal((true, "Set destination: Tama"), (page.HasSelectedSystem, page.DestinationText));
+        app.Live.Activate(FakeLogs.Pilot);
+        page.SetDestinationCommand.Execute(null);
+        Assert.Equal((true, false), (page.HasRoute, app.Travel.Routes.HasStops(FakeLogs.Pilot)));
+        page.ClearRouteCommand.Execute(null);
+        Assert.False(page.HasRoute);
+        page.ShowPlaceCommand.Execute(null);
+        Assert.Equal("Amarr", app.Maps.Data[app.Navigation.Selected!.Value].Name.English);
+    }
+
+    [AvaloniaFact]
+    public void Another_character_on_show_changes_nobodys_settings()
+    {
+        using var session = new LiveSession();
+        var model = session.App.Shell.Characters;
+        session.App.Navigation.ShowCharacters(FakeLogs.Other);
+        var (first, second) = (model.Characters[0], model.Characters[1]);
+        (first.HasOwnWay, first.HasOwnShip, first.DangerZone, first.DangerJumps) = (true, true, true, 3);
+        first.Mode = first.Modes.Single(mode => mode.Value == RouteMode.Safest);
+        first.Ship = first.Ships.Single(ship => ship.Value == JumpClass.BlackOps);
+        first.Tab = CharacterTab.Navigation;
+        var saved = session.App.Settings.Current.Characters;
+        var window = new CharacterWindow { DataContext = model };
+        window.Show();
+        foreach (var shown in new[] { first, second, first, second, first })
+        {
+            model.Selected = shown;
+            Dispatcher.UIThread.RunJobs();
+            var view = window.GetVisualDescendants().OfType<CharacterPageView>().Single();
+            Assert.Equal((shown == first, shown != first), (view.FindControl<RadioButton>("OwnWayButton")!.IsChecked, view.FindControl<RadioButton>("SharedShipButton")!.IsChecked));
+            Assert.Equal(shown == first, view.FindControl<StackPanel>("WayPart")!.IsEffectivelyEnabled);
+            Assert.Equal(shown == first ? first : null, window.GetVisualDescendants().OfType<ListBox>().First(list => list.IsEffectivelyVisible).SelectedItem is CharacterItem item && item == first ? item : null);
+        }
+
+        Assert.Same(saved, session.App.Settings.Current.Characters);
+
+        // Both have their own, and not the same.
+        (second.HasOwnWay, second.HasOwnShip, second.Bridges, second.DangerJumps, second.Skill) = (true, true, false, 7, 2);
+        second.Size = second.Sizes[^1];
+        saved = session.App.Settings.Current.Characters;
+        foreach (var shown in new[] { second, first, second, first })
+        {
+            model.Selected = shown;
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        Assert.Same(saved, session.App.Settings.Current.Characters);
+        window.GetVisualDescendants().OfType<RadioButton>().Single(button => button.Name == "SharedWayButton").IsChecked = true;
+        Assert.False(first.HasOwnWay);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void The_window_has_a_list_a_box_or_a_summary_as_there_is_room()
+    {
+        using var session = new LiveSession();
+        var model = session.App.Shell.Characters;
+        session.App.Navigation.ShowCharacters(FakeLogs.Pilot);
+        var window = new CharacterWindow { DataContext = model };
+        window.Show();
+        Assert.Equal((true, false, false, true), At(900));
+        Assert.Equal((true, false, true, false), At(1200));
+        Assert.Equal((false, true, false, true), At(480));
+        model.Selected = model.Everyone;
+        foreach (double width in new[] { 480.0, 1200 })
+        {
+            window.Width = width;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(2, window.GetVisualDescendants().OfType<EveryoneView>().Single().GetVisualDescendants().OfType<Button>().Count(button => button.Classes.Contains("row") && button.IsEffectivelyVisible));
+        }
+
+        window.Close();
+
+        (bool List, bool Box, bool Summary, bool InUse) At(double width)
+        {
+            window.Width = width;
+            Dispatcher.UIThread.RunJobs();
+            return (Shows("Sidebar"), Shows("Selector"), Shows("SummaryPart"), Shows("InUsePart"));
+        }
+
+        bool Shows(string name) => window.GetVisualDescendants().OfType<Control>().Single(control => control.Name == name).IsEffectivelyVisible;
     }
 
     [Fact]
@@ -124,8 +290,17 @@ public sealed class CharacterWindowTests
         window.Width = window.MinWidth;
         window.Show();
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(page, window.GetVisualDescendants().OfType<ListBox>().Single().SelectedItem);
-        Fits<CharacterPageView>();
+        Assert.Equal(page, window.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "CharacterBox").SelectedItem);
+        foreach (var tab in Enum.GetValues<CharacterTab>())
+        {
+            page.Tab = tab;
+            Dispatcher.UIThread.RunJobs();
+            Fits<CharacterPageView>();
+        }
+
+        model.Selected = model.Everyone;
+        Dispatcher.UIThread.RunJobs();
+        Fits<EveryoneView>();
         model.Selected = model.SignIn;
         Dispatcher.UIThread.RunJobs();
         Fits<SignInView>();
@@ -136,7 +311,7 @@ public sealed class CharacterWindowTests
         third.Arrive("Tama");
         session.App.Time.Advance(15);
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal((4, page), (model.Pages.Count, window.GetVisualDescendants().OfType<ListBox>().Single().SelectedItem));
+        Assert.Equal((3, page), (model.Characters.Length, window.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "CharacterBox").SelectedItem));
         Assert.Same(page, model.Selected);
 
         window.Close();

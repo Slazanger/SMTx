@@ -4,30 +4,34 @@
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.Characters.SignInView"
              x:DataType="chars:SignInViewModel">
+  <DockPanel>
+  <Border DockPanel.Dock="Top" Classes="toolbar" Padding="12,8">
+    <TextBlock Classes="title" Text="{x:Static res:Strings.SignInTitle}" TextWrapping="Wrap" />
+  </Border>
   <ScrollViewer>
-    <StackPanel Margin="16,12" Spacing="8" MaxWidth="600" HorizontalAlignment="Left">
-      <TextBlock Text="{x:Static res:Strings.SignInTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+    <StackPanel Margin="12,10" Spacing="8" MaxWidth="600" HorizontalAlignment="Left">
       <TextBlock Text="{x:Static res:Strings.LensNoInternet}" TextWrapping="Wrap" IsVisible="{Binding !HasInternet}" />
       <StackPanel Spacing="8" IsVisible="{Binding HasInternet}">
-        <TextBlock Text="{x:Static res:Strings.SignInAbout}" TextWrapping="Wrap" Opacity="0.7" />
+        <TextBlock Text="{x:Static res:Strings.SignInAbout}" TextWrapping="Wrap" Classes="secondary" />
         <CheckBox IsChecked="{Binding Contacts}"><TextBlock Text="{x:Static res:Strings.SignInContacts}" TextWrapping="Wrap" /></CheckBox>
         <CheckBox IsChecked="{Binding Waypoints}"><TextBlock Text="{x:Static res:Strings.SignInWaypoints}" TextWrapping="Wrap" /></CheckBox>
         <CheckBox IsChecked="{Binding Structures}"><TextBlock Text="{x:Static res:Strings.SignInStructures}" TextWrapping="Wrap" /></CheckBox>
         <CheckBox IsChecked="{Binding Fleet}"><TextBlock Text="{x:Static res:Strings.SignInFleet}" TextWrapping="Wrap" /></CheckBox>
-        <TextBlock Text="{x:Static res:Strings.SignInScopesHint}" TextWrapping="Wrap" Opacity="0.7" />
+        <TextBlock Text="{x:Static res:Strings.SignInScopesHint}" TextWrapping="Wrap" Classes="secondary" />
         <WrapPanel ItemSpacing="8" LineSpacing="4">
-          <Button Name="SignInButton" Command="{Binding StartSignInCommand}" IsEnabled="{Binding CanSignIn}"><TextBlock Text="{x:Static res:Strings.SignIn}" TextWrapping="Wrap" /></Button>
-          <Button Content="{x:Static res:Strings.CancelSignIn}" Command="{Binding CancelSignInCommand}" IsVisible="{Binding IsWaiting}" />
+          <Button Classes="action" Name="SignInButton" Command="{Binding StartSignInCommand}" IsEnabled="{Binding CanSignIn}"><TextBlock Text="{x:Static res:Strings.SignIn}" TextWrapping="Wrap" /></Button>
+          <Button Classes="action" Content="{x:Static res:Strings.CancelSignIn}" Command="{Binding CancelSignInCommand}" IsVisible="{Binding IsWaiting}" />
         </WrapPanel>
-        <TextBlock Text="{x:Static res:Strings.SignInNeedsClient}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding NeedsClient}" />
+        <TextBlock Text="{x:Static res:Strings.SignInNeedsClient}" TextWrapping="Wrap" Classes="secondary" IsVisible="{Binding NeedsClient}" />
         <TextBlock Text="{x:Static res:Strings.SignInWaiting}" TextWrapping="Wrap" IsVisible="{Binding IsWaiting}" />
         <StackPanel Name="ClientPart" Spacing="8" Margin="0,12,0,0" IsVisible="{Binding AsksForClient}">
           <TextBlock Text="{x:Static res:Strings.ClientId}" TextWrapping="Wrap" />
           <TextBox Name="ClientBox" Text="{Binding Client}" AutomationProperties.Name="{x:Static res:Strings.ClientId}" />
-          <SelectableTextBlock Text="{x:Static chars:SignInViewModel.ClientHint}" TextWrapping="Wrap" Opacity="0.7" />
-          <Button Command="{Binding OpenDevelopersCommand}"><TextBlock Text="{x:Static res:Strings.OpenDevelopers}" TextWrapping="Wrap" /></Button>
+          <SelectableTextBlock Text="{x:Static chars:SignInViewModel.ClientHint}" TextWrapping="Wrap" Classes="secondary" />
+          <Button Classes="action" Command="{Binding OpenDevelopersCommand}"><TextBlock Text="{x:Static res:Strings.OpenDevelopers}" TextWrapping="Wrap" /></Button>
         </StackPanel>
       </StackPanel>
     </StackPanel>
   </ScrollViewer>
+  </DockPanel>
 </UserControl>

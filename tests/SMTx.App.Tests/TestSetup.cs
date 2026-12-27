@@ -206,7 +206,7 @@ internal sealed class TestApp
     public ShellViewModel Shell { get; }
 
     /// <summary>Everybody who has a page in the window of the characters.</summary>
-    public IReadOnlyList<CharacterItem> Characters => [.. Shell.Characters.Pages.OfType<CharacterItem>()];
+    public IReadOnlyList<CharacterItem> Characters => [.. Shell.Characters.Characters];
 
     public T Panel<T>(string id)
         where T : PanelViewModel => (T)Shell.Panels.Find(id)!.Content;

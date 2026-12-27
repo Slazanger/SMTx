@@ -85,6 +85,13 @@ public static class Icons
     public const string Fit = "M2 3 H22 V21 H2 Z M4.2 5.2 V18.8 H19.8 V5.2 Z M6 7 H11 L6 12 Z M18 17 H13 L18 12 Z";
     public const string Search = "M10 2 A8 8 0 1 1 9.99 2 Z M10 4.4 A5.6 5.6 0 1 0 10.01 4.4 Z M15.2 17 L17 15.2 L22.2 20.4 L20.4 22.2 Z";
 
+    // The sign-in and the client of a character. What is not there is crossed out or empty.
+    public const string Key = "M7 7 A5 5 0 1 1 6.99 7 Z M7 10 A2 2 0 1 0 7.01 10 Z M12 10.8 H23 V16 H20.6 V13.2 H18.4 V15 H16 V13.2 H12 Z";
+    public const string KeyOff = "M7 7 A5 5 0 1 1 6.99 7 Z M7 10 A2 2 0 1 0 7.01 10 Z M12 10.8 H23 V16 H20.6 V13.2 H18.4 V15 H16 V13.2 H12 Z M4.4 1.6 L21.4 20.8 L19.6 22.4 L2.6 3.2 Z";
+    public const string ClientRunning = "M2 3 H22 V17 H2 Z M4 5 V15 H20 V5 Z M8 19 H16 V21 H8 Z M10 6.5 L15.5 10 L10 13.5 Z";
+    public const string ClientClosed = "M2 3 H22 V17 H2 Z M4 5 V15 H20 V5 Z M8 19 H16 V21 H8 Z";
+    public const string ClientUnknown = "M2 3 H22 V17 H2 Z M4 5 V15 H20 V5 Z M8 19 H16 V21 H8 Z M7 9 H9 V11 H7 Z M11 9 H13 V11 H11 Z M15 9 H17 V11 H15 Z";
+
     // A filled disc, a pause sign, a cross and a ring.
     public const string SourceLive = "M12 2 A10 10 0 1 1 11.99 2 Z";
     public const string SourceStale = "M4 3 H10 V21 H4 Z M14 3 H20 V21 H14 Z";

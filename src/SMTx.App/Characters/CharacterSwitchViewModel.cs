@@ -143,5 +143,8 @@ internal static class CharacterText
 {
     /// <summary>Where a character is, and whether their client runs.</summary>
     public static string PlaceIn(this Character character, MapWorkspace maps) =>
-        $"{(character.System is { } system ? maps.Data[system].Name.In(maps.Language) : character.Place ?? Strings.PlaceUnknown)} · {(character.IsOnline ? Strings.Online : Strings.Offline)}";
+        $"{character.SystemIn(maps)} · {(character.IsOnline ? Strings.Online : Strings.Offline)}";
+
+    /// <summary>Only where a character is.</summary>
+    public static string SystemIn(this Character character, MapWorkspace maps) => character.System is { } system ? maps.Data[system].Name.In(maps.Language) : character.Place ?? Strings.PlaceUnknown;
 }

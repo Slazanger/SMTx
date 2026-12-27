@@ -403,6 +403,17 @@
   <Style Selector="Border.storm-gamma"><Setter Property="BorderBrush" Value="{DynamicResource StormGamma}" /></Style>
   <Style Selector="Border.storm-plasma"><Setter Property="BorderBrush" Value="{DynamicResource StormPlasma}" /></Style>
 
+  <!-- How something is doing. StatusLook.Tone sets the class. The icon and the text say it too. -->
+  <Style Selector="PathIcon.status">
+    <Setter Property="Width" Value="13" />
+    <Setter Property="Height" Value="13" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="PathIcon.status.status-good"><Setter Property="Foreground" Value="{DynamicResource StatusGood}" /></Style>
+  <Style Selector="PathIcon.status.status-attention"><Setter Property="Foreground" Value="{DynamicResource StatusAttention}" /></Style>
+  <Style Selector="PathIcon.status.status-error"><Setter Property="Foreground" Value="{DynamicResource StatusError}" /></Style>
+  <Style Selector="PathIcon.status.status-idle"><Setter Property="Foreground" Value="{DynamicResource StatusIdle}" /></Style>
+
   <!-- A link within the text of a row -->
   <Style Selector="Button.link.inline">
     <Setter Property="Padding" Value="0,1" />

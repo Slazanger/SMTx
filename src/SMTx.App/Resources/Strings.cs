@@ -2054,6 +2054,88 @@ public static class Strings
 
     public static string SystemsBySecurity => Get();
 
+    public static string FindCharacter => Get();
+
+    public static string FilterCharacters => Get();
+
+    public static string AllCharacters => Get();
+
+    public static string OtherCharacters => Get();
+
+    public static string NeedsAttention => Get();
+
+    public static string NoCharacterFits => Get();
+
+    public static string ClientRunning => Get();
+
+    public static string ClientClosed => Get();
+
+    public static string ClientUnknown => Get();
+
+    public static string EveClient => Get();
+
+    public static string SignInNoAnswer => Get();
+
+    public static string CharacterWarned => Get();
+
+    public static string TabMapAlerts => Get();
+
+    public static string TabPermissions => Get();
+
+    public static string CharacterInformation => Get();
+
+    public static string CharacterNumber => Get();
+
+    public static string LastUpdate => Get();
+
+    public static string Tracking => Get();
+
+    public static string TrackingFollowed => Get();
+
+    public static string TrackingActive => Get();
+
+    public static string TrackingNone => Get();
+
+    public static string MapTracking => Get();
+
+    public static string QuickSettings => Get();
+
+    public static string DangerRadius => Get();
+
+    public static string UseSharedWay => Get();
+
+    public static string UseSharedShip => Get();
+
+    public static string InUseNow => Get();
+
+    public static string OwnValue => Get();
+
+    public static string SwitchedOn => Get();
+
+    public static string SwitchedOff => Get();
+
+    public static string PermissionExpired => Get();
+
+    public static string PermissionUnknown => Get();
+
+    public static string PermissionsNone => Get();
+
+    public static string PermissionsCount => Get();
+
+    public static string ScopePlace => Get();
+
+    public static string ScopeContacts => Get();
+
+    public static string ScopeWaypoints => Get();
+
+    public static string ShowPlace => Get();
+
+    public static string ManagePermissions => Get();
+
+    public static string Account => Get();
+
+    public static string SignOutHint => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

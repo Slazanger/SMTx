@@ -3087,4 +3087,127 @@
   <data name="SystemsBySecurity" xml:space="preserve">
     <value>セキュリティ別のシステム</value>
   </data>
+  <data name="FindCharacter" xml:space="preserve">
+    <value>キャラクターまたは星系を検索</value>
+  </data>
+  <data name="FilterCharacters" xml:space="preserve">
+    <value>一覧に表示するキャラクター</value>
+  </data>
+  <data name="AllCharacters" xml:space="preserve">
+    <value>すべてのキャラクター</value>
+  </data>
+  <data name="OtherCharacters" xml:space="preserve">
+    <value>その他のキャラクター</value>
+  </data>
+  <data name="NeedsAttention" xml:space="preserve">
+    <value>要確認</value>
+  </data>
+  <data name="NoCharacterFits" xml:space="preserve">
+    <value>検索とフィルターに合うキャラクターがいません</value>
+  </data>
+  <data name="ClientRunning" xml:space="preserve">
+    <value>クライアント起動中</value>
+  </data>
+  <data name="ClientClosed" xml:space="preserve">
+    <value>クライアント終了</value>
+  </data>
+  <data name="ClientUnknown" xml:space="preserve">
+    <value>クライアントの状態は不明</value>
+  </data>
+  <data name="EveClient" xml:space="preserve">
+    <value>EVEクライアント</value>
+  </data>
+  <data name="SignInNoAnswer" xml:space="preserve">
+    <value>サインイン済みですが、EVEから応答がありません</value>
+  </data>
+  <data name="CharacterWarned" xml:space="preserve">
+    <value>このキャラクターについて警告がありました</value>
+  </data>
+  <data name="TabMapAlerts" xml:space="preserve">
+    <value>マップと警告</value>
+  </data>
+  <data name="TabPermissions" xml:space="preserve">
+    <value>許可</value>
+  </data>
+  <data name="CharacterInformation" xml:space="preserve">
+    <value>キャラクター情報</value>
+  </data>
+  <data name="CharacterNumber" xml:space="preserve">
+    <value>キャラクターID</value>
+  </data>
+  <data name="LastUpdate" xml:space="preserve">
+    <value>最終更新</value>
+  </data>
+  <data name="Tracking" xml:space="preserve">
+    <value>追跡</value>
+  </data>
+  <data name="TrackingFollowed" xml:space="preserve">
+    <value>マップが追っています</value>
+  </data>
+  <data name="TrackingActive" xml:space="preserve">
+    <value>アクティブ、マップは固定</value>
+  </data>
+  <data name="TrackingNone" xml:space="preserve">
+    <value>追っていません</value>
+  </data>
+  <data name="MapTracking" xml:space="preserve">
+    <value>マップでの追跡</value>
+  </data>
+  <data name="QuickSettings" xml:space="preserve">
+    <value>クイック設定</value>
+  </data>
+  <data name="DangerRadius" xml:space="preserve">
+    <value>半径(ジャンプ数)</value>
+  </data>
+  <data name="UseSharedWay" xml:space="preserve">
+    <value>全キャラクター共通のルート設定を使う</value>
+  </data>
+  <data name="UseSharedShip" xml:space="preserve">
+    <value>全キャラクター共通の艦船とスキルを使う</value>
+  </data>
+  <data name="InUseNow" xml:space="preserve">
+    <value>現在の設定</value>
+  </data>
+  <data name="OwnValue" xml:space="preserve">
+    <value>専用：{0}</value>
+  </data>
+  <data name="SwitchedOn" xml:space="preserve">
+    <value>オン</value>
+  </data>
+  <data name="SwitchedOff" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="PermissionExpired" xml:space="preserve">
+    <value>期限切れ</value>
+  </data>
+  <data name="PermissionUnknown" xml:space="preserve">
+    <value>まだ不明</value>
+  </data>
+  <data name="PermissionsNone" xml:space="preserve">
+    <value>許可はEVEへのサインインに付きます。このキャラクターはサインインしていません。</value>
+  </data>
+  <data name="PermissionsCount" xml:space="preserve">
+    <value>{1}件中{0}件許可</value>
+  </data>
+  <data name="ScopePlace" xml:space="preserve">
+    <value>キャラクターの位置</value>
+  </data>
+  <data name="ScopeContacts" xml:space="preserve">
+    <value>コンタクトとスタンディング</value>
+  </data>
+  <data name="ScopeWaypoints" xml:space="preserve">
+    <value>ゲーム内のルート</value>
+  </data>
+  <data name="ShowPlace" xml:space="preserve">
+    <value>位置を表示</value>
+  </data>
+  <data name="ManagePermissions" xml:space="preserve">
+    <value>ESIの許可を管理</value>
+  </data>
+  <data name="Account" xml:space="preserve">
+    <value>アカウント</value>
+  </data>
+  <data name="SignOutHint" xml:space="preserve">
+    <value>SMTxはここのサインインを消し、EVEに知らせます。このキャラクターの設定は残ります。</value>
+  </data>
 </root>

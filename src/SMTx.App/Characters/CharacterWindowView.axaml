@@ -5,41 +5,103 @@
              xmlns:panels="using:SMTx.App.Panels"
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.Characters.CharacterWindowView"
-             x:DataType="chars:CharacterWindowViewModel">
-  <Grid>
-    <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="2*" MaxWidth="300" />
-      <ColumnDefinition Width="3*" />
-    </Grid.ColumnDefinitions>
-    <ListBox Name="PageList" ItemsSource="{Binding Pages}" SelectedItem="{Binding Selected}" AutomationProperties.Name="{x:Static res:Strings.PanelCharacters}">
-      <ListBox.DataTemplates>
-        <DataTemplate DataType="chars:CharacterItem">
-          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
-            <Panel Width="32" Height="32">
-              <PathIcon Width="18" Height="18" Data="{x:Static panels:Icons.Characters}" IsVisible="{Binding Portrait, Converter={x:Static ObjectConverters.IsNull}}" />
-              <Image Source="{Binding Portrait, Converter={x:Static app:Converters.Image}}" />
-            </Panel>
-            <StackPanel Grid.Column="1">
-              <WrapPanel ItemSpacing="8">
+             x:DataType="chars:CharacterWindowViewModel"
+             Background="{DynamicResource GraphiteBackground}" Foreground="{DynamicResource GraphiteText}">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries><MergeResourceInclude Source="avares://SMTx.App/Characters/CharacterParts.axaml" /></ResourceDictionary.MergedDictionaries>
+      <!-- Close together, as there can be many. The icons say in a tooltip what they mean, and the page says it in words. -->
+      <DataTemplate x:Key="Row" x:DataType="chars:CharacterItem">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,4" AutomationProperties.Name="{Binding Summary}">
+          <ContentControl Width="32" Height="32" Content="{Binding}" ContentTemplate="{StaticResource Portrait}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" VerticalAlignment="Center" />
+          <StackPanel Grid.Column="1" VerticalAlignment="Center">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Classes="muted" Text="{Binding Location}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+            <PathIcon Classes="status" chars:StatusLook.Tone="Attention" Data="{Binding Source={x:Static panels:Icons.Alerts}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding HasWarning}" ToolTip.Tip="{x:Static res:Strings.CharacterWarned}" />
+            <ContentControl Content="{Binding TrackingStatus}" ContentTemplate="{StaticResource StatusIcon}" IsVisible="{Binding IsActive}" />
+            <ContentControl Content="{Binding SignInStatus}" ContentTemplate="{StaticResource StatusIcon}" />
+            <ContentControl Content="{Binding ClientStatus}" ContentTemplate="{StaticResource StatusIcon}" />
+          </StackPanel>
+        </Grid>
+      </DataTemplate>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <!-- Where the list has no room beside the page, a box above it has the characters. The code sets the class. -->
+    <Style Selector="chars|CharacterWindowView.portrait Border#Sidebar"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="chars|CharacterWindowView:not(.portrait) :is(Control).only-portrait"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="TextBox.find">
+      <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
+      <Setter Property="MinHeight" Value="30" />
+      <Setter Property="Padding" Value="8,5" />
+    </Style>
+  </UserControl.Styles>
+  <DockPanel>
+    <Border Name="Sidebar" DockPanel.Dock="Left" BorderBrush="{DynamicResource GraphiteBorder}" BorderThickness="0,0,1,0">
+      <DockPanel>
+        <Border DockPanel.Dock="Top" Classes="toolbar" Padding="8"><chars:CharacterFilterBar Name="SideFilter" /></Border>
+        <Border DockPanel.Dock="Bottom" Classes="toolbar" Padding="8" BorderThickness="0,1,0,0">
+          <StackPanel Spacing="4">
+          <Button Name="EveryoneButton" Classes="action fill" Classes.active="{Binding IsEveryone}" Command="{Binding ShowEveryoneCommand}">
+            <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.ModeCompact}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{x:Static res:Strings.AllCharacters}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
+          </Button>
+          <Button Name="AddButton" Classes="action fill" Classes.active="{Binding IsSignIn}" Command="{Binding ShowSignInCommand}">
+            <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Add}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{x:Static res:Strings.SignIn}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
+          </Button>
+          </StackPanel>
+        </Border>
+        <ScrollViewer>
+          <StackPanel>
+          <TextBlock Name="NobodyText" Classes="secondary" Margin="12,8" Text="{Binding Nobody}" TextWrapping="Wrap" IsVisible="{Binding Nobody, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <StackPanel IsVisible="{Binding SignedIn.HasItems}">
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding SignedIn.Count}" />
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding SignedIn.Name}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <ListBox Name="SignedInList" Classes="events" ItemsSource="{Binding SignedIn.Items}" SelectedItem="{Binding SignedIn.Selected}" ItemTemplate="{StaticResource Row}" AutomationProperties.Name="{Binding SignedIn.Name}" />
+          </StackPanel>
+          <StackPanel IsVisible="{Binding Others.HasItems}">
+            <Border Classes="section">
+              <DockPanel HorizontalSpacing="8">
+                <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding Others.Count}" />
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Others.Name}" TextTrimming="CharacterEllipsis" />
+              </DockPanel>
+            </Border>
+            <ListBox Name="OthersList" Classes="events" ItemsSource="{Binding Others.Items}" SelectedItem="{Binding Others.Selected}" ItemTemplate="{StaticResource Row}" AutomationProperties.Name="{Binding Others.Name}" />
+          </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
+    <Border Name="Selector" DockPanel.Dock="Top" Classes="toolbar only-portrait" Padding="8,6">
+      <DockPanel HorizontalSpacing="4">
+        <Button DockPanel.Dock="Right" Classes="action" Classes.active="{Binding IsSignIn}" Command="{Binding ShowSignInCommand}" ToolTip.Tip="{x:Static res:Strings.SignIn}" AutomationProperties.Name="{x:Static res:Strings.SignIn}">
+          <PathIcon Data="{Binding Source={x:Static panels:Icons.Add}, Converter={x:Static app:Converters.Icon}}" />
+        </Button>
+        <Button DockPanel.Dock="Right" Classes="action" Classes.active="{Binding IsEveryone}" Command="{Binding ShowEveryoneCommand}" ToolTip.Tip="{x:Static res:Strings.AllCharacters}" AutomationProperties.Name="{x:Static res:Strings.AllCharacters}">
+          <PathIcon Data="{Binding Source={x:Static panels:Icons.ModeCompact}, Converter={x:Static app:Converters.Icon}}" />
+        </Button>
+        <ComboBox Name="CharacterBox" Classes="tool" ItemsSource="{Binding Characters}" SelectedItem="{Binding SelectedCharacter}" PlaceholderText="{x:Static res:Strings.PanelCharacters}" AutomationProperties.Name="{x:Static res:Strings.PanelCharacters}">
+          <ComboBox.SelectionBoxItemTemplate><DataTemplate x:DataType="chars:CharacterItem"><TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.SelectionBoxItemTemplate>
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="chars:CharacterItem">
+              <StackPanel MaxWidth="320">
                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                <Path Data="{x:Static panels:Icons.Alerts}" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Fill="Orange" IsVisible="{Binding HasWarning}" />
-              </WrapPanel>
-              <TextBlock Text="{Binding ActiveText}" TextWrapping="Wrap" IsVisible="{Binding IsActive}" />
-              <TextBlock Text="{Binding Place}" Opacity="0.7" TextWrapping="Wrap" />
-              <TextBlock Text="{Binding SignInText}" TextWrapping="Wrap" IsVisible="{Binding IsLost}" />
-            </StackPanel>
-          </Grid>
-        </DataTemplate>
-        <DataTemplate DataType="chars:SignInViewModel">
-          <TextBlock Text="{x:Static res:Strings.SignInTitle}" TextWrapping="Wrap" />
-        </DataTemplate>
-      </ListBox.DataTemplates>
-    </ListBox>
-    <DockPanel Grid.Column="1">
-      <!-- Above every page: signing out can fail too, and then the page of the character is gone. -->
-      <SelectableTextBlock Name="SignInProblem" DockPanel.Dock="Top" Margin="16,12,16,0" Text="{Binding SignIn.Problem}" TextWrapping="Wrap" FontWeight="SemiBold"
-                           IsVisible="{Binding SignIn.Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <ContentControl Name="PageHost" Content="{Binding Selected}" />
-    </DockPanel>
-  </Grid>
+                <TextBlock Classes="secondary small" Text="{Binding Place}" TextWrapping="Wrap" />
+              </StackPanel>
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+      </DockPanel>
+    </Border>
+    <!-- Above every page: signing out can fail too, and then the page of the character is gone. -->
+    <Border DockPanel.Dock="Top" Classes="section" Padding="12,6" IsVisible="{Binding SignIn.Problem, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <SelectableTextBlock Name="SignInProblem" Text="{Binding SignIn.Problem}" TextWrapping="Wrap" FontWeight="SemiBold" />
+    </Border>
+    <ContentControl Name="PageHost" Content="{Binding Selected}" />
+  </DockPanel>
 </UserControl>

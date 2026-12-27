@@ -1,0 +1,15 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:SMTx.App"
+             xmlns:chars="using:SMTx.App.Characters"
+             xmlns:panels="using:SMTx.App.Panels"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Characters.CharacterFilterBar"
+             x:DataType="chars:CharacterWindowViewModel">
+  <StackPanel Spacing="4">
+    <TextBox Classes="find" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.FindCharacter}" AutomationProperties.Name="{x:Static res:Strings.FindCharacter}" />
+    <ComboBox Classes="tool" ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" ToolTip.Tip="{x:Static res:Strings.FilterCharacters}" AutomationProperties.Name="{x:Static res:Strings.FilterCharacters}">
+      <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding}" x:DataType="x:Object" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+    </ComboBox>
+  </StackPanel>
+</UserControl>

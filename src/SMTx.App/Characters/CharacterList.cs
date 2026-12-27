@@ -17,10 +17,11 @@ public sealed class CharacterList : IDisposable
     private readonly SettingsService _settings;
     private readonly Func<Core.Characters.Character, CharacterItem> _make;
 
-    public CharacterList(LiveData live, WorldData world, SignInService signIn, TravelService travel, OverlayService? overlays, MapWorkspace maps, Navigation navigation, SettingsService settings)
+    public CharacterList(LiveData live, WorldData world, SignInService signIn, TravelService travel, OverlayService? overlays, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions)
     {
         (_live, _world, _signIn, _overlays, _settings) = (live, world, signIn, overlays, settings);
-        _make = character => new CharacterItem(character, live, world, signIn, travel, overlays, maps, navigation, settings);
+        var choices = new CharacterChoices();
+        _make = character => new CharacterItem(character, live, world, signIn, travel, overlays, maps, navigation, settings, actions, choices);
         live.CharactersChanged += Refresh;
         signIn.Changed += Refresh;
         world.Changed += OnWorldChanged;

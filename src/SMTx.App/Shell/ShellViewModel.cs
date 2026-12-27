@@ -49,10 +49,10 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Rewind = new RewindViewModel(situation, live);
         Workspaces = new WorkspaceViewModel(settings, maps, SaveLayout, () => LayoutLoadRequested?.Invoke());
         Switch = new CharacterSwitchViewModel(live, maps, settings, navigation);
-        _characters = new CharacterList(live, world, signIn, travel, overlays, maps, navigation, settings);
-        _signIn = new SignInViewModel(signIn, settings, services);
-        Characters = new CharacterWindowViewModel(_characters, _signIn, world, travel.Routes, navigation);
         var actions = _actions = new SystemActions(maps, live, travel, navigation, settings, services, text => Notice = text);
+        _characters = new CharacterList(live, world, signIn, travel, overlays, maps, navigation, settings, actions);
+        _signIn = new SignInViewModel(signIn, settings, services);
+        Characters = new CharacterWindowViewModel(_characters, _signIn, live, world, travel.Routes, navigation, settings);
         var device = platform.Device | (overlays is null ? Capabilities.None : Capabilities.Overlays);
         Panels = new PanelSet(
             [

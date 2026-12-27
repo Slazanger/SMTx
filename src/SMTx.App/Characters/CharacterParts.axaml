@@ -1,0 +1,33 @@
+<!-- What the views of the characters share. -->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:SMTx.App"
+             xmlns:chars="using:SMTx.App.Characters"
+             xmlns:panels="using:SMTx.App.Panels">
+  <!-- Beside the name, which says it all, so it has no text of its own. The icon keeps the place until the picture is there. -->
+  <DataTemplate x:Key="Portrait" x:DataType="chars:CharacterItem">
+    <Border CornerRadius="4" ClipToBounds="True" Background="{DynamicResource GraphiteElevated}">
+      <Panel>
+        <PathIcon Width="16" Height="16" Foreground="{DynamicResource GraphiteMutedText}" Data="{Binding Source={x:Static panels:Icons.Characters}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding Portrait, Converter={x:Static ObjectConverters.IsNull}}" />
+        <Image Source="{Binding Portrait, Converter={x:Static app:Converters.Image}}" RenderOptions.BitmapInterpolationMode="HighQuality" />
+      </Panel>
+    </Border>
+  </DataTemplate>
+  <DataTemplate x:Key="StatusIcon" x:DataType="chars:Status">
+    <PathIcon Classes="status" chars:StatusLook.Tone="{Binding Tone}" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}" ToolTip.Tip="{Binding Text}" AutomationProperties.Name="{Binding Text}" />
+  </DataTemplate>
+  <DataTemplate x:Key="StatusText" x:DataType="chars:Status">
+    <DockPanel HorizontalSpacing="6">
+      <PathIcon Classes="status" chars:StatusLook.Tone="{Binding Tone}" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}" />
+      <TextBlock Classes="small" Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+    </DockPanel>
+  </DataTemplate>
+  <DataTemplate x:Key="StatusBadge" x:DataType="chars:Status">
+    <Border Classes="badge">
+      <DockPanel HorizontalSpacing="6">
+        <PathIcon Classes="status" chars:StatusLook.Tone="{Binding Tone}" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}" />
+        <TextBlock Classes="small" Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
+      </DockPanel>
+    </Border>
+  </DataTemplate>
+</ResourceDictionary>

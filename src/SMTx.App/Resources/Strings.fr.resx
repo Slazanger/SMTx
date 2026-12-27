@@ -3087,4 +3087,127 @@
   <data name="SystemsBySecurity" xml:space="preserve">
     <value>Systèmes par sécurité</value>
   </data>
+  <data name="FindCharacter" xml:space="preserve">
+    <value>Trouver un personnage ou un système</value>
+  </data>
+  <data name="FilterCharacters" xml:space="preserve">
+    <value>Quels personnages lister</value>
+  </data>
+  <data name="AllCharacters" xml:space="preserve">
+    <value>Tous les personnages</value>
+  </data>
+  <data name="OtherCharacters" xml:space="preserve">
+    <value>Autres personnages</value>
+  </data>
+  <data name="NeedsAttention" xml:space="preserve">
+    <value>Demande votre attention</value>
+  </data>
+  <data name="NoCharacterFits" xml:space="preserve">
+    <value>Aucun personnage ne correspond à la recherche et au filtre</value>
+  </data>
+  <data name="ClientRunning" xml:space="preserve">
+    <value>Client lancé</value>
+  </data>
+  <data name="ClientClosed" xml:space="preserve">
+    <value>Client fermé</value>
+  </data>
+  <data name="ClientUnknown" xml:space="preserve">
+    <value>Client inconnu</value>
+  </data>
+  <data name="EveClient" xml:space="preserve">
+    <value>Client EVE</value>
+  </data>
+  <data name="SignInNoAnswer" xml:space="preserve">
+    <value>Connecté, mais EVE ne répond pas</value>
+  </data>
+  <data name="CharacterWarned" xml:space="preserve">
+    <value>Une alerte concernait ce personnage</value>
+  </data>
+  <data name="TabMapAlerts" xml:space="preserve">
+    <value>Carte et alertes</value>
+  </data>
+  <data name="TabPermissions" xml:space="preserve">
+    <value>Autorisations</value>
+  </data>
+  <data name="CharacterInformation" xml:space="preserve">
+    <value>Personnage</value>
+  </data>
+  <data name="CharacterNumber" xml:space="preserve">
+    <value>ID du personnage</value>
+  </data>
+  <data name="LastUpdate" xml:space="preserve">
+    <value>Dernière mise à jour</value>
+  </data>
+  <data name="Tracking" xml:space="preserve">
+    <value>Suivi</value>
+  </data>
+  <data name="TrackingFollowed" xml:space="preserve">
+    <value>La carte suit</value>
+  </data>
+  <data name="TrackingActive" xml:space="preserve">
+    <value>Actif, la carte ne bouge pas</value>
+  </data>
+  <data name="TrackingNone" xml:space="preserve">
+    <value>Non suivi</value>
+  </data>
+  <data name="MapTracking" xml:space="preserve">
+    <value>Suivi sur la carte</value>
+  </data>
+  <data name="QuickSettings" xml:space="preserve">
+    <value>Réglages rapides</value>
+  </data>
+  <data name="DangerRadius" xml:space="preserve">
+    <value>Rayon en sauts</value>
+  </data>
+  <data name="UseSharedWay" xml:space="preserve">
+    <value>Utiliser les options d’itinéraire communes</value>
+  </data>
+  <data name="UseSharedShip" xml:space="preserve">
+    <value>Utiliser le vaisseau et le niveau communs</value>
+  </data>
+  <data name="InUseNow" xml:space="preserve">
+    <value>Utilisé actuellement</value>
+  </data>
+  <data name="OwnValue" xml:space="preserve">
+    <value>Propre : {0}</value>
+  </data>
+  <data name="SwitchedOn" xml:space="preserve">
+    <value>Activé</value>
+  </data>
+  <data name="SwitchedOff" xml:space="preserve">
+    <value>Désactivé</value>
+  </data>
+  <data name="PermissionExpired" xml:space="preserve">
+    <value>Expiré</value>
+  </data>
+  <data name="PermissionUnknown" xml:space="preserve">
+    <value>Pas encore connu</value>
+  </data>
+  <data name="PermissionsNone" xml:space="preserve">
+    <value>Les autorisations dépendent d’une connexion à EVE. Ce personnage n’est pas connecté.</value>
+  </data>
+  <data name="PermissionsCount" xml:space="preserve">
+    <value>{0} sur {1} accordées</value>
+  </data>
+  <data name="ScopePlace" xml:space="preserve">
+    <value>Position du personnage</value>
+  </data>
+  <data name="ScopeContacts" xml:space="preserve">
+    <value>Contacts et réputations</value>
+  </data>
+  <data name="ScopeWaypoints" xml:space="preserve">
+    <value>Itinéraires en jeu</value>
+  </data>
+  <data name="ShowPlace" xml:space="preserve">
+    <value>Montrer la position</value>
+  </data>
+  <data name="ManagePermissions" xml:space="preserve">
+    <value>Gérer les autorisations ESI</value>
+  </data>
+  <data name="Account" xml:space="preserve">
+    <value>Compte</value>
+  </data>
+  <data name="SignOutHint" xml:space="preserve">
+    <value>SMTx oublie la connexion ici et prévient EVE. Vos choix pour ce personnage sont conservés.</value>
+  </data>
 </root>
