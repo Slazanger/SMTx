@@ -86,7 +86,7 @@ public sealed class ClientLogReader : IDisposable
             try
             {
                 bool old = file.IsOld;
-                if (Read(file, now, entries) && file.Header is { } read)
+                if (Read(file, now, entries) && file.Header is { Listener.Length: > 0 } read)
                 {
                     active.Add(new LogActivity(read.Listener, file.Character, old && file.LastWritten < now ? file.LastWritten : now));
                 }
@@ -143,7 +143,7 @@ public sealed class ClientLogReader : IDisposable
         _files.Clear();
     }
 
-    private bool Wants(LogHeader header, bool chat) => !chat || header.IsLocal || _wantsChannel(header.Channel);
+    private bool Wants(LogHeader header, bool chat) => header.Listener.Length > 0 && (!chat || header.IsLocal || _wantsChannel(header.Channel));
 
     private bool NeedsListing(DateTimeOffset now)
     {
@@ -248,7 +248,7 @@ public sealed class ClientLogReader : IDisposable
             {
                 ReadChat(line, file.Header);
             }
-            else if (LogLines.Game(line) is { } game)
+            else if (file.Header.Listener.Length > 0 && LogLines.Game(line) is { } game)
             {
                 file.LastWritten = game.Time;
                 entries.Add(new GameLine(file.Header.Listener, file.Character, When(game.Time), file.IsOld, game.Kind, game.Text, game.Incoming));

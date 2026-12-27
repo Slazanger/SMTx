@@ -13,7 +13,8 @@ internal sealed record LogHeader(string Channel, string Listener, bool IsLocal)
 {
     /// <summary>
     /// Reads the header. Clients in other languages translate the labels, so where there is no "Listener:" their order counts: the ID and
-    /// name of the channel, then the listener, or the listener first in a game log.
+    /// name of the channel, then the listener, or the listener first in a game log. Null if it names nobody: EVE also writes a game log before a character is chosen.
+    /// Its first field is the time the client started, which a colon tells from a name.
     /// </summary>
     public static LogHeader? Read(IEnumerable<string> lines, bool chat)
     {
@@ -29,7 +30,7 @@ internal sealed record LogHeader(string Channel, string Listener, bool IsLocal)
 
         int listener = fields.FindIndex(field => field.Label == "Listener");
         listener = listener >= 0 ? listener : chat ? 2 : 0;
-        if (listener >= fields.Count || fields[listener].Value.Length == 0)
+        if (listener >= fields.Count || fields[listener].Value.Length == 0 || fields[listener].Value.Contains(':'))
         {
             return null;
         }

@@ -130,6 +130,26 @@ public sealed class ClientLogReaderTests : IDisposable
         Assert.Equal(_time.GetUtcNow(), Assert.Single(_reader.Poll().Active).Time);
     }
 
+    [Theory]
+    [InlineData("Session Started")]
+    [InlineData("Sitzung gestartet")]
+    public void A_game_log_from_before_a_character_is_chosen_is_left_alone(string label)
+    {
+        string line = new('-', 60), started = $"{_time.GetUtcNow():yyyy.MM.dd HH:mm:ss}";
+        string path = Path.Combine(_logs.Game, $"{_time.GetUtcNow():yyyyMMdd_HHmmss}.txt");
+        File.WriteAllText(path, $"{line}\r\n  Gamelog\r\n  {label}: {started}\r\n{line}\r\n[ {started} ] (question) Quit?\r\n");
+        using var game = _logs.Play();
+        for (int i = 0; i < 2; i++)
+        {
+            var news = _reader.Poll();
+            Assert.Empty(news.Entries);
+            Assert.DoesNotContain(news.Active, active => active.Listener != FakeLogs.Pilot);
+            Assert.Equal(1, news.Following);
+            File.AppendAllText(path, $"[ {started} ] (question) Quit?\r\n");
+            _time.Advance(60);
+        }
+    }
+
     [Fact]
     public void Another_login_replaces_the_earlier_file()
     {

@@ -26,7 +26,7 @@ Read from SMT at commit `8eebc98` (version 1.50). Line numbers refer to that com
 
 - EVE holds its logs open, and Windows does not refresh the directory entry while it does. `FileSystemWatcher` and directory listings
   miss lines. SMT asks each file for its length every 250 ms (`EveManager.cs:2686`). `LogTail.cs` and its tests are worth porting closely.
-- Chat logs are UTF-16, game logs UTF-8. The header names the listening character.
+- Chat logs are UTF-16, game logs UTF-8. The header names the listening character. A game log from before a character is chosen has no name in it and no ID in its file name.
 - Location comes from "Channel changed to Local" lines in the Local log. This was chosen over ESI because ESI's location endpoint had
   long outages. On start, SMT searches back through the log for the newest such line.
 - That text is English. Other client languages need checking.
