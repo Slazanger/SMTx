@@ -3210,4 +3210,97 @@
   <data name="SignOutHint" xml:space="preserve">
     <value>SMTx забудет вход здесь и сообщит об этом EVE. Настройки этого персонажа останутся.</value>
   </data>
+  <data name="EventCountOf" xml:space="preserve">
+    <value>Событий: {0} из {1}</value>
+  </data>
+  <data name="NewEvents" xml:space="preserve">
+    <value>Новых событий: {0}</value>
+  </data>
+  <data name="LogSystem" xml:space="preserve">
+    <value>Система</value>
+  </data>
+  <data name="LogMarket" xml:space="preserve">
+    <value>Рынок</value>
+  </data>
+  <data name="LogCombat" xml:space="preserve">
+    <value>Бой</value>
+  </data>
+  <data name="LogNavigation" xml:space="preserve">
+    <value>Навигация</value>
+  </data>
+  <data name="LogWarning" xml:space="preserve">
+    <value>Внимание</value>
+  </data>
+  <data name="LogOther" xml:space="preserve">
+    <value>Прочее</value>
+  </data>
+  <data name="LogDetailed" xml:space="preserve">
+    <value>Подробно</value>
+  </data>
+  <data name="LogKind" xml:space="preserve">
+    <value>В журнале EVE: {0}</value>
+  </data>
+  <data name="LogRepeats" xml:space="preserve">
+    <value>Повторов: {0}</value>
+  </data>
+  <data name="SearchEvents" xml:space="preserve">
+    <value>Поиск событий</value>
+  </data>
+  <data name="GameLogAllHidden" xml:space="preserve">
+    <value>События есть, но фильтры и настройки скрывают их все.</value>
+  </data>
+  <data name="GroupRepeated" xml:space="preserve">
+    <value>Объединять повторяющиеся сообщения</value>
+  </data>
+  <data name="GroupSeconds" xml:space="preserve">
+    <value>За сколько секунд сообщение считается повтором</value>
+  </data>
+  <data name="GroupAll" xml:space="preserve">
+    <value>Объединять также бой, предупреждения и все остальные события</value>
+  </data>
+  <data name="HideRoutine" xml:space="preserve">
+    <value>Скрывать обычные сообщения</value>
+  </data>
+  <data name="HideRoutineHint" xml:space="preserve">
+    <value>Например, вход в каналы и выход из игры</value>
+  </data>
+  <data name="FollowNewest" xml:space="preserve">
+    <value>Следить за новыми</value>
+  </data>
+  <data name="FollowNewestHint" xml:space="preserve">
+    <value>Оставаться у самого нового события. Пока вы читаете ниже, список ждёт.</value>
+  </data>
+  <data name="TimesShown" xml:space="preserve">
+    <value>Время</value>
+  </data>
+  <data name="TimeLocal" xml:space="preserve">
+    <value>Местное время</value>
+  </data>
+  <data name="TimeEve" xml:space="preserve">
+    <value>Время EVE</value>
+  </data>
+  <data name="ClearLog" xml:space="preserve">
+    <value>Очистить журнал</value>
+  </data>
+  <data name="ClearLogHint" xml:space="preserve">
+    <value>Очищает этот список. Файлы журналов EVE остаются.</value>
+  </data>
+  <data name="CopyMessage" xml:space="preserve">
+    <value>Копировать сообщение</value>
+  </data>
+  <data name="CopyWithTime" xml:space="preserve">
+    <value>Копировать со временем и персонажем</value>
+  </data>
+  <data name="OnlyNamed" xml:space="preserve">
+    <value>Только {0}</value>
+  </data>
+  <data name="HideSimilar" xml:space="preserve">
+    <value>Скрыть похожие сообщения</value>
+  </data>
+  <data name="HideSimilarHint" xml:space="preserve">
+    <value>Тот же текст с любыми числами, пока SMTx не закрыт</value>
+  </data>
+  <data name="ShowHidden" xml:space="preserve">
+    <value>Снова показать скрытые сообщения</value>
+  </data>
 </root>

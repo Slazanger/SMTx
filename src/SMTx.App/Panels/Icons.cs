@@ -41,10 +41,14 @@ public static class Icons
     public const string Message = "M3 3 H21 V16 H12 L7 21 V16 H3 Z M7 6.5 V8.3 H17 V6.5 Z M7 10.5 V12.3 H14 V10.5 Z";
     public const string Clear = "M2 12.5 L4.8 9.7 L9.5 14.4 L19.2 4.7 L22 7.5 L9.5 20 Z";
 
+    /// <summary>A price tag.</summary>
+    public const string Market = "M2 3 H11.5 L22 13.5 L13.5 22 L2 10.5 Z M6.5 5.5 A2 2 0 1 0 6.51 5.5 Z";
+
     // What the toolbar and the rows of a list of events do.
     public const string ModeCompact = "M2 4 H22 V6 H2 Z M2 9 H22 V11 H2 Z M2 14 H22 V16 H2 Z M2 19 H22 V21 H2 Z";
     public const string ModeFeed = "M2 3 H22 V11 H2 Z M4 5 V9 H20 V5 Z M2 13 H22 V21 H2 Z M4 15 V19 H20 V15 Z";
     public const string ModeGrouped = "M2 3 H22 V6 H2 Z M7 8 H22 V10 H7 Z M2 13 H22 V16 H2 Z M7 18 H22 V20 H7 Z";
+    public const string Newest = "M4 2 H20 V4.5 H4 Z M12 6.5 L19 14 H14 V22 H10 V14 H5 Z";
     public const string NearestFirst = "M5 3 H7.5 V16 H11 L6.2 21.5 L1.5 16 H5 Z M13 4 H16 V6 H13 Z M13 9 H18.5 V11 H13 Z M13 14 H22 V16 H13 Z";
     public const string Quiet = "M3 3 H21 V16 H12 L7 21 V16 H3 Z M7 8.5 V10.5 H17 V8.5 Z";
     public const string Filter = "M2 3 H22 L14.5 12.5 V21 L9.5 18 V12.5 Z";

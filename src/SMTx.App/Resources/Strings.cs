@@ -2136,6 +2136,68 @@ public static class Strings
 
     public static string SignOutHint => Get();
 
+    public static string EventCountOf => Get();
+
+    public static string NewEvents => Get();
+
+    public static string LogSystem => Get();
+
+    public static string LogMarket => Get();
+
+    public static string LogCombat => Get();
+
+    public static string LogNavigation => Get();
+
+    public static string LogWarning => Get();
+
+    public static string LogOther => Get();
+
+    public static string LogDetailed => Get();
+
+    public static string LogKind => Get();
+
+    public static string LogRepeats => Get();
+
+    public static string SearchEvents => Get();
+
+    public static string GameLogAllHidden => Get();
+
+    public static string GroupRepeated => Get();
+
+    public static string GroupSeconds => Get();
+
+    public static string GroupAll => Get();
+
+    public static string HideRoutine => Get();
+
+    public static string HideRoutineHint => Get();
+
+    public static string FollowNewest => Get();
+
+    public static string FollowNewestHint => Get();
+
+    public static string TimesShown => Get();
+
+    public static string TimeLocal => Get();
+
+    public static string TimeEve => Get();
+
+    public static string ClearLog => Get();
+
+    public static string ClearLogHint => Get();
+
+    public static string CopyMessage => Get();
+
+    public static string CopyWithTime => Get();
+
+    public static string OnlyNamed => Get();
+
+    public static string HideSimilar => Get();
+
+    public static string HideSimilarHint => Get();
+
+    public static string ShowHidden => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

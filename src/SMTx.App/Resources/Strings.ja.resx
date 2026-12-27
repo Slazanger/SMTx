@@ -3210,4 +3210,97 @@
   <data name="SignOutHint" xml:space="preserve">
     <value>SMTxはここのサインインを消し、EVEに知らせます。このキャラクターの設定は残ります。</value>
   </data>
+  <data name="EventCountOf" xml:space="preserve">
+    <value>イベント: {1}件中{0}件</value>
+  </data>
+  <data name="NewEvents" xml:space="preserve">
+    <value>新しいイベント: {0}</value>
+  </data>
+  <data name="LogSystem" xml:space="preserve">
+    <value>システム</value>
+  </data>
+  <data name="LogMarket" xml:space="preserve">
+    <value>マーケット</value>
+  </data>
+  <data name="LogCombat" xml:space="preserve">
+    <value>戦闘</value>
+  </data>
+  <data name="LogNavigation" xml:space="preserve">
+    <value>航行</value>
+  </data>
+  <data name="LogWarning" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="LogOther" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="LogDetailed" xml:space="preserve">
+    <value>詳細</value>
+  </data>
+  <data name="LogKind" xml:space="preserve">
+    <value>EVEのログでの種類: {0}</value>
+  </data>
+  <data name="LogRepeats" xml:space="preserve">
+    <value>回数: {0}</value>
+  </data>
+  <data name="SearchEvents" xml:space="preserve">
+    <value>イベントを検索</value>
+  </data>
+  <data name="GameLogAllHidden" xml:space="preserve">
+    <value>イベントはありますが、フィルターと設定ですべて隠れています。</value>
+  </data>
+  <data name="GroupRepeated" xml:space="preserve">
+    <value>繰り返しのメッセージをまとめる</value>
+  </data>
+  <data name="GroupSeconds" xml:space="preserve">
+    <value>繰り返しとみなす秒数</value>
+  </data>
+  <data name="GroupAll" xml:space="preserve">
+    <value>戦闘、警告、その他のイベントもまとめる</value>
+  </data>
+  <data name="HideRoutine" xml:space="preserve">
+    <value>定型メッセージを隠す</value>
+  </data>
+  <data name="HideRoutineHint" xml:space="preserve">
+    <value>チャンネルへの参加やゲームの終了など</value>
+  </data>
+  <data name="FollowNewest" xml:space="preserve">
+    <value>最新を追う</value>
+  </data>
+  <data name="FollowNewestHint" xml:space="preserve">
+    <value>最新のイベントを表示し続けます。下の方を読んでいる間は、リストは動きません。</value>
+  </data>
+  <data name="TimesShown" xml:space="preserve">
+    <value>時刻</value>
+  </data>
+  <data name="TimeLocal" xml:space="preserve">
+    <value>現地時間</value>
+  </data>
+  <data name="TimeEve" xml:space="preserve">
+    <value>EVE時間</value>
+  </data>
+  <data name="ClearLog" xml:space="preserve">
+    <value>ログを消去</value>
+  </data>
+  <data name="ClearLogHint" xml:space="preserve">
+    <value>このリストを空にします。EVEのログファイルは残ります。</value>
+  </data>
+  <data name="CopyMessage" xml:space="preserve">
+    <value>メッセージをコピー</value>
+  </data>
+  <data name="CopyWithTime" xml:space="preserve">
+    <value>時刻とキャラクター付きでコピー</value>
+  </data>
+  <data name="OnlyNamed" xml:space="preserve">
+    <value>{0}のみ</value>
+  </data>
+  <data name="HideSimilar" xml:space="preserve">
+    <value>似たメッセージを隠す</value>
+  </data>
+  <data name="HideSimilarHint" xml:space="preserve">
+    <value>数字だけが違う同じ文を、SMTxを閉じるまで隠します</value>
+  </data>
+  <data name="ShowHidden" xml:space="preserve">
+    <value>隠したメッセージを再び表示</value>
+  </data>
 </root>

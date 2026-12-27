@@ -62,6 +62,12 @@ internal static class FakeSession
                 case 3:
                     game.Event("notify", "Your cloak deactivates due to proximity to a nearby Stargate.");
                     break;
+                case 5 or 6:
+                    game.Event("hint", "Attempting to join a channel");
+                    break;
+                case 7:
+                    game.Event("warning", "The price you have chosen is 682.89% above regional average.");
+                    break;
                 case 8 or 9:
                     game.Event("combat", "<color=0xffcc0000><b>57</b> <color=0x77ffffff><font size=10>from</font> <b><color=0xffffffff>Example Hostile</b><font size=10><color=0x77ffffff> - Hits");
                     break;

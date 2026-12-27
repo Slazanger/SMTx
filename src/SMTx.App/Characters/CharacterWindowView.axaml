@@ -32,11 +32,6 @@
     <!-- Where the list has no room beside the page, a box above it has the characters. The code sets the class. -->
     <Style Selector="chars|CharacterWindowView.portrait Border#Sidebar"><Setter Property="IsVisible" Value="False" /></Style>
     <Style Selector="chars|CharacterWindowView:not(.portrait) :is(Control).only-portrait"><Setter Property="IsVisible" Value="False" /></Style>
-    <Style Selector="TextBox.find">
-      <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
-      <Setter Property="MinHeight" Value="30" />
-      <Setter Property="Padding" Value="8,5" />
-    </Style>
   </UserControl.Styles>
   <DockPanel>
     <Border Name="Sidebar" DockPanel.Dock="Left" BorderBrush="{DynamicResource GraphiteBorder}" BorderThickness="0,0,1,0">

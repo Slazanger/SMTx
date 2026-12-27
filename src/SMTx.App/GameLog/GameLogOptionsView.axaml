@@ -7,6 +7,12 @@
   <ScrollViewer>
     <StackPanel Margin="12" Spacing="10">
       <CheckBox Name="CombatBox" IsChecked="{Binding ShowCombat}"><TextBlock Text="{x:Static res:Strings.ShowCombat}" TextWrapping="Wrap" /></CheckBox>
+      <CheckBox Name="GroupBox" IsChecked="{Binding Group}"><TextBlock Text="{x:Static res:Strings.GroupRepeated}" TextWrapping="Wrap" /></CheckBox>
+      <StackPanel Margin="28,0,0,0" Spacing="6" IsEnabled="{Binding Group}">
+        <TextBlock Text="{x:Static res:Strings.GroupSeconds}" TextWrapping="Wrap" />
+        <NumericUpDown Name="SecondsBox" Value="{Binding GroupSeconds}" Minimum="1" Maximum="600" Increment="5" FormatString="0" HorizontalAlignment="Left" MinWidth="140" AutomationProperties.Name="{x:Static res:Strings.GroupSeconds}" />
+        <CheckBox Name="GroupAllBox" IsChecked="{Binding GroupAll}"><TextBlock Text="{x:Static res:Strings.GroupAll}" TextWrapping="Wrap" /></CheckBox>
+      </StackPanel>
     </StackPanel>
   </ScrollViewer>
 </UserControl>

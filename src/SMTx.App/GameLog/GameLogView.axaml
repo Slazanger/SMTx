@@ -1,31 +1,234 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<events:EventPanelView xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:events="using:SMTx.App.Events"
              xmlns:log="using:SMTx.App.GameLog"
+             xmlns:app="using:SMTx.App"
+             xmlns:chars="using:SMTx.App.Characters"
              xmlns:panels="using:SMTx.App.Panels"
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.GameLog.GameLogView"
              x:DataType="log:GameLogViewModel">
+  <UserControl.Resources>
+    <!-- How often a message came, under it. A click on the row opens the group. -->
+    <DataTemplate x:Key="Repeats" x:DataType="log:GameLogRow">
+      <DockPanel HorizontalSpacing="6">
+        <Panel DockPanel.Dock="Left" VerticalAlignment="Center">
+          <PathIcon Classes="chevron" Data="{Binding Source={x:Static panels:Icons.Collapse}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding IsExpanded}" />
+          <PathIcon Classes="chevron" Data="{Binding Source={x:Static panels:Icons.Expand}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding !IsExpanded}" />
+        </Panel>
+        <TextBlock Classes="secondary small" Text="{Binding Repeats}" TextWrapping="Wrap" />
+      </DockPanel>
+    </DataTemplate>
+
+    <!-- When, who and what kind, and the message below -->
+    <DataTemplate x:Key="CompactRow" x:DataType="log:GameLogRow">
+      <DockPanel Classes="event-row" Classes.part="{Binding IsPart}" HorizontalSpacing="8">
+        <PathIcon DockPanel.Dock="Left" Classes="event" log:GameLogLook.Category="{Binding Newest.Category}" VerticalAlignment="Top" Margin="0,2,0,0" AutomationProperties.Name="{Binding Newest.CategoryName}" />
+        <StackPanel Spacing="2">
+          <WrapPanel ItemSpacing="8" LineSpacing="2">
+            <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding Newest.Time}" />
+            <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Newest.Character}" TextTrimming="CharacterEllipsis" />
+            <ContentControl Classes="badge not-tiny" log:GameLogLook.Category="{Binding Newest.Category}" Content="{Binding Newest.CategoryName}" />
+          </WrapPanel>
+          <log:GameLogText TextWrapping="Wrap" ValueBrush="{DynamicResource EventHostile}" Classes.important="{Binding Newest.IsImportant}" Words="{Binding Newest.Words}" MaxLines="3" TextTrimming="CharacterEllipsis" />
+          <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Repeats}" IsVisible="{Binding IsGroup}" />
+        </StackPanel>
+      </DockPanel>
+    </DataTemplate>
+
+    <!-- The same in columns. The code gives them their width, so that they are in line without measuring every row. -->
+    <DataTemplate x:Key="ColumnRow" x:DataType="log:GameLogRow">
+      <Grid Classes="event-row" Classes.part="{Binding IsPart}" ColumnDefinitions="Auto,Auto,Auto,Auto,*" ColumnSpacing="8">
+        <PathIcon Classes="event" log:GameLogLook.Category="{Binding Newest.Category}" VerticalAlignment="Top" Margin="0,2,0,0" AutomationProperties.Name="{Binding Newest.CategoryName}" />
+        <TextBlock Grid.Column="1" Classes="muted" Margin="0,2,0,0" Width="{Binding $parent[log:GameLogView].TimeWidth}" Text="{Binding Newest.Time}" />
+        <TextBlock Grid.Column="2" Classes="secondary small" Margin="0,2,0,0" FontWeight="SemiBold" Width="{Binding $parent[log:GameLogView].NameWidth}" Text="{Binding Newest.Character}" TextTrimming="CharacterEllipsis" />
+        <Panel Grid.Column="3" Width="{Binding $parent[log:GameLogView].CategoryWidth}">
+          <ContentControl Classes="badge" VerticalAlignment="Top" log:GameLogLook.Category="{Binding Newest.Category}" Content="{Binding Newest.CategoryName}" />
+        </Panel>
+        <StackPanel Grid.Column="4" Spacing="2">
+          <log:GameLogText TextWrapping="Wrap" ValueBrush="{DynamicResource EventHostile}" Classes.important="{Binding Newest.IsImportant}" Words="{Binding Newest.Words}" MaxLines="3" TextTrimming="CharacterEllipsis" />
+          <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Repeats}" IsVisible="{Binding IsGroup}" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+
+    <!-- Everything about it -->
+    <DataTemplate x:Key="DetailedRow" x:DataType="log:GameLogRow">
+      <Border Classes="edge" Classes.part="{Binding IsPart}" log:GameLogLook.Category="{Binding Newest.Category}">
+        <StackPanel Spacing="4">
+          <WrapPanel ItemSpacing="8" LineSpacing="3">
+            <PathIcon Classes="event" log:GameLogLook.Category="{Binding Newest.Category}" VerticalAlignment="Center" AutomationProperties.Name="{Binding Newest.CategoryName}" />
+            <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding Newest.FullTime}" />
+            <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Newest.Character}" TextWrapping="Wrap" />
+            <ContentControl Classes="badge" log:GameLogLook.Category="{Binding Newest.Category}" Content="{Binding Newest.CategoryName}" />
+          </WrapPanel>
+          <log:GameLogText TextWrapping="Wrap" ValueBrush="{DynamicResource EventHostile}" Classes.important="{Binding Newest.IsImportant}" Words="{Binding Newest.Words}" />
+          <TextBlock Classes="muted" Text="{Binding Newest.Kind}" TextWrapping="Wrap" />
+          <ContentControl Content="{Binding}" ContentTemplate="{StaticResource Repeats}" IsVisible="{Binding IsGroup}" />
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+
+    <!-- The selected one. Its text can be selected too, and is never cut off. -->
+    <DataTemplate x:Key="Selected" x:DataType="log:GameLogRow">
+      <StackPanel Spacing="4">
+        <WrapPanel ItemSpacing="8" LineSpacing="3">
+          <TextBlock Classes="small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Newest.Character}" TextWrapping="Wrap" />
+          <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding Newest.FullTime}" />
+          <ContentControl Classes="badge" log:GameLogLook.Category="{Binding Newest.Category}" Content="{Binding Newest.CategoryName}" />
+          <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding Newest.Kind}" />
+        </WrapPanel>
+        <SelectableTextBlock Name="FullText" Text="{Binding Newest.Text}" TextWrapping="Wrap" />
+        <TextBlock Classes="muted" Text="{Binding Repeats}" TextWrapping="Wrap" IsVisible="{Binding IsGroup}" />
+      </StackPanel>
+    </DataTemplate>
+
+    <MenuFlyout x:Key="EventMenu" FlyoutPresenterClasses="graphite">
+      <MenuItem Header="{x:Static res:Strings.CopyMessage}" Icon="{x:Static panels:Icons.Copy}" Command="{Binding CopyCommand}" />
+      <MenuItem Header="{x:Static res:Strings.CopyWithTime}" Icon="{x:Static panels:Icons.Clock}" Command="{Binding CopyWithTimeCommand}" />
+      <Separator />
+      <MenuItem Header="{Binding OnlyCharacterText}" Icon="{x:Static panels:Icons.Characters}" Command="{Binding OnlyCharacterCommand}" />
+      <MenuItem Header="{Binding OnlyCategoryText}" Icon="{x:Static panels:Icons.Filter}" Command="{Binding OnlyCategoryCommand}" />
+      <MenuItem Header="{x:Static res:Strings.HideSimilar}" Icon="{x:Static panels:Icons.Avoid}" Command="{Binding HideSimilarCommand}" ToolTip.Tip="{x:Static res:Strings.HideSimilarHint}" />
+    </MenuFlyout>
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+    <Style Selector=":is(Panel).event-row"><Setter Property="Margin" Value="0,5" /></Style>
+    <Style Selector=":is(Panel).event-row.part"><Setter Property="Margin" Value="20,5,0,5" /></Style>
+    <Style Selector="Border.edge.part"><Setter Property="Margin" Value="20,0,0,0" /></Style>
+    <Style Selector="PathIcon.chevron">
+      <Setter Property="Width" Value="10" />
+      <Setter Property="Height" Value="10" />
+      <Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" />
+    </Style>
+    <!-- It is styled as the TextBlock that it is -->
+    <Style Selector="TextBlock.important"><Setter Property="FontWeight" Value="Bold" /></Style>
+    <Style Selector="ListBox.events"><Setter Property="ItemTemplate" Value="{StaticResource CompactRow}" /></Style>
+    <Style Selector="log|GameLogView.wide ListBox.events"><Setter Property="ItemTemplate" Value="{StaticResource ColumnRow}" /></Style>
+    <Style Selector="log|GameLogView ListBox.events.detailed"><Setter Property="ItemTemplate" Value="{StaticResource DetailedRow}" /></Style>
+    <Style Selector="ListBox.events.detailed > ListBoxItem"><Setter Property="Padding" Value="0" /></Style>
+    <Style Selector="ListBox.events > ListBoxItem" x:DataType="log:GameLogRow"><Setter Property="AutomationProperties.Name" Value="{Binding Summary}" /></Style>
+    <Style Selector="ToggleButton.tool TextBlock"><Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" /></Style>
+  </UserControl.Styles>
+
   <DockPanel>
-    <DockPanel DockPanel.Dock="Top" Margin="8,4,4,4">
-      <panels:OptionsButton DockPanel.Dock="Right" Command="{Binding OpenOptionsCommand}" />
-      <Button Content="{x:Static res:Strings.ClearList}" Command="{Binding ClearCommand}" HorizontalAlignment="Left" />
-    </DockPanel>
+    <Border Name="Header" DockPanel.Dock="Top" Classes="section">
+      <DockPanel HorizontalSpacing="8">
+        <TextBlock Name="CountText" DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding Count}" />
+        <PathIcon Name="StatusSign" DockPanel.Dock="Left" Classes="status" chars:StatusLook.Tone="{Binding StatusTone}" Data="{Binding StatusIcon, Converter={x:Static app:Converters.Icon}}" ToolTip.Tip="{Binding Status}" AutomationProperties.Name="{Binding Status}" />
+        <TextBlock DockPanel.Dock="Left" Classes="roomy small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.PanelGameLog}" />
+        <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding Status}" TextTrimming="CharacterEllipsis" />
+      </DockPanel>
+    </Border>
+
+    <Border Name="Toolbar" DockPanel.Dock="Top" Classes="toolbar">
+      <DockPanel HorizontalSpacing="6">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="1">
+          <Button Name="FilterButton" Classes="tool not-wide" Classes.active="{Binding HasChoices}" ToolTip.Tip="{x:Static res:Strings.MoreFilters}" AutomationProperties.Name="{x:Static res:Strings.MoreFilters}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Filter}, Converter={x:Static app:Converters.Icon}}" />
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+                <StackPanel Spacing="6" MaxWidth="280">
+                  <TextBlock Classes="muted" Text="{x:Static res:Strings.PanelCharacters}" />
+                  <ComboBox Classes="tool" ItemsSource="{Binding Characters}" SelectedItem="{Binding Character}" DisplayMemberBinding="{Binding Text}" AutomationProperties.Name="{x:Static res:Strings.PanelCharacters}" />
+                  <TextBlock Classes="muted" Text="{x:Static res:Strings.EventKindName}" />
+                  <ComboBox Classes="tool" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" DisplayMemberBinding="{Binding Text}" AutomationProperties.Name="{x:Static res:Strings.EventKindName}" />
+                  <Button Command="{Binding ClearFiltersCommand}" IsEnabled="{Binding HasFilters}"><TextBlock Text="{x:Static res:Strings.ClearFilters}" TextWrapping="Wrap" /></Button>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <RadioButton Name="CompactButton" Classes="tool roomy" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsCompact}" ToolTip.Tip="{x:Static res:Strings.IntelModeCompact}" AutomationProperties.Name="{x:Static res:Strings.IntelModeCompact}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.ModeCompact}, Converter={x:Static app:Converters.Icon}}" />
+          </RadioButton>
+          <RadioButton Name="DetailedButton" Classes="tool roomy" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsDetailed}" ToolTip.Tip="{x:Static res:Strings.LogDetailed}" AutomationProperties.Name="{x:Static res:Strings.LogDetailed}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.ModeFeed}, Converter={x:Static app:Converters.Icon}}" />
+          </RadioButton>
+          <Button Name="OptionsButton" Classes="tool" ToolTip.Tip="{x:Static res:Strings.Options}" AutomationProperties.Name="{x:Static res:Strings.Options}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Preferences}, Converter={x:Static app:Converters.Icon}}" />
+            <Button.Flyout>
+              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+                <StackPanel Spacing="6" MaxWidth="280">
+                  <CheckBox Name="DetailedBox" IsChecked="{Binding Detailed}"><TextBlock Text="{x:Static res:Strings.LogDetailed}" TextWrapping="Wrap" /></CheckBox>
+                  <CheckBox IsChecked="{Binding Group}"><TextBlock Text="{x:Static res:Strings.GroupRepeated}" TextWrapping="Wrap" /></CheckBox>
+                  <CheckBox IsChecked="{Binding HideRoutine}" ToolTip.Tip="{x:Static res:Strings.HideRoutineHint}"><TextBlock Text="{x:Static res:Strings.HideRoutine}" TextWrapping="Wrap" /></CheckBox>
+                  <CheckBox IsChecked="{Binding ShowCombat}"><TextBlock Text="{x:Static res:Strings.ShowCombat}" TextWrapping="Wrap" /></CheckBox>
+                  <CheckBox IsChecked="{Binding Follow}"><TextBlock Text="{x:Static res:Strings.FollowNewest}" TextWrapping="Wrap" /></CheckBox>
+                  <TextBlock Classes="muted" Text="{x:Static res:Strings.TimesShown}" />
+                  <ComboBox Classes="tool" ItemsSource="{Binding Clocks}" SelectedItem="{Binding Clock}" AutomationProperties.Name="{x:Static res:Strings.TimesShown}" />
+                  <Button Command="{Binding ShowHiddenCommand}" IsVisible="{Binding HasHidden}"><TextBlock Text="{x:Static res:Strings.ShowHidden}" TextWrapping="Wrap" /></Button>
+                  <Button Classes="link" Command="{Binding OpenOptionsCommand}"><TextBlock Text="{x:Static res:Strings.Options}" TextWrapping="Wrap" /></Button>
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+        </StackPanel>
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+          </Grid.ColumnDefinitions>
+          <ComboBox Name="CharacterBox" Classes="tool roomy" Width="150" Margin="0,0,6,0" ItemsSource="{Binding Characters}" SelectedItem="{Binding Character}" ToolTip.Tip="{Binding Character.Text}" AutomationProperties.Name="{x:Static res:Strings.PanelCharacters}">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="log:LogCharacterChoice"><TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <ComboBox Name="CategoryBox" Grid.Column="1" Classes="tool spacious" Width="140" Margin="0,0,6,0" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" ToolTip.Tip="{Binding Category.Text}" AutomationProperties.Name="{x:Static res:Strings.EventKindName}">
+            <ComboBox.ItemTemplate><DataTemplate x:DataType="log:LogCategoryChoice"><TextBlock Text="{Binding Text}" TextTrimming="CharacterEllipsis" /></DataTemplate></ComboBox.ItemTemplate>
+          </ComboBox>
+          <TextBox Name="SearchBox" Grid.Column="2" Classes="find clearButton" Text="{Binding Search}" PlaceholderText="{x:Static res:Strings.SearchEvents}" AutomationProperties.Name="{x:Static res:Strings.SearchEvents}" />
+        </Grid>
+      </DockPanel>
+    </Border>
+
+    <Border Name="Footer" DockPanel.Dock="Bottom" Classes="toolbar" BorderThickness="0,1,0,0">
+      <DockPanel HorizontalSpacing="6">
+        <Button Name="ClearButton" DockPanel.Dock="Right" Classes="tool" Command="{Binding ClearCommand}" ToolTip.Tip="{x:Static res:Strings.ClearLogHint}" AutomationProperties.Name="{x:Static res:Strings.ClearLog}">
+          <StackPanel Orientation="Horizontal" Spacing="6" Margin="7,0">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Empty}, Converter={x:Static app:Converters.Icon}}" />
+            <TextBlock Classes="secondary small roomy" VerticalAlignment="Center" Text="{x:Static res:Strings.ClearLog}" />
+          </StackPanel>
+        </Button>
+        <ToggleButton Name="FollowButton" DockPanel.Dock="Left" Classes="tool" IsChecked="{Binding Follow}" ToolTip.Tip="{x:Static res:Strings.FollowNewestHint}" AutomationProperties.Name="{x:Static res:Strings.FollowNewest}">
+          <StackPanel Orientation="Horizontal" Spacing="6" Margin="7,0">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Newest}, Converter={x:Static app:Converters.Icon}}" />
+            <TextBlock Classes="secondary small roomy" VerticalAlignment="Center" Text="{x:Static res:Strings.FollowNewest}" />
+          </StackPanel>
+        </ToggleButton>
+        <Panel>
+          <Button Name="NewButton" Classes="link" HorizontalAlignment="Center" Command="{Binding ShowNewestCommand}" IsVisible="{Binding HasNew}" ToolTip.Tip="{Binding NewText}">
+            <TextBlock Text="{Binding NewText}" TextTrimming="CharacterEllipsis" />
+          </Button>
+          <TextBlock Classes="muted" HorizontalAlignment="Right" VerticalAlignment="Center" Text="{Binding Message}" IsVisible="{Binding !HasNew}" TextTrimming="CharacterEllipsis" />
+        </Panel>
+      </DockPanel>
+    </Border>
+
+    <!-- Not in the row, because then others would move under a double click. The buttons do what the menu does, for those who cannot right-click. -->
+    <Border Name="SelectedEvent" DockPanel.Dock="Bottom" Classes="toolbar" BorderThickness="0,1,0,0" Padding="12,6,6,6" IsVisible="{Binding HasSelection}">
+      <DockPanel HorizontalSpacing="6">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+          <Button Name="CopyButton" Classes="tool in-row" Command="{Binding CopyCommand}" ToolTip.Tip="{x:Static res:Strings.CopyMessage}" AutomationProperties.Name="{x:Static res:Strings.CopyMessage}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Copy}, Converter={x:Static app:Converters.Icon}}" />
+          </Button>
+          <Button Name="MoreButton" Classes="tool in-row" Flyout="{StaticResource EventMenu}" ToolTip.Tip="{x:Static res:Strings.MoreActions}" AutomationProperties.Name="{x:Static res:Strings.MoreActions}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.More}, Converter={x:Static app:Converters.Icon}}" />
+          </Button>
+          <Button Name="CloseButton" Classes="tool in-row" Command="{Binding CloseSelectionCommand}" ToolTip.Tip="{x:Static res:Strings.DockClose}" AutomationProperties.Name="{x:Static res:Strings.DockClose}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Cross}, Converter={x:Static app:Converters.Icon}}" />
+          </Button>
+        </StackPanel>
+        <ScrollViewer MaxHeight="160"><ContentControl Name="SelectedContent" Content="{Binding SelectedRow}" ContentTemplate="{StaticResource Selected}" HorizontalContentAlignment="Stretch" /></ScrollViewer>
+      </DockPanel>
+    </Border>
+
     <Panel>
-      <TextBlock Margin="12" Text="{x:Static res:Strings.GameLogEmpty}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding IsEmpty}" />
-      <ScrollViewer>
-        <ItemsControl Name="LineList" ItemsSource="{Binding Items}">
-          <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-          <ItemsControl.ItemTemplate>
-            <DataTemplate x:DataType="log:GameLogItem">
-              <StackPanel Margin="10,4">
-                <TextBlock Opacity="0.7" TextWrapping="Wrap"><Run Text="{Binding Time, Mode=OneWay}" /><Run Text=" · " /><Run Text="{Binding Character, Mode=OneWay}" /></TextBlock>
-                <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" Classes.important="{Binding IsImportant}" />
-              </StackPanel>
-            </DataTemplate>
-          </ItemsControl.ItemTemplate>
-          <ItemsControl.Styles><Style Selector="SelectableTextBlock.important"><Setter Property="FontWeight" Value="Bold" /></Style></ItemsControl.Styles>
-        </ItemsControl>
-      </ScrollViewer>
+      <ListBox Name="List" Classes="events" Classes.detailed="{Binding IsDetailed}" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow, Mode=TwoWay}" AutoScrollToSelectedItem="False"
+               ContextFlyout="{StaticResource EventMenu}" AutomationProperties.Name="{x:Static res:Strings.PanelGameLog}" />
+      <StackPanel Name="EmptyText" Margin="12" Spacing="8" VerticalAlignment="Top" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <TextBlock Classes="secondary" Text="{Binding Empty}" TextWrapping="Wrap" />
+        <Button Classes="action" Command="{Binding ClearFiltersCommand}" IsVisible="{Binding HasFilters}"><TextBlock Text="{x:Static res:Strings.ClearFilters}" TextWrapping="Wrap" /></Button>
+      </StackPanel>
     </Panel>
   </DockPanel>
-</UserControl>
+</events:EventPanelView>

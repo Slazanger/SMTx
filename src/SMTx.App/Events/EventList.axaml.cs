@@ -1,4 +1,3 @@
-using System.Collections.Specialized;
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
@@ -21,7 +20,6 @@ public sealed partial class EventList : UserControl
     private const double RowPadding = 20;
 
     private EventRows? _model;
-    private List<(object Key, double Y)>? _place;
 
     public EventList()
     {
@@ -30,8 +28,7 @@ public sealed partial class EventList : UserControl
         List.DoubleTapped += OnDoubleTapped;
         List.AddHandler(ContextRequestedEvent, OnContextRequested, RoutingStrategies.Tunnel);
         List.AddHandler(KeyDownEvent, OnKeyDown, RoutingStrategies.Tunnel);
-        List.Items.CollectionChanged += (_, e) => RememberPlace(e.Action);
-        List.LayoutUpdated += (_, _) => KeepPlace();
+        _ = new ListPlace(List, KeyOf);
         List.ContainerPrepared += (_, e) => e.Container.Classes.Set("group", (List.ItemsSource as IReadOnlyList<IEventRow>)?[e.Index] is EventGroup);
     }
 
@@ -103,51 +100,6 @@ public sealed partial class EventList : UserControl
         bool longTime = Strings.Culture.DateTimeFormat.ShortTimePattern.Contains('t', StringComparison.Ordinal);
         EventRowPanel.SetColumns(List, EventColumns.For(Bounds.Width - RowPadding, FontSize / UsualText, _model?.IsGrouped == true, longTime, HasState));
     }
-
-    /// <summary>Where the rows are that the player reads, before the list is laid out with its changes. At the top there is nothing to keep: new events belong there.</summary>
-    private void RememberPlace(NotifyCollectionChangedAction change)
-    {
-        if (change == NotifyCollectionChangedAction.Reset)
-        {
-            _place = null;
-        }
-        else if (_place is null && List.Scroll is { Offset.Y: > 0 } scroll)
-        {
-            _place = [.. List.GetRealizedContainers().Where(row => row.DataContext is IEventRow).Select(row => (KeyOf(row.DataContext!), YOf(row)))
-                .Where(row => row.Item2 >= 0 && row.Item2 < scroll.Viewport.Height).OrderBy(row => row.Item2)];
-        }
-    }
-
-    /// <summary>Puts the first of those rows that is still there back where it was. This is before anything is drawn.</summary>
-    private void KeepPlace()
-    {
-        if (_place is not { } place || List.Scroll is not { } scroll || _model is null)
-        {
-            return;
-        }
-
-        _place = null;
-        var rows = _model.Rows.Select((row, index) => (Key: KeyOf(row), index)).ToDictionary(row => row.Key, row => row.index);
-        foreach (var (key, y) in place)
-        {
-            if (rows.TryGetValue(key, out int index))
-            {
-                if (List.ContainerFromIndex(index) is null)
-                {
-                    List.ScrollIntoView(index);
-                }
-
-                if (List.ContainerFromIndex(index) is { } row && Math.Abs(YOf(row) - y) > 0.5)
-                {
-                    scroll.Offset = new Vector(scroll.Offset.X, scroll.Offset.Y + YOf(row) - y);
-                }
-
-                return;
-            }
-        }
-    }
-
-    private double YOf(Control row) => row.TranslatePoint(default, List)?.Y ?? -1;
 
     private static object KeyOf(object row) => row is EventItem item ? item.Id : row;
 

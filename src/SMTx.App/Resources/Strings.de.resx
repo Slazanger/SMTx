@@ -3210,4 +3210,97 @@
   <data name="SignOutHint" xml:space="preserve">
     <value>SMTx vergisst die Anmeldung hier und sagt es EVE. Was du für diesen Charakter gewählt hast, bleibt.</value>
   </data>
+  <data name="EventCountOf" xml:space="preserve">
+    <value>Ereignisse: {0} von {1}</value>
+  </data>
+  <data name="NewEvents" xml:space="preserve">
+    <value>Neue Ereignisse: {0}</value>
+  </data>
+  <data name="LogSystem" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="LogMarket" xml:space="preserve">
+    <value>Markt</value>
+  </data>
+  <data name="LogCombat" xml:space="preserve">
+    <value>Kampf</value>
+  </data>
+  <data name="LogNavigation" xml:space="preserve">
+    <value>Navigation</value>
+  </data>
+  <data name="LogWarning" xml:space="preserve">
+    <value>Warnung</value>
+  </data>
+  <data name="LogOther" xml:space="preserve">
+    <value>Sonstiges</value>
+  </data>
+  <data name="LogDetailed" xml:space="preserve">
+    <value>Ausführlich</value>
+  </data>
+  <data name="LogKind" xml:space="preserve">
+    <value>Im Log von EVE: {0}</value>
+  </data>
+  <data name="LogRepeats" xml:space="preserve">
+    <value>Anzahl: {0}</value>
+  </data>
+  <data name="SearchEvents" xml:space="preserve">
+    <value>Ereignisse durchsuchen</value>
+  </data>
+  <data name="GameLogAllHidden" xml:space="preserve">
+    <value>Es gibt Ereignisse, aber die Filter und Optionen blenden alle aus.</value>
+  </data>
+  <data name="GroupRepeated" xml:space="preserve">
+    <value>Wiederholte Meldungen zusammenfassen</value>
+  </data>
+  <data name="GroupSeconds" xml:space="preserve">
+    <value>Sekunden, in denen eine Meldung als Wiederholung gilt</value>
+  </data>
+  <data name="GroupAll" xml:space="preserve">
+    <value>Auch Kampf, Warnungen und alle anderen Ereignisse zusammenfassen</value>
+  </data>
+  <data name="HideRoutine" xml:space="preserve">
+    <value>Routinemeldungen ausblenden</value>
+  </data>
+  <data name="HideRoutineHint" xml:space="preserve">
+    <value>Etwa das Beitreten zu Kanälen und das Beenden des Spiels</value>
+  </data>
+  <data name="FollowNewest" xml:space="preserve">
+    <value>Neuestem folgen</value>
+  </data>
+  <data name="FollowNewestHint" xml:space="preserve">
+    <value>Beim neuesten Ereignis bleiben. Solange du weiter unten liest, wartet die Liste.</value>
+  </data>
+  <data name="TimesShown" xml:space="preserve">
+    <value>Zeiten</value>
+  </data>
+  <data name="TimeLocal" xml:space="preserve">
+    <value>Ortszeit</value>
+  </data>
+  <data name="TimeEve" xml:space="preserve">
+    <value>EVE-Zeit</value>
+  </data>
+  <data name="ClearLog" xml:space="preserve">
+    <value>Log leeren</value>
+  </data>
+  <data name="ClearLogHint" xml:space="preserve">
+    <value>Leert diese Liste. Die Log-Dateien von EVE bleiben.</value>
+  </data>
+  <data name="CopyMessage" xml:space="preserve">
+    <value>Meldung kopieren</value>
+  </data>
+  <data name="CopyWithTime" xml:space="preserve">
+    <value>Mit Zeit und Charakter kopieren</value>
+  </data>
+  <data name="OnlyNamed" xml:space="preserve">
+    <value>Nur {0}</value>
+  </data>
+  <data name="HideSimilar" xml:space="preserve">
+    <value>Ähnliche Meldungen ausblenden</value>
+  </data>
+  <data name="HideSimilarHint" xml:space="preserve">
+    <value>Derselbe Text, gleich welche Zahlen darin stehen, bis SMTx beendet wird</value>
+  </data>
+  <data name="ShowHidden" xml:space="preserve">
+    <value>Ausgeblendete Meldungen wieder zeigen</value>
+  </data>
 </root>

@@ -113,7 +113,7 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
         return new SourceItem(text, hint, IconOf(status.State), ColourOf(status.State), new RelayCommand(open ?? (() => _notify(hint.Replace("\n", " · ", StringComparison.Ordinal)))));
     }
 
-    private static string IconOf(SourceState state) => state switch
+    internal static string IconOf(SourceState state) => state switch
     {
         SourceState.Live => Icons.SourceLive,
         SourceState.Stale => Icons.SourceStale,

@@ -29,7 +29,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Intel on the map with fresh, stale and historic ages | 2 | done: with the number of hostiles |
 | Danger zone per character | 2 | done. Alerts can also be off for a character. The schematic layout has a line around all zones |
 | Alert sound, volume and window flash | 2 | done on Windows. Three sounds of its own. Sound is untested on macOS and Linux, and flashing is open there |
-| Game log panel; decloak and combat notifications | 2 | done: one alert for each fight, for damage taken only. Decloaking is only recognised in English, as in SMT |
+| Game log panel; decloak and combat notifications | 2 | done: one alert for each fight, for damage taken only. Decloaking is only recognised in English, as in SMT. The panel sorts events into categories, filters and searches them, groups repeated ones and can wait while the player reads. Market, travel and routine messages are only recognised in English |
 | Clear old EVE logs | 2 | done: asks first, with a choice of age |
 | **Live data** | | |
 | EVE sign-in, several characters, portraits | 3 | wip: a window has a list of the characters that can be searched and filtered, and a page for each with tabs for an overview, the map and alerts, navigation and permissions. Another page compares all of them, and one is for signing in. Sign-in, the EVE client and following on the map each have a state of their own. Built and tested against a made-up sign-in server, not yet with a real character. The build adds the client ID ([decision 0011](decisions/0011-sign-in.md)) |

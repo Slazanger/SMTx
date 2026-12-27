@@ -3210,4 +3210,97 @@
   <data name="SignOutHint" xml:space="preserve">
     <value>SMTx会在此处删除登录信息并通知EVE。你为此角色所做的设置会保留。</value>
   </data>
+  <data name="EventCountOf" xml:space="preserve">
+    <value>事件：{0} / {1}</value>
+  </data>
+  <data name="NewEvents" xml:space="preserve">
+    <value>新事件：{0}</value>
+  </data>
+  <data name="LogSystem" xml:space="preserve">
+    <value>系统</value>
+  </data>
+  <data name="LogMarket" xml:space="preserve">
+    <value>市场</value>
+  </data>
+  <data name="LogCombat" xml:space="preserve">
+    <value>战斗</value>
+  </data>
+  <data name="LogNavigation" xml:space="preserve">
+    <value>导航</value>
+  </data>
+  <data name="LogWarning" xml:space="preserve">
+    <value>警告</value>
+  </data>
+  <data name="LogOther" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="LogDetailed" xml:space="preserve">
+    <value>详细</value>
+  </data>
+  <data name="LogKind" xml:space="preserve">
+    <value>EVE 日志中的类型：{0}</value>
+  </data>
+  <data name="LogRepeats" xml:space="preserve">
+    <value>次数：{0}</value>
+  </data>
+  <data name="SearchEvents" xml:space="preserve">
+    <value>搜索事件</value>
+  </data>
+  <data name="GameLogAllHidden" xml:space="preserve">
+    <value>有事件，但全部被筛选和设置隐藏了。</value>
+  </data>
+  <data name="GroupRepeated" xml:space="preserve">
+    <value>合并重复的消息</value>
+  </data>
+  <data name="GroupSeconds" xml:space="preserve">
+    <value>多少秒内的消息算作重复</value>
+  </data>
+  <data name="GroupAll" xml:space="preserve">
+    <value>也合并战斗、警告和所有其他事件</value>
+  </data>
+  <data name="HideRoutine" xml:space="preserve">
+    <value>隐藏例行消息</value>
+  </data>
+  <data name="HideRoutineHint" xml:space="preserve">
+    <value>例如加入频道和退出游戏</value>
+  </data>
+  <data name="FollowNewest" xml:space="preserve">
+    <value>跟随最新</value>
+  </data>
+  <data name="FollowNewestHint" xml:space="preserve">
+    <value>停留在最新事件。阅读下方内容时，列表会等待。</value>
+  </data>
+  <data name="TimesShown" xml:space="preserve">
+    <value>时间</value>
+  </data>
+  <data name="TimeLocal" xml:space="preserve">
+    <value>本地时间</value>
+  </data>
+  <data name="TimeEve" xml:space="preserve">
+    <value>EVE 时间</value>
+  </data>
+  <data name="ClearLog" xml:space="preserve">
+    <value>清空日志</value>
+  </data>
+  <data name="ClearLogHint" xml:space="preserve">
+    <value>清空此列表。EVE 的日志文件会保留。</value>
+  </data>
+  <data name="CopyMessage" xml:space="preserve">
+    <value>复制消息</value>
+  </data>
+  <data name="CopyWithTime" xml:space="preserve">
+    <value>连同时间和角色一起复制</value>
+  </data>
+  <data name="OnlyNamed" xml:space="preserve">
+    <value>仅 {0}</value>
+  </data>
+  <data name="HideSimilar" xml:space="preserve">
+    <value>隐藏类似消息</value>
+  </data>
+  <data name="HideSimilarHint" xml:space="preserve">
+    <value>相同的文本（无论其中数字如何），直到关闭 SMTx</value>
+  </data>
+  <data name="ShowHidden" xml:space="preserve">
+    <value>重新显示隐藏的消息</value>
+  </data>
 </root>

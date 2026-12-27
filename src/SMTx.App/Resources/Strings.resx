@@ -3210,4 +3210,97 @@
   <data name="SignOutHint" xml:space="preserve">
     <value>SMTx forgets the sign-in here and tells EVE. What you chose for this character stays.</value>
   </data>
+  <data name="EventCountOf" xml:space="preserve">
+    <value>Events: {0} of {1}</value>
+  </data>
+  <data name="NewEvents" xml:space="preserve">
+    <value>New events: {0}</value>
+  </data>
+  <data name="LogSystem" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="LogMarket" xml:space="preserve">
+    <value>Market</value>
+  </data>
+  <data name="LogCombat" xml:space="preserve">
+    <value>Combat</value>
+  </data>
+  <data name="LogNavigation" xml:space="preserve">
+    <value>Navigation</value>
+  </data>
+  <data name="LogWarning" xml:space="preserve">
+    <value>Warning</value>
+  </data>
+  <data name="LogOther" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="LogDetailed" xml:space="preserve">
+    <value>Detailed</value>
+  </data>
+  <data name="LogKind" xml:space="preserve">
+    <value>In EVE's log: {0}</value>
+  </data>
+  <data name="LogRepeats" xml:space="preserve">
+    <value>Occurrences: {0}</value>
+  </data>
+  <data name="SearchEvents" xml:space="preserve">
+    <value>Search events</value>
+  </data>
+  <data name="GameLogAllHidden" xml:space="preserve">
+    <value>There are events, but the filters and options hide all of them.</value>
+  </data>
+  <data name="GroupRepeated" xml:space="preserve">
+    <value>Group repeated messages</value>
+  </data>
+  <data name="GroupSeconds" xml:space="preserve">
+    <value>Seconds within which a message counts as repeated</value>
+  </data>
+  <data name="GroupAll" xml:space="preserve">
+    <value>Also group combat, warnings and all other events</value>
+  </data>
+  <data name="HideRoutine" xml:space="preserve">
+    <value>Hide routine messages</value>
+  </data>
+  <data name="HideRoutineHint" xml:space="preserve">
+    <value>Such as joining channels and quitting the game</value>
+  </data>
+  <data name="FollowNewest" xml:space="preserve">
+    <value>Follow newest</value>
+  </data>
+  <data name="FollowNewestHint" xml:space="preserve">
+    <value>Stay at the newest event. While you read further down, the list waits.</value>
+  </data>
+  <data name="TimesShown" xml:space="preserve">
+    <value>Times</value>
+  </data>
+  <data name="TimeLocal" xml:space="preserve">
+    <value>Local time</value>
+  </data>
+  <data name="TimeEve" xml:space="preserve">
+    <value>EVE time</value>
+  </data>
+  <data name="ClearLog" xml:space="preserve">
+    <value>Clear log</value>
+  </data>
+  <data name="ClearLogHint" xml:space="preserve">
+    <value>Empties this list. EVE's log files stay.</value>
+  </data>
+  <data name="CopyMessage" xml:space="preserve">
+    <value>Copy message</value>
+  </data>
+  <data name="CopyWithTime" xml:space="preserve">
+    <value>Copy with time and character</value>
+  </data>
+  <data name="OnlyNamed" xml:space="preserve">
+    <value>Only {0}</value>
+  </data>
+  <data name="HideSimilar" xml:space="preserve">
+    <value>Hide similar messages</value>
+  </data>
+  <data name="HideSimilarHint" xml:space="preserve">
+    <value>The same text, whatever numbers are in it, until SMTx is closed</value>
+  </data>
+  <data name="ShowHidden" xml:space="preserve">
+    <value>Show hidden messages again</value>
+  </data>
 </root>

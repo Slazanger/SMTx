@@ -3210,4 +3210,97 @@
   <data name="SignOutHint" xml:space="preserve">
     <value>SMTx가 여기서 로그인을 지우고 EVE에 알립니다. 이 캐릭터의 설정은 남습니다.</value>
   </data>
+  <data name="EventCountOf" xml:space="preserve">
+    <value>이벤트: {1}개 중 {0}개</value>
+  </data>
+  <data name="NewEvents" xml:space="preserve">
+    <value>새 이벤트: {0}</value>
+  </data>
+  <data name="LogSystem" xml:space="preserve">
+    <value>시스템</value>
+  </data>
+  <data name="LogMarket" xml:space="preserve">
+    <value>마켓</value>
+  </data>
+  <data name="LogCombat" xml:space="preserve">
+    <value>전투</value>
+  </data>
+  <data name="LogNavigation" xml:space="preserve">
+    <value>항해</value>
+  </data>
+  <data name="LogWarning" xml:space="preserve">
+    <value>경고</value>
+  </data>
+  <data name="LogOther" xml:space="preserve">
+    <value>기타</value>
+  </data>
+  <data name="LogDetailed" xml:space="preserve">
+    <value>자세히</value>
+  </data>
+  <data name="LogKind" xml:space="preserve">
+    <value>EVE 로그의 종류: {0}</value>
+  </data>
+  <data name="LogRepeats" xml:space="preserve">
+    <value>횟수: {0}</value>
+  </data>
+  <data name="SearchEvents" xml:space="preserve">
+    <value>이벤트 검색</value>
+  </data>
+  <data name="GameLogAllHidden" xml:space="preserve">
+    <value>이벤트가 있지만 필터와 설정이 모두 숨기고 있습니다.</value>
+  </data>
+  <data name="GroupRepeated" xml:space="preserve">
+    <value>반복되는 메시지 묶기</value>
+  </data>
+  <data name="GroupSeconds" xml:space="preserve">
+    <value>반복으로 보는 시간(초)</value>
+  </data>
+  <data name="GroupAll" xml:space="preserve">
+    <value>전투, 경고와 다른 모든 이벤트도 묶기</value>
+  </data>
+  <data name="HideRoutine" xml:space="preserve">
+    <value>일상적인 메시지 숨기기</value>
+  </data>
+  <data name="HideRoutineHint" xml:space="preserve">
+    <value>채널 참가나 게임 종료 등</value>
+  </data>
+  <data name="FollowNewest" xml:space="preserve">
+    <value>최신 따라가기</value>
+  </data>
+  <data name="FollowNewestHint" xml:space="preserve">
+    <value>가장 최근 이벤트에 머무릅니다. 아래쪽을 읽는 동안에는 목록이 기다립니다.</value>
+  </data>
+  <data name="TimesShown" xml:space="preserve">
+    <value>시각</value>
+  </data>
+  <data name="TimeLocal" xml:space="preserve">
+    <value>현지 시각</value>
+  </data>
+  <data name="TimeEve" xml:space="preserve">
+    <value>EVE 시각</value>
+  </data>
+  <data name="ClearLog" xml:space="preserve">
+    <value>로그 지우기</value>
+  </data>
+  <data name="ClearLogHint" xml:space="preserve">
+    <value>이 목록을 비웁니다. EVE의 로그 파일은 남습니다.</value>
+  </data>
+  <data name="CopyMessage" xml:space="preserve">
+    <value>메시지 복사</value>
+  </data>
+  <data name="CopyWithTime" xml:space="preserve">
+    <value>시각과 캐릭터 포함 복사</value>
+  </data>
+  <data name="OnlyNamed" xml:space="preserve">
+    <value>{0}만</value>
+  </data>
+  <data name="HideSimilar" xml:space="preserve">
+    <value>비슷한 메시지 숨기기</value>
+  </data>
+  <data name="HideSimilarHint" xml:space="preserve">
+    <value>숫자만 다른 같은 문장을 SMTx를 닫을 때까지 숨깁니다</value>
+  </data>
+  <data name="ShowHidden" xml:space="preserve">
+    <value>숨긴 메시지 다시 표시</value>
+  </data>
 </root>

@@ -187,6 +187,14 @@
     <Setter Property="HorizontalAlignment" Value="Stretch" />
   </Style>
 
+  <!-- A box to type what to look for in a list -->
+  <Style Selector="TextBox.find">
+    <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
+    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Padding" Value="8,5" />
+  </Style>
+
   <!-- A list of events: rows close together, thin lines between them -->
   <Style Selector="ListBox.events">
     <Setter Property="Background" Value="{DynamicResource GraphiteBackground}" />
@@ -402,6 +410,18 @@
   <Style Selector="Border.storm-exotic"><Setter Property="BorderBrush" Value="{DynamicResource StormExotic}" /></Style>
   <Style Selector="Border.storm-gamma"><Setter Property="BorderBrush" Value="{DynamicResource StormGamma}" /></Style>
   <Style Selector="Border.storm-plasma"><Setter Property="BorderBrush" Value="{DynamicResource StormPlasma}" /></Style>
+
+  <!-- What an event in the game log is about. GameLogLook.Category sets the class. -->
+  <Style Selector=":is(TemplatedControl).log-neutral"><Setter Property="Foreground" Value="{DynamicResource EventNeutral}" /></Style>
+  <Style Selector=":is(TemplatedControl).log-market"><Setter Property="Foreground" Value="{DynamicResource EventHostile}" /></Style>
+  <Style Selector=":is(TemplatedControl).log-combat"><Setter Property="Foreground" Value="{DynamicResource EventShipLost}" /></Style>
+  <Style Selector=":is(TemplatedControl).log-navigation"><Setter Property="Foreground" Value="{DynamicResource EventActivity}" /></Style>
+  <Style Selector=":is(TemplatedControl).log-warning"><Setter Property="Foreground" Value="{DynamicResource TimerSoon}" /></Style>
+  <Style Selector="Border.log-neutral"><Setter Property="BorderBrush" Value="{DynamicResource EventNeutral}" /></Style>
+  <Style Selector="Border.log-market"><Setter Property="BorderBrush" Value="{DynamicResource EventHostile}" /></Style>
+  <Style Selector="Border.log-combat"><Setter Property="BorderBrush" Value="{DynamicResource EventShipLost}" /></Style>
+  <Style Selector="Border.log-navigation"><Setter Property="BorderBrush" Value="{DynamicResource EventActivity}" /></Style>
+  <Style Selector="Border.log-warning"><Setter Property="BorderBrush" Value="{DynamicResource TimerSoon}" /></Style>
 
   <!-- How something is doing. StatusLook.Tone sets the class. The icon and the text say it too. -->
   <Style Selector="PathIcon.status">
