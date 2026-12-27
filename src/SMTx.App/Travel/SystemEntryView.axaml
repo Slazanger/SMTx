@@ -1,0 +1,32 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:travel="using:SMTx.App.Travel"
+             xmlns:panels="using:SMTx.App.Panels"
+             xmlns:res="using:SMTx.App.Resources"
+             xmlns:app="using:SMTx.App"
+             x:Class="SMTx.App.Travel.SystemEntryView"
+             x:DataType="travel:SystemEntry">
+  <StackPanel Spacing="4">
+    <WrapPanel ItemSpacing="8">
+      <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding Place}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding Place, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    </WrapPanel>
+    <DockPanel HorizontalSpacing="6">
+      <Button Name="SelectedButton" DockPanel.Dock="Right" Command="{Binding TakeSelectedCommand}" VerticalAlignment="Stretch" ToolTip.Tip="{Binding SelectedText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding SelectedText}">
+        <PathIcon Width="14" Height="14" Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+      </Button>
+      <TextBox Name="Input" Text="{Binding Text}" PlaceholderText="{x:Static res:Strings.JumpFindSystem}" AutomationProperties.Name="{Binding Label}" />
+    </DockPanel>
+    <TextBlock Text="{x:Static res:Strings.FindNothing}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding FoundNothing}" />
+    <ListBox Name="List" ItemsSource="{Binding Matches}" SelectedItem="{Binding Chosen}" IsVisible="{Binding HasMatches}" Focusable="False">
+      <ListBox.ItemTemplate>
+        <DataTemplate x:DataType="travel:SystemMatch">
+          <WrapPanel ItemSpacing="8" Background="Transparent">
+            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding Place}" Opacity="0.7" TextWrapping="Wrap" />
+          </WrapPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </StackPanel>
+</UserControl>

@@ -1602,14 +1602,50 @@
   <data name="JumpReach" xml:space="preserve">
     <value>Systeme in Reichweite: {0}. Bei mehreren Orten ist auf der Karte blasser, was nur einer davon erreicht.</value>
   </data>
-  <data name="AddJumpStop" xml:space="preserve">
-    <value>Zum Sprungplan hinzufügen</value>
-  </data>
   <data name="JumpPlanTitle" xml:space="preserve">
     <value>Weg planen</value>
   </data>
   <data name="JumpPlanEmpty" xml:space="preserve">
-    <value>Füge zuerst hinzu, wo das Schiff ist, und dann, wohin es fliegt.</value>
+    <value>Wähle hier oder per Rechtsklick auf der Karte, wo das Schiff ist und wohin es fliegt.</value>
+  </data>
+  <data name="JumpFrom" xml:space="preserve">
+    <value>Von</value>
+  </data>
+  <data name="JumpTo" xml:space="preserve">
+    <value>Nach</value>
+  </data>
+  <data name="JumpFindSystem" xml:space="preserve">
+    <value>Namen eines Systems eingeben</value>
+  </data>
+  <data name="JumpUseSelected" xml:space="preserve">
+    <value>{0} nehmen, das auf der Karte ausgewählt ist</value>
+  </data>
+  <data name="JumpUsePlace" xml:space="preserve">
+    <value>{0} nehmen, wo {1} ist</value>
+  </data>
+  <data name="JumpSwap" xml:space="preserve">
+    <value>Start und Ziel tauschen</value>
+  </data>
+  <data name="JumpFromHere" xml:space="preserve">
+    <value>Von hier springen</value>
+  </data>
+  <data name="JumpToHere" xml:space="preserve">
+    <value>Hierher springen</value>
+  </data>
+  <data name="JumpThroughHere" xml:space="preserve">
+    <value>Über dieses System springen</value>
+  </data>
+  <data name="JumpPicked" xml:space="preserve">
+    <value>Von dir gewählt</value>
+  </data>
+  <data name="JumpRelease" xml:space="preserve">
+    <value>Den Planer wählen lassen</value>
+  </data>
+  <data name="JumpReleaseAll" xml:space="preserve">
+    <value>Den Planer alle Stopps wählen lassen</value>
+  </data>
+  <data name="JumpInsteadHint" xml:space="preserve">
+    <value>Die Sprünge vor einem Stopp, den du wählst, bleiben. Der Weg danach wird neu geplant.</value>
   </data>
   <data name="JumpTiredNow" xml:space="preserve">
     <value>Sprungermüdung jetzt, in Minuten</value>
@@ -1627,7 +1663,7 @@
     <value>Ermüdung danach: {0}</value>
   </data>
   <data name="JumpInstead" xml:space="preserve">
-    <value>Stattdessen woanders halten</value>
+    <value>Stattdessen woanders halten ({0})</value>
   </data>
   <data name="JumpHint" xml:space="preserve">
     <value>Die Zeiten gelten für einen Piloten, der springt, sobald der Antrieb bereit ist. Der Weg umgeht, was du meidest.</value>
@@ -1661,9 +1697,6 @@
   </data>
   <data name="RouteClearedInGame" xml:space="preserve">
     <value>Im Spiel gelöscht für {0}</value>
-  </data>
-  <data name="JumpInsteadSome" xml:space="preserve">
-    <value>Stattdessen woanders halten (die nächsten {0} von {1})</value>
   </data>
   <data name="JumpHideAll" xml:space="preserve">
     <value>Alle Reichweiten ausblenden</value>

@@ -1602,14 +1602,50 @@
   <data name="JumpReach" xml:space="preserve">
     <value>Sistemas al alcance: {0}. Con varios lugares, los que solo alcanza uno se ven más tenues en el mapa.</value>
   </data>
-  <data name="AddJumpStop" xml:space="preserve">
-    <value>Añadir al plan de saltos</value>
-  </data>
   <data name="JumpPlanTitle" xml:space="preserve">
     <value>Planear un camino</value>
   </data>
   <data name="JumpPlanEmpty" xml:space="preserve">
-    <value>Añade primero dónde está la nave y luego adónde va.</value>
+    <value>Elige dónde está la nave y adónde va, aquí o con un clic derecho en el mapa.</value>
+  </data>
+  <data name="JumpFrom" xml:space="preserve">
+    <value>Desde</value>
+  </data>
+  <data name="JumpTo" xml:space="preserve">
+    <value>Hasta</value>
+  </data>
+  <data name="JumpFindSystem" xml:space="preserve">
+    <value>Escribe el nombre de un sistema</value>
+  </data>
+  <data name="JumpUseSelected" xml:space="preserve">
+    <value>Usar {0}, seleccionado en el mapa</value>
+  </data>
+  <data name="JumpUsePlace" xml:space="preserve">
+    <value>Usar {0}, donde está {1}</value>
+  </data>
+  <data name="JumpSwap" xml:space="preserve">
+    <value>Intercambiar inicio y destino</value>
+  </data>
+  <data name="JumpFromHere" xml:space="preserve">
+    <value>Saltar desde aquí</value>
+  </data>
+  <data name="JumpToHere" xml:space="preserve">
+    <value>Saltar hasta aquí</value>
+  </data>
+  <data name="JumpThroughHere" xml:space="preserve">
+    <value>Saltar pasando por aquí</value>
+  </data>
+  <data name="JumpPicked" xml:space="preserve">
+    <value>Elegido por ti</value>
+  </data>
+  <data name="JumpRelease" xml:space="preserve">
+    <value>Dejar que elija el planificador</value>
+  </data>
+  <data name="JumpReleaseAll" xml:space="preserve">
+    <value>Dejar que el planificador elija todas las paradas</value>
+  </data>
+  <data name="JumpInsteadHint" xml:space="preserve">
+    <value>Los saltos anteriores a la parada que elijas no cambian. El camino posterior se vuelve a planear.</value>
   </data>
   <data name="JumpTiredNow" xml:space="preserve">
     <value>Fatiga de salto actual, en minutos</value>
@@ -1627,7 +1663,7 @@
     <value>fatiga después: {0}</value>
   </data>
   <data name="JumpInstead" xml:space="preserve">
-    <value>Parar en otro sitio</value>
+    <value>Parar en otro sitio ({0})</value>
   </data>
   <data name="JumpHint" xml:space="preserve">
     <value>Los tiempos son para un piloto que salta en cuanto el motor está listo. El camino esquiva lo que evitas.</value>
@@ -1661,9 +1697,6 @@
   </data>
   <data name="RouteClearedInGame" xml:space="preserve">
     <value>Borrada en el juego para {0}</value>
-  </data>
-  <data name="JumpInsteadSome" xml:space="preserve">
-    <value>Parar en otro lugar (los {0} más cercanos de {1})</value>
   </data>
   <data name="JumpHideAll" xml:space="preserve">
     <value>Ocultar todos los alcances</value>

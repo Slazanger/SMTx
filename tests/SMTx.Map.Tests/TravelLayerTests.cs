@@ -84,6 +84,20 @@ public sealed class TravelLayerTests : IDisposable
     }
 
     [Fact]
+    public void What_could_take_the_place_of_a_stop_has_corners_of_its_own()
+    {
+        var travel = new TravelMarks { Jumps = [Tama, Jita], Others = [Perimeter], Reach = [new(Perimeter, true)] };
+        var frames = ReachLayer.Items(_geometry, MapTheme.Dark, _atlas, travel);
+        Assert.Equal(9, frames.Length); // the range does not draw over it
+        Assert.Equal((MapTheme.Dark.Route, MapTheme.Dark.Reach), (frames[0].Tint, frames[^1].Tint));
+        Assert.NotEqual(frames[0].Picture, frames[^3].Picture);
+        _navigator.Travel = travel with { Others = [] };
+        byte[] before = Draw();
+        _navigator.Travel = travel;
+        Assert.NotEqual(before, Draw());
+    }
+
+    [Fact]
     public void The_route_is_seen_in_every_lens_and_its_dots_move()
     {
         byte[] empty = Draw();

@@ -56,6 +56,7 @@ public sealed class TravelService : IDisposable
             Reach = [],
             Origins = [],
             Jumps = [],
+            Others = [],
             MovesRoute = false,
             MovesBridges = false,
         };
@@ -94,6 +95,7 @@ public sealed class TravelService : IDisposable
             Reach = Keep(now.Reach, [.. Jumps.Reach.Select(found => new ReachMark(found.System, found.Count >= Math.Min(Jumps.AllOrigins.Length, 2)))]),
             Origins = Keep(now.Origins, Jumps.AllOrigins),
             Jumps = Keep(now.Jumps, Jumps.Route.Jumps > 0 ? [.. Jumps.Route.Steps.Select(step => step.System)] : []),
+            Others = Keep(now.Others, Jumps.Others),
             MovesRoute = s.AnimateRoute,
             MovesBridges = s.AnimateBridges,
         };

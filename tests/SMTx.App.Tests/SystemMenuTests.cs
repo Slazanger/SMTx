@@ -23,7 +23,7 @@ public sealed class SystemMenuTests
     private static readonly string[] Everything =
     [
         "SetDestination", "AddWaypoint", "ClearRoute", "ShowDetails", "ToggleBookmark", "StartRoute", "Avoid", "AvoidConstellation", "AvoidRegion", "ChooseCharacters", "SetDestinationAll",
-        "AddWaypointAll", "ClearRouteAll", "ToggleReach", "AddJumpStop", "ShowOnMap", "ShowConstellation", "ShowRegion", "ShowInUniverse", "CopyName", "CopyInGameLink", "OpenDotlan", "OpenZKillboard",
+        "AddWaypointAll", "ClearRouteAll", "ToggleReach", "JumpFromHere", "JumpToHere", "JumpThroughHere", "ShowOnMap", "ShowConstellation", "ShowRegion", "ShowInUniverse", "CopyName", "CopyInGameLink", "OpenDotlan", "OpenZKillboard",
     ];
 
     [Fact]

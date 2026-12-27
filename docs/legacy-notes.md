@@ -57,6 +57,8 @@ Read from SMT at commit `8eebc98` (version 1.50). Line numbers refer to that com
 - SMT ignores the size of a wormhole, and keeps those that have closed until the next answer.
 - ESI cannot clear a route in the game. SMT sets one to where the character is, which comes to the same.
 - Capital jumps cannot land in high security, Pochven or Zarzakh. The avoid list applies to intermediate systems.
+- A light year is 9,460,000,000,000,000 metres in the game, not 9,460,730,472,580,800. An astronomical unit is the real one, 149,597,870,700 metres. SMTx uses the same.
+- Alternate mids are the systems in reach of both the stop before and the one after, so a stop between two long jumps can have none.
 - Jump ranges in light years with Jump Drive Calibration 5: supers and titans 6, dreads, carriers and FAX 7, command carriers 7.5,
   black ops 8, jump freighters and Rorquals 10. SMT uses 90% of that for calibration 4. Check these against current game data.
 - `decimal` was used for coordinates because metres lose precision in `double`. `Navigation.cs` already uses `double` in light years for

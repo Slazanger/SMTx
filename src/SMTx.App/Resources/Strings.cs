@@ -1138,11 +1138,35 @@ public static class Strings
 
     public static string JumpReach => Get();
 
-    public static string AddJumpStop => Get();
-
     public static string JumpPlanTitle => Get();
 
     public static string JumpPlanEmpty => Get();
+
+    public static string JumpFrom => Get();
+
+    public static string JumpTo => Get();
+
+    public static string JumpFindSystem => Get();
+
+    public static string JumpUseSelected => Get();
+
+    public static string JumpUsePlace => Get();
+
+    public static string JumpSwap => Get();
+
+    public static string JumpFromHere => Get();
+
+    public static string JumpToHere => Get();
+
+    public static string JumpThroughHere => Get();
+
+    public static string JumpPicked => Get();
+
+    public static string JumpRelease => Get();
+
+    public static string JumpReleaseAll => Get();
+
+    public static string JumpInsteadHint => Get();
 
     public static string JumpTiredNow => Get();
 
@@ -1177,8 +1201,6 @@ public static class Strings
     public static string RoutePartlySetInGame => Get();
 
     public static string RouteClearedInGame => Get();
-
-    public static string JumpInsteadSome => Get();
 
     public static string JumpHideAll => Get();
 

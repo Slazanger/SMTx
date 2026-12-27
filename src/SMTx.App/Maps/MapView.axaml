@@ -124,7 +124,9 @@
           </MenuItem>
           <MenuItem Header="{x:Static res:Strings.PanelJumps}" Icon="{x:Static panels:Icons.Jumps}">
             <MenuItem Header="{Binding Actions.ReachText}" Icon="{x:Static panels:Icons.Highlight}" Command="{Binding Actions.ToggleReachCommand}" />
-            <MenuItem Header="{x:Static res:Strings.AddJumpStop}" Icon="{x:Static panels:Icons.Add}" Command="{Binding Actions.AddJumpStopCommand}" />
+            <MenuItem Header="{x:Static res:Strings.JumpFromHere}" Icon="{x:Static panels:Icons.Start}" Command="{Binding Actions.JumpFromHereCommand}" />
+            <MenuItem Header="{x:Static res:Strings.JumpToHere}" Icon="{x:Static panels:Icons.Destination}" Command="{Binding Actions.JumpToHereCommand}" />
+            <MenuItem Header="{x:Static res:Strings.JumpThroughHere}" Icon="{x:Static panels:Icons.Add}" Command="{Binding Actions.JumpThroughHereCommand}" />
           </MenuItem>
           <MenuItem Header="{x:Static res:Strings.ShowIn}" Icon="{x:Static panels:Icons.Map}">
             <MenuItem Header="{x:Static res:Strings.PanelMap}" Icon="{x:Static panels:Icons.Locate}" Command="{Binding Actions.ShowOnMapCommand}" />

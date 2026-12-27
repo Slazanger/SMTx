@@ -13,20 +13,53 @@ using SMTx.Core.Routes;
 namespace SMTx.App.Travel;
 
 /// <summary>One jump of the way.</summary>
-/// <param name="Others">Systems to stop in instead.</param>
-public sealed record JumpItem(string Name, string Place, string Text, IRelayCommand Show, IReadOnlyList<OtherMid> Others, string OthersText)
+/// <param name="others">Systems to stop in instead.</param>
+public sealed class JumpItem(JumpService jumps, int number, string name, string place, string text, IRelayCommand show, IReadOnlyList<SystemId> others, Func<SystemId, OtherMid> make) : ObservableObject
 {
-    public bool HasOthers => Others.Count > 0;
+    public string Name => name;
+
+    public string Place => place;
+
+    public string Text => text;
+
+    public IRelayCommand Show => show;
+
+    public bool HasOthers => others.Count > 0;
+
+    public string OthersText => Strings.Format(Strings.JumpInstead, others.Count);
+
+    /// <summary>The player chose this system.</summary>
+    public bool IsPicked { get; } = jumps.IsPicked(number);
+
+    public IRelayCommand Release { get; } = new RelayCommand(() => jumps.Release(number));
+
+    /// <summary>The player looks at the other systems. Only one step at a time, because a map shows them too.</summary>
+    public bool IsOpen
+    {
+        get => jumps.Open == number;
+        set
+        {
+            if (value != IsOpen)
+            {
+                jumps.Look(value ? number : null);
+            }
+        }
+    }
+
+    /// <summary>Made only once somebody looks: there can be hundreds for every step.</summary>
+    public IReadOnlyList<OtherMid> Others => IsOpen ? field ??= [.. others.Select(make)] : [];
+
+    internal void Tell() => OnPropertyChanged(string.Empty);
 }
 
-public sealed record OtherMid(string Name, IRelayCommand Use);
+/// <param name="Place">Its security and region.</param>
+/// <param name="Distance">Of the jump to it and the one after it.</param>
+public sealed record OtherMid(string Name, string Place, string Distance, IRelayCommand Use);
 
 /// <summary>What a ship with a jump drive reaches, the way it takes to somewhere further away, and the beacons it can jump to.</summary>
 public sealed partial class JumpsViewModel : PanelViewModel
 {
     public const string PanelId = "jumps";
-
-    private const int MostOthers = 24;
 
     private readonly TravelService _travel;
     private readonly JumpService _jumps;
@@ -34,11 +67,14 @@ public sealed partial class JumpsViewModel : PanelViewModel
     private readonly Navigation _navigation;
     private readonly SystemActions _actions;
     private readonly SystemNames _names;
+    private JumpRoute? _shown;
 
     public JumpsViewModel(string id, TravelService travel, MapWorkspace maps, Navigation navigation, SystemActions actions)
         : base(id)
     {
         (_travel, _jumps, _maps, _navigation, _actions, _names) = (travel, travel.Jumps, maps, navigation, actions, new SystemNames(maps.Data));
+        From = new SystemEntry(maps, navigation, Strings.JumpFrom, () => _jumps.Start, _jumps.SetStart);
+        To = new SystemEntry(maps, navigation, Strings.JumpTo, () => _jumps.End, _jumps.SetEnd);
         _jumps.Changed += Refresh;
         travel.Routes.Changed += OnRoutesChanged;
         navigation.SelectionChanged += OnSelectionChanged;
@@ -136,18 +172,31 @@ public sealed partial class JumpsViewModel : PanelViewModel
 
     public string ShowFromText => Selected is { } system ? Strings.Format(Strings.JumpShowFromNamed, _maps.Name(system.Id)) : Strings.JumpShowFromNothing;
 
-    public string AddText => Selected is { } system ? Strings.Format(Strings.AddStopNamed, _maps.Name(system.Id)) : Strings.AddStopNothing;
+    /// <summary>Where the ship is.</summary>
+    public SystemEntry From { get; }
 
-    public IReadOnlyList<StopItem> Stops { get; private set; } = [];
+    /// <summary>Where it goes.</summary>
+    public SystemEntry To { get; }
 
-    public bool HasStops => Stops.Count > 0;
+    /// <summary>What <see cref="FromPlaceCommand"/> would do. Null if nobody knows where the active character is, or if the ship starts there already.</summary>
+    public string? FromPlaceText => _jumps.Place is { } place && place != _jumps.Start && _maps.Data.Find(place) is not null ? Strings.Format(Strings.JumpUsePlace, _maps.Name(place), _jumps.Pilot) : null;
+
+    public bool HasPlan => _jumps.Plan is not null;
+
+    public bool HasEnds => _jumps.Start is not null || _jumps.End is not null;
+
+    /// <summary>The player chose where to stop.</summary>
+    public bool HasPicks => _jumps.Plan is { Picks.IsEmpty: false };
+
+    /// <summary>There is a stop that can be another one.</summary>
+    public bool HasOthers => Steps.Any(step => step.HasOthers);
 
     public IReadOnlyList<JumpItem> Steps { get; private set; } = [];
 
     /// <summary>Null until there is a start and a destination.</summary>
     public string? Summary => _jumps.Route.Unreachable is { } stop ? Strings.Format(Strings.RouteNoWay, _maps.Name(stop))
         : _jumps.Route.Jumps == 0 ? null
-        : Strings.Format(Strings.JumpSummary, _jumps.Route.Jumps, _jumps.Route.Steps.Skip(1).Count(step => !step.IsStop), TravelText.LightYears(_jumps.Route.LightYears), WorldText.Length(_jumps.Route.Waits));
+        : Strings.Format(Strings.JumpSummary, _jumps.Route.Jumps, _jumps.Route.Jumps - 1, TravelText.LightYears(_jumps.Route.LightYears), WorldText.Length(_jumps.Route.Waits));
 
     /// <summary>One name on each line.</summary>
     [ObservableProperty]
@@ -165,9 +214,6 @@ public sealed partial class JumpsViewModel : PanelViewModel
 
     private bool HasSelected => Selected is not null;
 
-    // The ship can start anywhere, but it can only jump into systems without the protection of high security.
-    private bool CanAdd => Selected is { } system && (!HasStops || _jumps.CanJumpInto(system.Id));
-
     partial void OnBeaconTextChanged(string value)
     {
         var lines = value.Split('\n').Select(line => line.Trim()).Where(line => line.Length > 0).Select(line => (Line: line, System: _names.Find(line))).ToList();
@@ -183,11 +229,17 @@ public sealed partial class JumpsViewModel : PanelViewModel
     [RelayCommand]
     private void HideRanges() => _jumps.ClearOrigins();
 
-    [RelayCommand(CanExecute = nameof(CanAdd))]
-    private void AddSelected() => _jumps.AddStop(Selected!.Id);
+    [RelayCommand]
+    private void FromPlace() => _jumps.SetStart(_jumps.Place);
 
     [RelayCommand]
-    private void Clear() => _jumps.ClearStops();
+    private void Swap() => _jumps.Swap();
+
+    [RelayCommand]
+    private void ReleaseAll() => _jumps.ReleaseAll();
+
+    [RelayCommand]
+    private void Clear() => _jumps.Clear();
 
     [RelayCommand(CanExecute = nameof(CanCopy))]
     private Task Copy()
@@ -222,17 +274,30 @@ public sealed partial class JumpsViewModel : PanelViewModel
     private void OnSelectionChanged()
     {
         OnPropertyChanged(nameof(ShowFromText));
-        OnPropertyChanged(nameof(AddText));
+        From.TellSelected();
+        To.TellSelected();
         ShowFromCommand.NotifyCanExecuteChanged();
-        AddSelectedCommand.NotifyCanExecuteChanged();
     }
 
     private void Refresh()
     {
         Origins = StopList.Make(_jumps.Origins, system => _maps.Name(system), system => _maps.Place(system), _navigation.ShowSystem, null, i => _jumps.ShowFrom(_jumps.Origins[i], false));
-        Stops = StopList.Make(_jumps.Stops, system => _maps.Name(system), system => _maps.Place(system), _navigation.ShowSystem, _jumps.MoveStop, _jumps.RemoveStop);
-        Steps = [.. _jumps.Route.Steps.Select(Make)];
-        AddSelectedCommand.NotifyCanExecuteChanged();
+        From.Refresh();
+        To.Refresh();
+        if (_shown != _jumps.Route)
+        {
+            _shown = _jumps.Route;
+            Steps = [.. _jumps.Route.Steps.Select(Make)];
+        }
+        else
+        {
+            // The list stays while the player only opens a part of it, so that it does not lose its place.
+            foreach (var step in Steps)
+            {
+                step.Tell();
+            }
+        }
+
         CopyCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(string.Empty);
     }
@@ -247,8 +312,23 @@ public sealed partial class JumpsViewModel : PanelViewModel
         }.OfType<string>());
         var others = _jumps.Instead(number);
         return new JumpItem(
-            string.Create(CultureInfo.InvariantCulture, $"{(number > 0 ? $"{number}  " : "")}{_maps.Name(step.System)}"), _maps.Place(step.System), text, new RelayCommand(() => _navigation.ShowSystem(step.System)),
-            [.. others.Take(MostOthers).Select(other => new OtherMid($"{_maps.Name(other.System)} ({_maps.Data[other.System].Security.ToShortText()})", new RelayCommand(() => _jumps.Use(other.System, number))))],
-            others.Length > MostOthers ? Strings.Format(Strings.JumpInsteadSome, MostOthers, others.Length) : Strings.JumpInstead);
+            _jumps, number, string.Create(CultureInfo.InvariantCulture, $"{(number > 0 ? $"{number}  " : "")}{_maps.Name(step.System)}"), _maps.Place(step.System), text, new RelayCommand(Show), others, MakeOther);
+
+        // As in SMT, a look at a stop also shows what there is instead.
+        void Show()
+        {
+            _navigation.ShowSystem(step.System);
+            if (!others.IsEmpty)
+            {
+                _jumps.Look(number);
+            }
+        }
+
+        OtherMid MakeOther(SystemId system)
+        {
+            var steps = _jumps.Route.Steps;
+            string distance = $"{TravelText.LightYears(_jumps.Distance(steps[number - 1].System, system))} + {TravelText.LightYears(_jumps.Distance(system, steps[number + 1].System))}";
+            return new OtherMid(_maps.Name(system), _maps.Place(system), distance, new RelayCommand(() => _jumps.Use(system, number)));
+        }
     }
 }

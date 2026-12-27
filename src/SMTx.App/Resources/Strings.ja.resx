@@ -1602,14 +1602,50 @@
   <data name="JumpReach" xml:space="preserve">
     <value>到達可能なシステム：{0}。複数の場所を選ぶと、1か所からしか届かないものはマップで薄く表示されます。</value>
   </data>
-  <data name="AddJumpStop" xml:space="preserve">
-    <value>ジャンプ計画に追加</value>
-  </data>
   <data name="JumpPlanTitle" xml:space="preserve">
     <value>ルートを計画</value>
   </data>
   <data name="JumpPlanEmpty" xml:space="preserve">
-    <value>最初に艦船の現在地、次に行き先を追加してください。</value>
+    <value>艦船の現在地と行き先を、ここまたはマップの右クリックで選んでください。</value>
+  </data>
+  <data name="JumpFrom" xml:space="preserve">
+    <value>出発地</value>
+  </data>
+  <data name="JumpTo" xml:space="preserve">
+    <value>目的地</value>
+  </data>
+  <data name="JumpFindSystem" xml:space="preserve">
+    <value>星系名を入力</value>
+  </data>
+  <data name="JumpUseSelected" xml:space="preserve">
+    <value>マップで選択中の {0} を使う</value>
+  </data>
+  <data name="JumpUsePlace" xml:space="preserve">
+    <value>{1} がいる {0} を使う</value>
+  </data>
+  <data name="JumpSwap" xml:space="preserve">
+    <value>出発地と目的地を入れ替える</value>
+  </data>
+  <data name="JumpFromHere" xml:space="preserve">
+    <value>ここからジャンプ</value>
+  </data>
+  <data name="JumpToHere" xml:space="preserve">
+    <value>ここへジャンプ</value>
+  </data>
+  <data name="JumpThroughHere" xml:space="preserve">
+    <value>ここを経由してジャンプ</value>
+  </data>
+  <data name="JumpPicked" xml:space="preserve">
+    <value>自分で選択</value>
+  </data>
+  <data name="JumpRelease" xml:space="preserve">
+    <value>自動選択に戻す</value>
+  </data>
+  <data name="JumpReleaseAll" xml:space="preserve">
+    <value>すべての中継を自動選択に戻す</value>
+  </data>
+  <data name="JumpInsteadHint" xml:space="preserve">
+    <value>選んだ中継地より前のジャンプはそのままで、その先のルートが再計算されます。</value>
   </data>
   <data name="JumpTiredNow" xml:space="preserve">
     <value>現在のジャンプ疲労（分）</value>
@@ -1627,7 +1663,7 @@
     <value>その後の疲労：{0}</value>
   </data>
   <data name="JumpInstead" xml:space="preserve">
-    <value>別の場所で中継する</value>
+    <value>別の場所で中継する（{0}）</value>
   </data>
   <data name="JumpHint" xml:space="preserve">
     <value>時間は、ドライブが使えるようになり次第ジャンプする場合のものです。避ける場所は通りません。</value>
@@ -1661,9 +1697,6 @@
   </data>
   <data name="RouteClearedInGame" xml:space="preserve">
     <value>{0}のゲーム内ルートを消去しました</value>
-  </data>
-  <data name="JumpInsteadSome" xml:space="preserve">
-    <value>別の場所に止まる（{1}件中、近い{0}件）</value>
   </data>
   <data name="JumpHideAll" xml:space="preserve">
     <value>すべての範囲を隠す</value>

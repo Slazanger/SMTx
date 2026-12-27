@@ -90,7 +90,10 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
 
     public bool ShowsReach => System is { } system && _travel.Jumps.Origins.Contains(system.Id);
 
-    private bool CanJump => System is { } system && (_travel.Jumps.Stops.IsEmpty || _travel.Jumps.CanJumpInto(system.Id));
+    // The ship can start anywhere, but it can only jump into systems without the protection of high security.
+    private bool CanJumpTo => System is { } system && _travel.Jumps.CanJumpInto(system.Id);
+
+    private bool CanJumpThrough => CanJumpTo && _travel.Jumps.Plan is { } plan && System!.Id != plan.Start && System.Id != plan.End;
 
     private SolarSystem? System => _navigation.Selected is { } id ? _maps.Data.Find(id) : null;
 
@@ -179,10 +182,25 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(HasSystem))]
     private void ToggleReach() => _travel.Jumps.ShowFrom(System!.Id, !_travel.Jumps.Origins.Contains(System.Id));
 
-    [RelayCommand(CanExecute = nameof(CanJump))]
-    private void AddJumpStop()
+    [RelayCommand(CanExecute = nameof(HasSystem))]
+    private void JumpFromHere()
     {
-        _travel.Jumps.AddStop(System!.Id);
+        _travel.Jumps.SetStart(System!.Id);
+        _navigation.ShowPanel(JumpsViewModel.PanelId);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanJumpTo))]
+    private void JumpToHere()
+    {
+        _travel.Jumps.SetEnd(System!.Id);
+        _navigation.ShowPanel(JumpsViewModel.PanelId);
+    }
+
+    /// <summary>Takes the system for the stop that the player looks for another for, or adds it to the way.</summary>
+    [RelayCommand(CanExecute = nameof(CanJumpThrough))]
+    private void JumpThroughHere()
+    {
+        _travel.Jumps.Through(System!.Id);
         _navigation.ShowPanel(JumpsViewModel.PanelId);
     }
 
@@ -225,7 +243,7 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
     {
         OnPropertyChanged(nameof(ReachText));
         OnPropertyChanged(nameof(ShowsReach));
-        AddJumpStopCommand.NotifyCanExecuteChanged();
+        JumpThroughHereCommand.NotifyCanExecuteChanged();
     }
 
     private void OnSettingsChanged(AppSettings before)
@@ -256,7 +274,7 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
         TellSecurity();
         TellTravel();
         foreach (var command in new IRelayCommand[] { CopyNameCommand, CopyInGameLinkCommand, OpenDotlanCommand, OpenZKillboardCommand, ShowOnMapCommand, ShowInUniverseCommand, ShowConstellationCommand, ShowRegionCommand, ShowDetailsCommand, ToggleBookmarkCommand,
-            SetDestinationCommand, AddWaypointCommand, SetDestinationAllCommand, AddWaypointAllCommand, ChooseCharactersCommand, StartRouteCommand, AvoidCommand, AvoidConstellationCommand, AvoidRegionCommand, ToggleReachCommand, AddJumpStopCommand })
+            SetDestinationCommand, AddWaypointCommand, SetDestinationAllCommand, AddWaypointAllCommand, ChooseCharactersCommand, StartRouteCommand, AvoidCommand, AvoidConstellationCommand, AvoidRegionCommand, ToggleReachCommand, JumpFromHereCommand, JumpToHereCommand, JumpThroughHereCommand })
         {
             command.NotifyCanExecuteChanged();
         }

@@ -58,7 +58,9 @@ Differences that stay:
 - The jump range follows the active character. SMT can tie it to any one.
 - The search for jump bridges asks once. SMT can repeat it with every letter, which finds more if EVE cuts a long answer short, and takes many requests. A pasted list fills the gap.
 - Bridges are exported to the clipboard and not to a file.
-- Up to 24 other systems are offered for each jump, the nearest first. They are not marked on the map.
+- All other systems are offered for each stop of a jump plan, those with the shortest way first. The map marks them for one stop at a time, and not for all as in SMT ([decision 0004](decisions/0004-map-information-density.md)).
+- Another stop leaves the jumps before it as they are. SMT plans those again too. A stop that was chosen can be another one, or be left to the planner again; in SMT it is a waypoint to delete.
+- A jump plan has a start and an end. SMT's list of waypoints to put in order is left out: a system to go through is added where the detour is shortest.
 - Routes are forgotten when the app closes, as in SMT.
 - A jump range marks systems and is never a circle ([decision 0002](decisions/0002-data-sources.md)).
 

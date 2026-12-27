@@ -6,38 +6,29 @@
              x:DataType="travel:JumpsViewModel">
   <ScrollViewer>
     <StackPanel Margin="8" Spacing="8">
+      <TextBlock Text="{x:Static res:Strings.JumpPlanTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <travel:SystemEntryView Name="FromBox" DataContext="{Binding From}" />
+      <Button Name="FromPlaceButton" Command="{Binding FromPlaceCommand}" IsVisible="{Binding FromPlaceText, Converter={x:Static ObjectConverters.IsNotNull}}"><TextBlock Text="{Binding FromPlaceText}" TextWrapping="Wrap" /></Button>
+      <travel:SystemEntryView Name="ToBox" DataContext="{Binding To}" />
       <CheckBox Name="OwnBox" IsChecked="{Binding HasOwn}" IsVisible="{Binding CanHaveOwn}"><TextBlock Text="{Binding OwnText}" TextWrapping="Wrap" /></CheckBox>
       <ComboBox Name="ShipBox" ItemsSource="{Binding Ships}" SelectedItem="{Binding Ship}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.JumpShip}" />
       <WrapPanel ItemSpacing="8" LineSpacing="4">
         <TextBlock Text="{x:Static res:Strings.JumpSkill}" TextWrapping="Wrap" VerticalAlignment="Center" />
         <NumericUpDown Name="SkillBox" Value="{Binding Skill}" Minimum="0" Maximum="{x:Static travel:JumpsViewModel.BestSkill}" Increment="1" FormatString="0" MinWidth="110" AutomationProperties.Name="{x:Static res:Strings.JumpSkill}" />
+        <TextBlock Name="RangeText" Text="{Binding RangeText}" TextWrapping="Wrap" VerticalAlignment="Center" />
       </WrapPanel>
-      <TextBlock Name="RangeText" Text="{Binding RangeText}" TextWrapping="Wrap" />
-
-      <TextBlock Text="{x:Static res:Strings.JumpRangeTitle}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
-      <CheckBox Name="FollowBox" IsChecked="{Binding ShowRange}"><TextBlock Text="{Binding FollowText}" TextWrapping="Wrap" /></CheckBox>
-      <Button Name="ShowFromButton" Command="{Binding ShowFromCommand}"><TextBlock Text="{Binding ShowFromText}" TextWrapping="Wrap" /></Button>
-      <travel:StopList Name="OriginList" Items="{Binding Origins}" />
-      <Button Name="HideRangesButton" Content="{x:Static res:Strings.JumpHideAll}" Command="{Binding HideRangesCommand}" IsVisible="{Binding HasOrigins}" />
-      <TextBlock Name="ReachText" Text="{Binding ReachText}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding ReachText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-
-      <TextBlock Text="{x:Static res:Strings.JumpPlanTitle}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
-      <TextBlock Text="{x:Static res:Strings.JumpPlanEmpty}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !HasStops}" />
-      <travel:StopList Name="StopList" Items="{Binding Stops}" />
-      <Button Name="AddButton" Command="{Binding AddSelectedCommand}"><TextBlock Text="{Binding AddText}" TextWrapping="Wrap" /></Button>
-      <WrapPanel ItemSpacing="8" LineSpacing="4">
-        <TextBlock Text="{x:Static res:Strings.JumpTiredNow}" TextWrapping="Wrap" VerticalAlignment="Center" />
-        <NumericUpDown Value="{Binding Tired}" Minimum="0" Maximum="{x:Static travel:JumpsViewModel.MostTired}" Increment="10" FormatString="0" MinWidth="110" AutomationProperties.Name="{x:Static res:Strings.JumpTiredNow}" />
-      </WrapPanel>
-      <WrapPanel ItemSpacing="6" LineSpacing="6" IsVisible="{Binding HasStops}">
+      <WrapPanel ItemSpacing="6" LineSpacing="6" IsVisible="{Binding HasEnds}">
+        <Button Name="SwapButton" Command="{Binding SwapCommand}"><TextBlock Text="{x:Static res:Strings.JumpSwap}" TextWrapping="Wrap" /></Button>
         <Button Content="{x:Static res:Strings.RouteCopy}" Command="{Binding CopyCommand}" />
         <Button Content="{x:Static res:Strings.ClearRoute}" Command="{Binding ClearCommand}" />
       </WrapPanel>
+      <TextBlock Text="{x:Static res:Strings.JumpPlanEmpty}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !HasPlan}" />
       <TextBlock Name="SummaryText" Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding Summary, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      <Button Name="ReleaseAllButton" Command="{Binding ReleaseAllCommand}" IsVisible="{Binding HasPicks}"><TextBlock Text="{x:Static res:Strings.JumpReleaseAll}" TextWrapping="Wrap" /></Button>
       <ItemsControl Name="StepList" ItemsSource="{Binding Steps}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="travel:JumpItem">
-            <StackPanel Margin="0,2">
+            <StackPanel Margin="0,2" Spacing="2">
               <Button Command="{Binding Show}" Background="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,3">
                 <StackPanel>
                   <WrapPanel ItemSpacing="8">
@@ -47,19 +38,47 @@
                   <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
                 </StackPanel>
               </Button>
-              <Expander Header="{Binding OthersText}" IsVisible="{Binding HasOthers}" HorizontalAlignment="Stretch" Margin="8,0">
-                <ItemsControl ItemsSource="{Binding Others}">
-                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="travel:OtherMid"><Button Content="{Binding Name}" Command="{Binding Use}" Padding="6,2" /></DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
+              <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="8,0" IsVisible="{Binding IsPicked}">
+                <TextBlock Text="{x:Static res:Strings.JumpPicked}" FontStyle="Italic" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button Command="{Binding Release}" Padding="6,2"><TextBlock Text="{x:Static res:Strings.JumpRelease}" TextWrapping="Wrap" /></Button>
+              </WrapPanel>
+              <Expander IsExpanded="{Binding IsOpen}" IsVisible="{Binding HasOthers}" HorizontalAlignment="Stretch" Margin="8,0" AutomationProperties.Name="{Binding OthersText}">
+                <Expander.Header><TextBlock Text="{Binding OthersText}" TextWrapping="Wrap" /></Expander.Header>
+                <!-- A list box, because it makes only the rows in view and there can be hundreds. -->
+                <ListBox ItemsSource="{Binding Others}" MaxHeight="260" Background="Transparent" Focusable="False">
+                  <ListBox.Styles>
+                    <Style Selector="ListBoxItem"><Setter Property="Padding" Value="0" /><Setter Property="Focusable" Value="False" /></Style>
+                  </ListBox.Styles>
+                  <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="travel:OtherMid">
+                      <Button Command="{Binding Use}" Background="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,3">
+                        <WrapPanel ItemSpacing="8">
+                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Place}" Opacity="0.7" TextWrapping="Wrap" />
+                          <TextBlock Text="{Binding Distance}" TextWrapping="Wrap" />
+                        </WrapPanel>
+                      </Button>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
               </Expander>
             </StackPanel>
           </DataTemplate>
         </ItemsControl.ItemTemplate>
       </ItemsControl>
-      <TextBlock Text="{x:Static res:Strings.JumpHint}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding HasStops}" />
+      <TextBlock Text="{x:Static res:Strings.JumpInsteadHint}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding HasOthers}" />
+      <WrapPanel ItemSpacing="8" LineSpacing="4">
+        <TextBlock Text="{x:Static res:Strings.JumpTiredNow}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <NumericUpDown Value="{Binding Tired}" Minimum="0" Maximum="{x:Static travel:JumpsViewModel.MostTired}" Increment="10" FormatString="0" MinWidth="110" AutomationProperties.Name="{x:Static res:Strings.JumpTiredNow}" />
+      </WrapPanel>
+      <TextBlock Text="{x:Static res:Strings.JumpHint}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding HasPlan}" />
+
+      <TextBlock Text="{x:Static res:Strings.JumpRangeTitle}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <CheckBox Name="FollowBox" IsChecked="{Binding ShowRange}"><TextBlock Text="{Binding FollowText}" TextWrapping="Wrap" /></CheckBox>
+      <Button Name="ShowFromButton" Command="{Binding ShowFromCommand}"><TextBlock Text="{Binding ShowFromText}" TextWrapping="Wrap" /></Button>
+      <travel:StopList Name="OriginList" Items="{Binding Origins}" />
+      <Button Name="HideRangesButton" Content="{x:Static res:Strings.JumpHideAll}" Command="{Binding HideRangesCommand}" IsVisible="{Binding HasOrigins}" />
+      <TextBlock Name="ReachText" Text="{Binding ReachText}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding ReachText, Converter={x:Static ObjectConverters.IsNotNull}}" />
 
       <TextBlock Text="{x:Static res:Strings.BeaconsTitle}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
       <CheckBox IsChecked="{Binding ShowBeacons}"><TextBlock Text="{x:Static res:Strings.ShowOnTheMap}" TextWrapping="Wrap" /></CheckBox>

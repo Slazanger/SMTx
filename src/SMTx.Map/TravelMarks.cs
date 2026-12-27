@@ -54,6 +54,9 @@ public sealed record TravelMarks
     /// <summary>The way of a ship with a jump drive, from its start on.</summary>
     public ImmutableArray<SystemId> Jumps { get; init; } = [];
 
+    /// <summary>Systems that could take the place of one of <see cref="Jumps"/>.</summary>
+    public ImmutableArray<SystemId> Others { get; init; } = [];
+
     /// <summary>Dots run along the route.</summary>
     public bool MovesRoute { get; init; }
 

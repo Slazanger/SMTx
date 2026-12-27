@@ -1602,14 +1602,50 @@
   <data name="JumpReach" xml:space="preserve">
     <value>Systems in reach: {0}. With several places, those that only one of them reaches are fainter on the map.</value>
   </data>
-  <data name="AddJumpStop" xml:space="preserve">
-    <value>Add to the jump plan</value>
-  </data>
   <data name="JumpPlanTitle" xml:space="preserve">
     <value>Plan a way</value>
   </data>
   <data name="JumpPlanEmpty" xml:space="preserve">
-    <value>Add where the ship is first, and then where it goes.</value>
+    <value>Choose where the ship is and where it goes, here or with a right click on the map.</value>
+  </data>
+  <data name="JumpFrom" xml:space="preserve">
+    <value>From</value>
+  </data>
+  <data name="JumpTo" xml:space="preserve">
+    <value>To</value>
+  </data>
+  <data name="JumpFindSystem" xml:space="preserve">
+    <value>Type the name of a system</value>
+  </data>
+  <data name="JumpUseSelected" xml:space="preserve">
+    <value>Take {0}, which is selected on the map</value>
+  </data>
+  <data name="JumpUsePlace" xml:space="preserve">
+    <value>Take {0}, where {1} is</value>
+  </data>
+  <data name="JumpSwap" xml:space="preserve">
+    <value>Swap start and destination</value>
+  </data>
+  <data name="JumpFromHere" xml:space="preserve">
+    <value>Jump from here</value>
+  </data>
+  <data name="JumpToHere" xml:space="preserve">
+    <value>Jump to here</value>
+  </data>
+  <data name="JumpThroughHere" xml:space="preserve">
+    <value>Jump through here</value>
+  </data>
+  <data name="JumpPicked" xml:space="preserve">
+    <value>Chosen by you</value>
+  </data>
+  <data name="JumpRelease" xml:space="preserve">
+    <value>Let the planner choose</value>
+  </data>
+  <data name="JumpReleaseAll" xml:space="preserve">
+    <value>Let the planner choose every stop</value>
+  </data>
+  <data name="JumpInsteadHint" xml:space="preserve">
+    <value>The jumps before a stop that you choose stay as they are. The way after it is planned again.</value>
   </data>
   <data name="JumpTiredNow" xml:space="preserve">
     <value>Jump fatigue now, in minutes</value>
@@ -1627,7 +1663,7 @@
     <value>fatigue after it: {0}</value>
   </data>
   <data name="JumpInstead" xml:space="preserve">
-    <value>Stop somewhere else instead</value>
+    <value>Stop somewhere else instead ({0})</value>
   </data>
   <data name="JumpHint" xml:space="preserve">
     <value>Times are for one pilot who jumps as soon as the drive is ready. The way keeps clear of what you avoid.</value>
@@ -1661,9 +1697,6 @@
   </data>
   <data name="RouteClearedInGame" xml:space="preserve">
     <value>Cleared in the game for {0}</value>
-  </data>
-  <data name="JumpInsteadSome" xml:space="preserve">
-    <value>Stop somewhere else instead (the nearest {0} of {1})</value>
   </data>
   <data name="JumpHideAll" xml:space="preserve">
     <value>Hide all ranges</value>

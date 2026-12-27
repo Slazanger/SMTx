@@ -495,10 +495,10 @@ public sealed class MainWindowTests : IDisposable
         actions.StartRouteCommand.Execute(null);
         actions.AvoidConstellationCommand.Execute(null);
         actions.ToggleReachCommand.Execute(null);
-        actions.AddJumpStopCommand.Execute(null);
+        actions.JumpFromHereCommand.Execute(null);
         main.Shell.Navigation.Select(new(30002813)); // Tama
         actions.AddWaypointCommand.Execute(null);
-        actions.AddJumpStopCommand.Execute(null);
+        actions.JumpToHereCommand.Execute(null);
         actions.StartRouteCommand.Execute(null);
         actions.AddWaypointCommand.Execute(null);
         var panel = main.Shell.Panels.Find(id)!;
@@ -506,6 +506,16 @@ public sealed class MainWindowTests : IDisposable
         {
             connections.Pasted = "Tama --> Old Man Star";
             connections.ImportCommand.Execute(null);
+        }
+
+        if (panel.Content is SMTx.App.Travel.JumpsViewModel jumps)
+        {
+            jumps.To.Text = "1DQ1-A";
+            jumps.To.Take();
+            jumps.Steps[2].IsOpen = true;
+            jumps.Steps[2].Others[0].Use.Execute(null);
+            Assert.True(jumps.Steps[2] is { IsPicked: true, IsOpen: true });
+            jumps.From.Text = "an";
         }
 
         Assert.Equal(id != "overlay", panel.Info.SuitsSmallScreen); // phones have no overlays, but the panel can be as narrow in a dock

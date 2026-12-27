@@ -1602,14 +1602,50 @@
   <data name="JumpReach" xml:space="preserve">
     <value>Систем в пределах досягаемости: {0}. Если мест несколько, системы, до которых достаёт только одно, на карте бледнее.</value>
   </data>
-  <data name="AddJumpStop" xml:space="preserve">
-    <value>Добавить в план прыжков</value>
-  </data>
   <data name="JumpPlanTitle" xml:space="preserve">
     <value>Спланировать путь</value>
   </data>
   <data name="JumpPlanEmpty" xml:space="preserve">
-    <value>Сначала добавьте место корабля, затем куда он летит.</value>
+    <value>Выберите, где корабль и куда он летит, здесь или правым щелчком на карте.</value>
+  </data>
+  <data name="JumpFrom" xml:space="preserve">
+    <value>Откуда</value>
+  </data>
+  <data name="JumpTo" xml:space="preserve">
+    <value>Куда</value>
+  </data>
+  <data name="JumpFindSystem" xml:space="preserve">
+    <value>Введите название системы</value>
+  </data>
+  <data name="JumpUseSelected" xml:space="preserve">
+    <value>Взять {0}, выбранную на карте</value>
+  </data>
+  <data name="JumpUsePlace" xml:space="preserve">
+    <value>Взять {0}, где находится {1}</value>
+  </data>
+  <data name="JumpSwap" xml:space="preserve">
+    <value>Поменять начало и конец местами</value>
+  </data>
+  <data name="JumpFromHere" xml:space="preserve">
+    <value>Прыгать отсюда</value>
+  </data>
+  <data name="JumpToHere" xml:space="preserve">
+    <value>Прыгать сюда</value>
+  </data>
+  <data name="JumpThroughHere" xml:space="preserve">
+    <value>Прыгать через эту систему</value>
+  </data>
+  <data name="JumpPicked" xml:space="preserve">
+    <value>Выбрано вами</value>
+  </data>
+  <data name="JumpRelease" xml:space="preserve">
+    <value>Пусть выберет планировщик</value>
+  </data>
+  <data name="JumpReleaseAll" xml:space="preserve">
+    <value>Пусть планировщик выберет все остановки</value>
+  </data>
+  <data name="JumpInsteadHint" xml:space="preserve">
+    <value>Прыжки до выбранной вами остановки не меняются. Путь после неё строится заново.</value>
   </data>
   <data name="JumpTiredNow" xml:space="preserve">
     <value>Усталость от прыжков сейчас, в минутах</value>
@@ -1627,7 +1663,7 @@
     <value>усталость после: {0}</value>
   </data>
   <data name="JumpInstead" xml:space="preserve">
-    <value>Остановиться в другом месте</value>
+    <value>Остановиться в другом месте ({0})</value>
   </data>
   <data name="JumpHint" xml:space="preserve">
     <value>Время указано для пилота, который прыгает сразу, как готов двигатель. Путь обходит то, чего вы избегаете.</value>
@@ -1661,9 +1697,6 @@
   </data>
   <data name="RouteClearedInGame" xml:space="preserve">
     <value>Очищено в игре для {0}</value>
-  </data>
-  <data name="JumpInsteadSome" xml:space="preserve">
-    <value>Остановиться в другом месте (ближайшие {0} из {1})</value>
   </data>
   <data name="JumpHideAll" xml:space="preserve">
     <value>Скрыть все радиусы</value>

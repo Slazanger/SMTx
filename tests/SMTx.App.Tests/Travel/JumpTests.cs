@@ -88,8 +88,8 @@ public sealed class JumpTests
         using var session = new LiveSession();
         var (app, panel) = (session.App, session.App.Panel<JumpsViewModel>("jumps"));
         app.Live.Pin(FakeLogs.Pilot);
-        app.Travel.Jumps.AddStop(Hed);
-        app.Travel.Jumps.AddStop(Delve);
+        app.Travel.Jumps.SetStart(Hed);
+        app.Travel.Jumps.SetEnd(Delve);
         int jumps = app.Travel.Jumps.Route.Jumps;
         app.Live.Activate(FakeLogs.Other);
         panel.HasOwn = true;
@@ -100,75 +100,140 @@ public sealed class JumpTests
     }
 
     [Fact]
-    public async Task A_way_is_planned_with_waits_and_other_systems_to_stop_in()
+    public async Task A_way_is_planned_between_two_typed_systems_with_waits()
     {
         var app = new TestApp();
         var panel = app.Panel<JumpsViewModel>("jumps");
-        foreach (var system in new[] { Hed, Delve })
-        {
-            app.Navigation.Select(system);
-            panel.AddSelectedCommand.Execute(null);
-        }
-
-        app.Navigation.Select(Jita);
-        Assert.False(panel.AddSelectedCommand.CanExecute(null)); // no ship can jump there
-        Assert.StartsWith("Jumps: ", panel.Summary, StringComparison.Ordinal);
-        Assert.Equal((Strings.JumpStart, 2), (panel.Steps[0].Text, panel.Stops.Count));
+        Assert.Equal((false, false, null), (panel.HasPlan, panel.HasEnds, panel.Summary));
+        Type(panel.From, "hed-");
+        Type(panel.To, "1dq1");
+        Assert.Equal(("HED-GP", "1DQ1-A"), (panel.From.Text, panel.To.Text));
+        Assert.False(panel.To.HasMatches);
+        Assert.StartsWith($"Jumps: {app.Travel.Jumps.Route.Jumps}, stops in between: {app.Travel.Jumps.Route.Jumps - 1}", panel.Summary, StringComparison.Ordinal);
+        Assert.Equal(Strings.JumpStart, panel.Steps[0].Text);
         Assert.Contains("wait ", panel.Steps[2].Text, StringComparison.Ordinal);
         Assert.DoesNotContain("wait ", panel.Steps[1].Text, StringComparison.Ordinal);
         var waits = app.Travel.Jumps.Route.Waits;
         panel.Tired = 200;
         Assert.True(app.Travel.Jumps.Route.Waits > waits);
 
-        var step = panel.Steps.First(step => step.HasOthers);
-        int at = panel.Steps.ToList().IndexOf(step);
-        string other = step.Others[0].Name.Split(" (")[0];
-        step.Others[0].Use.Execute(null);
-        Assert.Equal((other, $"{at}  {other}"), (panel.Stops[1].Name, panel.Steps[at].Name));
-        Assert.False(panel.Steps[at].HasOthers);
-
         await panel.CopyCommand.ExecuteAsync(null);
         Assert.StartsWith("Capital Route\n=============\nHED-GP\n", app.Services.Copied, StringComparison.Ordinal);
         Assert.Contains(" LY)", app.Services.Copied, StringComparison.Ordinal);
-        app.Travel.Routes.Avoid(app.Travel.Jumps.Route.Steps[at + 1 < panel.Steps.Count - 1 ? at + 1 : at].System.Value, true);
+        panel.SwapCommand.Execute(null);
+        Assert.Equal(("1DQ1-A", "HED-GP", Delve), (panel.From.Text, panel.To.Text, app.Travel.Jumps.Route.Steps[0].System));
+
+        panel.To.Text = "";
+        panel.To.Take();
+        Assert.Equal((false, true, 0), (panel.HasPlan, panel.HasEnds, panel.Steps.Count));
         panel.ClearCommand.Execute(null);
-        Assert.Equal((false, null, 0), (panel.HasStops, panel.Summary, panel.Steps.Count));
+        Assert.Equal((false, ""), (panel.HasEnds, panel.From.Text));
     }
 
     [Fact]
-    public void Other_systems_are_put_into_the_right_leg()
+    public void A_box_for_a_system_forgets_what_was_not_taken_and_takes_the_selected_one()
     {
-        var jumps = new TestApp().Travel.Jumps;
-        SystemId amamake = new(30002537);
-        foreach (var stop in new[] { Hed, Delve, amamake })
-        {
-            jumps.AddStop(stop);
-        }
+        var app = new TestApp();
+        var panel = app.Panel<JumpsViewModel>("jumps");
+        Assert.False(panel.From.TakeSelectedCommand.CanExecute(null));
+        app.Navigation.Select(Tama);
+        Assert.Contains("Tama", panel.From.SelectedText, StringComparison.Ordinal);
+        panel.From.TakeSelectedCommand.Execute(null);
+        Assert.Equal(("Tama", Tama), (panel.From.Text, app.Travel.Jumps.Start));
 
-        // Two on the second leg, one after the other.
-        int first = Mids().First(step => jumps.Route.Steps[step].Leg == 1);
-        var one = jumps.Instead(first)[0].System;
-        jumps.Use(one, first);
-        Assert.Equal([Hed, Delve, one, amamake], jumps.Stops);
-        int second = Mids().First(step => step > first);
-        var two = jumps.Instead(second)[0].System;
-        jumps.Use(two, second);
-        Assert.Equal([Hed, Delve, one, two, amamake], jumps.Stops);
+        panel.From.Text = "Ama";
+        Assert.True(panel.From.Matches.Count > 1);
+        var first = panel.From.Chosen;
+        panel.From.Move(1);
+        Assert.NotEqual(first, panel.From.Chosen);
+        app.Travel.Jumps.Tired = TimeSpan.FromMinutes(5); // a change elsewhere does not disturb the player
+        Assert.Equal("Ama", panel.From.Text);
+        panel.From.Text = "no such system";
+        Assert.True(panel.From.FoundNothing);
+        panel.From.Take();
+        panel.From.Revert();
+        Assert.Equal(("Tama", false, false, Tama), (panel.From.Text, panel.From.FoundNothing, panel.From.HasMatches, app.Travel.Jumps.Start));
+    }
 
-        // Taking out what is between two equal stops leaves them side by side.
-        jumps.ClearStops();
-        foreach (var stop in new[] { Hed, Delve, Tama, Delve, amamake })
-        {
-            jumps.AddStop(stop);
-        }
+    [Fact]
+    public void The_start_is_where_the_character_is_unless_another_was_chosen()
+    {
+        using var session = new LiveSession();
+        var (jumps, panel) = (session.App.Travel.Jumps, session.App.Panel<JumpsViewModel>("jumps"));
+        Assert.Contains("Jita", panel.FromPlaceText, StringComparison.Ordinal);
+        jumps.SetEnd(Tama);
+        Assert.Equal((Jita, null), (jumps.Start, panel.FromPlaceText));
+        session.Local.Arrive("Tama");
+        session.App.Time.Advance(1);
+        Assert.Equal(Jita, jumps.Start); // the plan stays while the pilot travels
+        jumps.SetEnd(Hed);
+        panel.FromPlaceCommand.Execute(null);
+        Assert.Equal((Tama, Hed), (jumps.Start, jumps.End));
+    }
 
-        jumps.RemoveStop(2);
-        int last = Mids()[^1];
-        var three = jumps.Instead(last)[0].System;
-        jumps.Use(three, last);
-        Assert.Equal([Hed, Delve, Delve, three, amamake], jumps.Stops);
+    [Fact]
+    public void A_stop_can_be_another_one_again_and_again_and_the_rest_is_planned_from_there()
+    {
+        var app = new TestApp();
+        var (jumps, panel) = (app.Travel.Jumps, app.Panel<JumpsViewModel>("jumps"));
+        jumps.SetStart(Hed);
+        jumps.SetEnd(Delve);
+        var planned = Way();
+        Assert.True(planned.Length > 4);
+        Assert.False(panel.Steps[0].HasOthers || panel.Steps[^1].HasOthers);
+        Assert.True(panel.Steps[1].HasOthers && panel.Steps[2].HasOthers); // not every stop has others: some jumps are as long as the ship can
 
-        int[] Mids() => [.. Enumerable.Range(1, jumps.Route.Jumps - 1).Where(step => !jumps.Route.Steps[step].IsStop && !jumps.Instead(step).IsEmpty)];
+        var list = panel.Steps;
+        panel.Steps[1].IsOpen = true;
+        panel.Steps[2].IsOpen = true;
+        Assert.Same(list, panel.Steps);
+        Assert.Equal((false, true), (panel.Steps[1].IsOpen, panel.Steps[2].IsOpen)); // one at a time
+        Assert.Equal(jumps.Instead(2), app.Maps.Map("map").Travel.Others);
+        var other = panel.Steps[2].Others[^1];
+        other.Use.Execute(null);
+        Assert.Equal(($"2  {other.Name}", true, true, true), (panel.Steps[2].Name, panel.Steps[2].IsPicked, panel.HasPicks, panel.Steps[2].IsOpen));
+        Assert.Equal(planned[..2], Way()[..2]);
+        Assert.False(panel.Steps[1].IsPicked);
+
+        // The one that was chosen can be another one too, and the map can choose it.
+        var third = jumps.Instead(2)[0];
+        app.Navigation.Select(third);
+        app.Panel<DetailsViewModel>("details").Actions.JumpThroughHereCommand.Execute(null);
+        Assert.Equal(third, Way()[2]);
+        Assert.Single(jumps.Plan!.Picks);
+
+        panel.Steps[2].Release.Execute(null);
+        Assert.Equal(planned, Way());
+        Assert.False(panel.HasPicks);
+        jumps.Use(jumps.Instead(1)[0], 1);
+        panel.ReleaseAllCommand.Execute(null);
+        Assert.Equal(planned, Way());
+        Assert.False(panel.HasPicks);
+        jumps.SetEnd(Tama);
+        Assert.Equal((null, 0), (jumps.Open, app.Maps.Map("map").Travel.Others.Length));
+
+        SystemId[] Way() => [.. jumps.Route.Steps.Select(step => step.System)];
+    }
+
+    [Fact]
+    public void What_the_player_chose_stays_with_another_ship()
+    {
+        var app = new TestApp();
+        var (jumps, panel) = (app.Travel.Jumps, app.Panel<JumpsViewModel>("jumps"));
+        jumps.SetStart(Hed);
+        jumps.SetEnd(Delve);
+        var chosen = jumps.Instead(2)[^1];
+        jumps.Use(chosen, 2);
+        int before = jumps.Route.Jumps;
+        panel.Ship = panel.Ships.Single(ship => ship.Value == JumpClass.Industrial);
+        Assert.True(jumps.Route.Jumps < before);
+        Assert.Contains(chosen, jumps.Route.Steps.Select(step => step.System));
+
+        // Something to avoid is gone around.
+        var mid = jumps.Route.Steps.First(step => !step.IsStop && step.LightYears > 0).System;
+        app.Travel.Routes.Avoid(mid.Value, true);
+        Assert.DoesNotContain(mid, jumps.Route.Steps.Select(step => step.System));
+        Assert.Contains(chosen, jumps.Route.Steps.Select(step => step.System));
     }
 
     [Fact]
@@ -177,21 +242,33 @@ public sealed class JumpTests
         var app = new TestApp();
         var panel = app.Panel<JumpsViewModel>("jumps");
         var actions = app.Panel<DetailsViewModel>("details").Actions;
-        app.Travel.Jumps.AddStop(Tama);
+        SystemId amamake = new(30002537);
+        app.Navigation.Select(Tama);
+        actions.JumpFromHereCommand.Execute(null);
         Assert.Empty(app.Maps.Map("map").Travel.Jumps);
-        app.Travel.Jumps.AddStop(new(30002537));
+        app.Navigation.Select(amamake);
+        Assert.False(actions.JumpThroughHereCommand.CanExecute(null)); // between what?
+        actions.JumpToHereCommand.Execute(null);
         Assert.Equal([.. app.Travel.Jumps.Route.Steps.Select(step => step.System)], app.Maps.Map("map").Travel.Jumps);
-        Assert.StartsWith($"Jumps: {app.Travel.Jumps.Route.Jumps}, stops in between: {app.Travel.Jumps.Route.Jumps - 1}", panel.Summary, StringComparison.Ordinal);
         Assert.True(panel.CopyCommand.CanExecute(null));
-        app.Travel.Jumps.AddStop(Jita);
+        Assert.False(actions.JumpThroughHereCommand.CanExecute(null)); // it is the end
+        app.Navigation.Select(Hed);
+        actions.JumpThroughHereCommand.Execute(null);
+        Assert.Contains(Hed, app.Travel.Jumps.Route.Steps.Select(step => step.System));
+        app.Travel.Jumps.SetEnd(Jita);
         Assert.Equal((false, Strings.Format(Strings.RouteNoWay, "Jita")), (panel.CopyCommand.CanExecute(null), panel.Summary));
 
         // A ship can start in high security, but only start.
         app.Navigation.Select(Jita);
-        Assert.False(actions.AddJumpStopCommand.CanExecute(null));
+        Assert.Equal((true, false, false), (actions.JumpFromHereCommand.CanExecute(null), actions.JumpToHereCommand.CanExecute(null), actions.JumpThroughHereCommand.CanExecute(null)));
         panel.ClearCommand.Execute(null);
-        Assert.True(actions.AddJumpStopCommand.CanExecute(null));
         Assert.Empty(app.Maps.Map("map").Travel.Jumps);
+    }
+
+    private static void Type(SystemEntry entry, string text)
+    {
+        entry.Text = text;
+        entry.Take();
     }
 
     [Fact]

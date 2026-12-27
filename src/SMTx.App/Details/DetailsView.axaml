@@ -289,8 +289,14 @@
                 <Button Classes.active="{Binding Actions.ShowsReach}" Classes="action fill" Command="{Binding Actions.ToggleReachCommand}">
                   <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Jumps}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{Binding Actions.ReachText}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
                 </Button>
-                <Button Classes="action fill" Command="{Binding Actions.AddJumpStopCommand}">
-                  <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Add}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{x:Static res:Strings.AddJumpStop}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
+                <Button Classes="action fill" Command="{Binding Actions.JumpFromHereCommand}">
+                  <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Start}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{x:Static res:Strings.JumpFromHere}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
+                </Button>
+                <Button Classes="action fill" Command="{Binding Actions.JumpToHereCommand}">
+                  <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Destination}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{x:Static res:Strings.JumpToHere}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
+                </Button>
+                <Button Classes="action fill" Command="{Binding Actions.JumpThroughHereCommand}">
+                  <DockPanel HorizontalSpacing="8"><PathIcon Data="{Binding Source={x:Static panels:Icons.Add}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Text="{x:Static res:Strings.JumpThroughHere}" TextWrapping="Wrap" VerticalAlignment="Center" /></DockPanel>
                 </Button>
               </UniformGrid>
               <TextBlock Classes="muted" Margin="12,0,12,10" Text="{x:Static res:Strings.AvoidHint}" TextWrapping="Wrap" />

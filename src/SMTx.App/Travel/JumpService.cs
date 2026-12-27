@@ -14,7 +14,6 @@ public sealed class JumpService : IDisposable
     private readonly RouteService _routes;
     private readonly SettingsService _settings;
     private readonly JumpPlanner _planner;
-    private readonly List<SystemId> _stops = [];
     private SystemId? _place;
     private (string? Pilot, bool HasSeveral, JumpSettings Settings) _used;
 
@@ -69,10 +68,22 @@ public sealed class JumpService : IDisposable
     /// <summary>Everything in reach of any of <see cref="AllOrigins"/>, with the number of them that reach it.</summary>
     public ImmutableArray<(SystemId System, int Count)> Reach { get; private set; } = [];
 
-    /// <summary>Where the ship is, and then where it goes.</summary>
-    public ImmutableArray<SystemId> Stops => [.. _stops];
+    /// <summary>Where the ship is. Another one starts a new plan.</summary>
+    public SystemId? Start { get; private set; }
+
+    /// <summary>Where it goes. Another one starts a new plan.</summary>
+    public SystemId? End { get; private set; }
+
+    /// <summary>The ends and the stops that the player chose. Null until both ends are known.</summary>
+    public JumpPlan? Plan { get; private set; }
 
     public JumpRoute Route { get; private set; } = JumpRoute.None;
+
+    /// <summary>The step of <see cref="Route"/> that the player looks for another system for. Null for none.</summary>
+    public int? Open { get; private set; }
+
+    /// <summary>What there is for that step, the shortest way first.</summary>
+    public ImmutableArray<SystemId> Others { get; private set; } = [];
 
     /// <summary>How tired the pilot is before the first jump.</summary>
     public TimeSpan Tired
@@ -81,7 +92,7 @@ public sealed class JumpService : IDisposable
         set
         {
             field = value;
-            Plan();
+            FindWay();
         }
     }
 
@@ -106,6 +117,9 @@ public sealed class JumpService : IDisposable
         }
     }
 
+    /// <summary>Where the active character is, if that is known.</summary>
+    public SystemId? Place => _place;
+
     public bool CanJumpInto(SystemId system) => _map.Find(system) is { } found && _planner.CanJumpInto(found);
 
     public double Distance(SystemId a, SystemId b) => _planner.Distance(a, b);
@@ -124,55 +138,58 @@ public sealed class JumpService : IDisposable
         Changed?.Invoke();
     }
 
-    public void AddStop(SystemId system)
+    /// <summary>Starts in a system, which can be one that no ship can jump into.</summary>
+    public void SetStart(SystemId? system)
     {
-        if (_stops.Count == 0 || _stops[^1] != system)
+        if (system != Start)
         {
-            _stops.Add(system);
-            Plan();
+            SetEnds(system, End);
         }
     }
 
-    public void RemoveStop(int index)
+    /// <summary>Goes to a system, from where the active character is if nothing else was chosen.</summary>
+    public void SetEnd(SystemId? system)
     {
-        if (index >= 0 && index < _stops.Count)
+        if (system != End)
         {
-            _stops.RemoveAt(index);
-            Plan();
+            SetEnds(Start ?? (system is null || system == _place ? null : _place), system);
         }
     }
 
-    public void MoveStop(int index, int by)
-    {
-        int to = index + by;
-        if (index >= 0 && index < _stops.Count && to >= 0 && to < _stops.Count)
-        {
-            (_stops[index], _stops[to]) = (_stops[to], _stops[index]);
-            Plan();
-        }
-    }
+    public void Swap() => SetEnds(End, Start);
 
-    public void ClearStops()
-    {
-        _stops.Clear();
-        Plan();
-    }
+    public void Clear() => SetEnds(null, null);
 
-    /// <summary>Systems to stop in on the way instead of one that the planner chose, the nearest ones first.</summary>
+    /// <summary>Systems to stop in on the way instead of one that is there now, those with the shortest way first.</summary>
     /// <param name="step">Its place in <see cref="Route"/>.</param>
-    public ImmutableArray<(SystemId System, double LightYears)> Instead(int step) => step <= 0 || step >= Route.Steps.Length - 1 || Route.Steps[step].IsStop ? []
-        : _planner.Between(Route.Steps[step - 1].System, Route.Steps[step + 1].System, Drive.Range, _routes.Avoided.Union(Route.Steps.Select(other => other.System)));
+    public ImmutableArray<SystemId> Instead(int step) => step <= 0 || step >= Route.Steps.Length - 1 ? []
+        : [.. _planner.Between(Route.Steps[step - 1].System, Route.Steps[step + 1].System, Drive.Range, _routes.Avoided.Union(Route.Steps.Select(other => other.System))).Select(other => other.System)];
 
-    /// <summary>Goes through another system than the one that the planner chose, by making it a stop.</summary>
-    public void Use(SystemId system, int step)
+    /// <summary>Shows the other systems for a step on the map, or for none.</summary>
+    public void Look(int? step)
     {
-        if (step > 0 && step < Route.Steps.Length)
+        if (step != Open)
         {
-            // Right before the stop that this jump leads to. The first of all stops is the start, which is no leg.
-            _stops.Insert(Route.Steps[step].Leg + 1, system);
-            Plan();
+            Open = step;
+            FindOthers();
+            Changed?.Invoke();
         }
     }
+
+    /// <summary>The player chose the system of this step, so the planner keeps it.</summary>
+    public bool IsPicked(int step) => Plan?.PickAt(Route.Steps[step]) is not null;
+
+    /// <summary>Stops in another system than the one that is there now, and plans the way from there on again.</summary>
+    public void Use(SystemId system, int step) => Change(plan => plan.Use(Route, step, system));
+
+    /// <summary>Leaves the system of a step to the planner again.</summary>
+    public void Release(int step) => Change(plan => plan.PickAt(Route.Steps[step]) is { } pick ? plan.Without(pick) : plan);
+
+    /// <summary>Leaves all of them to the planner again.</summary>
+    public void ReleaseAll() => Change(plan => new JumpPlan(plan.Start, plan.End));
+
+    /// <summary>Goes through a system: instead of the one the player looks for another for if it can take its place, or else where that is the shortest detour.</summary>
+    public void Through(SystemId system) => Change(plan => Open is { } step && Others.Contains(system) ? plan.Use(Route, step, system) : plan.Through(Route, system, _planner));
 
     public void Dispose()
     {
@@ -180,10 +197,36 @@ public sealed class JumpService : IDisposable
         _settings.Changed -= OnSettingsChanged;
     }
 
-    private void Plan()
+    private void SetEnds(SystemId? start, SystemId? end)
     {
-        Route = _stops.Count == 0 ? JumpRoute.None : _planner.Plan(_stops[0], _stops.Skip(1), Drive, _routes.Avoided, new JumpFatigue(TimeSpan.Zero, Tired));
+        (Start, End, Open) = (start, end, null);
+        Plan = start is { } from && end is { } to ? new JumpPlan(from, to) : null;
+        FindWay();
+    }
+
+    private void Change(Func<JumpPlan, JumpPlan> change)
+    {
+        if (Plan is { } before && change(before) is var now && now != before)
+        {
+            Plan = now;
+            FindWay();
+        }
+    }
+
+    private void FindWay()
+    {
+        Route = Plan is null ? JumpRoute.None : _planner.Plan(Plan, Drive, _routes.Avoided, new JumpFatigue(TimeSpan.Zero, Tired));
+        FindOthers();
         Changed?.Invoke();
+    }
+
+    private void FindOthers()
+    {
+        Others = Open is { } step ? Instead(step) : [];
+        if (Others.IsEmpty)
+        {
+            Open = null;
+        }
     }
 
     private void FindReach()
@@ -197,7 +240,7 @@ public sealed class JumpService : IDisposable
         var place = _live.ActiveCharacter?.System;
         bool moved = place != _place;
         _place = place;
-        if (!Renew() && moved && Settings.ShowRange)
+        if (!Renew() && moved)
         {
             FindReach();
             Changed?.Invoke();
@@ -208,8 +251,9 @@ public sealed class JumpService : IDisposable
     {
         if (!Renew() && before.Travel?.Avoided != _settings.Current.Travel?.Avoided)
         {
+            Plan = Plan?.Loose();
             FindReach();
-            Plan();
+            FindWay();
         }
     }
 
@@ -227,7 +271,8 @@ public sealed class JumpService : IDisposable
         FindReach();
         if (isOther)
         {
-            Plan();
+            Plan = Plan?.Loose();
+            FindWay();
         }
         else
         {

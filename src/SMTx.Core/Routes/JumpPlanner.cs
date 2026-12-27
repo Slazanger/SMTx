@@ -71,6 +71,8 @@ public sealed class JumpPlanner
         return new JumpRoute(steps.ToImmutable());
     }
 
+    public JumpRoute Plan(JumpPlan plan, JumpDrive drive, IReadOnlySet<SystemId> avoided, JumpFatigue tired = default) => Plan(plan.Start, plan.Stops, drive, avoided, tired);
+
     /// <summary>Other systems that could take the place of one between two jumps, those that make the way longest last.</summary>
     /// <param name="taken">Systems that are no help, such as the one there now and those to avoid.</param>
     public ImmutableArray<(SystemId System, double LightYears)> Between(SystemId before, SystemId after, double range, IReadOnlySet<SystemId> taken)

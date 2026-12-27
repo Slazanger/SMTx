@@ -1602,14 +1602,50 @@
   <data name="JumpReach" xml:space="preserve">
     <value>可到达星系：{0}。选择多个地点时，仅有一个地点能到达的星系在地图上显示较淡。</value>
   </data>
-  <data name="AddJumpStop" xml:space="preserve">
-    <value>加入跳跃计划</value>
-  </data>
   <data name="JumpPlanTitle" xml:space="preserve">
     <value>规划路线</value>
   </data>
   <data name="JumpPlanEmpty" xml:space="preserve">
-    <value>先添加舰船所在位置，再添加目的地。</value>
+    <value>在此处或在地图上右键选择舰船所在位置和目的地。</value>
+  </data>
+  <data name="JumpFrom" xml:space="preserve">
+    <value>起点</value>
+  </data>
+  <data name="JumpTo" xml:space="preserve">
+    <value>终点</value>
+  </data>
+  <data name="JumpFindSystem" xml:space="preserve">
+    <value>输入星系名称</value>
+  </data>
+  <data name="JumpUseSelected" xml:space="preserve">
+    <value>使用地图上选中的 {0}</value>
+  </data>
+  <data name="JumpUsePlace" xml:space="preserve">
+    <value>使用 {1} 所在的 {0}</value>
+  </data>
+  <data name="JumpSwap" xml:space="preserve">
+    <value>交换起点和终点</value>
+  </data>
+  <data name="JumpFromHere" xml:space="preserve">
+    <value>从这里起跳</value>
+  </data>
+  <data name="JumpToHere" xml:space="preserve">
+    <value>跳跃到这里</value>
+  </data>
+  <data name="JumpThroughHere" xml:space="preserve">
+    <value>经由这里跳跃</value>
+  </data>
+  <data name="JumpPicked" xml:space="preserve">
+    <value>由你选择</value>
+  </data>
+  <data name="JumpRelease" xml:space="preserve">
+    <value>改为自动选择</value>
+  </data>
+  <data name="JumpReleaseAll" xml:space="preserve">
+    <value>所有停靠点改为自动选择</value>
+  </data>
+  <data name="JumpInsteadHint" xml:space="preserve">
+    <value>所选停靠点之前的跳跃保持不变，之后的路线会重新规划。</value>
   </data>
   <data name="JumpTiredNow" xml:space="preserve">
     <value>当前跳跃疲劳（分钟）</value>
@@ -1627,7 +1663,7 @@
     <value>之后的疲劳：{0}</value>
   </data>
   <data name="JumpInstead" xml:space="preserve">
-    <value>改在别处停靠</value>
+    <value>改在别处停靠（{0}）</value>
   </data>
   <data name="JumpHint" xml:space="preserve">
     <value>时间按引擎一就绪就跳跃计算。路线会绕开你避开的地点。</value>
@@ -1661,9 +1697,6 @@
   </data>
   <data name="RouteClearedInGame" xml:space="preserve">
     <value>已在游戏中为{0}清除</value>
-  </data>
-  <data name="JumpInsteadSome" xml:space="preserve">
-    <value>改为在别处停留（{1}个中最近的{0}个）</value>
   </data>
   <data name="JumpHideAll" xml:space="preserve">
     <value>隐藏所有范围</value>

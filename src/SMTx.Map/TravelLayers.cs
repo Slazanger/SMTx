@@ -202,7 +202,7 @@ internal sealed class BridgeLayer : MapLayer
 }
 
 /// <summary>Corners around every system that a jump drive reaches, and a whole frame around where it starts. Never a circle: in most layouts that would be wrong.
-/// The planned jumps are dotted lines between whole frames.</summary>
+/// The planned jumps are dotted lines between whole frames. What could take the place of one has corners in the colour of the route.</summary>
 internal sealed class ReachLayer : MapLayer
 {
     private const float Space = 4;
@@ -227,7 +227,14 @@ internal sealed class ReachLayer : MapLayer
     public static Sprite[] Items(MapGeometry geometry, MapTheme theme, SpriteAtlas atlas, TravelMarks travel)
     {
         var frames = new List<Sprite>();
-        foreach (var mark in travel.Reach)
+        // A system has one pair of corners. Which system to choose matters more than what is in reach.
+        var others = travel.Others.ToHashSet();
+        foreach (var other in travel.Others)
+        {
+            Add(other, corners: true, theme.Route);
+        }
+
+        foreach (var mark in travel.Reach.Where(mark => !others.Contains(mark.System)))
         {
             Add(mark.System, corners: true, mark.IsShared ? theme.Reach : theme.Reach.WithAlpha(110));
         }
@@ -261,7 +268,8 @@ internal sealed class ReachLayer : MapLayer
         _frames?.Draw(canvas, atlas);
     }
 
-    protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Travel.Reach != now.Travel.Reach || before.Travel.Origins != now.Travel.Origins || before.Travel.Jumps != now.Travel.Jumps;
+    protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Travel.Reach != now.Travel.Reach || before.Travel.Origins != now.Travel.Origins || before.Travel.Jumps != now.Travel.Jumps
+        || before.Travel.Others != now.Travel.Others;
 
     protected override void MakeItems(MapFrame frame, SpriteAtlas atlas) =>
         (_lines, _frames) = (new LineMesh(Lines(frame.Geometry, frame.Theme, frame.Travel)), new SpriteMesh(Items(frame.Geometry, frame.Theme, atlas, frame.Travel)));

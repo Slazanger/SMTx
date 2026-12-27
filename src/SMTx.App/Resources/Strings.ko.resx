@@ -1602,14 +1602,50 @@
   <data name="JumpReach" xml:space="preserve">
     <value>도달 가능한 항성계: {0}. 여러 곳을 선택하면 한 곳에서만 닿는 항성계는 지도에서 흐리게 보입니다.</value>
   </data>
-  <data name="AddJumpStop" xml:space="preserve">
-    <value>점프 계획에 추가</value>
-  </data>
   <data name="JumpPlanTitle" xml:space="preserve">
     <value>경로 계획</value>
   </data>
   <data name="JumpPlanEmpty" xml:space="preserve">
-    <value>먼저 함선 위치를, 그다음 목적지를 추가하세요.</value>
+    <value>함선의 위치와 목적지를 여기서 또는 지도에서 마우스 오른쪽 버튼으로 선택하세요.</value>
+  </data>
+  <data name="JumpFrom" xml:space="preserve">
+    <value>출발지</value>
+  </data>
+  <data name="JumpTo" xml:space="preserve">
+    <value>목적지</value>
+  </data>
+  <data name="JumpFindSystem" xml:space="preserve">
+    <value>항성계 이름 입력</value>
+  </data>
+  <data name="JumpUseSelected" xml:space="preserve">
+    <value>지도에서 선택한 {0} 사용</value>
+  </data>
+  <data name="JumpUsePlace" xml:space="preserve">
+    <value>{1}이(가) 있는 {0} 사용</value>
+  </data>
+  <data name="JumpSwap" xml:space="preserve">
+    <value>출발지와 목적지 바꾸기</value>
+  </data>
+  <data name="JumpFromHere" xml:space="preserve">
+    <value>여기서 점프 시작</value>
+  </data>
+  <data name="JumpToHere" xml:space="preserve">
+    <value>여기로 점프</value>
+  </data>
+  <data name="JumpThroughHere" xml:space="preserve">
+    <value>여기를 거쳐 점프</value>
+  </data>
+  <data name="JumpPicked" xml:space="preserve">
+    <value>직접 선택함</value>
+  </data>
+  <data name="JumpRelease" xml:space="preserve">
+    <value>자동 선택으로 되돌리기</value>
+  </data>
+  <data name="JumpReleaseAll" xml:space="preserve">
+    <value>모든 경유지를 자동 선택으로 되돌리기</value>
+  </data>
+  <data name="JumpInsteadHint" xml:space="preserve">
+    <value>선택한 경유지 이전의 점프는 그대로 유지되고, 이후 경로는 다시 계산됩니다.</value>
   </data>
   <data name="JumpTiredNow" xml:space="preserve">
     <value>현재 점프 피로도(분)</value>
@@ -1627,7 +1663,7 @@
     <value>이후 피로도: {0}</value>
   </data>
   <data name="JumpInstead" xml:space="preserve">
-    <value>대신 다른 곳에서 정지</value>
+    <value>다른 곳에서 경유 ({0})</value>
   </data>
   <data name="JumpHint" xml:space="preserve">
     <value>시간은 드라이브가 준비되는 즉시 점프하는 파일럿 기준입니다. 회피 목록은 지나지 않습니다.</value>
@@ -1661,9 +1697,6 @@
   </data>
   <data name="RouteClearedInGame" xml:space="preserve">
     <value>{0}의 게임 경로를 지웠습니다</value>
-  </data>
-  <data name="JumpInsteadSome" xml:space="preserve">
-    <value>다른 곳에 멈추기({1}곳 중 가까운 {0}곳)</value>
   </data>
   <data name="JumpHideAll" xml:space="preserve">
     <value>모든 범위 숨기기</value>
