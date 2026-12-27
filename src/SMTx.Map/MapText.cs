@@ -13,6 +13,10 @@ public enum TextStyle
     RegionName,
 }
 
+/// <summary>The fonts to write a map with, where the system has none to give, such as in a browser.</summary>
+/// <param name="EastAsian">For names in Japanese, Korean and Chinese.</param>
+public sealed record MapFonts(SKTypeface Regular, SKTypeface Bold, (SKTypeface Regular, SKTypeface Bold)? EastAsian = null);
+
 /// <summary>The fonts of the map at one text size, and the size of each text in device-independent pixels.</summary>
 public sealed class MapText
 {
@@ -30,8 +34,10 @@ public sealed class MapText
     private readonly FrozenDictionary<(TextStyle Style, bool EastAsian), SKFont> _fonts;
 
     /// <param name="size">1 is the normal text size.</param>
-    public MapText(NameLanguage language, float size)
+    /// <param name="own">Null for the fonts of the system.</param>
+    public MapText(NameLanguage language, float size, MapFonts? own = null)
     {
+        Own = own;
         Language = language;
         Size = size;
         _fonts = Enum.GetValues<TextStyle>()
@@ -42,6 +48,8 @@ public sealed class MapText
     public NameLanguage Language { get; }
 
     public float Size { get; }
+
+    public MapFonts? Own { get; }
 
     public SKSize Measure(string text, TextStyle style)
     {
@@ -57,7 +65,8 @@ public sealed class MapText
     private SKFont CreateFont(TextStyle style, bool eastAsian, float pixelScale)
     {
         bool bold = style is TextStyle.RegionName or TextStyle.Value;
-        var (regular, heavy) = eastAsian ? EastAsian.GetValueOrDefault(Language, EastAsian[NameLanguage.Chinese]) : (Regular, Bold);
+        var (regular, heavy) = Own is { } own ? (eastAsian ? own.EastAsian : null) ?? (own.Regular, own.Bold)
+            : eastAsian ? EastAsian.GetValueOrDefault(Language, EastAsian[NameLanguage.Chinese]) : (Regular, Bold);
         return new SKFont(bold ? heavy : regular, Points(style) * Size * pixelScale)
         {
             Subpixel = true,

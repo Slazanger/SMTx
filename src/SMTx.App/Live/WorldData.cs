@@ -93,9 +93,10 @@ public sealed class WorldData : IDisposable
     /// <param name="http">Null for no internet at all.</param>
     /// <param name="folder">Where to keep what is worth keeping. Null keeps nothing.</param>
     /// <param name="onUiThread">Runs something on the UI thread, soon.</param>
-    public WorldData(MapData map, ShipData ships, SettingsService settings, TimeProvider time, Action<Action> onUiThread, HttpMessageInvoker? http, string version, string? folder)
+    public WorldData(MapData map, ShipData ships, SettingsService settings, TimeProvider time, Action<Action> onUiThread, HttpMessageInvoker? http, string version, string? folder, bool isWebPage = false)
     {
         (_settings, _time, _onUiThread, _cache, _saved) = (settings, time, onUiThread, new WorldCacheFile(folder), time.GetUtcNow());
+        IsWebPage = isWebPage;
         Ships = new ShipKinds(ships);
         Hubs = new HubBook(folder);
         _colours = new AllianceColours(LogoOf, time);
@@ -105,7 +106,7 @@ public sealed class WorldData : IDisposable
             Web = new WebSender(http, version, time);
             Esi = new EsiClient(Web, time);
             _public = new PublicData(Esi, map, time);
-            _insurgencies = new InsurgencySource(Web, time).CreatePoll();
+            _insurgencies = isWebPage ? null : new InsurgencySource(Web, time).CreatePoll();
             _wormholes = new EveScoutSource(Web, time).CreatePoll();
             _storms = new StormSource(Web, new JumpMap(map), time).CreatePoll();
             _feed = new KillFeed(Web, map, Ships, time);
@@ -120,7 +121,7 @@ public sealed class WorldData : IDisposable
             _public.Campaigns.Changed += () => Tell(WorldParts.Campaigns);
             _public.War.Changed += () => Tell(WorldParts.War);
             _public.Incursions.Changed += () => Tell(WorldParts.Incursions);
-            _insurgencies.Changed += () => Tell(WorldParts.Insurgencies);
+            _insurgencies?.Changed += () => Tell(WorldParts.Insurgencies);
             _wormholes.Changed += () => Tell(WorldParts.Wormholes);
             _storms.Changed += () => Tell(WorldParts.Storms);
             _names.Changed += () => Tell(WorldParts.Names);
@@ -170,6 +171,9 @@ public sealed class WorldData : IDisposable
     public FactionWar? War => _public?.War.Value;
 
     public IncursionList? Incursions => _public?.Incursions.Value;
+
+    /// <summary>A browser only lets a page ask those who allow it. EVE's website, which has the insurgencies, and the statistics of zKillboard do not.</summary>
+    public bool IsWebPage { get; }
 
     public InsurgencyList? Insurgencies => _insurgencies?.Value;
 
@@ -328,7 +332,7 @@ public sealed class WorldData : IDisposable
                 _public.Incursions.Want(wanted);
                 break;
             case WorldParts.Insurgencies:
-                _insurgencies!.Want(wanted);
+                _insurgencies?.Want(wanted);
                 break;
             case WorldParts.Wormholes:
                 _wormholes!.Want(wanted);

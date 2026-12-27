@@ -31,9 +31,15 @@ internal static class Commands
             return;
         }
 
+        if (rid == BrowserPackage.Rid && test is null)
+        {
+            PackageBrowser(repo);
+            return;
+        }
+
         if (!DesktopSystems.Contains(rid))
         {
-            throw new BuildException($"\"{rid}\" is not a system we package for. Use one of: {string.Join(", ", DesktopSystems)}, or without --test {string.Join(", ", AndroidPackage.Systems)}");
+            throw new BuildException($"\"{rid}\" is not a system we package for. Use one of: {string.Join(", ", DesktopSystems)}, or without --test {string.Join(", ", AndroidPackage.Systems)}, {BrowserPackage.Rid}");
         }
 
         if (rid.StartsWith("osx-", StringComparison.Ordinal) && !OperatingSystem.IsMacOS())
@@ -77,7 +83,7 @@ internal static class Commands
     {
         string[] signing = AndroidPackage.SigningArguments(Environment.GetEnvironmentVariable);
         string version = repo.GetVersion(), output = EmptyFolder(repo, "publish", rid);
-        NoticeFiles.CheckAndroid(repo.Root);
+        NoticeFiles.CheckLocked(repo.Root, "SMTx.Android");
         repo.DotNet("restore", AndroidPackage.Project, "--locked-mode");
         repo.DotNet(["publish", AndroidPackage.Project, "--no-restore", "--configuration", "Release", "--output", output, $"-p:AndroidSystem={rid}", $"-p:Version={version}",
             $"-p:ApplicationVersion={AndroidPackage.NumberOf(version)}", .. Packages.IsRelease(version) ? ["-p:EveClientIdNeeded=true"] : Array.Empty<string>(), .. signing]);
@@ -93,6 +99,22 @@ internal static class Commands
         File.Copy(file, Path.Combine(packages, name), overwrite: true);
         File.WriteAllText(Path.Combine(packages, $"SHA256SUMS-{rid}.txt"), Packages.Checksums(packages, [name]));
         Console.WriteLine(signing.Length > 0 ? "Signed with the key for releases." : "Signed with the test key of this computer. A package from another computer cannot replace it.");
+        Console.WriteLine($"In {packages}:\n  {name}  {new FileInfo(file).Length / 1048576.0:0.0} MB");
+    }
+
+    /// <summary>Needs the workload for browsers: "dotnet workload install wasm-tools-net10".</summary>
+    private static void PackageBrowser(Repository repo)
+    {
+        string version = repo.GetVersion(), output = EmptyFolder(repo, "publish", BrowserPackage.Rid);
+        NoticeFiles.CheckLocked(repo.Root, "SMTx.Browser");
+        repo.DotNet("restore", BrowserPackage.Project, "--locked-mode");
+        repo.DotNet(["publish", BrowserPackage.Project, "--no-restore", "--configuration", "Release", "--output", output, $"-p:Version={version}", "-p:DebugType=none",
+            .. Packages.IsRelease(version) ? ["-p:EveClientIdNeeded=true"] : Array.Empty<string>()]);
+
+        string packages = Path.Combine(repo.Artifacts, "packages"), name = BrowserPackage.NameOf(version), file = Path.Combine(packages, name);
+        Directory.CreateDirectory(packages);
+        BrowserPackage.Pack(Path.Combine(output, "wwwroot"), file);
+        File.WriteAllText(Path.Combine(packages, $"SHA256SUMS-{BrowserPackage.Rid}.txt"), Packages.Checksums(packages, [name]));
         Console.WriteLine($"In {packages}:\n  {name}  {new FileInfo(file).Length / 1048576.0:0.0} MB");
     }
 

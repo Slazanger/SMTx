@@ -6,7 +6,8 @@ namespace SMTx.App.Resources;
 /// <summary>A language the whole app can be shown in. There is one for each language of the names in the map data.</summary>
 /// <param name="Code">Names the file with the texts, and is what the settings hold.</param>
 /// <param name="Name">In the language itself, so that players can find their own.</param>
-public sealed record AppLanguage(string Code, string Name, NameLanguage Names)
+/// <param name="LatinName">For devices that cannot write the name before that language is chosen. Null where everybody can.</param>
+public sealed record AppLanguage(string Code, string Name, NameLanguage Names, string? LatinName = null)
 {
     public static IReadOnlyList<AppLanguage> All { get; } =
     [
@@ -14,10 +15,10 @@ public sealed record AppLanguage(string Code, string Name, NameLanguage Names)
         new("de", "Deutsch", NameLanguage.German),
         new("es", "Español", NameLanguage.Spanish),
         new("fr", "Français", NameLanguage.French),
-        new("ja", "日本語", NameLanguage.Japanese),
-        new("ko", "한국어", NameLanguage.Korean),
+        new("ja", "日本語", NameLanguage.Japanese, "Nihongo (Japanese)"),
+        new("ko", "한국어", NameLanguage.Korean, "Hangugeo (Korean)"),
         new("ru", "Русский", NameLanguage.Russian),
-        new("zh-Hans", "简体中文", NameLanguage.Chinese),
+        new("zh-Hans", "简体中文", NameLanguage.Chinese, "Jianti Zhongwen (Chinese)"),
     ];
 
     public CultureInfo Culture => CultureInfo.GetCultureInfo(Code);

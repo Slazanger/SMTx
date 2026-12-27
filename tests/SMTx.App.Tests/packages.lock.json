@@ -28,14 +28,6 @@
         "resolved": "12.0.0",
         "contentHash": "mHSNmYzSl5TyclIJYDGqygGTTIf6tWOTr0ugKZ76kgRJT65JjmaWyzCB+tfVDVAIgMqpGY2hhQmkBM4rebqf4Q=="
       },
-      "Avalonia.Fonts.Inter": {
-        "type": "Transitive",
-        "resolved": "12.2.2",
-        "contentHash": "6soWy1h8qtxmfeB1PsSB1UPcQdCbTXCWOZlHGb3brSk+ePC6SzG9ROX7BLc4v2AqYAUw+IMnc8E2OXp1/AnW+Q==",
-        "dependencies": {
-          "Avalonia": "12.2.2"
-        }
-      },
       "Avalonia.HarfBuzz": {
         "type": "Transitive",
         "resolved": "12.2.2",
@@ -279,9 +271,9 @@
           "Dock.Avalonia": "[12.2.0, )",
           "Dock.Avalonia.Themes.Fluent": "[12.2.0, )",
           "Dock.Model.Mvvm": "[12.2.0, )",
-          "SMTx.Core": "[0.0.0-dev, )",
-          "SMTx.Eve": "[0.0.0-dev, )",
-          "SMTx.Map": "[0.0.0-dev, )"
+          "SMTx.Core": "[0.0.1-dev, )",
+          "SMTx.Eve": "[0.0.1-dev, )",
+          "SMTx.Map": "[0.0.1-dev, )"
         }
       },
       "smtx.core": {
@@ -290,13 +282,13 @@
       "smtx.eve": {
         "type": "Project",
         "dependencies": {
-          "SMTx.Core": "[0.0.0-dev, )"
+          "SMTx.Core": "[0.0.1-dev, )"
         }
       },
       "smtx.map": {
         "type": "Project",
         "dependencies": {
-          "SMTx.Core": "[0.0.0-dev, )",
+          "SMTx.Core": "[0.0.1-dev, )",
           "SkiaSharp": "[3.119.4, )"
         }
       },
@@ -316,6 +308,15 @@
         "requested": "[12.2.2, )",
         "resolved": "12.2.2",
         "contentHash": "Fu+cBdj139V3eI/5yVJDKaCE3VnMp4fSjDePEDts1CbWo2Tl7UgwOvabF5O0UonF0yxDrU/K/AeHUJ4EuwWSAg==",
+        "dependencies": {
+          "Avalonia": "12.2.2"
+        }
+      },
+      "Avalonia.Fonts.Inter": {
+        "type": "CentralTransitive",
+        "requested": "[12.2.2, )",
+        "resolved": "12.2.2",
+        "contentHash": "6soWy1h8qtxmfeB1PsSB1UPcQdCbTXCWOZlHGb3brSk+ePC6SzG9ROX7BLc4v2AqYAUw+IMnc8E2OXp1/AnW+Q==",
         "dependencies": {
           "Avalonia": "12.2.2"
         }

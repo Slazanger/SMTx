@@ -3456,4 +3456,10 @@
   <data name="CompanionSmaller" xml:space="preserve">
     <value>小さくする</value>
   </data>
+  <data name="OtherTab" xml:space="preserve">
+    <value>SMTx はこのブラウザの別のタブまたはウィンドウですでに開いています。そちらに移動するか、閉じてからこのページを再読み込みしてください。</value>
+  </data>
+  <data name="InsurgenciesNotInBrowser" xml:space="preserve">
+    <value>EVE のウェブサイトは、ブラウザのページには反乱の情報を提供していません。パソコン版とスマートフォン版の SMTx では表示されます。</value>
+  </data>
 </root>

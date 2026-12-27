@@ -431,7 +431,7 @@ public sealed partial class ConflictsViewModel : PanelViewModel
         if (parts.HasFlag(WorldParts.Insurgencies))
         {
             Insurgencies = KeepItems(Insurgencies, (_world.Insurgencies?.Insurgencies ?? []).Select(Make));
-            NoInsurgencies = Insurgencies.Count > 0 ? null : Missing(_world.Insurgencies is null);
+            NoInsurgencies = Insurgencies.Count > 0 ? null : _world.IsWebPage ? Strings.InsurgenciesNotInBrowser : Missing(_world.Insurgencies is null);
         }
 
         if (parts.HasFlag(WorldParts.Storms))

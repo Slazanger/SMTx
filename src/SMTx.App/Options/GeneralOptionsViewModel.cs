@@ -22,7 +22,7 @@ public sealed class GeneralOptionsViewModel : PanelViewModel
         HasWindow = !platform.IsCompanion;
         HasTray = platform.Tray is not null;
         MayNotStayOnTop = platform.Overlays?.Support.StaysOnTop == false;
-        Languages = [new(null, Strings.LanguageSystem), .. AppLanguage.All.Select(language => new LanguageChoice(language.Code, language.Name))];
+        Languages = [new(null, Strings.LanguageSystem), .. AppLanguage.All.Select(language => new LanguageChoice(language.Code, platform.MapFonts is null || Equals(language.Culture, Strings.Culture) ? language.Name : language.LatinName ?? language.Name))]; // with fonts of our own, only those of the language in use are there
     }
 
     public static PanelInfo Info(SettingsService settings, Platform platform, UpdateViewModel update) => new(

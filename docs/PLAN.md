@@ -1,6 +1,6 @@
 # SMTx plan
 
-Status: 2026-12-24. Phase 0 is built. Its tests still have gaps on macOS, Linux and in the browser: [results](phase-0-results.md).
+Status: 2026-12-24. Phase 0 is built. Its tests still have gaps on macOS and Linux: [results](phase-0-results.md).
 Phase 1 is built, and checked on Windows only ([results](phase-1-results.md)). Phase 3 is built, but nobody has signed in with a real character yet ([results](phase-3-results.md)).
 Phase 4 is built, but nothing was set in a real game yet ([results](phase-4-results.md)). Phase 5 is built, but not yet used beside a real game ([results](phase-5-results.md)).
 Phase 6 is built, with what still needs a real character ([results](phase-6-results.md)). Phase 7 is built, but not published, not signed and not tried on a Mac ([results](phase-7-results.md)).
@@ -29,7 +29,7 @@ privacy questions. It is not in this plan.
 ## Architecture
 
 ```
-SMTx.Desktop, SMTx.Android   (later: SMTx.iOS, SMTx.Browser)
+SMTx.Desktop, SMTx.Android, SMTx.Browser   (later: SMTx.iOS)
      |          entry points and platform services
 SMTx.App        Avalonia views, view models, settings
      |      \
@@ -132,14 +132,14 @@ Installers, updates, signing and notarisation, licence notices for the bundled l
 
 The two-pane and single-pane layouts, touch controls and companion features. The first task is the browser result from phase 0. Building for iOS needs a Mac.
 
-Begun: the layouts, touch and the Android app are built, before the browser result because that waits for a .NET component. [Phase 8 results](phase-8-results.md) says what is there and what comes next.
+Begun: the layouts, touch, the Android app and the browser app are built, and one renderer is fast enough in the browser. [Phase 8 results](phase-8-results.md) says what is there and what comes next.
 
 ## Risks
 
 | Risk | What we do |
 |---|---|
 | Overlay on Wayland. Avalonia runs through XWayland by default there, and its native Wayland support is at an early stage | Test in phase 0. State clearly what works rather than faking it |
-| One renderer is too slow in the browser, as `SMTx_old` appears to have found | Measure in phase 0. It affects phase 8 only |
+| One renderer is too slow in the browser, as `SMTx_old` appears to have found | Answered in phase 8: it is not, on a computer. Phones are not measured |
 | ESI limits, with many characters per player | One pipeline, cache times respected, poll only what is visible |
 | Volunteer-run sources change or vanish | Each source is optional and marked stale when it fails |
 | The rebuild stalls again before it is useful | The first milestone is phase 2, and no mobile work starts before phase 7 |

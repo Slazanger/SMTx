@@ -40,6 +40,7 @@ public sealed partial class MapViewModel : PanelViewModel
         Actions = actions;
         CanFollow = canFollow;
         Navigator = maps.Map(id);
+        LensChoices = world.IsWebPage ? [.. Lenses.Kinds.Where(kind => kind.Value != LensKind.Insurgency)] : Lenses.Kinds;
         Owners = new OwnerKey(Navigator, _lenses, maps, world);
         RegionChoices =
         [
@@ -226,7 +227,7 @@ public sealed partial class MapViewModel : PanelViewModel
         }
     }
 
-    public IReadOnlyList<Choice<LensKind>> LensChoices { get; } = Lenses.Kinds;
+    public IReadOnlyList<Choice<LensKind>> LensChoices { get; }
 
     public IReadOnlyList<Choice<GroundKind>> GroundChoices { get; } = Grounds;
 

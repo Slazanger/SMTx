@@ -4,6 +4,7 @@ using SMTx.App.Panels;
 using SMTx.App.Updates;
 using SMTx.Core.Characters;
 using SMTx.Eve.SignIn;
+using SMTx.Map;
 
 namespace SMTx.App;
 
@@ -14,6 +15,11 @@ namespace SMTx.App;
 /// <param name="Log">What the app writes down about itself. Null if nobody keeps it.</param>
 /// <param name="IsCompanion">A phone, a tablet or a browser: one window, and fixed layouts instead of docking (decision 0003).</param>
 /// <param name="SignInCallback">How the browser brings the player back after signing in. Null for a port on this computer.</param>
+/// <param name="MapFonts">Null if the system has fonts to give.</param>
+/// <param name="Http">Makes the way to the internet. Null for the usual one, with connections of our own.</param>
+/// <param name="KeepFiles">Called when the files in the settings folder have to last from now on. Null where files always do.</param>
+/// <param name="Restart">Starts the app again with the saved settings, after the player chose another language. Null where that is not needed.</param>
+/// <param name="IsWebPage">The app runs in a browser, which does not let it ask every source.</param>
 /// <param name="FindSmt">The folder where SMT keeps its settings. Null if SMT was never used here. It is not read before the player asks for it.</param>
 public sealed record Platform(
     Capabilities Device = Capabilities.None,
@@ -31,7 +37,12 @@ public sealed record Platform(
     IUpdater? Updater = null,
     AppLog? Log = null,
     bool IsCompanion = false,
-    AppCallback? SignInCallback = null)
+    AppCallback? SignInCallback = null,
+    MapFonts? MapFonts = null,
+    Func<HttpMessageInvoker>? Http = null,
+    Action? KeepFiles = null,
+    Action? Restart = null,
+    bool IsWebPage = false)
 {
     public static Platform Nothing { get; } = new();
 }

@@ -3456,4 +3456,10 @@
   <data name="CompanionSmaller" xml:space="preserve">
     <value>Réduire</value>
   </data>
+  <data name="OtherTab" xml:space="preserve">
+    <value>SMTx est déjà ouvert dans un autre onglet ou une autre fenêtre de ce navigateur. Allez-y, ou fermez-le et rechargez cette page.</value>
+  </data>
+  <data name="InsurgenciesNotInBrowser" xml:space="preserve">
+    <value>Le site d'EVE ne transmet pas les insurrections aux pages d'un navigateur. L'application SMTx pour ordinateur et téléphone les affiche.</value>
+  </data>
 </root>

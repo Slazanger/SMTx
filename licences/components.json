@@ -16,6 +16,14 @@
     "texts": ["MIT.txt", "avalonia-third-party.txt"]
   },
   {
+    "name": "Inter and Noto Sans, fonts (browser)",
+    "licence": "OFL-1.1",
+    "url": "https://github.com/rsms/inter",
+    "notice": "Inter: Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)\nNoto Sans JP, KR and SC: © 2014-2021 Adobe (http://www.adobe.com/) (https://github.com/notofonts/noto-cjk)",
+    "packages": ["Avalonia.Fonts.Inter"],
+    "texts": ["ofl.txt"]
+  },
+  {
     "name": "ANGLE (Windows)",
     "licence": "BSD-3-Clause",
     "url": "https://chromium.googlesource.com/angle/angle",

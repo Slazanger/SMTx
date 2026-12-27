@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!-- Needs "dotnet workload install wasm-tools-net10". -->
+  <PropertyGroup>
+    <TargetFramework>net10.0-browser</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <RuntimeIdentifiers>browser-wasm</RuntimeIdentifiers>
+    <!-- Skia is native code, so it has to be linked in. -->
+    <WasmBuildNative>true</WasmBuildNative>
+    <!-- Websites such as GitHub Pages compress by themselves, and do not use files that are compressed already. -->
+    <CompressionEnabled>false</CompressionEnabled>
+    <!-- Compile everything beforehand when it is published. It takes six minutes, and the map stutters without it. Numbers are in docs/phase-8-results.md. -->
+    <RunAOTCompilation Condition="'$(Configuration)' == 'Release' and '$(RunAOTCompilation)' == ''">true</RunAOTCompilation>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Browser" />
+    <PackageReference Include="Avalonia.Fonts.Inter" />
+  </ItemGroup>
+
+  <ItemDefinitionGroup>
+    <ProjectReference>
+      <GlobalPropertiesToRemove>RuntimeIdentifier;SelfContained</GlobalPropertiesToRemove>
+    </ProjectReference>
+  </ItemDefinitionGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../SMTx.App/SMTx.App.csproj" />
+  </ItemGroup>
+
+  <Import Project="../EveClientId.props" />
+
+</Project>

@@ -3,7 +3,9 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Templates;
+using Avalonia.Layout;
 using Avalonia.Markup.Xaml;
+using Avalonia.Media;
 using Avalonia.Threading;
 using SMTx.App.Alerts;
 using SMTx.App.Companion;
@@ -95,6 +97,11 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
             }
         }
 
+        else if (ApplicationLifetime is ISingleViewApplicationLifetime page && refusal is not null)
+        {
+            page.MainView = new TextBlock { Text = refusal(), TextWrapping = TextWrapping.Wrap, Margin = new(20), MaxWidth = 460, VerticalAlignment = VerticalAlignment.Center };
+        }
+
         else if (ApplicationLifetime is IActivityApplicationLifetime or ISingleViewApplicationLifetime)
         {
             ShowOnDevice();
@@ -121,8 +128,16 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
     {
         var settings = OpenSettings();
         var services = new SystemServices();
-        var main = new MainWindowViewModel(MainWindowViewModel.ReadVersion(), settings, services, platform, run => Dispatcher.UIThread.Post(run), http: WebSender.CreateHttp());
+        var main = new MainWindowViewModel(MainWindowViewModel.ReadVersion(), settings, services, platform, run => Dispatcher.UIThread.Post(run), http: (platform.Http ?? WebSender.CreateHttp)());
         settings.Failed += text => Dispatcher.UIThread.Post(() => main.Notify(text));
+        settings.Changed += before =>
+        {
+            if (platform.Restart is { } restart && settings.Current.Language != before.Language)
+            {
+                Save();
+                restart();
+            }
+        };
         if (ApplicationLifetime is IActivityApplicationLifetime activity)
         {
             activity.MainViewFactory = MakeView; // Android can throw the view away and ask for another one
@@ -141,14 +156,17 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
                     platform.SignInCallback?.Arrive(page);
                 }
             };
-            activation.Deactivated += (_, _) =>
-            {
-                main.SaveViews();
-                settings.Save();
-            };
+            activation.Deactivated += (_, _) => Save();
         }
 
         await main.LoadAsync(ShippedMapData.Load, CancellationToken.None);
+
+        void Save()
+        {
+            main.SaveViews();
+            settings.Save();
+            platform.KeepFiles?.Invoke();
+        }
 
         Control MakeView()
         {

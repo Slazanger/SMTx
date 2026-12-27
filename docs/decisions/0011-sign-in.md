@@ -1,7 +1,7 @@
 # 0011: The client ID is added by the build, and tokens stay in the system's credential store
 
 Status: Proposed
-Date: 2026-12-23, changed on 2026-12-24
+Date: 2026-12-23, changed on 2026-12-24 and 2026-12-27
 
 ## Context
 
@@ -12,6 +12,8 @@ that it stays out of the source, and on 24 December that it is compiled into the
 
 - The build compiles the client ID into `SMTx.Desktop`. It takes it from the environment variable `SMTX_CLIENT_ID`, or else from `.smtx/client-id.txt` in the home folder of whoever builds.
   The Package workflow gets it from a GitHub secret with the name of the variable. It is never in the repository or in the output of a build.
+- **Each app has an ID of its own** (27 December 2026), because EVE takes only one callback address for an application: `SMTX_CLIENT_ID_DESKTOP`, `SMTX_CLIENT_ID_ANDROID` and `SMTX_CLIENT_ID_BROWSER`, or files such as
+  `.smtx/client-id.browser.txt`. The names above still work for the desktop.
 - A build without one works too. Its Characters window asks the player for a client ID, and shows the callback address `http://localhost:8763/callback/`.
 - The app does not hide or scramble the ID. That would protect nothing: EVE's sign-in page has it in its address, where every player can read it.
 - Sign-in uses PKCE in the player's own browser. The app never sees a password and has no client secret.

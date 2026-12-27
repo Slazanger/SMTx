@@ -37,7 +37,7 @@ secrets in Actions, the developer's own store locally. They are never in the rep
 | macOS | A Mac only: packaging needs Apple's tools | macOS |
 | Android (phase 8) | Any system with the Android SDK and workload. Done on Windows | Linux |
 | iOS (phase 8) | A Mac | macOS |
-| Browser (phase 8) | Any system | Linux |
+| Browser (phase 8) | Any system with the workload `wasm-tools-net10`. Done on Windows | Linux |
 
 This assumes [Velopack](https://docs.velopack.io/packaging/cross-compiling) for desktop packages and updates. Its documentation says Windows and Linux packages
 can be made on any system, but macOS ones only on a Mac. Confirm the choice at the start of phase 7. Native AOT is not used for desktop builds, because it

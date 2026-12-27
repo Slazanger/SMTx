@@ -7,9 +7,22 @@ public sealed class MapGeometrySet
     {
         (Scene, Text, Options) = (scene, text, options);
         MapGeometry? schematic = null, geographic = null;
-        Parallel.Invoke(
+        Action[] both =
+        [
             () => schematic = new MapGeometry(scene, LayoutKind.Schematic, text, options),
-            () => geographic = new MapGeometry(scene, LayoutKind.Geographic, text, options));
+            () => geographic = new MapGeometry(scene, LayoutKind.Geographic, text, options),
+        ];
+
+        // A browser has one thread, and waiting for another one is an error there.
+        if (Environment.ProcessorCount == 1)
+        {
+            Array.ForEach(both, make => make());
+        }
+        else
+        {
+            Parallel.Invoke(both);
+        }
+
         (Schematic, Geographic) = (schematic!, geographic!);
     }
 

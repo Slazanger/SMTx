@@ -1,6 +1,5 @@
 using System.Collections.Frozen;
 using System.Collections.Immutable;
-using System.Text;
 
 namespace SMTx.Core.Maps;
 
@@ -62,5 +61,5 @@ public sealed class SystemNames
     }
 
     /// <summary>One form for all ways to write a name. Clients in other languages put an asterisk after names dragged into chat.</summary>
-    internal static string Key(string name) => name.Normalize(NormalizationForm.FormKC).Trim().TrimEnd('*').TrimEnd().ToUpperInvariant();
+    internal static string Key(string name) => TextWidth.Fold(name).Trim().TrimEnd('*').TrimEnd().ToUpperInvariant();
 }

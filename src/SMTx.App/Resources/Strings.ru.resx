@@ -3456,4 +3456,10 @@
   <data name="CompanionSmaller" xml:space="preserve">
     <value>Меньше</value>
   </data>
+  <data name="OtherTab" xml:space="preserve">
+    <value>SMTx уже открыт в другой вкладке или другом окне этого браузера. Перейдите туда или закройте его и обновите эту страницу.</value>
+  </data>
+  <data name="InsurgenciesNotInBrowser" xml:space="preserve">
+    <value>Сайт EVE не передаёт данные о мятежах страницам в браузере. Их показывает приложение SMTx для компьютеров и телефонов.</value>
+  </data>
 </root>

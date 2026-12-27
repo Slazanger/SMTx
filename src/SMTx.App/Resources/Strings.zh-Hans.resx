@@ -3456,4 +3456,10 @@
   <data name="CompanionSmaller" xml:space="preserve">
     <value>缩小</value>
   </data>
+  <data name="OtherTab" xml:space="preserve">
+    <value>SMTx 已在此浏览器的另一个标签页或窗口中打开。请切换到那里，或将其关闭后重新加载此页面。</value>
+  </data>
+  <data name="InsurgenciesNotInBrowser" xml:space="preserve">
+    <value>EVE 网站不向浏览器中的页面提供叛乱信息。电脑版和手机版 SMTx 会显示这些信息。</value>
+  </data>
 </root>

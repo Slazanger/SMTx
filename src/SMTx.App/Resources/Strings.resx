@@ -3456,4 +3456,10 @@
   <data name="CompanionSmaller" xml:space="preserve">
     <value>Smaller</value>
   </data>
+  <data name="OtherTab" xml:space="preserve">
+    <value>SMTx is already open in another tab or window of this browser. Go there, or close it and load this page again.</value>
+  </data>
+  <data name="InsurgenciesNotInBrowser" xml:space="preserve">
+    <value>EVE's website does not give insurgencies to pages in a browser. The SMTx app for computers and phones shows them.</value>
+  </data>
 </root>

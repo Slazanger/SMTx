@@ -12,7 +12,7 @@ internal interface ISignInCallback : IDisposable
 }
 
 /// <summary>
-/// An address that belongs to the app itself. Phones stop an app that is behind the browser, so it cannot wait at a port there. Instead, the system opens the app with the address. Another app can
+/// An address that belongs to the app itself, or a page beside it on the web. Phones stop an app that is behind the browser, so it cannot wait at a port there. Instead, the system opens the app with the address. Another app can
 /// claim the same address, but what it gets is worth nothing without the one-time code of this one. Safe for several threads.
 /// </summary>
 /// <param name="address">Has to be registered for the app at developers.eveonline.com.</param>
@@ -26,18 +26,27 @@ public sealed class AppCallback(string address)
     public string Address => address;
 
     /// <summary>The system opened the app with this address. Ignores everything that does not carry the secret of the sign-in that is waiting.</summary>
-    public void Arrive(Uri page)
+    /// <returns>Whether EVE let the player in, and the app takes it from here.</returns>
+    public bool Arrive(Uri page)
     {
         if (!page.AbsoluteUri.StartsWith(address, StringComparison.OrdinalIgnoreCase))
         {
-            return;
+            return false;
         }
 
-        if (_waiting?.Take(page.Query.TrimStart('?')) != true)
+        bool isAwaited = false, isGood = false;
+        if (_waiting is { } waiting)
+        {
+            (isAwaited, isGood) = waiting.Take(page.Query.TrimStart('?'));
+        }
+
+        if (!isAwaited)
         {
             // Such as when the system ended the app while the player was in the browser.
             Trace.TraceWarning("The browser came back from EVE's sign-in, but nobody waits for it any more.");
         }
+
+        return isGood;
     }
 
     internal ISignInCallback Expect(string state) => _waiting = new Waiting(this, state);
@@ -50,11 +59,11 @@ public sealed class AppCallback(string address)
 
         public Task<string> WaitAsync(CancellationToken cancel) => _answer.Task.WaitAsync(cancel);
 
-        public bool Take(string query) => CallbackListener.ReadQuery(query, state) switch
+        public (bool IsAwaited, bool IsGood) Take(string query) => CallbackListener.ReadQuery(query, state) switch
         {
-            ({ } code, _) => _answer.TrySetResult(code),
-            (_, { } problem) => _answer.TrySetException(CallbackListener.Denied(problem)),
-            _ => false,
+            ({ } code, _) when _answer.TrySetResult(code) => (true, true),
+            (null, { } problem) => (_answer.TrySetException(CallbackListener.Denied(problem)), false),
+            _ => (false, false),
         };
 
         public void Dispose() => Interlocked.CompareExchange(ref owner._waiting, null, this);

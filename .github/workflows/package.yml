@@ -20,6 +20,7 @@ jobs:
           - { os: macos-latest, rid: osx-x64 }
           - { os: macos-latest, rid: osx-arm64 }
           - { os: ubuntu-latest, rid: android-arm64, workload: android }
+          - { os: ubuntu-latest, rid: browser, workload: wasm-tools-net10 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -35,8 +36,11 @@ jobs:
         run: dotnet workload install ${{ matrix.workload }}
       - run: dotnet run --project tools/SMTx.Build -- package ${{ matrix.rid }}
         env:
-          # Without this secret the packages still work, but players have to enter a client ID of their own.
+          # Each app has its own ID (src/EveClientId.props). Without its secret the packages still work, but players have to enter a client ID of their own.
           SMTX_CLIENT_ID: ${{ secrets.SMTX_CLIENT_ID }}
+          SMTX_CLIENT_ID_DESKTOP: ${{ secrets.SMTX_CLIENT_ID_DESKTOP }}
+          SMTX_CLIENT_ID_ANDROID: ${{ secrets.SMTX_CLIENT_ID_ANDROID }}
+          SMTX_CLIENT_ID_BROWSER: ${{ secrets.SMTX_CLIENT_ID_BROWSER }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: SMTx-${{ matrix.rid }}-to-try

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>SMTx</title>
+  <!-- The page may only run its own code, and only talk to the sources of the app. A new source has to be added here. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src blob:; font-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'self'; form-action 'none'; connect-src 'self' https://esi.evetech.net https://login.eveonline.com https://images.evetech.net https://api.eve-scout.com https://r2z2.zkillboard.com">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="theme-color" content="#0d1117">
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="smtx.css">
+</head>
+<body>
+  <div id="out"><div class="avalonia-splash"><img src="icon.png" alt="SMTx"></div></div>
+  <script type="module" src="main.js"></script>
+</body>
+</html>

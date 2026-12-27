@@ -4,6 +4,7 @@
       <Deploy />
     </Project>
     <Project Path="src/SMTx.App/SMTx.App.csproj" />
+    <Project Path="src/SMTx.Browser/SMTx.Browser.csproj" />
     <Project Path="src/SMTx.Core/SMTx.Core.csproj" />
     <Project Path="src/SMTx.Desktop/SMTx.Desktop.csproj" />
     <Project Path="src/SMTx.Eve/SMTx.Eve.csproj" />

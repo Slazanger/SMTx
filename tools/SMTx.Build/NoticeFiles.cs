@@ -24,8 +24,9 @@ internal static class NoticeFiles
         File.Copy(Path.Combine(root, "LICENSE"), Path.Combine(app, "LICENSE.txt"), overwrite: true);
     }
 
-    /// <summary>The same for Android, where everything is inside one file. The player reads the notices in the app.</summary>
-    public static void CheckAndroid(string root) => Check(Read(root), PackagesIn(Path.Combine(root, "src", "SMTx.Android", "packages.lock.json")));
+    /// <summary>The same for Android and the browser, where everything is packed together. The player reads the notices in the app.</summary>
+    /// <param name="project">The name of the project.</param>
+    public static void CheckLocked(string root, string project) => Check(Read(root), PackagesIn(Path.Combine(root, "src", project, "packages.lock.json")));
 
     /// <summary>Every package in a lock file that can be in the app.</summary>
     internal static IEnumerable<string> PackagesIn(string lockFile)
@@ -35,7 +36,7 @@ internal static class NoticeFiles
             .SelectMany(system => system.Value.EnumerateObject())
             .Where(package => package.Value.GetProperty("type").GetString() != "Project")
             .Select(package => package.Name)
-            .Where(name => name != "Microsoft.NET.ILLink.Tasks") // a part of the build, not of the app
+            .Where(name => name is not ("Microsoft.NET.ILLink.Tasks" or "Microsoft.NET.Sdk.WebAssembly.Pack")) // parts of the build, not of the app
             .Distinct()];
     }
 

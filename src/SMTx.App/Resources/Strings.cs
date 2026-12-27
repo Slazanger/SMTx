@@ -1644,6 +1644,10 @@ public static class Strings
 
     public static string OtherCopySilent => Get();
 
+    public static string OtherTab => Get();
+
+    public static string InsurgenciesNotInBrowser => Get();
+
     public static string PanelAbout => Get();
 
     public static string AboutIntroduction => Get();

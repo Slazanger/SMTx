@@ -17,7 +17,7 @@ After moving to a newer Avalonia, copy its `NOTICE.md` from GitHub to `licences/
 
 ## Before the first one
 
-- [ ] The secret `SMTX_CLIENT_ID` with the client ID of the application at EVE. A release is refused without it.
+- [ ] The secret `SMTX_CLIENT_ID_DESKTOP` with the [client ID](#client-ids) of the application at EVE. A release is refused without it.
 - [ ] The public repository `Slazanger/SMTx-releases`, with what is in [release-site](../release-site), its folder `.github` too, and with issues turned on. It needs at least this one commit, or it cannot have releases.
       Another name is possible until the first release: change `src/SMTx.App/About/PublicSite.cs`, `src/SMTx.Eve/Web/WebSender.cs`, their tests, `release-site/README.md` and `docs/release-notes.md`. Until it exists the app says it could not look for updates.
 - [ ] The secret `SMTX_RELEASES_TOKEN`, so that the workflow here can make drafts there: a [fine-grained token](https://github.com/settings/personal-access-tokens) for that repository only, with "Contents: read and write".
@@ -25,6 +25,20 @@ After moving to a newer Avalonia, copy its `NOTICE.md` from GitHub to `licences/
 - [ ] A change to `release-site` here has to be copied there by hand.
 - [ ] Two-factor sign-in for everybody who can publish. Whoever can publish a release can run a program on every player's computer.
 - [x] Certificates, or a decision to begin without: the beta begins without (24 December 2026).
+
+## Client IDs
+
+EVE takes one callback address for each application, so every app needs its own at [developers.eveonline.com](https://developers.eveonline.com/applications), all with the same scopes. None is in the repository.
+
+| App | Callback address | GitHub secret, or variable | File in the home folder |
+|---|---|---|---|
+| Desktop | `http://localhost:8763/callback/` | `SMTX_CLIENT_ID_DESKTOP` | `.smtx/client-id.desktop.txt`, or `.smtx/client-id.txt` |
+| Android | `eveauth-smtx://callback/` | `SMTX_CLIENT_ID_ANDROID` | `.smtx/client-id.android.txt` |
+| Browser | `https://slazanger.github.io/SMTx/callback.html` | `SMTX_CLIENT_ID_BROWSER` | `.smtx/client-id.browser.txt` |
+
+EVE compares the address letter by letter, so signing in does not work in a copy of the browser app at another address, such as one on your own computer. EVE only says so after the login.
+
+Without its ID an app still builds, and asks each player for one of their own.
 
 ## Signing
 
@@ -79,6 +93,17 @@ its name says `-test-key`. Such a file cannot replace one from another computer:
 | `SMTX_SIGN_ANDROID_PASSWORD` | The password of both |
 
 **Never lose this key.** Without it, nobody who has the app can ever get an update. The Release workflow does not make an Android package yet: first there must be a key, and a decision between GitHub and Google Play.
+
+### Browser
+
+`package browser` makes a website in `artifacts/publish/browser/wwwroot`, and the same as a `.zip` in `artifacts/packages`. It takes about six minutes. To publish it at `https://slazanger.github.io/SMTx/`:
+
+1. Replace the folder `SMTx` in the repository `slazanger.github.io` with that website, all of it: old files would only take up space.
+2. Keep the file `.gitattributes` with `* -text` at the top of that repository. Without it Git may change line ends, and the browser refuses files whose hash is different.
+3. Keep an empty file `.nojekyll` at the top of that repository. Without it GitHub leaves out every folder whose name begins with `_`, and the app does not start.
+4. Under Settings, Pages, choose "Deploy from a branch", `main` and `/ (root)`. Once is enough.
+
+Pages may take ten minutes to show a new version. It is not signed, and everybody has it at once, so try it on your own computer first.
 
 ## Trying an update without a release
 

@@ -66,5 +66,5 @@ public sealed class NoticesTests
     }
 
     /// <summary>Everything in the lock files of the apps, for every system.</summary>
-    private static string[] Locked() => [.. new[] { "SMTx.Desktop", "SMTx.Android" }.SelectMany(app => NoticeFiles.PackagesIn(Path.Combine(ProjectFile.FindRoot(), "src", app, "packages.lock.json"))).Distinct()];
+    private static string[] Locked() => [.. new[] { "SMTx.Desktop", "SMTx.Android", "SMTx.Browser" }.SelectMany(app => NoticeFiles.PackagesIn(Path.Combine(ProjectFile.FindRoot(), "src", app, "packages.lock.json"))).Distinct()];
 }

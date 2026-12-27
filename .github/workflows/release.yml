@@ -37,6 +37,7 @@ jobs:
       - run: dotnet run --project tools/SMTx.Build -- package ${{ matrix.rid }}
         env:
           SMTX_CLIENT_ID: ${{ secrets.SMTX_CLIENT_ID }}
+          SMTX_CLIENT_ID_DESKTOP: ${{ secrets.SMTX_CLIENT_ID_DESKTOP }}
           # Without these the packages are not signed, and their names say so.
           SMTX_SIGN_WINDOWS_PARAMS: ${{ secrets.SMTX_SIGN_WINDOWS_PARAMS }}
           SMTX_SIGN_WINDOWS_COMMAND: ${{ secrets.SMTX_SIGN_WINDOWS_COMMAND }}

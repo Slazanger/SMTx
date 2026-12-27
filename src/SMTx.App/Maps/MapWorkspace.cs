@@ -102,8 +102,8 @@ public sealed class MapWorkspace
     private SystemId? _followed;
 
     /// <summary>The first layout of everything. Takes a moment, so call it off the UI thread.</summary>
-    public static MapGeometrySet Prepare(MapData data, AppSettings settings, NameLanguage language) =>
-        new(new MapScene(data), new MapText(language, settings.TextSize), settings.MapOptions);
+    public static MapGeometrySet Prepare(MapData data, AppSettings settings, NameLanguage language, MapFonts? fonts = null) =>
+        new(new MapScene(data), new MapText(language, settings.TextSize, fonts), settings.MapOptions);
 
     /// <summary>The view of one map panel. It outlives the panel, so a map that is opened again looks where it did before.</summary>
     public MapNavigator Map(string id)
@@ -311,8 +311,8 @@ public sealed class MapWorkspace
 
     private async Task MakeAsync()
     {
-        var (scene, wanted) = (Scene, _wanted);
-        var made = await Task.Run(() => new MapGeometrySet(scene, new MapText(wanted.Language, wanted.TextSize), wanted.Options));
+        var (scene, wanted, fonts) = (Scene, _wanted, _geometries.Text.Own);
+        var made = await Task.Run(() => new MapGeometrySet(scene, new MapText(wanted.Language, wanted.TextSize, fonts), wanted.Options));
 
         // While dragging a slider, only the last change counts.
         if (wanted == _wanted)

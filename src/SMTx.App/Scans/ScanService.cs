@@ -48,7 +48,7 @@ public sealed class ScanService : IDisposable
         Names = new SystemNames(map);
         Signatures = new SignatureBook(folder);
         _search = world.Esi is { } esi ? new PilotSearch(esi) : null;
-        _records = world.Web is { } web ? new PilotRecords(web, time) : null;
+        _records = world is { Web: { } web, IsWebPage: false } ? new PilotRecords(web, time) : null;
         Pilots = new PilotBook(folder, _records);
         Signatures.Changed += Tell;
     }

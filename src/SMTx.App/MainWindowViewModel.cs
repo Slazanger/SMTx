@@ -82,9 +82,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             var watch = Stopwatch.StartNew();
             var (settings, language) = (_settings.Current, Names);
-            var (geometries, ships) = await Task.Run(() => (MapWorkspace.Prepare(load(), settings, language), ShippedMapData.LoadShips()), cancel);
+            var (geometries, ships) = await Task.Run(() => (MapWorkspace.Prepare(load(), settings, language, _platform.MapFonts), ShippedMapData.LoadShips()), cancel);
             _maps = new MapWorkspace(geometries, _settings, _navigation);
-            _world = new WorldData(_maps.Data, ships, _settings, TimeProvider.System, _onUiThread, _http, Version, _settings.Folder);
+            _world = new WorldData(_maps.Data, ships, _settings, TimeProvider.System, _onUiThread, _http, Version, _settings.Folder, _platform.IsWebPage);
             _live = new LiveData(_maps.Data, ships, _settings, _platform, TimeProvider.System, _onUiThread);
             _situation = new Situation(_live, _world, _settings);
             _situation.MarksChanged += () => _maps.Show(_situation.Marks);

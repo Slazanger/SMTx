@@ -3,10 +3,18 @@
   <!--
     The client ID of the application at EVE (decision 0011). It is not in the repository: it comes from the environment, or from a file outside every checkout.
     Without either, the app builds just the same and asks the player for one.
+
+    EVE allows one callback address for each application, and every app has another address, so each has its own ID: SMTX_CLIENT_ID_DESKTOP or client-id.desktop.txt,
+    and the same with ANDROID and BROWSER. The names without an app are older and are for the desktop only: EVE would refuse that ID anywhere else.
   -->
   <PropertyGroup>
-    <EveClientIdFile>$([System.Environment]::GetFolderPath(SpecialFolder.UserProfile))/.smtx/client-id.txt</EveClientIdFile>
-    <EveClientId>$(SMTX_CLIENT_ID)</EveClientId>
+    <EveClientIdApp>$(MSBuildProjectName.Replace('SMTx.', ''))</EveClientIdApp>
+    <EveClientIdName>SMTX_CLIENT_ID_$(EveClientIdApp.ToUpperInvariant())</EveClientIdName>
+    <EveClientIdFolder>$([System.Environment]::GetFolderPath(SpecialFolder.UserProfile))/.smtx</EveClientIdFolder>
+    <EveClientIdFile>$(EveClientIdFolder)/client-id.$(EveClientIdApp.ToLowerInvariant()).txt</EveClientIdFile>
+    <EveClientIdFile Condition="'$(EveClientIdApp)' == 'Desktop' and !Exists('$(EveClientIdFile)')">$(EveClientIdFolder)/client-id.txt</EveClientIdFile>
+    <EveClientId>$([System.Environment]::GetEnvironmentVariable('$(EveClientIdName)'))</EveClientId>
+    <EveClientId Condition="'$(EveClientId)' == '' and '$(EveClientIdApp)' == 'Desktop'">$(SMTX_CLIENT_ID)</EveClientId>
     <EveClientId Condition="'$(EveClientId)' == '' and Exists('$(EveClientIdFile)')">$([System.IO.File]::ReadAllText('$(EveClientIdFile)'))</EveClientId>
     <EveClientId>$(EveClientId.Trim())</EveClientId>
   </PropertyGroup>
@@ -18,8 +26,8 @@
   <!-- Neither text shows the ID, because the output of a build can be public. -->
   <Target Name="CheckEveClientId" BeforeTargets="CoreCompile;GetAssemblyAttributes">
     <Error Condition="'$(EveClientId)' != '' and !$([System.Text.RegularExpressions.Regex]::IsMatch('$(EveClientId)', '^[0-9a-f]{32}$'))"
-           Text="The client ID in SMTX_CLIENT_ID or in $(EveClientIdFile) is not one: EVE's have 32 digits and letters from a to f." />
-    <Error Condition="'$(EveClientId)' == '' and '$(EveClientIdNeeded)' == 'true'" Text="A release needs the client ID for signing in at EVE, in SMTX_CLIENT_ID." />
+           Text="The client ID in $(EveClientIdName) or in $(EveClientIdFile) is not one: EVE's have 32 digits and letters from a to f." />
+    <Error Condition="'$(EveClientId)' == '' and '$(EveClientIdNeeded)' == 'true'" Text="A release needs the client ID for signing in at EVE, in $(EveClientIdName)." />
     <Message Importance="high" Condition="'$(EveClientId)' != ''" Text="  $(MSBuildProjectName): with the client ID for signing in at EVE" />
     <Message Importance="high" Condition="'$(EveClientId)' == ''" Text="  $(MSBuildProjectName): without a client ID, so players enter their own" />
   </Target>

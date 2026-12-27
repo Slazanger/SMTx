@@ -16,16 +16,16 @@ Phase 4, navigation, is built: routes, jump bridges, wormholes, jump ranges and 
 Phase 5, the overlay, is built: both modes, one per character, click-through and the route strip. It was only looked at on Windows, and not beside EVE.
 Phase 6, the remaining features and moving over from SMT, is built: signatures, local lists, fleet, storms, hub upgrades, tray, sharing and importing. The fleet was tested with made-up servers only, and importing once with a real SMT folder.
 Phase 7, the desktop release, is built: installers, updates, signing hooks, licences and a release workflow. Installing and updating was tried on Windows from a local folder; nothing is published or signed, and nothing was tried on a Mac.
-Phase 8, Android, iOS and the browser, has begun: the layouts for small screens and touch on the map are built, and can be tried on a computer with `--companion`. The Android app is built and was tried in an emulator only, without signing in. There is no app for iOS or the browser yet.
+Phase 8, Android, iOS and the browser, has begun: the layouts for small screens and touch on the map are built, and can be tried on a computer with `--companion`. The Android app is built and was tried in an emulator only, without signing in. The browser app is built and was tried in Edge only, without signing in. There is no app for iOS yet.
 Measurements and gaps: [phase 0](docs/phase-0-results.md), [phase 1](docs/phase-1-results.md), [phase 2](docs/phase-2-results.md), [phase 3](docs/phase-3-results.md), [phase 4](docs/phase-4-results.md), [phase 5](docs/phase-5-results.md), [phase 6](docs/phase-6-results.md), [phase 7](docs/phase-7-results.md), [phase 8](docs/phase-8-results.md).
 
 ## Commands
 
-The solution holds the Android app, so it needs `dotnet workload install android` once. Without that, use the filter `SMTx.Desktop.slnf` in its place.
+The solution holds the apps for Android and browsers, so it needs `dotnet workload install android wasm-tools-net10` once. Without that, use the filter `SMTx.Desktop.slnf` in its place.
 
 ```
 dotnet build SMTx.slnx
-dotnet test --solution SMTx.Desktop.slnf                  # the filter is all but Android, which "dotnet test" cannot be given
+dotnet test --solution SMTx.Desktop.slnf                  # the filter is all but Android and the browser, which "dotnet test" cannot be given
 dotnet run --project src/SMTx.Desktop
 dotnet run --project src/SMTx.Desktop -- --companion     # what phones, tablets and browsers get, with settings of its own
 
@@ -33,6 +33,7 @@ dotnet run --project tools/SMTx.Build -- test             # what the Check workf
 dotnet run --project tools/SMTx.Build -- package win-x64  # installer and update files, into artifacts/packages. One at a time
 dotnet run --project tools/SMTx.Build -- package win-x64 --test 0.0.1 artifacts/feed  # looks for updates in that folder
 dotnet run --project tools/SMTx.Build -- package android-arm64  # one file for phones and tablets; android-x64 for emulators
+dotnet run --project tools/SMTx.Build -- package browser        # a website, takes six minutes
 dotnet run --project tools/SMTx.Build -- data             # rebuilds data/map.json
 dotnet run --project tools/SMTx.Build -- data --update    # the same, from CCP's newest export
 
@@ -43,7 +44,7 @@ dotnet run -c Release --project tools/SMTx.MapCheck -- speed                  # 
 dotnet run -c Release --project tools/SMTx.MapCheck -- fake-session <folder>  # made-up EVE logs, to try live intel without EVE
 ```
 
-To sign in at EVE without entering a client ID, put it in `.smtx/client-id.txt` in your home folder, or in the environment variable `SMTX_CLIENT_ID`, and build again. Never put it in the repository.
+To sign in at EVE without entering a client ID, put it in `.smtx/client-id.txt` in your home folder, or in the environment variable `SMTX_CLIENT_ID`, and build again. That is for the desktop: Android and the browser [need their own](docs/releasing.md#client-ids). Never put it in the repository.
 
 The SDK version is in `global.json`. Visual Studio needs to be 2026: 2022 cannot load that SDK. The tests and tools also need the .NET 10 runtime. After changing a package version, run `dotnet restore SMTx.slnx` and
 commit the changed `packages.lock.json` files: the build tool refuses to restore anything that is not in them.
@@ -58,6 +59,7 @@ commit the changed `packages.lock.json` files: the build tool refuses to restore
 | `src/SMTx.App` | Avalonia views, view models, settings, platform interfaces | Core, Eve, Map |
 | `src/SMTx.Desktop` | Desktop entry point and Windows/macOS/Linux services | App |
 | `src/SMTx.Android` | Android entry point and services. Needs the Android workload, and so does `SMTx.slnx` ([decision 0021](docs/decisions/0021-android-app.md)) | App |
+| `src/SMTx.Browser` | Browser entry point, services and the page. Needs the workload `wasm-tools-net10` ([decision 0022](docs/decisions/0022-browser-app.md)) | App |
 | `tools/SMTx.DataGen` | Builds the shipped map data from CCP's static data export and `data/authored` | Core |
 | `tools/SMTx.Build` | Tests, map data and packages, run locally and by GitHub Actions | nothing |
 | `tools/SMTx.MapCheck` | Draws and times the app's own map | App |

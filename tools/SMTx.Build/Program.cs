@@ -9,6 +9,7 @@ const string Usage = """
       package <rid>   Make installers and update files in artifacts/packages
                       win-x64, linux-x64, osx-x64 or osx-arm64 (the last two on a Mac only)
                       android-arm64 for phones and tablets, android-x64 for emulators
+                      browser for a website
       package <rid> --test <version> <folder>
                       The same with another version, for an app that looks for updates in a folder on this computer
       release <folder> --check

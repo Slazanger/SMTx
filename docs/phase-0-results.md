@@ -5,7 +5,7 @@ Measured on 23 December 2026, on one Windows 11 computer. **Untested** means exa
 
 | | Windows | macOS | Linux | Browser |
 |---|---|---|---|---|
-| Map speed | Yes on a Radeon RX 7900 XTX. Just short on integrated graphics | Untested | Untested | Untested |
+| Map speed | Yes on a Radeon RX 7900 XTX. Just short on integrated graphics | Untested | Untested | [Yes](phase-8-results.md#speed-in-a-browser), in Edge |
 | Overlay | Yes, above an ordinary window. Untested above EVE | Untested | Untested on X11 and Wayland | Not applicable |
 | Log rules | Way of reading confirmed with invented logs | Untested | Way of reading confirmed with invented logs. Untested with EVE under Proton | Not applicable |
 
@@ -45,8 +45,7 @@ motherboard.
 dotnet run -c Release --project experiments/map-speed/MapSpeed.Desktop
 ```
 
-Browser. The C# compiles, but the page has never been built or opened: it needs an extra .NET component, installed once from an administrator terminal. Open the
-address that the second command prints. The table appears in the page. Try Chrome and Firefox, and Safari if possible.
+Browser. Measured in phase 8 with the app itself instead of this test, in Edge only. For others, open the address that the second command prints. The table appears in the page.
 
 ```
 dotnet workload install wasm-tools-net10

@@ -1,6 +1,6 @@
 # Phase 8 results
 
-Android, iOS and the browser ([plan](PLAN.md#8-android-ios-and-browser)). Begun on 27 December 2026. The layouts for small screens and the **Android app** are built. There is no app for iOS or the browser yet.
+Android, iOS and the browser ([plan](PLAN.md#8-android-ios-and-browser)). Begun on 27 December 2026. The layouts for small screens the **Android app** and the **browser app** are built. There is no app for iOS yet.
 
 ## Built for all three
 
@@ -35,7 +35,41 @@ dotnet run --project src/SMTx.Desktop -- --companion
 | Back | Goes back one step, and leaves the app only from the map |
 | Package | `package android-arm64`, about 30 MB, for Android 9 and newer. [How to sign it](releasing.md#android) |
 
+## The browser app
+
+| Part | How it works |
+|---|---|
+| Layout | The same two as above. It can be added to the home screen of a phone |
+| Settings | Kept in the browser, and there after loading the page again. A second tab says that the app is open already |
+| Signing in | In another tab, which comes back to `callback.html` and closes itself |
+| Tokens | Locked with a key that the browser does not give away |
+| Languages | All eight. The fonts for Japanese, Korean and Chinese are loaded when somebody chooses them |
+| Package | `package browser`: a website of plain files. [How to publish it](releasing.md#browser), and [why it is like this](decisions/0022-browser-app.md) |
+
+It has been at <https://slazanger.github.io/SMTx/> since 27 December 2026. GitHub compresses it less than the table below assumes: the first visit loads 22 MB.
+
+Left out besides what no small device has: insurgencies, and what zKillboard knows about single pilots. Their servers do not let web pages in.
+
+### Speed in a browser
+
+The app's own map in Edge 159 without a window, 1570 by 805, on 27 December 2026. Frames a second, then the slowest 5% and the slowest of all in milliseconds. 16.7 is a perfect frame.
+
+| | Not compiled beforehand | **Compiled beforehand** | The same, integrated graphics |
+|---|---|---|---|
+| Until the map is ready | 5.3 s | 2.3 s | 2.3 s |
+| Panning the whole map | 60, 18, 20 | 60, 18, 19 | 60, 18, 18 |
+| Zooming in | 60, 31, 37 | 60, 17, 21 | 60, 18, 20 |
+| Panning close | 60, 19, 53 | 60, 18, 20 | 60, 17, 20 |
+| Zooming out | 60, 26, 39 | 60, 18, 22 | 60, 18, 19 |
+| Download, compressed | 8 MB | 15 MB | |
+
+At the size of a phone and without any graphics card: 41 to 60 frames.
+
 ## Checked
+
+- The browser app from a folder `SMTx` of a local website: start, map, live data, panels, Japanese, settings after loading again, a second tab, and storing, reading and deleting a made-up token. The address of a made-up
+  sign-in reached the app.
+- At the size of a phone: a tap on a system, the sheet, and searching. Text that comes in one piece, as from the suggestions of a phone, was lost at first and now arrives.
 
 - With simulated touches at 360 by 640 and at tablet size: on a phone's width every button is on the screen in English, German and Russian.
 - The Android package for emulators, in one with Android 14 and the size of a Pixel 7: start, map, live data, search with the keyboard, details in the sheet, a pinch with two fingers,
@@ -54,15 +88,14 @@ With the default, Android once said that the app does not respond: it was starte
 ## Not checked
 
 - A real phone or tablet. The package for them was made and looked into, but never started.
-- **Signing in with a character on Android.** The address has to be registered at EVE first, and EVE does not say whether it takes one like it.
+- **Signing in with a character on Android.** EVE accepts the address, and the one for the browser, up to the choice of a character. Nobody has gone further.
+- The browser app in Firefox, Safari and Chrome, on a phone, with sound and speech, and signing in with a character there.
 - The speed of the map on a phone, and how much battery it uses.
 - Speech, other versions of Android, and the package made on GitHub.
 
 ## Next
 
-1. **On a phone:** install the package, look at the speed, and sign in after registering `eveauth-smtx://callback/` at developers.eveonline.com.
+1. **On a phone:** install the package, look at the speed, and sign in after registering `eveauth-smtx://callback/` at developers.eveonline.com, with [its own client ID](releasing.md#client-ids).
 2. **How players get it:** a signing key, and GitHub or Google Play. Then the Release workflow needs a step for it.
-3. **Browser speed**, the open question of [phase 0](phase-0-results.md#1-map-speed). It needs `dotnet workload install wasm-tools-net10`, from an administrator terminal.
-4. **Browser app:** other ways to connect, to keep settings and tokens, and to sign in. On 27 December 2026 ESI, EVE's sign-in, EVE-Scout and zKillboard's live feed let web pages call them. The one file that was tried
-   on `zkillboard.com` itself did not. The page also needs a host.
-5. **iOS app:** much as Android, with the keychain. It needs a Mac or a GitHub runner with macOS, and an Apple developer account.
+3. **Browser app:** sign in there, and try it in other browsers and on a phone.
+4. **iOS app:** much as Android, with the keychain. It needs a Mac or a GitHub runner with macOS, and an Apple developer account.
