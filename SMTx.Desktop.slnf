@@ -1,0 +1,22 @@
+{
+  "solution": {
+    "path": "SMTx.slnx",
+    "projects": [
+      "src\\SMTx.App\\SMTx.App.csproj",
+      "src\\SMTx.Core\\SMTx.Core.csproj",
+      "src\\SMTx.Desktop\\SMTx.Desktop.csproj",
+      "src\\SMTx.Eve\\SMTx.Eve.csproj",
+      "src\\SMTx.Map\\SMTx.Map.csproj",
+      "tests\\SMTx.App.Tests\\SMTx.App.Tests.csproj",
+      "tests\\SMTx.Build.Tests\\SMTx.Build.Tests.csproj",
+      "tests\\SMTx.Core.Tests\\SMTx.Core.Tests.csproj",
+      "tests\\SMTx.DataGen.Tests\\SMTx.DataGen.Tests.csproj",
+      "tests\\SMTx.Desktop.Tests\\SMTx.Desktop.Tests.csproj",
+      "tests\\SMTx.Eve.Tests\\SMTx.Eve.Tests.csproj",
+      "tests\\SMTx.Map.Tests\\SMTx.Map.Tests.csproj",
+      "tools\\SMTx.Build\\SMTx.Build.csproj",
+      "tools\\SMTx.DataGen\\SMTx.DataGen.csproj",
+      "tools\\SMTx.MapCheck\\SMTx.MapCheck.csproj"
+    ]
+  }
+}

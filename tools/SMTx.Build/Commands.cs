@@ -3,6 +3,10 @@ namespace SMTx.Build;
 internal static class Commands
 {
     private const string Solution = "SMTx.slnx";
+
+    /// <summary>All but the Android app. "dotnet test" would look for a phone to run that on, even though it holds no tests.</summary>
+    private const string WithoutAndroid = "SMTx.Desktop.slnf";
+
     private const string DesktopProject = "src/SMTx.Desktop/SMTx.Desktop.csproj";
     private static readonly string[] DesktopSystems = ["win-x64", "linux-x64", "osx-x64", "osx-arm64"];
 
@@ -10,8 +14,9 @@ internal static class Commands
     {
         // Locked: a package version that is not in the lock files fails here instead of changing them.
         repo.DotNet("restore", Solution, "--locked-mode");
-        repo.DotNet("build", Solution, "--no-restore", "--configuration", "Release");
-        repo.DotNet("test", "--solution", Solution, "--no-build", "--configuration", "Release");
+        // Android code is only compiled for real processors in a package. Here it would take minutes and find nothing.
+        repo.DotNet("build", Solution, "--no-restore", "--configuration", "Release", "-p:RunAOTCompilation=false");
+        repo.DotNet("test", "--solution", WithoutAndroid, "--no-build", "--configuration", "Release");
     }
 
     public static void Data(Repository repo, bool update) =>

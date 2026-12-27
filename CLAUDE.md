@@ -21,16 +21,18 @@ Measurements and gaps: [phase 0](docs/phase-0-results.md), [phase 1](docs/phase-
 
 ## Commands
 
+The solution holds the Android app, so it needs `dotnet workload install android` once. Without that, use the filter `SMTx.Desktop.slnf` in its place.
+
 ```
 dotnet build SMTx.slnx
-dotnet test SMTx.slnx
+dotnet test --solution SMTx.Desktop.slnf                  # the filter is all but Android, which "dotnet test" cannot be given
 dotnet run --project src/SMTx.Desktop
 dotnet run --project src/SMTx.Desktop -- --companion     # what phones, tablets and browsers get, with settings of its own
 
 dotnet run --project tools/SMTx.Build -- test             # what the Check workflow runs
 dotnet run --project tools/SMTx.Build -- package win-x64  # installer and update files, into artifacts/packages. One at a time
 dotnet run --project tools/SMTx.Build -- package win-x64 --test 0.0.1 artifacts/feed  # looks for updates in that folder
-dotnet run --project tools/SMTx.Build -- package android-arm64  # one file for phones and tablets; android-x64 for emulators. Needs "dotnet workload install android"
+dotnet run --project tools/SMTx.Build -- package android-arm64  # one file for phones and tablets; android-x64 for emulators
 dotnet run --project tools/SMTx.Build -- data             # rebuilds data/map.json
 dotnet run --project tools/SMTx.Build -- data --update    # the same, from CCP's newest export
 
@@ -55,7 +57,7 @@ commit the changed `packages.lock.json` files: the build tool refuses to restore
 | `src/SMTx.Map` | Map scene, layers, camera, hit testing, Skia drawing | Core, SkiaSharp |
 | `src/SMTx.App` | Avalonia views, view models, settings, platform interfaces | Core, Eve, Map |
 | `src/SMTx.Desktop` | Desktop entry point and Windows/macOS/Linux services | App |
-| `src/SMTx.Android` | Android entry point and services. Not in `SMTx.slnx`, because it needs the Android workload ([decision 0021](docs/decisions/0021-android-app.md)) | App |
+| `src/SMTx.Android` | Android entry point and services. Needs the Android workload, and so does `SMTx.slnx` ([decision 0021](docs/decisions/0021-android-app.md)) | App |
 | `tools/SMTx.DataGen` | Builds the shipped map data from CCP's static data export and `data/authored` | Core |
 | `tools/SMTx.Build` | Tests, map data and packages, run locally and by GitHub Actions | nothing |
 | `tools/SMTx.MapCheck` | Draws and times the app's own map | App |
