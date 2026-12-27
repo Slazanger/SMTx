@@ -1713,6 +1713,15 @@
   <data name="JumpAvoidNone" xml:space="preserve">
     <value>No se evita nada. Haz clic derecho en un sistema del mapa para evitarlo.</value>
   </data>
+  <data name="JumpWaypoints" xml:space="preserve">
+    <value>Puntos de ruta, en este orden</value>
+  </data>
+  <data name="JumpRemoveWaypoint" xml:space="preserve">
+    <value>Quitar punto de ruta</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Copiado</value>
+  </data>
   <data name="JumpHint" xml:space="preserve">
     <value>Los tiempos son para un piloto que salta en cuanto el motor está listo. El camino esquiva lo que evitas.</value>
   </data>

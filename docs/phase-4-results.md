@@ -61,7 +61,7 @@ Differences that stay:
 - All other systems are offered for each stop of a jump plan, those with the shortest way first. The map marks them for one stop at a time, and not for all as in SMT ([decision 0004](decisions/0004-map-information-density.md)).
 - Another stop leaves the jumps before it as they are. SMT plans those again too. A stop that was chosen can be another one, or be left to the planner again; in SMT it is a waypoint to delete.
 - The stops of a jump plan have numbered pins in the colour of jump ranges. Where a route by gate has a stop in the same system, only that pin shows.
-- A jump plan has a start and an end. SMT's list of waypoints to put in order is left out: a system to go through is added where the detour is shortest.
+- A jump plan has a start, an end and waypoints in an order, as in SMT. A waypoint added from the map goes where the detour is shortest. Another order of the waypoints keeps the stops that the player chose only between two that still follow each other.
 - Routes are forgotten when the app closes, as in SMT.
 - A jump range marks systems and is never a circle ([decision 0002](decisions/0002-data-sources.md)).
 

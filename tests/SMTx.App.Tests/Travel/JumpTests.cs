@@ -124,9 +124,11 @@ public sealed class JumpTests
         Assert.True(app.Travel.Jumps.Route.Waits > waits);
 
         await panel.CopyCommand.ExecuteAsync(null);
-        Assert.StartsWith("Capital Route\n=============\nHED-GP\n", app.Services.Copied, StringComparison.Ordinal);
+        Assert.Equal((true, Strings.Copied), (panel.IsCopied, panel.CopyText));
+        Assert.StartsWith("Capital Route\n=============\nHED-GP > 1DQ1-A\n", app.Services.Copied, StringComparison.Ordinal);
         Assert.Contains(" LY)", app.Services.Copied, StringComparison.Ordinal);
         panel.SwapCommand.Execute(null);
+        Assert.False(panel.IsCopied);
         Assert.Equal(("1DQ1-A", "HED-GP", Delve), (panel.From.Text, panel.To.Text, app.Travel.Jumps.Route.Steps[0].System));
 
         panel.To.Text = "";
@@ -219,6 +221,51 @@ public sealed class JumpTests
         Assert.Equal((null, 0), (jumps.Open, app.Maps.Map("map").Travel.Others.Length));
 
         SystemId[] Way() => [.. jumps.Route.Steps.Select(step => step.System)];
+    }
+
+    [Fact]
+    public void Waypoints_are_added_moved_and_removed_and_stay_with_other_ends()
+    {
+        var app = new TestApp();
+        var (jumps, panel) = (app.Travel.Jumps, app.Panel<JumpsViewModel>("jumps"));
+        SystemId amamake = new(30002537);
+        Type(panel.Next, "tama"); // before there is a way
+        Assert.Equal(("", true, false), (panel.Next.Text, panel.HasEnds, panel.HasPlan));
+        jumps.SetStart(Hed);
+        jumps.SetEnd(Delve);
+        Type(panel.Next, "amamake");
+        Type(panel.Next, "amamake"); // once is enough
+        Assert.Equal([Tama, amamake], jumps.Waypoints);
+        Assert.Equal(["Tama", "Amamake"], panel.Waypoints.Select(item => item.Name));
+        Assert.Equal("HED-GP → Tama → Amamake → 1DQ1-A", panel.WayText);
+        Assert.Equal(["Tama", "Amamake"], panel.Steps.Where(step => step.IsWaypoint).Select(step => step.Look.Name));
+        Assert.All(panel.Steps.Where(step => step.IsWaypoint), step => Assert.Equal(("WAYPOINT", false, false), (step.Badge, step.HasOthers, step.IsPicked)));
+        Assert.False(panel.HasPicks);
+
+        panel.Waypoints[1].Up!.Execute(null);
+        Assert.Equal([amamake, Tama], jumps.Waypoints);
+        var stop = panel.Steps.First(step => step.HasOthers);
+        stop.Change.Execute(null);
+        stop.Others[0].Use.Execute(null);
+        Assert.True(panel.HasPicks);
+        panel.ReleaseAllCommand.Execute(null);
+        Assert.Equal((false, 2), (panel.HasPicks, jumps.Waypoints.Length));
+        panel.SwapCommand.Execute(null);
+        Assert.Equal([Tama, amamake], jumps.Waypoints);
+
+        jumps.SetEnd(amamake); // the end is no waypoint as well
+        Assert.Equal([Tama], jumps.Waypoints);
+        panel.Steps.Single(step => step.IsWaypoint).Remove.Execute(null);
+        Assert.Equal((false, 0), (panel.HasWaypoints, jumps.Waypoints.Length));
+
+        // One that no ship can jump into says so and can go again.
+        jumps.AddWaypoint(Jita);
+        Assert.Equal(Strings.Format(Strings.RouteNoWay, "Jita"), panel.Problem);
+        panel.Waypoints[0].Remove.Execute(null);
+        Assert.True(panel.HasWay);
+        jumps.AddWaypoint(Tama);
+        panel.ClearCommand.Execute(null);
+        Assert.Equal((false, 0), (panel.HasEnds, jumps.Waypoints.Length));
     }
 
     [Fact]

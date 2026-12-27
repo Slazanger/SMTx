@@ -1713,6 +1713,15 @@
   <data name="JumpAvoidNone" xml:space="preserve">
     <value>没有避开的地点。在地图上右键单击星系即可避开。</value>
   </data>
+  <data name="JumpWaypoints" xml:space="preserve">
+    <value>路径点（按此顺序）</value>
+  </data>
+  <data name="JumpRemoveWaypoint" xml:space="preserve">
+    <value>移除路径点</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>已复制</value>
+  </data>
   <data name="JumpHint" xml:space="preserve">
     <value>时间按引擎一就绪就跳跃计算。路线会绕开你避开的地点。</value>
   </data>

@@ -205,12 +205,15 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
     }
 
     /// <param name="name">What to call it if it cannot be copied. Null for the text itself.</param>
-    public async Task CopyAsync(string text, string? name = null)
+    public async Task<bool> CopyAsync(string text, string? name = null)
     {
-        if (!await _services.CopyAsync(text))
+        bool copied = await _services.CopyAsync(text);
+        if (!copied)
         {
             _notify(Strings.Format(Strings.NotCopied, name ?? text));
         }
+
+        return copied;
     }
 
     public void Dispose()

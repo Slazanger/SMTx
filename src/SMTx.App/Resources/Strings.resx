@@ -1713,6 +1713,15 @@
   <data name="JumpAvoidNone" xml:space="preserve">
     <value>Nothing is avoided. Right-click a system on the map to avoid it.</value>
   </data>
+  <data name="JumpWaypoints" xml:space="preserve">
+    <value>Waypoints, in this order</value>
+  </data>
+  <data name="JumpRemoveWaypoint" xml:space="preserve">
+    <value>Remove waypoint</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
   <data name="JumpHint" xml:space="preserve">
     <value>Times are for one pilot who jumps as soon as the drive is ready. The way keeps clear of what you avoid.</value>
   </data>

@@ -1713,6 +1713,15 @@
   <data name="JumpAvoidNone" xml:space="preserve">
     <value>避ける場所はありません。マップで星系を右クリックすると追加できます。</value>
   </data>
+  <data name="JumpWaypoints" xml:space="preserve">
+    <value>ウェイポイント（この順番）</value>
+  </data>
+  <data name="JumpRemoveWaypoint" xml:space="preserve">
+    <value>ウェイポイントを削除</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>コピーしました</value>
+  </data>
   <data name="JumpHint" xml:space="preserve">
     <value>時間は、ドライブが使えるようになり次第ジャンプする場合のものです。避ける場所は通りません。</value>
   </data>

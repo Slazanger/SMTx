@@ -1,5 +1,3 @@
-using System.Globalization;
-using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SMTx.App.Alerts;
@@ -33,11 +31,17 @@ public sealed class JumpItem(JumpService jumps, Navigation navigation, int numbe
 
     public bool IsLast { get; } = number == jumps.Route.Steps.Length - 1;
 
-    /// <summary>The player chose this system.</summary>
+    /// <summary>The player chose this system instead of another.</summary>
     public bool IsPicked { get; } = jumps.IsPicked(number);
 
+    /// <summary>The player wants to go here.</summary>
+    public bool IsWaypoint { get; } = jumps.IsWaypoint(number);
+
+    /// <summary>It is there because of the player.</summary>
+    public bool IsChosen => IsPicked || IsWaypoint;
+
     /// <summary>What is special about it. Null for a stop that the planner chose.</summary>
-    public string? Badge => (IsStart ? Strings.JumpStart : end ? Strings.JumpDestination : IsPicked ? Strings.JumpManual : null)?.ToUpper(Strings.Culture);
+    public string? Badge => Kind?.ToUpper(Strings.Culture);
 
     /// <summary>Of the jump that leads there.</summary>
     public string? Distance { get; } = number == 0 ? null : TravelText.LightYears(step.LightYears);
@@ -51,7 +55,7 @@ public sealed class JumpItem(JumpService jumps, Navigation navigation, int numbe
     /// <summary>What a screen reader says.</summary>
     public string Text => string.Join(", ", new[]
     {
-        IsStart ? null : Number, look.ToString(), IsStart ? Strings.JumpStart : end ? Strings.JumpDestination : IsPicked ? Strings.JumpManual : null, Distance,
+        IsStart ? null : Number, look.ToString(), Kind, Distance,
         IsStart ? null : $"{Strings.JumpWaitLabel}: {Wait}", IsStart ? null : $"{Strings.JumpFatigueLabel}: {Fatigue}",
     }.OfType<string>());
 
@@ -63,6 +67,8 @@ public sealed class JumpItem(JumpService jumps, Navigation navigation, int numbe
     public IRelayCommand Copy => copy;
 
     public IRelayCommand Release { get; } = new RelayCommand(() => jumps.Release(number));
+
+    public IRelayCommand Remove { get; } = new RelayCommand(() => jumps.RemoveWaypoint(step.System));
 
     public IRelayCommand Change => field ??= new RelayCommand(() => IsOpen = true);
 
@@ -89,6 +95,8 @@ public sealed class JumpItem(JumpService jumps, Navigation navigation, int numbe
 
     /// <summary>Made only once somebody looks: there can be hundreds for every step.</summary>
     public IReadOnlyList<OtherMid> Others => IsOpen ? field ??= [.. others.Select(make)] : [];
+
+    private string? Kind => IsStart ? Strings.JumpStart : end ? Strings.JumpDestination : IsWaypoint ? Strings.Waypoint : IsPicked ? Strings.JumpManual : null;
 
     internal void Tell() => OnPropertyChanged(string.Empty);
 
@@ -121,6 +129,13 @@ public sealed partial class JumpsViewModel : PanelViewModel
         (_travel, _jumps, _maps, _navigation, _actions, _names) = (travel, travel.Jumps, maps, navigation, actions, new SystemNames(maps.Data));
         From = new SystemEntry(maps, navigation, Strings.JumpFrom, () => _jumps.Start, _jumps.SetStart);
         To = new SystemEntry(maps, navigation, Strings.JumpTo, () => _jumps.End, _jumps.SetEnd);
+        Next = new SystemEntry(maps, navigation, Strings.AddWaypoint, () => null, system =>
+        {
+            if (system is { } waypoint)
+            {
+                _jumps.AddWaypoint(waypoint);
+            }
+        });
         _jumps.Changed += Refresh;
         travel.Routes.Changed += OnRoutesChanged;
         navigation.SelectionChanged += OnSelectionChanged;
@@ -238,15 +253,23 @@ public sealed partial class JumpsViewModel : PanelViewModel
     /// <summary>Where it goes.</summary>
     public SystemEntry To { get; }
 
+    /// <summary>Adds a waypoint and is empty again, for the next one.</summary>
+    public SystemEntry Next { get; }
+
+    public IReadOnlyList<StopItem> Waypoints { get; private set; } = [];
+
+    public bool HasWaypoints => Waypoints.Count > 0;
+
     /// <summary>What <see cref="FromPlaceCommand"/> would do. Null if nobody knows where the active character is, or if the ship starts there already.</summary>
     public string? FromPlaceText => _jumps.Place is { } place && place != _jumps.Start && _maps.Data.Find(place) is not null ? Strings.Format(Strings.JumpUsePlace, _maps.Name(place), _jumps.Pilot) : null;
 
     public bool HasPlan => _jumps.Plan is not null;
 
-    public bool HasEnds => _jumps.Start is not null || _jumps.End is not null;
+    /// <summary>There is something to clear or to swap.</summary>
+    public bool HasEnds => _jumps.Start is not null || _jumps.End is not null || HasWaypoints;
 
-    /// <summary>The player chose where to stop.</summary>
-    public bool HasPicks => _jumps.Plan is { Picks.IsEmpty: false };
+    /// <summary>The player chose where to stop, other than with waypoints.</summary>
+    public bool HasPicks => _jumps.Plan?.Picks.Any(pick => !pick.IsWaypoint) == true;
 
     public IReadOnlyList<JumpItem> Steps { get; private set; } = [];
 
@@ -257,8 +280,15 @@ public sealed partial class JumpsViewModel : PanelViewModel
     [ObservableProperty]
     public partial bool ShowsOptions { get; set; }
 
-    /// <summary>Both ends in one line, or what the panel is for.</summary>
-    public string WayText => _jumps is { Start: { } start, End: { } end } ? $"{_maps.Name(start)} → {_maps.Name(end)}" : Strings.JumpPlanTitle;
+    /// <summary>The ends and the waypoints in one line, or what the panel is for.</summary>
+    public string WayText => _jumps is { Start: { } start, End: { } end } ? string.Join(" → ", _jumps.Waypoints.Prepend(start).Append(end).Select(system => _maps.Name(system))) : Strings.JumpPlanTitle;
+
+    /// <summary>This way was copied. Another one was not yet.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CopyText))]
+    public partial bool IsCopied { get; private set; }
+
+    public string CopyText => IsCopied ? Strings.Copied : Strings.RouteCopy;
 
     /// <summary>There is a way, and it leads to the destination.</summary>
     public bool HasWay => _jumps.Route is { Unreachable: null, Jumps: > 0 };
@@ -324,17 +354,11 @@ public sealed partial class JumpsViewModel : PanelViewModel
     private void Clear() => _jumps.Clear();
 
     [RelayCommand(CanExecute = nameof(CanCopy))]
-    private Task Copy()
+    private async Task Copy()
     {
-        // English, like a route by gate, because pilots of every language read it.
-        var text = new StringBuilder("Capital Route\n=============\n");
-        foreach (var step in _jumps.Route.Steps)
-        {
-            text.Append(_maps.Data[step.System].Name.English);
-            text.Append(step.LightYears > 0 ? string.Create(CultureInfo.InvariantCulture, $"  ({step.LightYears:0.00} LY)\n") : "\n");
-        }
-
-        return _actions.CopyAsync(text.ToString(), Strings.JumpPlanTitle);
+        var route = _jumps.Route;
+        bool copied = await _actions.CopyAsync(RouteText.Capital(route, _jumps.Plan!, _maps.Data, Settings.Ship, Settings.Skill), Strings.JumpPlanTitle);
+        IsCopied = copied && route == _jumps.Route;
     }
 
     private void Change(JumpSettings changed)
@@ -358,6 +382,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
         OnPropertyChanged(nameof(ShowFromText));
         From.TellSelected();
         To.TellSelected();
+        Next.TellSelected();
         ShowFromCommand.NotifyCanExecuteChanged();
         foreach (var step in Steps)
         {
@@ -376,11 +401,13 @@ public sealed partial class JumpsViewModel : PanelViewModel
     {
         Origins = StopList.Make(_jumps.Origins, system => _maps.Name(system), system => _maps.Place(system), _navigation.ShowSystem, null, i => _jumps.ShowFrom(_jumps.Origins[i], false));
         Avoided = AvoidList.Make(_travel.Routes, _maps, _navigation);
+        Waypoints = StopList.Make(_jumps.Waypoints, system => _maps.Name(system), system => _maps.Place(system), _navigation.ShowSystem, _jumps.MoveWaypoint, i => _jumps.RemoveWaypoint(_jumps.Waypoints[i]));
         From.Refresh();
         To.Refresh();
         if (_shown != _jumps.Route)
         {
             _shown = _jumps.Route;
+            IsCopied = false;
             Steps = [.. _jumps.Route.Steps.Select(Make)];
             Metrics = !HasWay ? [] :
             [

@@ -1713,6 +1713,15 @@
   <data name="JumpAvoidNone" xml:space="preserve">
     <value>Rien n’est évité. Faites un clic droit sur un système de la carte pour l’éviter.</value>
   </data>
+  <data name="JumpWaypoints" xml:space="preserve">
+    <value>Points de passage, dans cet ordre</value>
+  </data>
+  <data name="JumpRemoveWaypoint" xml:space="preserve">
+    <value>Retirer le point de passage</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Copié</value>
+  </data>
   <data name="JumpHint" xml:space="preserve">
     <value>Les temps valent pour un pilote qui saute dès que le moteur est prêt. Le trajet contourne ce que vous évitez.</value>
   </data>

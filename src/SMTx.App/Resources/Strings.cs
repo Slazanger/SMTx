@@ -1212,6 +1212,12 @@ public static class Strings
 
     public static string JumpAvoidNone => Get();
 
+    public static string JumpWaypoints => Get();
+
+    public static string JumpRemoveWaypoint => Get();
+
+    public static string Copied => Get();
+
     public static string JumpHint => Get();
 
     public static string BeaconsTitle => Get();

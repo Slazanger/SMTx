@@ -15,6 +15,7 @@ public sealed class JumpService : IDisposable
     private readonly SettingsService _settings;
     private readonly JumpPlanner _planner;
     private SystemId? _place;
+    private ImmutableArray<SystemId> _waiting = [];
     private (string? Pilot, bool HasSeveral, JumpSettings Settings) _used;
 
     public JumpService(MapData map, LiveData live, RouteService routes, SettingsService settings)
@@ -68,14 +69,17 @@ public sealed class JumpService : IDisposable
     /// <summary>Everything in reach of any of <see cref="AllOrigins"/>, with the number of them that reach it.</summary>
     public ImmutableArray<(SystemId System, int Count)> Reach { get; private set; } = [];
 
-    /// <summary>Where the ship is. Another one starts a new plan.</summary>
+    /// <summary>Where the ship is. Another one starts a new plan, which keeps the waypoints.</summary>
     public SystemId? Start { get; private set; }
 
-    /// <summary>Where it goes. Another one starts a new plan.</summary>
+    /// <summary>Where it goes. Another one starts a new plan, which keeps the waypoints.</summary>
     public SystemId? End { get; private set; }
 
     /// <summary>The ends and the stops that the player chose. Null until both ends are known.</summary>
     public JumpPlan? Plan { get; private set; }
+
+    /// <summary>Where else the player wants to go before <see cref="End"/>, in order. They can be there before the ends are.</summary>
+    public ImmutableArray<SystemId> Waypoints => Plan is null ? _waiting : [.. Plan.Waypoints];
 
     public JumpRoute Route { get; private set; } = JumpRoute.None;
 
@@ -143,7 +147,7 @@ public sealed class JumpService : IDisposable
     {
         if (system != Start)
         {
-            SetEnds(system, End);
+            SetEnds(system, End, Waypoints);
         }
     }
 
@@ -152,13 +156,57 @@ public sealed class JumpService : IDisposable
     {
         if (system != End)
         {
-            SetEnds(Start ?? (system is null || system == _place ? null : _place), system);
+            SetEnds(Start ?? (system is null || system == _place ? null : _place), system, Waypoints);
         }
     }
 
-    public void Swap() => SetEnds(End, Start);
+    /// <summary>The way back, with the waypoints in the other order.</summary>
+    public void Swap() => SetEnds(End, Start, [.. Waypoints.Reverse()]);
 
-    public void Clear() => SetEnds(null, null);
+    public void Clear() => SetEnds(null, null, []);
+
+    /// <summary>Also goes to a system, after the other waypoints.</summary>
+    public void AddWaypoint(SystemId system)
+    {
+        if (Plan is not null)
+        {
+            ChangeWaypoints(plan => plan.Add(system));
+        }
+        else if (system != Start && system != End && !_waiting.Contains(system))
+        {
+            _waiting = _waiting.Add(system);
+            Changed?.Invoke();
+        }
+    }
+
+    /// <param name="index">Which of <see cref="Waypoints"/>.</param>
+    /// <param name="by">-1 for one place earlier, 1 for one later.</param>
+    public void MoveWaypoint(int index, int by)
+    {
+        var moved = Waypoints.RemoveAt(index).Insert(index + by, Waypoints[index]);
+        if (Plan is not null)
+        {
+            ChangeWaypoints(plan => plan.Via(moved));
+        }
+        else
+        {
+            _waiting = moved;
+            Changed?.Invoke();
+        }
+    }
+
+    public void RemoveWaypoint(SystemId system)
+    {
+        if (Plan is not null)
+        {
+            ChangeWaypoints(plan => plan.Picks.ToList().FindIndex(pick => pick.IsWaypoint && pick.System == system) is >= 0 and var at ? plan.Without(at) : plan);
+        }
+        else
+        {
+            _waiting = _waiting.Remove(system);
+            Changed?.Invoke();
+        }
+    }
 
     /// <summary>Finds everything again except for what the player chose.</summary>
     public void Again()
@@ -167,9 +215,9 @@ public sealed class JumpService : IDisposable
         FindWay();
     }
 
-    /// <summary>Systems to stop in on the way instead of one that is there now, those with the shortest way first.</summary>
+    /// <summary>Systems to stop in on the way instead of one that is there now, those with the shortest way first. None for a waypoint.</summary>
     /// <param name="step">Its place in <see cref="Route"/>.</param>
-    public ImmutableArray<SystemId> Instead(int step) => step <= 0 || step >= Route.Steps.Length - 1 ? []
+    public ImmutableArray<SystemId> Instead(int step) => step <= 0 || step >= Route.Steps.Length - 1 || IsWaypoint(step) ? []
         : [.. _planner.Between(Route.Steps[step - 1].System, Route.Steps[step + 1].System, Drive.Range, _routes.Avoided.Union(Route.Steps.Select(other => other.System))).Select(other => other.System)];
 
     /// <summary>Shows the other systems for a step on the map, or for none.</summary>
@@ -183,8 +231,11 @@ public sealed class JumpService : IDisposable
         }
     }
 
-    /// <summary>The player chose the system of this step, so the planner keeps it.</summary>
-    public bool IsPicked(int step) => Plan?.PickAt(Route.Steps[step]) is not null;
+    /// <summary>The player chose to stop here on the way, so the planner keeps it.</summary>
+    public bool IsPicked(int step) => Plan?.PickAt(Route.Steps[step]) is { } pick && !Plan.Picks[pick].IsWaypoint;
+
+    /// <summary>The player wants to go here.</summary>
+    public bool IsWaypoint(int step) => Plan?.PickAt(Route.Steps[step]) is { } pick && Plan.Picks[pick].IsWaypoint;
 
     /// <summary>Stops in another system than the one that is there now, and plans the way from there on again.</summary>
     public void Use(SystemId system, int step) => Change(plan => plan.Use(Route, step, system));
@@ -192,11 +243,21 @@ public sealed class JumpService : IDisposable
     /// <summary>Leaves the system of a step to the planner again.</summary>
     public void Release(int step) => Change(plan => plan.PickAt(Route.Steps[step]) is { } pick ? plan.Without(pick) : plan);
 
-    /// <summary>Leaves all of them to the planner again.</summary>
-    public void ReleaseAll() => Change(plan => new JumpPlan(plan.Start, plan.End));
+    /// <summary>Leaves all of them to the planner again, except for the waypoints.</summary>
+    public void ReleaseAll() => Change(plan => plan.OnlyWaypoints());
 
-    /// <summary>Goes through a system: instead of the one the player looks for another for if it can take its place, or else where that is the shortest detour.</summary>
-    public void Through(SystemId system) => Change(plan => Open is { } step && Others.Contains(system) ? plan.Use(Route, step, system) : plan.Through(Route, system, _planner));
+    /// <summary>Goes through a system: instead of the one the player looks for another for if it can take its place, or else as a waypoint where that is the shortest detour.</summary>
+    public void Through(SystemId system)
+    {
+        if (Open is { } step && Others.Contains(system))
+        {
+            Use(system, step);
+        }
+        else
+        {
+            ChangeWaypoints(plan => plan.Through(Route, system, _planner));
+        }
+    }
 
     public void Dispose()
     {
@@ -204,11 +265,23 @@ public sealed class JumpService : IDisposable
         _settings.Changed -= OnSettingsChanged;
     }
 
-    private void SetEnds(SystemId? start, SystemId? end)
+    private void SetEnds(SystemId? start, SystemId? end, ImmutableArray<SystemId> waypoints)
     {
+        _waiting = [.. waypoints.Where(system => system != start && system != end)];
         (Start, End, Open) = (start, end, null);
-        Plan = start is { } from && end is { } to ? new JumpPlan(from, to) : null;
+        Plan = start is { } from && end is { } to ? new JumpPlan(from, to).Via(_waiting) : null;
         FindWay();
+    }
+
+    // Every step can have another number afterwards, so nobody looks at one any more.
+    private void ChangeWaypoints(Func<JumpPlan, JumpPlan> change)
+    {
+        Change(plan =>
+        {
+            var now = change(plan);
+            Open = now == plan ? Open : null;
+            return now;
+        });
     }
 
     private void Change(Func<JumpPlan, JumpPlan> change)

@@ -515,6 +515,8 @@ public sealed class MainWindowTests : IDisposable
             jumps.Steps[2].IsOpen = true;
             jumps.Steps[2].Others[0].Use.Execute(null);
             Assert.True(jumps.Steps[2] is { IsPicked: true, IsOpen: true });
+            jumps.Next.Text = "HED-GP";
+            jumps.Next.Take();
             jumps.From.Text = "an";
             jumps.ShowsOptions = true;
         }

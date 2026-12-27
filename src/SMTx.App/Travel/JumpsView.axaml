@@ -66,8 +66,12 @@
             <Button Name="AgainButton" Classes="tool" Command="{Binding AgainCommand}" IsVisible="{Binding HasPlan}" ToolTip.Tip="{x:Static res:Strings.JumpAgain}" AutomationProperties.Name="{x:Static res:Strings.JumpAgain}">
               <PathIcon Data="{Binding Source={x:Static panels:Icons.Again}, Converter={x:Static app:Converters.Icon}}" />
             </Button>
-            <Button Name="CopyButton" Classes="tool" Command="{Binding CopyCommand}" IsVisible="{Binding HasPlan}" ToolTip.Tip="{x:Static res:Strings.RouteCopy}" AutomationProperties.Name="{x:Static res:Strings.RouteCopy}">
-              <PathIcon Data="{Binding Source={x:Static panels:Icons.Copy}, Converter={x:Static app:Converters.Icon}}" />
+            <Button Name="CopyButton" Classes="action" Command="{Binding CopyCommand}" IsVisible="{Binding HasPlan}" ToolTip.Tip="{Binding CopyText}" AutomationProperties.Name="{Binding CopyText}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{Binding Source={x:Static panels:Icons.Copy}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding !IsCopied}" />
+                <PathIcon Data="{Binding Source={x:Static panels:Icons.Clear}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding IsCopied}" />
+                <TextBlock Classes="roomy" Text="{Binding CopyText}" VerticalAlignment="Center" />
+              </StackPanel>
             </Button>
             <Button Name="ClearButton" Classes="tool" Command="{Binding ClearCommand}" ToolTip.Tip="{x:Static res:Strings.ClearRoute}" AutomationProperties.Name="{x:Static res:Strings.ClearRoute}">
               <PathIcon Data="{Binding Source={x:Static panels:Icons.Bin}, Converter={x:Static app:Converters.Icon}}" />
@@ -100,6 +104,11 @@
               <PathIcon Data="{Binding Source={x:Static panels:Icons.Swap}, Converter={x:Static app:Converters.Icon}}" />
             </Button>
         </Grid>
+        <StackPanel Spacing="4" IsVisible="{Binding HasEnds}">
+          <TextBlock Classes="secondary small" FontWeight="SemiBold" Text="{x:Static res:Strings.JumpWaypoints}" TextWrapping="Wrap" IsVisible="{Binding HasWaypoints}" />
+          <travel:StopList Name="WaypointList" Items="{Binding Waypoints}" />
+          <travel:SystemEntryView Name="WaypointBox" DataContext="{Binding Next}" />
+        </StackPanel>
         <WrapPanel ItemSpacing="6" LineSpacing="6">
           <ComboBox Name="ShipBox" Classes="tool" ItemsSource="{Binding Ships}" SelectedItem="{Binding Ship}" ToolTip.Tip="{x:Static res:Strings.JumpShip}" AutomationProperties.Name="{x:Static res:Strings.JumpShip}" />
           <ComboBox Name="SkillBox" Classes="tool" ItemsSource="{Binding Levels}" SelectedItem="{Binding Level}" ToolTip.Tip="{x:Static res:Strings.JumpSkill}" AutomationProperties.Name="{x:Static res:Strings.JumpSkill}" />
@@ -133,7 +142,7 @@
                       <TextBlock Text="{Binding Look.Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
                       <Border Classes="security" Background="{Binding Look.Colour, Converter={x:Static app:Converters.Brush}}"><TextBlock Text="{Binding Look.Security}" Foreground="{Binding Look.TextColour, Converter={x:Static app:Converters.Brush}}" /></Border>
                       <TextBlock Classes="secondary small" Text="{Binding Look.Region}" VerticalAlignment="Center" TextWrapping="Wrap" />
-                      <Border Classes="badge" Classes.end="{Binding !IsMid}" Classes.picked="{Binding IsPicked}" IsVisible="{Binding Badge, Converter={x:Static ObjectConverters.IsNotNull}}"><TextBlock Text="{Binding Badge}" /></Border>
+                      <Border Classes="badge" Classes.end="{Binding !IsMid}" Classes.picked="{Binding IsChosen}" IsVisible="{Binding Badge, Converter={x:Static ObjectConverters.IsNotNull}}"><TextBlock Text="{Binding Badge}" /></Border>
                     </WrapPanel>
                     <WrapPanel ItemSpacing="12" LineSpacing="2" IsVisible="{Binding !IsStart}">
                       <TextBlock Text="{Binding Distance}" />
@@ -153,7 +162,7 @@
                 <Panel Grid.RowSpan="2" IsHitTestVisible="False">
                   <Border Classes="line" Height="18" VerticalAlignment="Top" IsVisible="{Binding !IsStart}" />
                   <Border Classes="line" Margin="0,18,0,0" IsVisible="{Binding !IsLast}" />
-                  <Border Classes="mark" Classes.end="{Binding !IsMid}" Classes.picked="{Binding IsPicked}" Margin="0,7,0,0">
+                  <Border Classes="mark" Classes.end="{Binding !IsMid}" Classes.picked="{Binding IsChosen}" Margin="0,7,0,0">
                     <Panel VerticalAlignment="Center" HorizontalAlignment="Center">
                       <TextBlock Classes="small" Text="{Binding Number}" IsVisible="{Binding IsMid}" />
                       <PathIcon Data="{Binding Source={x:Static panels:Icons.Start}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding IsStart}" />
@@ -167,6 +176,7 @@
                     <MenuFlyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
                       <MenuItem Header="{x:Static res:Strings.JumpChangeStop}" Command="{Binding Change}" IsVisible="{Binding HasOthers}" />
                       <MenuItem Header="{x:Static res:Strings.JumpRelease}" Command="{Binding Release}" IsVisible="{Binding IsPicked}" />
+                      <MenuItem Header="{x:Static res:Strings.JumpRemoveWaypoint}" Command="{Binding Remove}" IsVisible="{Binding IsWaypoint}" />
                       <MenuItem Header="{x:Static res:Strings.ShowOnMap}" Command="{Binding Show}" />
                       <MenuItem Header="{x:Static res:Strings.CopyName}" Command="{Binding Copy}" />
                     </MenuFlyout>

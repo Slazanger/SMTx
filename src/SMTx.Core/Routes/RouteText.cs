@@ -40,6 +40,30 @@ public static class RouteText
         return text.ToString();
     }
 
+    /// <summary>A way with a jump drive as plain text to share anywhere: the ship, the whole way in numbers, and every stop. English, for the same reason.</summary>
+    /// <param name="skill">The level of Jump Drive Calibration.</param>
+    public static string Capital(JumpRoute route, JumpPlan plan, MapData data, JumpClass ship, int skill)
+    {
+        string level = ship == JumpClass.Ansiblex ? "" : string.Create(CultureInfo.InvariantCulture, $", JDC {skill}");
+        var text = new StringBuilder("Capital Route\n=============\n");
+        text.Append(CultureInfo.InvariantCulture, $"{string.Join(" > ", plan.Waypoints.Prepend(plan.Start).Append(plan.End).Select(system => Name(data, system)))}\n");
+        text.Append(CultureInfo.InvariantCulture, $"Ship: {Name(ship)}{level}, range {JumpDrive.Of(ship, skill).Range:0.00} LY\n");
+        text.Append(CultureInfo.InvariantCulture, $"Jumps: {route.Jumps}, distance: {route.LightYears:0.00} LY, waiting: {Time(route.Waits)}\n\n");
+        for (int i = 0; i < route.Steps.Length; i++)
+        {
+            var step = route.Steps[i];
+            text.Append(CultureInfo.InvariantCulture, $"{i}. {Name(data, step.System)}");
+            if (i > 0)
+            {
+                text.Append(CultureInfo.InvariantCulture, $"  ({step.LightYears:0.00} LY{(step.Wait > TimeSpan.Zero ? $", wait {Time(step.Wait)} before" : "")})");
+            }
+
+            text.Append(plan.PickAt(step) is { } pick && plan.Picks[pick].IsWaypoint ? " - waypoint\n" : "\n");
+        }
+
+        return text.ToString();
+    }
+
     /// <summary>
     /// What to set as waypoints in the game: every stop, and every place where the game's own autopilot would not know the way: jump bridges, and systems with a
     /// wormhole or with Zarzakh behind them.
@@ -83,6 +107,24 @@ public static class RouteText
                 waypoints.Add(id);
             }
         }
+    }
+
+    private static string Name(JumpClass ship) => ship switch
+    {
+        JumpClass.Supercapital => "Titan or supercarrier",
+        JumpClass.Capital => "Dreadnought, carrier or force auxiliary",
+        JumpClass.CommandCarrier => "Command carrier",
+        JumpClass.LancerDreadnought => "Lancer dreadnought",
+        JumpClass.BlackOps => "Black ops",
+        JumpClass.Ansiblex => "Ansiblex jump bridge",
+        _ => "Jump freighter or Rorqual",
+    };
+
+    // A part of a minute counts as one, as in the app.
+    private static string Time(TimeSpan time)
+    {
+        int minutes = (int)Math.Ceiling(Math.Round(time.TotalMinutes, 3));
+        return minutes < 60 ? $"{minutes}m" : string.Create(CultureInfo.InvariantCulture, $"{minutes / 60}h {minutes % 60:00}m");
     }
 
     private static string Name(MapData data, SystemId system) => data.Find(system)?.Name.English ?? (system == RouteFinder.Thera ? "Thera" : system.ToString());

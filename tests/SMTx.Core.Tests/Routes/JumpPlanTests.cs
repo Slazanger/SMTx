@@ -97,6 +97,61 @@ public sealed class JumpPlanTests
     }
 
     [Fact]
+    public void Waypoints_are_gone_to_in_their_order_and_another_order_keeps_what_was_chosen_between_two_that_still_follow_each_other()
+    {
+        SystemId tama = Id("Tama"), amamake = Id("Amamake");
+        var plan = Plan.Add(tama).Add(amamake);
+        Assert.Same(plan, plan.Add(tama));
+        Assert.Same(plan, plan.Add(End));
+        var route = Find(plan);
+        Assert.Equal([tama, amamake], Picked(plan, route).Select(step => route.Steps[step].System));
+        Assert.Equal(End, route.Steps[^1].System);
+
+        // A stop before the first and one between the two.
+        plan = plan.Use(route, 1, Others(route, 1)[0]);
+        route = Find(plan);
+        int first = Way(route).IndexOf(tama);
+        int between = Enumerable.Range(first + 1, Way(route).IndexOf(amamake) - first - 1).First(step => Others(route, step).Length > 0);
+        SystemId chosen = Others(route, between)[0];
+        plan = plan.Use(route, between, chosen);
+        SystemId last = Planner.Within(End, 3)[0].System;
+        plan = plan.Add(last);
+        Assert.Equal([tama, amamake, last], plan.Waypoints);
+
+        var moved = plan.Via([last, tama, amamake]);
+        Assert.Equal([last, tama, chosen, amamake], moved.Picks.Select(pick => pick.System));
+        route = Find(moved);
+        Assert.Equal([last, tama, chosen, amamake], Picked(moved, route).Select(step => route.Steps[step].System));
+        Assert.Equal([last, tama, amamake], moved.OnlyWaypoints().Picks.Select(pick => pick.System));
+        Assert.Equal(Way(Find(plan)), Way(Find(plan.Via(plan.Waypoints))));
+    }
+
+    [Fact]
+    public void A_way_can_end_where_it_starts_if_it_has_a_waypoint()
+    {
+        var plan = new JumpPlan(Start, Start).Add(Id("Tama"));
+        var route = Find(plan);
+        Assert.Equal((Start, Start), (route.Steps[0].System, route.Steps[^1].System));
+        Assert.Single(Picked(plan, route));
+    }
+
+    [Fact]
+    public void The_text_to_share_has_the_ship_the_whole_way_and_every_stop()
+    {
+        var plan = Plan.Add(Id("Tama"));
+        var route = Find(plan);
+        string[] lines = RouteText.Capital(route, plan, ShippedMap.Load(), JumpClass.Capital, 5).TrimEnd().Split('\n');
+        Assert.Equal(["Capital Route", "=============", "HED-GP > Tama > 1DQ1-A", "Ship: Dreadnought, carrier or force auxiliary, JDC 5, range 7.00 LY"], lines[..4]);
+        Assert.StartsWith(FormattableString.Invariant($"Jumps: {route.Jumps}, distance: {route.LightYears:0.00} LY, waiting: "), lines[4], StringComparison.Ordinal);
+        Assert.Equal(route.Steps.Length, lines[6..].Length);
+        Assert.Equal("0. HED-GP", lines[6]);
+        Assert.DoesNotContain("wait", lines[7], StringComparison.Ordinal);
+        Assert.Matches(@"^2\. .+  \(\d+\.\d\d LY, wait \d+m before\)$", lines[8]);
+        Assert.Contains("Tama", Assert.Single(lines, line => line.EndsWith(" - waypoint", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.StartsWith($"{route.Jumps}. 1DQ1-A", lines[^1], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Another_ship_keeps_only_what_the_player_chose()
     {
         var route = Find(Plan);

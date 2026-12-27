@@ -1713,6 +1713,15 @@
   <data name="JumpAvoidNone" xml:space="preserve">
     <value>Nichts wird gemieden. Mit einem Rechtsklick auf der Karte kannst du ein System meiden.</value>
   </data>
+  <data name="JumpWaypoints" xml:space="preserve">
+    <value>Wegpunkte, in dieser Reihenfolge</value>
+  </data>
+  <data name="JumpRemoveWaypoint" xml:space="preserve">
+    <value>Wegpunkt entfernen</value>
+  </data>
+  <data name="Copied" xml:space="preserve">
+    <value>Kopiert</value>
+  </data>
   <data name="JumpHint" xml:space="preserve">
     <value>Die Zeiten gelten für einen Piloten, der springt, sobald der Antrieb bereit ist. Der Weg umgeht, was du meidest.</value>
   </data>
