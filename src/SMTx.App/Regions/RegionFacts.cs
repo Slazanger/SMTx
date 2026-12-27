@@ -17,7 +17,8 @@ namespace SMTx.App.Regions;
 /// <param name="Text">The line under the name. Null for none.</param>
 /// <param name="Value">A number at the end of that line.</param>
 /// <param name="Edge">The colour at the left. The text says the same.</param>
-public readonly record struct RegionReading(string? Text = null, string? Value = null, SKColor? Edge = null);
+/// <param name="Share">How much a count is of the largest one of all regions, from 0 to 1. Null for anything that is no count.</param>
+public readonly record struct RegionReading(string? Text = null, string? Value = null, SKColor? Edge = null, double? Share = null);
 
 /// <summary>Sums up what is known about the systems of each region. It asks for nothing: whoever shows something asks for the data.</summary>
 public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData world, Situation situation, RegionOwners owners)
@@ -193,12 +194,13 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
         return ByRegion(reported, system => system.System, here => new(Strings.Format(Strings.SystemsReported, here.Count), null, LensColours.Of(LensKind.Intel, here.Count / 5.0)));
     }
 
-    /// <summary>One number for each region. The more it is, compared with the others, the stronger the colour.</summary>
+    /// <summary>One number for each region. The more it is, compared with the others, the stronger the colour. The length of the bar is in proportion, so that twice as long is twice as much.</summary>
     private Dictionary<RegionId, RegionReading> Counts(LensKind kind, Func<SystemActivity, int> count)
     {
         var counts = maps.Data.Regions.Select(region => (region.Id, Activity: ActivityIn(region.Id))).Where(region => region.Activity is not null).ToDictionary(region => region.Id, region => count(region.Activity!.Value));
-        double most = Math.Log(counts.Values.DefaultIfEmpty().Max() + 1);
-        return counts.ToDictionary(region => region.Key, region => new RegionReading(Say(region.Value), null, region.Value > 0 ? LensColours.Of(kind, Math.Log(region.Value + 1) / most) : null));
+        int largest = Math.Max(counts.Values.DefaultIfEmpty().Max(), 1);
+        double most = Math.Log(largest + 1);
+        return counts.ToDictionary(region => region.Key, region => new RegionReading(Say(region.Value), null, region.Value > 0 ? LensColours.Of(kind, Math.Log(region.Value + 1) / most) : null, (double)region.Value / largest));
     }
 
     private Dictionary<RegionId, RegionReading> ByRegion<T>(IEnumerable<T> items, Func<T, SystemId> place, Func<IReadOnlyList<T>, RegionReading> read) =>

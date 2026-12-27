@@ -4,6 +4,7 @@ using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Data;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
@@ -19,10 +20,17 @@ namespace SMTx.App.Regions;
 public sealed partial class RegionsView : EventPanelView
 {
     /// <summary>Smaller than the place that the layout keeps free, so that lines show between neighbours. The middles stay where they are.</summary>
-    public const double NodeWidth = 176, NodeHeight = 42;
+    public const double NodeWidth = 176, NodeHeight = 45;
 
     private const double NameSize = 16, DetailSize = 12, NormalTextSize = 14, SmallestNameSize = 11;
     private const double MostScale = 2.5, WheelStep = 1.15, CardGap = 8, SideBySide = 700, LeastMapWidth = 220, SplitterSize = 5;
+
+    private const double BarHeight = 3, BarRoom = NodeWidth - 2 - 4;
+
+    private static readonly FuncValueConverter<double?, double> BarLength = new(share => (share ?? 0) * BarRoom);
+
+    // The bar takes its place from the text.
+    private static readonly FuncValueConverter<double?, Thickness> TextMargin = new(share => new Thickness(11, 0, 8, share is null ? 0 : BarHeight));
 
     private RegionsViewModel? _model;
     private RegionItem? _byKeyboard;
@@ -242,8 +250,18 @@ public sealed partial class RegionsView : EventPanelView
         var second = new DockPanel { Children = { empire, value, Small(CompiledBinding.Create((RegionItem i) => i.Detail, item)) } };
         // Without it, the name has the box for itself.
         second.Bind(IsVisibleProperty, CompiledBinding.Create((RegionItem i) => i.Detail, item, converter: Avalonia.Data.Converters.ObjectConverters.IsNotNull));
-        var texts = new StackPanel { Margin = new Thickness(11, 0, 8, 0), VerticalAlignment = VerticalAlignment.Center, Children = { name, second } };
-        return new Grid { Children = { edge, texts } };
+        var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { name, second } };
+
+        // It compares the counts of all regions. The number is above it.
+        var bar = new Border { Height = BarHeight, HorizontalAlignment = HorizontalAlignment.Left };
+        bar.Bind(Border.BackgroundProperty, CompiledBinding.Create((RegionItem i) => i.Edge, item, converter: Converters.Brush));
+        bar.Bind(WidthProperty, CompiledBinding.Create((RegionItem i) => i.Share, item, converter: BarLength));
+        var track = new Border { Child = bar, Height = BarHeight, Margin = new Thickness(edge.Width, 0, 0, 0), VerticalAlignment = VerticalAlignment.Bottom };
+        track.Classes.Add("bar");
+        track[!Border.BackgroundProperty] = new DynamicResourceExtension("GraphiteBorder");
+        track.Bind(IsVisibleProperty, CompiledBinding.Create((RegionItem i) => i.Share, item, converter: Avalonia.Data.Converters.ObjectConverters.IsNotNull));
+        texts.Bind(MarginProperty, CompiledBinding.Create((RegionItem i) => i.Share, item, converter: TextMargin));
+        return new Grid { Children = { edge, track, texts } };
     }
 
     /// <summary>Text of the second line.</summary>

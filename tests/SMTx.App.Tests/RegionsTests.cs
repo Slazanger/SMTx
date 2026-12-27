@@ -89,12 +89,15 @@ public sealed class RegionsTests
         Choose(RegionOverlay.PlayerKills);
         Assert.Equal(("15", true), (Item(panel, "The Forge").Detail, Item(panel, "The Forge").Edge is not null));
         Assert.NotNull(panel.Time);
+        Assert.Equal((1, 0), (Item(panel, "The Forge").Share, Item(panel, "Delve").Share)); // it has the most, and Delve none
         Choose(RegionOverlay.NpcKills);
         Assert.Equal("1,540", Item(panel, "Delve").Detail);
+        Assert.Equal((1, 40 / 1540.0), (Item(panel, "Delve").Share, Item(panel, "The Forge").Share));
         Choose(RegionOverlay.Jumps);
         Assert.Equal("14,400", Item(panel, "The Forge").Detail);
         Choose(RegionOverlay.Sovereignty);
         Assert.Equal("Example Alliance", Item(panel, "Delve").Detail);
+        Assert.All(panel.Items, item => Assert.Null(item.Share)); // no count
         Choose(RegionOverlay.Incursions);
         Assert.Equal(("35%", null), (Item(panel, "The Forge").Value?.Replace(" ", "", StringComparison.Ordinal), panel.Time));
         Assert.Null(Item(panel, "Delve").Detail); // no faction where it could be mistaken for the subject

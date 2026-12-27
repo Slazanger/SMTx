@@ -26,7 +26,7 @@ public sealed partial class RegionItem(RegionBox box, string name, string? facti
 
     /// <summary>What the subject on show says. Null if it says nothing about this region.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Detail), nameof(Value), nameof(Edge), nameof(Empire))]
+    [NotifyPropertyChangedFor(nameof(Detail), nameof(Value), nameof(Edge), nameof(Empire), nameof(Share))]
     public partial RegionReading? Reading { get; set; }
 
     /// <summary>Without anything to say, the box names the faction. Only where that cannot be mistaken for the subject.</summary>
@@ -41,6 +41,9 @@ public sealed partial class RegionItem(RegionBox box, string name, string? facti
 
     /// <summary>The colour of the subject on show. The line under the name says the same.</summary>
     public SKColor? Edge => Reading?.Edge;
+
+    /// <summary>How long the bar is that compares a count with the largest one, from 0 to 1. Null for no bar.</summary>
+    public double? Share => Reading?.Share;
 
     /// <summary>A small mark beside the name of an empire. Not at the edge, where it would look like a standing.</summary>
     public SKColor? Empire => Reading is null && NamesFaction ? empire : null;
