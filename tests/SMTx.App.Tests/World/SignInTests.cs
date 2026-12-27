@@ -320,6 +320,8 @@ public sealed class SignInTests
         Assert.Equal((true, Strings.SignInAgain), (item.IsLost, item.SignInText));
         var source = app.Shell.Sources.Items.Single(source => source.Text.StartsWith(Strings.SourceSignIn, StringComparison.Ordinal));
         Assert.Contains($"{Pilot} has to sign in again", source.Hint, StringComparison.Ordinal);
+        Assert.True(source.IsTrouble);
+        Assert.Contains(Pilot, Assert.IsType<CharacterSourceItem>(source).Affected.Select(who => who.Name));
         int asked = _web.Count("/token");
         app.Time.Advance(1000);
         Assert.Equal(asked, _web.Count("/token"));

@@ -2622,9 +2622,6 @@
   <data name="WorkspaceIntelHint" xml:space="preserve">
     <value>보고, 위협, 캐릭터 위치</value>
   </data>
-  <data name="WorkspaceSovereigntyHint" xml:space="preserve">
-    <value>소유자, ADM, 타이머, 캠페인</value>
-  </data>
   <data name="WorkspaceTravelHint" xml:space="preserve">
     <value>경로, 점프 연결, 위험</value>
   </data>
@@ -3305,5 +3302,143 @@
   </data>
   <data name="OwnersInView" xml:space="preserve">
     <value>보이는 소유자</value>
+  </data>
+  <data name="WorkspaceStrategic" xml:space="preserve">
+    <value>전략</value>
+  </data>
+  <data name="WorkspaceStrategicHint" xml:space="preserve">
+    <value>지역, 소유자, 타이머, 분쟁</value>
+  </data>
+  <data name="WorkspaceManage" xml:space="preserve">
+    <value>작업 공간 저장 및 관리</value>
+  </data>
+  <data name="WorkspaceSaveIn" xml:space="preserve">
+    <value>“{0}”에 변경 사항 저장</value>
+  </data>
+  <data name="WorkspaceSaveAs" xml:space="preserve">
+    <value>새로 저장</value>
+  </data>
+  <data name="WorkspaceRename" xml:space="preserve">
+    <value>이름 바꾸기</value>
+  </data>
+  <data name="WorkspaceEdit" xml:space="preserve">
+    <value>작업 공간 편집</value>
+  </data>
+  <data name="WorkspaceNameHint" xml:space="preserve">
+    <value>작업 공간 이름</value>
+  </data>
+  <data name="SourceLogsShort" xml:space="preserve">
+    <value>EVE 로그</value>
+  </data>
+  <data name="SourceEsiShort" xml:space="preserve">
+    <value>ESI</value>
+  </data>
+  <data name="SourceWormholesShort" xml:space="preserve">
+    <value>웜홀</value>
+  </data>
+  <data name="SourceInsurgenciesShort" xml:space="preserve">
+    <value>반란</value>
+  </data>
+  <data name="SourceCharactersShort" xml:space="preserve">
+    <value>캐릭터</value>
+  </data>
+  <data name="SourceCharactersStale" xml:space="preserve">
+    <value>캐릭터: {0}명 오래됨</value>
+  </data>
+  <data name="SourceStateUpdating" xml:space="preserve">
+    <value>연결 중</value>
+  </data>
+  <data name="SourcesTitle" xml:space="preserve">
+    <value>데이터 출처</value>
+  </data>
+  <data name="SourcesFine" xml:space="preserve">
+    <value>모두 최신</value>
+  </data>
+  <data name="SourcesTrouble" xml:space="preserve">
+    <value>문제: {0}</value>
+  </data>
+  <data name="CharacterMenu" xml:space="preserve">
+    <value>캐릭터 전환, 따라가기, 관리</value>
+  </data>
+  <data name="MoreMapTools" xml:space="preserve">
+    <value>지도 도구 더 보기</value>
+  </data>
+  <data name="MapPreferences" xml:space="preserve">
+    <value>지도 설정</value>
+  </data>
+  <data name="LayerSettings" xml:space="preserve">
+    <value>이 작업 공간의 레이어</value>
+  </data>
+  <data name="ThemeGraphite" xml:space="preserve">
+    <value>그래파이트</value>
+  </data>
+  <data name="ThemeMidnight" xml:space="preserve">
+    <value>미드나이트</value>
+  </data>
+  <data name="ThemeAsh" xml:space="preserve">
+    <value>애시</value>
+  </data>
+  <data name="ThemeCarbon" xml:space="preserve">
+    <value>카본</value>
+  </data>
+  <data name="ThemeSlate" xml:space="preserve">
+    <value>슬레이트</value>
+  </data>
+  <data name="ThemeLightGrey" xml:space="preserve">
+    <value>밝은 회색</value>
+  </data>
+  <data name="AppearanceSection" xml:space="preserve">
+    <value>모양</value>
+  </data>
+  <data name="AppearanceTheme" xml:space="preserve">
+    <value>앱 테마</value>
+  </data>
+  <data name="AppearancePreview" xml:space="preserve">
+    <value>미리 보기</value>
+  </data>
+  <data name="AppearanceMapHint" xml:space="preserve">
+    <value>보안 등급, 평판, 주권 등의 색상은 모든 테마에서 그대로 유지됩니다.</value>
+  </data>
+  <data name="NodeBrightness" xml:space="preserve">
+    <value>항성계 밝기: {0}</value>
+  </data>
+  <data name="ConnectionBrightness" xml:space="preserve">
+    <value>연결선 밝기: {0}</value>
+  </data>
+  <data name="BrightnessHint" xml:space="preserve">
+    <value>경로, 브리지, 선택한 항성계는 항상 원래 밝기로 표시됩니다.</value>
+  </data>
+  <data name="DensitySection" xml:space="preserve">
+    <value>밀도</value>
+  </data>
+  <data name="DensityCompact" xml:space="preserve">
+    <value>좁게</value>
+  </data>
+  <data name="DensityCompactHint" xml:space="preserve">
+    <value>행과 여백을 줄여 최대한 많이 표시합니다</value>
+  </data>
+  <data name="DensityComfortable" xml:space="preserve">
+    <value>보통</value>
+  </data>
+  <data name="DensityComfortableHint" xml:space="preserve">
+    <value>여백과 정보량의 균형을 맞춥니다</value>
+  </data>
+  <data name="DensityTouch" xml:space="preserve">
+    <value>터치</value>
+  </data>
+  <data name="DensityTouchHint" xml:space="preserve">
+    <value>손가락으로 누르기 쉬운 큰 버튼과 행</value>
+  </data>
+  <data name="AccessibilitySection" xml:space="preserve">
+    <value>접근성</value>
+  </data>
+  <data name="ReduceMotion" xml:space="preserve">
+    <value>움직임 줄이기: 지도가 미끄러지듯 이동하지 않고 경로를 따라 움직이는 표시도 없습니다</value>
+  </data>
+  <data name="StrongFocus" xml:space="preserve">
+    <value>키보드 초점이 있는 항목에 굵은 테두리 표시</value>
+  </data>
+  <data name="SchemeFollows" xml:space="preserve">
+    <value>앱에 맞춤</value>
   </data>
 </root>

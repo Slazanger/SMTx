@@ -25,7 +25,7 @@
   <Application.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries>
-        <ResourceInclude Source="avares://SMTx.App/Theme/Graphite.axaml" />
+        <ResourceInclude Source="avares://SMTx.App/Theme/Tokens.axaml" />
       </ResourceDictionary.MergedDictionaries>
     </ResourceDictionary>
   </Application.Resources>
@@ -62,7 +62,7 @@
     <DataTemplate DataType="options:GeneralOptionsViewModel"><options:GeneralOptionsView /></DataTemplate>
     <DataTemplate DataType="options:MapOptionsViewModel"><options:MapOptionsView /></DataTemplate>
     <DataTemplate DataType="spaces:WorkspaceOptionsViewModel"><spaces:WorkspaceOptionsView /></DataTemplate>
-    <DataTemplate DataType="options:ColourOptionsViewModel"><options:ColourOptionsView /></DataTemplate>
+    <DataTemplate DataType="options:AppearanceOptionsViewModel"><options:AppearanceOptionsView /></DataTemplate>
     <DataTemplate DataType="world:KillOptionsViewModel"><world:KillOptionsView /></DataTemplate>
     <DataTemplate DataType="world:SovereigntyOptionsViewModel"><world:SovereigntyOptionsView /></DataTemplate>
     <DataTemplate DataType="travel:ConnectionOptionsViewModel"><travel:ConnectionOptionsView /></DataTemplate>
@@ -73,14 +73,18 @@
   <Application.Styles>
     <FluentTheme>
       <FluentTheme.Palettes>
-        <ColorPaletteResources x:Key="Dark" RegionColor="#161A20" AltHigh="#161A20" />
-        <ColorPaletteResources x:Key="Light" />
+        <!-- For controls that have no class of ours. LookOfApp gives them the colours of the theme. -->
+        <ColorPaletteResources x:Key="Dark" Accent="#7D9DB5" RegionColor="#17191C" AltHigh="#17191C" AltMediumHigh="#1E2125" AltMedium="#1E2125" AltMediumLow="#1E2125" AltLow="#1E2125" BaseHigh="#E6E8EB"
+                               BaseMediumLow="#5B636B" ChromeMedium="#25292E" ChromeMediumLow="#25292E" ChromeLow="#25292E" />
+        <ColorPaletteResources x:Key="Light" Accent="#3F6685" RegionColor="#F7F8F9" BaseHigh="#1E2226" ChromeMediumLow="#ECEEF1" />
       </FluentTheme.Palettes>
     </FluentTheme>
     <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
     <dock:DockFluentTheme />
     <StyleInclude Source="avares://SMTx.App/Theme/Controls.axaml" />
+    <StyleInclude Source="avares://SMTx.App/Theme/Docking.axaml" />
     <Style Selector="Window">
+      <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
       <Setter Property="FontSize" Value="{DynamicResource ControlContentThemeFontSize}" />
     </Style>
     <Style Selector="SelectableTextBlock.large">

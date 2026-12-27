@@ -58,6 +58,18 @@ public sealed record SavedLayout(SavedArea Main, IReadOnlyList<SavedPanelWindow>
     [JsonIgnore]
     public IEnumerable<string> Panels => [.. PanelsOf(Main), .. (Windows ?? []).SelectMany(window => PanelsOf(window.Area)), .. (Folded ?? []).Select(fold => fold.Panel)];
 
+    /// <summary>Which panels are open and how they lie to each other. Not their sizes, and not which one is in front: those change all the time while using them.</summary>
+    [JsonIgnore]
+    public string Arrangement
+    {
+        get
+        {
+            return string.Join('|', [Of(Main), .. (Windows ?? []).Select(window => Of(window.Area)), .. (Folded ?? []).Select(fold => $"{fold.Edge}:{fold.Panel}")]);
+
+            static string Of(SavedArea area) => $"{area.Kind}({string.Join(',', [.. area.Panels ?? [], .. (area.Areas ?? []).Select(Of)])})";
+        }
+    }
+
     /// <summary>With one more panel, where panels of its kind go.</summary>
     /// <param name="isMain">It goes beside the maps.</param>
     /// <param name="inFront">Before the others in the same place.</param>

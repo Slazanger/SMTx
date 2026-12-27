@@ -18,7 +18,7 @@
     <ContentControl Name="Header" DockPanel.Dock="Top" IsVisible="False" />
     <ListBox Name="List" Classes="events" ItemsSource="{Binding #Root.Items}" AutoScrollToSelectedItem="False">
       <ListBox.ContextFlyout>
-        <MenuFlyout Placement="Pointer" FlyoutPresenterClasses="graphite">
+        <MenuFlyout Placement="Pointer" FlyoutPresenterClasses="themed">
           <!-- The same menu as on the map, without what is only about planning there. -->
           <MenuItem Classes="heading" IsEnabled="False" AutomationProperties.Name="{Binding #Root.Actions.Name}">
             <MenuItem.Header>

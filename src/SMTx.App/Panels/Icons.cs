@@ -86,6 +86,9 @@ public static class Icons
     // What the overview of the regions does.
     public const string Links = "M5 8.5 A3.5 3.5 0 1 1 4.99 8.5 Z M19 1.5 A3.5 3.5 0 1 1 18.99 1.5 Z M19 15.5 A3.5 3.5 0 1 1 18.99 15.5 Z M7.6 10 L15.4 5.4 L16.4 7.1 L8.6 11.7 Z M8.6 12.3 L16.4 16.9 L15.4 18.6 L7.6 14 Z";
     public const string Focus = "M2 2 H9 V4.4 H4.4 V9 H2 Z M15 2 H22 V9 H19.6 V4.4 H15 Z M2 15 H4.4 V19.6 H9 V22 H2 Z M19.6 15 H22 V22 H15 V19.6 H19.6 Z M12 8 A4 4 0 1 1 11.99 8 Z";
+    public const string Layers = "M12 2 L22 7.5 L12 13 L2 7.5 Z M4.4 11.2 L12 15.4 L19.6 11.2 L22 12.5 L12 18 L2 12.5 Z M4.4 16.2 L12 20.4 L19.6 16.2 L22 17.5 L12 23 L2 17.5 Z";
+    public const string Tick = "M9 16.2 L4.8 12 L3.4 13.4 L9 19 L21 7 L19.6 5.6 Z";
+    public const string Minus = "M3 10.5 H21 V13.5 H3 Z";
     public const string Fit = "M2 3 H22 V21 H2 Z M4.2 5.2 V18.8 H19.8 V5.2 Z M6 7 H11 L6 12 Z M18 17 H13 L18 12 Z";
     public const string Search = "M10 2 A8 8 0 1 1 9.99 2 Z M10 4.4 A5.6 5.6 0 1 0 10.01 4.4 Z M15.2 17 L17 15.2 L22.2 20.4 L20.4 22.2 Z";
 

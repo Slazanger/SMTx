@@ -10,7 +10,7 @@
     <!-- Beside the name, which says it all, so it has no text of its own. A flag keeps the place until the logo is there. -->
     <DataTemplate x:Key="Logo" x:DataType="world:OwnerItem">
       <Panel Width="22" Height="22">
-        <PathIcon Width="12" Height="12" Foreground="{DynamicResource GraphiteMutedText}" Data="{Binding Source={x:Static panels:Icons.Sovereignty}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding Logo, Converter={x:Static ObjectConverters.IsNull}}" />
+        <PathIcon Width="12" Height="12" Foreground="{DynamicResource MutedText}" Data="{Binding Source={x:Static panels:Icons.Sovereignty}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding Logo, Converter={x:Static ObjectConverters.IsNull}}" />
         <Image Source="{Binding Logo, Converter={x:Static app:Converters.Image}}" RenderOptions.BitmapInterpolationMode="HighQuality" />
       </Panel>
     </DataTemplate>
@@ -96,7 +96,7 @@
       <Setter Property="Width" Value="{DynamicResource PercentColumn}" />
       <Setter Property="TextAlignment" Value="Right" />
     </Style>
-    <Style Selector=":is(Control).action-column"><Setter Property="Width" Value="128" /></Style>
+    <Style Selector=":is(Control).action-column"><Setter Property="Width" Value="{DynamicResource ActionColumn}" /></Style>
     <Style Selector="Button.tool.in-row">
       <Setter Property="MinWidth" Value="32" />
       <Setter Property="MinHeight" Value="32" />

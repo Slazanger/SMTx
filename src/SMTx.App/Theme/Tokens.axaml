@@ -1,0 +1,255 @@
+<!--
+  Every colour of the app, by what it is for. Views use these with DynamicResource and never a colour of their own. LookOfApp gives the first ones the colours of the theme in use
+  (Settings/AppThemes.cs), so what is here is only Graphite, for the previewer. The others have a meaning, which no theme changes: they are only made lighter or darker where they would be
+  hard to see. The colours of EVE's own facts, such as security, are not here but with the map.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="WindowBackground" Color="#17191C" />
+      <SolidColorBrush x:Key="PanelBackground" Color="#25292E" />
+      <SolidColorBrush x:Key="ElevatedSurface" Color="#30353B" />
+      <SolidColorBrush x:Key="ControlHover" Color="#363C43" />
+      <SolidColorBrush x:Key="ControlSelected" Color="#34424D" />
+      <SolidColorBrush x:Key="PrimaryText" Color="#E6E8EB" />
+      <SolidColorBrush x:Key="SecondaryText" Color="#A0A7AE" />
+      <SolidColorBrush x:Key="MutedText" Color="#747D86" />
+      <SolidColorBrush x:Key="DefaultBorder" Color="#3A4047" />
+      <SolidColorBrush x:Key="AccentPrimary" Color="#7D9DB5" />
+      <SolidColorBrush x:Key="TextOnAccent" Color="#0B0D10" />
+      <Bitmap x:Key="PictureShipLost">avares://SMTx.App/Assets/wreck.png</Bitmap>
+      <Bitmap x:Key="PicturePodLost">avares://SMTx.App/Assets/capsule.png</Bitmap>
+      <SolidColorBrush x:Key="EventShipLost" Color="#D16B70" />
+      <SolidColorBrush x:Key="EventPodLost" Color="#A78BCA" />
+      <SolidColorBrush x:Key="EventHostile" Color="#D6A65F" />
+      <SolidColorBrush x:Key="EventActivity" Color="#7D9DB5" />
+      <SolidColorBrush x:Key="EventNeutral" Color="#89939D" />
+      <SolidColorBrush x:Key="EventClear" Color="#7FB08A" />
+      <SolidColorBrush x:Key="TimerNormal" Color="#89939D" />
+      <SolidColorBrush x:Key="TimerUpcoming" Color="#D6A65F" />
+      <SolidColorBrush x:Key="TimerSoon" Color="#D58A55" />
+      <SolidColorBrush x:Key="TimerImminent" Color="#D16B70" />
+      <SolidColorBrush x:Key="TimerActive" Color="#7FBF9B" />
+      <SolidColorBrush x:Key="ConflictIncursion" Color="#D6A65F" />
+      <SolidColorBrush x:Key="ConflictInsurgency" Color="#A78BCA" />
+      <SolidColorBrush x:Key="ConflictStorm" Color="#7D9DB5" />
+      <SolidColorBrush x:Key="StormElectric" Color="#7FA8D6" />
+      <SolidColorBrush x:Key="StormExotic" Color="#B4BDC7" />
+      <SolidColorBrush x:Key="StormGamma" Color="#D6A65F" />
+      <SolidColorBrush x:Key="StormPlasma" Color="#D07A6A" />
+      <SolidColorBrush x:Key="JumpEnd" Color="#7FBF9B" />
+      <SolidColorBrush x:Key="JumpWaiting" Color="#D6A65F" />
+      <SolidColorBrush x:Key="JumpFatigue" Color="#A78BCA" />
+      <SolidColorBrush x:Key="StatusGood" Color="#7FBF9B" />
+      <SolidColorBrush x:Key="StatusUpdating" Color="#7D9DB5" />
+      <SolidColorBrush x:Key="StatusAttention" Color="#D6A65F" />
+      <SolidColorBrush x:Key="StatusError" Color="#D16B70" />
+      <SolidColorBrush x:Key="StatusIdle" Color="#89939D" />
+      <!-- Avalonia's own controls ask for these -->
+      <StaticResource x:Key="ToolTipBackground" ResourceKey="ElevatedSurface" />
+      <StaticResource x:Key="ToolTipForeground" ResourceKey="PrimaryText" />
+      <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="PanelBackground" />
+      <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="MenuFlyoutItemBackgroundPointerOver" ResourceKey="ControlHover" />
+      <StaticResource x:Key="MenuFlyoutItemBackgroundPressed" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="PanelBackground" />
+      <StaticResource x:Key="FlyoutBorderThemeBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="PanelBackground" />
+      <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="CheckBoxCheckGlyphForegroundChecked" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="RadioButtonCheckGlyphFill" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="RadioButtonCheckGlyphFillPointerOver" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="RadioButtonCheckGlyphFillPressed" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="ToggleButtonForegroundChecked" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="ToggleButtonForegroundCheckedPointerOver" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="ToggleButtonForegroundCheckedPressed" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="ButtonBackground" ResourceKey="ElevatedSurface" />
+      <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="ControlHover" />
+      <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="PanelBackground" />
+      <StaticResource x:Key="ButtonForegroundDisabled" ResourceKey="MutedText" />
+      <StaticResource x:Key="ButtonBorderBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="AccentPrimary" />
+      <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="ToggleButtonBackground" ResourceKey="ElevatedSurface" />
+      <StaticResource x:Key="ToggleButtonBackgroundPointerOver" ResourceKey="ControlHover" />
+      <StaticResource x:Key="ToggleButtonBackgroundPressed" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="ToggleButtonBorderBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="SystemControlHighlightListLowBrush" ResourceKey="ControlHover" />
+      <StaticResource x:Key="SystemControlHighlightListMediumBrush" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="SystemControlHighlightListAccentLowBrush" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="SystemControlHighlightListAccentMediumBrush" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="SystemControlHighlightListAccentHighBrush" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="ControlHover" />
+      <StaticResource x:Key="ComboBoxItemBackgroundPressed" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="ControlSelected" />
+      <!-- The docking library asks for its colours by these names. Its own ones point at each other, so each has to be here. -->
+      <StaticResource x:Key="DockSurfaceWorkbenchBrush" ResourceKey="WindowBackground" />
+      <StaticResource x:Key="DockSurfaceSidebarBrush" ResourceKey="WindowBackground" />
+      <StaticResource x:Key="DockSurfaceEditorBrush" ResourceKey="WindowBackground" />
+      <StaticResource x:Key="DockSurfacePanelBrush" ResourceKey="PanelBackground" />
+      <StaticResource x:Key="DockSurfaceHeaderBrush" ResourceKey="PanelBackground" />
+      <StaticResource x:Key="DockSurfaceHeaderActiveBrush" ResourceKey="ElevatedSurface" />
+      <StaticResource x:Key="DockBorderSubtleBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="DockBorderStrongBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="DockSeparatorBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="DockSplitterIdleBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="DockSplitterHoverBrush" ResourceKey="AccentPrimary" />
+      <StaticResource x:Key="DockSplitterDragBrush" ResourceKey="AccentPrimary" />
+      <StaticResource x:Key="DockTabHoverBackgroundBrush" ResourceKey="ControlHover" />
+      <StaticResource x:Key="DockTabActiveBackgroundBrush" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="DockTabActiveIndicatorBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="DockTabForegroundBrush" ResourceKey="SecondaryText" />
+      <StaticResource x:Key="DockTabSelectedForegroundBrush" ResourceKey="PrimaryText" />
+      <StaticResource x:Key="DockTabActiveForegroundBrush" ResourceKey="PrimaryText" />
+      <StaticResource x:Key="DockTabCloseHoverBackgroundBrush" ResourceKey="ElevatedSurface" />
+      <StaticResource x:Key="DockDocumentTabStripBackgroundBrush" ResourceKey="PanelBackground" />
+      <StaticResource x:Key="DockDocumentTabSelectedForegroundBrush" ResourceKey="PrimaryText" />
+      <StaticResource x:Key="DockDocumentTabPointerOverForegroundBrush" ResourceKey="PrimaryText" />
+      <StaticResource x:Key="DockDocumentTabCloseSelectedForegroundBrush" ResourceKey="PrimaryText" />
+      <StaticResource x:Key="DockDocumentTabClosePointerOverForegroundBrush" ResourceKey="PrimaryText" />
+      <StaticResource x:Key="DockTargetIndicatorBrush" ResourceKey="AccentPrimary" />
+      <StaticResource x:Key="DockChromeButtonHoverBackgroundBrush" ResourceKey="ControlHover" />
+      <StaticResource x:Key="DockChromeButtonPressedBackgroundBrush" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="DockChromeButtonDangerHoverBrush" ResourceKey="ControlHover" />
+      <StaticResource x:Key="DockChromeButtonForegroundBrush" ResourceKey="SecondaryText" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="WindowBackground" Color="#F7F8F9" />
+      <SolidColorBrush x:Key="PanelBackground" Color="#ECEEF1" />
+      <SolidColorBrush x:Key="ElevatedSurface" Color="#E1E5E9" />
+      <SolidColorBrush x:Key="ControlHover" Color="#E4E8EC" />
+      <SolidColorBrush x:Key="ControlSelected" Color="#D3DFE8" />
+      <SolidColorBrush x:Key="PrimaryText" Color="#1E2226" />
+      <SolidColorBrush x:Key="SecondaryText" Color="#4F5860" />
+      <SolidColorBrush x:Key="MutedText" Color="#66707A" />
+      <SolidColorBrush x:Key="DefaultBorder" Color="#CBD1D7" />
+      <SolidColorBrush x:Key="AccentPrimary" Color="#3F6685" />
+      <SolidColorBrush x:Key="TextOnAccent" Color="#FFFFFF" />
+      <Bitmap x:Key="PictureShipLost">avares://SMTx.App/Assets/wreck-light.png</Bitmap>
+      <Bitmap x:Key="PicturePodLost">avares://SMTx.App/Assets/capsule-light.png</Bitmap>
+      <SolidColorBrush x:Key="EventShipLost" Color="#B0383E" />
+      <SolidColorBrush x:Key="EventPodLost" Color="#7552A8" />
+      <SolidColorBrush x:Key="EventHostile" Color="#8A5A0F" />
+      <SolidColorBrush x:Key="EventActivity" Color="#3F6685" />
+      <SolidColorBrush x:Key="EventNeutral" Color="#5B6670" />
+      <SolidColorBrush x:Key="EventClear" Color="#2F7A45" />
+      <SolidColorBrush x:Key="TimerNormal" Color="#5B6670" />
+      <SolidColorBrush x:Key="TimerUpcoming" Color="#8A5A0F" />
+      <SolidColorBrush x:Key="TimerSoon" Color="#A3480F" />
+      <SolidColorBrush x:Key="TimerImminent" Color="#B0383E" />
+      <SolidColorBrush x:Key="TimerActive" Color="#24755A" />
+      <SolidColorBrush x:Key="ConflictIncursion" Color="#8A5A0F" />
+      <SolidColorBrush x:Key="ConflictInsurgency" Color="#7552A8" />
+      <SolidColorBrush x:Key="ConflictStorm" Color="#3F6685" />
+      <SolidColorBrush x:Key="StormElectric" Color="#2F5F99" />
+      <SolidColorBrush x:Key="StormExotic" Color="#5B6670" />
+      <SolidColorBrush x:Key="StormGamma" Color="#8A5A0F" />
+      <SolidColorBrush x:Key="StormPlasma" Color="#A8443A" />
+      <SolidColorBrush x:Key="JumpEnd" Color="#24755A" />
+      <SolidColorBrush x:Key="JumpWaiting" Color="#8A5A0F" />
+      <SolidColorBrush x:Key="JumpFatigue" Color="#7552A8" />
+      <SolidColorBrush x:Key="StatusGood" Color="#24755A" />
+      <SolidColorBrush x:Key="StatusUpdating" Color="#3F6685" />
+      <SolidColorBrush x:Key="StatusAttention" Color="#8A5A0F" />
+      <SolidColorBrush x:Key="StatusError" Color="#B0383E" />
+      <SolidColorBrush x:Key="StatusIdle" Color="#5B6670" />
+      <!-- Avalonia's own controls ask for these -->
+      <StaticResource x:Key="ToolTipBackground" ResourceKey="ElevatedSurface" />
+      <StaticResource x:Key="ToolTipForeground" ResourceKey="PrimaryText" />
+      <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="MenuFlyoutPresenterBackground" ResourceKey="PanelBackground" />
+      <StaticResource x:Key="MenuFlyoutPresenterBorderBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="MenuFlyoutItemBackgroundPointerOver" ResourceKey="ControlHover" />
+      <StaticResource x:Key="MenuFlyoutItemBackgroundPressed" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="FlyoutPresenterBackground" ResourceKey="PanelBackground" />
+      <StaticResource x:Key="FlyoutBorderThemeBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="ComboBoxDropDownBackground" ResourceKey="PanelBackground" />
+      <StaticResource x:Key="ComboBoxDropDownBorderBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="CheckBoxCheckGlyphForegroundChecked" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPointerOver" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="CheckBoxCheckGlyphForegroundCheckedPressed" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="RadioButtonCheckGlyphFill" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="RadioButtonCheckGlyphFillPointerOver" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="RadioButtonCheckGlyphFillPressed" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="ToggleButtonForegroundChecked" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="ToggleButtonForegroundCheckedPointerOver" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="ToggleButtonForegroundCheckedPressed" ResourceKey="TextOnAccent" />
+      <StaticResource x:Key="ButtonBackground" ResourceKey="ElevatedSurface" />
+      <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="ControlHover" />
+      <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="ButtonBackgroundDisabled" ResourceKey="PanelBackground" />
+      <StaticResource x:Key="ButtonForegroundDisabled" ResourceKey="MutedText" />
+      <StaticResource x:Key="ButtonBorderBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="AccentPrimary" />
+      <StaticResource x:Key="ButtonBorderBrushDisabled" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="ToggleButtonBackground" ResourceKey="ElevatedSurface" />
+      <StaticResource x:Key="ToggleButtonBackgroundPointerOver" ResourceKey="ControlHover" />
+      <StaticResource x:Key="ToggleButtonBackgroundPressed" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="ToggleButtonBorderBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="SystemControlHighlightListLowBrush" ResourceKey="ControlHover" />
+      <StaticResource x:Key="SystemControlHighlightListMediumBrush" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="SystemControlHighlightListAccentLowBrush" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="SystemControlHighlightListAccentMediumBrush" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="SystemControlHighlightListAccentHighBrush" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="ComboBoxItemBackgroundPointerOver" ResourceKey="ControlHover" />
+      <StaticResource x:Key="ComboBoxItemBackgroundPressed" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="ControlSelected" />
+      <!-- The docking library asks for its colours by these names. Its own ones point at each other, so each has to be here. -->
+      <StaticResource x:Key="DockSurfaceWorkbenchBrush" ResourceKey="WindowBackground" />
+      <StaticResource x:Key="DockSurfaceSidebarBrush" ResourceKey="WindowBackground" />
+      <StaticResource x:Key="DockSurfaceEditorBrush" ResourceKey="WindowBackground" />
+      <StaticResource x:Key="DockSurfacePanelBrush" ResourceKey="PanelBackground" />
+      <StaticResource x:Key="DockSurfaceHeaderBrush" ResourceKey="PanelBackground" />
+      <StaticResource x:Key="DockSurfaceHeaderActiveBrush" ResourceKey="ElevatedSurface" />
+      <StaticResource x:Key="DockBorderSubtleBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="DockBorderStrongBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="DockSeparatorBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="DockSplitterIdleBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="DockSplitterHoverBrush" ResourceKey="AccentPrimary" />
+      <StaticResource x:Key="DockSplitterDragBrush" ResourceKey="AccentPrimary" />
+      <StaticResource x:Key="DockTabHoverBackgroundBrush" ResourceKey="ControlHover" />
+      <StaticResource x:Key="DockTabActiveBackgroundBrush" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="DockTabActiveIndicatorBrush" ResourceKey="DefaultBorder" />
+      <StaticResource x:Key="DockTabForegroundBrush" ResourceKey="SecondaryText" />
+      <StaticResource x:Key="DockTabSelectedForegroundBrush" ResourceKey="PrimaryText" />
+      <StaticResource x:Key="DockTabActiveForegroundBrush" ResourceKey="PrimaryText" />
+      <StaticResource x:Key="DockTabCloseHoverBackgroundBrush" ResourceKey="ElevatedSurface" />
+      <StaticResource x:Key="DockDocumentTabStripBackgroundBrush" ResourceKey="PanelBackground" />
+      <StaticResource x:Key="DockDocumentTabSelectedForegroundBrush" ResourceKey="PrimaryText" />
+      <StaticResource x:Key="DockDocumentTabPointerOverForegroundBrush" ResourceKey="PrimaryText" />
+      <StaticResource x:Key="DockDocumentTabCloseSelectedForegroundBrush" ResourceKey="PrimaryText" />
+      <StaticResource x:Key="DockDocumentTabClosePointerOverForegroundBrush" ResourceKey="PrimaryText" />
+      <StaticResource x:Key="DockTargetIndicatorBrush" ResourceKey="AccentPrimary" />
+      <StaticResource x:Key="DockChromeButtonHoverBackgroundBrush" ResourceKey="ControlHover" />
+      <StaticResource x:Key="DockChromeButtonPressedBackgroundBrush" ResourceKey="ControlSelected" />
+      <StaticResource x:Key="DockChromeButtonDangerHoverBrush" ResourceKey="ControlHover" />
+      <StaticResource x:Key="DockChromeButtonForegroundBrush" ResourceKey="SecondaryText" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- Sizes of the docking library: tabs and headers as high as our toolbars' text needs, and buttons that a finger can hit -->
+  <x:Double x:Key="DockDocumentTabItemMinHeight">30</x:Double>
+  <x:Double x:Key="DockDocumentTabItemMinWidth">0</x:Double>
+  <Thickness x:Key="DockDocumentTabItemPadding">8,0,4,0</Thickness>
+  <x:Double x:Key="DockToolTabItemMinHeight">28</x:Double>
+  <Thickness x:Key="DockToolTabItemPadding">8,0</Thickness>
+  <Thickness x:Key="DockToolTabItemSelectedPadding">8,0</Thickness>
+  <x:Double x:Key="DockDocumentTabStripSeparatorSize">1</x:Double>
+  <x:Double x:Key="DockCloseButtonSize">20</x:Double>
+  <x:Double x:Key="DockChromeButtonWidth">26</x:Double>
+  <x:Double x:Key="DockChromeButtonHeight">24</x:Double>
+  <Thickness x:Key="DockChromeButtonPadding">7,6</Thickness>
+  <Thickness x:Key="DockCrossMargin">5.5</Thickness>
+  <Thickness x:Key="DockChromeButtonMargin">0</Thickness>
+  <Thickness x:Key="DockToolChromeHeaderMargin">10,0,4,0</Thickness>
+</ResourceDictionary>

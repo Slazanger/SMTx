@@ -13,7 +13,7 @@
             <Button Content="▼" Command="{Binding Down}" IsVisible="{Binding HasDown}" Padding="6,2" ToolTip.Tip="{x:Static res:Strings.MoveDown}" AutomationProperties.Name="{x:Static res:Strings.MoveDown}" />
             <Button Content="✕" Command="{Binding Remove}" Padding="6,2" ToolTip.Tip="{x:Static res:Strings.Remove}" AutomationProperties.Name="{x:Static res:Strings.Remove}" />
           </StackPanel>
-          <Button Command="{Binding Show}" Background="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,3">
+          <Button Command="{Binding Show}" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,3">
             <WrapPanel ItemSpacing="8">
               <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
               <TextBlock Text="{Binding Place}" Opacity="0.7" TextWrapping="Wrap" />

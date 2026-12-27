@@ -153,7 +153,7 @@ internal sealed class ValueLayer : MapLayer
             var system = systems[i];
             var place = points[i];
             LensValue? value = own is not null && values.TryGetValue(system.Id, out var known) ? known : null;
-            var colour = own is null ? MapTheme.Of(system.Security, geometry.Options) : value?.Colour ?? quiet;
+            var colour = theme.Body(own is null ? MapTheme.Of(system.Security, geometry.Options) : value?.Colour ?? quiet);
             bool stations = system.NpcStations > 0;
 
             var dot = geometry.Dots[i];
@@ -226,7 +226,7 @@ internal sealed class ValueLayer : MapLayer
     public static SpriteAtlas? AtlasFor(MapGeometry geometry, MapTheme theme, LensView lens, float pixelScale) => lens.Kind == LensKind.Security ? null
         : SpriteAtlas.OfTexts(geometry.Text, pixelScale,
         [
-            .. lens.Values.Select(value => (value.Text, TextStyle.Value, MapTheme.TextOn(value.Colour), (SKColor?)null)),
+            .. lens.Values.Select(value => (value.Text, TextStyle.Value, MapTheme.TextOn(theme.Body(value.Colour)), (SKColor?)null)),
             .. lens.Values.Where(value => value.Extra is not null).Select(value => (value.Extra!, TextStyle.CardDetail, theme.SystemName, (SKColor?)null)),
             .. lens.Totals.Select(total => (total.Text, TextStyle.Value, theme.SystemName, (SKColor?)theme.Background)),
         ]);

@@ -4,7 +4,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Controls.Templates;
 using Avalonia.Markup.Xaml;
-using Avalonia.Styling;
 using Avalonia.Threading;
 using SMTx.App.Alerts;
 using SMTx.App.Docking;
@@ -22,6 +21,8 @@ namespace SMTx.App;
 /// <param name="refusal">Why the app cannot run now, to show in place of everything else. Null if it can.</param>
 public sealed partial class SmtxApplication(string? settingsFolder, Platform platform, Func<string>? refusal = null) : Application
 {
+    private LookOfApp? _look;
+
     // For the previewer and for tests, which make their own windows.
     public SmtxApplication()
         : this(null, Platform.Nothing)
@@ -94,13 +95,6 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
         base.OnFrameworkInitializationCompleted();
     }
 
-    /// <summary>The parts of the settings that every window follows: text size, and light or dark to match the map.</summary>
-    public void ApplyLook(AppSettings settings)
-    {
-        Resources["ControlContentThemeFontSize"] = 14.0 * settings.TextSize;
-        Resources["SmallFontSize"] = 12.0 * settings.TextSize;
-        Resources["LargeFontSize"] = 20.0 * settings.TextSize;
-        Resources["DockFontSizeNormal"] = 13.0 * settings.TextSize;
-        RequestedThemeVariant = ColourSchemes.IsLight(ColourSchemes.Current(settings).Theme) ? ThemeVariant.Light : ThemeVariant.Dark;
-    }
+    /// <summary>The parts of the settings that every window follows: theme, text size and density.</summary>
+    public void ApplyLook(AppSettings settings) => (_look ??= new LookOfApp(this)).Apply(settings);
 }

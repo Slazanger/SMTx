@@ -307,6 +307,9 @@ public sealed class MapNavigator
 
     public int SystemAt(SKPoint pixel) => Geometry.HitTest(pixel, Camera, View);
 
+    /// <summary>The player does not want anything to glide: the map is there at once.</summary>
+    public bool IsStill { get; set; }
+
     public void Select(SystemId? system)
     {
         if (system != Selected)
@@ -384,6 +387,14 @@ public sealed class MapNavigator
 
     private void GoTo(MapCamera target, float seconds)
     {
+        if (IsStill)
+        {
+            Stop();
+            Camera = _target = target;
+            Changed?.Invoke();
+            return;
+        }
+
         (_from, _target, _duration, _started) = (Camera, target, seconds, null);
         Changed?.Invoke();
     }

@@ -42,7 +42,7 @@
             <DataTemplate x:DataType="scans:PilotItem">
               <Border BorderThickness="3,0,0,0" BorderBrush="{Binding Colour, Converter={x:Static app:Converters.Brush}}" Margin="0,0,0,2">
                 <StackPanel>
-                  <Button Command="{Binding Toggle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="Transparent" Padding="8,5">
+                  <Button Command="{Binding Toggle}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Background="Transparent" BorderThickness="0" Padding="8,5">
                     <StackPanel Spacing="2">
                       <WrapPanel ItemSpacing="8">
                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -64,8 +64,8 @@
                             <ItemsControl.ItemTemplate>
                               <DataTemplate x:DataType="scans:HourBar">
                                 <Panel Width="8" Height="40" Background="Transparent" ToolTip.Tip="{Binding Text}">
-                                  <Border Height="{Binding Height}" VerticalAlignment="Bottom" Background="{DynamicResource SystemControlForegroundBaseMediumBrush}" />
-                                  <Border Height="{Binding Height}" VerticalAlignment="Bottom" Background="{DynamicResource SystemControlHighlightAccentBrush}" IsVisible="{Binding IsNow}" />
+                                  <Border Height="{Binding Height}" VerticalAlignment="Bottom" Background="{DynamicResource SecondaryText}" />
+                                  <Border Height="{Binding Height}" VerticalAlignment="Bottom" Background="{DynamicResource AccentPrimary}" IsVisible="{Binding IsNow}" />
                                 </Panel>
                               </DataTemplate>
                             </ItemsControl.ItemTemplate>

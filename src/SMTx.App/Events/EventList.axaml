@@ -106,7 +106,7 @@
     <Style Selector="PathIcon.chevron">
       <Setter Property="Width" Value="10" />
       <Setter Property="Height" Value="10" />
-      <Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" />
+      <Setter Property="Foreground" Value="{DynamicResource SecondaryText}" />
     </Style>
     <Style Selector="TextBlock.count"><Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" /></Style>
     <Style Selector=":is(Control).old"><Setter Property="Opacity" Value="0.7" /></Style>

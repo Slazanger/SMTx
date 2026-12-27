@@ -204,7 +204,7 @@ public sealed class PanelTests
     [Fact]
     public async Task Options_reach_the_map_and_built_in_colours_stay_as_they_are()
     {
-        var colours = _app.Options<ColourOptionsViewModel>("colours");
+        var colours = _app.Options<AppearanceOptionsViewModel>("colours");
         var map = _app.Panel<MapViewModel>("map");
 
         _app.Options<MapOptionsViewModel>("map").Markers.Single(marker => marker.Name == Strings.MarkerIce).IsOn = false;

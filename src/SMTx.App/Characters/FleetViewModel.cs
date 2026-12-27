@@ -34,7 +34,10 @@ public sealed partial class FleetViewModel : PanelViewModel
         PanelId, () => Strings.PanelFleet, Icons.Fleet, id => new FleetViewModel(id, fleet, signIn, world, maps, navigation));
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TabName))]
     public partial IReadOnlyList<Row> Items { get; private set; } = [];
+
+    public override string? TabName => Counted(Strings.PanelFleet, Items.Count);
 
     /// <summary>How many there are, or why there is no list.</summary>
     [ObservableProperty]

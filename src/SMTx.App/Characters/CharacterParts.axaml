@@ -6,9 +6,9 @@
              xmlns:panels="using:SMTx.App.Panels">
   <!-- Beside the name, which says it all, so it has no text of its own. The icon keeps the place until the picture is there. -->
   <DataTemplate x:Key="Portrait" x:DataType="chars:CharacterItem">
-    <Border CornerRadius="4" ClipToBounds="True" Background="{DynamicResource GraphiteElevated}">
+    <Border CornerRadius="4" ClipToBounds="True" Background="{DynamicResource ElevatedSurface}">
       <Panel>
-        <PathIcon Width="16" Height="16" Foreground="{DynamicResource GraphiteMutedText}" Data="{Binding Source={x:Static panels:Icons.Characters}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding Portrait, Converter={x:Static ObjectConverters.IsNull}}" />
+        <PathIcon Width="16" Height="16" Foreground="{DynamicResource MutedText}" Data="{Binding Source={x:Static panels:Icons.Characters}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding Portrait, Converter={x:Static ObjectConverters.IsNull}}" />
         <Image Source="{Binding Portrait, Converter={x:Static app:Converters.Image}}" RenderOptions.BitmapInterpolationMode="HighQuality" />
       </Panel>
     </Border>

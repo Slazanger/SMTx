@@ -9,9 +9,6 @@
       <TextBlock Text="{x:Static res:Strings.Language}" TextWrapping="Wrap" />
       <ComboBox Name="LanguageBox" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" DisplayMemberBinding="{Binding Name}"
                 HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.Language}" />
-      <TextBlock Text="{x:Static res:Strings.TextSize}" TextWrapping="Wrap" />
-      <ComboBox Name="TextSizeBox" ItemsSource="{Binding TextSizes}" SelectedItem="{Binding TextSize}" DisplayMemberBinding="{Binding Name}"
-                HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.TextSize}" />
 
       <TextBlock Text="{x:Static res:Strings.WindowSection}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
       <CheckBox Name="OnTopBox" IsChecked="{Binding OnTop}"><TextBlock Text="{x:Static res:Strings.WindowOnTop}" TextWrapping="Wrap" /></CheckBox>

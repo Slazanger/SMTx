@@ -6,7 +6,7 @@
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.Characters.CharacterWindowView"
              x:DataType="chars:CharacterWindowViewModel"
-             Background="{DynamicResource GraphiteBackground}" Foreground="{DynamicResource GraphiteText}">
+             Background="{DynamicResource WindowBackground}" Foreground="{DynamicResource PrimaryText}">
   <UserControl.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries><MergeResourceInclude Source="avares://SMTx.App/Characters/CharacterParts.axaml" /></ResourceDictionary.MergedDictionaries>
@@ -34,7 +34,7 @@
     <Style Selector="chars|CharacterWindowView:not(.portrait) :is(Control).only-portrait"><Setter Property="IsVisible" Value="False" /></Style>
   </UserControl.Styles>
   <DockPanel>
-    <Border Name="Sidebar" DockPanel.Dock="Left" BorderBrush="{DynamicResource GraphiteBorder}" BorderThickness="0,0,1,0">
+    <Border Name="Sidebar" DockPanel.Dock="Left" BorderBrush="{DynamicResource DefaultBorder}" BorderThickness="0,0,1,0">
       <DockPanel>
         <Border DockPanel.Dock="Top" Classes="toolbar" Padding="8"><chars:CharacterFilterBar Name="SideFilter" /></Border>
         <Border DockPanel.Dock="Bottom" Classes="toolbar" Padding="8" BorderThickness="0,1,0,0">

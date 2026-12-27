@@ -40,7 +40,7 @@
             <DockPanel Margin="0,1">
               <Button DockPanel.Dock="Right" Content="✕" Command="{Binding RemoveCommand}" Padding="6,2" ToolTip.Tip="{x:Static res:Strings.Remove}" AutomationProperties.Name="{x:Static res:Strings.Remove}" />
               <CheckBox DockPanel.Dock="Left" IsChecked="{Binding IsOn}" MinWidth="0" ToolTip.Tip="{x:Static res:Strings.BridgeUse}" AutomationProperties.Name="{x:Static res:Strings.BridgeUse}" />
-              <Button Command="{Binding ShowCommand}" Background="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,3">
+              <Button Command="{Binding ShowCommand}" Background="Transparent" BorderThickness="0" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,3">
                 <WrapPanel ItemSpacing="8">
                   <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
                   <TextBlock Text="{Binding Note}" Opacity="0.7" TextWrapping="Wrap" />

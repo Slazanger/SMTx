@@ -91,7 +91,7 @@ public sealed class MainWindowTests : IDisposable
         var box = window.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "WorkspaceBox");
         Assert.Equal(WorkspaceIds.Custom, ((WorkspaceChoice)box.SelectedItem!).Id);
 
-        box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Id == WorkspaceIds.Sovereignty);
+        box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Id == WorkspaceIds.Strategic);
         Dispatcher.UIThread.RunJobs();
         string[] preset = ["conflicts", "details", "hubs", "map", "regions", "sovereignty"];
         Assert.Equal(preset, Layout(window).OpenPanels.Order());
@@ -105,7 +105,7 @@ public sealed class MainWindowTests : IDisposable
         Assert.Equal(["camps", "details", "kills", "map", "map-2", "regions"], Layout(window).OpenPanels.Order());
 
         // One more panel is, also if the player goes on to another workspace at once.
-        box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Id == WorkspaceIds.Sovereignty);
+        box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Id == WorkspaceIds.Strategic);
         Dispatcher.UIThread.RunJobs();
         shell.Navigation.ShowPanel("route");
         box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Id == WorkspaceIds.Hunt);
@@ -201,8 +201,9 @@ public sealed class MainWindowTests : IDisposable
         Dispatcher.UIThread.RunJobs();
 
         // What is on screen, not only what is behind it.
-        Assert.Contains("显示整个新伊甸", window.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
-        Assert.DoesNotContain("Show all of New Eden", window.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
+        Assert.Contains("查找", window.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
+        Assert.DoesNotContain("Find", window.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
+        Assert.Contains("显示整个新伊甸", window.GetVisualDescendants().OfType<Button>().Select(button => ToolTip.GetTip(button)));
         main.Shell!.NewMapCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         Assert.Contains("map-2", Layout(window).OpenPanels);
@@ -224,8 +225,20 @@ public sealed class MainWindowTests : IDisposable
                 new SavedArea(AreaKind.Row, Areas: [new SavedArea(AreaKind.Tabs, 0.3, Panels: ["details"]), new SavedArea(AreaKind.Tabs, 0.7, Panels: ["map"], IsMain: true)]),
                 [new SavedPanelWindow(50000, 50000, 500, 400, new SavedArea(AreaKind.Tabs, 1, Panels: ["map-2"], IsMain: true))]),
         });
+        var opened = new List<Window>();
+        using var watching = Window.WindowOpenedEvent.AddClassHandler(typeof(Window), (sender, _) => opened.Add((Window)sender!));
         var (window, main) = Open();
         await LoadAsync(main);
+
+        // It takes on another theme with the main window, and stays the same window.
+        var app = (SmtxApplication)Avalonia.Application.Current!;
+        var floating = Assert.Single(opened, other => other != window);
+        app.ApplyLook(new AppSettings { Appearance = new("light-grey") });
+        Dispatcher.UIThread.RunJobs();
+        var toolbar = floating.GetVisualDescendants().OfType<Border>().First(border => border.Classes.Contains("toolbar"));
+        Assert.Equal(Avalonia.Media.Colors.White, ((Avalonia.Media.ISolidColorBrush)toolbar.Background!).Color);
+        Assert.Equal([floating], opened.Where(other => other != window));
+        app.ApplyLook(new AppSettings());
 
         Layout(window).Save();
         var saved = Assert.Single(_settings.Current.Layout!.Windows!);
@@ -616,11 +629,13 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaTheory]
-    [InlineData("LegendButton")]
-    [InlineData("OwnButton")]
-    public async Task The_buttons_of_the_map_open_with_a_click(string name)
+    [InlineData("LegendButton", 1900)]
+    [InlineData("OwnButton", 1900)]
+    [InlineData("ToolsButton", 700)]
+    public async Task The_buttons_of_the_map_open_with_a_click(string name, double width)
     {
         var (window, main) = Open();
+        window.Width = width;
         await main.LoadAsync(ShippedMapData.Load, TestContext.Current.CancellationToken);
         Dispatcher.UIThread.RunJobs();
         var button = window.GetVisualDescendants().OfType<Button>().Single(button => button.Name == name);

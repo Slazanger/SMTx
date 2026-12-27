@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
+using Avalonia.LogicalTree;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SMTx.App.Characters;
@@ -102,7 +103,7 @@ public sealed class SwitchTests
     {
         using var session = new LiveSession();
         var (window, box) = Show(session.App);
-        Assert.Equal((true, FakeLogs.Pilot, 2), (box.IsEnabled, (box.SelectedItem as CharacterChoice)?.Name, box.ItemCount));
+        Assert.Equal((true, FakeLogs.Pilot, 2), (box.IsVisible, (box.SelectedItem as CharacterChoice)?.Name, box.ItemCount));
 
         box.SelectedItem = box.Items.OfType<CharacterChoice>().Single(choice => choice.Name == FakeLogs.Other);
         Assert.Equal(FakeLogs.Other, session.Live.Active);
@@ -126,7 +127,8 @@ public sealed class SwitchTests
         var switcher = app.Shell.Switch;
         Assert.Equal((false, false, 0, null, Strings.NoCharacters), (switcher.HasActive, switcher.HasPin, switcher.Choices.Length, switcher.Selected, switcher.Hint));
         var (window, box) = Show(app);
-        Assert.Equal((true, false, Strings.NoCharacter), (box.IsVisible, box.IsEnabled, box.PlaceholderText));
+        Assert.False(box.IsVisible);
+        Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), text => text.Text == Strings.NoCharacter && text.IsEffectivelyVisible);
         window.Close();
     }
 
@@ -147,12 +149,15 @@ public sealed class SwitchTests
         Assert.False(new TestApp().Options<CharacterOptionsViewModel>("characters").CanFollowWindow);
     }
 
-    private static (Window Window, ComboBox Box) Show(TestApp app)
+    private static (Window Window, ListBox Box) Show(TestApp app)
     {
         var window = new Window { Width = 1200, Height = 800, Content = new ShellView { DataContext = app.Shell } };
         window.Show();
         Dispatcher.UIThread.RunJobs();
-        return (window, window.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "CharacterBox"));
+        var flyout = (Flyout)window.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "CharacterButton").Flyout!;
+        flyout.ShowAt(window.GetVisualDescendants().OfType<Button>().Single(button => button.Name == "CharacterButton"));
+        Dispatcher.UIThread.RunJobs();
+        return (window, ((Control)flyout.Content!).GetLogicalDescendants().OfType<ListBox>().Single(box => box.Name == "CharacterBox"));
     }
 
     private static CharacterChoice Choice(CharacterSwitchViewModel switcher, string name) => switcher.Choices.Single(choice => choice.Name == name);

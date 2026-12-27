@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using SMTx.App.Resources;
 
 namespace SMTx.App.Panels;
 
@@ -66,6 +67,8 @@ public abstract class PanelViewModel(string id) : ObservableObject, IDisposable
         {
             OnHidden();
         }
+
+        OnPropertyChanged(nameof(TabName));
     }
 
     public void Dispose()
@@ -79,6 +82,10 @@ public abstract class PanelViewModel(string id) : ObservableObject, IDisposable
 
     /// <summary>What to undo when the panel is no longer used: above all, handlers of events of the map, settings and navigation, which live on.</summary>
     protected void OnDispose(Action release) => _release += release;
+
+    /// <summary>A name with how much there is. Without the number while nobody sees the panel, because then it is not kept up to date.</summary>
+    protected string? Counted(string name, int count, int most = int.MaxValue) =>
+        !IsShown || count == 0 ? null : $"{name} ({count.ToString(Strings.Culture)}{(count >= most ? "+" : "")})";
 
     /// <summary>Asks for the data the panel needs. It is let go when nobody sees the panel any more.</summary>
     protected virtual IDisposable? Lease() => null;

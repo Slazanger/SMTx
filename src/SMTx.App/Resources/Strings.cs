@@ -1766,8 +1766,6 @@ public static class Strings
 
     public static string WorkspaceIntelHint => Get();
 
-    public static string WorkspaceSovereigntyHint => Get();
-
     public static string WorkspaceTravelHint => Get();
 
     public static string WorkspaceCustomHint => Get();
@@ -2199,6 +2197,98 @@ public static class Strings
     public static string ShowHidden => Get();
 
     public static string OwnersInView => Get();
+
+    public static string WorkspaceStrategic => Get();
+
+    public static string WorkspaceStrategicHint => Get();
+
+    public static string WorkspaceManage => Get();
+
+    public static string WorkspaceSaveIn => Get();
+
+    public static string WorkspaceSaveAs => Get();
+
+    public static string WorkspaceRename => Get();
+
+    public static string WorkspaceEdit => Get();
+
+    public static string WorkspaceNameHint => Get();
+
+    public static string SourceLogsShort => Get();
+
+    public static string SourceEsiShort => Get();
+
+    public static string SourceWormholesShort => Get();
+
+    public static string SourceInsurgenciesShort => Get();
+
+    public static string SourceCharactersShort => Get();
+
+    public static string SourceCharactersStale => Get();
+
+    public static string SourceStateUpdating => Get();
+
+    public static string SourcesTitle => Get();
+
+    public static string SourcesFine => Get();
+
+    public static string SourcesTrouble => Get();
+
+    public static string CharacterMenu => Get();
+
+    public static string MoreMapTools => Get();
+
+    public static string MapPreferences => Get();
+
+    public static string LayerSettings => Get();
+
+    public static string ThemeGraphite => Get();
+
+    public static string ThemeMidnight => Get();
+
+    public static string ThemeAsh => Get();
+
+    public static string ThemeCarbon => Get();
+
+    public static string ThemeSlate => Get();
+
+    public static string ThemeLightGrey => Get();
+
+    public static string AppearanceSection => Get();
+
+    public static string AppearanceTheme => Get();
+
+    public static string AppearancePreview => Get();
+
+    public static string AppearanceMapHint => Get();
+
+    public static string NodeBrightness => Get();
+
+    public static string ConnectionBrightness => Get();
+
+    public static string BrightnessHint => Get();
+
+    public static string DensitySection => Get();
+
+    public static string DensityCompact => Get();
+
+    public static string DensityCompactHint => Get();
+
+    public static string DensityComfortable => Get();
+
+    public static string DensityComfortableHint => Get();
+
+    public static string DensityTouch => Get();
+
+    public static string DensityTouchHint => Get();
+
+    public static string AccessibilitySection => Get();
+
+    public static string ReduceMotion => Get();
+
+    public static string StrongFocus => Get();
+
+    public static string SchemeFollows => Get();
 
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);

@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.VisualTree;
 using SMTx.App.Resources;
 
@@ -11,6 +12,8 @@ namespace SMTx.App.Events;
 /// <summary>The list of a panel with events: its rows, what clicks and keys on them do, and its place while events come and go.</summary>
 public sealed partial class EventList : UserControl
 {
+    private static readonly StyledProperty<double> ButtonWidthProperty = AvaloniaProperty.Register<EventList, double>("ButtonWidth", EventColumns.UsualButton);
+
     /// <summary>The kind of event is written out. Not needed where the icon and the ship say it.</summary>
     public static readonly StyledProperty<bool> HasStateProperty = AvaloniaProperty.Register<EventList, bool>(nameof(HasState), true);
 
@@ -24,6 +27,7 @@ public sealed partial class EventList : UserControl
     public EventList()
     {
         InitializeComponent();
+        this[!ButtonWidthProperty] = new DynamicResourceExtension("RowToolSize");
         List.Tapped += OnTapped;
         List.DoubleTapped += OnDoubleTapped;
         List.AddHandler(ContextRequestedEvent, OnContextRequested, RoutingStrategies.Tunnel);
@@ -31,6 +35,9 @@ public sealed partial class EventList : UserControl
         _ = new ListPlace(List, KeyOf);
         List.ContainerPrepared += (_, e) => e.Container.Classes.Set("group", (List.ItemsSource as IReadOnlyList<IEventRow>)?[e.Index] is EventGroup);
     }
+
+    /// <summary>As wide as the density says.</summary>
+    private double ButtonWidth => GetValue(ButtonWidthProperty);
 
     public bool HasState
     {
@@ -60,7 +67,7 @@ public sealed partial class EventList : UserControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == BoundsProperty || change.Property == FontSizeProperty || change.Property == HasStateProperty)
+        if (change.Property == BoundsProperty || change.Property == FontSizeProperty || change.Property == HasStateProperty || change.Property == ButtonWidthProperty)
         {
             Fit();
         }
@@ -98,7 +105,7 @@ public sealed partial class EventList : UserControl
         }
 
         bool longTime = Strings.Culture.DateTimeFormat.ShortTimePattern.Contains('t', StringComparison.Ordinal);
-        EventRowPanel.SetColumns(List, EventColumns.For(Bounds.Width - RowPadding, FontSize / UsualText, _model?.IsGrouped == true, longTime, HasState));
+        EventRowPanel.SetColumns(List, EventColumns.For(Bounds.Width - RowPadding, FontSize / UsualText, _model?.IsGrouped == true, longTime, HasState, ButtonWidth));
     }
 
     private static object KeyOf(object row) => row is EventItem item ? item.Id : row;

@@ -15,7 +15,7 @@
   <UserControl.Styles>
     <Style Selector="Button.tool.in-row"><Setter Property="MinWidth" Value="32" /><Setter Property="MinHeight" Value="32" /></Style>
     <Style Selector="Button.tile">
-      <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
+      <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
       <Setter Property="BorderThickness" Value="0" />
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="Padding" Value="8,6" />
@@ -24,9 +24,9 @@
       <Setter Property="HorizontalContentAlignment" Value="Stretch" />
       <Setter Property="VerticalContentAlignment" Value="Top" />
     </Style>
-    <Style Selector="Button.tile /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteText}" /></Style>
-    <Style Selector="Button.tile:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteHover}" /></Style>
-    <Style Selector="Button.tile:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteSelected}" /></Style>
+    <Style Selector="Button.tile /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource PrimaryText}" /></Style>
+    <Style Selector="Button.tile:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource ControlHover}" /></Style>
+    <Style Selector="Button.tile:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource ControlSelected}" /></Style>
   </UserControl.Styles>
   <DockPanel>
     <Border DockPanel.Dock="Top" Classes="toolbar tabs">
@@ -67,7 +67,7 @@
                   <StackPanel Spacing="2">
                     <DockPanel HorizontalSpacing="6">
                       <PathIcon DockPanel.Dock="Left" Classes="event" world:ConflictLook.Class="{Binding Look}" VerticalAlignment="Center" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}" />
-                      <PathIcon DockPanel.Dock="Right" Width="8" Height="8" Foreground="{DynamicResource GraphiteMutedText}" Data="{Binding Source={x:Static panels:Icons.Expand}, Converter={x:Static app:Converters.Icon}}" />
+                      <PathIcon DockPanel.Dock="Right" Width="8" Height="8" Foreground="{DynamicResource MutedText}" Data="{Binding Source={x:Static panels:Icons.Expand}, Converter={x:Static app:Converters.Icon}}" />
                       <TextBlock DockPanel.Dock="Right" Classes="title" Text="{Binding Count}" />
                       <TextBlock Classes="secondary small" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                     </DockPanel>
@@ -126,7 +126,7 @@
           <Button Name="StormFilterButton" DockPanel.Dock="Right" Classes="tool" Classes.active="{Binding HasStormFilters}" ToolTip.Tip="{x:Static res:Strings.MoreFilters}" AutomationProperties.Name="{x:Static res:Strings.MoreFilters}">
             <PathIcon Data="{Binding Source={x:Static panels:Icons.Filter}, Converter={x:Static app:Converters.Icon}}" />
             <Button.Flyout>
-              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="themed">
                 <StackPanel Spacing="6" MaxWidth="280">
                   <TextBlock Classes="muted" Text="{x:Static res:Strings.Region}" />
                   <ComboBox Name="StormRegionBox" Classes="tool" ItemsSource="{Binding StormRegions}" SelectedItem="{Binding StormRegion}" AutomationProperties.Name="{x:Static res:Strings.Region}" />
@@ -173,7 +173,7 @@
                       <DockPanel HorizontalSpacing="8">
                         <!-- Beside the name, which says it all, so it has no text of its own. The icon keeps the place until the logo is there. -->
                         <Panel DockPanel.Dock="Left" Width="32" Height="32" VerticalAlignment="Center">
-                          <PathIcon Width="16" Height="16" Foreground="{DynamicResource GraphiteMutedText}" Data="{Binding Source={x:Static panels:Icons.Conflicts}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding Logo, Converter={x:Static ObjectConverters.IsNull}}" />
+                          <PathIcon Width="16" Height="16" Foreground="{DynamicResource MutedText}" Data="{Binding Source={x:Static panels:Icons.Conflicts}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding Logo, Converter={x:Static ObjectConverters.IsNull}}" />
                           <Image Source="{Binding Logo, Converter={x:Static app:Converters.Image}}" RenderOptions.BitmapInterpolationMode="HighQuality" />
                         </Panel>
                         <StackPanel Spacing="2" VerticalAlignment="Center">

@@ -35,7 +35,10 @@ public sealed partial class KillsViewModel : KillPanelViewModel
         "kills", () => Strings.PanelKills, Icons.Kills, id => new KillsViewModel(id, live, world, situation, maps, navigation, settings, services, actions));
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(TabName))]
     public partial IReadOnlyList<EventItem> Items { get; private set; } = [];
+
+    public override string? TabName => Counted(Strings.PanelKills, Items.Count, Most);
 
     public EventRows List { get; }
 

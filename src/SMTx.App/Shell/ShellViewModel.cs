@@ -45,18 +45,20 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Navigation = navigation;
         Update = new UpdateViewModel(updates, services);
         bool hasLogs = platform.Device.HasFlag(Capabilities.ClientLogs);
-        Sources = new SourcesViewModel(live, world, signIn, hasLogs, OpenSetup, () => navigation.ShowCharacters(), text => Notice = text);
         Rewind = new RewindViewModel(situation, live);
         Workspaces = new WorkspaceViewModel(settings, maps, SaveLayout, () => LayoutLoadRequested?.Invoke());
+        WorkspaceBar = new WorkspaceBarViewModel(Workspaces, navigation);
         Switch = new CharacterSwitchViewModel(live, maps, settings, navigation);
         var actions = _actions = new SystemActions(maps, live, travel, navigation, settings, services, text => Notice = text);
         _characters = new CharacterList(live, world, signIn, travel, overlays, maps, navigation, settings, actions);
+        Active = new ActiveCharacterViewModel(_characters, Switch, live, navigation);
+        Sources = new SourcesViewModel(live, world, signIn, _characters, hasLogs, OpenSetup, () => navigation.ShowCharacters(), () => navigation.ShowCharacters(CharacterWindowViewModel.SignInPage), text => Notice = text);
         _signIn = new SignInViewModel(signIn, settings, services);
         Characters = new CharacterWindowViewModel(_characters, _signIn, live, world, travel.Routes, navigation, settings);
         var device = platform.Device | (overlays is null ? Capabilities.None : Capabilities.Overlays);
         Panels = new PanelSet(
             [
-                MapViewModel.Info(maps, live, world, situation, actions, settings, hasLogs),
+                MapViewModel.Info(maps, live, world, situation, actions, settings, navigation, hasLogs),
                 RegionsViewModel.Info(maps, live, world, situation, travel, navigation, settings, services, Switch),
                 DetailsViewModel.Info(maps, live, world, situation, travel, scans, navigation, settings, actions, Switch),
                 IntelViewModel.Info(live, world, situation, maps, navigation, settings, services, actions),
@@ -82,7 +84,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                     GeneralOptionsViewModel.Info(settings, platform, Update),
                     MapOptionsViewModel.Info(settings, platform),
                     WorkspaceOptionsViewModel.Info(Workspaces, Panels, platform),
-                    ColourOptionsViewModel.Info(settings),
+                    AppearanceOptionsViewModel.Info(settings, maps),
                     CharacterOptionsViewModel.Info(Switch, settings, platform),
                     AlertsViewModel.Info(alerts, settings),
                     SetupViewModel.Info(live, settings, services),
@@ -218,6 +220,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>What the player is doing, which decides about panels and layers.</summary>
     public WorkspaceViewModel Workspaces { get; }
 
+    /// <summary>The quick way to pick and save them.</summary>
+    public WorkspaceBarViewModel WorkspaceBar { get; }
+
+    /// <summary>The active character, and what is done most often for them.</summary>
+    public ActiveCharacterViewModel Active { get; }
+
     /// <summary>Who the active character is.</summary>
     public CharacterSwitchViewModel Switch { get; }
 
@@ -264,9 +272,11 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Options.Dispose();
         Characters.Dispose();
         _signIn.Dispose();
-        _characters.Dispose();
         Sources.Dispose();
+        Active.Dispose();
+        _characters.Dispose();
         Rewind.Dispose();
+        WorkspaceBar.Dispose();
         Workspaces.Dispose();
         Switch.Dispose();
         Update.Dispose();

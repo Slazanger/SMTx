@@ -2622,9 +2622,6 @@
   <data name="WorkspaceIntelHint" xml:space="preserve">
     <value>報告、脅威、キャラクターの位置</value>
   </data>
-  <data name="WorkspaceSovereigntyHint" xml:space="preserve">
-    <value>所有者、ADM、タイマー、攻防戦</value>
-  </data>
   <data name="WorkspaceTravelHint" xml:space="preserve">
     <value>ルート、ジャンプ接続、危険</value>
   </data>
@@ -3305,5 +3302,143 @@
   </data>
   <data name="OwnersInView" xml:space="preserve">
     <value>表示中の所有者</value>
+  </data>
+  <data name="WorkspaceStrategic" xml:space="preserve">
+    <value>戦略</value>
+  </data>
+  <data name="WorkspaceStrategicHint" xml:space="preserve">
+    <value>リージョン、所有者、タイマー、紛争</value>
+  </data>
+  <data name="WorkspaceManage" xml:space="preserve">
+    <value>ワークスペースの保存と管理</value>
+  </data>
+  <data name="WorkspaceSaveIn" xml:space="preserve">
+    <value>変更を「{0}」に保存</value>
+  </data>
+  <data name="WorkspaceSaveAs" xml:space="preserve">
+    <value>新規として保存</value>
+  </data>
+  <data name="WorkspaceRename" xml:space="preserve">
+    <value>名前を変更</value>
+  </data>
+  <data name="WorkspaceEdit" xml:space="preserve">
+    <value>ワークスペースを編集</value>
+  </data>
+  <data name="WorkspaceNameHint" xml:space="preserve">
+    <value>ワークスペースの名前</value>
+  </data>
+  <data name="SourceLogsShort" xml:space="preserve">
+    <value>EVEログ</value>
+  </data>
+  <data name="SourceEsiShort" xml:space="preserve">
+    <value>ESI</value>
+  </data>
+  <data name="SourceWormholesShort" xml:space="preserve">
+    <value>ワームホール</value>
+  </data>
+  <data name="SourceInsurgenciesShort" xml:space="preserve">
+    <value>反乱</value>
+  </data>
+  <data name="SourceCharactersShort" xml:space="preserve">
+    <value>キャラクター</value>
+  </data>
+  <data name="SourceCharactersStale" xml:space="preserve">
+    <value>キャラクター: {0}人が古い情報</value>
+  </data>
+  <data name="SourceStateUpdating" xml:space="preserve">
+    <value>接続中</value>
+  </data>
+  <data name="SourcesTitle" xml:space="preserve">
+    <value>データソース</value>
+  </data>
+  <data name="SourcesFine" xml:space="preserve">
+    <value>すべて最新</value>
+  </data>
+  <data name="SourcesTrouble" xml:space="preserve">
+    <value>問題: {0}</value>
+  </data>
+  <data name="CharacterMenu" xml:space="preserve">
+    <value>キャラクターの切り替え、追跡、管理</value>
+  </data>
+  <data name="MoreMapTools" xml:space="preserve">
+    <value>その他のマップツール</value>
+  </data>
+  <data name="MapPreferences" xml:space="preserve">
+    <value>マップの設定</value>
+  </data>
+  <data name="LayerSettings" xml:space="preserve">
+    <value>このワークスペースのレイヤー</value>
+  </data>
+  <data name="ThemeGraphite" xml:space="preserve">
+    <value>グラファイト</value>
+  </data>
+  <data name="ThemeMidnight" xml:space="preserve">
+    <value>ミッドナイト</value>
+  </data>
+  <data name="ThemeAsh" xml:space="preserve">
+    <value>アッシュ</value>
+  </data>
+  <data name="ThemeCarbon" xml:space="preserve">
+    <value>カーボン</value>
+  </data>
+  <data name="ThemeSlate" xml:space="preserve">
+    <value>スレート</value>
+  </data>
+  <data name="ThemeLightGrey" xml:space="preserve">
+    <value>ライトグレー</value>
+  </data>
+  <data name="AppearanceSection" xml:space="preserve">
+    <value>外観</value>
+  </data>
+  <data name="AppearanceTheme" xml:space="preserve">
+    <value>アプリのテーマ</value>
+  </data>
+  <data name="AppearancePreview" xml:space="preserve">
+    <value>プレビュー</value>
+  </data>
+  <data name="AppearanceMapHint" xml:space="preserve">
+    <value>セキュリティ、スタンディング、主権などの色は、どのテーマでも変わりません。</value>
+  </data>
+  <data name="NodeBrightness" xml:space="preserve">
+    <value>星系の明るさ: {0}</value>
+  </data>
+  <data name="ConnectionBrightness" xml:space="preserve">
+    <value>接続線の明るさ: {0}</value>
+  </data>
+  <data name="BrightnessHint" xml:space="preserve">
+    <value>ルート、ブリッジ、選択した星系は常に元の明るさで表示されます。</value>
+  </data>
+  <data name="DensitySection" xml:space="preserve">
+    <value>表示密度</value>
+  </data>
+  <data name="DensityCompact" xml:space="preserve">
+    <value>コンパクト</value>
+  </data>
+  <data name="DensityCompactHint" xml:space="preserve">
+    <value>行と余白を小さくして、できるだけ多く表示します</value>
+  </data>
+  <data name="DensityComfortable" xml:space="preserve">
+    <value>標準</value>
+  </data>
+  <data name="DensityComfortableHint" xml:space="preserve">
+    <value>余白と見やすさのバランスを取ります</value>
+  </data>
+  <data name="DensityTouch" xml:space="preserve">
+    <value>タッチ</value>
+  </data>
+  <data name="DensityTouchHint" xml:space="preserve">
+    <value>指で操作しやすい大きなボタンと行にします</value>
+  </data>
+  <data name="AccessibilitySection" xml:space="preserve">
+    <value>アクセシビリティ</value>
+  </data>
+  <data name="ReduceMotion" xml:space="preserve">
+    <value>動きを減らす: マップは滑らかに移動せず、ルート上の動きもありません</value>
+  </data>
+  <data name="StrongFocus" xml:space="preserve">
+    <value>キーボードで選択中の項目を太い枠で囲む</value>
+  </data>
+  <data name="SchemeFollows" xml:space="preserve">
+    <value>アプリに合わせる</value>
   </data>
 </root>

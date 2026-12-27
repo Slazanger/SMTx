@@ -21,8 +21,10 @@ public sealed partial class CampsViewModel : KillPanelViewModel
 
     /// <summary>Camps first, and then gangs.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasItems))]
+    [NotifyPropertyChangedFor(nameof(HasItems), nameof(TabName))]
     public partial IReadOnlyList<EventItem> Items { get; private set; } = [];
+
+    public override string? TabName => Counted(Strings.PanelCamps, Items.Count);
 
     public bool HasItems => Items.Count > 0;
 

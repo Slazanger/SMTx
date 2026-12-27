@@ -43,8 +43,8 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         new(WorkspaceIds.Explore, Strings.WorkspaceExplore, Strings.WorkspaceExploreHint),
         new(WorkspaceIds.Hunt, Strings.WorkspaceHunt, Strings.WorkspaceHuntHint),
         new(WorkspaceIds.Intel, Strings.PanelIntel, Strings.WorkspaceIntelHint),
-        new(WorkspaceIds.Sovereignty, Strings.PanelSovereignty, Strings.WorkspaceSovereigntyHint),
         new(WorkspaceIds.Travel, Strings.WorkspaceTravel, Strings.WorkspaceTravelHint),
+        new(WorkspaceIds.Strategic, Strings.WorkspaceStrategic, Strings.WorkspaceStrategicHint),
         .. Stored.Where(own => own.Name is not null).Select(own => new WorkspaceChoice(own.Id, own.Name!, Strings.WorkspaceOwnHint)),
         new(WorkspaceIds.Custom, Strings.WorkspaceCustom, Strings.WorkspaceCustomHint),
     ];
@@ -66,6 +66,9 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
     public SavedLayout? UsualLayout => SavedAs(_settings.Current.Workspace).Layout;
 
     private IReadOnlyList<StoredWorkspace> Stored => _settings.Current.Workspaces ?? [];
+
+    /// <summary>The workspace that Custom was made from by changing something, to save the changes there. Null while another is in use, or if it was deleted since.</summary>
+    public WorkspaceChoice? Before => _settings.Current is { Workspace: WorkspaceIds.Custom, WorkspaceBefore: { } id } ? Choices.FirstOrDefault(choice => choice.Id == id) : null;
 
     /// <summary>The player added it, so it can have another name and be deleted.</summary>
     public bool IsOwn(string id) => Stored.Any(own => own.Id == id && own.Name is not null);
@@ -103,23 +106,25 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Makes a workspace that comes with the app as it came.</summary>
+    /// <summary>Makes a workspace that comes with the app as it came, with the usual sizes of its panels.</summary>
     public void Reset(string id)
     {
-        if (IsChanged(id))
+        if (id != WorkspaceIds.Custom && !IsOwn(id))
         {
+            // A panel that was moved a moment ago makes this Custom.
             _saveLayout();
-            Keep(id, ContentOf(id), WorkspacePresets.Of(id), settings => settings with { Workspaces = Without(settings, id) });
+            Keep(id, ContentOf(id), WorkspacePresets.Of(id), settings => Forget(settings with { Workspaces = Without(settings, id) }, id));
         }
     }
 
     /// <summary>Saves what is in a workspace as another one. A copy of the one in use takes its place, as both look the same.</summary>
+    /// <param name="name">Null for a usual one.</param>
     /// <returns>The ID of the new one.</returns>
-    public string Copy(string id)
+    public string Copy(string id, string? name = null)
     {
         _saveLayout();
         string copy = Guid.NewGuid().ToString("N");
-        var added = new StoredWorkspace(copy, ContentOf(id), Free(Strings.WorkspaceNewName, copy));
+        var added = new StoredWorkspace(copy, ContentOf(id), Free(name?.Trim() is { Length: > 0 } wanted ? wanted : Strings.WorkspaceNewName, copy));
         Quietly(() => _settings.Change(s => s.Workspace == id ? Using(copy, s) with { Workspaces = With(s, added) } : s with { Workspaces = With(s, added) }));
         TellAll();
         return copy;
@@ -132,7 +137,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         if (id != WorkspaceIds.Custom && id != _settings.Current.Workspace)
         {
             var taken = new StoredWorkspace(id, SavedWorkspace.Of(_settings.Current, _maps.Looks), NameOf(id));
-            Quietly(() => _settings.Change(s => Using(id, s) with { Workspaces = With(s, taken) }));
+            Quietly(() => _settings.Change(s => Forget(Using(id, s) with { Workspaces = With(s, taken) }, id)));
             TellAll();
         }
     }
@@ -162,7 +167,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
             Switch(WorkspaceIds.Custom);
         }
 
-        _settings.Change(s => s with { Workspaces = Without(s, id) });
+        _settings.Change(s => Forget(s with { Workspaces = Without(s, id) }, id));
         TellAll();
     }
 
@@ -171,7 +176,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
     {
         if (!_isSwitching && _settings.Current.Workspace != WorkspaceIds.Custom)
         {
-            Quietly(() => _settings.Change(s => s with { Workspace = WorkspaceIds.Custom, OwnWorkspace = null }));
+            Quietly(() => _settings.Change(s => s with { Workspace = WorkspaceIds.Custom, OwnWorkspace = null, WorkspaceBefore = s.Workspace }));
             OnPropertyChanged(nameof(Current));
         }
 
@@ -210,10 +215,10 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         _saveLayout();
         if (_settings.Current.Workspace != id)
         {
-            var next = SavedAs(id);
+            var next = AsLeft(id);
             Quietly(() =>
             {
-                _settings.Change(s => next.In(Using(id, s)));
+                _settings.Change(s => next.In(Using(id, Leave(s))));
                 Show(next, isOtherLayout: true);
             });
         }
@@ -225,6 +230,21 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
     /// <summary>What was saved as a workspace, or what it comes with.</summary>
     private SavedWorkspace SavedAs(string id) =>
         (id == WorkspaceIds.Custom ? _settings.Current.OwnWorkspace : Stored.FirstOrDefault(own => own.Id == id)?.Content) ?? WorkspacePresets.Of(id);
+
+    /// <summary>The same, with the sizes and tabs that the player left there, unless its panels are others now.</summary>
+    private SavedWorkspace AsLeft(string id)
+    {
+        var saved = SavedAs(id);
+        return saved.Layout is { } layout && _settings.Current.LeftWorkspaces?.GetValueOrDefault(id) is { } left && left.Of == layout.Arrangement ? saved with { Layout = left.Layout } : saved;
+    }
+
+    /// <summary>Remembers the sizes and tabs of the workspace in use. Custom has them anyway.</summary>
+    private AppSettings Leave(AppSettings settings) => settings.Workspace != WorkspaceIds.Custom && settings.Layout is { } layout && SavedAs(settings.Workspace).Layout is { } usual
+        ? settings with { LeftWorkspaces = new Dictionary<string, LeftWorkspace>(settings.LeftWorkspaces ?? new Dictionary<string, LeftWorkspace>()) { [settings.Workspace] = new(usual.Arrangement, layout) } }
+        : settings;
+
+    private static AppSettings Forget(AppSettings settings, string id) => settings.LeftWorkspaces?.ContainsKey(id) != true ? settings
+        : settings with { LeftWorkspaces = settings.LeftWorkspaces.Where(left => left.Key != id).ToDictionary() };
 
     /// <summary>Settings that say another workspace is in use, with Custom set aside or taken back.</summary>
     private AppSettings Using(string id, AppSettings settings) => settings with

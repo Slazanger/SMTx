@@ -69,6 +69,9 @@ public enum StatusTone
 {
     Idle,
     Good,
+
+    /// <summary>It is on its way.</summary>
+    Updating,
     Attention,
     Error,
 }
@@ -112,6 +115,7 @@ public static class StatusLook
     private static string NameOf(StatusTone tone) => tone switch
     {
         StatusTone.Good => "status-good",
+        StatusTone.Updating => "status-updating",
         StatusTone.Attention => "status-attention",
         StatusTone.Error => "status-error",
         _ => "status-idle",

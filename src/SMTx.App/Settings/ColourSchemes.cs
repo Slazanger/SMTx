@@ -44,12 +44,14 @@ public sealed record ColourScheme(string Id, string Name, MapTheme Theme, bool I
 
 public static class ColourSchemes
 {
-    public const string Default = "dark";
+    /// <summary>The map goes with the theme of the app.</summary>
+    public const string Default = "app";
 
     /// <summary>The schemes that come with the app, then the player's own.</summary>
     public static IReadOnlyList<ColourScheme> All(AppSettings settings) =>
     [
-        new(Default, Strings.SchemeDark, MapTheme.Dark, true),
+        new(Default, Strings.SchemeFollows, AppThemes.Current(settings).MapColours, true),
+        new("dark", Strings.SchemeDark, MapTheme.Dark, true),
         new("classic", Strings.SchemeClassic, MapTheme.Classic, true),
         new("light", Strings.SchemeLight, MapTheme.Light, true),
         .. (settings.Schemes ?? []).Select(s => new ColourScheme(s.Id, s.Name, Read(s), false)),
@@ -61,6 +63,10 @@ public static class ColourSchemes
         var all = All(settings);
         return all.FirstOrDefault(s => s.Id == settings.Scheme) ?? all[0];
     }
+
+    /// <summary>What maps are drawn with: the scheme in use, as bright as the player wants it.</summary>
+    public static MapTheme ForMaps(AppSettings settings) => Current(settings).Theme.WithBrightness(
+        Math.Clamp(settings.Look.Nodes, AppearanceSettings.LeastNodes, 1), Math.Clamp(settings.Look.Connections, AppearanceSettings.LeastConnections, 1));
 
     public static SavedScheme Save(string id, string name, MapTheme theme) =>
         new(id, name, ThemeColours.All.ToDictionary(c => c.Key, c => ToText(c.Get(theme))));

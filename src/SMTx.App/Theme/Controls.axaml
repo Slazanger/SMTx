@@ -1,9 +1,9 @@
-<!-- Parts of Graphite that panels, lists of events and toolbars are made of. A control gets them through its class. -->
+<!-- What panels, lists of events and toolbars are made of, in the colours of Tokens.axaml and the sizes of LookOfApp. A control gets them through its class. -->
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:app="using:SMTx.App" xmlns:events="using:SMTx.App.Events">
   <!-- Panels with events, and what they leave out when they are narrow -->
   <Style Selector=":is(events|EventPanelView)">
-    <Setter Property="Background" Value="{DynamicResource GraphiteBackground}" />
-    <Setter Property="Foreground" Value="{DynamicResource GraphiteText}" />
+    <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
   </Style>
   <Style Selector=":is(events|EventPanelView).tiny :is(Control).not-tiny"><Setter Property="IsVisible" Value="False" /></Style>
   <Style Selector=":is(events|EventPanelView):not(.tiny) :is(Control).only-tiny"><Setter Property="IsVisible" Value="False" /></Style>
@@ -12,16 +12,16 @@
   <Style Selector=":is(events|EventPanelView):not(.wide) :is(Control).spacious"><Setter Property="IsVisible" Value="False" /></Style>
   <Style Selector=":is(events|EventPanelView).wide :is(Control).not-wide"><Setter Property="IsVisible" Value="False" /></Style>
   <Style Selector="Border.toolbar">
-    <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBorder}" />
+    <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DefaultBorder}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
-    <Setter Property="Padding" Value="6,4" />
+    <Setter Property="Padding" Value="{DynamicResource ToolbarPadding}" />
   </Style>
 
   <!-- Text -->
-  <Style Selector="TextBlock.secondary"><Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" /></Style>
+  <Style Selector="TextBlock.secondary"><Setter Property="Foreground" Value="{DynamicResource SecondaryText}" /></Style>
   <Style Selector="TextBlock.muted">
-    <Setter Property="Foreground" Value="{DynamicResource GraphiteMutedText}" />
+    <Setter Property="Foreground" Value="{DynamicResource MutedText}" />
     <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
   </Style>
 
@@ -62,25 +62,28 @@
     <Setter Property="Padding" Value="5,1" />
     <Setter Property="Template">
       <ControlTemplate TargetType="ContentControl">
-        <Border Background="{DynamicResource GraphitePanel}" BorderBrush="{DynamicResource GraphiteBorder}" BorderThickness="1" CornerRadius="3" Padding="{TemplateBinding Padding}">
+        <Border Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource DefaultBorder}" BorderThickness="1" CornerRadius="3" Padding="{TemplateBinding Padding}">
           <TextBlock Text="{TemplateBinding Content}" TextTrimming="CharacterEllipsis" />
         </Border>
       </ControlTemplate>
     </Setter>
   </Style>
   <Style Selector="ContentControl.badge.distance">
-    <Setter Property="Foreground" Value="{DynamicResource GraphiteText}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
     <Setter Property="HorizontalAlignment" Value="Right" />
   </Style>
 
   <Style Selector="Border.badge">
-    <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBorder}" />
+    <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DefaultBorder}" />
     <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="3" />
     <Setter Property="Padding" Value="5,1" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
+
+  <!-- Only for fingers: 0 otherwise. First, so that what follows can say otherwise. -->
+  <Style Selector="Button"><Setter Property="MinHeight" Value="{DynamicResource ButtonHeight}" /></Style>
 
   <!-- Buttons with an icon, in toolbars and in rows -->
   <Style Selector="Button.tool, ToggleButton.tool, RadioButton.tool">
@@ -88,100 +91,149 @@
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Padding" Value="0" />
-    <Setter Property="MinWidth" Value="28" />
-    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="MinWidth" Value="{DynamicResource ToolSize}" />
+    <Setter Property="MinHeight" Value="{DynamicResource ToolSize}" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
+  <!-- With words instead of an icon -->
+  <Style Selector=":is(Button).tool.text">
+    <Setter Property="Padding" Value="8,2" />
+    <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
+  </Style>
+  <Style Selector=":is(Button).tool.text /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource SecondaryText}" /></Style>
+  <Style Selector=":is(Button).tool.text:pointerover /template/ ContentPresenter#PART_ContentPresenter, RadioButton.tool.text:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
+  </Style>
   <Style Selector="Button.tool.in-row">
-    <Setter Property="MinWidth" Value="26" />
+    <Setter Property="MinWidth" Value="{DynamicResource RowToolSize}" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector=":is(Button).tool PathIcon">
     <Setter Property="Width" Value="14" />
     <Setter Property="Height" Value="14" />
-    <Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" />
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryText}" />
   </Style>
   <Style Selector="Button.tool.in-row PathIcon">
     <Setter Property="Width" Value="12" />
     <Setter Property="Height" Value="12" />
   </Style>
-  <Style Selector=":is(Button).tool:pointerover PathIcon"><Setter Property="Foreground" Value="{DynamicResource GraphiteText}" /></Style>
-  <Style Selector=":is(Button).tool:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteHover}" /></Style>
+  <Style Selector=":is(Button).tool:pointerover PathIcon"><Setter Property="Foreground" Value="{DynamicResource PrimaryText}" /></Style>
+  <Style Selector=":is(Button).tool:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource ControlHover}" /></Style>
   <Style Selector="ToggleButton.tool:checked /template/ ContentPresenter#PART_ContentPresenter, RadioButton.tool:checked /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource GraphiteSelected}" />
+    <Setter Property="Background" Value="{DynamicResource ControlSelected}" />
   </Style>
-  <Style Selector="ToggleButton.tool:checked PathIcon, RadioButton.tool:checked PathIcon, Button.tool.active PathIcon"><Setter Property="Foreground" Value="{DynamicResource GraphiteAccent}" /></Style>
+  <Style Selector="ToggleButton.tool:checked PathIcon, RadioButton.tool:checked PathIcon, Button.tool.active PathIcon"><Setter Property="Foreground" Value="{DynamicResource AccentPrimary}" /></Style>
 
   <Style Selector="Button.tool:disabled"><Setter Property="Opacity" Value="0" /></Style>
 
-  <Style Selector="FlyoutPresenter.graphite">
-    <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBorder}" />
+  <!-- One of several looks to choose from -->
+  <Style Selector="RadioButton.tile">
+    <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DefaultBorder}" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="10,8" />
+  </Style>
+  <Style Selector="RadioButton.tile:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource ControlHover}" /></Style>
+  <Style Selector="RadioButton.tile /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource PrimaryText}" /></Style>
+  <Style Selector="RadioButton.tile:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ControlSelected}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentPrimary}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
+  </Style>
+
+  <!-- In the status bar -->
+  <Style Selector="Button.status">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="CornerRadius" Value="4" />
+    <Setter Property="Padding" Value="6,2" />
+    <Setter Property="MinHeight" Value="{DynamicResource StatusHeight}" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.status /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource SecondaryText}" /></Style>
+  <Style Selector="Button.status:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource ControlHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
+  </Style>
+  <!-- A thin line between groups of a toolbar -->
+  <Style Selector="Border.divider">
+    <Setter Property="Width" Value="1" />
+    <Setter Property="Margin" Value="2,4" />
+    <Setter Property="Background" Value="{DynamicResource DefaultBorder}" />
+  </Style>
+
+  <Style Selector="FlyoutPresenter.themed">
+    <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DefaultBorder}" />
   </Style>
 
   <!-- A menu and its submenus. The icon of an item is the path data of one of Icons. The theme sets the rest, such as keys, touch and room on the screen. -->
-  <Style Selector="MenuFlyoutPresenter.graphite">
-    <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBorder}" />
+  <Style Selector="MenuFlyoutPresenter.themed">
+    <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DefaultBorder}" />
     <Setter Property="CornerRadius" Value="5" />
     <Setter Property="MinWidth" Value="220" />
     <Setter Property="MaxWidth" Value="340" />
     <!-- So that long texts wrap -->
     <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
   </Style>
-  <Style Selector="MenuFlyoutPresenter.graphite MenuItem /template/ Popup#PART_Popup > Border">
-    <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBorder}" />
+  <Style Selector="MenuFlyoutPresenter.themed MenuItem /template/ Popup#PART_Popup > Border">
+    <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DefaultBorder}" />
     <Setter Property="CornerRadius" Value="5" />
     <Setter Property="MinWidth" Value="160" />
     <Setter Property="MaxWidth" Value="340" />
   </Style>
-  <Style Selector="MenuFlyoutPresenter.graphite MenuItem">
-    <Setter Property="MinHeight" Value="26" />
-    <Setter Property="Padding" Value="10,3" />
+  <Style Selector="MenuFlyoutPresenter.themed MenuItem">
+    <Setter Property="MinHeight" Value="{DynamicResource MenuItemHeight}" />
+    <Setter Property="Padding" Value="{DynamicResource MenuItemPadding}" />
   </Style>
-  <Style Selector="MenuFlyoutPresenter.graphite MenuItem /template/ ContentPresenter#PART_HeaderPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteText}" /></Style>
-  <Style Selector="MenuFlyoutPresenter.graphite MenuItem AccessText"><Setter Property="TextWrapping" Value="Wrap" /></Style>
-  <Style Selector="MenuFlyoutPresenter.graphite MenuItem /template/ Path#PART_ChevronPath"><Setter Property="Fill" Value="{DynamicResource GraphiteSecondaryText}" /></Style>
-  <Style Selector="MenuFlyoutPresenter.graphite MenuItem /template/ ContentControl#PART_IconPresenter">
-    <Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" />
+  <Style Selector="MenuFlyoutPresenter.themed MenuItem /template/ ContentPresenter#PART_HeaderPresenter"><Setter Property="Foreground" Value="{DynamicResource PrimaryText}" /></Style>
+  <Style Selector="MenuFlyoutPresenter.themed MenuItem AccessText"><Setter Property="TextWrapping" Value="Wrap" /></Style>
+  <Style Selector="MenuFlyoutPresenter.themed MenuItem /template/ Path#PART_ChevronPath"><Setter Property="Fill" Value="{DynamicResource SecondaryText}" /></Style>
+  <Style Selector="MenuFlyoutPresenter.themed MenuItem /template/ ContentControl#PART_IconPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryText}" />
     <Setter Property="Template">
       <ControlTemplate TargetType="ContentControl">
         <PathIcon Width="14" Height="14" Data="{TemplateBinding Content, Converter={x:Static app:Converters.Icon}}" Foreground="{TemplateBinding Foreground}" />
       </ControlTemplate>
     </Setter>
   </Style>
-  <Style Selector="MenuFlyoutPresenter.graphite MenuItem:selected /template/ Border#PART_LayoutRoot"><Setter Property="Background" Value="{DynamicResource GraphiteHover}" /></Style>
-  <Style Selector="MenuFlyoutPresenter.graphite MenuItem:selected /template/ ContentControl#PART_IconPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteAccent}" /></Style>
-  <Style Selector="MenuFlyoutPresenter.graphite MenuItem:open /template/ Border#PART_LayoutRoot, MenuFlyoutPresenter.graphite MenuItem:pressed /template/ Border#PART_LayoutRoot:pointerover">
-    <Setter Property="Background" Value="{DynamicResource GraphiteSelected}" />
+  <Style Selector="MenuFlyoutPresenter.themed MenuItem:selected /template/ Border#PART_LayoutRoot"><Setter Property="Background" Value="{DynamicResource ControlHover}" /></Style>
+  <Style Selector="MenuFlyoutPresenter.themed MenuItem:selected /template/ ContentControl#PART_IconPresenter"><Setter Property="Foreground" Value="{DynamicResource AccentPrimary}" /></Style>
+  <Style Selector="MenuFlyoutPresenter.themed MenuItem:open /template/ Border#PART_LayoutRoot, MenuFlyoutPresenter.themed MenuItem:pressed /template/ Border#PART_LayoutRoot:pointerover">
+    <Setter Property="Background" Value="{DynamicResource ControlSelected}" />
   </Style>
-  <Style Selector="MenuFlyoutPresenter.graphite MenuItem:disabled /template/ ContentPresenter#PART_HeaderPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteMutedText}" /></Style>
-  <Style Selector="MenuFlyoutPresenter.graphite MenuItem:disabled /template/ ContentControl#PART_IconPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteMutedText}" /></Style>
-  <Style Selector="MenuFlyoutPresenter.graphite Separator">
-    <Setter Property="Background" Value="{DynamicResource GraphiteBorder}" />
+  <Style Selector="MenuFlyoutPresenter.themed MenuItem:disabled /template/ ContentPresenter#PART_HeaderPresenter"><Setter Property="Foreground" Value="{DynamicResource MutedText}" /></Style>
+  <Style Selector="MenuFlyoutPresenter.themed MenuItem:disabled /template/ ContentControl#PART_IconPresenter"><Setter Property="Foreground" Value="{DynamicResource MutedText}" /></Style>
+  <Style Selector="MenuFlyoutPresenter.themed Separator">
+    <Setter Property="Background" Value="{DynamicResource DefaultBorder}" />
     <Setter Property="Margin" Value="0,2" />
   </Style>
   <!-- What the menu is about. It is disabled, so that neither the pointer nor the keys stop there. -->
-  <Style Selector="MenuFlyoutPresenter.graphite MenuItem.heading">
+  <Style Selector="MenuFlyoutPresenter.themed MenuItem.heading">
     <Setter Property="Padding" Value="10,5" />
     <Setter Property="Margin" Value="0,0,0,2" />
   </Style>
   <!-- It has no arrow, so it can use the room for that -->
-  <Style Selector="MenuFlyoutPresenter.graphite MenuItem.heading /template/ ContentPresenter#PART_HeaderPresenter"><Setter Property="Grid.ColumnSpan" Value="3" /></Style>
-  <Style Selector="MenuFlyoutPresenter.graphite MenuItem.heading:disabled /template/ Border#PART_LayoutRoot"><Setter Property="Background" Value="{DynamicResource GraphiteElevated}" /></Style>
-  <Style Selector="MenuFlyoutPresenter.graphite MenuItem.heading:disabled /template/ ContentPresenter#PART_HeaderPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteText}" /></Style>
+  <Style Selector="MenuFlyoutPresenter.themed MenuItem.heading /template/ ContentPresenter#PART_HeaderPresenter"><Setter Property="Grid.ColumnSpan" Value="3" /></Style>
+  <Style Selector="MenuFlyoutPresenter.themed MenuItem.heading:disabled /template/ Border#PART_LayoutRoot"><Setter Property="Background" Value="{DynamicResource ElevatedSurface}" /></Style>
+  <Style Selector="MenuFlyoutPresenter.themed MenuItem.heading:disabled /template/ ContentPresenter#PART_HeaderPresenter"><Setter Property="Foreground" Value="{DynamicResource PrimaryText}" /></Style>
 
   <!-- Choices in a toolbar -->
   <Style Selector="ComboBox.tool">
-    <Setter Property="Background" Value="{DynamicResource GraphiteElevated}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBorder}" />
-    <Setter Property="Foreground" Value="{DynamicResource GraphiteText}" />
+    <Setter Property="Background" Value="{DynamicResource ElevatedSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DefaultBorder}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
     <Setter Property="Padding" Value="8,2,0,2" />
-    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="MinHeight" Value="{DynamicResource ToolSize}" />
     <Setter Property="MinWidth" Value="0" />
     <Setter Property="VerticalAlignment" Value="Center" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -190,32 +242,32 @@
   <!-- A box to type what to look for in a list -->
   <Style Selector="TextBox.find">
     <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
-    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="MinHeight" Value="{DynamicResource BoxHeight}" />
     <Setter Property="MinWidth" Value="0" />
     <Setter Property="Padding" Value="8,5" />
   </Style>
 
   <!-- A list of events: rows close together, thin lines between them -->
   <Style Selector="ListBox.events">
-    <Setter Property="Background" Value="{DynamicResource GraphiteBackground}" />
+    <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
     <Setter Property="BorderThickness" Value="0" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
   </Style>
   <Style Selector="ListBox.events > ListBoxItem">
     <Setter Property="Padding" Value="8,0,12,0" />
-    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="MinHeight" Value="{DynamicResource RowHeight}" />
     <Setter Property="CornerRadius" Value="0" />
-    <Setter Property="BorderBrush" Value="{DynamicResource GraphitePanel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PanelBackground}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
-  <Style Selector="ListBox.events > ListBoxItem /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteText}" /></Style>
-  <Style Selector="ListBox.events > ListBoxItem.group /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphitePanel}" /></Style>
-  <Style Selector="ListBox.events > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteHover}" /></Style>
-  <Style Selector="ListBox.events > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteSelected}" /></Style>
-  <Style Selector="ListBox.events > ListBoxItem:selected TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" /></Style>
+  <Style Selector="ListBox.events > ListBoxItem /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource PrimaryText}" /></Style>
+  <Style Selector="ListBox.events > ListBoxItem.group /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource PanelBackground}" /></Style>
+  <Style Selector="ListBox.events > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource ControlHover}" /></Style>
+  <Style Selector="ListBox.events > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource ControlSelected}" /></Style>
+  <Style Selector="ListBox.events > ListBoxItem:selected TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource SecondaryText}" /></Style>
 
   <!-- Tabs inside a panel: a light ground and a thin line under the chosen one -->
   <Style Selector="Border.toolbar.tabs"><Setter Property="Padding" Value="0,0,4,0" /></Style>
@@ -226,22 +278,22 @@
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="Padding" Value="4,6,4,4" />
     <Setter Property="MinWidth" Value="0" />
-    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinHeight" Value="{DynamicResource TabHeight}" />
     <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
-  <Style Selector="RadioButton.tab /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" /></Style>
+  <Style Selector="RadioButton.tab /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource SecondaryText}" /></Style>
   <Style Selector="RadioButton.tab:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource GraphiteHover}" />
+    <Setter Property="Background" Value="{DynamicResource ControlHover}" />
     <Setter Property="BorderBrush" Value="Transparent" />
-    <Setter Property="Foreground" Value="{DynamicResource GraphiteText}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
   </Style>
   <Style Selector="RadioButton.tab:checked /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource GraphiteSelected}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAccent}" />
-    <Setter Property="Foreground" Value="{DynamicResource GraphiteText}" />
+    <Setter Property="Background" Value="{DynamicResource ControlSelected}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource AccentPrimary}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
   </Style>
 
   <!-- Parts of a summary: its title, the heads of its sections, and a button that leads on -->
@@ -251,9 +303,9 @@
   </Style>
   <Style Selector="TextBlock.small"><Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" /></Style>
   <Style Selector="Border.section">
-    <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
+    <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
     <Setter Property="Padding" Value="12,2,8,2" />
-    <Setter Property="MinHeight" Value="28" />
+    <Setter Property="MinHeight" Value="{DynamicResource SectionHeight}" />
   </Style>
   <Style Selector="Button.link">
     <Setter Property="Background" Value="Transparent" />
@@ -263,26 +315,27 @@
     <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
-  <Style Selector="Button.link /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteAccent}" /></Style>
+  <Style Selector="Button.link /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource AccentPrimary}" /></Style>
   <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource GraphiteHover}" />
-    <Setter Property="Foreground" Value="{DynamicResource GraphiteText}" />
+    <Setter Property="Background" Value="{DynamicResource ControlHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
   </Style>
 
   <!-- A command with its name, flat and close to the next one. "fill" is for commands in columns, "active" for what is on now. -->
   <Style Selector="Button.action">
-    <Setter Property="Background" Value="{DynamicResource GraphiteElevated}" />
-    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Background" Value="{DynamicResource ElevatedSurface}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource DefaultBorder}" />
+    <Setter Property="BorderThickness" Value="1" />
     <Setter Property="CornerRadius" Value="4" />
-    <Setter Property="Padding" Value="8,4" />
-    <Setter Property="MinHeight" Value="30" />
+    <Setter Property="Padding" Value="7,3" />
+    <Setter Property="MinHeight" Value="{DynamicResource ActionHeight}" />
     <Setter Property="MinWidth" Value="32" />
     <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="HorizontalContentAlignment" Value="Center" />
   </Style>
   <Style Selector="Button.action.fill">
-    <Setter Property="MinHeight" Value="34" />
+    <Setter Property="MinHeight" Value="{DynamicResource WideActionHeight}" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="VerticalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Left" />
@@ -290,22 +343,22 @@
   <Style Selector="Button.action PathIcon">
     <Setter Property="Width" Value="12" />
     <Setter Property="Height" Value="12" />
-    <Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" />
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryText}" />
   </Style>
-  <Style Selector="Button.action /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteText}" /></Style>
-  <Style Selector="Button.action:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteHover}" /></Style>
-  <Style Selector="Button.action:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.action.active /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteSelected}" /></Style>
-  <Style Selector="Button.action.active PathIcon"><Setter Property="Foreground" Value="{DynamicResource GraphiteAccent}" /></Style>
+  <Style Selector="Button.action /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource PrimaryText}" /></Style>
+  <Style Selector="Button.action:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource ControlHover}" /></Style>
+  <Style Selector="Button.action:pressed /template/ ContentPresenter#PART_ContentPresenter, Button.action.active /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource ControlSelected}" /></Style>
+  <Style Selector="Button.action.active PathIcon"><Setter Property="Foreground" Value="{DynamicResource AccentPrimary}" /></Style>
   <Style Selector="Button.action:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
 
   <!-- The head of a section that opens and closes -->
   <Style Selector="ToggleButton.section">
-    <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBackground}" />
+    <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WindowBackground}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="Padding" Value="12,2,8,2" />
-    <Setter Property="MinHeight" Value="32" />
+    <Setter Property="MinHeight" Value="{DynamicResource SectionButtonHeight}" />
     <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
     <Setter Property="FontWeight" Value="SemiBold" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -315,21 +368,21 @@
   <Style Selector="ToggleButton.section PathIcon">
     <Setter Property="Width" Value="10" />
     <Setter Property="Height" Value="10" />
-    <Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" />
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryText}" />
   </Style>
   <Style Selector="ToggleButton.section /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.section:checked /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBackground}" />
-    <Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" />
+    <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource WindowBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryText}" />
   </Style>
   <Style Selector="ToggleButton.section:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource GraphiteHover}" />
-    <Setter Property="Foreground" Value="{DynamicResource GraphiteText}" />
+    <Setter Property="Background" Value="{DynamicResource ControlHover}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
   </Style>
 
   <!-- One number of a summary, and the security of a system in its colour -->
   <Style Selector="Border.tile">
-    <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
+    <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
     <Setter Property="CornerRadius" Value="4" />
     <Setter Property="Padding" Value="8,6" />
   </Style>
@@ -346,30 +399,30 @@
   <!-- A row that is a button, with a coloured edge and a thin line below. It can have buttons of its own. -->
   <Style Selector="Button.row">
     <Setter Property="Background" Value="Transparent" />
-    <Setter Property="BorderBrush" Value="{DynamicResource GraphitePanel}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PanelBackground}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
     <Setter Property="CornerRadius" Value="0" />
     <Setter Property="Padding" Value="0" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
   </Style>
-  <Style Selector="Button.row /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource GraphiteText}" /></Style>
+  <Style Selector="Button.row /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource PrimaryText}" /></Style>
   <Style Selector="Button.row:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-    <Setter Property="Background" Value="{DynamicResource GraphiteHover}" />
-    <Setter Property="BorderBrush" Value="{DynamicResource GraphitePanel}" />
+    <Setter Property="Background" Value="{DynamicResource ControlHover}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PanelBackground}" />
   </Style>
-  <Style Selector="Button.row:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteSelected}" /></Style>
-  <Style Selector="Button.row.selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteSelected}" /></Style>
+  <Style Selector="Button.row:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource ControlSelected}" /></Style>
+  <Style Selector="Button.row.selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource ControlSelected}" /></Style>
   <Style Selector="Border.edge">
     <Setter Property="BorderThickness" Value="3,0,0,0" />
-    <Setter Property="Padding" Value="9,6,12,6" />
+    <Setter Property="Padding" Value="{DynamicResource RowPadding}" />
   </Style>
   <Style Selector="ProgressBar.share">
     <Setter Property="Height" Value="3" />
     <Setter Property="MinHeight" Value="3" />
     <Setter Property="MinWidth" Value="0" />
     <Setter Property="CornerRadius" Value="1" />
-    <Setter Property="Background" Value="{DynamicResource GraphiteElevated}" />
+    <Setter Property="Background" Value="{DynamicResource ElevatedSurface}" />
   </Style>
 
   <!-- How soon a timer runs out. TimerLook.Urgency sets the class. -->
@@ -393,7 +446,7 @@
   <Style Selector=":is(TemplatedControl).conflict-insurgency"><Setter Property="Foreground" Value="{DynamicResource ConflictInsurgency}" /></Style>
   <Style Selector=":is(TemplatedControl).conflict-suppression"><Setter Property="Foreground" Value="{DynamicResource ConflictStorm}" /></Style>
   <Style Selector=":is(TemplatedControl).conflict-storm"><Setter Property="Foreground" Value="{DynamicResource ConflictStorm}" /></Style>
-  <Style Selector=":is(TemplatedControl).conflict-war"><Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" /></Style>
+  <Style Selector=":is(TemplatedControl).conflict-war"><Setter Property="Foreground" Value="{DynamicResource SecondaryText}" /></Style>
   <Style Selector=":is(TemplatedControl).storm-electric"><Setter Property="Foreground" Value="{DynamicResource StormElectric}" /></Style>
   <Style Selector=":is(TemplatedControl).storm-exotic"><Setter Property="Foreground" Value="{DynamicResource StormExotic}" /></Style>
   <Style Selector=":is(TemplatedControl).storm-gamma"><Setter Property="Foreground" Value="{DynamicResource StormGamma}" /></Style>
@@ -405,7 +458,7 @@
   <Style Selector="Border.conflict-insurgency"><Setter Property="BorderBrush" Value="{DynamicResource ConflictInsurgency}" /></Style>
   <Style Selector="Border.conflict-suppression"><Setter Property="BorderBrush" Value="{DynamicResource ConflictStorm}" /></Style>
   <Style Selector="Border.conflict-storm"><Setter Property="BorderBrush" Value="{DynamicResource ConflictStorm}" /></Style>
-  <Style Selector="Border.conflict-war"><Setter Property="BorderBrush" Value="{DynamicResource GraphiteSecondaryText}" /></Style>
+  <Style Selector="Border.conflict-war"><Setter Property="BorderBrush" Value="{DynamicResource SecondaryText}" /></Style>
   <Style Selector="Border.storm-electric"><Setter Property="BorderBrush" Value="{DynamicResource StormElectric}" /></Style>
   <Style Selector="Border.storm-exotic"><Setter Property="BorderBrush" Value="{DynamicResource StormExotic}" /></Style>
   <Style Selector="Border.storm-gamma"><Setter Property="BorderBrush" Value="{DynamicResource StormGamma}" /></Style>
@@ -430,12 +483,14 @@
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
   <Style Selector="PathIcon.status.status-good"><Setter Property="Foreground" Value="{DynamicResource StatusGood}" /></Style>
+  <Style Selector="PathIcon.status.status-updating"><Setter Property="Foreground" Value="{DynamicResource StatusUpdating}" /></Style>
   <Style Selector="PathIcon.status.status-attention"><Setter Property="Foreground" Value="{DynamicResource StatusAttention}" /></Style>
   <Style Selector="PathIcon.status.status-error"><Setter Property="Foreground" Value="{DynamicResource StatusError}" /></Style>
   <Style Selector="PathIcon.status.status-idle"><Setter Property="Foreground" Value="{DynamicResource StatusIdle}" /></Style>
 
   <!-- A link within the text of a row -->
   <Style Selector="Button.link.inline">
+    <Setter Property="MinHeight" Value="0" />
     <Setter Property="Padding" Value="0,1" />
     <Setter Property="MinWidth" Value="0" />
     <Setter Property="HorizontalAlignment" Value="Left" />

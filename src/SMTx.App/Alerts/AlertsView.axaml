@@ -16,7 +16,7 @@
       <ItemsControl Name="RuleList" ItemsSource="{Binding Rules}">
         <ItemsControl.ItemTemplate>
           <DataTemplate x:DataType="alerts:RuleItem">
-            <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource SystemControlBackgroundBaseLowBrush}" Padding="0,8" Margin="0,4">
+            <Border BorderThickness="0,1,0,0" BorderBrush="{DynamicResource DefaultBorder}" Padding="0,8" Margin="0,4">
               <StackPanel Spacing="6">
                 <DockPanel>
                   <ToggleSwitch DockPanel.Dock="Right" IsChecked="{Binding IsOn}" OnContent="" OffContent="" AutomationProperties.Name="{Binding Trigger.Name}" />

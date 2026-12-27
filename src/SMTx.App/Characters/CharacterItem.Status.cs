@@ -13,6 +13,9 @@ public sealed partial class CharacterItem
     /// <summary>Only where they are.</summary>
     public string Location => _now.SystemIn(maps);
 
+    /// <summary>The system and its region.</summary>
+    public string Whereabouts => _now.System is { } system ? $"{Location} · {maps.Data[maps.Data[system].Region].Name.In(maps.Language)}" : Location;
+
     /// <summary>They are somewhere that a map can show.</summary>
     public bool HasLocation => _now.System is not null;
 

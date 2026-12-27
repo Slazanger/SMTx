@@ -108,6 +108,21 @@ public sealed record MapTheme
     /// <summary>What a jump drive reaches, and beacons to jump to.</summary>
     public SKColor Reach { get; init; } = new(0xFFA6E36E);
 
+    /// <summary>How strong the bodies of systems are against the background, up to 1. Not a colour of a scheme.</summary>
+    public float NodeBrightness { get; init; } = 1;
+
+    /// <summary>The colour of the body of a system that stands for a value. The value and what its colour means stay the same.</summary>
+    public SKColor Body(SKColor colour) => NodeBrightness >= 1 ? colour : Mix(Background, colour, NodeBrightness).WithAlpha(colour.Alpha);
+
+    /// <summary>The same colours with fainter systems and gates. Routes, bridges and whatever the player points at stay as they are.</summary>
+    public MapTheme WithBrightness(float nodes, float connections) => connections >= 1 && nodes >= 1 ? this : this with
+    {
+        NodeBrightness = nodes,
+        Gate = Mix(Background, Gate, connections),
+        ConstellationGate = Mix(Background, ConstellationGate, connections),
+        RegionGate = Mix(Background, RegionGate, connections),
+    };
+
     // From -1.0 and 0.0 up to 1.0: the colours that SMT uses.
     private static readonly SKColor[] Security =
     [

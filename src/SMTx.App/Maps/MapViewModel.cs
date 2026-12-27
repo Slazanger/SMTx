@@ -28,14 +28,15 @@ public sealed partial class MapViewModel : PanelViewModel
     private readonly MapWorkspace _maps;
     private readonly WorldData _world;
     private readonly SettingsService _settings;
+    private readonly Navigation _navigation;
     private readonly Situation _situation;
     private readonly Lenses _lenses;
     private DateTimeOffset _looked;
 
-    public MapViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, Situation situation, SystemActions actions, SettingsService settings, bool canFollow)
+    public MapViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, Situation situation, SystemActions actions, SettingsService settings, Navigation navigation, bool canFollow)
         : base(id)
     {
-        (_maps, _world, _settings, _situation, _lenses) = (maps, world, settings, situation, new Lenses(maps, world, situation));
+        (_maps, _world, _settings, _navigation, _situation, _lenses) = (maps, world, settings, navigation, situation, new Lenses(maps, world, situation));
         Actions = actions;
         CanFollow = canFollow;
         Navigator = maps.Map(id);
@@ -160,8 +161,8 @@ public sealed partial class MapViewModel : PanelViewModel
         }
     }
 
-    public static PanelInfo Info(MapWorkspace maps, LiveData live, WorldData world, Situation situation, SystemActions actions, SettingsService settings, bool canFollow) => new(
-        MapWorkspace.PanelId, () => Strings.PanelMap, Icons.Map, id => new MapViewModel(id, maps, live, world, situation, actions, settings, canFollow), IsMain: true, CanHaveSeveral: true);
+    public static PanelInfo Info(MapWorkspace maps, LiveData live, WorldData world, Situation situation, SystemActions actions, SettingsService settings, Navigation navigation, bool canFollow) => new(
+        MapWorkspace.PanelId, () => Strings.PanelMap, Icons.Map, id => new MapViewModel(id, maps, live, world, situation, actions, settings, navigation, canFollow), IsMain: true, CanHaveSeveral: true);
 
     public MapNavigator Navigator { get; }
 
@@ -204,6 +205,14 @@ public sealed partial class MapViewModel : PanelViewModel
     public override string TabName => IsWhole ? Strings.NewEden : OnlyRegion.Name;
 
     public string ShowAllText => IsWhole ? Strings.ShowAll : Strings.ShowRegion;
+
+    /// <summary>How maps are drawn, everywhere.</summary>
+    [RelayCommand]
+    private void OpenOptions() => _navigation.ShowOptions("map");
+
+    /// <summary>What this workspace shows on its maps.</summary>
+    [RelayCommand]
+    private void OpenLayers() => _navigation.ShowOptions("workspaces");
 
     /// <summary>Goes on to the region of a system beyond the one that is shown. Does nothing with any other system.</summary>
     /// <param name="system">Its place in the scene, or -1.</param>

@@ -14,12 +14,22 @@ public static class WorkspaceIds
     /// <summary>What is on the screen without being saved as anything else. What somebody had before there were workspaces is this one.</summary>
     public const string Custom = "Custom";
 
-    public const string Explore = "Explore", Hunt = "Hunt", Intel = "Intel", Sovereignty = "Sovereignty", Travel = "Travel";
+    public const string Explore = "Explore", Hunt = "Hunt", Intel = "Intel", Travel = "Travel";
+
+    /// <summary>The one called "Strategic". It was "Sovereignty" at first, and files still say so.</summary>
+    public const string Strategic = "Sovereignty";
+
+    /// <summary>Those that come with the app.</summary>
+    public static IReadOnlyList<string> Presets { get; } = [Explore, Hunt, Intel, Travel, Strategic];
 }
 
 /// <summary>A workspace that the player added, or how they changed one that comes with the app.</summary>
 /// <param name="Name">Null for one that comes with the app: its name depends on the language.</param>
 public sealed record StoredWorkspace(string Id, SavedWorkspace Content, string? Name = null);
+
+/// <summary>How the panels of a workspace were when the player left it.</summary>
+/// <param name="Of">The arrangement that the workspace had then. If it has another one now, this no longer fits.</param>
+public sealed record LeftWorkspace(string Of, SavedLayout Layout);
 
 /// <summary>
 /// Everything that belongs to a workspace: which panels are open, what the maps are about and which layers they show. All else is the same in each of them,

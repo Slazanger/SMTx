@@ -12,10 +12,56 @@
              x:Class="SMTx.App.Shell.ShellView"
              x:DataType="shell:ShellViewModel"
              Name="ShellRoot">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries><MergeResourceInclude Source="avares://SMTx.App/Characters/CharacterParts.axaml" /></ResourceDictionary.MergedDictionaries>
+      <!-- Of the wide button and of the small one that takes its place. Its data is that of whichever opens it. -->
+      <Flyout x:Key="CharacterFlyout" FlyoutPresenterClasses="themed" Placement="BottomEdgeAlignedRight">
+        <StackPanel Name="CharacterPanel" x:DataType="chars:ActiveCharacterViewModel" Spacing="8" Width="290" Button.Click="OnPicked">
+          <StackPanel DataContext="{Binding Active}" x:DataType="chars:CharacterItem" Spacing="6" IsVisible="{Binding $parent[FlyoutPresenter].((chars:ActiveCharacterViewModel)DataContext).HasActive, FallbackValue=False}">
+            <TextBlock Classes="title" Text="{Binding Name}" TextWrapping="Wrap" />
+            <TextBlock Classes="secondary small" Text="{Binding Whereabouts}" TextWrapping="Wrap" />
+            <ContentControl Content="{Binding ClientStatus}" ContentTemplate="{StaticResource StatusText}" />
+            <ContentControl Content="{Binding SignInStatus}" ContentTemplate="{StaticResource StatusText}" />
+            <WrapPanel ItemSpacing="6" LineSpacing="6">
+              <CheckBox Name="FollowActive" Content="{x:Static res:Strings.Follow}" IsChecked="{Binding IsFollowed}" ToolTip.Tip="{x:Static res:Strings.FollowHint}" />
+              <Button Name="ShowPlaceButton" Classes="action" Content="{x:Static res:Strings.ShowPlace}" Command="{Binding ShowPlaceCommand}" IsEnabled="{Binding HasLocation}" />
+              <Button Name="SignInAgainButton" Classes="action" Content="{x:Static res:Strings.SignIn}" Command="{Binding ShowSignInCommand}" IsVisible="{Binding CanSignInAgain}" />
+            </WrapPanel>
+          </StackPanel>
+          <TextBlock Classes="secondary small" Text="{x:Static res:Strings.NoCharacters}" TextWrapping="Wrap" IsVisible="{Binding !Switch.HasChoices}" />
+          <ListBox Name="CharacterBox" Classes="events" DataContext="{Binding Switch}" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" MaxHeight="280" IsVisible="{Binding HasChoices}"
+                   AutomationProperties.Name="{x:Static res:Strings.SwitchHint}">
+            <ListBox.ItemTemplate>
+              <DataTemplate x:DataType="chars:CharacterChoice">
+                <DockPanel HorizontalSpacing="6" Margin="0,4">
+                  <PathIcon DockPanel.Dock="Right" Classes="status" Data="{Binding Source={x:Static panels:Icons.Pin}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding IsPinned}" />
+                  <PathIcon DockPanel.Dock="Right" Classes="status status-attention" Data="{Binding Source={x:Static panels:Icons.Alerts}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding HasWarning}" />
+                  <StackPanel>
+                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                    <TextBlock Classes="secondary small" Text="{Binding Place}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </DockPanel>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+          <CheckBox Name="PinActive" IsChecked="{Binding Switch.HasPin}" IsVisible="{Binding Switch.HasSeveral}"><TextBlock Text="{Binding Switch.PinText}" TextWrapping="Wrap" /></CheckBox>
+          <Button Name="ManageButton" Classes="action fill" Command="{Binding ManageCommand}" Content="{x:Static res:Strings.ManageCharacters}" />
+        </StackPanel>
+      </Flyout>
+      <!-- One source in full, for whoever cannot hover or has no room for all in the bar -->
+      <DataTemplate x:Key="SourceRow" x:DataType="live:SourceItem">
+        <DockPanel HorizontalSpacing="8" Margin="0,3">
+          <PathIcon DockPanel.Dock="Left" Classes="status" chars:StatusLook.Tone="{Binding Tone}" VerticalAlignment="Top" Margin="0,3,0,0" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}" />
+          <TextBlock Classes="small" Text="{Binding Hint}" TextWrapping="Wrap" />
+        </DockPanel>
+      </DataTemplate>
+    </ResourceDictionary>
+  </UserControl.Resources>
   <Panel>
     <DockPanel>
-      <DockPanel DockPanel.Dock="Top">
-        <Menu DockPanel.Dock="Left" VerticalAlignment="Center">
+      <Border DockPanel.Dock="Top" Classes="toolbar" Padding="4,2,6,2"><panels:OverflowRow Name="TopRow" Spacing="6">
+        <Menu VerticalAlignment="Center" Background="Transparent">
           <MenuItem Name="PanelsMenu" Header="{x:Static res:Strings.MenuPanels}" ItemsSource="{Binding PanelMenu}">
             <MenuItem.Styles>
               <Style Selector="MenuItem MenuItem" x:DataType="shell:PanelMenuItem">
@@ -48,8 +94,17 @@
           <MenuItem Name="CharactersItem" Header="{x:Static res:Strings.PanelCharacters}" Command="{Binding OpenCharactersCommand}" />
           <MenuItem Name="OptionsItem" Header="{x:Static res:Strings.Options}" Command="{Binding OpenOptionsCommand}" />
         </Menu>
-        <ComboBox Name="WorkspaceBox" DockPanel.Dock="Left" DataContext="{Binding Workspaces}" ItemsSource="{Binding Choices}" SelectedItem="{Binding Current}" Margin="8,4,0,4"
-                  VerticalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.WorkspaceHint}" AutomationProperties.Name="{x:Static res:Strings.Workspace}">
+        <!-- Tabs where there is room, otherwise a box with the same -->
+        <ItemsControl Name="WorkspaceTabs" panels:OverflowRow.Rank="4" DataContext="{Binding WorkspaceBar}" ItemsSource="{Binding Tabs}" VerticalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.Workspace}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="spaces:WorkspaceTab">
+              <RadioButton Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" Padding="10,6,10,4" GroupName="Workspaces" IsChecked="{Binding IsCurrent, Mode=OneWay}" Command="{Binding Pick}" ToolTip.Tip="{Binding Hint}" Content="{Binding Name}" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <ComboBox Name="WorkspaceBox" Classes="tool" panels:OverflowRow.InsteadOf="4" DataContext="{Binding Workspaces}" ItemsSource="{Binding Choices}" SelectedItem="{Binding Current}"
+                  ToolTip.Tip="{x:Static res:Strings.WorkspaceHint}" AutomationProperties.Name="{x:Static res:Strings.Workspace}">
           <ComboBox.SelectionBoxItemTemplate>
             <DataTemplate x:DataType="spaces:WorkspaceChoice"><TextBlock Text="{Binding Name}" /></DataTemplate>
           </ComboBox.SelectionBoxItemTemplate>
@@ -57,104 +112,193 @@
             <DataTemplate x:DataType="spaces:WorkspaceChoice">
               <StackPanel MaxWidth="340">
                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                <TextBlock Text="{Binding Hint}" Opacity="0.7" TextWrapping="Wrap" />
+                <TextBlock Classes="secondary small" Text="{Binding Hint}" TextWrapping="Wrap" />
               </StackPanel>
             </DataTemplate>
           </ComboBox.ItemTemplate>
         </ComboBox>
-        <ComboBox Name="CharacterBox" DockPanel.Dock="Right" DataContext="{Binding Switch}" ItemsSource="{Binding Choices}" SelectedItem="{Binding Selected}" IsEnabled="{Binding HasChoices}"
-                  PlaceholderText="{x:Static res:Strings.NoCharacter}" Margin="8,4" MinWidth="180" MaxWidth="320" VerticalAlignment="Center"
-                  ToolTip.Tip="{Binding Hint}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding Hint}">
-          <ComboBox.SelectionBoxItemTemplate>
-            <DataTemplate x:DataType="chars:CharacterChoice">
-              <StackPanel Orientation="Horizontal" Spacing="8">
-                <Path Data="{x:Static panels:Icons.Characters}" Width="12" Height="14" Stretch="Uniform" VerticalAlignment="Center" Fill="{Binding $parent[ComboBox].Foreground}" />
-                <TextBlock Text="{Binding Name}" MaxWidth="220" TextTrimming="CharacterEllipsis" />
-                <Path Data="{x:Static panels:Icons.Pin}" Width="10" Height="14" Stretch="Uniform" VerticalAlignment="Center" Fill="{Binding $parent[ComboBox].Foreground}" IsVisible="{Binding IsPinned}" />
-              </StackPanel>
-            </DataTemplate>
-          </ComboBox.SelectionBoxItemTemplate>
-          <ComboBox.ItemTemplate>
-            <DataTemplate x:DataType="chars:CharacterChoice">
-              <StackPanel MaxWidth="340">
-                <WrapPanel ItemSpacing="8">
-                  <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                  <Path Data="{x:Static panels:Icons.Alerts}" Width="14" Height="14" Stretch="Uniform" VerticalAlignment="Center" Fill="Orange" IsVisible="{Binding HasWarning}" />
+        <Button Name="WorkspaceButton" Classes="tool" DataContext="{Binding WorkspaceBar}" VerticalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.WorkspaceManage}" AutomationProperties.Name="{x:Static res:Strings.WorkspaceManage}">
+          <PathIcon Data="{Binding Source={x:Static panels:Icons.Workspaces}, Converter={x:Static app:Converters.Icon}}" />
+          <Button.Flyout>
+            <Flyout FlyoutPresenterClasses="themed" Placement="BottomEdgeAlignedLeft">
+              <StackPanel Name="WorkspacePanel" Spacing="8" Width="260" Button.Click="OnPicked">
+                <TextBlock Classes="title" Text="{Binding Workspaces.Current.Name}" TextWrapping="Wrap" />
+                <TextBlock Classes="secondary small" Text="{Binding Workspaces.Current.Hint}" TextWrapping="Wrap" />
+                <Button Name="SaveButton" Classes="action fill" Command="{Binding SaveCommand}" IsVisible="{Binding CanSave}"><TextBlock Text="{Binding SaveText}" TextWrapping="Wrap" /></Button>
+                <Button Name="ResetButton" Classes="action fill" Command="{Binding ResetCommand}" IsVisible="{Binding CanReset}"><TextBlock Text="{x:Static res:Strings.WorkspaceReset}" TextWrapping="Wrap" /></Button>
+                <TextBox Name="WorkspaceName" Classes="find" Text="{Binding Name}" MaxLength="60" PlaceholderText="{x:Static res:Strings.WorkspaceNameHint}" AutomationProperties.Name="{x:Static res:Strings.WorkspaceNameHint}" />
+                <WrapPanel ItemSpacing="6" LineSpacing="6">
+                  <Button Name="SaveAsButton" Classes="action" Command="{Binding SaveAsCommand}" Content="{x:Static res:Strings.WorkspaceSaveAs}" />
+                  <Button Name="RenameButton" Classes="action" Command="{Binding RenameCommand}" Content="{x:Static res:Strings.WorkspaceRename}" IsVisible="{Binding CanRename}" />
                 </WrapPanel>
-                <TextBlock Text="{Binding Place}" Opacity="0.7" TextWrapping="Wrap" />
+                <ItemsControl Name="OtherWorkspaces" ItemsSource="{Binding Others}" IsVisible="{Binding HasOthers}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="spaces:WorkspaceTab">
+                      <Button Classes="action fill" Margin="0,0,0,4" Command="{Binding Pick}" ToolTip.Tip="{Binding Hint}"><TextBlock Text="{Binding Name}" TextWrapping="Wrap" /></Button>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Classes="link" HorizontalAlignment="Left" Command="{Binding EditCommand}" Content="{x:Static res:Strings.WorkspaceEdit}" />
               </StackPanel>
-            </DataTemplate>
-          </ComboBox.ItemTemplate>
-        </ComboBox>
-        <Button Name="FindButton" Command="{Binding Find.OpenCommand}" Margin="8,4" MinWidth="260" HorizontalAlignment="Left"
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <Button Name="FindButton" Classes="action" panels:OverflowRow.Rank="3" panels:OverflowRow.Fills="True" Command="{Binding Find.OpenCommand}" MinWidth="150" MaxWidth="420" HorizontalAlignment="Stretch"
                 HorizontalContentAlignment="Stretch" ToolTip.Tip="{x:Static res:Strings.FindHint}">
-          <DockPanel>
-            <TextBlock Name="FindKey" DockPanel.Dock="Right" Opacity="0.6" Margin="24,0,0,0" />
-            <TextBlock Text="{x:Static res:Strings.Find}" />
+          <DockPanel HorizontalSpacing="8">
+            <PathIcon DockPanel.Dock="Left" Data="{Binding Source={x:Static panels:Icons.Search}, Converter={x:Static app:Converters.Icon}}" />
+            <TextBlock Name="FindKey" DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" />
+            <TextBlock Classes="secondary" Text="{x:Static res:Strings.Find}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
           </DockPanel>
         </Button>
-      </DockPanel>
-      <Border Name="SetupBar" DockPanel.Dock="Top" Padding="12,6" Background="{DynamicResource SystemControlBackgroundListLowBrush}" IsVisible="{Binding NeedsSetup}">
+        <Panel panels:OverflowRow.InsteadOf="3" panels:OverflowRow.Fills="True">
+          <Button Classes="tool" HorizontalAlignment="Right" Command="{Binding Find.OpenCommand}" ToolTip.Tip="{x:Static res:Strings.FindHint}" AutomationProperties.Name="{x:Static res:Strings.Find}">
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Search}, Converter={x:Static app:Converters.Icon}}" />
+          </Button>
+        </Panel>
+        <Button Name="CharacterButton" Classes="tool character" panels:OverflowRow.Rank="2" DataContext="{Binding Active}" Flyout="{StaticResource CharacterFlyout}" Padding="6,2" MaxWidth="340"
+                ToolTip.Tip="{Binding Switch.Hint}" AutomationProperties.Name="{Binding Switch.Hint}">
+          <Panel>
+            <TextBlock Classes="secondary" Text="{x:Static res:Strings.NoCharacter}" IsVisible="{Binding !HasActive}" />
+            <DockPanel DataContext="{Binding Active}" x:DataType="chars:CharacterItem" HorizontalSpacing="8" IsVisible="{Binding $parent[Button].((chars:ActiveCharacterViewModel)DataContext).HasActive}">
+              <ContentControl DockPanel.Dock="Left" Width="30" Height="30" Content="{Binding}" ContentTemplate="{StaticResource Portrait}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+              <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Spacing="3">
+                <ContentControl Content="{Binding ClientStatus}" ContentTemplate="{StaticResource StatusIcon}" />
+                <ContentControl Content="{Binding SignInStatus}" ContentTemplate="{StaticResource StatusIcon}" />
+              </StackPanel>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Name="ActiveName" Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Name="ActivePlace" Classes="secondary small" Text="{Binding Whereabouts}" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </DockPanel>
+          </Panel>
+        </Button>
+        <Button Name="PortraitButton" Classes="tool character" panels:OverflowRow.InsteadOf="2" DataContext="{Binding Active}" Flyout="{StaticResource CharacterFlyout}" Padding="4,2"
+                ToolTip.Tip="{Binding Switch.Hint}" AutomationProperties.Name="{Binding Switch.Hint}">
+          <Panel>
+            <PathIcon Data="{Binding Source={x:Static panels:Icons.Characters}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding !HasActive}" />
+            <ContentControl Width="30" Height="30" Content="{Binding Active}" ContentTemplate="{StaticResource Portrait}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" IsVisible="{Binding HasActive}" />
+          </Panel>
+        </Button>
+      </panels:OverflowRow></Border>
+      <Border Name="SetupBar" DockPanel.Dock="Top" Padding="12,6" Classes="toolbar" IsVisible="{Binding NeedsSetup}">
         <WrapPanel ItemSpacing="8" LineSpacing="4">
           <TextBlock Text="{x:Static res:Strings.SetupInvitation}" TextWrapping="Wrap" VerticalAlignment="Center" />
-          <Button Content="{x:Static res:Strings.SetupOpen}" Command="{Binding OpenSetupCommand}" />
-          <Button Content="{x:Static res:Strings.SetupLater}" Command="{Binding SkipSetupCommand}" />
+          <Button Classes="action" Content="{x:Static res:Strings.SetupOpen}" Command="{Binding OpenSetupCommand}" />
+          <Button Classes="action" Content="{x:Static res:Strings.SetupLater}" Command="{Binding SkipSetupCommand}" />
         </WrapPanel>
       </Border>
-      <Border DockPanel.Dock="Top" Padding="12,6" Background="{DynamicResource SystemControlBackgroundListLowBrush}" BorderThickness="0,0,0,2" BorderBrush="Orange"
+      <Border DockPanel.Dock="Top" Padding="12,6" Classes="toolbar" BorderThickness="0,0,0,2" BorderBrush="{DynamicResource StatusAttention}"
               IsVisible="{Binding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
         <DockPanel>
-          <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.Dismiss}" Command="{Binding DismissNoticeCommand}" />
+          <Button Classes="action" DockPanel.Dock="Right" Content="{x:Static res:Strings.Dismiss}" Command="{Binding DismissNoticeCommand}" />
           <SelectableTextBlock Name="NoticeText" Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center" />
         </DockPanel>
       </Border>
-      <Border Name="UpdateBar" DockPanel.Dock="Top" Padding="12,6" Background="{DynamicResource SystemControlBackgroundListLowBrush}" DataContext="{Binding Update}" IsVisible="{Binding IsOffered}">
+      <Border Name="UpdateBar" DockPanel.Dock="Top" Padding="12,6" Classes="toolbar" DataContext="{Binding Update}" IsVisible="{Binding IsOffered}">
         <WrapPanel ItemSpacing="8" LineSpacing="4">
           <TextBlock Name="UpdateBarText" Text="{Binding Text}" TextWrapping="Wrap" VerticalAlignment="Center" />
-          <Button Name="DownloadButton" Content="{x:Static res:Strings.UpdateDownload}" Command="{Binding DownloadCommand}" IsVisible="{Binding CanDownload}" />
-          <Button Name="CancelButton" Content="{x:Static res:Strings.UpdateCancel}" Command="{Binding CancelCommand}" IsVisible="{Binding IsDownloading}" />
-          <Button Name="InstallButton" Content="{x:Static res:Strings.UpdateNow}" Command="{Binding InstallNowCommand}" IsVisible="{Binding IsReady}" />
-          <Button Name="InstallAtEndButton" Content="{x:Static res:Strings.UpdateAtEnd}" Command="{Binding InstallAtEndCommand}" IsVisible="{Binding IsReady}" />
-          <Button Content="{x:Static res:Strings.UpdateNews}" Command="{Binding OpenPageCommand}" IsVisible="{Binding HasNews}" />
-          <Button Name="LaterButton" Content="{x:Static res:Strings.UpdateLater}" Command="{Binding LaterCommand}" />
-          <Button Name="SkipButton" Content="{x:Static res:Strings.UpdateSkip}" Command="{Binding SkipCommand}" IsVisible="{Binding CanDownload}" />
+          <Button Classes="action" Name="DownloadButton" Content="{x:Static res:Strings.UpdateDownload}" Command="{Binding DownloadCommand}" IsVisible="{Binding CanDownload}" />
+          <Button Classes="action" Name="CancelButton" Content="{x:Static res:Strings.UpdateCancel}" Command="{Binding CancelCommand}" IsVisible="{Binding IsDownloading}" />
+          <Button Classes="action" Name="InstallButton" Content="{x:Static res:Strings.UpdateNow}" Command="{Binding InstallNowCommand}" IsVisible="{Binding IsReady}" />
+          <Button Classes="action" Name="InstallAtEndButton" Content="{x:Static res:Strings.UpdateAtEnd}" Command="{Binding InstallAtEndCommand}" IsVisible="{Binding IsReady}" />
+          <Button Classes="action" Content="{x:Static res:Strings.UpdateNews}" Command="{Binding OpenPageCommand}" IsVisible="{Binding HasNews}" />
+          <Button Classes="action" Name="LaterButton" Content="{x:Static res:Strings.UpdateLater}" Command="{Binding LaterCommand}" />
+          <Button Classes="action" Name="SkipButton" Content="{x:Static res:Strings.UpdateSkip}" Command="{Binding SkipCommand}" IsVisible="{Binding CanDownload}" />
         </WrapPanel>
       </Border>
       <!-- Above the state of the sources, so that it is always clear that the map is not of now. -->
-      <Border Name="RewindBar" DockPanel.Dock="Bottom" Padding="12,4" Background="{DynamicResource SystemControlBackgroundListLowBrush}" DataContext="{Binding Rewind}" IsVisible="{Binding IsOpen}">
+      <Border Name="RewindBar" DockPanel.Dock="Bottom" Padding="12,4" Classes="toolbar" DataContext="{Binding Rewind}" IsVisible="{Binding IsOpen}">
         <DockPanel>
-          <Button DockPanel.Dock="Right" Content="{x:Static res:Strings.RewindClose}" Command="{Binding ToggleCommand}" Margin="8,0,0,0" />
+          <Button Classes="action" DockPanel.Dock="Right" Content="{x:Static res:Strings.RewindClose}" Command="{Binding ToggleCommand}" Margin="8,0,0,0" />
           <WrapPanel DockPanel.Dock="Left" ItemSpacing="8" LineSpacing="4">
-            <Button Name="PlayButton" Content="{Binding PlayText}" Command="{Binding PlayCommand}" MinWidth="90" />
+            <Button Classes="action" Name="PlayButton" Content="{Binding PlayText}" Command="{Binding PlayCommand}" MinWidth="90" />
             <TextBlock Name="RewindText" Text="{Binding Text}" TextWrapping="Wrap" FontWeight="SemiBold" VerticalAlignment="Center" MinWidth="190" />
           </WrapPanel>
           <Slider Name="RewindSlider" Minimum="{Binding Shortest}" Maximum="0" Value="{Binding Position}" SmallChange="1" LargeChange="5" Margin="12,0" VerticalAlignment="Center"
                   AutomationProperties.Name="{x:Static res:Strings.Rewind}" />
         </DockPanel>
       </Border>
-      <Border Name="SourcesBar" DockPanel.Dock="Bottom" Padding="6,2" DataContext="{Binding Sources}">
-        <DockPanel>
-          <WrapPanel DockPanel.Dock="Right" ItemSpacing="14" VerticalAlignment="Center" Margin="8,0">
-            <Button Name="RewindButton" Content="{x:Static res:Strings.Rewind}" ToolTip.Tip="{x:Static res:Strings.RewindHint}" Background="Transparent" Padding="6,1"
-                    Command="{Binding #ShellRoot.((shell:ShellViewModel)DataContext).Rewind.ToggleCommand}" />
-            <TextBlock Name="ServerText" Text="{Binding Server}" ToolTip.Tip="{Binding ServerHint}" IsVisible="{Binding Server, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <TextBlock Name="EveTimeText" Text="{Binding EveTime}" ToolTip.Tip="{x:Static res:Strings.EveTimeHint}" FontWeight="SemiBold" />
-          </WrapPanel>
-          <ItemsControl Name="SourceList" ItemsSource="{Binding Items}">
-            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-            <ItemsControl.ItemTemplate>
+      <Border Name="SourcesBar" DockPanel.Dock="Bottom" Classes="toolbar" BorderThickness="0,1,0,0" Padding="4,1" DataContext="{Binding Sources}">
+        <panels:OverflowRow Name="BottomRow">
+          <ItemsControl Name="SourceList" panels:OverflowRow.Rank="1" ItemsSource="{Binding Items}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.DataTemplates>
+              <DataTemplate x:DataType="live:CharacterSourceItem">
+                <Panel>
+                  <Button Classes="status" Command="{Binding Open}" ToolTip.Tip="{Binding Hint}" IsVisible="{Binding !HasAffected}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <PathIcon Classes="status" chars:StatusLook.Tone="{Binding Tone}" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}" />
+                      <TextBlock Text="{Binding Label}" />
+                    </StackPanel>
+                  </Button>
+                  <Button Name="AffectedButton" Classes="status" ToolTip.Tip="{Binding Hint}" IsVisible="{Binding HasAffected}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <PathIcon Classes="status" chars:StatusLook.Tone="{Binding Tone}" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}" />
+                      <TextBlock Text="{Binding Label}" />
+                    </StackPanel>
+                    <Button.Flyout>
+                      <Flyout FlyoutPresenterClasses="themed" Placement="TopEdgeAlignedLeft">
+                        <StackPanel Spacing="8" Width="290" Button.Click="OnPicked">
+                          <TextBlock Classes="title" Text="{Binding Label}" TextWrapping="Wrap" />
+                          <ScrollViewer MaxHeight="260">
+                            <ItemsControl Name="AffectedList" ItemsSource="{Binding Affected}">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="chars:CharacterItem">
+                                  <StackPanel Margin="0,0,0,8" Spacing="2">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                                    <ContentControl Content="{Binding SignInStatus}" ContentTemplate="{StaticResource StatusText}" />
+                                    <WrapPanel ItemSpacing="6" IsVisible="{Binding LastUpdate, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                      <TextBlock Classes="secondary small" Text="{x:Static res:Strings.LastUpdate}" />
+                                      <TextBlock Classes="secondary small" Text="{Binding LastUpdate}" TextWrapping="Wrap" />
+                                    </WrapPanel>
+                                  </StackPanel>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </ScrollViewer>
+                          <Button Name="AffectedSignIn" Classes="action fill" Command="{Binding SignIn}" Content="{x:Static res:Strings.SignIn}" />
+                          <Button Classes="action fill" Command="{Binding Open}" Content="{x:Static res:Strings.ManageCharacters}" />
+                        </StackPanel>
+                      </Flyout>
+                    </Button.Flyout>
+                  </Button>
+                </Panel>
+              </DataTemplate>
               <DataTemplate x:DataType="live:SourceItem">
-                <Button Command="{Binding Open}" Background="Transparent" Padding="6,1" ToolTip.Tip="{Binding Hint}">
-                  <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Path Width="10" Height="10" Stretch="Uniform" VerticalAlignment="Center" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}"
-                          Fill="{Binding Colour, Converter={x:Static app:Converters.Brush}}" />
-                    <TextBlock Text="{Binding Text}" />
+                <Button Classes="status" Command="{Binding Open}" ToolTip.Tip="{Binding Hint}">
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <PathIcon Classes="status" chars:StatusLook.Tone="{Binding Tone}" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}" />
+                    <TextBlock Text="{Binding Label}" />
                   </StackPanel>
                 </Button>
               </DataTemplate>
-            </ItemsControl.ItemTemplate>
+            </ItemsControl.DataTemplates>
           </ItemsControl>
-        </DockPanel>
+          <Button Name="SummaryButton" Classes="status" panels:OverflowRow.InsteadOf="1">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <PathIcon Classes="status" chars:StatusLook.Tone="{Binding Summary.Tone}" Data="{Binding Summary.Icon, Converter={x:Static app:Converters.Icon}}" />
+              <TextBlock Text="{Binding Summary.Text}" />
+            </StackPanel>
+            <Button.Flyout>
+              <Flyout FlyoutPresenterClasses="themed" Placement="TopEdgeAlignedLeft">
+                <StackPanel Width="280" Spacing="6">
+                  <TextBlock Classes="title" Text="{x:Static res:Strings.SourcesTitle}" TextWrapping="Wrap" />
+                  <ScrollViewer MaxHeight="360"><ItemsControl Name="SourceRows" ItemsSource="{Binding Items}" ItemTemplate="{StaticResource SourceRow}" /></ScrollViewer>
+                  <TextBlock Classes="secondary small" Text="{Binding Server}" TextWrapping="Wrap" IsVisible="{Binding Server, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <Button Classes="action fill" Command="{Binding #ShellRoot.((shell:ShellViewModel)DataContext).OpenCharactersCommand}" Content="{x:Static res:Strings.ManageCharacters}" />
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <Panel panels:OverflowRow.Fills="True" />
+          <Button Name="RewindButton" Classes="status" Content="{x:Static res:Strings.Rewind}" ToolTip.Tip="{x:Static res:Strings.RewindHint}"
+                  Command="{Binding #ShellRoot.((shell:ShellViewModel)DataContext).Rewind.ToggleCommand}" />
+          <Panel panels:OverflowRow.Rank="2" VerticalAlignment="Center">
+            <TextBlock Name="ServerText" Classes="secondary small" Margin="6,0" Text="{Binding Server}" ToolTip.Tip="{Binding ServerHint}" IsVisible="{Binding Server, Converter={x:Static ObjectConverters.IsNotNull}}" VerticalAlignment="Center" />
+          </Panel>
+          <TextBlock Name="EveTimeText" Classes="small" Margin="6,0" Text="{Binding EveTime}" ToolTip.Tip="{x:Static res:Strings.EveTimeHint}" FontWeight="SemiBold" VerticalAlignment="Center" />
+        </panels:OverflowRow>
       </Border>
       <docking:DockingLayout Name="Layout" />
     </DockPanel>

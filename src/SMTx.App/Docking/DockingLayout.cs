@@ -52,7 +52,7 @@ public sealed class DockingLayout : UserControl
         if (_root is not null && _shell is not null)
         {
             var layout = DockTree.Capture(_root);
-            if (ArrangementOf(layout) is var arrangement && arrangement != _arrangement)
+            if (layout.Arrangement is var arrangement && arrangement != _arrangement)
             {
                 _arrangement = arrangement;
                 _shell.Workspaces.MakeOwn();
@@ -93,14 +93,6 @@ public sealed class DockingLayout : UserControl
             _shell = null;
             Unload();
         }
-    }
-
-    /// <summary>Which panels are open and how they lie to each other. Not their sizes, and not which one is in front: those change all the time while using them.</summary>
-    private static string ArrangementOf(SavedLayout layout)
-    {
-        return string.Join('|', [Of(layout.Main), .. (layout.Windows ?? []).Select(window => Of(window.Area)), .. (layout.Folded ?? []).Select(fold => $"{fold.Edge}:{fold.Panel}")]);
-
-        static string Of(SavedArea area) => $"{area.Kind}({string.Join(',', [.. area.Panels ?? [], .. (area.Areas ?? []).Select(Of)])})";
     }
 
     private void Load(SavedLayout layout)
@@ -150,7 +142,7 @@ public sealed class DockingLayout : UserControl
         };
         _tree.AddWindows(_root);
 
-        _arrangement = ArrangementOf(DockTree.Capture(_root));
+        _arrangement = DockTree.Capture(_root).Arrangement;
 
         // "Show this system" goes to a map that is open.
         var maps = DockTree.Panels(_root).Select(open => open.Panel.Content).OfType<MapViewModel>().ToList();

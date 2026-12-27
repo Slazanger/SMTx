@@ -14,16 +14,21 @@ public sealed class MapWorkspace
     private readonly Dictionary<string, MapLook> _looks = [];
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
+    // Jita in The Forge
+    private static readonly RegionId SampleRegion = new(10000002);
+    private static readonly SystemId SampleSystem = new(30000142);
     private MapGeometrySet _geometries;
     private string _active = PanelId;
     private (NameLanguage Language, float TextSize, MapOptions Options) _wanted;
     private Task _making = Task.CompletedTask;
+    private bool _still;
 
     public MapWorkspace(MapGeometrySet geometries, SettingsService settings, Navigation navigation)
     {
         (_geometries, _settings, _navigation) = (geometries, settings, navigation);
         _wanted = (geometries.Text.Language, geometries.Text.Size, geometries.Options);
-        Theme = ColourSchemes.Current(settings.Current).Theme;
+        Theme = ColourSchemes.ForMaps(settings.Current);
+        _still = settings.Current.Look.Still;
         Search = new MapSearch(Data);
         navigation.SelectionChanged += () =>
         {
@@ -109,7 +114,8 @@ public sealed class MapWorkspace
             map = new MapNavigator(saved.Region != 0 && new RegionId(saved.Region) is var region && IsOnMap(region) ? GeometryOf(region) : _geometries, saved.Layout, saved.Scale > 0 ? new MapCamera(new(saved.X, saved.Y), saved.Scale) : null);
             map.Select(_navigation.Selected);
             map.Live = _live;
-            map.Travel = _travel;
+            map.Travel = Resting(_travel);
+            map.IsStill = _settings.Current.Look.Still;
             map.IsFollowing = saved.Follow;
             Follow(map);
             map.FollowingChanged += () => Follow(map);
@@ -117,6 +123,14 @@ public sealed class MapWorkspace
             _maps.Add(id, map);
         }
 
+        return map;
+    }
+
+    /// <summary>One region that belongs to no panel, to show what colours look like. It never changes and is not remembered.</summary>
+    public MapNavigator Sample()
+    {
+        var map = new MapNavigator(GeometryOf(SampleRegion), LayoutKind.Schematic) { IsStill = true };
+        map.ShowSystem(SampleSystem);
         return map;
     }
 
@@ -135,6 +149,7 @@ public sealed class MapWorkspace
     {
         bool newBridges = !_travel.Bridges.Select(Ends).SequenceEqual(travel.Bridges.Select(Ends));
         _travel = travel;
+        var shown = Resting(travel);
         foreach (var map in _maps.Values)
         {
             // The far ends of bridges are on the map of a region.
@@ -143,9 +158,12 @@ public sealed class MapWorkspace
                 map.Open(GeometryOf(region));
             }
 
-            map.Travel = travel;
+            map.Travel = shown;
         }
     }
+
+    /// <summary>Without dots that run along lines, if the player wants nothing to move.</summary>
+    private TravelMarks Resting(TravelMarks travel) => _settings.Current.Look.Still && travel.Moves ? travel with { MovesRoute = false, MovesBridges = false } : travel;
 
     /// <summary>Shows only one region on a map, with the systems beyond its gates. Null for the whole map, in the same place.</summary>
     public void ShowOnly(string id, RegionId? region)
@@ -256,11 +274,22 @@ public sealed class MapWorkspace
     /// <summary>Takes over changed settings. Maps keep showing the old layout until the new one is ready.</summary>
     public async Task ApplyAsync(NameLanguage language)
     {
-        var theme = ColourSchemes.Current(_settings.Current).Theme;
+        var theme = ColourSchemes.ForMaps(_settings.Current);
         if (theme != Theme)
         {
             Theme = theme;
             ThemeChanged?.Invoke();
+        }
+
+        if (_still != _settings.Current.Look.Still)
+        {
+            _still = _settings.Current.Look.Still;
+            foreach (var map in _maps.Values)
+            {
+                map.IsStill = _still;
+            }
+
+            Show(_travel);
         }
 
         var wanted = (language, _settings.Current.TextSize, _settings.Current.MapOptions);

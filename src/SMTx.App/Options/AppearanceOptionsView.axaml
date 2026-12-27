@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:SMTx.App"
+             xmlns:local="using:SMTx.App.Options"
+             xmlns:maps="using:SMTx.App.Maps"
+             xmlns:panels="using:SMTx.App.Panels"
+             xmlns:settings="using:SMTx.App.Settings"
+             xmlns:sk="using:SkiaSharp"
+             xmlns:res="using:SMTx.App.Resources"
+             x:Class="SMTx.App.Options.AppearanceOptionsView"
+             x:DataType="local:AppearanceOptionsViewModel">
+  <ScrollViewer>
+    <StackPanel Margin="12" Spacing="10">
+      <TextBlock Text="{x:Static res:Strings.AppearanceTheme}" FontWeight="SemiBold" TextWrapping="Wrap" />
+      <!-- As many beside each other as there is room for -->
+      <ItemsControl Name="ThemeList" ItemsSource="{Binding Themes}" AutomationProperties.Name="{x:Static res:Strings.AppearanceTheme}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="local:ThemeChoice">
+            <RadioButton Classes="tile" Theme="{StaticResource {x:Type ToggleButton}}" GroupName="Themes" IsChecked="{Binding IsChosen, Mode=OneWay}" Command="{Binding PickCommand}" AutomationProperties.Name="{Binding Name}">
+              <StackPanel Spacing="6" MinWidth="132">
+                <DockPanel HorizontalSpacing="6">
+                  <PathIcon DockPanel.Dock="Right" Width="12" Height="12" Foreground="{DynamicResource AccentPrimary}" Data="{Binding Source={x:Static panels:Icons.Tick}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding IsChosen}" />
+                  <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                </DockPanel>
+                <Border BorderBrush="{DynamicResource DefaultBorder}" BorderThickness="1" HorizontalAlignment="Left">
+                  <ItemsControl ItemsSource="{Binding Colours}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="sk:SKColor"><Border Width="21" Height="18" Background="{Binding Converter={x:Static app:Converters.Brush}}" /></DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </Border>
+              </StackPanel>
+            </RadioButton>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <TextBlock Text="{x:Static res:Strings.AppearancePreview}" TextWrapping="Wrap" />
+      <!-- The same controls and the same map as everywhere, so it shows what the choice really does. Nothing in it can be used. -->
+      <Border Name="Preview" IsHitTestVisible="False" KeyboardNavigation.TabNavigation="None" Background="{DynamicResource WindowBackground}" BorderBrush="{DynamicResource DefaultBorder}" BorderThickness="1" CornerRadius="4" ClipToBounds="True">
+        <DockPanel>
+          <Border DockPanel.Dock="Top" Classes="toolbar tabs">
+            <WrapPanel>
+              <RadioButton Classes="tab" Focusable="False" Theme="{StaticResource {x:Type ToggleButton}}" GroupName="Preview" Padding="10,6,10,4" IsChecked="True" Content="{x:Static res:Strings.PanelKills}" />
+              <RadioButton Classes="tab" Focusable="False" Theme="{StaticResource {x:Type ToggleButton}}" GroupName="Preview" Padding="10,6,10,4" Content="{x:Static res:Strings.PanelIntel}" />
+            </WrapPanel>
+          </Border>
+          <Grid ColumnDefinitions="*,*">
+            <StackPanel Margin="10" Spacing="6">
+              <TextBlock Text="Jita" FontWeight="SemiBold" />
+              <TextBlock Classes="secondary small" Text="{x:Static res:Strings.AppearanceMapHint}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
+              <WrapPanel ItemSpacing="6">
+                <PathIcon Classes="status status-good" Data="{Binding Source={x:Static panels:Icons.SourceLive}, Converter={x:Static app:Converters.Icon}}" />
+                <TextBlock Classes="small" Text="{x:Static res:Strings.SourceStateLive}" TextWrapping="Wrap" />
+              </WrapPanel>
+              <Button Classes="action" Focusable="False"><TextBlock Text="{x:Static res:Strings.SetDestination}" TextWrapping="Wrap" /></Button>
+            </StackPanel>
+            <maps:MapControl Name="SampleMap" Grid.Column="1" MinHeight="150" Focusable="False" Navigator="{Binding Sample}" MapTheme="{Binding MapColours}" />
+          </Grid>
+        </DockPanel>
+      </Border>
+
+      <TextBlock Text="{x:Static res:Strings.ColoursSection}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <TextBlock Classes="secondary" Text="{x:Static res:Strings.AppearanceMapHint}" TextWrapping="Wrap" />
+      <ComboBox Name="SchemeBox" ItemsSource="{Binding Schemes}" SelectedItem="{Binding Scheme}" HorizontalAlignment="Stretch"
+                DisplayMemberBinding="{Binding Name, x:DataType=settings:ColourScheme}" AutomationProperties.Name="{x:Static res:Strings.Scheme}" />
+      <WrapPanel ItemSpacing="6" LineSpacing="6">
+        <Button Content="{x:Static res:Strings.SchemeCopy}" Command="{Binding CopySchemeCommand}" />
+        <Button Content="{x:Static res:Strings.SchemeDelete}" Command="{Binding DeleteSchemeCommand}" IsVisible="{Binding IsOwnScheme}" />
+      </WrapPanel>
+      <TextBlock Text="{Binding NodesText}" TextWrapping="Wrap" />
+      <Slider Name="NodesSlider" Minimum="{x:Static local:AppearanceOptionsViewModel.LeastNodes}" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" SmallChange="5" LargeChange="10" Value="{Binding Nodes}" AutomationProperties.Name="{Binding NodesText}" />
+      <TextBlock Text="{Binding ConnectionsText}" TextWrapping="Wrap" />
+      <Slider Name="ConnectionsSlider" Minimum="{x:Static local:AppearanceOptionsViewModel.LeastConnections}" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" SmallChange="5" LargeChange="10" Value="{Binding Connections}" AutomationProperties.Name="{Binding ConnectionsText}" />
+      <TextBlock Classes="secondary" Text="{x:Static res:Strings.BrightnessHint}" TextWrapping="Wrap" />
+      <TextBlock Classes="secondary" Text="{x:Static res:Strings.SchemeBuiltIn}" TextWrapping="Wrap" IsVisible="{Binding !IsOwnScheme}" />
+      <StackPanel IsVisible="{Binding IsOwnScheme}" Spacing="6">
+        <TextBox Text="{Binding SchemeName, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="{x:Static res:Strings.SchemeName}" />
+        <ItemsControl ItemsSource="{Binding Colours}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="local:ColourChoice">
+              <DockPanel Margin="0,2">
+                <ColorPicker DockPanel.Dock="Left" Color="{Binding Value}" IsAlphaEnabled="False" IsAlphaVisible="False" Margin="0,0,10,0"
+                             AutomationProperties.Name="{Binding Name}" />
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextWrapping="Wrap" />
+              </DockPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+
+      <TextBlock Text="{x:Static res:Strings.DensitySection}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <ComboBox Name="DensityBox" ItemsSource="{Binding Densities}" SelectedItem="{Binding Density}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.DensitySection}"
+                DisplayMemberBinding="{Binding Name, x:DataType=local:DensityChoice}" />
+      <TextBlock Classes="secondary" Text="{Binding Density.Hint}" TextWrapping="Wrap" />
+
+      <TextBlock Text="{x:Static res:Strings.AccessibilitySection}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <TextBlock Text="{x:Static res:Strings.TextSize}" TextWrapping="Wrap" />
+      <ComboBox Name="TextSizeBox" ItemsSource="{Binding TextSizes}" SelectedItem="{Binding TextSize}" DisplayMemberBinding="{Binding Name, x:DataType=local:TextSizeChoice}"
+                HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.TextSize}" />
+      <CheckBox Name="StillBox" IsChecked="{Binding Still}"><TextBlock Text="{x:Static res:Strings.ReduceMotion}" TextWrapping="Wrap" /></CheckBox>
+      <CheckBox Name="FocusBox" IsChecked="{Binding StrongFocus}"><TextBlock Text="{x:Static res:Strings.StrongFocus}" TextWrapping="Wrap" /></CheckBox>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

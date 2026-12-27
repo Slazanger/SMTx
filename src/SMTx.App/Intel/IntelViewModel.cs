@@ -99,6 +99,8 @@ public sealed partial class IntelViewModel : PanelViewModel
     /// <summary>The events that the filters let through, in order. How they are shown makes no difference to them.</summary>
     public IReadOnlyList<EventItem> Items { get; private set; } = [];
 
+    public override string? TabName => Counted(Strings.PanelIntel, Items.Count, Most);
+
     /// <summary>Why there is nothing to see. Null if there is something.</summary>
     [ObservableProperty]
     public partial string? Empty { get; private set; }
@@ -221,6 +223,7 @@ public sealed partial class IntelViewModel : PanelViewModel
             : _live.Status.State == Core.Sources.SourceState.Live ? Strings.IntelNothingYet
             : SourcesViewModel.TextOf(_live.Status);
         List.Show(Items, Feed.NearestFirst, anew);
+        OnPropertyChanged(nameof(TabName));
     }
 
     /// <summary>Kills are those of the moment that the player looks back to. Reports are always those of now.</summary>

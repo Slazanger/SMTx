@@ -2,7 +2,6 @@ using System.Collections.Immutable;
 using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using SkiaSharp;
 using SMTx.App.Characters;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
@@ -12,9 +11,20 @@ namespace SMTx.App.Live;
 
 /// <summary>How one source is doing, in words and with a shape for each state, because colour alone is not enough.</summary>
 /// <param name="Text">Its name, and its state if that is not simply good.</param>
+/// <param name="Label">The same in fewer words, for the bar.</param>
 /// <param name="Hint">Everything there is to say.</param>
 /// <param name="Open">Shows more, for those who cannot hover.</param>
-public sealed record SourceItem(string Text, string Hint, string Icon, SKColor Colour, IRelayCommand Open);
+public record SourceItem(string Text, string Label, string Hint, string Icon, StatusTone Tone, IRelayCommand Open)
+{
+    /// <summary>The player should know, because something is out of date or missing.</summary>
+    public bool IsTrouble => Tone is StatusTone.Attention or StatusTone.Error;
+}
+
+/// <summary>What EVE says about the signed-in characters, with those it no longer says anything about.</summary>
+public sealed record CharacterSourceItem(SourceItem About, IReadOnlyList<CharacterItem> Affected, IRelayCommand SignIn) : SourceItem(About)
+{
+    public bool HasAffected => Affected.Count > 0;
+}
 
 /// <summary>Always in view, so that a quiet map is never mistaken for a broken one: every source, the server and EVE's clock.</summary>
 public sealed class SourcesViewModel : ObservableObject, IDisposable
@@ -22,28 +32,39 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
     private readonly LiveData _live;
     private readonly WorldData _world;
     private readonly SignInService _signIn;
+    private readonly CharacterList _characters;
     private readonly bool _hasLogs;
-    private readonly Action _openSetup, _openCharacters;
+    private readonly Action _openSetup, _openCharacters, _openSignIn;
     private readonly Action<string> _notify;
     private readonly IDisposable _use;
     private string _time = "";
 
     /// <param name="hasLogs">Whether this device can have EVE's log files.</param>
     /// <param name="openSetup">Where the player chooses the logs.</param>
-    /// <param name="openCharacters">Where the player signs in.</param>
-    public SourcesViewModel(LiveData live, WorldData world, SignInService signIn, bool hasLogs, Action openSetup, Action openCharacters, Action<string> notify)
+    /// <param name="openCharacters">Where the characters are.</param>
+    /// <param name="openSignIn">Where the player signs in.</param>
+    public SourcesViewModel(LiveData live, WorldData world, SignInService signIn, CharacterList characters, bool hasLogs, Action openSetup, Action openCharacters, Action openSignIn, Action<string> notify)
     {
-        (_live, _world, _signIn, _hasLogs, _openSetup, _openCharacters, _notify) = (live, world, signIn, hasLogs, openSetup, openCharacters, notify);
+        (_live, _world, _signIn, _characters, _hasLogs, _openSetup, _openCharacters, _openSignIn, _notify) = (live, world, signIn, characters, hasLogs, openSetup, openCharacters, openSignIn, notify);
         _use = world.Use(WorldParts.Server);
         live.StatusChanged += Refresh;
         live.Ticked += OnTicked;
         world.StatusChanged += Refresh;
         signIn.Changed += Refresh;
+        characters.Changed += Refresh;
         Refresh();
         OnTicked();
     }
 
     public ImmutableArray<SourceItem> Items { get; private set; } = [];
+
+    private int Troubles => Items.Count(item => item.IsTrouble);
+
+    /// <summary>All of them in a few words, for where there is no room to name each.</summary>
+    public Status Summary => Items.FirstOrDefault(item => item.Tone == StatusTone.Error) is { } error ? new(Strings.Format(Strings.SourcesTrouble, Troubles), error.Icon, error.Tone)
+        : Items.FirstOrDefault(item => item.IsTrouble) is { } stale ? new(Strings.Format(Strings.SourcesTrouble, Troubles), stale.Icon, stale.Tone)
+        : Items.Any(item => item.Tone == StatusTone.Good) ? new(Strings.SourcesFine, Icons.SourceLive, StatusTone.Good)
+        : new(Strings.SourcesTitle, Icons.SourceOff, StatusTone.Idle);
 
     /// <summary>EVE's clock, which is UTC.</summary>
     public string EveTime => Strings.Format(Strings.EveTime, _time);
@@ -71,6 +92,7 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
         _live.Ticked -= OnTicked;
         _world.StatusChanged -= Refresh;
         _signIn.Changed -= Refresh;
+        _characters.Changed -= Refresh;
     }
 
     private void Refresh()
@@ -78,39 +100,56 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
         var items = new List<SourceItem>();
         if (_hasLogs)
         {
-            items.Add(Make(TextOf(_live.Status), _live.Status, _live.Folder, _openSetup));
+            items.Add(Make(TextOf(_live.Status), _live.Status.State == SourceState.Live ? Strings.SourceLogsShort : TextOf(_live.Status), _live.Status, _live.Folder, _openSetup));
         }
 
-        Add(Strings.SourceEsi, _world.EsiStatus, hideOff: true);
-        Add(Strings.SourceKills, _world.KillStatus, hideOff: !_world.HasInternet);
-        Add(Strings.SourceInsurgencies, _world.InsurgencyStatus, hideOff: true);
-        Add(Strings.SourceWormholes, _world.WormholeStatus, hideOff: true);
-        Add(Strings.SourceStorms, _world.StormStatus, hideOff: true);
-        Add(Strings.SourceSignIn, _signIn.Status, hideOff: true, _openCharacters);
+        if (_world is { HasInternet: true, EsiStatus.State: SourceState.Off })
+        {
+            // It is asked for as long as the app runs, so the first answer is on its way.
+            string text = Strings.Format(Strings.SourceSays, Strings.SourceEsi, Strings.SourceStateUpdating);
+            items.Add(Make(text, Strings.Format(Strings.SourceSays, Strings.SourceEsiShort, Strings.SourceStateUpdating), _world.EsiStatus, text, null) with { Icon = Icons.Again, Tone = StatusTone.Updating });
+        }
+
+        Add(Strings.SourceEsi, Strings.SourceEsiShort, _world.EsiStatus, hideOff: true);
+        Add(Strings.SourceKills, Strings.SourceKills, _world.KillStatus, hideOff: !_world.HasInternet);
+        Add(Strings.SourceInsurgencies, Strings.SourceInsurgenciesShort, _world.InsurgencyStatus, hideOff: true);
+        Add(Strings.SourceWormholes, Strings.SourceWormholesShort, _world.WormholeStatus, hideOff: true);
+        Add(Strings.SourceStorms, Strings.SourceStorms, _world.StormStatus, hideOff: true);
+        if (Add(Strings.SourceSignIn, Strings.SourceCharactersShort, _signIn.Status, hideOff: true, _openCharacters) is { } about)
+        {
+            CharacterItem[] affected = [.. _characters.Items.Where(item => item.SignIn is SignInState.Expired or SignInState.Unavailable)];
+            items[^1] = new CharacterSourceItem(affected.Length > 0 ? about with { Label = Strings.Format(Strings.SourceCharactersStale, affected.Length) } : about, affected, new RelayCommand(_openSignIn));
+        }
+
         Items = [.. items];
         OnPropertyChanged(string.Empty);
 
-        void Add(string name, SourceStatus status, bool hideOff, Action? open = null)
+        SourceItem? Add(string name, string label, SourceStatus status, bool hideOff, Action? open = null)
         {
-            if (status.State != SourceState.Off || !hideOff)
+            if (status.State == SourceState.Off && hideOff)
             {
-                string text = Strings.Format(Strings.SourceSays, name, status.State switch
-                {
-                    SourceState.Live => Strings.SourceStateLive,
-                    SourceState.Stale => Strings.SourceStateStale,
-                    SourceState.Unavailable => Strings.SourceStateUnavailable,
-                    _ => Strings.SourceStateOff,
-                });
-                items.Add(Make(status.State == SourceState.Live ? name : text, status, text, open));
+                return null;
             }
+
+            string state = status.State switch
+            {
+                SourceState.Live => Strings.SourceStateLive,
+                SourceState.Stale => Strings.SourceStateStale,
+                SourceState.Unavailable => Strings.SourceStateUnavailable,
+                _ => Strings.SourceStateOff,
+            };
+            string text = Strings.Format(Strings.SourceSays, name, state);
+            bool isLive = status.State == SourceState.Live;
+            items.Add(Make(isLive ? name : text, isLive ? label : Strings.Format(Strings.SourceSays, label, state), status, text, open));
+            return items[^1];
         }
     }
 
-    private SourceItem Make(string text, SourceStatus status, string? about, Action? open)
+    private SourceItem Make(string text, string label, SourceStatus status, string? about, Action? open)
     {
         string news = status.LastNews is { } time ? Strings.Format(Strings.SourceLastNews, time.UtcDateTime.ToString("t", Strings.Culture)) : "";
         string hint = string.Join('\n', new[] { about, news, status.Problem }.Where(line => !string.IsNullOrEmpty(line)));
-        return new SourceItem(text, hint, IconOf(status.State), ColourOf(status.State), new RelayCommand(open ?? (() => _notify(hint.Replace("\n", " · ", StringComparison.Ordinal)))));
+        return new SourceItem(text, label, hint, IconOf(status.State), ToneOf(status.State), new RelayCommand(open ?? (() => _notify(hint.Replace("\n", " · ", StringComparison.Ordinal)))));
     }
 
     internal static string IconOf(SourceState state) => state switch
@@ -121,12 +160,12 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
         _ => Icons.SourceOff,
     };
 
-    private static SKColor ColourOf(SourceState state) => state switch
+    private static StatusTone ToneOf(SourceState state) => state switch
     {
-        SourceState.Live => new(0xFF4CC76A),
-        SourceState.Stale => new(0xFFFFA62B),
-        SourceState.Unavailable => new(0xFFFF4B4B),
-        _ => new(0xFF909AA6),
+        SourceState.Live => StatusTone.Good,
+        SourceState.Stale => StatusTone.Attention,
+        SourceState.Unavailable => StatusTone.Error,
+        _ => StatusTone.Idle,
     };
 
     private void OnTicked()

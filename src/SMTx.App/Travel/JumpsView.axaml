@@ -22,7 +22,7 @@
     <Style Selector="Border.line">
       <Setter Property="Width" Value="2" />
       <Setter Property="HorizontalAlignment" Value="Center" />
-      <Setter Property="Background" Value="{DynamicResource GraphiteBorder}" />
+      <Setter Property="Background" Value="{DynamicResource DefaultBorder}" />
     </Style>
     <Style Selector="Border.mark">
       <Setter Property="MinWidth" Value="22" />
@@ -30,12 +30,12 @@
       <Setter Property="Padding" Value="3,0" />
       <Setter Property="CornerRadius" Value="11" />
       <Setter Property="BorderThickness" Value="1.5" />
-      <Setter Property="BorderBrush" Value="{DynamicResource GraphiteMutedText}" />
-      <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource MutedText}" />
+      <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
       <Setter Property="HorizontalAlignment" Value="Center" />
       <Setter Property="VerticalAlignment" Value="Top" />
     </Style>
-    <Style Selector="Border.mark.picked"><Setter Property="BorderBrush" Value="{DynamicResource GraphiteAccent}" /></Style>
+    <Style Selector="Border.mark.picked"><Setter Property="BorderBrush" Value="{DynamicResource AccentPrimary}" /></Style>
     <Style Selector="Border.mark.end">
       <Setter Property="BorderBrush" Value="{DynamicResource JumpEnd}" />
       <Setter Property="Background" Value="{DynamicResource JumpEnd}" />
@@ -43,11 +43,11 @@
     <Style Selector="Border.mark PathIcon">
       <Setter Property="Width" Value="11" />
       <Setter Property="Height" Value="11" />
-      <Setter Property="Foreground" Value="{DynamicResource GraphiteBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource WindowBackground}" />
     </Style>
     <Style Selector="Border.badge > TextBlock"><Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" /></Style>
-    <Style Selector="Border.badge.picked"><Setter Property="BorderBrush" Value="{DynamicResource GraphiteAccent}" /></Style>
-    <Style Selector="Border.badge.picked > TextBlock"><Setter Property="Foreground" Value="{DynamicResource GraphiteAccent}" /></Style>
+    <Style Selector="Border.badge.picked"><Setter Property="BorderBrush" Value="{DynamicResource AccentPrimary}" /></Style>
+    <Style Selector="Border.badge.picked > TextBlock"><Setter Property="Foreground" Value="{DynamicResource AccentPrimary}" /></Style>
     <Style Selector="Border.badge.end > TextBlock"><Setter Property="Foreground" Value="{DynamicResource JumpEnd}" /></Style>
     <Style Selector="PathIcon.waiting, PathIcon.tired">
       <Setter Property="Width" Value="12" />
@@ -119,7 +119,7 @@
     </ScrollViewer>
 
     <!-- It stays in view while the timeline scrolls. -->
-    <Border DockPanel.Dock="Top" Padding="12,6" BorderBrush="{DynamicResource GraphiteBorder}" BorderThickness="0,1" IsVisible="{Binding HasPlan}">
+    <Border DockPanel.Dock="Top" Padding="12,6" BorderBrush="{DynamicResource DefaultBorder}" BorderThickness="0,1" IsVisible="{Binding HasPlan}">
       <Panel>
         <Panel IsVisible="{Binding HasWay}">
           <details:MetricTiles Name="Tiles" Classes="roomy" Items="{Binding Metrics}" />
@@ -173,7 +173,7 @@
                 <Button Name="StopMenu" Grid.Column="2" Classes="tool" Margin="4,5,6,0" MinWidth="32" MinHeight="32" VerticalAlignment="Top" ToolTip.Tip="{x:Static res:Strings.MoreActions}" AutomationProperties.Name="{x:Static res:Strings.MoreActions}">
                   <PathIcon Data="{Binding Source={x:Static panels:Icons.More}, Converter={x:Static app:Converters.Icon}}" />
                   <Button.Flyout>
-                    <MenuFlyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+                    <MenuFlyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="themed">
                       <MenuItem Header="{x:Static res:Strings.JumpChangeStop}" Command="{Binding Change}" IsVisible="{Binding HasOthers}" />
                       <MenuItem Header="{x:Static res:Strings.JumpRelease}" Command="{Binding Release}" IsVisible="{Binding IsPicked}" />
                       <MenuItem Header="{x:Static res:Strings.JumpRemoveWaypoint}" Command="{Binding Remove}" IsVisible="{Binding IsWaypoint}" />
@@ -182,7 +182,7 @@
                     </MenuFlyout>
                   </Button.Flyout>
                 </Button>
-                <Border Name="StopEditor" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4,12,8" Padding="8" CornerRadius="4" Background="{DynamicResource GraphitePanel}" IsVisible="{Binding IsOpen}">
+                <Border Name="StopEditor" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4,12,8" Padding="8" CornerRadius="4" Background="{DynamicResource PanelBackground}" IsVisible="{Binding IsOpen}">
                   <StackPanel Spacing="6">
                     <DockPanel HorizontalSpacing="6">
                       <Button DockPanel.Dock="Right" Classes="tool" VerticalAlignment="Top" Command="{Binding Close}" ToolTip.Tip="{x:Static res:Strings.JumpCloseEditor}" AutomationProperties.Name="{x:Static res:Strings.JumpCloseEditor}">

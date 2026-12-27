@@ -21,7 +21,7 @@
           <Button Name="FilterButton" Classes="tool" Classes.active="{Binding HasFilters}" ToolTip.Tip="{x:Static res:Strings.MoreFilters}" AutomationProperties.Name="{x:Static res:Strings.MoreFilters}">
             <PathIcon Data="{Binding Source={x:Static panels:Icons.Filter}, Converter={x:Static app:Converters.Icon}}" />
             <Button.Flyout>
-              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="themed">
                 <StackPanel Spacing="6" MaxWidth="280">
                   <TextBlock Classes="muted" Text="{x:Static res:Strings.EventKindName}" />
                   <ComboBox Name="KindBox" Classes="tool" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" DisplayMemberBinding="{Binding Name}" AutomationProperties.Name="{x:Static res:Strings.EventKindName}" />

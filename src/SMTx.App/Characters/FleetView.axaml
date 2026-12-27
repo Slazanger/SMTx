@@ -1,19 +1,48 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<events:EventPanelView xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:SMTx.App"
              xmlns:chars="using:SMTx.App.Characters"
+             xmlns:events="using:SMTx.App.Events"
              xmlns:world="using:SMTx.App.World"
              xmlns:panels="using:SMTx.App.Panels"
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.Characters.FleetView"
              x:DataType="chars:FleetViewModel">
-  <ScrollViewer>
-    <StackPanel Margin="8" Spacing="8">
-      <DockPanel>
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="toolbar">
+      <DockPanel HorizontalSpacing="6">
         <panels:OptionsButton DockPanel.Dock="Right" VerticalAlignment="Top" Command="{Binding OpenOptionsCommand}" />
-        <TextBlock Name="NewsText" Text="{Binding News}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <TextBlock Name="NewsText" Classes="secondary small" Margin="4,0" Text="{Binding News}" TextWrapping="Wrap" VerticalAlignment="Center" />
       </DockPanel>
-      <Button Command="{Binding OpenCharactersCommand}" IsVisible="{Binding NeedsSignIn}"><TextBlock Text="{x:Static res:Strings.ManageCharacters}" TextWrapping="Wrap" /></Button>
-      <world:RowList Name="MemberList" Items="{Binding Items}" />
-    </StackPanel>
-  </ScrollViewer>
-</UserControl>
+    </Border>
+    <Button DockPanel.Dock="Top" Classes="action" Margin="8" Command="{Binding OpenCharactersCommand}" IsVisible="{Binding NeedsSignIn}"><TextBlock Text="{x:Static res:Strings.ManageCharacters}" TextWrapping="Wrap" /></Button>
+    <ScrollViewer>
+      <ItemsControl Name="MemberList" ItemsSource="{Binding Items}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="world:Row">
+            <Button Classes="row" Command="{Binding Show}">
+              <Border Classes="edge" BorderBrush="{Binding Colour, Converter={x:Static app:Converters.Brush}}">
+                <Panel>
+                  <!-- Who, in what and where: columns where there is room, otherwise below each other -->
+                  <Grid Classes="roomy" ColumnDefinitions="3*,2*,4*" ColumnSpacing="8">
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Classes="small" Text="{Binding Side}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Classes="secondary small" Text="{Binding Text}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                  </Grid>
+                  <StackPanel Classes="only-narrow">
+                    <WrapPanel ItemSpacing="8">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Classes="small" Text="{Binding Side}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    </WrapPanel>
+                    <TextBlock Classes="secondary small" Text="{Binding Text}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Panel>
+              </Border>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+  </DockPanel>
+</events:EventPanelView>

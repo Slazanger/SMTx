@@ -2622,9 +2622,6 @@
   <data name="WorkspaceIntelHint" xml:space="preserve">
     <value>报告、威胁和角色位置</value>
   </data>
-  <data name="WorkspaceSovereigntyHint" xml:space="preserve">
-    <value>归属、ADM、计时和战役</value>
-  </data>
   <data name="WorkspaceTravelHint" xml:space="preserve">
     <value>路线、跳跃连接和危险</value>
   </data>
@@ -3305,5 +3302,143 @@
   </data>
   <data name="OwnersInView" xml:space="preserve">
     <value>当前可见的所有者</value>
+  </data>
+  <data name="WorkspaceStrategic" xml:space="preserve">
+    <value>战略</value>
+  </data>
+  <data name="WorkspaceStrategicHint" xml:space="preserve">
+    <value>星域、归属、计时和冲突</value>
+  </data>
+  <data name="WorkspaceManage" xml:space="preserve">
+    <value>保存和管理工作区</value>
+  </data>
+  <data name="WorkspaceSaveIn" xml:space="preserve">
+    <value>将更改保存到“{0}”</value>
+  </data>
+  <data name="WorkspaceSaveAs" xml:space="preserve">
+    <value>另存为新工作区</value>
+  </data>
+  <data name="WorkspaceRename" xml:space="preserve">
+    <value>重命名</value>
+  </data>
+  <data name="WorkspaceEdit" xml:space="preserve">
+    <value>编辑工作区</value>
+  </data>
+  <data name="WorkspaceNameHint" xml:space="preserve">
+    <value>工作区名称</value>
+  </data>
+  <data name="SourceLogsShort" xml:space="preserve">
+    <value>EVE 日志</value>
+  </data>
+  <data name="SourceEsiShort" xml:space="preserve">
+    <value>ESI</value>
+  </data>
+  <data name="SourceWormholesShort" xml:space="preserve">
+    <value>虫洞</value>
+  </data>
+  <data name="SourceInsurgenciesShort" xml:space="preserve">
+    <value>叛乱</value>
+  </data>
+  <data name="SourceCharactersShort" xml:space="preserve">
+    <value>角色</value>
+  </data>
+  <data name="SourceCharactersStale" xml:space="preserve">
+    <value>角色：{0} 个已过期</value>
+  </data>
+  <data name="SourceStateUpdating" xml:space="preserve">
+    <value>连接中</value>
+  </data>
+  <data name="SourcesTitle" xml:space="preserve">
+    <value>数据来源</value>
+  </data>
+  <data name="SourcesFine" xml:space="preserve">
+    <value>全部最新</value>
+  </data>
+  <data name="SourcesTrouble" xml:space="preserve">
+    <value>问题：{0}</value>
+  </data>
+  <data name="CharacterMenu" xml:space="preserve">
+    <value>切换、跟随和管理角色</value>
+  </data>
+  <data name="MoreMapTools" xml:space="preserve">
+    <value>更多地图工具</value>
+  </data>
+  <data name="MapPreferences" xml:space="preserve">
+    <value>地图首选项</value>
+  </data>
+  <data name="LayerSettings" xml:space="preserve">
+    <value>此工作区的图层</value>
+  </data>
+  <data name="ThemeGraphite" xml:space="preserve">
+    <value>石墨</value>
+  </data>
+  <data name="ThemeMidnight" xml:space="preserve">
+    <value>午夜</value>
+  </data>
+  <data name="ThemeAsh" xml:space="preserve">
+    <value>灰烬</value>
+  </data>
+  <data name="ThemeCarbon" xml:space="preserve">
+    <value>碳黑</value>
+  </data>
+  <data name="ThemeSlate" xml:space="preserve">
+    <value>板岩</value>
+  </data>
+  <data name="ThemeLightGrey" xml:space="preserve">
+    <value>浅灰</value>
+  </data>
+  <data name="AppearanceSection" xml:space="preserve">
+    <value>外观</value>
+  </data>
+  <data name="AppearanceTheme" xml:space="preserve">
+    <value>应用主题</value>
+  </data>
+  <data name="AppearancePreview" xml:space="preserve">
+    <value>预览</value>
+  </data>
+  <data name="AppearanceMapHint" xml:space="preserve">
+    <value>安全等级、声望、主权等信息的颜色在所有主题中保持不变。</value>
+  </data>
+  <data name="NodeBrightness" xml:space="preserve">
+    <value>星系亮度：{0}</value>
+  </data>
+  <data name="ConnectionBrightness" xml:space="preserve">
+    <value>连接亮度：{0}</value>
+  </data>
+  <data name="BrightnessHint" xml:space="preserve">
+    <value>路线、跳桥和选中的星系始终保持完整亮度。</value>
+  </data>
+  <data name="DensitySection" xml:space="preserve">
+    <value>界面密度</value>
+  </data>
+  <data name="DensityCompact" xml:space="preserve">
+    <value>紧凑</value>
+  </data>
+  <data name="DensityCompactHint" xml:space="preserve">
+    <value>行高和间距较小，尽可能显示更多内容</value>
+  </data>
+  <data name="DensityComfortable" xml:space="preserve">
+    <value>舒适</value>
+  </data>
+  <data name="DensityComfortableHint" xml:space="preserve">
+    <value>间距与信息量的平衡</value>
+  </data>
+  <data name="DensityTouch" xml:space="preserve">
+    <value>触控</value>
+  </data>
+  <data name="DensityTouchHint" xml:space="preserve">
+    <value>适合手指操作的大按钮和大行</value>
+  </data>
+  <data name="AccessibilitySection" xml:space="preserve">
+    <value>辅助功能</value>
+  </data>
+  <data name="ReduceMotion" xml:space="preserve">
+    <value>减少动画：地图不会平滑移动，路线上也没有流动效果</value>
+  </data>
+  <data name="StrongFocus" xml:space="preserve">
+    <value>用醒目的边框标出键盘焦点</value>
+  </data>
+  <data name="SchemeFollows" xml:space="preserve">
+    <value>跟随应用</value>
   </data>
 </root>

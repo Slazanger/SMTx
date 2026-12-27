@@ -40,7 +40,7 @@
     </DataTemplate>
 
     <!-- One menu for all regions: the one that it opens on gets selected first. -->
-    <MenuFlyout x:Key="RegionMenu" Placement="Pointer" FlyoutPresenterClasses="graphite">
+    <MenuFlyout x:Key="RegionMenu" Placement="Pointer" FlyoutPresenterClasses="themed">
       <MenuItem Classes="heading" IsEnabled="False" Header="{Binding Selected.Name, FallbackValue=''}" />
       <MenuItem Header="{x:Static res:Strings.OpenRegionMap}" Icon="{x:Static panels:Icons.Locate}" Command="{Binding OpenSelectedCommand}" />
       <MenuItem Header="{x:Static res:Strings.ShowOnlyRegion}" Icon="{x:Static panels:Icons.Fit}" Command="{Binding ShowOnlyCommand}" />
@@ -59,16 +59,16 @@
       <Setter Property="Width" Value="{x:Static regions:RegionsView.NodeWidth}" />
       <Setter Property="Height" Value="{x:Static regions:RegionsView.NodeHeight}" />
       <Setter Property="Padding" Value="0" />
-      <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
-      <Setter Property="Foreground" Value="{DynamicResource GraphiteText}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBorder}" />
+      <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
+      <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DefaultBorder}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="Template">
         <ControlTemplate>
           <Panel>
             <!-- So that lines end at the box, also while it is dimmed -->
-            <Border Background="{DynamicResource GraphiteBackground}" CornerRadius="{TemplateBinding CornerRadius}" />
+            <Border Background="{DynamicResource WindowBackground}" CornerRadius="{TemplateBinding CornerRadius}" />
             <Border Name="Body" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" ClipToBounds="True">
               <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
             </Border>
@@ -76,31 +76,31 @@
         </ControlTemplate>
       </Setter>
     </Style>
-    <Style Selector="Button.region.near"><Setter Property="BorderBrush" Value="{DynamicResource GraphiteAccent}" /></Style>
+    <Style Selector="Button.region.near"><Setter Property="BorderBrush" Value="{DynamicResource AccentPrimary}" /></Style>
     <Style Selector="Button.region.linked">
-      <Setter Property="Background" Value="{DynamicResource GraphiteElevated}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSecondaryText}" />
+      <Setter Property="Background" Value="{DynamicResource ElevatedSurface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SecondaryText}" />
     </Style>
     <Style Selector="Button.region:pointerover, Button.region:focus-visible">
-      <Setter Property="Background" Value="{DynamicResource GraphiteHover}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource GraphiteSecondaryText}" />
+      <Setter Property="Background" Value="{DynamicResource ControlHover}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource SecondaryText}" />
     </Style>
     <Style Selector="Button.region.selected">
-      <Setter Property="Background" Value="{DynamicResource GraphiteSelected}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource GraphiteAccent}" />
+      <Setter Property="Background" Value="{DynamicResource ControlSelected}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentPrimary}" />
       <Setter Property="BorderThickness" Value="2.5" />
     </Style>
     <Style Selector="Button.region.dim /template/ Border#Body"><Setter Property="Opacity" Value="0.6" /></Style>
     <Style Selector="regions|RegionsView.focus Button.region.dim /template/ Border#Body"><Setter Property="Opacity" Value="0.3" /></Style>
 
     <Style Selector="Line.link">
-      <Setter Property="Stroke" Value="{DynamicResource GraphiteMutedText}" />
+      <Setter Property="Stroke" Value="{DynamicResource MutedText}" />
       <Setter Property="StrokeThickness" Value="1.5" />
       <Setter Property="Opacity" Value="0.5" />
     </Style>
     <Style Selector="Line.link.dim"><Setter Property="Opacity" Value="0.15" /></Style>
     <Style Selector="Line.link.near">
-      <Setter Property="Stroke" Value="{DynamicResource GraphiteAccent}" />
+      <Setter Property="Stroke" Value="{DynamicResource AccentPrimary}" />
       <Setter Property="StrokeThickness" Value="2" />
       <Setter Property="Opacity" Value="0.7" />
     </Style>
@@ -113,21 +113,21 @@
       <Setter Property="ZIndex" Value="1" />
     </Style>
     <Style Selector="Line.link.linked">
-      <Setter Property="Stroke" Value="{DynamicResource GraphiteSecondaryText}" />
+      <Setter Property="Stroke" Value="{DynamicResource SecondaryText}" />
       <Setter Property="StrokeThickness" Value="2.5" />
       <Setter Property="Opacity" Value="1" />
       <Setter Property="ZIndex" Value="2" />
     </Style>
     <Style Selector="Line.link.selected">
-      <Setter Property="Stroke" Value="{DynamicResource GraphiteAccent}" />
+      <Setter Property="Stroke" Value="{DynamicResource AccentPrimary}" />
       <Setter Property="StrokeThickness" Value="3.5" />
       <Setter Property="Opacity" Value="1" />
       <Setter Property="ZIndex" Value="3" />
     </Style>
 
     <Style Selector="Border.card">
-      <Setter Property="Background" Value="{DynamicResource GraphiteElevated}" />
-      <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBorder}" />
+      <Setter Property="Background" Value="{DynamicResource ElevatedSurface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource DefaultBorder}" />
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="4" />
       <Setter Property="Padding" Value="10,8" />
@@ -151,7 +151,7 @@
           <Button Name="FindButton" Classes="tool" ToolTip.Tip="{x:Static res:Strings.FindRegion}" AutomationProperties.Name="{x:Static res:Strings.FindRegion}">
             <PathIcon Data="{Binding Source={x:Static panels:Icons.Search}, Converter={x:Static app:Converters.Icon}}" />
             <Button.Flyout>
-              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite" Opened="OnFindOpened">
+              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="themed" Opened="OnFindOpened">
                 <StackPanel Name="FindFields" Width="240" Spacing="4">
                   <TextBox Name="FindBox" Text="{Binding SearchText}" PlaceholderText="{x:Static res:Strings.FindRegion}" AutomationProperties.Name="{x:Static res:Strings.FindRegion}">
                     <TextBox.KeyBindings><KeyBinding Gesture="Enter" Command="{Binding PickCommand}" /></TextBox.KeyBindings>
@@ -178,7 +178,7 @@
           </ToggleButton>
           <panels:OptionsButton x:Name="OptionsButton" Classes="tool">
             <Button.Flyout>
-              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="themed">
                 <StackPanel Name="OptionFields" Spacing="6" MaxWidth="280">
                   <CheckBox IsChecked="{Binding ClickOpens}"><TextBlock Text="{x:Static res:Strings.RegionsClickOpens}" TextWrapping="Wrap" /></CheckBox>
                   <CheckBox IsChecked="{Binding HighlightsLinks}"><TextBlock Text="{x:Static res:Strings.HighlightConnections}" TextWrapping="Wrap" /></CheckBox>
@@ -227,7 +227,7 @@
               </Viewbox>
             </Panel>
           </ScrollViewer>
-          <Border Name="SelectedCard" Classes="card" Background="{DynamicResource GraphitePanel}" Margin="10,10,18,18" IsVisible="{Binding Card, Converter={x:Static ObjectConverters.IsNotNull}}">
+          <Border Name="SelectedCard" Classes="card" Background="{DynamicResource PanelBackground}" Margin="10,10,18,18" IsVisible="{Binding Card, Converter={x:Static ObjectConverters.IsNotNull}}">
             <StackPanel Spacing="6">
               <DockPanel HorizontalSpacing="6">
                 <Button Name="ClearButton" DockPanel.Dock="Right" Classes="tool in-row" VerticalAlignment="Top" Command="{Binding ClearSelectionCommand}" ToolTip.Tip="{x:Static res:Strings.ClearSelection}" AutomationProperties.Name="{x:Static res:Strings.ClearSelection}">
@@ -249,7 +249,7 @@
           </Canvas>
         </Panel>
       </DockPanel>
-      <GridSplitter Name="Splitter" Background="{DynamicResource GraphiteBorder}" IsVisible="{Binding ShowsInspector}" />
+      <GridSplitter Name="Splitter" Background="{DynamicResource DefaultBorder}" IsVisible="{Binding ShowsInspector}" />
       <regions:RegionInspectorView x:Name="InspectorSide" DataContext="{Binding Inspector}" IsVisible="{Binding #Splitter.IsVisible}" />
     </Grid>
   </DockPanel>

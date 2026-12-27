@@ -2622,9 +2622,6 @@
   <data name="WorkspaceIntelHint" xml:space="preserve">
     <value>Informes, amenazas y dónde están tus personajes</value>
   </data>
-  <data name="WorkspaceSovereigntyHint" xml:space="preserve">
-    <value>Propietarios, ADM, temporizadores y campañas</value>
-  </data>
   <data name="WorkspaceTravelHint" xml:space="preserve">
     <value>Rutas, conexiones de salto y peligros</value>
   </data>
@@ -3305,5 +3302,143 @@
   </data>
   <data name="OwnersInView" xml:space="preserve">
     <value>Propietarios visibles</value>
+  </data>
+  <data name="WorkspaceStrategic" xml:space="preserve">
+    <value>Estrategia</value>
+  </data>
+  <data name="WorkspaceStrategicHint" xml:space="preserve">
+    <value>Regiones, propietarios, temporizadores y conflictos</value>
+  </data>
+  <data name="WorkspaceManage" xml:space="preserve">
+    <value>Guardar y gestionar espacios de trabajo</value>
+  </data>
+  <data name="WorkspaceSaveIn" xml:space="preserve">
+    <value>Guardar los cambios en «{0}»</value>
+  </data>
+  <data name="WorkspaceSaveAs" xml:space="preserve">
+    <value>Guardar como nuevo</value>
+  </data>
+  <data name="WorkspaceRename" xml:space="preserve">
+    <value>Cambiar nombre</value>
+  </data>
+  <data name="WorkspaceEdit" xml:space="preserve">
+    <value>Editar espacios de trabajo</value>
+  </data>
+  <data name="WorkspaceNameHint" xml:space="preserve">
+    <value>Nombre del espacio de trabajo</value>
+  </data>
+  <data name="SourceLogsShort" xml:space="preserve">
+    <value>Registros de EVE</value>
+  </data>
+  <data name="SourceEsiShort" xml:space="preserve">
+    <value>ESI</value>
+  </data>
+  <data name="SourceWormholesShort" xml:space="preserve">
+    <value>Agujeros de gusano</value>
+  </data>
+  <data name="SourceInsurgenciesShort" xml:space="preserve">
+    <value>Insurgencias</value>
+  </data>
+  <data name="SourceCharactersShort" xml:space="preserve">
+    <value>Personajes</value>
+  </data>
+  <data name="SourceCharactersStale" xml:space="preserve">
+    <value>Personajes: {0} sin actualizar</value>
+  </data>
+  <data name="SourceStateUpdating" xml:space="preserve">
+    <value>conectando</value>
+  </data>
+  <data name="SourcesTitle" xml:space="preserve">
+    <value>Fuentes de datos</value>
+  </data>
+  <data name="SourcesFine" xml:space="preserve">
+    <value>Todo al día</value>
+  </data>
+  <data name="SourcesTrouble" xml:space="preserve">
+    <value>Problemas: {0}</value>
+  </data>
+  <data name="CharacterMenu" xml:space="preserve">
+    <value>Cambiar, seguir y gestionar personajes</value>
+  </data>
+  <data name="MoreMapTools" xml:space="preserve">
+    <value>Más herramientas del mapa</value>
+  </data>
+  <data name="MapPreferences" xml:space="preserve">
+    <value>Preferencias del mapa</value>
+  </data>
+  <data name="LayerSettings" xml:space="preserve">
+    <value>Capas de este espacio de trabajo</value>
+  </data>
+  <data name="ThemeGraphite" xml:space="preserve">
+    <value>Grafito</value>
+  </data>
+  <data name="ThemeMidnight" xml:space="preserve">
+    <value>Medianoche</value>
+  </data>
+  <data name="ThemeAsh" xml:space="preserve">
+    <value>Ceniza</value>
+  </data>
+  <data name="ThemeCarbon" xml:space="preserve">
+    <value>Carbono</value>
+  </data>
+  <data name="ThemeSlate" xml:space="preserve">
+    <value>Pizarra</value>
+  </data>
+  <data name="ThemeLightGrey" xml:space="preserve">
+    <value>Gris claro</value>
+  </data>
+  <data name="AppearanceSection" xml:space="preserve">
+    <value>Apariencia</value>
+  </data>
+  <data name="AppearanceTheme" xml:space="preserve">
+    <value>Tema de la aplicación</value>
+  </data>
+  <data name="AppearancePreview" xml:space="preserve">
+    <value>Vista previa</value>
+  </data>
+  <data name="AppearanceMapHint" xml:space="preserve">
+    <value>La seguridad, las posiciones, la soberanía y otros datos conservan sus colores en todos los temas.</value>
+  </data>
+  <data name="NodeBrightness" xml:space="preserve">
+    <value>Brillo de los sistemas: {0}</value>
+  </data>
+  <data name="ConnectionBrightness" xml:space="preserve">
+    <value>Brillo de las conexiones: {0}</value>
+  </data>
+  <data name="BrightnessHint" xml:space="preserve">
+    <value>Las rutas, los puentes y los sistemas seleccionados mantienen siempre toda su intensidad.</value>
+  </data>
+  <data name="DensitySection" xml:space="preserve">
+    <value>Densidad</value>
+  </data>
+  <data name="DensityCompact" xml:space="preserve">
+    <value>Compacta</value>
+  </data>
+  <data name="DensityCompactHint" xml:space="preserve">
+    <value>Filas bajas y poco espacio, para ver lo máximo posible</value>
+  </data>
+  <data name="DensityComfortable" xml:space="preserve">
+    <value>Cómoda</value>
+  </data>
+  <data name="DensityComfortableHint" xml:space="preserve">
+    <value>Un equilibrio entre espacio y visión general</value>
+  </data>
+  <data name="DensityTouch" xml:space="preserve">
+    <value>Táctil</value>
+  </data>
+  <data name="DensityTouchHint" xml:space="preserve">
+    <value>Botones y filas grandes para los dedos</value>
+  </data>
+  <data name="AccessibilitySection" xml:space="preserve">
+    <value>Accesibilidad</value>
+  </data>
+  <data name="ReduceMotion" xml:space="preserve">
+    <value>Menos movimiento: el mapa no se desliza y nada recorre las rutas</value>
+  </data>
+  <data name="StrongFocus" xml:space="preserve">
+    <value>Marco marcado alrededor de lo que tiene el foco del teclado</value>
+  </data>
+  <data name="SchemeFollows" xml:space="preserve">
+    <value>Como la aplicación</value>
   </data>
 </root>

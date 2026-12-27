@@ -12,6 +12,7 @@ public sealed class OptionsButton : Button
     {
         Content = new PathIcon { Data = Geometry.Parse(Icons.Preferences), Width = 14, Height = 14 };
         Background = Brushes.Transparent;
+        BorderThickness = new(0);
         ToolTip.SetTip(this, Strings.Options);
         AutomationProperties.SetName(this, Strings.Options);
     }

@@ -17,7 +17,7 @@
       </WrapPanel>
     </DataTemplate>
   </UserControl.Resources>
-  <Panel Background="{DynamicResource GraphiteBackground}">
+  <Panel Background="{DynamicResource WindowBackground}">
     <TextBlock Classes="secondary" Margin="12" Text="{x:Static res:Strings.SelectRegionHint}" TextWrapping="Wrap" IsVisible="{Binding !HasRegion}" />
     <DockPanel IsVisible="{Binding HasRegion}">
       <Border DockPanel.Dock="Top" Classes="toolbar" Padding="12,6,6,6">
@@ -121,7 +121,7 @@
             <TextBlock Classes="secondary" Margin="12,6" Text="{Binding NoOwners}" TextWrapping="Wrap" IsVisible="{Binding NoOwners, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <TextBlock Classes="secondary" Margin="12,6" Text="{Binding HeldText}" TextWrapping="Wrap" IsVisible="{Binding HeldText, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <TextBlock Classes="muted" Margin="12,6" Text="{Binding Whose}" TextWrapping="Wrap" IsVisible="{Binding Whose, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <world:OwnershipBar Height="10" Margin="12,4,12,8" Background="{DynamicResource GraphiteElevated}" Items="{Binding Owners}" AutomationProperties.Name="{Binding HeldText}" IsVisible="{Binding !!Owners.Count}" />
+            <world:OwnershipBar Height="10" Margin="12,4,12,8" Background="{DynamicResource ElevatedSurface}" Items="{Binding Owners}" AutomationProperties.Name="{Binding HeldText}" IsVisible="{Binding !!Owners.Count}" />
           </StackPanel>
           <Panel DockPanel.Dock="Bottom"><TextBlock Classes="muted" Margin="12,6" Text="{Binding Unclaimed}" TextWrapping="Wrap" IsVisible="{Binding Unclaimed, Converter={x:Static ObjectConverters.IsNotNull}}" /></Panel>
           <world:OwnerTable Name="OwnerTable" Items="{Binding Owners}" IsVisible="{Binding !!Owners.Count}" />

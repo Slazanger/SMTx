@@ -236,7 +236,7 @@ public sealed partial class RegionsView : EventPanelView
         edge.Bind(Border.BackgroundProperty, CompiledBinding.Create((RegionItem i) => i.Edge, item, converter: Converters.Brush));
 
         var here = new PathIcon { Data = Converters.Shape(Icons.Locate), Width = 12, Height = 12, Margin = new Thickness(4, 0, 0, 0) };
-        here[!ForegroundProperty] = new DynamicResourceExtension("GraphiteAccent");
+        here[!ForegroundProperty] = new DynamicResourceExtension("AccentPrimary");
         here.Bind(IsVisibleProperty, CompiledBinding.Create((RegionItem i) => i.IsCurrent, item));
         DockPanel.SetDock(here, Avalonia.Controls.Dock.Right);
         var name = new DockPanel { Children = { here, new TextBlock { Text = item.Name, FontSize = NameSize, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis } } };
@@ -258,7 +258,7 @@ public sealed partial class RegionsView : EventPanelView
         bar.Bind(WidthProperty, CompiledBinding.Create((RegionItem i) => i.Share, item, converter: BarLength));
         var track = new Border { Child = bar, Height = BarHeight, Margin = new Thickness(edge.Width, 0, 0, 0), VerticalAlignment = VerticalAlignment.Bottom };
         track.Classes.Add("bar");
-        track[!Border.BackgroundProperty] = new DynamicResourceExtension("GraphiteBorder");
+        track[!Border.BackgroundProperty] = new DynamicResourceExtension("DefaultBorder");
         track.Bind(IsVisibleProperty, CompiledBinding.Create((RegionItem i) => i.Share, item, converter: Avalonia.Data.Converters.ObjectConverters.IsNotNull));
         texts.Bind(MarginProperty, CompiledBinding.Create((RegionItem i) => i.Share, item, converter: TextMargin));
         return new Grid { Children = { edge, track, texts } };
@@ -268,7 +268,7 @@ public sealed partial class RegionsView : EventPanelView
     private static TextBlock Small(CompiledBinding text)
     {
         var block = new TextBlock { FontSize = DetailSize, LineHeight = 15, TextTrimming = TextTrimming.CharacterEllipsis };
-        block[!ForegroundProperty] = new DynamicResourceExtension("GraphiteSecondaryText");
+        block[!ForegroundProperty] = new DynamicResourceExtension("SecondaryText");
         block.Bind(TextBlock.TextProperty, text);
         return block;
     }

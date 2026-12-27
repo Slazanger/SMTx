@@ -1,5 +1,9 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
+using Avalonia.Interactivity;
+using Avalonia.LogicalTree;
+using Avalonia.Threading;
 
 namespace SMTx.App.Shell;
 
@@ -12,6 +16,15 @@ public sealed partial class ShellView : UserControl
 
     /// <summary>Remembers where every panel is.</summary>
     public void SaveLayout() => Layout.Save();
+
+    // Whatever a button in a flyout does, the flyout is done. Its command runs after this, and needs the data that goes with the flyout.
+    private void OnPicked(object? sender, RoutedEventArgs e)
+    {
+        if (e.Source is Button and not ToggleButton && (sender as Control)?.FindLogicalAncestorOfType<Popup>() is { } popup)
+        {
+            Dispatcher.UIThread.Post(() => popup.IsOpen = false);
+        }
+    }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {

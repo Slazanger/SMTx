@@ -45,6 +45,8 @@ public sealed record DesktopSettings(bool OnTop = false, bool MinimiseToTray = f
 /// <param name="OwnWorkspace">The player's own while another is in use. Null while it is in use itself.</param>
 /// <param name="ShowsOwnerKey">The key of owners is open on every map that has one.</param>
 /// <param name="Workspaces">Those that the player added, and those of the app that they changed.</param>
+/// <param name="WorkspaceBefore">The ID of the one that the player's own was made from by changing something.</param>
+/// <param name="LeftWorkspaces">By ID: how wide the panels were, and which were in front, when the player went to another one.</param>
 public sealed record AppSettings(
     int Version = AppSettings.CurrentVersion,
     string? Language = null,
@@ -82,12 +84,19 @@ public sealed record AppSettings(
     RegionsSettings? Regions = null,
     CharacterWindowSettings? CharacterWindow = null,
     GameLogSettings? GameLog = null,
-    bool ShowsOwnerKey = true)
+    bool ShowsOwnerKey = true,
+    string? WorkspaceBefore = null,
+    IReadOnlyDictionary<string, LeftWorkspace>? LeftWorkspaces = null,
+    AppearanceSettings? Appearance = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
-    public const int CurrentVersion = 3;
+    public const int CurrentVersion = 4;
 
     public const float SmallestText = 0.8f, LargestText = 2;
+
+    /// <summary>How the app looks, also if nobody has chosen anything.</summary>
+    [JsonIgnore]
+    public AppearanceSettings Look => Appearance ?? new();
 
     [JsonIgnore]
     public MapOptions MapOptions => new(Markers, TrueSecurity, SimpleSecurity, ConstellationBorders);
@@ -104,7 +113,11 @@ public sealed record AppSettings(
         OwnWorkspace = Version <= 1 && OwnWorkspace is { } own ? own with { ConstellationBorders = false } : OwnWorkspace,
 
         // Up to version 2 the same went for more than three security colours.
-        SimpleSecurity = true,
+        SimpleSecurity = Version <= 2 || SimpleSecurity,
+
+        // Up to version 3 the app was light or dark because the map was. It still looks the same, but the two can be chosen apart now.
+        Appearance = Appearance ?? new(Theme: ColourSchemes.IsLight(ColourSchemes.Current(this).Theme) ? "light-grey" : "graphite"),
+        Scheme = Scheme is "dark" or "light" ? ColourSchemes.Default : Scheme,
     };
 
     public AppSettings WithMap(string id, SavedMap map) => this with

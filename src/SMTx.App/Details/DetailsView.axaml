@@ -60,7 +60,7 @@
           <StackPanel Spacing="4">
             <WrapPanel ItemSpacing="8">
               <SelectableTextBlock Name="SystemName" Text="{Binding Name}" FontWeight="SemiBold" Classes="large" TextWrapping="Wrap" />
-              <SelectableTextBlock Text="{Binding OtherName}" Foreground="{DynamicResource GraphiteSecondaryText}" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding OtherName, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <SelectableTextBlock Text="{Binding OtherName}" Foreground="{DynamicResource SecondaryText}" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding OtherName, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </WrapPanel>
             <WrapPanel ItemSpacing="8" LineSpacing="2">
               <Border Name="SecurityBadge" Classes="security" Background="{Binding SecurityColour, Converter={x:Static app:Converters.Brush}}" ToolTip.Tip="{Binding SecurityName}">
@@ -82,7 +82,7 @@
           <Button Name="MoreButton" DockPanel.Dock="Right" Classes="tool" VerticalAlignment="Top" ToolTip.Tip="{x:Static res:Strings.MoreActions}" AutomationProperties.Name="{x:Static res:Strings.MoreActions}">
             <PathIcon Data="{Binding Source={x:Static panels:Icons.More}, Converter={x:Static app:Converters.Icon}}" />
             <Button.Flyout>
-              <MenuFlyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+              <MenuFlyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="themed">
                 <MenuItem Header="{x:Static res:Strings.ShowOnMap}" Command="{Binding Actions.ShowOnMapCommand}" />
                 <MenuItem Header="{x:Static res:Strings.ShowConstellation}" Command="{Binding Actions.ShowConstellationCommand}" />
                 <MenuItem Header="{x:Static res:Strings.ShowRegion}" Command="{Binding Actions.ShowRegionCommand}" />

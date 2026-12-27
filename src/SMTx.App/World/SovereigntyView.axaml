@@ -43,7 +43,7 @@
                   <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.TabOwnership}" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
               </Border>
-              <world:OwnershipBar Name="OwnershipBar" Height="10" Margin="12,8" Background="{DynamicResource GraphiteElevated}" Items="{Binding Owners}" ToolTip.Tip="{Binding HeldText}" AutomationProperties.Name="{Binding HeldText}" />
+              <world:OwnershipBar Name="OwnershipBar" Height="10" Margin="12,8" Background="{DynamicResource ElevatedSurface}" Items="{Binding Owners}" ToolTip.Tip="{Binding HeldText}" AutomationProperties.Name="{Binding HeldText}" />
               <world:OwnerTable Name="TopOwnerTable" Classes="brief" Items="{Binding TopOwners}" SelectedOwner="{Binding SelectedTopOwner}" />
             </StackPanel>
             <TextBlock Classes="muted" Margin="12,6" Text="{Binding Unclaimed}" TextWrapping="Wrap" IsVisible="{Binding Unclaimed, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -71,7 +71,7 @@
             <Button Name="OwnerFilterButton" DockPanel.Dock="Right" Classes="tool" Classes.active="{Binding HasOwnerFilter}" IsVisible="{Binding HasStandings}" ToolTip.Tip="{x:Static res:Strings.MoreFilters}" AutomationProperties.Name="{x:Static res:Strings.MoreFilters}">
               <PathIcon Data="{Binding Source={x:Static panels:Icons.Filter}, Converter={x:Static app:Converters.Icon}}" />
               <Button.Flyout>
-                <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+                <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="themed">
                   <StackPanel Spacing="6" MaxWidth="280">
                     <TextBlock Classes="muted" Text="{x:Static res:Strings.GroundStandings}" />
                     <ComboBox Name="StandingBox" Classes="tool" ItemsSource="{Binding StandingChoices}" SelectedItem="{Binding OnlyStanding}" AutomationProperties.Name="{x:Static res:Strings.GroundStandings}" />
@@ -98,7 +98,7 @@
           <Button Name="FilterButton" DockPanel.Dock="Right" Classes="tool" Classes.active="{Binding HasFilters}" ToolTip.Tip="{x:Static res:Strings.MoreFilters}" AutomationProperties.Name="{x:Static res:Strings.MoreFilters}">
             <PathIcon Data="{Binding Source={x:Static panels:Icons.Filter}, Converter={x:Static app:Converters.Icon}}" />
             <Button.Flyout>
-              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="themed">
                 <StackPanel Name="FilterFields" Spacing="6" MaxWidth="280">
                   <TextBlock Classes="muted" Text="{x:Static res:Strings.Region}" />
                   <ComboBox Name="RegionBox" Classes="tool" ItemsSource="{Binding Regions}" SelectedItem="{Binding Region}" AutomationProperties.Name="{x:Static res:Strings.Region}" />

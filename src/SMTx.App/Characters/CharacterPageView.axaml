@@ -57,7 +57,7 @@
           <Button Name="MoreButton" DockPanel.Dock="Right" Classes="tool" VerticalAlignment="Top" ToolTip.Tip="{x:Static res:Strings.MoreActions}" AutomationProperties.Name="{x:Static res:Strings.MoreActions}">
             <PathIcon Data="{Binding Source={x:Static panels:Icons.More}, Converter={x:Static app:Converters.Icon}}" />
             <Button.Flyout>
-              <MenuFlyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+              <MenuFlyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="themed">
                 <MenuItem Name="DestinationItem" Header="{Binding DestinationText}" Command="{Binding SetDestinationCommand}" IsEnabled="{Binding HasSelectedSystem}" Icon="{x:Static panels:Icons.Destination}" />
                 <MenuItem Header="{Binding WaypointText}" Command="{Binding AddWaypointCommand}" IsEnabled="{Binding HasSelectedSystem}" Icon="{x:Static panels:Icons.Add}" />
                 <MenuItem Header="{x:Static res:Strings.ClearRoute}" Command="{Binding ClearRouteCommand}" IsEnabled="{Binding HasRoute}" Icon="{x:Static panels:Icons.Cross}" />
@@ -119,7 +119,7 @@
       </UniformGrid>
     </Border>
 
-    <Border Name="SummaryPart" DockPanel.Dock="Right" Width="250" BorderBrush="{DynamicResource GraphiteBorder}" BorderThickness="1,0,0,0">
+    <Border Name="SummaryPart" DockPanel.Dock="Right" Width="250" BorderBrush="{DynamicResource DefaultBorder}" BorderThickness="1,0,0,0">
       <ScrollViewer>
         <StackPanel>
             <Border Classes="section">
@@ -342,7 +342,7 @@
             <ItemsControl Name="PermissionList" ItemsSource="{Binding Permissions}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="chars:CharacterPermission">
-                  <Border Padding="12,6" BorderBrush="{DynamicResource GraphitePanel}" BorderThickness="0,0,0,1">
+                  <Border Padding="12,6" BorderBrush="{DynamicResource PanelBackground}" BorderThickness="0,0,0,1">
                     <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
                       <StackPanel>
                         <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />

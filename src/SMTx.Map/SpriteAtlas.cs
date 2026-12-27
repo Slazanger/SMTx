@@ -240,7 +240,7 @@ internal sealed class SpriteAtlas : IDisposable
                 AddText(text, geometry.RegionOf(i), TextStyle.CardDetail, theme.ExitText, theme.Background);
             }
 
-            var colour = MapTheme.Of(system.Security, geometry.Options);
+            var colour = theme.Body(MapTheme.Of(system.Security, geometry.Options));
             AddText(text, system.Name.In(text.Language), TextStyle.SystemName, theme.SystemName, theme.Background);
             AddText(text, system.Security.ToShortText(), TextStyle.Value, MapTheme.TextOn(colour), null);
         }

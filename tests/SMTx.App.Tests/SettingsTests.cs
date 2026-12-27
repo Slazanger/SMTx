@@ -141,6 +141,37 @@ public sealed class SettingsTests : IDisposable
         Assert.Equal(MapTheme.Dark, ColourSchemes.Current(settings with { Scheme = "gone" }).Theme);
     }
 
+    [Theory]
+    [InlineData("dark", "graphite", "app")]
+    [InlineData("light", "light-grey", "app")]
+    [InlineData("classic", "graphite", "classic")]
+    [InlineData("gone", "graphite", "gone")]
+    public void An_app_that_was_light_because_of_its_map_stays_light(string scheme, string theme, string now)
+    {
+        Write($$"""{"version":3,"scheme":"{{scheme}}","simpleSecurity":false,"textSize":1.5}""");
+        using var settings = new SettingsService(_folder, TimeProvider.System);
+
+        Assert.Equal((theme, now), (AppThemes.Current(settings.Current).Id, settings.Current.Scheme));
+        Assert.Equal((1.5f, false), (settings.Current.TextSize, settings.Current.SimpleSecurity));
+    }
+
+    [Fact]
+    public void A_theme_is_remembered_and_one_that_is_not_known_is_graphite()
+    {
+        using (var settings = new SettingsService(_folder, TimeProvider.System))
+        {
+            Assert.Equal("graphite", AppThemes.Current(settings.Current).Id);
+            settings.Change(s => s with { Appearance = new("slate", InterfaceDensity.Touch, 0.8f, 0.5f, true, true), Workspace = "Hunt" });
+            settings.Save();
+        }
+
+        using var again = new SettingsService(_folder, TimeProvider.System);
+        Assert.Equal(new AppearanceSettings("slate", InterfaceDensity.Touch, 0.8f, 0.5f, true, true), again.Current.Look);
+        Assert.Equal("Hunt", again.Current.Workspace);
+        Assert.Equal("graphite", AppThemes.Current(again.Current with { Appearance = new("neon") }).Id);
+        Assert.Equal("graphite", AppThemes.Current(again.Current with { Appearance = new(null!) }).Id);
+    }
+
     [Fact]
     public void Text_size_goes_step_by_step_and_stops_at_the_ends()
     {

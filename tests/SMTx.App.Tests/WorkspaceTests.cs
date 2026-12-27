@@ -25,7 +25,7 @@ public sealed class WorkspaceTests
         map.PropertyChanged += (_, e) => told.Add(e.PropertyName);
         Assert.Equal(WorkspaceIds.Custom, app.Shell.Workspaces.Current.Id);
 
-        Pick(app, WorkspaceIds.Sovereignty);
+        Pick(app, WorkspaceIds.Strategic);
 
         Assert.Equal((LensKind.Sovereignty, GroundKind.Timers), (map.Lens.Value, map.Ground.Value));
         Assert.Contains(nameof(MapViewModel.Lens), told);
@@ -333,11 +333,59 @@ public sealed class WorkspaceTests
         Assert.Same(back, back.With("intel", isMain: false));
     }
 
+    [Fact]
+    public void The_bar_saves_changes_names_and_resets_without_the_options()
+    {
+        var app = new TestApp();
+        var bar = app.Shell.WorkspaceBar;
+        Assert.Equal([.. WorkspaceIds.Presets, WorkspaceIds.Custom], bar.Tabs.Select(tab => tab.Choice.Id));
+        Assert.Equal((false, false, false), (bar.CanSave, bar.CanReset, bar.CanRename));
+
+        bar.Tabs.Single(tab => tab.Choice.Id == WorkspaceIds.Hunt).Pick.Execute(null);
+        Assert.Equal(WorkspaceIds.Hunt, bar.Tabs.Single(tab => tab.IsCurrent).Choice.Id);
+        Assert.Equal((false, true, WorkspaceIds.Custom), (bar.CanSave, bar.CanReset, bar.Others.Single().Choice.Id));
+
+        // A change goes back into the workspace it was made in.
+        Choose(app, "map", LensKind.War);
+        Assert.Equal((WorkspaceIds.Custom, true, "Save changes in “Hunt”"), (app.Shell.Workspaces.Current.Id, bar.CanSave, bar.SaveText));
+        bar.SaveCommand.Execute(null);
+        Assert.Equal((WorkspaceIds.Hunt, true, false), (app.Shell.Workspaces.Current.Id, app.Shell.Workspaces.IsChanged(WorkspaceIds.Hunt), bar.CanSave));
+        bar.ResetCommand.Execute(null);
+        Assert.Equal((LensKind.Intel, false), (app.Panel<MapViewModel>("map").Lens.Value, app.Shell.Workspaces.IsChanged(WorkspaceIds.Hunt)));
+
+        Assert.False(bar.SaveAsCommand.CanExecute(null));
+        bar.Name = " Roams ";
+        bar.SaveAsCommand.Execute(null);
+        Assert.Equal(("Roams", "Roams", true), (app.Shell.Workspaces.Current.Name, bar.Name, bar.CanRename));
+        bar.Name = "Gangs";
+        bar.RenameCommand.Execute(null);
+        Assert.Equal("Gangs", bar.Tabs.Single(tab => tab.IsCurrent).Name);
+    }
+
+    [Fact]
+    public void A_preset_comes_back_with_the_sizes_and_tabs_it_was_left_with_until_it_is_reset()
+    {
+        var app = new TestApp();
+        Pick(app, WorkspaceIds.Hunt);
+        var usual = app.Settings.Current.Layout!;
+        var wider = usual with { Main = usual.Main with { Areas = [usual.Main.Areas![0] with { Share = 0.6, Front = "regions" }, usual.Main.Areas[1] with { Share = 0.4 }] } };
+        app.Settings.Change(s => s with { Layout = wider });
+        Assert.Equal(WorkspaceIds.Hunt, app.Shell.Workspaces.Current.Id);
+
+        Pick(app, WorkspaceIds.Travel);
+        Pick(app, WorkspaceIds.Hunt);
+        Assert.Equal((0.6, "regions"), (app.Settings.Current.Layout!.Main.Areas![0].Share, app.Settings.Current.Layout.Main.Areas![0].Front));
+
+        app.Shell.Workspaces.Reset(WorkspaceIds.Hunt);
+        Assert.Equal(usual.Main.Areas![0].Share, app.Settings.Current.Layout!.Main.Areas![0].Share);
+        Assert.DoesNotContain(WorkspaceIds.Hunt, app.Settings.Current.LeftWorkspaces!.Keys);
+    }
+
     [Theory]
     [InlineData(WorkspaceIds.Explore)]
     [InlineData(WorkspaceIds.Hunt)]
     [InlineData(WorkspaceIds.Intel)]
-    [InlineData(WorkspaceIds.Sovereignty)]
+    [InlineData(WorkspaceIds.Strategic)]
     [InlineData(WorkspaceIds.Travel)]
     public void Presets_only_name_panels_that_exist(string id)
     {

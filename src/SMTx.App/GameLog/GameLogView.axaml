@@ -83,7 +83,7 @@
       </StackPanel>
     </DataTemplate>
 
-    <MenuFlyout x:Key="EventMenu" FlyoutPresenterClasses="graphite">
+    <MenuFlyout x:Key="EventMenu" FlyoutPresenterClasses="themed">
       <MenuItem Header="{x:Static res:Strings.CopyMessage}" Icon="{x:Static panels:Icons.Copy}" Command="{Binding CopyCommand}" />
       <MenuItem Header="{x:Static res:Strings.CopyWithTime}" Icon="{x:Static panels:Icons.Clock}" Command="{Binding CopyWithTimeCommand}" />
       <Separator />
@@ -100,7 +100,7 @@
     <Style Selector="PathIcon.chevron">
       <Setter Property="Width" Value="10" />
       <Setter Property="Height" Value="10" />
-      <Setter Property="Foreground" Value="{DynamicResource GraphiteSecondaryText}" />
+      <Setter Property="Foreground" Value="{DynamicResource SecondaryText}" />
     </Style>
     <!-- It is styled as the TextBlock that it is -->
     <Style Selector="TextBlock.important"><Setter Property="FontWeight" Value="Bold" /></Style>
@@ -128,7 +128,7 @@
           <Button Name="FilterButton" Classes="tool not-wide" Classes.active="{Binding HasChoices}" ToolTip.Tip="{x:Static res:Strings.MoreFilters}" AutomationProperties.Name="{x:Static res:Strings.MoreFilters}">
             <PathIcon Data="{Binding Source={x:Static panels:Icons.Filter}, Converter={x:Static app:Converters.Icon}}" />
             <Button.Flyout>
-              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="themed">
                 <StackPanel Spacing="6" MaxWidth="280">
                   <TextBlock Classes="muted" Text="{x:Static res:Strings.PanelCharacters}" />
                   <ComboBox Classes="tool" ItemsSource="{Binding Characters}" SelectedItem="{Binding Character}" DisplayMemberBinding="{Binding Text}" AutomationProperties.Name="{x:Static res:Strings.PanelCharacters}" />
@@ -148,7 +148,7 @@
           <Button Name="OptionsButton" Classes="tool" ToolTip.Tip="{x:Static res:Strings.Options}" AutomationProperties.Name="{x:Static res:Strings.Options}">
             <PathIcon Data="{Binding Source={x:Static panels:Icons.Preferences}, Converter={x:Static app:Converters.Icon}}" />
             <Button.Flyout>
-              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+              <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="themed">
                 <StackPanel Spacing="6" MaxWidth="280">
                   <CheckBox Name="DetailedBox" IsChecked="{Binding Detailed}"><TextBlock Text="{x:Static res:Strings.LogDetailed}" TextWrapping="Wrap" /></CheckBox>
                   <CheckBox IsChecked="{Binding Group}"><TextBlock Text="{x:Static res:Strings.GroupRepeated}" TextWrapping="Wrap" /></CheckBox>
