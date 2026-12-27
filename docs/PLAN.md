@@ -29,7 +29,7 @@ privacy questions. It is not in this plan.
 ## Architecture
 
 ```
-SMTx.Desktop   (later: SMTx.Android, SMTx.iOS, SMTx.Browser)
+SMTx.Desktop, SMTx.Android   (later: SMTx.iOS, SMTx.Browser)
      |          entry points and platform services
 SMTx.App        Avalonia views, view models, settings
      |      \
@@ -131,6 +131,8 @@ Installers, updates, signing and notarisation, licence notices for the bundled l
 ### 8. Android, iOS and browser
 
 The two-pane and single-pane layouts, touch controls and companion features. The first task is the browser result from phase 0. Building for iOS needs a Mac.
+
+Begun: the layouts, touch and the Android app are built, before the browser result because that waits for a .NET component. [Phase 8 results](phase-8-results.md) says what is there and what comes next.
 
 ## Risks
 

@@ -169,6 +169,14 @@ public sealed class MapNavigator
         GoTo(Camera.ZoomedAround(around, scale, View), ZoomSeconds);
     }
 
+    /// <summary>Zooms at once, because the map has to stay under the fingers.</summary>
+    public void PinchBy(float factor, SKPoint around)
+    {
+        Stop();
+        Camera = _target = Camera.ZoomedAround(around, Math.Clamp(Camera.Scale * factor, SmallestScale, LargestScale), View);
+        Changed?.Invoke();
+    }
+
     public void ShowAll(bool animate = true)
     {
         IsFollowing = false;
@@ -304,6 +312,19 @@ public sealed class MapNavigator
 
     /// <summary>A system is somewhere in the view now.</summary>
     public bool Shows(SystemId system) => IsPlaced && View is { Width: > 0, Height: > 0 } && Scene.IndexOf(system) is >= 0 and var index && IsInView(Geometry.Layout.Points[index]);
+
+    /// <summary>Something will lie over the lower part of the view. Moves the selected system up if it would be hidden.</summary>
+    /// <param name="free">How much of the height stays free, from the top.</param>
+    public void Uncover(float free)
+    {
+        if (SelectedIndex is >= 0 and var index && IsPlaced && IsInView(Geometry.Layout.Points[index])
+            && Camera.ToView(Geometry.Layout.Points[index], View).Y is var y && y > free - Margin)
+        {
+            bool following = IsFollowing;
+            PanBy(0, (free / 2) - y);
+            IsFollowing = following;
+        }
+    }
 
     public int SystemAt(SKPoint pixel) => Geometry.HitTest(pixel, Camera, View);
 

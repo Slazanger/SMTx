@@ -12,7 +12,7 @@ public sealed record SignInPages(string Done, string Failed);
 /// Waits on this computer for the browser to come back from EVE's sign-in page. Only programs on this computer can reach it, and it ignores everything that does
 /// not carry the secret it was made with.
 /// </summary>
-internal sealed class CallbackListener : IDisposable
+internal sealed class CallbackListener : ISignInCallback
 {
     /// <summary>The callback that has to be registered for the app at developers.eveonline.com.</summary>
     public const int Port = 8763;
@@ -86,8 +86,14 @@ internal sealed class CallbackListener : IDisposable
             return default;
         }
 
+        return ReadQuery(words[1][(words[1].IndexOf('?', StringComparison.Ordinal) + 1)..], state);
+    }
+
+    /// <summary>Reads what stands behind the question mark of the address.</summary>
+    internal static (string? Code, string? Problem) ReadQuery(string query, string state)
+    {
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
-        foreach (string pair in words[1][(words[1].IndexOf('?', StringComparison.Ordinal) + 1)..].Split('&'))
+        foreach (string pair in query.Split('&'))
         {
             string[] sides = pair.Split('=', 2);
             values[sides[0]] = sides.Length > 1 ? Uri.UnescapeDataString(sides[1].Replace('+', ' ')) : "";
@@ -98,6 +104,8 @@ internal sealed class CallbackListener : IDisposable
             : values.TryGetValue("code", out string? code) && code.Length > 0 ? (code, null)
             : default;
     }
+
+    internal static SourceException Denied(string problem) => new($"EVE sign-in: {problem}") { Code = "denied" };
 
     private async Task ListenAsync(TcpListener listener, TaskCompletionSource<string> answer, CancellationToken cancel)
     {
@@ -152,7 +160,7 @@ internal sealed class CallbackListener : IDisposable
             }
             else if (problem is not null)
             {
-                answer.TrySetException(new SourceException($"EVE sign-in: {problem}") { Code = "denied" });
+                answer.TrySetException(Denied(problem));
             }
         }
     }

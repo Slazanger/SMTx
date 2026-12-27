@@ -42,13 +42,15 @@ public sealed class SignInService : IDisposable
     /// <param name="onUiThread">Runs something on the UI thread, soon.</param>
     /// <param name="builtInClient">The client ID that this build came with. It goes before one that the player entered.</param>
     /// <param name="port">Where the browser comes back to. Only tests use another one.</param>
+    /// <param name="callback">Where it comes back to instead, on phones.</param>
     public SignInService(
         MapData map, LiveData live, WorldData world, Situation situation, SettingsService settings, ISystemServices services, ITokenStore? store, TimeProvider time, Action<Action> onUiThread,
-        string? builtInClient = null, int port = SsoClient.UsualPort)
+        string? builtInClient = null, int port = SsoClient.UsualPort, AppCallback? callback = null)
     {
         (_map, _live, _world, _situation, _settings, _services, _store, _time, _onUiThread) = (map, live, world, situation, settings, services, store, time, onUiThread);
         _builtInClient = builtInClient;
-        _sso = world.Web is { } web ? new SsoClient(web, time, port) : null;
+        _sso = world.Web is { } web ? new SsoClient(web, time, port, callback) : null;
+        Callback = callback?.Address ?? SsoClient.Callback;
         world.Changed += OnWorldChanged;
         world.UsesChanged += Refresh;
         live.CharactersChanged += Refresh;
@@ -60,6 +62,9 @@ public sealed class SignInService : IDisposable
 
     /// <summary>Somebody signed in or out, or something went wrong or right again.</summary>
     public event Action? Changed;
+
+    /// <summary>What has to be registered at EVE as the place that the browser comes back to.</summary>
+    public string Callback { get; }
 
     public bool HasInternet => _sso is not null;
 

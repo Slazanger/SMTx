@@ -3441,4 +3441,19 @@
   <data name="SchemeFollows" xml:space="preserve">
     <value>アプリに合わせる</value>
   </data>
+  <data name="CompanionMore" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="CompanionBack" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="CompanionClose" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="CompanionLarger" xml:space="preserve">
+    <value>大きくする</value>
+  </data>
+  <data name="CompanionSmaller" xml:space="preserve">
+    <value>小さくする</value>
+  </data>
 </root>

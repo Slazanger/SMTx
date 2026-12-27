@@ -35,7 +35,7 @@ secrets in Actions, the developer's own store locally. They are never in the rep
 | Windows | Any system | Windows |
 | Linux | Any system | Linux |
 | macOS | A Mac only: packaging needs Apple's tools | macOS |
-| Android (phase 8) | Any system with the Android SDK, to be confirmed | Linux |
+| Android (phase 8) | Any system with the Android SDK and workload. Done on Windows | Linux |
 | iOS (phase 8) | A Mac | macOS |
 | Browser (phase 8) | Any system | Linux |
 

@@ -3441,4 +3441,19 @@
   <data name="SchemeFollows" xml:space="preserve">
     <value>Wie die App</value>
   </data>
+  <data name="CompanionMore" xml:space="preserve">
+    <value>Mehr</value>
+  </data>
+  <data name="CompanionBack" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="CompanionClose" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="CompanionLarger" xml:space="preserve">
+    <value>Größer</value>
+  </data>
+  <data name="CompanionSmaller" xml:space="preserve">
+    <value>Kleiner</value>
+  </data>
 </root>

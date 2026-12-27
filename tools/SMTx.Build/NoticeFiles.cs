@@ -19,12 +19,31 @@ internal static class NoticeFiles
             .Select(library => library.Name.Split('/')[0]);
 
         var notices = Read(root);
+        Check(notices, shipped);
+        File.WriteAllText(Path.Combine(app, "THIRD-PARTY-NOTICES.txt"), notices.All());
+        File.Copy(Path.Combine(root, "LICENSE"), Path.Combine(app, "LICENSE.txt"), overwrite: true);
+    }
+
+    /// <summary>The same for Android, where everything is inside one file. The player reads the notices in the app.</summary>
+    public static void CheckAndroid(string root) => Check(Read(root), PackagesIn(Path.Combine(root, "src", "SMTx.Android", "packages.lock.json")));
+
+    /// <summary>Every package in a lock file that can be in the app.</summary>
+    internal static IEnumerable<string> PackagesIn(string lockFile)
+    {
+        using var file = JsonDocument.Parse(File.ReadAllText(lockFile));
+        return [.. file.RootElement.GetProperty("dependencies").EnumerateObject()
+            .SelectMany(system => system.Value.EnumerateObject())
+            .Where(package => package.Value.GetProperty("type").GetString() != "Project")
+            .Select(package => package.Name)
+            .Where(name => name != "Microsoft.NET.ILLink.Tasks") // a part of the build, not of the app
+            .Distinct()];
+    }
+
+    private static void Check(Notices notices, IEnumerable<string> shipped)
+    {
         if (notices.Missing(shipped) is { Count: > 0 } missing)
         {
             throw new BuildException($"No licence notice for {string.Join(", ", missing)}. Add it to licences/components.json.");
         }
-
-        File.WriteAllText(Path.Combine(app, "THIRD-PARTY-NOTICES.txt"), notices.All());
-        File.Copy(Path.Combine(root, "LICENSE"), Path.Combine(app, "LICENSE.txt"), overwrite: true);
     }
 }

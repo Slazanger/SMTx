@@ -26,7 +26,8 @@ public sealed class MapControl : Control
     /// <summary>The name of the region in the middle, or empty while the map shows region names itself.</summary>
     public static readonly DirectProperty<MapControl, string> RegionNameProperty = AvaloniaProperty.RegisterDirect<MapControl, string>(nameof(RegionName), map => map.RegionName);
 
-    private const double DragStart = 4;
+    // A finger never keeps quite still.
+    private const double DragStart = 4, FingerDragStart = 10;
     private const float WheelStep = 1.25f, KeyStep = 80;
 
     private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
@@ -41,6 +42,7 @@ public sealed class MapControl : Control
     private MapScene? _pressedOn;
     private Point _last;
     private bool _dragging, _frameAsked;
+    private readonly Fingers _fingers = new();
 
     static MapControl()
     {
@@ -145,6 +147,19 @@ public sealed class MapControl : Control
     {
         base.OnPointerPressed(e);
         Focus();
+        if (e.Pointer.Type == PointerType.Touch)
+        {
+            _fingers.Press(e.Pointer.Id, e.GetPosition(this));
+            if (_fingers.Count > 1)
+            {
+                // Two fingers move and zoom, and never pick a system.
+                (_pressed, _dragging) = (null, true);
+                e.Pointer.Capture(this);
+                e.Handled = true;
+                return;
+            }
+        }
+
         if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed || e.GetCurrentPoint(this).Properties.IsMiddleButtonPressed)
         {
             _pressed = _last = e.GetPosition(this);
@@ -164,16 +179,28 @@ public sealed class MapControl : Control
         }
 
         var position = e.GetPosition(this);
+        if (e.Pointer.Type == PointerType.Touch && _fingers.Count > 1)
+        {
+            if (_fingers.Move(e.Pointer.Id, position) is { } pinch)
+            {
+                navigator.PanBy((float)pinch.Moved.X, (float)pinch.Moved.Y);
+                navigator.PinchBy((float)pinch.Factor, Pixel(pinch.Middle));
+            }
+
+            return;
+        }
+
+        _fingers.Move(e.Pointer.Id, position);
         if (_pressed is { } pressed)
         {
-            _dragging |= Point.Distance(position, pressed) > DragStart;
+            _dragging |= Point.Distance(position, pressed) > (e.Pointer.Type == PointerType.Touch ? FingerDragStart : DragStart);
             if (_dragging)
             {
                 navigator.PanBy((float)(position.X - _last.X), (float)(position.Y - _last.Y));
                 _last = position;
             }
         }
-        else
+        else if (e.Pointer.Type != PointerType.Touch)
         {
             int system = navigator.SystemAt(Pixel(position));
             navigator.Hover(system);
@@ -202,13 +229,24 @@ public sealed class MapControl : Control
         }
 
         _pressed = null;
-        e.Pointer.Capture(null);
+        e.Pointer.Capture(null); // lifts the finger too, if it was captured
+        LiftFinger(e.Pointer);
     }
 
     protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e)
     {
         base.OnPointerCaptureLost(e);
         _pressed = null;
+        LiftFinger(e.Pointer);
+    }
+
+    /// <summary>The finger that stays goes on moving the map from where it is.</summary>
+    private void LiftFinger(IPointer pointer)
+    {
+        if (_fingers.Release(pointer.Id) && _fingers.Only is { } left)
+        {
+            (_pressed, _last, _dragging) = (left, left, true);
+        }
     }
 
     protected override void OnPointerExited(PointerEventArgs e)

@@ -73,7 +73,7 @@ public sealed class BookmarkTests
     public void Rules_that_were_saved_earlier_get_the_new_ones_once()
     {
         AlertRule own = new("own", AlertTrigger.Report);
-        var app = new TestApp(new AppSettings { Alerts = new AlertSettings(Rules: [own]) });
+        var app = new TestApp(new AppSettings { Alerts = new AlertSettings(Rules: [own]) }, new Platform(Panels.Capabilities.ClientLogs));
         var panel = app.Options<AlertsViewModel>("alerts");
         Assert.Equal(["own", "bookmark-report", "bookmark-kill"], panel.Rules.Select(item => item.Rule.Id));
         Assert.Equal((true, false, true), (panel.Rules[2].HasPlace, panel.Rules[2].HasTexts, panel.Rules[2].HasArea));

@@ -14,6 +14,9 @@ public enum Capabilities
 
     /// <summary>Windows above the game.</summary>
     Overlays = 2,
+
+    /// <summary>Panels that the player can move, and windows beside the main one.</summary>
+    Docking = 4,
 }
 
 /// <summary>What a panel says about itself. Never where it is placed: that is up to the layout (decision 0003).</summary>
@@ -125,8 +128,9 @@ public sealed class PanelSet : IDisposable
 {
     private readonly Dictionary<string, Panel> _made = [];
 
-    public PanelSet(IEnumerable<PanelInfo> panels, Capabilities device) =>
-        Available = [.. panels.Where(panel => (panel.Needs & ~device) == 0)];
+    /// <param name="onlySmall">Leaves out what does not suit a small screen.</param>
+    public PanelSet(IEnumerable<PanelInfo> panels, Capabilities device, bool onlySmall = false) =>
+        Available = [.. panels.Where(panel => (panel.Needs & ~device) == 0 && (panel.SuitsSmallScreen || !onlySmall))];
 
     public IReadOnlyList<PanelInfo> Available { get; }
 

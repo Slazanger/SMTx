@@ -1,0 +1,285 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using SMTx.App.Details;
+using SMTx.App.Maps;
+using SMTx.App.Panels;
+using SMTx.App.Resources;
+using SMTx.App.Shell;
+using SMTx.App.Travel;
+using SMTx.Core.Maps;
+
+namespace SMTx.App.Companion;
+
+/// <summary>Where the open page is, beside the map or instead of it.</summary>
+public enum PagePlace
+{
+    /// <summary>Only the map.</summary>
+    Nowhere,
+
+    /// <summary>At the side of the map, on a wide screen.</summary>
+    Beside,
+
+    /// <summary>All of a narrow screen, in place of the map.</summary>
+    Everything,
+
+    /// <summary>Drawn up from the bottom, over the map.</summary>
+    Sheet,
+}
+
+/// <summary>One of the places that are always a tap away.</summary>
+public sealed partial class CompanionTab(string name, string icon, Action open) : ObservableObject
+{
+    public string Name => name;
+
+    public string Icon => icon;
+
+    [ObservableProperty]
+    public partial bool IsCurrent { get; set; }
+
+    [RelayCommand]
+    private void Open() => open();
+}
+
+/// <summary>The list of everything that has no tab.</summary>
+public sealed record MorePage(IReadOnlyList<PanelMenuItem> Items);
+
+/// <summary>
+/// What is where on phones, tablets and in browsers (decision 0003). There is one map and at most one page. Wide screens show both, narrow ones one of them, except for the details of a system,
+/// which are a sheet over the map. Knows nothing about sizes: the view says whether there is room for two.
+/// </summary>
+public sealed partial class CompanionViewModel : ObservableObject, IDisposable
+{
+    public const string MoreId = "more", OptionsId = "options", CharactersId = "characters";
+
+    private const string KillsId = "kills";
+
+    private readonly ShellViewModel _shell;
+    private readonly MorePage _more;
+    private readonly Dictionary<string, CompanionTab> _tabs;
+
+    public CompanionViewModel(ShellViewModel shell)
+    {
+        _shell = shell;
+        Map = shell.Panels.Find(MapWorkspace.PanelId)!.Content;
+        ((MapViewModel)Map).Activate(); // the only one, also if another was the last one in use elsewhere
+        string[] withTab = [MapWorkspace.PanelId, DetailsViewModel.PanelId, RouteViewModel.PanelId, KillsId];
+        _more = new MorePage(
+        [
+            .. shell.Panels.Available.Where(panel => !withTab.Contains(panel.Id)).Select(panel => new PanelMenuItem(panel.Name(), panel.Icon, new RelayCommand(() => Show(panel.Id)))),
+            new(Strings.Rewind, Icons.Clock, new RelayCommand(ToggleRewind)),
+            new(Strings.PanelCharacters, Icons.Characters, new RelayCommand(() => shell.Navigation.ShowCharacters())),
+            new(Strings.Options, Icons.Preferences, new RelayCommand(() => shell.Navigation.ShowOptions())),
+        ]);
+        _tabs = new()
+        {
+            [MapWorkspace.PanelId] = new(Strings.PanelMap, Icons.Map, () => Show(null)),
+            [DetailsViewModel.PanelId] = Tab(DetailsViewModel.PanelId, Strings.PanelDetails, Icons.Details),
+            [RouteViewModel.PanelId] = Tab(RouteViewModel.PanelId, Strings.PanelRoute, Icons.Route),
+            [KillsId] = Tab(KillsId, Strings.PanelKills, Icons.Kills),
+            [MoreId] = Tab(MoreId, Strings.CompanionMore, Icons.More),
+        };
+        shell.Navigation.PanelRequested += OnPanelRequested;
+        shell.Navigation.SystemRequested += OnSystemRequested;
+        shell.Navigation.UniverseRequested += OnSystemRequested;
+        shell.Navigation.ConstellationRequested += OnConstellationRequested;
+        shell.Navigation.RegionRequested += OnRegionRequested;
+        shell.Navigation.SelectionChanged += OnSelectionChanged;
+        shell.Options.Requested += OnOptionsRequested;
+        shell.Characters.Requested += OnCharactersRequested;
+        Look();
+
+        // A second tap on the tab of the page at the side makes room for the map.
+        CompanionTab Tab(string id, string name, string icon) => new(name, icon, () => Show(IsWide && TabOf(PageId) == id ? null : id));
+    }
+
+    /// <summary>The page is another one, or somewhere else.</summary>
+    public event Action? Changed;
+
+    public PanelViewModel Map { get; }
+
+    /// <summary>The ID of a panel, or one of the constants here. Null for only the map.</summary>
+    public string? PageId { get; private set; }
+
+    /// <summary>What to show as the page. Null for only the map.</summary>
+    public object? Page => PageId switch
+    {
+        null => null,
+        MoreId => _more,
+        OptionsId => _shell.Options,
+        CharactersId => _shell.Characters,
+        _ => _shell.Panels.Find(PageId)!.Content,
+    };
+
+    public string PageName => PageId switch
+    {
+        null => "",
+        MoreId => Strings.CompanionMore,
+        OptionsId => Strings.Options,
+        CharactersId => Strings.PanelCharacters,
+        _ => _shell.Panels.Describe(PageId)!.Value.Name,
+    };
+
+    public PagePlace Place => PageId is null ? PagePlace.Nowhere : IsWide ? PagePlace.Beside : PageId == DetailsViewModel.PanelId ? PagePlace.Sheet : PagePlace.Everything;
+
+    public bool IsMapShown => Place != PagePlace.Everything;
+
+    /// <summary>The list of everything else leads here, so there is a way back to it.</summary>
+    public bool CanGoBack => PageId is not null && TabOf(PageId) == MoreId && PageId != MoreId;
+
+    /// <summary>There is room for the map and a page beside each other.</summary>
+    public bool IsWide
+    {
+        get;
+        set
+        {
+            if (SetProperty(ref field, value))
+            {
+                OnPropertyChanged(nameof(Tabs));
+                Look();
+            }
+        }
+    }
+
+    /// <summary>A wide screen always shows the map, and a narrow one opens the details from it.</summary>
+    public IReadOnlyList<CompanionTab> Tabs => [.. _tabs.Where(tab => tab.Key != (IsWide ? MapWorkspace.PanelId : DetailsViewModel.PanelId)).Select(tab => tab.Value)];
+
+    /// <param name="id">See <see cref="PageId"/>. Nothing happens for a panel that this device does not have.</param>
+    public void Show(string? id)
+    {
+        if (id is not (null or MoreId or OptionsId or CharactersId) && _shell.Panels.Describe(id) is null)
+        {
+            return;
+        }
+
+        if (id == PageId)
+        {
+            return;
+        }
+
+        string? before = PageId;
+        PageId = id;
+        if (before == OptionsId)
+        {
+            _shell.Options.Close();
+        }
+        else if (before == CharactersId)
+        {
+            _shell.Characters.Close();
+        }
+
+        Look();
+    }
+
+    /// <summary>The player tapped the map, and what is selected is up to date.</summary>
+    public void OnMapTapped()
+    {
+        if (_shell.Navigation.Selected is not null)
+        {
+            Show(DetailsViewModel.PanelId);
+        }
+    }
+
+    /// <summary>One step back, as with the button of a phone.</summary>
+    /// <returns>False if there is nothing to go back from, so that the system can leave the app.</returns>
+    public bool GoBack()
+    {
+        if (_shell.Find.IsOpen)
+        {
+            _shell.Find.Close();
+            return true;
+        }
+
+        if (PageId is null)
+        {
+            return false;
+        }
+
+        Show(CanGoBack ? MoreId : null);
+        return true;
+    }
+
+    public void Dispose()
+    {
+        _shell.Navigation.PanelRequested -= OnPanelRequested;
+        _shell.Navigation.SystemRequested -= OnSystemRequested;
+        _shell.Navigation.UniverseRequested -= OnSystemRequested;
+        _shell.Navigation.ConstellationRequested -= OnConstellationRequested;
+        _shell.Navigation.RegionRequested -= OnRegionRequested;
+        _shell.Navigation.SelectionChanged -= OnSelectionChanged;
+        _shell.Options.Requested -= OnOptionsRequested;
+        _shell.Characters.Requested -= OnCharactersRequested;
+    }
+
+    [RelayCommand]
+    private void Back() => GoBack();
+
+    [RelayCommand]
+    private void ClosePage() => Show(null);
+
+    private static string TabOf(string? id) => id switch
+    {
+        null => MapWorkspace.PanelId,
+        DetailsViewModel.PanelId or RouteViewModel.PanelId or KillsId => id,
+        _ => MoreId,
+    };
+
+    // What is played back is on the map.
+    private void ToggleRewind()
+    {
+        ShowMap();
+        _shell.Rewind.ToggleCommand.Execute(null);
+    }
+
+    /// <summary>Makes sure that the map can be seen. A page beside it may stay.</summary>
+    private void ShowMap()
+    {
+        if (!IsMapShown)
+        {
+            Show(null);
+        }
+    }
+
+    private void OnPanelRequested(string id)
+    {
+        if (id == MapWorkspace.PanelId)
+        {
+            ShowMap();
+        }
+        else
+        {
+            Show(id);
+        }
+    }
+
+    private void OnSystemRequested(SystemId system) => ShowMap();
+
+    private void OnConstellationRequested(ConstellationId constellation) => ShowMap();
+
+    private void OnRegionRequested(RegionId region) => ShowMap();
+
+    // An empty sheet would only be in the way.
+    private void OnSelectionChanged()
+    {
+        if (_shell.Navigation.Selected is null && Place == PagePlace.Sheet)
+        {
+            Show(null);
+        }
+    }
+
+    private void OnOptionsRequested() => Show(OptionsId);
+
+    private void OnCharactersRequested() => Show(CharactersId);
+
+    private void Look()
+    {
+        string current = Place == PagePlace.Sheet ? MapWorkspace.PanelId : TabOf(PageId);
+        foreach (var (id, tab) in _tabs)
+        {
+            tab.IsCurrent = id == current;
+        }
+
+        OnPropertyChanged(nameof(PageName));
+        OnPropertyChanged(nameof(CanGoBack));
+        Changed?.Invoke();
+    }
+}

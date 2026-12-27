@@ -27,7 +27,7 @@
         <StackPanel Name="ClientPart" Spacing="8" Margin="0,12,0,0" IsVisible="{Binding AsksForClient}">
           <TextBlock Text="{x:Static res:Strings.ClientId}" TextWrapping="Wrap" />
           <TextBox Name="ClientBox" Text="{Binding Client}" AutomationProperties.Name="{x:Static res:Strings.ClientId}" />
-          <SelectableTextBlock Text="{x:Static chars:SignInViewModel.ClientHint}" TextWrapping="Wrap" Classes="secondary" />
+          <SelectableTextBlock Text="{Binding ClientHint}" TextWrapping="Wrap" Classes="secondary" />
           <Button Classes="action" Command="{Binding OpenDevelopersCommand}"><TextBlock Text="{x:Static res:Strings.OpenDevelopers}" TextWrapping="Wrap" /></Button>
         </StackPanel>
       </StackPanel>

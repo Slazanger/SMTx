@@ -20,9 +20,15 @@ internal static class Commands
     /// <param name="test">For trying updates without a release: another version, and a folder to look for updates in. Null for a real package.</param>
     public static void Package(Repository repo, string rid, (string Version, string Feed)? test)
     {
+        if (AndroidPackage.Systems.Contains(rid) && test is null)
+        {
+            PackageAndroid(repo, rid);
+            return;
+        }
+
         if (!DesktopSystems.Contains(rid))
         {
-            throw new BuildException($"\"{rid}\" is not a system we package for. Use one of: {string.Join(", ", DesktopSystems)}");
+            throw new BuildException($"\"{rid}\" is not a system we package for. Use one of: {string.Join(", ", DesktopSystems)}, or without --test {string.Join(", ", AndroidPackage.Systems)}");
         }
 
         if (rid.StartsWith("osx-", StringComparison.Ordinal) && !OperatingSystem.IsMacOS())
@@ -58,16 +64,42 @@ internal static class Commands
             Console.WriteLine($"  {name}  {new FileInfo(Path.Combine(packages, name)).Length / 1048576.0:0.0} MB");
         }
 
-        string Empty(string kind)
-        {
-            string folder = Path.Combine(repo.Artifacts, kind, rid);
-            if (Directory.Exists(folder))
-            {
-                Directory.Delete(folder, recursive: true);
-            }
+        string Empty(string kind) => EmptyFolder(repo, kind, rid);
+    }
 
-            return folder;
+    /// <summary>Needs the Android workload: "dotnet workload install android".</summary>
+    private static void PackageAndroid(Repository repo, string rid)
+    {
+        string[] signing = AndroidPackage.SigningArguments(Environment.GetEnvironmentVariable);
+        string version = repo.GetVersion(), output = EmptyFolder(repo, "publish", rid);
+        NoticeFiles.CheckAndroid(repo.Root);
+        repo.DotNet("restore", AndroidPackage.Project, "--locked-mode");
+        repo.DotNet(["publish", AndroidPackage.Project, "--no-restore", "--configuration", "Release", "--output", output, $"-p:AndroidSystem={rid}", $"-p:Version={version}",
+            $"-p:ApplicationVersion={AndroidPackage.NumberOf(version)}", .. Packages.IsRelease(version) ? ["-p:EveClientIdNeeded=true"] : Array.Empty<string>(), .. signing]);
+
+        string[] made = Directory.GetFiles(output, "*-Signed.apk");
+        if (made is not [string file])
+        {
+            throw new BuildException($"There should be one signed package in {output}, but there are {made.Length}.");
         }
+
+        string packages = Path.Combine(repo.Artifacts, "packages"), name = AndroidPackage.NameOf(rid, version, signing.Length > 0);
+        Directory.CreateDirectory(packages);
+        File.Copy(file, Path.Combine(packages, name), overwrite: true);
+        File.WriteAllText(Path.Combine(packages, $"SHA256SUMS-{rid}.txt"), Packages.Checksums(packages, [name]));
+        Console.WriteLine(signing.Length > 0 ? "Signed with the key for releases." : "Signed with the test key of this computer. A package from another computer cannot replace it.");
+        Console.WriteLine($"In {packages}:\n  {name}  {new FileInfo(file).Length / 1048576.0:0.0} MB");
+    }
+
+    private static string EmptyFolder(Repository repo, string kind, string rid)
+    {
+        string folder = Path.Combine(repo.Artifacts, kind, rid);
+        if (Directory.Exists(folder))
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+
+        return folder;
     }
 
     /// <summary>Puts the packages of every system into a draft release in the public repository, which nobody else sees until a person publishes it.</summary>

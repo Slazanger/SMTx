@@ -1,5 +1,6 @@
 using System.Globalization;
 using SMTx.App.Live;
+using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.World;
@@ -50,6 +51,9 @@ public sealed class AlertService : IDisposable
     /// <summary>What this device can do. Actions that are missing here are not offered.</summary>
     public AlertActions Possible => (_platform.Sounds is null ? 0 : AlertActions.Sound) | (_notifier is null ? 0 : AlertActions.Notification)
         | (_platform.Flasher is null ? 0 : AlertActions.Flash) | (_platform.Speaker is null ? 0 : AlertActions.Speech);
+
+    /// <summary>Whether it can ever happen here. All but kills come from EVE's logs, which a phone or a browser does not have.</summary>
+    public bool CanHappen(AlertTrigger trigger) => trigger == AlertTrigger.Kill || _platform.Device.HasFlag(Capabilities.ClientLogs);
 
     private AlertSettings Settings => _settings.Current.Alerts ?? new();
 

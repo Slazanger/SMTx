@@ -170,6 +170,46 @@ public sealed class SsoTests : IDisposable
         Assert.Equal("Example Pilot", tokens.Name);
     }
 
+    [Fact]
+    public async Task On_a_phone_the_system_brings_the_answer_to_the_app()
+    {
+        _eve.Answer(_eve.Token());
+        var callback = new AppCallback(AppCallback.UsualAddress);
+        var sso = new SsoClient(_sender, _time, app: callback);
+        Uri? page = null;
+        var tokens = await sso.SignInAsync(App, [Scopes.Location], uri =>
+        {
+            page = uri;
+            callback.Arrive(new("eveauth-smtx://callback/?code=wrong&state=guessed"));
+            callback.Arrive(new($"other://callback/?code=wrong&state={Query(uri)["state"]}"));
+            callback.Arrive(new($"eveauth-smtx://callback/?code=the-code&state={Query(uri)["state"]}"));
+            return Task.CompletedTask;
+        }, Pages, TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+
+        Assert.Equal("eveauth-smtx://callback/", Query(page!)["redirect_uri"]);
+        Assert.Contains("code=the-code", _web.Requests.Single(request => request.Method == "POST").Body, StringComparison.Ordinal);
+        Assert.Equal("Example Pilot", tokens.Name);
+
+        // Once more, when nobody waits: nothing happens.
+        callback.Arrive(new($"eveauth-smtx://callback/?code=the-code&state={Query(page!)["state"]}"));
+    }
+
+    [Fact]
+    public async Task On_a_phone_a_refusal_and_giving_up_end_the_sign_in()
+    {
+        var callback = new AppCallback(AppCallback.UsualAddress);
+        var sso = new SsoClient(_sender, _time, app: callback);
+        var error = await Assert.ThrowsAsync<SourceException>(() => sso.SignInAsync(App, [Scopes.Location], uri =>
+        {
+            callback.Arrive(new($"eveauth-smtx://callback/?error=access_denied&state={Query(uri)["state"]}"));
+            return Task.CompletedTask;
+        }, Pages, TestContext.Current.CancellationToken));
+        Assert.Equal("denied", error.Code);
+
+        using var cancel = new CancellationTokenSource();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => sso.SignInAsync(App, [Scopes.Location], _ => cancel.CancelAsync(), Pages, cancel.Token));
+    }
+
     [Theory]
     [InlineData("GET /callback/?code=a%2Fb&state=secret HTTP/1.1", "a/b", null)]
     [InlineData("GET /callback/?error=access_denied&state=secret HTTP/1.1", null, "access_denied")]

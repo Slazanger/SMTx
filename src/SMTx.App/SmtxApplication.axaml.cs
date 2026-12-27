@@ -6,6 +6,7 @@ using Avalonia.Controls.Templates;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
 using SMTx.App.Alerts;
+using SMTx.App.Companion;
 using SMTx.App.Docking;
 using SMTx.App.Maps;
 using SMTx.App.Options;
@@ -35,7 +36,7 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
         DataTemplates.Add(DockingLayout.PanelTemplate);
 
         // Not in XAML: those templates keep a view for the next view model of the same type, with its texts in the old language.
-        DataTemplates.Add(new FuncDataTemplate<ShellViewModel>((_, _) => new ShellView()));
+        DataTemplates.Add(new FuncDataTemplate<ShellViewModel>((shell, _) => shell?.IsCompanion == true ? new CompanionView() : new ShellView()));
         DataTemplates.Add(new FuncDataTemplate<OptionsViewModel>((_, _) => new OptionsView()));
         ApplyLook(new AppSettings());
     }
@@ -48,15 +49,17 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
         }
         else if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            var settings = new SettingsService(settingsFolder, TimeProvider.System);
-            ApplyLook(settings.Current);
-            settings.Changed += _ => ApplyLook(settings.Current);
-
+            var settings = OpenSettings();
             var services = new SystemServices();
             var toasts = new ToastNotifier(() => services.Window as Window, TimeProvider.System);
             var main = new MainWindowViewModel(MainWindowViewModel.ReadVersion(), settings, services, platform, run => Dispatcher.UIThread.Post(run),
                 toasts, () => services.Window?.TryGetPlatformHandle()?.Handle ?? 0, WebSender.CreateHttp(), platform.Overlays is { } overlays ? new OverlayWindows(overlays) : null);
             var window = new MainWindow(main, settings, platform.Tray);
+            if (platform.IsCompanion && settings.Current.Window is null)
+            {
+                (window.Width, window.Height) = (400, 800); // about as large as a phone
+            }
+
             services.Window = window;
             var closing = new CancellationTokenSource();
             desktop.Exit += (_, _) =>
@@ -92,7 +95,73 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
             }
         }
 
+        else if (ApplicationLifetime is IActivityApplicationLifetime or ISingleViewApplicationLifetime)
+        {
+            ShowOnDevice();
+        }
+
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private SettingsService OpenSettings()
+    {
+        var settings = new SettingsService(settingsFolder, TimeProvider.System);
+        if (platform.IsCompanion && settings.Current.Appearance is null)
+        {
+            settings.Change(s => s with { Appearance = new(Density: InterfaceDensity.Touch) });
+        }
+
+        ApplyLook(settings.Current);
+        settings.Changed += _ => ApplyLook(settings.Current);
+        return settings;
+    }
+
+    /// <summary>On a phone or in a browser there are no windows, and nobody says when the app ends. So it saves whenever the player leaves it.</summary>
+    private async void ShowOnDevice()
+    {
+        var settings = OpenSettings();
+        var services = new SystemServices();
+        var main = new MainWindowViewModel(MainWindowViewModel.ReadVersion(), settings, services, platform, run => Dispatcher.UIThread.Post(run), http: WebSender.CreateHttp());
+        settings.Failed += text => Dispatcher.UIThread.Post(() => main.Notify(text));
+        if (ApplicationLifetime is IActivityApplicationLifetime activity)
+        {
+            activity.MainViewFactory = MakeView; // Android can throw the view away and ask for another one
+        }
+        else if (ApplicationLifetime is ISingleViewApplicationLifetime single)
+        {
+            single.MainView = MakeView();
+        }
+
+        if (this.TryGetFeature<IActivatableLifetime>() is { } activation)
+        {
+            activation.Activated += (_, e) =>
+            {
+                if (e is ProtocolActivatedEventArgs { Uri: var page })
+                {
+                    platform.SignInCallback?.Arrive(page);
+                }
+            };
+            activation.Deactivated += (_, _) =>
+            {
+                main.SaveViews();
+                settings.Save();
+            };
+        }
+
+        await main.LoadAsync(ShippedMapData.Load, CancellationToken.None);
+
+        Control MakeView()
+        {
+            var view = new MainView { DataContext = main };
+            view.AttachedToVisualTree += (_, _) =>
+            {
+                services.Window = TopLevel.GetTopLevel(view);
+
+                // The colour of the app reaches behind the bars of the system and the camera. Avalonia keeps what is in the view out of there.
+                services.Window?.InsetsManager?.DisplayEdgeToEdgePreference = true;
+            };
+            return view;
+        }
     }
 
     /// <summary>The parts of the settings that every window follows: theme, text size and density.</summary>

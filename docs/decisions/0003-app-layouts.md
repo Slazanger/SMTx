@@ -38,6 +38,7 @@ Phone tabs: Map, Route, Kills, More. More holds the remaining panels and setting
 - The panel rules apply from phase 1, though only the docking layout is built then. The smaller layouts come in phase 8.
 - Panels are checked at phone and tablet width in a resized desktop window before then.
 - Avalonia 12 has tabs, page navigation, side drawers and styles that respond to width. No ready-made drag-up panel was found, so we expect to build it.
+- Built on 27 December 2026 in `src/SMTx.App/Companion`. Both layouts are one view with one page, which goes beside the map, over it or in its place. Two panes start at a width of 700, more with larger text.
 - None of this has been tried on a device yet.
 - `SMTAvalonia` created and arranged its panels inside its docking code, which is what these rules avoid.
 

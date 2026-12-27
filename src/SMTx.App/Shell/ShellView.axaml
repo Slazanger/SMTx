@@ -14,7 +14,7 @@
              Name="ShellRoot">
   <UserControl.Resources>
     <ResourceDictionary>
-      <ResourceDictionary.MergedDictionaries><MergeResourceInclude Source="avares://SMTx.App/Characters/CharacterParts.axaml" /></ResourceDictionary.MergedDictionaries>
+      <ResourceDictionary.MergedDictionaries><MergeResourceInclude Source="avares://SMTx.App/Characters/CharacterParts.axaml" /><MergeResourceInclude Source="avares://SMTx.App/Live/SourceParts.axaml" /></ResourceDictionary.MergedDictionaries>
       <!-- Of the wide button and of the small one that takes its place. Its data is that of whichever opens it. -->
       <Flyout x:Key="CharacterFlyout" FlyoutPresenterClasses="themed" Placement="BottomEdgeAlignedRight">
         <StackPanel Name="CharacterPanel" x:DataType="chars:ActiveCharacterViewModel" Spacing="8" Width="290" Button.Click="OnPicked">
@@ -49,13 +49,6 @@
           <Button Name="ManageButton" Classes="action fill" Command="{Binding ManageCommand}" Content="{x:Static res:Strings.ManageCharacters}" />
         </StackPanel>
       </Flyout>
-      <!-- One source in full, for whoever cannot hover or has no room for all in the bar -->
-      <DataTemplate x:Key="SourceRow" x:DataType="live:SourceItem">
-        <DockPanel HorizontalSpacing="8" Margin="0,3">
-          <PathIcon DockPanel.Dock="Left" Classes="status" chars:StatusLook.Tone="{Binding Tone}" VerticalAlignment="Top" Margin="0,3,0,0" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}" />
-          <TextBlock Classes="small" Text="{Binding Hint}" TextWrapping="Wrap" />
-        </DockPanel>
-      </DataTemplate>
     </ResourceDictionary>
   </UserControl.Resources>
   <Panel>

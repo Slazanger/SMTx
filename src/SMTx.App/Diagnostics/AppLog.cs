@@ -64,7 +64,8 @@ public sealed class AppLog(TimeProvider time, LogPrivacy privacy, long most = 10
     /// <param name="folder">Made if it is not there.</param>
     /// <param name="about">Which version this is, and on what.</param>
     /// <param name="isFirst">False if another copy of the app uses the folder too. Then the files stay where they are.</param>
-    public void Open(string folder, string about, bool isFirst = true)
+    /// <param name="canTellEnd">False where the system ends apps without telling them, as phones do. Then a missing end means nothing.</param>
+    public void Open(string folder, string about, bool isFirst = true, bool canTellEnd = true)
     {
         lock (_lock)
         {
@@ -76,7 +77,7 @@ public sealed class AppLog(TimeProvider time, LogPrivacy privacy, long most = 10
             try
             {
                 Directory.CreateDirectory(folder);
-                ended = !isFirst || HasEnded(Path.Combine(folder, FileName));
+                ended = !isFirst || !canTellEnd || HasEnded(Path.Combine(folder, FileName));
                 _file = OpenFile();
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)

@@ -3441,4 +3441,19 @@
   <data name="SchemeFollows" xml:space="preserve">
     <value>Comme l’application</value>
   </data>
+  <data name="CompanionMore" xml:space="preserve">
+    <value>Plus</value>
+  </data>
+  <data name="CompanionBack" xml:space="preserve">
+    <value>Retour</value>
+  </data>
+  <data name="CompanionClose" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
+  <data name="CompanionLarger" xml:space="preserve">
+    <value>Agrandir</value>
+  </data>
+  <data name="CompanionSmaller" xml:space="preserve">
+    <value>Réduire</value>
+  </data>
 </root>

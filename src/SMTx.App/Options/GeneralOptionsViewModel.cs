@@ -19,6 +19,7 @@ public sealed class GeneralOptionsViewModel : PanelViewModel
         : base(id)
     {
         (_settings, Update) = (settings, update);
+        HasWindow = !platform.IsCompanion;
         HasTray = platform.Tray is not null;
         MayNotStayOnTop = platform.Overlays?.Support.StaysOnTop == false;
         Languages = [new(null, Strings.LanguageSystem), .. AppLanguage.All.Select(language => new LanguageChoice(language.Code, language.Name))];
@@ -36,6 +37,9 @@ public sealed class GeneralOptionsViewModel : PanelViewModel
         get => Languages.FirstOrDefault(choice => choice.Code == _settings.Current.Language) ?? Languages[0];
         set => Change(value, s => s with { Language = value.Code });
     }
+
+    /// <summary>The app has a window that the player can place, and brings its own new versions. Elsewhere the system does both.</summary>
+    public bool HasWindow { get; }
 
     public bool HasTray { get; }
 

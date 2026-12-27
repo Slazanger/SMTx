@@ -53,6 +53,15 @@ public sealed class AppLogTests : IDisposable
     }
 
     [Fact]
+    public void Where_the_system_ends_apps_a_missing_end_means_nothing()
+    {
+        Start(log => log.Write(LogLevel.Information, "Working"));
+        using var log = new AppLog(_time, _privacy);
+        log.Open(_folder, "SMTx", canTellEnd: false);
+        Assert.DoesNotContain(log.Entries, entry => entry.Level != LogLevel.Information);
+    }
+
+    [Fact]
     public void The_next_start_tells_whether_the_app_ended_as_usual()
     {
         const string Crashed = "did not end as usual";

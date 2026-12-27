@@ -3441,4 +3441,19 @@
   <data name="SchemeFollows" xml:space="preserve">
     <value>跟随应用</value>
   </data>
+  <data name="CompanionMore" xml:space="preserve">
+    <value>更多</value>
+  </data>
+  <data name="CompanionBack" xml:space="preserve">
+    <value>返回</value>
+  </data>
+  <data name="CompanionClose" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="CompanionLarger" xml:space="preserve">
+    <value>放大</value>
+  </data>
+  <data name="CompanionSmaller" xml:space="preserve">
+    <value>缩小</value>
+  </data>
 </root>

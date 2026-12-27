@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 using SMTx.App.About;
 using SMTx.App.Alerts;
 using SMTx.App.Characters;
+using SMTx.App.Companion;
 using SMTx.App.Details;
 using SMTx.App.Diagnostics;
 using SMTx.App.Find;
@@ -45,6 +46,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Navigation = navigation;
         Update = new UpdateViewModel(updates, services);
         bool hasLogs = platform.Device.HasFlag(Capabilities.ClientLogs);
+        IsCompanion = platform.IsCompanion;
         Rewind = new RewindViewModel(situation, live);
         Workspaces = new WorkspaceViewModel(settings, maps, SaveLayout, () => LayoutLoadRequested?.Invoke());
         WorkspaceBar = new WorkspaceBarViewModel(Workspaces, navigation);
@@ -55,10 +57,10 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         Sources = new SourcesViewModel(live, world, signIn, _characters, hasLogs, OpenSetup, () => navigation.ShowCharacters(), () => navigation.ShowCharacters(CharacterWindowViewModel.SignInPage), text => Notice = text);
         _signIn = new SignInViewModel(signIn, settings, services);
         Characters = new CharacterWindowViewModel(_characters, _signIn, live, world, travel.Routes, navigation, settings);
-        var device = platform.Device | (overlays is null ? Capabilities.None : Capabilities.Overlays);
+        var device = platform.Device | (overlays is null ? Capabilities.None : Capabilities.Overlays) | (IsCompanion ? Capabilities.None : Capabilities.Docking);
         Panels = new PanelSet(
             [
-                MapViewModel.Info(maps, live, world, situation, actions, settings, navigation, hasLogs),
+                MapViewModel.Info(maps, live, world, situation, actions, settings, navigation, hasLogs || IsCompanion),
                 RegionsViewModel.Info(maps, live, world, situation, travel, navigation, settings, services, Switch),
                 DetailsViewModel.Info(maps, live, world, situation, travel, scans, navigation, settings, actions, Switch),
                 IntelViewModel.Info(live, world, situation, maps, navigation, settings, services, actions),
@@ -77,7 +79,8 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 GameLogViewModel.Info(live, navigation, settings, actions),
                 .. overlays is null ? Array.Empty<PanelInfo>() : [OverlaysViewModel.Info(overlays, live, navigation)],
             ],
-            device);
+            device,
+            IsCompanion);
         Options = new OptionsViewModel(
             new PanelSet(
                 [
@@ -99,8 +102,10 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                     AboutViewModel.Info(updates.Version, services, platform.Log is null ? null : () => navigation.ShowOptions(AppLogViewModel.PanelId)),
                     LicencesViewModel.Info(),
                 ],
-                device),
+                device,
+                IsCompanion),
             navigation);
+        Companion = IsCompanion ? new CompanionViewModel(this) : null;
         NeedsSetup = hasLogs && settings.Current.Logs?.IsSetUp != true;
         PanelMenu = [.. Panels.Available.Select(panel => new PanelMenuItem(panel.Name(), panel.Icon, new RelayCommand(() => navigation.ShowPanel(panel.Id))))];
         Find = new FindViewModel(maps, navigation, () =>
@@ -116,7 +121,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 maps.ShowOnly(maps.Active, null);
                 maps.Map(maps.Active).ShowAll();
             }),
-            .. Workspaces.Choices.Where(choice => choice != Workspaces.Current).Select(choice => new AppCommand($"{Strings.Workspace}: {choice.Name}", () => Workspaces.Current = choice)),
+            .. IsCompanion ? Array.Empty<AppCommand>() : Workspaces.Choices.Where(choice => choice != Workspaces.Current).Select(choice => new AppCommand($"{Strings.Workspace}: {choice.Name}", () => Workspaces.Current = choice)),
             .. PanelMenu.Select(panel => new AppCommand(panel.Name, () => panel.Show.Execute(null))),
             .. Options.Tabs.Select(tab => new AppCommand($"{Strings.Options}: {tab.Name}", () => navigation.ShowOptions(tab.Id))),
             new(Strings.ManageCharacters, OpenCharacters),
@@ -135,13 +140,11 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             new(actions.ClearText, () => travel.Routes.Clear()),
             new(Strings.Rewind, () => Rewind.ToggleCommand.Execute(null)),
             .. overlays is null ? Array.Empty<AppCommand>() : [new(Strings.OverlayToggle, ToggleOverlay), new(Strings.OverlayThrough, ToggleClickThrough)],
-            new(Strings.NewMap, NewMap),
-            new(Strings.FullScreen, ToggleFullScreen),
+            .. IsCompanion ? Array.Empty<AppCommand>() : [new(Strings.NewMap, NewMap), new(Strings.FullScreen, ToggleFullScreen)],
             new(Strings.LargerText, LargerText),
             new(Strings.SmallerText, SmallerText),
             new(Strings.NormalText, NormalText),
-            new(Strings.ResetLayout, ResetLayout),
-            new(Strings.Quit, Quit),
+            .. IsCompanion ? Array.Empty<AppCommand>() : [new(Strings.ResetLayout, ResetLayout), new(Strings.Quit, Quit)],
         ]);
 
         if (overlays is not null)
@@ -198,6 +201,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     /// <summary>Open one more panel of a kind.</summary>
     public event Action<string>? AnotherPanelRequested;
+
+    /// <summary>This is a phone, a tablet or a browser, with fixed layouts.</summary>
+    public bool IsCompanion { get; }
+
+    /// <summary>What is where in the fixed layouts. Null with docking.</summary>
+    public CompanionViewModel? Companion { get; }
 
     public PanelSet Panels { get; }
 
@@ -268,6 +277,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>Lets go of everything that outlives this shell.</summary>
     public void Dispose()
     {
+        Companion?.Dispose();
         Panels.Dispose();
         Options.Dispose();
         Characters.Dispose();

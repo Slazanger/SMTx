@@ -36,7 +36,7 @@ public sealed partial class SignInViewModel : ObservableObject, IDisposable
     public string? Problem => _signIn.Problem;
 
     /// <summary>What EVE has to know about the player's application.</summary>
-    public static string ClientHint => Strings.Format(Strings.ClientHint, SsoClient.Callback);
+    public string ClientHint => Strings.Format(Strings.ClientHint, _signIn.Callback);
 
     public string Client
     {

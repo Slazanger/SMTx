@@ -67,6 +67,19 @@ parameters when it complains, so put no password into `SMTX_SIGN_WINDOWS_PARAMS`
 
 The build puts the certificates of macOS into a keychain of its own and deletes it at the end.
 
+### Android
+
+`package android-arm64` makes one file (`.apk`) that a phone installs after the player allows it. Android refuses a file without a signature, so without our key it has that of the computer it was made on, and
+its name says `-test-key`. Such a file cannot replace one from another computer: the player has to remove the app first, and loses its settings.
+
+| Variable, all three | Holds |
+|---|---|
+| `SMTX_SIGN_ANDROID_KEYSTORE` | The path of a key store (`.p12`), made once with `keytool -genkeypair -storetype PKCS12 -keyalg RSA -keysize 4096 -validity 10000`. On GitHub, a step before has to write it |
+| `SMTX_SIGN_ANDROID_ALIAS` | The name of the key in it |
+| `SMTX_SIGN_ANDROID_PASSWORD` | The password of both |
+
+**Never lose this key.** Without it, nobody who has the app can ever get an update. The Release workflow does not make an Android package yet: first there must be a key, and a decision between GitHub and Google Play.
+
 ## Trying an update without a release
 
 A package made with `--test` has the version you say, and looks for updates in a folder instead of on GitHub.

@@ -14,7 +14,9 @@ namespace SMTx.Desktop;
 
 internal static class Program
 {
-    /// <summary><c>--settings folder</c> keeps settings somewhere else, for a second setup or for testing.</summary>
+    /// <summary>
+    /// <c>--settings folder</c> keeps settings somewhere else, for a second setup or for testing. <c>--companion</c> shows what phones, tablets and browsers get, with settings of its own.
+    /// </summary>
     // Avalonia needs a single-threaded apartment on Windows.
     [STAThread]
     public static int Main(string[] args)
@@ -25,9 +27,10 @@ internal static class Program
 
         var log = StartLog();
         int option = Array.IndexOf(args, "--settings");
+        bool isCompanion = args.Contains("--companion");
         string folder = option >= 0 && option + 1 < args.Length
             ? Path.GetFullPath(args[option + 1])
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), "SMTx");
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), isCompanion ? "SMTx-companion" : "SMTx");
         var (outcome, copy) = OnlyCopy.Start(folder, TimeSpan.FromSeconds(10));
         if (outcome == OnlyCopy.Outcome.OtherCalled)
         {
@@ -39,6 +42,7 @@ internal static class Program
         {
             int code = Configure(AppBuilder.Configure(() => copy is null
                 ? new SmtxApplication(null, Platform.Nothing, () => Strings.OtherCopySilent)
+                : isCompanion ? new SmtxApplication(folder, AsCompanion(MakePlatform()) with { Log = log, OnlyCopy = copy })
                 : new SmtxApplication(folder, MakePlatform() with { Log = log, OnlyCopy = copy, Updater = VelopackUpdater.Find(ReadMetadata("UpdateFeed"), MainWindowViewModel.ReadVersion(), args) }))).StartWithClassicDesktopLifetime(args);
             log.End(); // not after a crash, so that the next start can tell
             return code;
@@ -68,6 +72,9 @@ internal static class Program
     private static string? ReadMetadata(string key) => typeof(Program).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(data => data.Key == key)?.Value;
 
     private static Platform MakePlatform() => MakeSystemPlatform() with { EveClientId = EveClientId };
+
+    /// <summary>Only what a phone or a browser has too.</summary>
+    private static Platform AsCompanion(Platform desktop) => new(Sounds: desktop.Sounds, Speaker: desktop.Speaker, Tokens: desktop.Tokens, EveClientId: desktop.EveClientId, IsCompanion: true);
 
     private static Platform MakeSystemPlatform()
     {

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" android:installLocation="auto">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <!-- To find a voice that reads alerts out. -->
+  <queries>
+    <intent>
+      <action android:name="android.intent.action.TTS_SERVICE" />
+    </intent>
+  </queries>
+  <!-- No backup: the keys of the sign-ins never leave the phone, so a copy of the rest would only confuse. -->
+  <application android:label="SMTx" android:icon="@mipmap/icon" android:allowBackup="false" android:supportsRtl="false" />
+</manifest>

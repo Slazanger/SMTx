@@ -10,6 +10,7 @@
       <ComboBox Name="LanguageBox" ItemsSource="{Binding Languages}" SelectedItem="{Binding Language}" DisplayMemberBinding="{Binding Name}"
                 HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.Language}" />
 
+      <StackPanel Name="WindowSection" Spacing="10" IsVisible="{Binding HasWindow}">
       <TextBlock Text="{x:Static res:Strings.WindowSection}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
       <CheckBox Name="OnTopBox" IsChecked="{Binding OnTop}"><TextBlock Text="{x:Static res:Strings.WindowOnTop}" TextWrapping="Wrap" /></CheckBox>
       <TextBlock Text="{x:Static res:Strings.WindowOnTopWayland}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding MayNotStayOnTop}" />
@@ -18,7 +19,9 @@
       <TextBlock Text="{x:Static res:Strings.TrayHint}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding HasTray}" />
       <TextBlock Name="NoTrayText" Text="{x:Static res:Strings.NoTray}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !HasTray}" />
 
-      <StackPanel Name="UpdateSection" DataContext="{Binding Update}" Spacing="10">
+      </StackPanel>
+
+      <StackPanel Name="UpdateSection" IsVisible="{Binding $parent[local:GeneralOptionsView].((local:GeneralOptionsViewModel)DataContext).HasWindow}" DataContext="{Binding Update}" Spacing="10">
         <TextBlock Text="{x:Static res:Strings.UpdateSection}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
         <TextBlock Name="UpdateText" Text="{Binding Text}" TextWrapping="Wrap" />
         <WrapPanel ItemSpacing="6" LineSpacing="6">

@@ -16,7 +16,8 @@ Phase 4, navigation, is built: routes, jump bridges, wormholes, jump ranges and 
 Phase 5, the overlay, is built: both modes, one per character, click-through and the route strip. It was only looked at on Windows, and not beside EVE.
 Phase 6, the remaining features and moving over from SMT, is built: signatures, local lists, fleet, storms, hub upgrades, tray, sharing and importing. The fleet was tested with made-up servers only, and importing once with a real SMT folder.
 Phase 7, the desktop release, is built: installers, updates, signing hooks, licences and a release workflow. Installing and updating was tried on Windows from a local folder; nothing is published or signed, and nothing was tried on a Mac.
-Phase 8 is next, once the user says so. Measurements and gaps: [phase 0](docs/phase-0-results.md), [phase 1](docs/phase-1-results.md), [phase 2](docs/phase-2-results.md), [phase 3](docs/phase-3-results.md), [phase 4](docs/phase-4-results.md), [phase 5](docs/phase-5-results.md), [phase 6](docs/phase-6-results.md), [phase 7](docs/phase-7-results.md).
+Phase 8, Android, iOS and the browser, has begun: the layouts for small screens and touch on the map are built, and can be tried on a computer with `--companion`. The Android app is built and was tried in an emulator only, without signing in. There is no app for iOS or the browser yet.
+Measurements and gaps: [phase 0](docs/phase-0-results.md), [phase 1](docs/phase-1-results.md), [phase 2](docs/phase-2-results.md), [phase 3](docs/phase-3-results.md), [phase 4](docs/phase-4-results.md), [phase 5](docs/phase-5-results.md), [phase 6](docs/phase-6-results.md), [phase 7](docs/phase-7-results.md), [phase 8](docs/phase-8-results.md).
 
 ## Commands
 
@@ -24,10 +25,12 @@ Phase 8 is next, once the user says so. Measurements and gaps: [phase 0](docs/ph
 dotnet build SMTx.slnx
 dotnet test SMTx.slnx
 dotnet run --project src/SMTx.Desktop
+dotnet run --project src/SMTx.Desktop -- --companion     # what phones, tablets and browsers get, with settings of its own
 
 dotnet run --project tools/SMTx.Build -- test             # what the Check workflow runs
 dotnet run --project tools/SMTx.Build -- package win-x64  # installer and update files, into artifacts/packages. One at a time
 dotnet run --project tools/SMTx.Build -- package win-x64 --test 0.0.1 artifacts/feed  # looks for updates in that folder
+dotnet run --project tools/SMTx.Build -- package android-arm64  # one file for phones and tablets; android-x64 for emulators. Needs "dotnet workload install android"
 dotnet run --project tools/SMTx.Build -- data             # rebuilds data/map.json
 dotnet run --project tools/SMTx.Build -- data --update    # the same, from CCP's newest export
 
@@ -52,6 +55,7 @@ commit the changed `packages.lock.json` files: the build tool refuses to restore
 | `src/SMTx.Map` | Map scene, layers, camera, hit testing, Skia drawing | Core, SkiaSharp |
 | `src/SMTx.App` | Avalonia views, view models, settings, platform interfaces | Core, Eve, Map |
 | `src/SMTx.Desktop` | Desktop entry point and Windows/macOS/Linux services | App |
+| `src/SMTx.Android` | Android entry point and services. Not in `SMTx.slnx`, because it needs the Android workload ([decision 0021](docs/decisions/0021-android-app.md)) | App |
 | `tools/SMTx.DataGen` | Builds the shipped map data from CCP's static data export and `data/authored` | Core |
 | `tools/SMTx.Build` | Tests, map data and packages, run locally and by GitHub Actions | nothing |
 | `tools/SMTx.MapCheck` | Draws and times the app's own map | App |

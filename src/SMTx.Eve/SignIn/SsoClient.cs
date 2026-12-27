@@ -16,11 +16,12 @@ namespace SMTx.Eve.SignIn;
 /// (PKCE) that the one who asked is the one who gets the answer.
 /// </summary>
 /// <param name="port">Where the browser comes back to. EVE only accepts the callback that is registered for the app, so only tests use another one.</param>
-public sealed class SsoClient(WebSender web, TimeProvider time, int port = SsoClient.UsualPort)
+/// <param name="app">Where the browser comes back to instead, on phones.</param>
+public sealed class SsoClient(WebSender web, TimeProvider time, int port = SsoClient.UsualPort, AppCallback? app = null)
 {
     public const int UsualPort = CallbackListener.Port;
 
-    /// <summary>What the player has to register as the callback of the app.</summary>
+    /// <summary>What the player has to register as the callback of the app on a computer.</summary>
     public const string Callback = "http://localhost:8763/callback/";
 
     private const string Metadata = "https://login.eveonline.com/.well-known/oauth-authorization-server";
@@ -35,9 +36,9 @@ public sealed class SsoClient(WebSender web, TimeProvider time, int port = SsoCl
     {
         var metadata = await MetadataAsync(cancel).ConfigureAwait(false);
         string state = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(24)), verifier = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
-        using var listener = new CallbackListener(state, pages, port);
-        await open(PageFor(metadata, clientId, scopes, state, verifier, listener.Address)).ConfigureAwait(false);
-        string code = await listener.WaitAsync(cancel).ConfigureAwait(false);
+        using ISignInCallback callback = app?.Expect(state) ?? new CallbackListener(state, pages, port);
+        await open(PageFor(metadata, clientId, scopes, state, verifier, callback.Address)).ConfigureAwait(false);
+        string code = await callback.WaitAsync(cancel).ConfigureAwait(false);
         return await AskAsync(clientId, new() { ["grant_type"] = "authorization_code", ["code"] = code, ["client_id"] = clientId, ["code_verifier"] = verifier }, null, cancel).ConfigureAwait(false);
     }
 

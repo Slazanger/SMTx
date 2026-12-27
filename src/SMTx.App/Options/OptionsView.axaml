@@ -5,6 +5,15 @@
              xmlns:app="using:SMTx.App"
              x:Class="SMTx.App.Options.OptionsView"
              x:DataType="local:OptionsViewModel">
+  <UserControl.Styles>
+    <!-- Where the list has no room beside the page, a box above it has the same. The code sets the class. -->
+    <Style Selector="local|OptionsView.portrait ListBox#TabList"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="local|OptionsView:not(.portrait) Border#TabBar"><Setter Property="IsVisible" Value="False" /></Style>
+  </UserControl.Styles>
+  <DockPanel>
+  <Border Name="TabBar" DockPanel.Dock="Top" Classes="toolbar">
+    <ComboBox Name="TabBox" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Selected}" DisplayMemberBinding="{Binding Name}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.Options}" />
+  </Border>
   <Grid>
     <Grid.ColumnDefinitions>
       <ColumnDefinition Width="Auto" />
@@ -24,4 +33,5 @@
     </ListBox>
     <ContentControl Name="PageHost" Grid.Column="1" Content="{Binding Page}" />
   </Grid>
+  </DockPanel>
 </UserControl>

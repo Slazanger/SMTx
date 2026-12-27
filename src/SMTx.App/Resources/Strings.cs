@@ -2282,6 +2282,16 @@ public static class Strings
 
     public static string DensityTouchHint => Get();
 
+    public static string CompanionMore => Get();
+
+    public static string CompanionBack => Get();
+
+    public static string CompanionClose => Get();
+
+    public static string CompanionLarger => Get();
+
+    public static string CompanionSmaller => Get();
+
     public static string AccessibilitySection => Get();
 
     public static string ReduceMotion => Get();

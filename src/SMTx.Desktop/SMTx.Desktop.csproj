@@ -21,33 +21,11 @@
     <ProjectReference Include="../SMTx.App/SMTx.App.csproj" />
   </ItemGroup>
 
-  <!--
-    The client ID of the application at EVE (decision 0011). It is not in the repository: it comes from the environment, or from a file outside every checkout.
-    Without either, the app builds just the same and asks the player for one.
-  -->
-  <PropertyGroup>
-    <EveClientIdFile>$([System.Environment]::GetFolderPath(SpecialFolder.UserProfile))/.smtx/client-id.txt</EveClientIdFile>
-    <EveClientId>$(SMTX_CLIENT_ID)</EveClientId>
-    <EveClientId Condition="'$(EveClientId)' == '' and Exists('$(EveClientIdFile)')">$([System.IO.File]::ReadAllText('$(EveClientIdFile)'))</EveClientId>
-    <EveClientId>$(EveClientId.Trim())</EveClientId>
-  </PropertyGroup>
-
-  <ItemGroup Condition="'$(EveClientId)' != ''">
-    <AssemblyMetadata Include="EveClientId" Value="$(EveClientId)" />
-  </ItemGroup>
-
   <!-- Only in packages for trying updates: a folder to look in instead of GitHub. The build tool sets it for test packages. -->
   <ItemGroup Condition="'$(UpdateFeed)' != ''">
     <AssemblyMetadata Include="UpdateFeed" Value="$(UpdateFeed)" />
   </ItemGroup>
 
-  <!-- Neither text shows the ID, because the output of a build can be public. -->
-  <Target Name="CheckEveClientId" BeforeTargets="CoreCompile;GetAssemblyAttributes">
-    <Error Condition="'$(EveClientId)' != '' and !$([System.Text.RegularExpressions.Regex]::IsMatch('$(EveClientId)', '^[0-9a-f]{32}$'))"
-           Text="The client ID in SMTX_CLIENT_ID or in $(EveClientIdFile) is not one: EVE's have 32 digits and letters from a to f." />
-    <Error Condition="'$(EveClientId)' == '' and '$(EveClientIdNeeded)' == 'true'" Text="A release needs the client ID for signing in at EVE, in SMTX_CLIENT_ID." />
-    <Message Importance="high" Condition="'$(EveClientId)' != ''" Text="  SMTx.Desktop: with the client ID for signing in at EVE" />
-    <Message Importance="high" Condition="'$(EveClientId)' == ''" Text="  SMTx.Desktop: without a client ID, so players enter their own" />
-  </Target>
+  <Import Project="../EveClientId.props" />
 
 </Project>

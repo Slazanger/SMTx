@@ -20,15 +20,15 @@ public sealed partial class RuleItem(AlertRule rule, AlertService alerts, Action
 {
     public AlertRule Rule { get; private set; } = rule;
 
-    public IReadOnlyList<Choice<AlertTrigger>> Triggers { get; } =
-    [
+    public IReadOnlyList<Choice<AlertTrigger>> Triggers { get; } = [.. new Choice<AlertTrigger>[]
+    {
         new(AlertTrigger.Report, Strings.TriggerReport),
         new(AlertTrigger.Kill, Strings.TriggerKill),
         new(AlertTrigger.DecloakedByObservatory, Strings.TriggerObservatory),
         new(AlertTrigger.DecloakedByGate, Strings.TriggerGate),
         new(AlertTrigger.Decloaked, Strings.TriggerDecloaked),
         new(AlertTrigger.UnderAttack, Strings.TriggerUnderAttack),
-    ];
+    }.Where(choice => alerts.CanHappen(choice.Value))];
 
     public IReadOnlyList<Choice<AlertArea>> Areas { get; } =
         [new(AlertArea.Anywhere, Strings.AnyDistance), new(AlertArea.Jumps, Strings.AreaJumps), new(AlertArea.DangerZone, Strings.AreaDangerZone), new(AlertArea.Bookmarks, Strings.AreaBookmarks)];
@@ -170,11 +170,14 @@ public sealed partial class AlertsViewModel : PanelViewModel
     private readonly AlertService _alerts;
     private readonly SettingsService _settings;
 
+    // Rules that came from another device and cannot work here. They are kept, but a rule that looks as if it works and never does would be worse than none.
+    private ImmutableArray<AlertRule> _notHere = [];
+
     public AlertsViewModel(string id, AlertService alerts, SettingsService settings)
         : base(id)
     {
         (_alerts, _settings) = (alerts, settings);
-        Rules = [.. Settings.ActiveRules.Select(Make)];
+        Rules = ReadRules();
         settings.Changed += OnSettingsChanged;
         OnDispose(() => settings.Changed -= OnSettingsChanged);
 
@@ -219,7 +222,7 @@ public sealed partial class AlertsViewModel : PanelViewModel
     [RelayCommand]
     private void AddRule()
     {
-        Rules = Rules.Add(Make(new AlertRule(Guid.NewGuid().ToString("N"), AlertTrigger.Report)));
+        Rules = Rules.Add(Make(new AlertRule(Guid.NewGuid().ToString("N"), _alerts.CanHappen(AlertTrigger.Report) ? AlertTrigger.Report : AlertTrigger.Kill)));
         Save();
     }
 
@@ -227,11 +230,18 @@ public sealed partial class AlertsViewModel : PanelViewModel
     private void ResetRules()
     {
         _settings.Change(s => s with { Alerts = Settings with { Rules = null } });
-        Rules = [.. Settings.ActiveRules.Select(Make)];
+        Rules = ReadRules();
     }
 
     [RelayCommand]
     private void TrySound() => _alerts.PlaySound(Sounds.All[0].Id);
+
+    private ImmutableArray<RuleItem> ReadRules()
+    {
+        var rules = Settings.ActiveRules.ToLookup(rule => _alerts.CanHappen(rule.Trigger));
+        _notHere = [.. rules[false]];
+        return [.. rules[true].Select(Make)];
+    }
 
     private RuleItem Make(AlertRule rule) => new(rule, _alerts, _ => Save(), item =>
     {
@@ -239,5 +249,5 @@ public sealed partial class AlertsViewModel : PanelViewModel
         Save();
     });
 
-    private void Save() => _settings.Change(s => s with { Alerts = Settings with { Rules = [.. Rules.Select(item => item.Rule)], Version = AlertSettings.CurrentVersion } });
+    private void Save() => _settings.Change(s => s with { Alerts = Settings with { Rules = [.. Rules.Select(item => item.Rule), .. _notHere], Version = AlertSettings.CurrentVersion } });
 }

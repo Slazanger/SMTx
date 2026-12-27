@@ -122,7 +122,7 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
     }
 
     public static PanelInfo Info(WorkspaceViewModel workspaces, PanelSet panels, Platform platform) => new(
-        "workspaces", () => Strings.Workspaces, Icons.Workspaces, id => new WorkspaceOptionsViewModel(id, workspaces, panels, platform));
+        "workspaces", () => Strings.Workspaces, Icons.Workspaces, id => new WorkspaceOptionsViewModel(id, workspaces, panels, platform), Capabilities.Docking);
 
     public IReadOnlyList<WorkspaceChoice> Choices => _workspaces.Choices;
 

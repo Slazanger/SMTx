@@ -19,7 +19,7 @@ public sealed class NoticesTests
     [Fact]
     public void No_notice_is_left_over()
     {
-        string[] shipped = [.. Locked(), "runtimepack.Microsoft.NETCore.App.Runtime.win-x64"];
+        string[] shipped = [.. Locked(), "runtimepack.Microsoft.NETCore.App.Runtime.win-x64", "Microsoft.Android.Runtime.Mono"];
         Assert.All(_notices.Components.SelectMany(component => component.Packages.Select(pattern => component with { Packages = [pattern] })), component =>
             Assert.True(shipped.Any(component.Covers), $"Nothing is called {component.Packages[0]} any more."));
         Assert.Equal(
@@ -65,14 +65,6 @@ public sealed class NoticesTests
         }
     }
 
-    /// <summary>Everything in the lock file of the app, for every system.</summary>
-    private static string[] Locked()
-    {
-        using var file = JsonDocument.Parse(File.ReadAllText(Path.Combine(ProjectFile.FindRoot(), "src", "SMTx.Desktop", "packages.lock.json")));
-        return [.. file.RootElement.GetProperty("dependencies").EnumerateObject()
-            .SelectMany(system => system.Value.EnumerateObject())
-            .Where(package => package.Value.GetProperty("type").GetString() != "Project")
-            .Select(package => package.Name)
-            .Distinct()];
-    }
+    /// <summary>Everything in the lock files of the apps, for every system.</summary>
+    private static string[] Locked() => [.. new[] { "SMTx.Desktop", "SMTx.Android" }.SelectMany(app => NoticeFiles.PackagesIn(Path.Combine(ProjectFile.FindRoot(), "src", app, "packages.lock.json"))).Distinct()];
 }

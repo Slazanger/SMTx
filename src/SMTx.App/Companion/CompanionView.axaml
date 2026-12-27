@@ -1,0 +1,147 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:app="using:SMTx.App"
+             xmlns:chars="using:SMTx.App.Characters"
+             xmlns:companion="using:SMTx.App.Companion"
+             xmlns:find="using:SMTx.App.Find"
+             xmlns:panels="using:SMTx.App.Panels"
+             xmlns:res="using:SMTx.App.Resources"
+             xmlns:shell="using:SMTx.App.Shell"
+             x:Class="SMTx.App.Companion.CompanionView"
+             x:DataType="shell:ShellViewModel"
+             Background="{DynamicResource WindowBackground}" Foreground="{DynamicResource PrimaryText}">
+  <UserControl.Resources>
+    <ResourceDictionary>
+      <ResourceDictionary.MergedDictionaries>
+        <MergeResourceInclude Source="avares://SMTx.App/Characters/CharacterParts.axaml" />
+        <MergeResourceInclude Source="avares://SMTx.App/Live/SourceParts.axaml" />
+      </ResourceDictionary.MergedDictionaries>
+      <DataTemplate x:Key="Tab" x:DataType="companion:CompanionTab">
+        <Button Classes="tool place" Classes.active="{Binding IsCurrent}" Command="{Binding OpenCommand}" AutomationProperties.Name="{Binding Name}">
+          <StackPanel Spacing="3">
+            <PathIcon Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}" />
+            <TextBlock Classes="small" Text="{Binding Name}" TextTrimming="CharacterEllipsis" TextAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </DataTemplate>
+    </ResourceDictionary>
+  </UserControl.Resources>
+  <UserControl.Styles>
+    <Style Selector="Button.place">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="6,6,6,4" />
+      <Setter Property="MinWidth" Value="64" />
+      <Setter Property="MinHeight" Value="48" />
+      <Setter Property="BorderThickness" Value="0,0,0,3" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <!-- A line and heavier text as well, because colour alone is not enough -->
+    <Style Selector="Button.place.active"><Setter Property="BorderBrush" Value="{DynamicResource AccentPrimary}" /></Style>
+    <Style Selector="Button.place.active TextBlock"><Setter Property="FontWeight" Value="SemiBold" /></Style>
+  </UserControl.Styles>
+  <Panel>
+    <DockPanel>
+      <Border DockPanel.Dock="Top" Classes="toolbar" Padding="6,4">
+        <DockPanel HorizontalSpacing="6">
+          <ItemsControl Name="TopTabs" DockPanel.Dock="Left" ItemsSource="{Binding Companion.Tabs}" ItemTemplate="{StaticResource Tab}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          </ItemsControl>
+          <Button Name="CharacterButton" DockPanel.Dock="Right" Classes="tool character" MinWidth="44" MinHeight="44" Command="{Binding OpenCharactersCommand}" AutomationProperties.Name="{Binding Active.Switch.Hint}">
+            <Panel DataContext="{Binding Active}">
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.Characters}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding !HasActive}" />
+              <ContentControl Width="30" Height="30" Content="{Binding Active}" ContentTemplate="{StaticResource Portrait}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" IsVisible="{Binding HasActive}" />
+            </Panel>
+          </Button>
+          <!-- How the sources are doing, always in view: a quiet map must not look like a broken one -->
+          <Button Name="SourcesButton" DockPanel.Dock="Right" Classes="tool" MinWidth="44" MinHeight="44" DataContext="{Binding Sources}" AutomationProperties.Name="{Binding Summary.Text}">
+            <PathIcon Classes="status" chars:StatusLook.Tone="{Binding Summary.Tone}" Data="{Binding Summary.Icon, Converter={x:Static app:Converters.Icon}}" />
+            <Button.Flyout>
+              <Flyout FlyoutPresenterClasses="themed" Placement="BottomEdgeAlignedRight">
+                <StackPanel Width="280" Spacing="6">
+                  <TextBlock Classes="title" Text="{Binding Summary.Text}" TextWrapping="Wrap" />
+                  <ScrollViewer MaxHeight="360"><ItemsControl Name="SourceRows" ItemsSource="{Binding Items}" ItemTemplate="{StaticResource SourceRow}" /></ScrollViewer>
+                  <TextBlock Classes="secondary small" Text="{Binding Server}" TextWrapping="Wrap" IsVisible="{Binding Server, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                  <TextBlock Classes="secondary small" Text="{Binding EveTime}" />
+                </StackPanel>
+              </Flyout>
+            </Button.Flyout>
+          </Button>
+          <Button Name="FindButton" Classes="action" MinHeight="44" Command="{Binding Find.OpenCommand}" HorizontalAlignment="Stretch" MaxWidth="480" HorizontalContentAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.Find}">
+            <DockPanel HorizontalSpacing="8">
+              <PathIcon DockPanel.Dock="Left" Data="{Binding Source={x:Static panels:Icons.Search}, Converter={x:Static app:Converters.Icon}}" />
+              <TextBlock Classes="secondary" Text="{x:Static res:Strings.Find}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+            </DockPanel>
+          </Button>
+        </DockPanel>
+      </Border>
+      <Border DockPanel.Dock="Top" Padding="12,6" Classes="toolbar" BorderThickness="0,0,0,2" BorderBrush="{DynamicResource StatusAttention}" IsVisible="{Binding Notice, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+        <DockPanel HorizontalSpacing="8">
+          <Button Classes="action" DockPanel.Dock="Right" Content="{x:Static res:Strings.Dismiss}" Command="{Binding DismissNoticeCommand}" />
+          <SelectableTextBlock Name="NoticeText" Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </DockPanel>
+      </Border>
+      <Border Name="BottomBar" DockPanel.Dock="Bottom" Classes="toolbar" Padding="0" BorderThickness="0,1,0,0">
+        <ItemsControl Name="BottomTabs" ItemsSource="{Binding Companion.Tabs}" ItemTemplate="{StaticResource Tab}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        </ItemsControl>
+      </Border>
+      <!-- Always in view while it is open, so that it is clear that the map is not of now -->
+      <Border Name="RewindBar" DockPanel.Dock="Bottom" Padding="8,4" Classes="toolbar" BorderThickness="0,1,0,0" DataContext="{Binding Rewind}" IsVisible="{Binding IsOpen}">
+        <StackPanel>
+          <DockPanel HorizontalSpacing="8">
+            <Button Classes="action" DockPanel.Dock="Right" Content="{x:Static res:Strings.RewindClose}" Command="{Binding ToggleCommand}" />
+            <Button Classes="action" DockPanel.Dock="Left" Content="{Binding PlayText}" Command="{Binding PlayCommand}" />
+            <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontWeight="SemiBold" VerticalAlignment="Center" />
+          </DockPanel>
+          <Slider Minimum="{Binding Shortest}" Maximum="0" Value="{Binding Position}" SmallChange="1" LargeChange="5" Margin="8,0" AutomationProperties.Name="{x:Static res:Strings.Rewind}" />
+        </StackPanel>
+      </Border>
+      <Grid Name="Body" ColumnDefinitions="*,Auto" ClipToBounds="True">
+        <ContentControl Name="MapHost" />
+        <!-- The one page. The code puts it beside the map, over its lower part or in its place. -->
+        <Border Name="PageFrame" Background="{DynamicResource WindowBackground}" BorderBrush="{DynamicResource DefaultBorder}">
+          <DockPanel DataContext="{Binding Companion}">
+            <Border Name="PageHead" DockPanel.Dock="Top" Classes="toolbar" Padding="4,0">
+              <StackPanel>
+                <Border Name="Grip" Width="44" Height="4" CornerRadius="2" Margin="0,6,0,0" Background="{DynamicResource MutedText}" />
+                <DockPanel HorizontalSpacing="4" MinHeight="44">
+                  <Button Name="BackButton" DockPanel.Dock="Left" Classes="tool" MinWidth="44" MinHeight="44" Command="{Binding BackCommand}" IsVisible="{Binding CanGoBack}" AutomationProperties.Name="{x:Static res:Strings.CompanionBack}">
+                    <PathIcon Data="{Binding Source={x:Static panels:Icons.Expand}, Converter={x:Static app:Converters.Icon}}" RenderTransform="scaleX(-1)" />
+                  </Button>
+                  <Button Name="CloseButton" DockPanel.Dock="Right" Classes="tool" MinWidth="44" MinHeight="44" Command="{Binding ClosePageCommand}" AutomationProperties.Name="{x:Static res:Strings.CompanionClose}">
+                    <PathIcon Data="{Binding Source={x:Static panels:Icons.Cross}, Converter={x:Static app:Converters.Icon}}" />
+                  </Button>
+                  <Button Name="SizeButton" DockPanel.Dock="Right" Classes="tool" MinWidth="44" MinHeight="44"><PathIcon Name="SizeIcon" Data="{Binding Source={x:Static panels:Icons.Collapse}, Converter={x:Static app:Converters.Icon}}" /></Button>
+                  <TextBlock Name="PageTitle" Classes="title" Margin="8,0" Text="{Binding PageName}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                </DockPanel>
+              </StackPanel>
+            </Border>
+            <ContentControl Name="PageHost">
+              <ContentControl.DataTemplates>
+                <DataTemplate x:DataType="companion:MorePage">
+                  <ScrollViewer>
+                    <ItemsControl Name="MoreList" ItemsSource="{Binding Items}" Margin="8">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="shell:PanelMenuItem">
+                          <Button Classes="action fill" MinHeight="48" Margin="0,0,0,6" Command="{Binding Show}">
+                            <DockPanel HorizontalSpacing="12">
+                              <PathIcon DockPanel.Dock="Left" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}" />
+                              <TextBlock Text="{Binding Name}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                            </DockPanel>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                </DataTemplate>
+              </ContentControl.DataTemplates>
+            </ContentControl>
+          </DockPanel>
+        </Border>
+      </Grid>
+    </DockPanel>
+    <find:FindView Name="FindBox" DataContext="{Binding Find}" />
+  </Panel>
+</UserControl>

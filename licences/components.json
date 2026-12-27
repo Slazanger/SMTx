@@ -70,6 +70,22 @@
     "texts": ["MIT.txt"]
   },
   {
+    "name": ".NET for Android",
+    "licence": "MIT, and others for the parts inside",
+    "url": "https://github.com/dotnet/android",
+    "notice": "Copyright (c) .NET Foundation and Contributors. All rights reserved.",
+    "packages": ["Microsoft.Android.Runtime.*"],
+    "texts": ["MIT.txt", "dotnet-android-third-party.txt"]
+  },
+  {
+    "name": "AndroidX, Kotlin and other libraries (Android), with their bindings for .NET",
+    "licence": "Apache-2.0, and MIT for the bindings",
+    "url": "https://github.com/dotnet/android-libraries",
+    "notice": "Copyright (c) .NET Foundation Contributors (bindings). The libraries are by The Android Open Source Project, JetBrains s.r.o. and Kotlin contributors, The Guava Authors and The JSpecify Authors.",
+    "packages": ["Xamarin.*"],
+    "texts": ["MIT.txt", "androidx-third-party.txt"]
+  },
+  {
     "name": "AppImage runtime (Linux)",
     "licence": "MIT, and others for the parts inside",
     "url": "https://github.com/AppImage/type2-runtime",

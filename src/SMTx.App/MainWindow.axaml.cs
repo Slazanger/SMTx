@@ -234,6 +234,11 @@ public sealed partial class MainWindow : Window
             }
         };
         _shell = shell;
+        if (shell.IsCompanion)
+        {
+            return; // it shows these as pages
+        }
+
         foreach (var side in _sides)
         {
             side.Watch(shell);

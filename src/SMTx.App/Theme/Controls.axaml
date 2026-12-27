@@ -84,6 +84,7 @@
 
   <!-- Only for fingers: 0 otherwise. First, so that what follows can say otherwise. -->
   <Style Selector="Button"><Setter Property="MinHeight" Value="{DynamicResource ButtonHeight}" /></Style>
+  <Style Selector="ComboBoxItem"><Setter Property="MinHeight" Value="{DynamicResource MenuItemHeight}" /><Setter Property="VerticalContentAlignment" Value="Center" /></Style>
 
   <!-- Buttons with an icon, in toolbars and in rows -->
   <Style Selector="Button.tool, ToggleButton.tool, RadioButton.tool">

@@ -456,6 +456,15 @@ public sealed class SignInTests
         Assert.Equal((false, null, 0), (app.SignIn.IsWaiting, app.SignIn.Problem, app.Live.Characters.Length));
     }
 
+    [Fact]
+    public void The_player_registers_the_address_of_the_device()
+    {
+        var app = Start(known: [], characters: []);
+        Assert.Contains("http://localhost:8763/callback/", app.Shell.Characters.SignIn.ClientHint, StringComparison.Ordinal);
+        using var phone = new SignInService(app.Maps.Data, app.Live, app.World, app.Situation, app.Settings, app.Services, null, app.Time, run => run(), callback: new(SMTx.Eve.SignIn.AppCallback.UsualAddress));
+        Assert.Equal("eveauth-smtx://callback/", phone.Callback);
+    }
+
     private FakeSso? _eve;
 
     private static async Task<Uri> UntilAsync(Func<Uri?> look)
