@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -46,10 +47,13 @@ public sealed class JumpsViewTests
         Click(to);
         Assert.Equal(("HED-GP", Hed), (from.Text, jumps.Start));
 
-        var expander = view.GetVisualDescendants().OfType<Expander>().First(e => e.IsVisible);
-        expander.IsExpanded = true;
+        // A click on a stop selects it and opens what there is instead.
+        var row = view.GetVisualDescendants().OfType<Button>().First(b => b.Classes.Contains("row") && b.DataContext is JumpItem { HasOthers: true });
+        row.BringIntoView();
         Settle();
-        var others = expander.GetVisualDescendants().OfType<ListBox>().Single();
+        Click(row);
+        Assert.Contains("selected", row.Classes);
+        var others = view.GetVisualDescendants().OfType<ListBox>().Single(l => l.Name == "OtherList" && l.IsEffectivelyVisible);
         Assert.Equal(jumps.Others.Length, others.ItemCount);
         Assert.True(others.GetVisualDescendants().OfType<ListBoxItem>().Count() < 40);
         var other = jumps.Others[0];
@@ -59,7 +63,24 @@ public sealed class JumpsViewTests
         Settle();
         Click(button);
         Assert.Equal((other, true), (jumps.Route.Steps[step].System, jumps.IsPicked(step)));
-        Assert.True(view.FindControl<Button>("ReleaseAllButton")!.IsVisible);
+        Assert.False(view.FindControl<Button>("ReleaseAllButton")!.IsEffectivelyVisible);
+        view.FindControl<ToggleButton>("OptionsButton")!.IsChecked = true;
+        Settle();
+        Assert.True(view.FindControl<Button>("ReleaseAllButton")!.IsEffectivelyVisible);
+
+        // The numbers of the way stay in view, also once the boxes are closed. A wide panel has another place for the button that swaps.
+        view.FindControl<ToggleButton>("SetupButton")!.IsChecked = false;
+        Settle();
+        Assert.Equal((false, true), (from.IsEffectivelyVisible, view.FindControl<Control>("Tiles")!.IsEffectivelyVisible));
+        var route = jumps.Route;
+        window.Width = 900;
+        view.FindControl<ToggleButton>("SetupButton")!.IsChecked = true;
+        Settle();
+        Assert.Equal((true, false), (view.FindControl<Button>("SwapWideButton")!.IsEffectivelyVisible, view.FindControl<Button>("SwapButton")!.IsEffectivelyVisible));
+        window.Width = 340;
+        Settle();
+        Assert.Equal((true, false), (view.FindControl<Control>("SummaryText")!.IsEffectivelyVisible, view.FindControl<Control>("Tiles")!.IsEffectivelyVisible));
+        Assert.Same(route, jumps.Route); // no size plans anything again
         window.Close();
 
         TextBox Input(string name) => view.FindControl<SystemEntryView>(name)!.FindControl<TextBox>("Input")!;

@@ -1160,8 +1160,6 @@ public static class Strings
 
     public static string JumpThroughHere => Get();
 
-    public static string JumpPicked => Get();
-
     public static string JumpRelease => Get();
 
     public static string JumpReleaseAll => Get();
@@ -1174,11 +1172,45 @@ public static class Strings
 
     public static string JumpSummary => Get();
 
-    public static string JumpWait => Get();
+    public static string JumpDestination => Get();
 
-    public static string JumpTired => Get();
+    public static string JumpManual => Get();
 
-    public static string JumpInstead => Get();
+    public static string JumpTileJumps => Get();
+
+    public static string JumpTileStops => Get();
+
+    public static string JumpTileDistance => Get();
+
+    public static string JumpTileWaiting => Get();
+
+    public static string JumpWaitLabel => Get();
+
+    public static string JumpFatigueLabel => Get();
+
+    public static string TimeHoursMinutes => Get();
+
+    public static string TimeMinutes => Get();
+
+    public static string JumpChangeStop => Get();
+
+    public static string JumpChangeStopNamed => Get();
+
+    public static string JumpCurrent => Get();
+
+    public static string JumpAlternatives => Get();
+
+    public static string JumpAlternativesHint => Get();
+
+    public static string JumpCloseEditor => Get();
+
+    public static string JumpAgain => Get();
+
+    public static string JumpOptions => Get();
+
+    public static string JumpLevel => Get();
+
+    public static string JumpAvoidNone => Get();
 
     public static string JumpHint => Get();
 

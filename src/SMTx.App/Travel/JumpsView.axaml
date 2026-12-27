@@ -1,89 +1,258 @@
-<UserControl xmlns="https://github.com/avaloniaui"
+<events:EventPanelView xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:events="using:SMTx.App.Events"
+             xmlns:details="using:SMTx.App.Details"
              xmlns:travel="using:SMTx.App.Travel"
+             xmlns:panels="using:SMTx.App.Panels"
              xmlns:res="using:SMTx.App.Resources"
+             xmlns:app="using:SMTx.App"
              x:Class="SMTx.App.Travel.JumpsView"
              x:DataType="travel:JumpsViewModel">
-  <ScrollViewer>
-    <StackPanel Margin="8" Spacing="8">
-      <TextBlock Text="{x:Static res:Strings.JumpPlanTitle}" FontWeight="SemiBold" TextWrapping="Wrap" />
-      <travel:SystemEntryView Name="FromBox" DataContext="{Binding From}" />
-      <Button Name="FromPlaceButton" Command="{Binding FromPlaceCommand}" IsVisible="{Binding FromPlaceText, Converter={x:Static ObjectConverters.IsNotNull}}"><TextBlock Text="{Binding FromPlaceText}" TextWrapping="Wrap" /></Button>
-      <travel:SystemEntryView Name="ToBox" DataContext="{Binding To}" />
-      <CheckBox Name="OwnBox" IsChecked="{Binding HasOwn}" IsVisible="{Binding CanHaveOwn}"><TextBlock Text="{Binding OwnText}" TextWrapping="Wrap" /></CheckBox>
-      <ComboBox Name="ShipBox" ItemsSource="{Binding Ships}" SelectedItem="{Binding Ship}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.JumpShip}" />
-      <WrapPanel ItemSpacing="8" LineSpacing="4">
-        <TextBlock Text="{x:Static res:Strings.JumpSkill}" TextWrapping="Wrap" VerticalAlignment="Center" />
-        <NumericUpDown Name="SkillBox" Value="{Binding Skill}" Minimum="0" Maximum="{x:Static travel:JumpsViewModel.BestSkill}" Increment="1" FormatString="0" MinWidth="110" AutomationProperties.Name="{x:Static res:Strings.JumpSkill}" />
-        <TextBlock Name="RangeText" Text="{Binding RangeText}" TextWrapping="Wrap" VerticalAlignment="Center" />
-      </WrapPanel>
-      <WrapPanel ItemSpacing="6" LineSpacing="6" IsVisible="{Binding HasEnds}">
-        <Button Name="SwapButton" Command="{Binding SwapCommand}"><TextBlock Text="{x:Static res:Strings.JumpSwap}" TextWrapping="Wrap" /></Button>
-        <Button Content="{x:Static res:Strings.RouteCopy}" Command="{Binding CopyCommand}" />
-        <Button Content="{x:Static res:Strings.ClearRoute}" Command="{Binding ClearCommand}" />
-      </WrapPanel>
-      <TextBlock Text="{x:Static res:Strings.JumpPlanEmpty}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !HasPlan}" />
-      <TextBlock Name="SummaryText" Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding Summary, Converter={x:Static ObjectConverters.IsNotNull}}" />
-      <Button Name="ReleaseAllButton" Command="{Binding ReleaseAllCommand}" IsVisible="{Binding HasPicks}"><TextBlock Text="{x:Static res:Strings.JumpReleaseAll}" TextWrapping="Wrap" /></Button>
-      <ItemsControl Name="StepList" ItemsSource="{Binding Steps}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="travel:JumpItem">
-            <StackPanel Margin="0,2" Spacing="2">
-              <Button Command="{Binding Show}" Background="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,3">
-                <StackPanel>
-                  <WrapPanel ItemSpacing="8">
-                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                    <TextBlock Text="{Binding Place}" Opacity="0.7" TextWrapping="Wrap" />
-                  </WrapPanel>
-                  <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
-                </StackPanel>
-              </Button>
-              <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="8,0" IsVisible="{Binding IsPicked}">
-                <TextBlock Text="{x:Static res:Strings.JumpPicked}" FontStyle="Italic" TextWrapping="Wrap" VerticalAlignment="Center" />
-                <Button Command="{Binding Release}" Padding="6,2"><TextBlock Text="{x:Static res:Strings.JumpRelease}" TextWrapping="Wrap" /></Button>
-              </WrapPanel>
-              <Expander IsExpanded="{Binding IsOpen}" IsVisible="{Binding HasOthers}" HorizontalAlignment="Stretch" Margin="8,0" AutomationProperties.Name="{Binding OthersText}">
-                <Expander.Header><TextBlock Text="{Binding OthersText}" TextWrapping="Wrap" /></Expander.Header>
-                <!-- A list box, because it makes only the rows in view and there can be hundreds. -->
-                <ListBox ItemsSource="{Binding Others}" MaxHeight="260" Background="Transparent" Focusable="False">
-                  <ListBox.Styles>
-                    <Style Selector="ListBoxItem"><Setter Property="Padding" Value="0" /><Setter Property="Focusable" Value="False" /></Style>
-                  </ListBox.Styles>
-                  <ListBox.ItemTemplate>
-                    <DataTemplate x:DataType="travel:OtherMid">
-                      <Button Command="{Binding Use}" Background="Transparent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="8,3">
-                        <WrapPanel ItemSpacing="8">
-                          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                          <TextBlock Text="{Binding Place}" Opacity="0.7" TextWrapping="Wrap" />
-                          <TextBlock Text="{Binding Distance}" TextWrapping="Wrap" />
-                        </WrapPanel>
+  <events:EventPanelView.Styles>
+    <!-- The ends of the way: the destination below the start, or beside it where there is room -->
+    <Style Selector="StackPanel.start, travel|SystemEntryView.goal"><Setter Property="Grid.ColumnSpan" Value="3" /></Style>
+    <Style Selector="travel|SystemEntryView.goal"><Setter Property="Grid.Row" Value="1" /></Style>
+    <Style Selector=":is(events|EventPanelView).wide StackPanel.start, :is(events|EventPanelView).wide travel|SystemEntryView.goal"><Setter Property="Grid.ColumnSpan" Value="1" /></Style>
+    <Style Selector=":is(events|EventPanelView).wide travel|SystemEntryView.goal">
+      <Setter Property="Grid.Row" Value="0" />
+      <Setter Property="Grid.Column" Value="2" />
+    </Style>
+
+    <!-- The timeline: a thin line with a mark for every stop. The ends are filled, and what the player chose has the outline of a selection. -->
+    <Style Selector="Border.line">
+      <Setter Property="Width" Value="2" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="Background" Value="{DynamicResource GraphiteBorder}" />
+    </Style>
+    <Style Selector="Border.mark">
+      <Setter Property="MinWidth" Value="22" />
+      <Setter Property="MinHeight" Value="22" />
+      <Setter Property="Padding" Value="3,0" />
+      <Setter Property="CornerRadius" Value="11" />
+      <Setter Property="BorderThickness" Value="1.5" />
+      <Setter Property="BorderBrush" Value="{DynamicResource GraphiteMutedText}" />
+      <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Border.mark.picked"><Setter Property="BorderBrush" Value="{DynamicResource GraphiteAccent}" /></Style>
+    <Style Selector="Border.mark.end">
+      <Setter Property="BorderBrush" Value="{DynamicResource JumpEnd}" />
+      <Setter Property="Background" Value="{DynamicResource JumpEnd}" />
+    </Style>
+    <Style Selector="Border.mark PathIcon">
+      <Setter Property="Width" Value="11" />
+      <Setter Property="Height" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource GraphiteBackground}" />
+    </Style>
+    <Style Selector="Border.badge > TextBlock"><Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" /></Style>
+    <Style Selector="Border.badge.picked"><Setter Property="BorderBrush" Value="{DynamicResource GraphiteAccent}" /></Style>
+    <Style Selector="Border.badge.picked > TextBlock"><Setter Property="Foreground" Value="{DynamicResource GraphiteAccent}" /></Style>
+    <Style Selector="Border.badge.end > TextBlock"><Setter Property="Foreground" Value="{DynamicResource JumpEnd}" /></Style>
+    <Style Selector="PathIcon.waiting, PathIcon.tired">
+      <Setter Property="Width" Value="12" />
+      <Setter Property="Height" Value="12" />
+    </Style>
+    <Style Selector="PathIcon.waiting"><Setter Property="Foreground" Value="{DynamicResource JumpWaiting}" /></Style>
+    <Style Selector="TextBlock.waiting"><Setter Property="Foreground" Value="{DynamicResource JumpWaiting}" /></Style>
+    <Style Selector="PathIcon.tired"><Setter Property="Foreground" Value="{DynamicResource JumpFatigue}" /></Style>
+    <Style Selector="TextBlock.tired"><Setter Property="Foreground" Value="{DynamicResource JumpFatigue}" /></Style>
+  </events:EventPanelView.Styles>
+
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Classes="toolbar" Padding="0,0,6,0">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2" VerticalAlignment="Center" IsVisible="{Binding HasEnds}">
+            <Button Name="AgainButton" Classes="tool" Command="{Binding AgainCommand}" IsVisible="{Binding HasPlan}" ToolTip.Tip="{x:Static res:Strings.JumpAgain}" AutomationProperties.Name="{x:Static res:Strings.JumpAgain}">
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.Again}, Converter={x:Static app:Converters.Icon}}" />
+            </Button>
+            <Button Name="CopyButton" Classes="tool" Command="{Binding CopyCommand}" IsVisible="{Binding HasPlan}" ToolTip.Tip="{x:Static res:Strings.RouteCopy}" AutomationProperties.Name="{x:Static res:Strings.RouteCopy}">
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.Copy}, Converter={x:Static app:Converters.Icon}}" />
+            </Button>
+            <Button Name="ClearButton" Classes="tool" Command="{Binding ClearCommand}" ToolTip.Tip="{x:Static res:Strings.ClearRoute}" AutomationProperties.Name="{x:Static res:Strings.ClearRoute}">
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.Bin}, Converter={x:Static app:Converters.Icon}}" />
+            </Button>
+        </StackPanel>
+        <ToggleButton Name="SetupButton" Classes="section" IsChecked="{Binding ShowsSetup}">
+          <DockPanel HorizontalSpacing="8">
+            <Panel DockPanel.Dock="Left" VerticalAlignment="Center">
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.Collapse}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding ShowsSetup}" />
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.Expand}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding !ShowsSetup}" />
+            </Panel>
+            <TextBlock Name="WayText" Text="{Binding WayText}" TextWrapping="Wrap" />
+          </DockPanel>
+        </ToggleButton>
+      </DockPanel>
+    </Border>
+
+    <ScrollViewer Name="Setup" DockPanel.Dock="Top" IsVisible="{Binding ShowsSetup}">
+      <StackPanel Margin="12,8" Spacing="8">
+        <Grid ColumnDefinitions="*,Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="4" RowSpacing="8">
+          <StackPanel Classes="start" Spacing="2">
+            <travel:SystemEntryView Name="FromBox" DataContext="{Binding From}" />
+            <Button Name="FromPlaceButton" Classes="link inline" Command="{Binding FromPlaceCommand}" IsVisible="{Binding FromPlaceText, Converter={x:Static ObjectConverters.IsNotNull}}"><TextBlock Text="{Binding FromPlaceText}" TextWrapping="Wrap" /></Button>
+          </StackPanel>
+          <travel:SystemEntryView Name="ToBox" Classes="goal" DataContext="{Binding To}" />
+          <Button Name="SwapWideButton" Classes="tool spacious" Grid.Column="1" Command="{Binding SwapCommand}" VerticalAlignment="Center" IsEnabled="{Binding HasEnds}" ToolTip.Tip="{x:Static res:Strings.JumpSwap}" AutomationProperties.Name="{x:Static res:Strings.JumpSwap}">
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.Swap}, Converter={x:Static app:Converters.Icon}}" />
+            </Button>
+          <Button Name="SwapButton" Classes="tool not-wide" Grid.Column="3" Grid.RowSpan="2" Command="{Binding SwapCommand}" VerticalAlignment="Center" IsEnabled="{Binding HasEnds}" ToolTip.Tip="{x:Static res:Strings.JumpSwap}" AutomationProperties.Name="{x:Static res:Strings.JumpSwap}">
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.Swap}, Converter={x:Static app:Converters.Icon}}" />
+            </Button>
+        </Grid>
+        <WrapPanel ItemSpacing="6" LineSpacing="6">
+          <ComboBox Name="ShipBox" Classes="tool" ItemsSource="{Binding Ships}" SelectedItem="{Binding Ship}" ToolTip.Tip="{x:Static res:Strings.JumpShip}" AutomationProperties.Name="{x:Static res:Strings.JumpShip}" />
+          <ComboBox Name="SkillBox" Classes="tool" ItemsSource="{Binding Levels}" SelectedItem="{Binding Level}" ToolTip.Tip="{x:Static res:Strings.JumpSkill}" AutomationProperties.Name="{x:Static res:Strings.JumpSkill}" />
+          <TextBlock Name="RangeText" Text="{Binding RangeText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </WrapPanel>
+        <CheckBox Name="OwnBox" IsChecked="{Binding HasOwn}" IsVisible="{Binding CanHaveOwn}"><TextBlock Text="{Binding OwnText}" TextWrapping="Wrap" /></CheckBox>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- It stays in view while the timeline scrolls. -->
+    <Border DockPanel.Dock="Top" Padding="12,6" BorderBrush="{DynamicResource GraphiteBorder}" BorderThickness="0,1" IsVisible="{Binding HasPlan}">
+      <Panel>
+        <Panel IsVisible="{Binding HasWay}">
+          <details:MetricTiles Name="Tiles" Classes="roomy" Items="{Binding Metrics}" />
+          <TextBlock Name="SummaryText" Classes="only-narrow" Text="{Binding Summary}" TextWrapping="Wrap" />
+        </Panel>
+        <TextBlock Name="ProblemText" Text="{Binding Problem}" FontWeight="SemiBold" TextWrapping="Wrap" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+      </Panel>
+    </Border>
+
+    <ScrollViewer>
+      <StackPanel Margin="0,0,0,8">
+        <TextBlock Classes="secondary" Margin="12" Text="{x:Static res:Strings.JumpPlanEmpty}" TextWrapping="Wrap" IsVisible="{Binding !HasPlan}" />
+        <ItemsControl Name="StepList" ItemsSource="{Binding Steps}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="travel:JumpItem">
+              <Grid ColumnDefinitions="44,*,Auto" RowDefinitions="Auto,Auto">
+                <Button Classes="row" Classes.selected="{Binding IsSelected}" Grid.ColumnSpan="3" Command="{Binding Show}" AutomationProperties.Name="{Binding Text}">
+                  <StackPanel Margin="44,7,42,7" Spacing="3">
+                    <WrapPanel ItemSpacing="6" LineSpacing="2">
+                      <TextBlock Text="{Binding Look.Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <Border Classes="security" Background="{Binding Look.Colour, Converter={x:Static app:Converters.Brush}}"><TextBlock Text="{Binding Look.Security}" Foreground="{Binding Look.TextColour, Converter={x:Static app:Converters.Brush}}" /></Border>
+                      <TextBlock Classes="secondary small" Text="{Binding Look.Region}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                      <Border Classes="badge" Classes.end="{Binding !IsMid}" Classes.picked="{Binding IsPicked}" IsVisible="{Binding Badge, Converter={x:Static ObjectConverters.IsNotNull}}"><TextBlock Text="{Binding Badge}" /></Border>
+                    </WrapPanel>
+                    <WrapPanel ItemSpacing="12" LineSpacing="2" IsVisible="{Binding !IsStart}">
+                      <TextBlock Text="{Binding Distance}" />
+                          <StackPanel Orientation="Horizontal" Spacing="4" ToolTip.Tip="{x:Static res:Strings.JumpWaitLabel}" IsVisible="{Binding Wait, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <PathIcon Classes="waiting" Data="{Binding Source={x:Static panels:Icons.Clock}, Converter={x:Static app:Converters.Icon}}" />
+                            <TextBlock Classes="waiting" Text="{Binding Wait}" />
+                            <TextBlock Classes="muted spacious" Text="{x:Static res:Strings.JumpWaitLabel}" VerticalAlignment="Center" />
+                          </StackPanel>
+                          <StackPanel Orientation="Horizontal" Spacing="4" ToolTip.Tip="{x:Static res:Strings.JumpFatigueLabel}" IsVisible="{Binding Fatigue, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <PathIcon Classes="tired" Data="{Binding Source={x:Static panels:Icons.Tired}, Converter={x:Static app:Converters.Icon}}" />
+                            <TextBlock Classes="tired" Text="{Binding Fatigue}" />
+                            <TextBlock Classes="muted spacious" Text="{x:Static res:Strings.JumpFatigueLabel}" VerticalAlignment="Center" />
+                          </StackPanel>
+                    </WrapPanel>
+                  </StackPanel>
+                </Button>
+                <Panel Grid.RowSpan="2" IsHitTestVisible="False">
+                  <Border Classes="line" Height="18" VerticalAlignment="Top" IsVisible="{Binding !IsStart}" />
+                  <Border Classes="line" Margin="0,18,0,0" IsVisible="{Binding !IsLast}" />
+                  <Border Classes="mark" Classes.end="{Binding !IsMid}" Classes.picked="{Binding IsPicked}" Margin="0,7,0,0">
+                    <Panel VerticalAlignment="Center" HorizontalAlignment="Center">
+                      <TextBlock Classes="small" Text="{Binding Number}" IsVisible="{Binding IsMid}" />
+                      <PathIcon Data="{Binding Source={x:Static panels:Icons.Start}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding IsStart}" />
+                      <PathIcon Data="{Binding Source={x:Static panels:Icons.Destination}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding IsEnd}" />
+                    </Panel>
+                  </Border>
+                </Panel>
+                <Button Name="StopMenu" Grid.Column="2" Classes="tool" Margin="4,5,6,0" MinWidth="32" MinHeight="32" VerticalAlignment="Top" ToolTip.Tip="{x:Static res:Strings.MoreActions}" AutomationProperties.Name="{x:Static res:Strings.MoreActions}">
+                  <PathIcon Data="{Binding Source={x:Static panels:Icons.More}, Converter={x:Static app:Converters.Icon}}" />
+                  <Button.Flyout>
+                    <MenuFlyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="graphite">
+                      <MenuItem Header="{x:Static res:Strings.JumpChangeStop}" Command="{Binding Change}" IsVisible="{Binding HasOthers}" />
+                      <MenuItem Header="{x:Static res:Strings.JumpRelease}" Command="{Binding Release}" IsVisible="{Binding IsPicked}" />
+                      <MenuItem Header="{x:Static res:Strings.ShowOnMap}" Command="{Binding Show}" />
+                      <MenuItem Header="{x:Static res:Strings.CopyName}" Command="{Binding Copy}" />
+                    </MenuFlyout>
+                  </Button.Flyout>
+                </Button>
+                <Border Name="StopEditor" Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4,12,8" Padding="8" CornerRadius="4" Background="{DynamicResource GraphitePanel}" IsVisible="{Binding IsOpen}">
+                  <StackPanel Spacing="6">
+                    <DockPanel HorizontalSpacing="6">
+                      <Button DockPanel.Dock="Right" Classes="tool" VerticalAlignment="Top" Command="{Binding Close}" ToolTip.Tip="{x:Static res:Strings.JumpCloseEditor}" AutomationProperties.Name="{x:Static res:Strings.JumpCloseEditor}">
+                        <PathIcon Data="{Binding Source={x:Static panels:Icons.Cross}, Converter={x:Static app:Converters.Icon}}" />
                       </Button>
-                    </DataTemplate>
-                  </ListBox.ItemTemplate>
-                </ListBox>
-              </Expander>
-            </StackPanel>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
-      <TextBlock Text="{x:Static res:Strings.JumpInsteadHint}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding HasOthers}" />
-      <WrapPanel ItemSpacing="8" LineSpacing="4">
-        <TextBlock Text="{x:Static res:Strings.JumpTiredNow}" TextWrapping="Wrap" VerticalAlignment="Center" />
-        <NumericUpDown Value="{Binding Tired}" Minimum="0" Maximum="{x:Static travel:JumpsViewModel.MostTired}" Increment="10" FormatString="0" MinWidth="110" AutomationProperties.Name="{x:Static res:Strings.JumpTiredNow}" />
-      </WrapPanel>
-      <TextBlock Text="{x:Static res:Strings.JumpHint}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding HasPlan}" />
+                      <TextBlock Text="{Binding ChangeText}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </DockPanel>
+                    <WrapPanel ItemSpacing="6" LineSpacing="2">
+                      <TextBlock Classes="secondary small" Text="{x:Static res:Strings.JumpCurrent}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Look.Name}" TextWrapping="Wrap" />
+                      <Border Classes="security" Background="{Binding Look.Colour, Converter={x:Static app:Converters.Brush}}"><TextBlock Text="{Binding Look.Security}" Foreground="{Binding Look.TextColour, Converter={x:Static app:Converters.Brush}}" /></Border>
+                      <TextBlock Classes="secondary small" Text="{Binding Look.Region}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                    </WrapPanel>
+                    <Button Classes="action" Command="{Binding Release}" IsVisible="{Binding IsPicked}"><TextBlock Text="{x:Static res:Strings.JumpRelease}" TextWrapping="Wrap" /></Button>
+                    <TextBlock Classes="secondary small" FontWeight="SemiBold" Text="{Binding OthersText}" TextWrapping="Wrap" />
+                    <TextBlock Classes="muted" Text="{x:Static res:Strings.JumpAlternativesHint}" TextWrapping="Wrap" />
+                    <!-- A list box, because it makes only the rows in view and there can be hundreds. -->
+                    <ListBox Name="OtherList" Classes="events" ItemsSource="{Binding Others}" MaxHeight="240" Focusable="False">
+                      <ListBox.Styles>
+                        <Style Selector="ListBoxItem"><Setter Property="Padding" Value="0" /><Setter Property="Focusable" Value="False" /></Style>
+                      </ListBox.Styles>
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="travel:OtherMid">
+                          <Button Classes="row" Command="{Binding Use}" AutomationProperties.Name="{Binding}">
+                            <WrapPanel ItemSpacing="6" LineSpacing="2" Margin="8,6">
+                              <TextBlock Text="{Binding Look.Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                              <Border Classes="security" Background="{Binding Look.Colour, Converter={x:Static app:Converters.Brush}}"><TextBlock Text="{Binding Look.Security}" Foreground="{Binding Look.TextColour, Converter={x:Static app:Converters.Brush}}" /></Border>
+                              <TextBlock Classes="secondary small" Text="{Binding Look.Region}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                              <TextBlock Classes="small" Text="{Binding Distance}" VerticalAlignment="Center" TextWrapping="Wrap" />
+                            </WrapPanel>
+                          </Button>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock Classes="muted" Text="{x:Static res:Strings.JumpInsteadHint}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Margin="12,8" Spacing="4" IsVisible="{Binding HasPlan}">
+          <!-- What the pictures mean. Where there is room, every stop says it. -->
+          <WrapPanel Classes="not-wide" ItemSpacing="12" LineSpacing="4">
+            <StackPanel Orientation="Horizontal" Spacing="4"><PathIcon Classes="waiting" Data="{Binding Source={x:Static panels:Icons.Clock}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Classes="muted" Text="{x:Static res:Strings.JumpWaitLabel}" /></StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="4"><PathIcon Classes="tired" Data="{Binding Source={x:Static panels:Icons.Tired}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Classes="muted" Text="{x:Static res:Strings.JumpFatigueLabel}" /></StackPanel>
+          </WrapPanel>
+          <TextBlock Classes="muted" Text="{x:Static res:Strings.JumpHint}" TextWrapping="Wrap" />
+        </StackPanel>
 
-      <TextBlock Text="{x:Static res:Strings.JumpRangeTitle}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
-      <CheckBox Name="FollowBox" IsChecked="{Binding ShowRange}"><TextBlock Text="{Binding FollowText}" TextWrapping="Wrap" /></CheckBox>
-      <Button Name="ShowFromButton" Command="{Binding ShowFromCommand}"><TextBlock Text="{Binding ShowFromText}" TextWrapping="Wrap" /></Button>
-      <travel:StopList Name="OriginList" Items="{Binding Origins}" />
-      <Button Name="HideRangesButton" Content="{x:Static res:Strings.JumpHideAll}" Command="{Binding HideRangesCommand}" IsVisible="{Binding HasOrigins}" />
-      <TextBlock Name="ReachText" Text="{Binding ReachText}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding ReachText, Converter={x:Static ObjectConverters.IsNotNull}}" />
-
-      <TextBlock Text="{x:Static res:Strings.BeaconsTitle}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
-      <CheckBox IsChecked="{Binding ShowBeacons}"><TextBlock Text="{x:Static res:Strings.ShowOnTheMap}" TextWrapping="Wrap" /></CheckBox>
-      <TextBox Name="BeaconBox" Text="{Binding BeaconText}" PlaceholderText="{x:Static res:Strings.BeaconsHint}" AcceptsReturn="True" MaxHeight="160" AutomationProperties.Name="{x:Static res:Strings.BeaconsTitle}" />
-      <TextBlock Name="BeaconProblem" Text="{Binding BeaconProblem}" TextWrapping="Wrap" IsVisible="{Binding BeaconProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
-    </StackPanel>
-  </ScrollViewer>
-</UserControl>
+        <ToggleButton Name="OptionsButton" Classes="section" IsChecked="{Binding ShowsOptions}">
+          <DockPanel HorizontalSpacing="8">
+            <Panel DockPanel.Dock="Left" VerticalAlignment="Center">
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.Collapse}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding ShowsOptions}" />
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.Expand}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding !ShowsOptions}" />
+            </Panel>
+            <TextBlock Text="{x:Static res:Strings.JumpOptions}" TextWrapping="Wrap" />
+          </DockPanel>
+        </ToggleButton>
+        <StackPanel Name="OptionList" Margin="12,4,12,0" Spacing="6" IsVisible="{Binding ShowsOptions}">
+          <Button Name="ReleaseAllButton" Classes="action" Margin="0,4,0,0" Command="{Binding ReleaseAllCommand}" IsVisible="{Binding HasPicks}"><TextBlock Text="{x:Static res:Strings.JumpReleaseAll}" TextWrapping="Wrap" /></Button>
+          <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="0,4,0,0">
+            <TextBlock Text="{x:Static res:Strings.JumpTiredNow}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <NumericUpDown Name="TiredBox" Value="{Binding Tired}" Minimum="0" Maximum="{x:Static travel:JumpsViewModel.MostTired}" Increment="10" FormatString="0" MinWidth="110" AutomationProperties.Name="{x:Static res:Strings.JumpTiredNow}" />
+          </WrapPanel>
+          <TextBlock Classes="secondary small" FontWeight="SemiBold" Text="{x:Static res:Strings.RouteAvoided}" TextWrapping="Wrap" Margin="0,8,0,0" />
+          <travel:StopList Name="AvoidedList" Items="{Binding Avoided}" />
+          <TextBlock Classes="muted" Text="{x:Static res:Strings.JumpAvoidNone}" TextWrapping="Wrap" IsVisible="{Binding !HasAvoided}" />
+          <TextBlock Classes="secondary small" FontWeight="SemiBold" Text="{x:Static res:Strings.JumpRangeTitle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+          <CheckBox Name="FollowBox" IsChecked="{Binding ShowRange}"><TextBlock Text="{Binding FollowText}" TextWrapping="Wrap" /></CheckBox>
+          <Button Name="ShowFromButton" Classes="action" Command="{Binding ShowFromCommand}"><TextBlock Text="{Binding ShowFromText}" TextWrapping="Wrap" /></Button>
+          <travel:StopList Name="OriginList" Items="{Binding Origins}" />
+          <Button Name="HideRangesButton" Classes="action" Command="{Binding HideRangesCommand}" IsVisible="{Binding HasOrigins}"><TextBlock Text="{x:Static res:Strings.JumpHideAll}" TextWrapping="Wrap" /></Button>
+          <TextBlock Name="ReachText" Classes="muted" Text="{Binding ReachText}" TextWrapping="Wrap" IsVisible="{Binding ReachText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          <TextBlock Classes="secondary small" FontWeight="SemiBold" Text="{x:Static res:Strings.BeaconsTitle}" TextWrapping="Wrap" Margin="0,8,0,0" />
+          <CheckBox IsChecked="{Binding ShowBeacons}"><TextBlock Text="{x:Static res:Strings.ShowOnTheMap}" TextWrapping="Wrap" /></CheckBox>
+          <TextBox Name="BeaconBox" Text="{Binding BeaconText}" PlaceholderText="{x:Static res:Strings.BeaconsHint}" AcceptsReturn="True" MaxHeight="160" AutomationProperties.Name="{x:Static res:Strings.BeaconsTitle}" />
+          <TextBlock Name="BeaconProblem" Text="{Binding BeaconProblem}" TextWrapping="Wrap" IsVisible="{Binding BeaconProblem, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</events:EventPanelView>

@@ -67,6 +67,13 @@ public static class Icons
     public const string Copy = "M3 2 H15 V6 H13 V4 H5 V15 H7 V17 H3 Z M9 8 H21 V22 H9 Z M11 10 V20 H19 V10 Z";
     public const string Cross = SourceUnavailable;
 
+    // What the planner for jump drives shows and does.
+    public const string Bin = "M9 2 H15 V4 H21 V6.5 H3 V4 H9 Z M5 8.5 H19 L18 22 H6 Z M9 11 V19 H11 V11 Z M13 11 V19 H15 V11 Z";
+    public const string Clock = "M12 2 A10 10 0 1 1 11.99 2 Z M12 4 A8 8 0 1 0 12.01 4 Z M11 6.5 H13 V11.4 L16.5 14.6 L15.1 16.1 L11 12.3 Z";
+    public const string Tired = "M13 2 A10.2 10.2 0 1 0 22 15.6 A8.4 8.4 0 0 1 13 2 Z";
+    public const string Swap = "M7 2 L12.5 8 H8.5 V20 H5.5 V8 H1.5 Z M17 22 L11.5 16 H15.5 V4 H18.5 V16 H22.5 Z";
+    public const string Again = "M12 0.5 L18.5 5.2 L12 10 V6.8 A5.7 5.7 0 1 0 17.7 12.5 H20.5 A8.5 8.5 0 1 1 12 4 Z";
+
     // Kinds of conflicts. Insurgents have a torn flag, a storm its spiral arms.
     public const string Incursion = "M12 1 L15 9 L23 12 L15 15 L12 23 L9 15 L1 12 L9 9 Z M12 9 A3 3 0 1 0 12.01 9 Z";
     public const string Insurgency = "M4 2 H6 V3 H21 L18 6.5 L21 10 L17 12 L20 15 H6 V22 H4 Z";

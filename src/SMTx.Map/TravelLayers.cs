@@ -25,7 +25,7 @@ internal sealed class RunningDots : IDisposable
     public void Dispose() => _paint.Dispose();
 }
 
-/// <summary>The route: a strong line, dashed where it does not lead through a stargate, and a numbered pin above each stop. At every zoom level.</summary>
+/// <summary>The route: a strong line, dashed where it does not lead through a stargate, and a numbered pin above each stop and each planned jump. At every zoom level.</summary>
 internal sealed class RouteLayer : MapLayer
 {
     private readonly RunningDots _dots = new();
@@ -60,20 +60,30 @@ internal sealed class RouteLayer : MapLayer
         var numbers = travel.Stops.Select((stop, index) => (System: geometry.Scene.IndexOf(stop), Number: index + 1)).Where(stop => stop.System >= 0);
 
         // A system that the route comes through twice has the number of the next time.
-        foreach (var (system, number) in numbers.DistinctBy(stop => stop.System).Reverse())
+        var taken = numbers.DistinctBy(stop => stop.System).Reverse().ToList();
+        taken.ForEach(stop => Pin(stop.System, stop.Number, theme.Route));
+
+        // The jumps of a ship are numbered in the same way, except where the route has a pin already. The start has none.
+        var there = taken.Select(stop => stop.System).ToHashSet();
+        foreach (var (system, number) in travel.Jumps.Select((stop, index) => (System: geometry.Scene.IndexOf(stop), Number: index)).Skip(1).Where(stop => stop.System >= 0 && !there.Contains(stop.System)).DistinctBy(stop => stop.System))
+        {
+            Pin(system, number, theme.Reach);
+        }
+
+        return ([.. lines], [.. jumps], [.. pins]);
+
+        void Pin(int system, int number, SKColor colour)
         {
             string text = number > MapGeometry.LargestCount ? $"{MapGeometry.LargestCount}+" : $"{number}";
             var size = geometry.Text.Measure(text, TextStyle.Value);
             foreach (var body in geometry.Bodies(system))
             {
                 var box = geometry.PinBox(system, body.Box);
-                pins.Add(new Sprite(points[system], box, atlas.Shape(SpriteAtlas.Shapes.Pin), theme.Route, body.From, body.Until));
+                pins.Add(new Sprite(geometry.Layout.Points[system], box, atlas.Shape(SpriteAtlas.Shapes.Pin), colour, body.From, body.Until));
                 var head = SKRect.Create(box.Left, box.Top, box.Width, box.Height * 0.8f);
-                pins.Add(TextSprite(atlas, points[system], Around(head, size), text, TextStyle.Value, SKColors.White, body.From, body.Until) with { Tint = MapTheme.TextOn(theme.Route) });
+                pins.Add(TextSprite(atlas, geometry.Layout.Points[system], Around(head, size), text, TextStyle.Value, SKColors.White, body.From, body.Until) with { Tint = MapTheme.TextOn(colour) });
             }
         }
-
-        return ([.. lines], [.. jumps], [.. pins]);
     }
 
     public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _lines?.Draw(canvas, plain);
@@ -94,7 +104,7 @@ internal sealed class RouteLayer : MapLayer
         _dots.Dispose();
     }
 
-    protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Travel.Route != now.Travel.Route || before.Travel.Stops != now.Travel.Stops;
+    protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Travel.Route != now.Travel.Route || before.Travel.Stops != now.Travel.Stops || before.Travel.Jumps != now.Travel.Jumps;
 
     protected override void MakeItems(MapFrame frame, SpriteAtlas atlas)
     {

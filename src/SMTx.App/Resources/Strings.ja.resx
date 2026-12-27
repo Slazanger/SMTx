@@ -1635,9 +1635,6 @@
   <data name="JumpThroughHere" xml:space="preserve">
     <value>ここを経由してジャンプ</value>
   </data>
-  <data name="JumpPicked" xml:space="preserve">
-    <value>自分で選択</value>
-  </data>
   <data name="JumpRelease" xml:space="preserve">
     <value>自動選択に戻す</value>
   </data>
@@ -1656,14 +1653,65 @@
   <data name="JumpSummary" xml:space="preserve">
     <value>ジャンプ：{0}、中継：{1}、距離：{2}、待ち時間：{3}</value>
   </data>
-  <data name="JumpWait" xml:space="preserve">
-    <value>先に {0} 待つ</value>
+  <data name="JumpDestination" xml:space="preserve">
+    <value>目的地</value>
   </data>
-  <data name="JumpTired" xml:space="preserve">
-    <value>その後の疲労：{0}</value>
+  <data name="JumpManual" xml:space="preserve">
+    <value>手動</value>
   </data>
-  <data name="JumpInstead" xml:space="preserve">
-    <value>別の場所で中継する（{0}）</value>
+  <data name="JumpTileJumps" xml:space="preserve">
+    <value>ジャンプ</value>
+  </data>
+  <data name="JumpTileStops" xml:space="preserve">
+    <value>中継</value>
+  </data>
+  <data name="JumpTileDistance" xml:space="preserve">
+    <value>距離</value>
+  </data>
+  <data name="JumpTileWaiting" xml:space="preserve">
+    <value>待ち時間</value>
+  </data>
+  <data name="JumpWaitLabel" xml:space="preserve">
+    <value>ジャンプ前の待ち時間</value>
+  </data>
+  <data name="JumpFatigueLabel" xml:space="preserve">
+    <value>ジャンプ後の疲労</value>
+  </data>
+  <data name="TimeHoursMinutes" xml:space="preserve">
+    <value>{0}時間{1}分</value>
+  </data>
+  <data name="TimeMinutes" xml:space="preserve">
+    <value>{0}分</value>
+  </data>
+  <data name="JumpChangeStop" xml:space="preserve">
+    <value>中継地を変更</value>
+  </data>
+  <data name="JumpChangeStopNamed" xml:space="preserve">
+    <value>中継地を変更：{0}</value>
+  </data>
+  <data name="JumpCurrent" xml:space="preserve">
+    <value>現在</value>
+  </data>
+  <data name="JumpAlternatives" xml:space="preserve">
+    <value>代わりの候補（{0}）</value>
+  </data>
+  <data name="JumpAlternativesHint" xml:space="preserve">
+    <value>距離：前の地点から＋次の地点まで</value>
+  </data>
+  <data name="JumpCloseEditor" xml:space="preserve">
+    <value>候補の一覧を閉じる</value>
+  </data>
+  <data name="JumpAgain" xml:space="preserve">
+    <value>選んだ中継地を残して再計算</value>
+  </data>
+  <data name="JumpOptions" xml:space="preserve">
+    <value>計画オプション</value>
+  </data>
+  <data name="JumpLevel" xml:space="preserve">
+    <value>JDC {0}</value>
+  </data>
+  <data name="JumpAvoidNone" xml:space="preserve">
+    <value>避ける場所はありません。マップで星系を右クリックすると追加できます。</value>
   </data>
   <data name="JumpHint" xml:space="preserve">
     <value>時間は、ドライブが使えるようになり次第ジャンプする場合のものです。避ける場所は通りません。</value>

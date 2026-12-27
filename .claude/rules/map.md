@@ -24,7 +24,7 @@ The map is the product. It must stay smooth with every layer on.
   where that costs no name.
 - Kills sit at the top left, a gang at the bottom left, and the player's flag at the bottom right, below the place for hostiles.
 - Square corners mean NPC stations, on dots, pills and cards alike. Their number stands on the bar of the card, below the value.
-- The numbered pin of a stop stands above its system. Signs for wormholes and beacons are at the left. Jump ranges are corners around systems, never circles.
+- The numbered pin of a stop stands above its system. Planned jumps have the same pins in the colour of jump ranges, and give way to those of the route. Signs for wormholes and beacons are at the left. Jump ranges are corners around systems, never circles.
 - Never create a UI control per star system. That is what made SMT's `RegionControl` 4,300 lines long.
 - Draw bulk items (systems, gates, names) as cached `SKVertices` meshes, textured from an atlas. Not one draw call per item, and not
   `DrawPoints`: both missed 60 fps on a high-end GPU. Numbers are in decision 0001.

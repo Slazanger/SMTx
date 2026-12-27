@@ -516,6 +516,7 @@ public sealed class MainWindowTests : IDisposable
             jumps.Steps[2].Others[0].Use.Execute(null);
             Assert.True(jumps.Steps[2] is { IsPicked: true, IsOpen: true });
             jumps.From.Text = "an";
+            jumps.ShowsOptions = true;
         }
 
         Assert.Equal(id != "overlay", panel.Info.SuitsSmallScreen); // phones have no overlays, but the panel can be as narrow in a dock

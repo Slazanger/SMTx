@@ -1,8 +1,31 @@
-using Avalonia.Controls;
+using Avalonia;
+using SMTx.App.Events;
 
 namespace SMTx.App.Travel;
 
-public sealed partial class JumpsView : UserControl
+public sealed partial class JumpsView : EventPanelView
 {
+    // The most of the height that the boxes at the top take, so that some of the timeline is always in view. They scroll in it.
+    private const double SetupShare = 0.55;
+
+    private bool _hasRoom;
+
     public JumpsView() => InitializeComponent();
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property != BoundsProperty || Setup is null || Bounds.Height <= 0)
+        {
+            return;
+        }
+
+        Setup.MaxHeight = Bounds.Height * SetupShare;
+
+        // A panel that starts out wide shows the options at once. After that it is up to the player.
+        if (!_hasRoom && Classes.Contains("wide") && DataContext is JumpsViewModel model)
+        {
+            (_hasRoom, model.ShowsOptions) = (true, true);
+        }
+    }
 }

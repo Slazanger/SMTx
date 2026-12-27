@@ -103,6 +103,20 @@ internal static class TravelText
 
     public static string LightYears(double distance) => Strings.Format(Strings.LightYears, distance.ToString("N2", Strings.Culture));
 
+    /// <summary>A time on the way as hours and minutes, such as 28m or 1h 03m. A part of a minute counts as one.</summary>
+    public static string Time(TimeSpan time)
+    {
+        int minutes = (int)Math.Ceiling(Math.Round(time.TotalMinutes, 3));
+        return minutes < 60 ? Strings.Format(Strings.TimeMinutes, minutes) : Strings.Format(Strings.TimeHoursMinutes, minutes / 60, (minutes % 60).ToString("00", Strings.Culture));
+    }
+
+    public static SystemLook LookOf(this MapWorkspace maps, SystemId system)
+    {
+        var colour = maps.ColourOf(system, maps.Options);
+        var found = maps.Data.Find(system);
+        return new SystemLook(maps.Name(system), found?.Security.ToShortText() ?? "?", colour, MapTheme.TextOn(colour), found is null ? Strings.OffTheMap : maps.Data[found.Region].Name.In(maps.Language));
+    }
+
     /// <summary>The security and region of a system.</summary>
     public static string Place(this MapWorkspace maps, SystemId system) =>
         maps.Data.Find(system) is { } found ? $"{found.Security.ToShortText()} · {maps.Data[found.Region].Name.In(maps.Language)}" : Strings.OffTheMap;

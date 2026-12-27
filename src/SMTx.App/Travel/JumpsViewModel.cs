@@ -3,6 +3,7 @@ using System.Text;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SMTx.App.Alerts;
+using SMTx.App.Details;
 using SMTx.App.Maps;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
@@ -12,26 +13,66 @@ using SMTx.Core.Routes;
 
 namespace SMTx.App.Travel;
 
-/// <summary>One jump of the way.</summary>
+/// <summary>A stop on the way: where it starts, a system in between, or where it goes.</summary>
+/// <param name="end">Whether the way ends there. The last step of a way that leads nowhere is no end.</param>
 /// <param name="others">Systems to stop in instead.</param>
-public sealed class JumpItem(JumpService jumps, int number, string name, string place, string text, IRelayCommand show, IReadOnlyList<SystemId> others, Func<SystemId, OtherMid> make) : ObservableObject
+public sealed class JumpItem(JumpService jumps, Navigation navigation, int number, bool end, JumpStep step, SystemLook look, IRelayCommand show, IRelayCommand copy, IReadOnlyList<SystemId> others, Func<SystemId, OtherMid> make)
+    : ObservableObject
 {
-    public string Name => name;
+    public SystemLook Look => look;
 
-    public string Place => place;
+    /// <summary>How many jumps lead there.</summary>
+    public string Number { get; } = number.ToString(Strings.Culture);
 
-    public string Text => text;
+    public bool IsStart => number == 0;
 
-    public IRelayCommand Show => show;
+    public bool IsEnd => end;
 
-    public bool HasOthers => others.Count > 0;
+    /// <summary>Neither end, so it has a number.</summary>
+    public bool IsMid => !IsStart && !end;
 
-    public string OthersText => Strings.Format(Strings.JumpInstead, others.Count);
+    public bool IsLast { get; } = number == jumps.Route.Steps.Length - 1;
 
     /// <summary>The player chose this system.</summary>
     public bool IsPicked { get; } = jumps.IsPicked(number);
 
+    /// <summary>What is special about it. Null for a stop that the planner chose.</summary>
+    public string? Badge => (IsStart ? Strings.JumpStart : end ? Strings.JumpDestination : IsPicked ? Strings.JumpManual : null)?.ToUpper(Strings.Culture);
+
+    /// <summary>Of the jump that leads there.</summary>
+    public string? Distance { get; } = number == 0 ? null : TravelText.LightYears(step.LightYears);
+
+    /// <summary>How long the drive needs before that jump. Null for the start.</summary>
+    public string? Wait { get; } = number == 0 ? null : TravelText.Time(step.Wait);
+
+    /// <summary>How tired the pilot is right after it. Null for the start.</summary>
+    public string? Fatigue { get; } = number == 0 ? null : TravelText.Time(step.Tired.Fatigue);
+
+    /// <summary>What a screen reader says.</summary>
+    public string Text => string.Join(", ", new[]
+    {
+        IsStart ? null : Number, look.ToString(), IsStart ? Strings.JumpStart : end ? Strings.JumpDestination : IsPicked ? Strings.JumpManual : null, Distance,
+        IsStart ? null : $"{Strings.JumpWaitLabel}: {Wait}", IsStart ? null : $"{Strings.JumpFatigueLabel}: {Fatigue}",
+    }.OfType<string>());
+
+    /// <summary>It is selected on the map.</summary>
+    public bool IsSelected => navigation.Selected == step.System;
+
+    public IRelayCommand Show => show;
+
+    public IRelayCommand Copy => copy;
+
     public IRelayCommand Release { get; } = new RelayCommand(() => jumps.Release(number));
+
+    public IRelayCommand Change => field ??= new RelayCommand(() => IsOpen = true);
+
+    public IRelayCommand Close => field ??= new RelayCommand(() => IsOpen = false);
+
+    public bool HasOthers => others.Count > 0;
+
+    public string ChangeText => Strings.Format(Strings.JumpChangeStopNamed, look.Name);
+
+    public string OthersText => Strings.Format(Strings.JumpAlternatives, others.Count);
 
     /// <summary>The player looks at the other systems. Only one step at a time, because a map shows them too.</summary>
     public bool IsOpen
@@ -50,11 +91,16 @@ public sealed class JumpItem(JumpService jumps, int number, string name, string 
     public IReadOnlyList<OtherMid> Others => IsOpen ? field ??= [.. others.Select(make)] : [];
 
     internal void Tell() => OnPropertyChanged(string.Empty);
+
+    internal void TellSelected() => OnPropertyChanged(nameof(IsSelected));
 }
 
-/// <param name="Place">Its security and region.</param>
 /// <param name="Distance">Of the jump to it and the one after it.</param>
-public sealed record OtherMid(string Name, string Place, string Distance, IRelayCommand Use);
+public sealed record OtherMid(SystemLook Look, string Distance, IRelayCommand Use)
+{
+    /// <summary>What a screen reader says.</summary>
+    public override string ToString() => $"{Look}, {Distance}";
+}
 
 /// <summary>What a ship with a jump drive reaches, the way it takes to somewhere further away, and the beacons it can jump to.</summary>
 public sealed partial class JumpsViewModel : PanelViewModel
@@ -78,11 +124,13 @@ public sealed partial class JumpsViewModel : PanelViewModel
         _jumps.Changed += Refresh;
         travel.Routes.Changed += OnRoutesChanged;
         navigation.SelectionChanged += OnSelectionChanged;
+        maps.Replaced += OnReplaced;
         OnDispose(() =>
         {
             _jumps.Changed -= Refresh;
             travel.Routes.Changed -= OnRoutesChanged;
             navigation.SelectionChanged -= OnSelectionChanged;
+            maps.Replaced -= OnReplaced;
         });
         BeaconText = string.Join('\n', travel.Beacons.Select(system => maps.Data[system].Name.English));
         Refresh();
@@ -105,7 +153,21 @@ public sealed partial class JumpsViewModel : PanelViewModel
         }
     }
 
-    // A number box gives null while it is empty.
+    public IReadOnlyList<Choice<int>> Levels { get; } = [.. Enumerable.Range(0, JumpDrive.BestSkill + 1).Select(level => new Choice<int>(level, Strings.Format(Strings.JumpLevel, level)))];
+
+    /// <summary><see cref="Skill"/> as one of <see cref="Levels"/>.</summary>
+    public Choice<int>? Level
+    {
+        get => Levels[Settings.Skill];
+        set
+        {
+            if (value is not null)
+            {
+                Skill = value.Value;
+            }
+        }
+    }
+
     public decimal? Skill
     {
         get => Settings.Skill;
@@ -118,11 +180,9 @@ public sealed partial class JumpsViewModel : PanelViewModel
         }
     }
 
-    public static decimal BestSkill => JumpDrive.BestSkill;
-
     public static decimal MostTired => 300;
 
-    /// <summary>The fatigue of the pilot before the first jump, in minutes.</summary>
+    /// <summary>The fatigue of the pilot before the first jump, in minutes. A number box gives null while it is empty.</summary>
     public decimal? Tired
     {
         get => (decimal)_jumps.Tired.TotalMinutes;
@@ -188,15 +248,34 @@ public sealed partial class JumpsViewModel : PanelViewModel
     /// <summary>The player chose where to stop.</summary>
     public bool HasPicks => _jumps.Plan is { Picks.IsEmpty: false };
 
-    /// <summary>There is a stop that can be another one.</summary>
-    public bool HasOthers => Steps.Any(step => step.HasOthers);
-
     public IReadOnlyList<JumpItem> Steps { get; private set; } = [];
 
-    /// <summary>Null until there is a start and a destination.</summary>
-    public string? Summary => _jumps.Route.Unreachable is { } stop ? Strings.Format(Strings.RouteNoWay, _maps.Name(stop))
-        : _jumps.Route.Jumps == 0 ? null
-        : Strings.Format(Strings.JumpSummary, _jumps.Route.Jumps, _jumps.Route.Jumps - 1, TravelText.LightYears(_jumps.Route.LightYears), WorldText.Length(_jumps.Route.Waits));
+    /// <summary>The boxes for the ends and the ship are open. Without them the timeline has more room.</summary>
+    [ObservableProperty]
+    public partial bool ShowsSetup { get; set; } = true;
+
+    [ObservableProperty]
+    public partial bool ShowsOptions { get; set; }
+
+    /// <summary>Both ends in one line, or what the panel is for.</summary>
+    public string WayText => _jumps is { Start: { } start, End: { } end } ? $"{_maps.Name(start)} → {_maps.Name(end)}" : Strings.JumpPlanTitle;
+
+    /// <summary>There is a way, and it leads to the destination.</summary>
+    public bool HasWay => _jumps.Route is { Unreachable: null, Jumps: > 0 };
+
+    /// <summary>The way in four numbers.</summary>
+    public IReadOnlyList<Metric> Metrics { get; private set; } = [];
+
+    /// <summary>Why there is no way. Null if there is one, or nothing to plan.</summary>
+    public string? Problem => _jumps.Route.Unreachable is { } stop ? Strings.Format(Strings.RouteNoWay, _maps.Name(stop)) : null;
+
+    public IReadOnlyList<StopItem> Avoided { get; private set; } = [];
+
+    public bool HasAvoided => Avoided.Count > 0;
+
+    /// <summary>The same in one sentence, for where there is less room. Null without a way.</summary>
+    public string? Summary => !HasWay ? null
+        : Strings.Format(Strings.JumpSummary, _jumps.Route.Jumps, _jumps.Route.Jumps - 1, TravelText.LightYears(_jumps.Route.LightYears), TravelText.Time(_jumps.Route.Waits));
 
     /// <summary>One name on each line.</summary>
     [ObservableProperty]
@@ -210,7 +289,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
     private SolarSystem? Selected => _navigation.Selected is { } id ? _maps.Data.Find(id) : null;
 
     // Half a way is no use to anybody who is not told so.
-    private bool CanCopy => _jumps.Route is { Unreachable: null, Jumps: > 0 };
+    private bool CanCopy => HasWay;
 
     private bool HasSelected => Selected is not null;
 
@@ -234,6 +313,9 @@ public sealed partial class JumpsViewModel : PanelViewModel
 
     [RelayCommand]
     private void Swap() => _jumps.Swap();
+
+    [RelayCommand]
+    private void Again() => _jumps.Again();
 
     [RelayCommand]
     private void ReleaseAll() => _jumps.ReleaseAll();
@@ -277,17 +359,36 @@ public sealed partial class JumpsViewModel : PanelViewModel
         From.TellSelected();
         To.TellSelected();
         ShowFromCommand.NotifyCanExecuteChanged();
+        foreach (var step in Steps)
+        {
+            step.TellSelected();
+        }
+    }
+
+    // Names or the colours of security are other ones now.
+    private void OnReplaced()
+    {
+        _shown = null;
+        Refresh();
     }
 
     private void Refresh()
     {
         Origins = StopList.Make(_jumps.Origins, system => _maps.Name(system), system => _maps.Place(system), _navigation.ShowSystem, null, i => _jumps.ShowFrom(_jumps.Origins[i], false));
+        Avoided = AvoidList.Make(_travel.Routes, _maps, _navigation);
         From.Refresh();
         To.Refresh();
         if (_shown != _jumps.Route)
         {
             _shown = _jumps.Route;
             Steps = [.. _jumps.Route.Steps.Select(Make)];
+            Metrics = !HasWay ? [] :
+            [
+                new(Strings.JumpTileJumps, _jumps.Route.Jumps.ToString(Strings.Culture)),
+                new(Strings.JumpTileStops, (_jumps.Route.Jumps - 1).ToString(Strings.Culture)),
+                new(Strings.JumpTileDistance, TravelText.LightYears(_jumps.Route.LightYears)),
+                new(Strings.JumpTileWaiting, TravelText.Time(_jumps.Route.Waits)),
+            ];
         }
         else
         {
@@ -304,15 +405,10 @@ public sealed partial class JumpsViewModel : PanelViewModel
 
     private JumpItem Make(JumpStep step, int number)
     {
-        string text = number == 0 ? Strings.JumpStart : string.Join(" · ", new[]
-        {
-            TravelText.LightYears(step.LightYears),
-            step.Wait > TimeSpan.Zero ? Strings.Format(Strings.JumpWait, WorldText.Length(step.Wait)) : null,
-            Strings.Format(Strings.JumpTired, WorldText.Length(step.Tired.Fatigue)),
-        }.OfType<string>());
         var others = _jumps.Instead(number);
-        return new JumpItem(
-            _jumps, number, string.Create(CultureInfo.InvariantCulture, $"{(number > 0 ? $"{number}  " : "")}{_maps.Name(step.System)}"), _maps.Place(step.System), text, new RelayCommand(Show), others, MakeOther);
+        bool isEnd = _jumps.Route.Unreachable is null && number == _jumps.Route.Steps.Length - 1;
+        var copy = new AsyncRelayCommand(() => _actions.CopyAsync(_maps.Data[step.System].Name.English));
+        return new JumpItem(_jumps, _navigation, number, isEnd, step, _maps.LookOf(step.System), new RelayCommand(Show), copy, others, MakeOther);
 
         // As in SMT, a look at a stop also shows what there is instead.
         void Show()
@@ -328,7 +424,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
         {
             var steps = _jumps.Route.Steps;
             string distance = $"{TravelText.LightYears(_jumps.Distance(steps[number - 1].System, system))} + {TravelText.LightYears(_jumps.Distance(system, steps[number + 1].System))}";
-            return new OtherMid(_maps.Name(system), _maps.Place(system), distance, new RelayCommand(() => _jumps.Use(system, number)));
+            return new OtherMid(_maps.LookOf(system), distance, new RelayCommand(() => _jumps.Use(system, number)));
         }
     }
 }

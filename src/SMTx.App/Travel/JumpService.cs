@@ -160,6 +160,13 @@ public sealed class JumpService : IDisposable
 
     public void Clear() => SetEnds(null, null);
 
+    /// <summary>Finds everything again except for what the player chose.</summary>
+    public void Again()
+    {
+        Plan = Plan?.Loose();
+        FindWay();
+    }
+
     /// <summary>Systems to stop in on the way instead of one that is there now, those with the shortest way first.</summary>
     /// <param name="step">Its place in <see cref="Route"/>.</param>
     public ImmutableArray<SystemId> Instead(int step) => step <= 0 || step >= Route.Steps.Length - 1 ? []

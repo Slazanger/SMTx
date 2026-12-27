@@ -1635,9 +1635,6 @@
   <data name="JumpThroughHere" xml:space="preserve">
     <value>Saltar pasando por aquí</value>
   </data>
-  <data name="JumpPicked" xml:space="preserve">
-    <value>Elegido por ti</value>
-  </data>
   <data name="JumpRelease" xml:space="preserve">
     <value>Dejar que elija el planificador</value>
   </data>
@@ -1656,14 +1653,65 @@
   <data name="JumpSummary" xml:space="preserve">
     <value>Saltos: {0}, paradas intermedias: {1}, distancia: {2}, espera: {3}</value>
   </data>
-  <data name="JumpWait" xml:space="preserve">
-    <value>esperar antes {0}</value>
+  <data name="JumpDestination" xml:space="preserve">
+    <value>Destino</value>
   </data>
-  <data name="JumpTired" xml:space="preserve">
-    <value>fatiga después: {0}</value>
+  <data name="JumpManual" xml:space="preserve">
+    <value>Manual</value>
   </data>
-  <data name="JumpInstead" xml:space="preserve">
-    <value>Parar en otro sitio ({0})</value>
+  <data name="JumpTileJumps" xml:space="preserve">
+    <value>Saltos</value>
+  </data>
+  <data name="JumpTileStops" xml:space="preserve">
+    <value>Paradas</value>
+  </data>
+  <data name="JumpTileDistance" xml:space="preserve">
+    <value>Distancia</value>
+  </data>
+  <data name="JumpTileWaiting" xml:space="preserve">
+    <value>Espera</value>
+  </data>
+  <data name="JumpWaitLabel" xml:space="preserve">
+    <value>Espera antes del salto</value>
+  </data>
+  <data name="JumpFatigueLabel" xml:space="preserve">
+    <value>Fatiga tras el salto</value>
+  </data>
+  <data name="TimeHoursMinutes" xml:space="preserve">
+    <value>{0} h {1} min</value>
+  </data>
+  <data name="TimeMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="JumpChangeStop" xml:space="preserve">
+    <value>Cambiar parada</value>
+  </data>
+  <data name="JumpChangeStopNamed" xml:space="preserve">
+    <value>Cambiar parada: {0}</value>
+  </data>
+  <data name="JumpCurrent" xml:space="preserve">
+    <value>Actual</value>
+  </data>
+  <data name="JumpAlternatives" xml:space="preserve">
+    <value>Alternativas ({0})</value>
+  </data>
+  <data name="JumpAlternativesHint" xml:space="preserve">
+    <value>Distancia: desde la parada anterior + hasta la siguiente</value>
+  </data>
+  <data name="JumpCloseEditor" xml:space="preserve">
+    <value>Cerrar la lista de alternativas</value>
+  </data>
+  <data name="JumpAgain" xml:space="preserve">
+    <value>Volver a planear y conservar tus paradas</value>
+  </data>
+  <data name="JumpOptions" xml:space="preserve">
+    <value>Opciones de planificación</value>
+  </data>
+  <data name="JumpLevel" xml:space="preserve">
+    <value>JDC {0}</value>
+  </data>
+  <data name="JumpAvoidNone" xml:space="preserve">
+    <value>No se evita nada. Haz clic derecho en un sistema del mapa para evitarlo.</value>
   </data>
   <data name="JumpHint" xml:space="preserve">
     <value>Los tiempos son para un piloto que salta en cuanto el motor está listo. El camino esquiva lo que evitas.</value>

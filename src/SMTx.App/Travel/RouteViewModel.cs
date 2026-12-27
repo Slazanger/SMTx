@@ -221,8 +221,7 @@ public sealed partial class RouteViewModel : PanelViewModel
     {
         Stops = StopList.Make(_routes.Stops, stop => _maps.Name(stop), stop => _maps.Place(stop), _navigation.ShowSystem, _routes.MoveStop, _routes.RemoveStop);
         Steps = [.. _routes.Route.Steps.Select((step, i) => Make(step, i))];
-        var avoided = Settings.Avoided ?? [];
-        Avoided = StopList.Make(avoided, NameOf, KindOf, ShowAvoided, null, i => _routes.Avoid(avoided[i], false));
+        Avoided = AvoidList.Make(_routes, _maps, _navigation);
         OnPropertyChanged(string.Empty);
     }
 
@@ -235,28 +234,5 @@ public sealed partial class RouteViewModel : PanelViewModel
         return new Row(
             number == 0 ? name : string.Create(CultureInfo.InvariantCulture, $"{number}  {name}"), text, TravelText.ColourOf(danger, _maps.ColourOf(step.System, _maps.Options)),
             new RelayCommand(() => _navigation.ShowSystem(step.System)), step.IsStop && number > 0 ? $"{_maps.Place(step.System)} · {Strings.Waypoint}" : _maps.Place(step.System));
-    }
-
-    private string NameOf(int id) => _maps.Data.Find(new SystemId(id))?.Name.In(_maps.Language)
-        ?? _maps.Data.Constellations.FirstOrDefault(constellation => constellation.Id.Value == id)?.Name.In(_maps.Language)
-        ?? _maps.Data.Regions.FirstOrDefault(region => region.Id.Value == id)?.Name.In(_maps.Language) ?? Strings.UnknownName;
-
-    private string KindOf(int id) => _maps.Data.Find(new SystemId(id)) is not null ? _maps.Place(new(id))
-        : _maps.Data.Regions.Any(region => region.Id.Value == id) ? Strings.Region : Strings.Constellation;
-
-    private void ShowAvoided(int id)
-    {
-        if (_maps.Data.Find(new SystemId(id)) is { } system)
-        {
-            _navigation.ShowSystem(system.Id);
-        }
-        else if (_maps.Data.Regions.Any(region => region.Id.Value == id))
-        {
-            _navigation.ShowRegion(new(id));
-        }
-        else
-        {
-            _navigation.ShowConstellation(new(id));
-        }
     }
 }

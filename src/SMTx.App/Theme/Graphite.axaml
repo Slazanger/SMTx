@@ -32,6 +32,9 @@
       <SolidColorBrush x:Key="StormExotic" Color="#B4BDC7" />
       <SolidColorBrush x:Key="StormGamma" Color="#D6A65F" />
       <SolidColorBrush x:Key="StormPlasma" Color="#D07A6A" />
+      <SolidColorBrush x:Key="JumpEnd" Color="#7FBF9B" />
+      <SolidColorBrush x:Key="JumpWaiting" Color="#D6A65F" />
+      <SolidColorBrush x:Key="JumpFatigue" Color="#A78BCA" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Light">
       <SolidColorBrush x:Key="GraphiteBackground" Color="#F7F8F9" />
@@ -64,6 +67,9 @@
       <SolidColorBrush x:Key="StormExotic" Color="#5B6670" />
       <SolidColorBrush x:Key="StormGamma" Color="#8A5A0F" />
       <SolidColorBrush x:Key="StormPlasma" Color="#A8443A" />
+      <SolidColorBrush x:Key="JumpEnd" Color="#24755A" />
+      <SolidColorBrush x:Key="JumpWaiting" Color="#8A5A0F" />
+      <SolidColorBrush x:Key="JumpFatigue" Color="#7552A8" />
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 </ResourceDictionary>

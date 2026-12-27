@@ -1635,9 +1635,6 @@
   <data name="JumpThroughHere" xml:space="preserve">
     <value>Прыгать через эту систему</value>
   </data>
-  <data name="JumpPicked" xml:space="preserve">
-    <value>Выбрано вами</value>
-  </data>
   <data name="JumpRelease" xml:space="preserve">
     <value>Пусть выберет планировщик</value>
   </data>
@@ -1656,14 +1653,65 @@
   <data name="JumpSummary" xml:space="preserve">
     <value>Прыжков: {0}, промежуточных: {1}, расстояние: {2}, ожидание: {3}</value>
   </data>
-  <data name="JumpWait" xml:space="preserve">
-    <value>сначала ждать {0}</value>
+  <data name="JumpDestination" xml:space="preserve">
+    <value>Пункт назначения</value>
   </data>
-  <data name="JumpTired" xml:space="preserve">
-    <value>усталость после: {0}</value>
+  <data name="JumpManual" xml:space="preserve">
+    <value>Вручную</value>
   </data>
-  <data name="JumpInstead" xml:space="preserve">
-    <value>Остановиться в другом месте ({0})</value>
+  <data name="JumpTileJumps" xml:space="preserve">
+    <value>Прыжки</value>
+  </data>
+  <data name="JumpTileStops" xml:space="preserve">
+    <value>Остановки</value>
+  </data>
+  <data name="JumpTileDistance" xml:space="preserve">
+    <value>Расстояние</value>
+  </data>
+  <data name="JumpTileWaiting" xml:space="preserve">
+    <value>Ожидание</value>
+  </data>
+  <data name="JumpWaitLabel" xml:space="preserve">
+    <value>Ожидание перед прыжком</value>
+  </data>
+  <data name="JumpFatigueLabel" xml:space="preserve">
+    <value>Усталость после прыжка</value>
+  </data>
+  <data name="TimeHoursMinutes" xml:space="preserve">
+    <value>{0} ч {1} мин</value>
+  </data>
+  <data name="TimeMinutes" xml:space="preserve">
+    <value>{0} мин</value>
+  </data>
+  <data name="JumpChangeStop" xml:space="preserve">
+    <value>Изменить остановку</value>
+  </data>
+  <data name="JumpChangeStopNamed" xml:space="preserve">
+    <value>Изменить остановку: {0}</value>
+  </data>
+  <data name="JumpCurrent" xml:space="preserve">
+    <value>Сейчас</value>
+  </data>
+  <data name="JumpAlternatives" xml:space="preserve">
+    <value>Варианты ({0})</value>
+  </data>
+  <data name="JumpAlternativesHint" xml:space="preserve">
+    <value>Расстояние: от предыдущей остановки + до следующей</value>
+  </data>
+  <data name="JumpCloseEditor" xml:space="preserve">
+    <value>Закрыть список вариантов</value>
+  </data>
+  <data name="JumpAgain" xml:space="preserve">
+    <value>Построить заново, сохранив ваши остановки</value>
+  </data>
+  <data name="JumpOptions" xml:space="preserve">
+    <value>Параметры планирования</value>
+  </data>
+  <data name="JumpLevel" xml:space="preserve">
+    <value>JDC {0}</value>
+  </data>
+  <data name="JumpAvoidNone" xml:space="preserve">
+    <value>Ничего не избегается. Щёлкните систему на карте правой кнопкой, чтобы избегать её.</value>
   </data>
   <data name="JumpHint" xml:space="preserve">
     <value>Время указано для пилота, который прыгает сразу, как готов двигатель. Путь обходит то, чего вы избегаете.</value>

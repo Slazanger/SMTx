@@ -110,9 +110,15 @@ public sealed class JumpTests
         Assert.Equal(("HED-GP", "1DQ1-A"), (panel.From.Text, panel.To.Text));
         Assert.False(panel.To.HasMatches);
         Assert.StartsWith($"Jumps: {app.Travel.Jumps.Route.Jumps}, stops in between: {app.Travel.Jumps.Route.Jumps - 1}", panel.Summary, StringComparison.Ordinal);
-        Assert.Equal(Strings.JumpStart, panel.Steps[0].Text);
-        Assert.Contains("wait ", panel.Steps[2].Text, StringComparison.Ordinal);
-        Assert.DoesNotContain("wait ", panel.Steps[1].Text, StringComparison.Ordinal);
+        Assert.Equal(("HED-GP → 1DQ1-A", true, null), (panel.WayText, panel.HasWay, panel.Problem));
+        var route = app.Travel.Jumps.Route;
+        Assert.Equal([$"{route.Jumps}", $"{route.Jumps - 1}", TravelText.LightYears(route.LightYears), TravelText.Time(route.Waits)], panel.Metrics.Select(metric => metric.Value));
+
+        // The start has no jump before it, and nothing is to be waited for before the first jump.
+        Assert.Equal(("START", null, null, null), (panel.Steps[0].Badge, panel.Steps[0].Distance, panel.Steps[0].Wait, panel.Steps[0].Fatigue));
+        Assert.Equal((null, "0m", "DESTINATION"), (panel.Steps[1].Badge, panel.Steps[1].Wait, panel.Steps[^1].Badge));
+        Assert.NotEqual("0m", panel.Steps[2].Wait);
+        Assert.Equal(route.Steps.Skip(1).Select(step => (TravelText.LightYears(step.LightYears), TravelText.Time(step.Wait), TravelText.Time(step.Tired.Fatigue))), panel.Steps.Skip(1).Select(step => (step.Distance!, step.Wait!, step.Fatigue!)));
         var waits = app.Travel.Jumps.Route.Waits;
         panel.Tired = 200;
         Assert.True(app.Travel.Jumps.Route.Waits > waits);
@@ -191,7 +197,7 @@ public sealed class JumpTests
         Assert.Equal(jumps.Instead(2), app.Maps.Map("map").Travel.Others);
         var other = panel.Steps[2].Others[^1];
         other.Use.Execute(null);
-        Assert.Equal(($"2  {other.Name}", true, true, true), (panel.Steps[2].Name, panel.Steps[2].IsPicked, panel.HasPicks, panel.Steps[2].IsOpen));
+        Assert.Equal((other.Look.Name, "MANUAL", true, true, true), (panel.Steps[2].Look.Name, panel.Steps[2].Badge, panel.Steps[2].IsPicked, panel.HasPicks, panel.Steps[2].IsOpen));
         Assert.Equal(planned[..2], Way()[..2]);
         Assert.False(panel.Steps[1].IsPicked);
 
@@ -213,6 +219,23 @@ public sealed class JumpTests
         Assert.Equal((null, 0), (jumps.Open, app.Maps.Map("map").Travel.Others.Length));
 
         SystemId[] Way() => [.. jumps.Route.Steps.Select(step => step.System)];
+    }
+
+    [Fact]
+    public void Planning_again_keeps_what_the_player_chose()
+    {
+        var app = new TestApp();
+        var (jumps, panel) = (app.Travel.Jumps, app.Panel<JumpsViewModel>("jumps"));
+        jumps.SetStart(Hed);
+        jumps.SetEnd(Delve);
+        var chosen = jumps.Instead(2)[^1];
+        jumps.Use(chosen, 2);
+        var before = jumps.Route;
+        panel.AgainCommand.Execute(null);
+        Assert.NotSame(before, jumps.Route);
+        int picked = Assert.Single(Enumerable.Range(0, panel.Steps.Count), i => panel.Steps[i].IsPicked);
+        Assert.Equal(chosen, jumps.Route.Steps[picked].System);
+        Assert.Equal((Hed, Delve), (jumps.Route.Steps[0].System, jumps.Route.Steps[^1].System));
     }
 
     [Fact]
@@ -256,7 +279,9 @@ public sealed class JumpTests
         actions.JumpThroughHereCommand.Execute(null);
         Assert.Contains(Hed, app.Travel.Jumps.Route.Steps.Select(step => step.System));
         app.Travel.Jumps.SetEnd(Jita);
-        Assert.Equal((false, Strings.Format(Strings.RouteNoWay, "Jita")), (panel.CopyCommand.CanExecute(null), panel.Summary));
+        Assert.Equal((false, Strings.Format(Strings.RouteNoWay, "Jita")), (panel.CopyCommand.CanExecute(null), panel.Problem));
+        Assert.Equal((false, null, 0), (panel.HasWay, panel.Summary, panel.Metrics.Count));
+        Assert.All(panel.Steps, step => Assert.False(step.IsEnd));
 
         // A ship can start in high security, but only start.
         app.Navigation.Select(Jita);
@@ -264,6 +289,46 @@ public sealed class JumpTests
         panel.ClearCommand.Execute(null);
         Assert.Empty(app.Maps.Map("map").Travel.Jumps);
     }
+
+    [Fact]
+    public async Task A_stop_is_shown_copied_and_marked_as_selected_and_its_other_systems_close_again()
+    {
+        var app = new TestApp();
+        var (jumps, panel) = (app.Travel.Jumps, app.Panel<JumpsViewModel>("jumps"));
+        jumps.SetStart(Hed);
+        jumps.SetEnd(Delve);
+        var step = panel.Steps[2];
+        step.Show.Execute(null);
+        Assert.Equal(jumps.Route.Steps[2].System, app.Navigation.Selected);
+        Assert.Equal([2], Enumerable.Range(0, panel.Steps.Count).Where(i => panel.Steps[i].IsSelected));
+        Assert.True(step.IsOpen);
+        step.Close.Execute(null);
+        Assert.Equal((false, 0, null), (step.IsOpen, step.Others.Count, jumps.Open));
+        step.Change.Execute(null);
+        Assert.Equal((2, true), (jumps.Open, step.Others.Count > 0));
+        await ((CommunityToolkit.Mvvm.Input.IAsyncRelayCommand)step.Copy).ExecuteAsync(null);
+        Assert.Equal(step.Look.Name, app.Services.Copied);
+    }
+
+    [Fact]
+    public void What_is_avoided_is_in_the_options_and_goes_from_there()
+    {
+        var app = new TestApp();
+        var panel = app.Panel<JumpsViewModel>("jumps");
+        Assert.False(panel.HasAvoided);
+        app.Travel.Routes.Avoid(Tama.Value, true);
+        Assert.Equal("Tama", Assert.Single(panel.Avoided).Name);
+        panel.Avoided[0].Remove.Execute(null);
+        Assert.Equal((false, false), (panel.HasAvoided, app.Travel.Routes.IsAvoided(Tama.Value)));
+    }
+
+    [Theory]
+    [InlineData(0, "0m")]
+    [InlineData(6.2, "7m")]
+    [InlineData(59.5, "1h 00m")]
+    [InlineData(63, "1h 03m")]
+    [InlineData(300, "5h 00m")]
+    public void Times_are_short(double minutes, string text) => Assert.Equal(text, TravelText.Time(TimeSpan.FromMinutes(minutes)));
 
     private static void Type(SystemEntry entry, string text)
     {

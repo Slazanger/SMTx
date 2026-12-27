@@ -44,7 +44,7 @@ public sealed partial class SystemEntry : ObservableObject
     public bool FoundNothing => Matches.Count == 0 && Text.Trim().Length > 0 && Text != NameOfShown;
 
     /// <summary>The security and region of the system. Null without one.</summary>
-    public string? Place => _shown is { } system ? _maps.Place(system) : null;
+    public SystemLook? Look => _shown is { } system ? _maps.LookOf(system) : null;
 
     /// <summary>What <see cref="TakeSelectedCommand"/> would do.</summary>
     public string SelectedText => _navigation.Selected is { } system ? Strings.Format(Strings.JumpUseSelected, _maps.Name(system)) : Strings.AddStopNothing;
@@ -92,7 +92,7 @@ public sealed partial class SystemEntry : ObservableObject
         {
             _shown = _get();
             Revert();
-            OnPropertyChanged(nameof(Place));
+            OnPropertyChanged(nameof(Look));
         }
     }
 

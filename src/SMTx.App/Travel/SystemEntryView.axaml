@@ -7,23 +7,32 @@
              x:Class="SMTx.App.Travel.SystemEntryView"
              x:DataType="travel:SystemEntry">
   <StackPanel Spacing="4">
-    <WrapPanel ItemSpacing="8">
-      <TextBlock Text="{Binding Label}" TextWrapping="Wrap" />
-      <TextBlock Text="{Binding Place}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding Place, Converter={x:Static ObjectConverters.IsNotNull}}" />
+    <WrapPanel ItemSpacing="8" LineSpacing="2">
+      <TextBlock Classes="secondary small" FontWeight="SemiBold" Text="{Binding Label}" VerticalAlignment="Center" TextWrapping="Wrap" />
+      <ContentControl Content="{Binding Look}" IsVisible="{Binding Look, Converter={x:Static ObjectConverters.IsNotNull}}" Focusable="False">
+        <ContentControl.ContentTemplate>
+          <DataTemplate x:DataType="travel:SystemLook">
+            <WrapPanel ItemSpacing="6" LineSpacing="2">
+              <Border Classes="security" Background="{Binding Colour, Converter={x:Static app:Converters.Brush}}"><TextBlock Text="{Binding Security}" Foreground="{Binding TextColour, Converter={x:Static app:Converters.Brush}}" /></Border>
+              <TextBlock Classes="small" Text="{Binding Region}" VerticalAlignment="Center" TextWrapping="Wrap" />
+            </WrapPanel>
+          </DataTemplate>
+        </ContentControl.ContentTemplate>
+      </ContentControl>
     </WrapPanel>
     <DockPanel HorizontalSpacing="6">
-      <Button Name="SelectedButton" DockPanel.Dock="Right" Command="{Binding TakeSelectedCommand}" VerticalAlignment="Stretch" ToolTip.Tip="{Binding SelectedText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding SelectedText}">
-        <PathIcon Width="14" Height="14" Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+      <Button Name="SelectedButton" DockPanel.Dock="Right" Classes="action" Command="{Binding TakeSelectedCommand}" VerticalAlignment="Stretch" ToolTip.Tip="{Binding SelectedText}" ToolTip.ShowOnDisabled="True" AutomationProperties.Name="{Binding SelectedText}">
+        <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
       </Button>
       <TextBox Name="Input" Text="{Binding Text}" PlaceholderText="{x:Static res:Strings.JumpFindSystem}" AutomationProperties.Name="{Binding Label}" />
     </DockPanel>
-    <TextBlock Text="{x:Static res:Strings.FindNothing}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding FoundNothing}" />
-    <ListBox Name="List" ItemsSource="{Binding Matches}" SelectedItem="{Binding Chosen}" IsVisible="{Binding HasMatches}" Focusable="False">
+    <TextBlock Classes="secondary small" Text="{x:Static res:Strings.FindNothing}" TextWrapping="Wrap" IsVisible="{Binding FoundNothing}" />
+    <ListBox Name="List" Classes="events" ItemsSource="{Binding Matches}" SelectedItem="{Binding Chosen}" IsVisible="{Binding HasMatches}" Focusable="False">
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="travel:SystemMatch">
           <WrapPanel ItemSpacing="8" Background="Transparent">
             <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
-            <TextBlock Text="{Binding Place}" Opacity="0.7" TextWrapping="Wrap" />
+            <TextBlock Classes="secondary" Text="{Binding Place}" TextWrapping="Wrap" />
           </WrapPanel>
         </DataTemplate>
       </ListBox.ItemTemplate>

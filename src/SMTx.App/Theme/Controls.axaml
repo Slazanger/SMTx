@@ -8,7 +8,9 @@
   <Style Selector=":is(events|EventPanelView).tiny :is(Control).not-tiny"><Setter Property="IsVisible" Value="False" /></Style>
   <Style Selector=":is(events|EventPanelView):not(.tiny) :is(Control).only-tiny"><Setter Property="IsVisible" Value="False" /></Style>
   <Style Selector=":is(events|EventPanelView).narrow :is(Control).roomy"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector=":is(events|EventPanelView):not(.narrow) :is(Control).only-narrow"><Setter Property="IsVisible" Value="False" /></Style>
   <Style Selector=":is(events|EventPanelView):not(.wide) :is(Control).spacious"><Setter Property="IsVisible" Value="False" /></Style>
+  <Style Selector=":is(events|EventPanelView).wide :is(Control).not-wide"><Setter Property="IsVisible" Value="False" /></Style>
   <Style Selector="Border.toolbar">
     <Setter Property="Background" Value="{DynamicResource GraphitePanel}" />
     <Setter Property="BorderBrush" Value="{DynamicResource GraphiteBorder}" />
@@ -349,6 +351,7 @@
     <Setter Property="BorderBrush" Value="{DynamicResource GraphitePanel}" />
   </Style>
   <Style Selector="Button.row:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteSelected}" /></Style>
+  <Style Selector="Button.row.selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource GraphiteSelected}" /></Style>
   <Style Selector="Border.edge">
     <Setter Property="BorderThickness" Value="3,0,0,0" />
     <Setter Property="Padding" Value="9,6,12,6" />

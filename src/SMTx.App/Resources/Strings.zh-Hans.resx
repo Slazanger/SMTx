@@ -1635,9 +1635,6 @@
   <data name="JumpThroughHere" xml:space="preserve">
     <value>经由这里跳跃</value>
   </data>
-  <data name="JumpPicked" xml:space="preserve">
-    <value>由你选择</value>
-  </data>
   <data name="JumpRelease" xml:space="preserve">
     <value>改为自动选择</value>
   </data>
@@ -1656,14 +1653,65 @@
   <data name="JumpSummary" xml:space="preserve">
     <value>跳跃：{0}，中途停靠：{1}，距离：{2}，等待：{3}</value>
   </data>
-  <data name="JumpWait" xml:space="preserve">
-    <value>先等待 {0}</value>
+  <data name="JumpDestination" xml:space="preserve">
+    <value>终点</value>
   </data>
-  <data name="JumpTired" xml:space="preserve">
-    <value>之后的疲劳：{0}</value>
+  <data name="JumpManual" xml:space="preserve">
+    <value>手动</value>
   </data>
-  <data name="JumpInstead" xml:space="preserve">
-    <value>改在别处停靠（{0}）</value>
+  <data name="JumpTileJumps" xml:space="preserve">
+    <value>跳跃</value>
+  </data>
+  <data name="JumpTileStops" xml:space="preserve">
+    <value>停靠</value>
+  </data>
+  <data name="JumpTileDistance" xml:space="preserve">
+    <value>距离</value>
+  </data>
+  <data name="JumpTileWaiting" xml:space="preserve">
+    <value>等待</value>
+  </data>
+  <data name="JumpWaitLabel" xml:space="preserve">
+    <value>跳跃前等待</value>
+  </data>
+  <data name="JumpFatigueLabel" xml:space="preserve">
+    <value>跳跃后疲劳</value>
+  </data>
+  <data name="TimeHoursMinutes" xml:space="preserve">
+    <value>{0}小时{1}分</value>
+  </data>
+  <data name="TimeMinutes" xml:space="preserve">
+    <value>{0}分</value>
+  </data>
+  <data name="JumpChangeStop" xml:space="preserve">
+    <value>更改停靠点</value>
+  </data>
+  <data name="JumpChangeStopNamed" xml:space="preserve">
+    <value>更改停靠点：{0}</value>
+  </data>
+  <data name="JumpCurrent" xml:space="preserve">
+    <value>当前</value>
+  </data>
+  <data name="JumpAlternatives" xml:space="preserve">
+    <value>备选（{0}）</value>
+  </data>
+  <data name="JumpAlternativesHint" xml:space="preserve">
+    <value>距离：距上一站 + 距下一站</value>
+  </data>
+  <data name="JumpCloseEditor" xml:space="preserve">
+    <value>关闭备选列表</value>
+  </data>
+  <data name="JumpAgain" xml:space="preserve">
+    <value>重新规划并保留你选择的停靠点</value>
+  </data>
+  <data name="JumpOptions" xml:space="preserve">
+    <value>规划选项</value>
+  </data>
+  <data name="JumpLevel" xml:space="preserve">
+    <value>JDC {0}</value>
+  </data>
+  <data name="JumpAvoidNone" xml:space="preserve">
+    <value>没有避开的地点。在地图上右键单击星系即可避开。</value>
   </data>
   <data name="JumpHint" xml:space="preserve">
     <value>时间按引擎一就绪就跳跃计算。路线会绕开你避开的地点。</value>

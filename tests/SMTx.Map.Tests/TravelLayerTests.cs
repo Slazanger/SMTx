@@ -98,6 +98,18 @@ public sealed class TravelLayerTests : IDisposable
     }
 
     [Fact]
+    public void Planned_jumps_are_numbered_except_for_the_start_and_where_the_route_has_a_pin()
+    {
+        var (_, _, pins) = RouteLayer.Items(_geometry, MapTheme.Dark, _atlas, new TravelMarks { Jumps = [Tama, Jita, Perimeter] });
+        Assert.DoesNotContain(pins, pin => pin.Tint == MapTheme.Dark.Route);
+        int both = pins.Count(pin => pin.Tint == MapTheme.Dark.Reach);
+        Assert.True(both > 0);
+        (_, _, pins) = RouteLayer.Items(_geometry, MapTheme.Dark, _atlas, new TravelMarks { Jumps = [Tama, Jita, Perimeter], Stops = [Jita] });
+        Assert.Equal(both, pins.Count(pin => pin.Tint == MapTheme.Dark.Reach) + pins.Count(pin => pin.Tint == MapTheme.Dark.Route));
+        Assert.Contains(pins, pin => pin.Tint == MapTheme.Dark.Route);
+    }
+
+    [Fact]
     public void The_route_is_seen_in_every_lens_and_its_dots_move()
     {
         byte[] empty = Draw();
