@@ -38,7 +38,7 @@ internal sealed class FakeLogs : IDisposable
     {
         var started = _time.GetUtcNow().AddHours(-hoursAgo);
         string channelId = channel == "Local" ? "local" : "player_1234";
-        var log = new FakeLog(Path.Combine(Chat, $"{channel}_{Name(started)}_{id}.txt"), Encoding.Unicode, _time);
+        var log = Add(Chat, $"{channel}_{Name(started)}_{id}.txt", Encoding.Unicode);
         log.Raw($"\r\n\r\n        ---------------------------------------------------------------\r\n\r\n          Channel ID:      {channelId}\r\n"
             + $"          Channel Name:    {channel}\r\n          Listener:        {listener}\r\n          Session started: {started:yyyy.MM.dd HH:mm:ss}\r\n"
             + "        ---------------------------------------------------------------\r\n\r\n\r\n");
@@ -48,7 +48,7 @@ internal sealed class FakeLogs : IDisposable
     public FakeLog Play(string listener = Pilot, long id = PilotId, double hoursAgo = 0)
     {
         var started = _time.GetUtcNow().AddHours(-hoursAgo);
-        var log = new FakeLog(Path.Combine(Game, $"{Name(started)}_{id}.txt"), new UTF8Encoding(false), _time);
+        var log = Add(Game, $"{Name(started)}_{id}.txt", new UTF8Encoding(false));
         log.Raw($"------------------------------------------------------------\r\n  Gamelog\r\n  Listener: {listener}\r\n  Session Started: {started:yyyy.MM.dd HH:mm:ss}\r\n"
             + "------------------------------------------------------------\r\n");
         return log;
@@ -61,6 +61,22 @@ internal sealed class FakeLogs : IDisposable
         {
             Directory.Delete(own, recursive: true);
         }
+    }
+
+    /// <summary>
+    /// The reader looks for files when the time of their folder changed. The clock of the tests runs ahead of the real one, so two files that are seconds
+    /// apart for the reader can get the same time from the computer.
+    /// </summary>
+    private FakeLog Add(string folder, string name, Encoding encoding)
+    {
+        var before = Directory.GetLastWriteTimeUtc(folder);
+        var log = new FakeLog(Path.Combine(folder, name), encoding, _time);
+        if (Directory.GetLastWriteTimeUtc(folder) <= before)
+        {
+            Directory.SetLastWriteTimeUtc(folder, before.AddSeconds(2)); // some file systems only keep every other second
+        }
+
+        return log;
     }
 
     private static string Name(DateTimeOffset started) => started.ToString("yyyyMMdd_HHmmss", CultureInfo.InvariantCulture);
