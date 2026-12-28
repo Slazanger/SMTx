@@ -5,7 +5,7 @@ The [Release workflow](../.github/workflows/release.yml) makes every desktop pac
 
 ## Each time
 
-1. The Check workflow passes for the commit. Update [release-notes.md](release-notes.md), which becomes the text of the release, and commit it.
+1. The Check workflow passes for the commit. Update [release-notes.md](release-notes.md), which becomes the text of the release, and commit it. The new version goes above the earlier ones, which stay.
 2. Tag the commit and push the tag. `v1.0.0-beta.1` is a version for testing, `v1.0.0` one for everybody.
 3. When the workflow is done, look at the draft: 2 systems, each with a list of versions (`releases.<system>.json`), a package for updates (`.nupkg`) and something to download, and `SHA256SUMS.txt`. The website is there too, as `SMTx-<version>-browser.zip`, and the Android app, as `SMTx-<version>-android-arm64.apk`.
 4. Install it, and look at "About and licences" for the version and at "Characters" for signing in.
