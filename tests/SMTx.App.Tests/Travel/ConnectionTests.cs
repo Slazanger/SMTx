@@ -63,7 +63,7 @@ public sealed class ConnectionTests
         app.Time.Advance(2);
         var panel = app.Panel<ConnectionsViewModel>("connections");
         Assert.Equal(["Thera » 1DQ1-A", "Thera » Tama", "Turnur » J000001"], panel.Holes.Select(row => row.Title).Order(StringComparer.Ordinal));
-        Assert.Equal("Signature in Thera: AAA-100, on the other side: BBB-200\nUp to battlecruisers · closes within 11 h 59 min", panel.Holes.Single(row => row.Title == "Thera » Tama").Text);
+        Assert.Equal("Signature in Thera: AAA-100, on the other side: BBB-200\nMedium (Battlecruisers) · closes within 11 h 59 min", panel.Holes.Single(row => row.Title == "Thera » Tama").Text);
         Assert.Contains(Strings.HoleUnknown, panel.Holes.Single(row => row.Title == "Turnur » J000001").Text, StringComparison.Ordinal);
         Assert.Equal([new(Delve, GatewayKind.Thera), new(Tama, GatewayKind.Thera)], app.Maps.Map("map").Travel.Gateways.OrderByDescending(mark => mark.System.Value));
 
@@ -110,14 +110,14 @@ public sealed class ConnectionTests
         Assert.Empty(Set());
         app.Time.Advance(3);
         Assert.Equal(["true&destination_id=30002813", "false&destination_id=30002817"], Set());
-        Assert.Equal($"Set in the game for {FakeLogs.Pilot}", app.Panel<RouteViewModel>("route").News);
+        Assert.Equal($"Set in game for {FakeLogs.Pilot}", app.Panel<RouteViewModel>("route").News);
         Assert.All(_web.Requests.Where(request => request.Method == "POST" && request.Address.Contains("/ui/", StringComparison.Ordinal)), request => Assert.StartsWith("Bearer ", request.Headers["Authorization"], StringComparison.Ordinal));
 
         // The game cannot clear a route, but one to where the character is comes to the same.
         app.Travel.Routes.Clear();
         app.Time.Advance(3);
         Assert.Equal("true&destination_id=30000142", Set()[^1]);
-        Assert.Equal($"Cleared in the game for {FakeLogs.Pilot}", app.Travel.Game.RouteNews);
+        Assert.Equal($"Cleared in game for {FakeLogs.Pilot}", app.Travel.Game.RouteNews);
         int before = Set().Length;
         app.Panel<RouteViewModel>("route").InGame = false;
         app.Travel.Routes.SetDestination(Tama);
@@ -162,7 +162,7 @@ public sealed class ConnectionTests
         app.Travel.Routes.SetDestination(Tama);
         app.Time.Advance(3);
         Assert.Equal(3, Set().Length);
-        Assert.StartsWith($"Not set in the game for {FakeLogs.Pilot}, because", app.Travel.Game.RouteNews, StringComparison.Ordinal);
+        Assert.StartsWith($"Not set in game for {FakeLogs.Pilot}, because", app.Travel.Game.RouteNews, StringComparison.Ordinal);
         app.Travel.Routes.Clear();
         app.Time.Advance(3);
         Assert.Equal(3, Set().Length);
@@ -197,7 +197,7 @@ public sealed class ConnectionTests
         app.Travel.Routes.SetDestination(Delve);
         app.Time.Advance(3);
         Assert.Equal([$"true&destination_id={First}", $"true&destination_id={Delve.Value}"], Set());
-        Assert.StartsWith($"Set in the game for {FakeLogs.Pilot}, but without 1 waypoints: ", app.Travel.Game.RouteNews, StringComparison.Ordinal);
+        Assert.StartsWith($"Set in game for {FakeLogs.Pilot}, but without 1 waypoints: ", app.Travel.Game.RouteNews, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -248,7 +248,7 @@ public sealed class ConnectionTests
         choice.SetDestinationCommand.Execute(null);
         app.Time.Advance(3);
         Assert.StartsWith($"To {app.Maps.Name(Star)} · Jumps: ", Item(FakeLogs.Pilot).Way, StringComparison.Ordinal);
-        Assert.Equal($"Set in the game for {FakeLogs.Pilot}", Item(FakeLogs.Pilot).Game);
+        Assert.Equal($"Set in game for {FakeLogs.Pilot}", Item(FakeLogs.Pilot).Game);
         Assert.Null(panel.News); // the list says it
         choice.IsOpen = false;
         string[] news = panel.News!.Split('\n');
@@ -279,7 +279,7 @@ public sealed class ConnectionTests
         app.Travel.Routes.SetDestination(Star, all: true);
         app.Time.Advance(3);
         Assert.Empty(Set());
-        Assert.Equal(new[] { FakeLogs.Pilot, FakeLogs.Other }.Select(name => $"Not set in the game for {name}: {Strings.ReasonNotAllowed}").Order(), app.Travel.Game.RouteNews!.Split('\n').Order());
+        Assert.Equal(new[] { FakeLogs.Pilot, FakeLogs.Other }.Select(name => $"Not set in game for {name}: {Strings.ReasonNotAllowed}").Order(), app.Travel.Game.RouteNews!.Split('\n').Order());
     }
 
     [Fact]
@@ -295,7 +295,7 @@ public sealed class ConnectionTests
         _web.Put($"destination_id={Tama.Value}", """{"error":"Character is offline"}""", HttpStatusCode.Forbidden);
         app.Travel.Routes.SetDestination(Tama);
         app.Time.Advance(3);
-        Assert.StartsWith($"Not set in the game for {FakeLogs.Pilot}: ", app.Travel.Game.RouteNews, StringComparison.Ordinal);
+        Assert.StartsWith($"Not set in game for {FakeLogs.Pilot}: ", app.Travel.Game.RouteNews, StringComparison.Ordinal);
         Assert.Contains("Character is offline", app.Travel.Game.RouteNews, StringComparison.Ordinal);
     }
 

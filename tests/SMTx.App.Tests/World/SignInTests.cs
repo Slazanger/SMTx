@@ -109,21 +109,21 @@ public sealed class SignInTests
         regions.Appear(true);
         app.Time.Advance(4);
 
-        Assert.All(new[] { map.Whose, regions.Whose }, whose => Assert.Equal($"Standings of {Pilot}", whose));
+        Assert.All(new[] { map.Whose, regions.Whose }, whose => Assert.Equal($"Standings: {Pilot}", whose));
         map.Ground = map.GroundChoices[0];
         Assert.Null(map.Whose);
         map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Standings);
-        Assert.Equal($"Standings of {Pilot}", map.Whose);
+        Assert.Equal($"Standings: {Pilot}", map.Whose);
         Assert.Equal($"{Pilot}: Terrible (−10)\n{Other}: Excellent (+10)", Standings());
         app.Maps.Map("map").Resize(new(800, 600));
         app.Maps.Map("map").ShowRegion(app.Maps.Data[FakeNewEden.Next].Region, animate: false);
         var owners = app.Panel<SovereigntyViewModel>("sovereignty");
         owners.Appear(true);
-        Assert.Equal($"Standings of {Pilot}", owners.Whose);
+        Assert.Equal($"Standings: {Pilot}", owners.Whose);
         Assert.Contains(owners.Owners, owner => (owner.Standing, owner.Facts.Others) == ("Terrible", $"{Other}: Excellent"));
         app.Live.Activate(Other);
         Assert.Equal($"{Other}: Excellent (+10)\n{Pilot}: Terrible (−10)", Standings());
-        Assert.All(new[] { map.Whose, regions.Whose }, whose => Assert.Equal($"Standings of {Other}", whose));
+        Assert.All(new[] { map.Whose, regions.Whose }, whose => Assert.Equal($"Standings: {Other}", whose));
 
         // They agree about nobody they know.
         app.Situation.Take(Pilot, [.. app.Situation.Opinions.Where(opinion => opinion.Name == Pilot)], false);
@@ -210,7 +210,7 @@ public sealed class SignInTests
         Paste("Example Friend");
         Assert.Equal((Pilot, StandingLevel.Terrible), (app.Scans.Judge, app.Scans.StandingOf(friend)));
         Paste($"Example Friend\r\n{Other}");
-        Assert.Equal((Other, StandingLevel.Excellent, $"Standings of {Other}"), (app.Scans.Judge, app.Scans.StandingOf(friend), panel.Whose));
+        Assert.Equal((Other, StandingLevel.Excellent, $"Standings: {Other}"), (app.Scans.Judge, app.Scans.StandingOf(friend), panel.Whose));
         Paste($"{Other}\r\n{Pilot}");
         Assert.Equal(Pilot, app.Scans.Judge); // the active one
 

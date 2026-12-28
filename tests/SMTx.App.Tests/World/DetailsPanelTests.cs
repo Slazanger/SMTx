@@ -87,7 +87,7 @@ public sealed class DetailsPanelTests
         panel.PropertyChanged += (_, e) => told.Add(e.PropertyName);
         app.Navigation.Select(FakeNewEden.Claimed);
         Assert.Contains("", told);
-        Assert.Equal(("1DQ1-A", "Delve", "Null security", "1,540"), (panel.Name, panel.Region, panel.SecurityName, panel.Metrics[3].Value));
+        Assert.Equal(("1DQ1-A", "Delve", "Nullsec", "1,540"), (panel.Name, panel.Region, panel.SecurityName, panel.Metrics[3].Value));
         Assert.Equal("30004759", Value(panel.Facts, Strings.SystemNumber));
         Assert.Contains(panel.Neighbours, neighbour => neighbour.Name == app.Maps.Data[FakeNewEden.Next].Name.English);
         Assert.Equal(panel.Neighbours.Count.ToString(CultureInfo.InvariantCulture), panel.NeighbourCount);

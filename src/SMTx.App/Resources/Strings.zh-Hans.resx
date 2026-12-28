@@ -796,7 +796,7 @@
     <value>Tranquility，版本 {0}，自 {1} 起运行（EVE 时间）</value>
   </data>
   <data name="ColourKill" xml:space="preserve">
-    <value>击杀、蹲点与团伙</value>
+    <value>击杀、星门蹲点与团伙</value>
   </data>
   <data name="IskBillions" xml:space="preserve">
     <value>{0} B ISK</value>
@@ -955,7 +955,7 @@
     <value>飞行员 {0}，击杀 {1}，包括 {2}</value>
   </data>
   <data name="KillGuesses" xml:space="preserve">
-    <value>根据击杀推断，可能有误</value>
+    <value>基于近期击杀</value>
   </data>
   <data name="KillsOn" xml:space="preserve">
     <value>从 zKillboard 读取击杀</value>
@@ -973,7 +973,7 @@
     <value>防守方：{0}</value>
   </data>
   <data name="NothingNow" xml:space="preserve">
-    <value>目前没有</value>
+    <value>暂无</value>
   </data>
   <data name="Incursions" xml:space="preserve">
     <value>入侵</value>
@@ -1300,7 +1300,7 @@
     <value>路线</value>
   </data>
   <data name="PanelConnections" xml:space="preserve">
-    <value>跳桥与虫洞</value>
+    <value>Ansiblex / 虫洞</value>
   </data>
   <data name="PanelJumps" xml:space="preserve">
     <value>跳跃引擎</value>
@@ -1390,7 +1390,7 @@
     <value>走更短的路线</value>
   </data>
   <data name="RouteOptions" xml:space="preserve">
-    <value>寻路方式</value>
+    <value>路线选项</value>
   </data>
   <data name="RouteShortest" xml:space="preserve">
     <value>最短</value>
@@ -1465,10 +1465,10 @@
     <value>虫洞（EVE-Scout）</value>
   </data>
   <data name="HolesTitle" xml:space="preserve">
-    <value>Thera与Turnur的虫洞</value>
+    <value>Thera与Turnur</value>
   </data>
   <data name="HolesHint" xml:space="preserve">
-    <value>由EVE-Scout的飞行员发现。只有在路线面板中开启后，路线才会使用它们。</value>
+    <value>数据来自EVE-Scout</value>
   </data>
   <data name="HolesFailed" xml:space="preserve">
     <value>EVE-Scout没有响应：{0}</value>
@@ -1480,19 +1480,19 @@
     <value>目前没有已知的开放虫洞</value>
   </data>
   <data name="HoleShip" xml:space="preserve">
-    <value>你的舰船需要能通过</value>
+    <value>最大舰船尺寸</value>
   </data>
   <data name="HoleSmall" xml:space="preserve">
-    <value>最大至驱逐舰</value>
+    <value>小型（驱逐舰）</value>
   </data>
   <data name="HoleMedium" xml:space="preserve">
-    <value>最大至战列巡洋舰</value>
+    <value>中型（战列巡洋舰）</value>
   </data>
   <data name="HoleLarge" xml:space="preserve">
-    <value>最大至战列舰</value>
+    <value>大型（战列舰、逆戟鲸级）</value>
   </data>
   <data name="HoleExtraLarge" xml:space="preserve">
-    <value>最大至货舰</value>
+    <value>超大型（除超级航母/泰坦外全部）</value>
   </data>
   <data name="HoleCapital" xml:space="preserve">
     <value>旗舰也可</value>
@@ -1513,7 +1513,7 @@
     <value>圆点沿跳桥移动。地图会一直重绘，更耗电。</value>
   </data>
   <data name="BridgesSearch" xml:space="preserve">
-    <value>查找我的角色可见的跳桥</value>
+    <value>通过角色查找Ansiblex</value>
   </data>
   <data name="BridgesSearchHint" xml:space="preserve">
     <value>要在EVE中查找，需要在角色窗口中登录角色并授权。也可以粘贴列表。</value>
@@ -1582,7 +1582,7 @@
     <value>{0} 光年</value>
   </data>
   <data name="JumpRangeTitle" xml:space="preserve">
-    <value>可到达范围</value>
+    <value>范围</value>
   </data>
   <data name="JumpRangeFollows" xml:space="preserve">
     <value>从我的角色所在位置显示</value>
@@ -1600,13 +1600,13 @@
     <value>在地图上选择星系即可从该处显示</value>
   </data>
   <data name="JumpReach" xml:space="preserve">
-    <value>可到达星系：{0}。选择多个地点时，仅有一个地点能到达的星系在地图上显示较淡。</value>
+    <value>范围内星系：{0}</value>
   </data>
   <data name="JumpPlanTitle" xml:space="preserve">
-    <value>规划路线</value>
+    <value>规划跳跃路线</value>
   </data>
   <data name="JumpPlanEmpty" xml:space="preserve">
-    <value>在此处或在地图上右键选择舰船所在位置和目的地。</value>
+    <value>在此处或在地图上右键选择起点和终点</value>
   </data>
   <data name="JumpFrom" xml:space="preserve">
     <value>起点</value>
@@ -1618,10 +1618,10 @@
     <value>输入星系名称</value>
   </data>
   <data name="JumpUseSelected" xml:space="preserve">
-    <value>使用地图上选中的 {0}</value>
+    <value>使用 {0}（地图上选中）</value>
   </data>
   <data name="JumpUsePlace" xml:space="preserve">
-    <value>使用 {1} 所在的 {0}</value>
+    <value>使用 {0}（{1} 的位置）</value>
   </data>
   <data name="JumpSwap" xml:space="preserve">
     <value>交换起点和终点</value>
@@ -1747,7 +1747,7 @@
     <value>跳跃范围与信标</value>
   </data>
   <data name="RouteOnlyPlanned" xml:space="preserve">
-    <value>未在游戏中为{0}设置，因为此路线的起点不是其所在位置</value>
+    <value>未在游戏中为 {0} 设置，因为其不在路线起点</value>
   </data>
   <data name="RoutePartlySetInGame" xml:space="preserve">
     <value>已在游戏中为{0}设置，但缺少{1}个路径点：{2}</value>
@@ -1939,7 +1939,7 @@
     <value>不在最新列表中</value>
   </data>
   <data name="SignaturesPasted" xml:space="preserve">
-    <value>已粘贴 {0} 个信号，其中 {1} 个是新的</value>
+    <value>已粘贴 {0} 个信号，{1} 个新增</value>
   </data>
   <data name="SignaturesRemoveGone" xml:space="preserve">
     <value>移除不在最新列表中的信号（{0}）</value>
@@ -1951,13 +1951,13 @@
     <value>移除此星系的所有信号</value>
   </data>
   <data name="SignaturesHint" xml:space="preserve">
-    <value>在游戏中打开探针扫描，点击结果列表，按 Ctrl+A，再按 Ctrl+C，然后粘贴到这里。信号会归入上方的星系。</value>
+    <value>在游戏中打开探针扫描，点击结果列表，按 Ctrl+A，再按 Ctrl+C，然后粘贴到这里</value>
   </data>
   <data name="SignaturesElsewhere" xml:space="preserve">
     <value>{0} 在 {1}</value>
   </data>
   <data name="SignaturesGoThere" xml:space="preserve">
-    <value>显示该星系</value>
+    <value>显示星系</value>
   </data>
   <data name="SignaturesOthers" xml:space="preserve">
     <value>其他有信号的星系</value>
@@ -1993,28 +1993,28 @@
     <value>zKillboard 要求减少请求。请在 {0}（EVE 时间）之后重试。</value>
   </data>
   <data name="PilotsLookUp" xml:space="preserve">
-    <value>向 zKillboard 查询他们（{0}）</value>
+    <value>获取 zKillboard 数据（{0}）</value>
   </data>
   <data name="PilotsLookUpSome" xml:space="preserve">
-    <value>向 zKillboard 查询接下来的 {0} 人（共 {1} 人）</value>
+    <value>获取 zKillboard 数据（{1} 人中的 {0} 人）</value>
   </data>
   <data name="PilotsLooking" xml:space="preserve">
-    <value>正在逐个向 zKillboard 查询飞行员…</value>
+    <value>正在获取 zKillboard 数据…</value>
   </data>
   <data name="PilotsStop" xml:space="preserve">
     <value>停止</value>
   </data>
   <data name="PilotsShowAll" xml:space="preserve">
-    <value>显示所有飞行员</value>
+    <value>显示全部</value>
   </data>
   <data name="PilotsOrder" xml:space="preserve">
     <value>排序方式</value>
   </data>
   <data name="PilotsShowFriends" xml:space="preserve">
-    <value>同时显示友方</value>
+    <value>显示友方</value>
   </data>
   <data name="PilotsHidden" xml:space="preserve">
-    <value>未列出 {0} 名友方：声望良好的飞行员和你自己的角色</value>
+    <value>根据声望隐藏了 {0} 人</value>
   </data>
   <data name="OrderThreat" xml:space="preserve">
     <value>威胁</value>
@@ -2038,46 +2038,46 @@
     <value>威胁低（{0}）</value>
   </data>
   <data name="PilotNoFights" xml:space="preserve">
-    <value>zKillboard 上没有战斗记录</value>
+    <value>zKillboard 上没有数据</value>
   </data>
   <data name="PilotNotAsked" xml:space="preserve">
-    <value>尚未向 zKillboard 查询此飞行员</value>
+    <value>zKillboard 数据未知</value>
   </data>
   <data name="PilotFights" xml:space="preserve">
     <value>击杀：{0}，损失：{1}，单人击杀：{2}</value>
   </data>
   <data name="StyleFleet" xml:space="preserve">
-    <value>多随舰队作战</value>
+    <value>多为舰队</value>
   </data>
   <data name="StyleAlone" xml:space="preserve">
-    <value>经常单独作战</value>
+    <value>多为单人</value>
   </data>
   <data name="StyleMixed" xml:space="preserve">
-    <value>单独和随舰队作战都有</value>
+    <value>舰队 / 单人混合</value>
   </data>
   <data name="StyleUnknown" xml:space="preserve">
-    <value>战斗太少，无法作出更多判断</value>
+    <value>未知</value>
   </data>
   <data name="PilotShips" xml:space="preserve">
     <value>常用舰船：{0}</value>
   </data>
   <data name="PilotMayCommand" xml:space="preserve">
-    <value>可能指挥舰队</value>
+    <value>FC</value>
   </data>
   <data name="PilotMonitor" xml:space="preserve">
-    <value>可能指挥舰队：曾驾驶舰队指挥官专用舰船监视者级</value>
+    <value>FC</value>
   </data>
   <data name="PilotMayCyno" xml:space="preserve">
-    <value>可能点诱导</value>
+    <value>诱导</value>
   </data>
   <data name="PilotCyno" xml:space="preserve">
-    <value>可能点诱导。这只是猜测：{1} 次损失中有 {0} 次是力场侦察舰、隐形轰炸舰或黑隐特勤舰。</value>
+    <value>可能是诱导/CovOps（损失 {0} 次）</value>
   </data>
   <data name="PilotBusy" xml:space="preserve">
     <value>击杀最多的时段：{0} 左右（EVE 时间）</value>
   </data>
   <data name="PilotBusyNow" xml:space="preserve">
-    <value>击杀最多的时段：{0} 左右（EVE 时间），现在也是活跃时段</value>
+    <value>击杀最多的时段：{0} 左右（EVE 时间）（现在）</value>
   </data>
   <data name="PilotHour" xml:space="preserve">
     <value>{0}：{1} 次击杀</value>
@@ -2140,7 +2140,7 @@
     <value>枢纽升级</value>
   </data>
   <data name="LensUpgradesHint" xml:space="preserve">
-    <value>主权枢纽在线升级的数量，来自你收集的信息</value>
+    <value>主权枢纽在线升级的数量</value>
   </data>
   <data name="LensNoUpgrades" xml:space="preserve">
     <value>尚无已知升级。请在主权枢纽面板中添加</value>
@@ -2149,13 +2149,13 @@
     <value>主权枢纽</value>
   </data>
   <data name="HubsHint" xml:space="preserve">
-    <value>EVE 不提供主权枢纽中的内容。请在此粘贴列表，或为选中的星系自行填写：每个槽位一行，包含编号、升级、等级，以及 Online 或 Offline。</value>
+    <value>EVE 没有主权枢纽的 API。请粘贴到此处：每个槽位一行，包含编号、升级、等级，以及 Online 或 Offline。</value>
   </data>
   <data name="HubsExample" xml:space="preserve">
     <value>1 Cynosural Suppression Online</value>
   </data>
   <data name="HubsSave" xml:space="preserve">
-    <value>应用</value>
+    <value>保存</value>
   </data>
   <data name="HubsClearSure" xml:space="preserve">
     <value>移除所有星系的升级</value>
@@ -2446,7 +2446,7 @@
     <value>只有拥有星系主权的联盟的飞行员才能使用该星系的跳桥。路线会为你的每个角色考虑这一点。</value>
   </data>
   <data name="RouteBridgesRefused" xml:space="preserve">
-    <value>{0}无法使用{2}座跳桥中的{1}座，因为其联盟不拥有这些星系的主权。路线不会使用它们。</value>
+    <value>{0}无法使用{2}座跳桥中的{1}座，因为其联盟不拥有这些星系的主权（已从路线中排除）。</value>
   </data>
   <data name="Pinned" xml:space="preserve">
     <value>已固定</value>
@@ -2467,13 +2467,13 @@
     <value>切换到{0}</value>
   </data>
   <data name="StandingsOf" xml:space="preserve">
-    <value>{0} 的声望</value>
+    <value>声望：{0}</value>
   </data>
   <data name="StandingsUnknown" xml:space="preserve">
     <value>{0} 未登录，因此其声望未知</value>
   </data>
   <data name="ChooseCharacters" xml:space="preserve">
-    <value>选择为哪些角色设置目的地</value>
+    <value>要设置路线的角色</value>
   </data>
   <data name="ReasonNotAllowed" xml:space="preserve">
     <value>登录时未允许设置路径点</value>
@@ -2503,7 +2503,7 @@
     <value>从 {0} 所在位置显示</value>
   </data>
   <data name="OwnShipFor" xml:space="preserve">
-    <value>{0} 使用自己的舰船和技能</value>
+    <value>使用 {0} 的舰船和技能</value>
   </data>
   <data name="OwnWayFor" xml:space="preserve">
     <value>{0} 使用自己的路线选项</value>
@@ -2695,7 +2695,7 @@
     <value>可能有团伙</value>
   </data>
   <data name="PanelCamps" xml:space="preserve">
-    <value>蹲点与团伙</value>
+    <value>星门蹲点 / 团伙</value>
   </data>
   <data name="CampsNone" xml:space="preserve">
     <value>没有蹲点或团伙的迹象</value>
@@ -2842,13 +2842,13 @@
     <value>太空舱损失</value>
   </data>
   <data name="CountedAt" xml:space="preserve">
-    <value>{0} 前的一小时（EVE 时间）</value>
+    <value>更新于 {0}（EVE 时间）</value>
   </data>
   <data name="SystemInformation" xml:space="preserve">
     <value>星系信息</value>
   </data>
   <data name="GoingOn" xml:space="preserve">
-    <value>此处动态</value>
+    <value>主权信息</value>
   </data>
   <data name="ExternalLinks" xml:space="preserve">
     <value>链接</value>
@@ -2932,10 +2932,10 @@
     <value>此范围内没有冲突</value>
   </data>
   <data name="SortLongestThere" xml:space="preserve">
-    <value>停留最久在前</value>
+    <value>最早在前</value>
   </data>
   <data name="SortNewestThere" xml:space="preserve">
-    <value>最近到达在前</value>
+    <value>最新在前</value>
   </data>
   <data name="SortSystem" xml:space="preserve">
     <value>按星系</value>

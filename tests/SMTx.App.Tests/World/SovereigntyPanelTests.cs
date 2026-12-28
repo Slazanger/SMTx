@@ -94,7 +94,7 @@ public sealed class SovereigntyPanelTests
         Assert.Equal(("Delve", 2), (panel.RegionName, panel.Owners.Count));
         Assert.Null(panel.Whose);
         app.Situation.Take("Example", [new("Example", new(new(new(98000009), null), [], [], []))], false);
-        Assert.Equal("Standings of Example", panel.Whose);
+        Assert.Equal("Standings: Example", panel.Whose);
     }
 
     [Fact]

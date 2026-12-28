@@ -43,7 +43,7 @@ public sealed class ScanPanelTests : IDisposable
 
         app.Navigation.Select(FakeNewEden.Tama);
         Paste(app, Two);
-        Assert.Equal(("Tama", "2 signatures pasted, 2 of them new"), (panel.Title, panel.News));
+        Assert.Equal(("Tama", "2 signatures pasted, 2 new"), (panel.Title, panel.News));
         Assert.Equal([("AAA-111 · Wormhole", "Unstable Wormhole"), ("BBB-222 · Unknown", "")], panel.Items.Select(item => (item.Title, item.Text)));
 
         app.Time.Advance(600);
@@ -79,7 +79,7 @@ public sealed class ScanPanelTests : IDisposable
         var panel = Show<SignaturesViewModel>(session.App, "signatures");
         Assert.Equal(("Jita", false), (panel.Title, panel.IsElsewhere));
         session.App.Navigation.Select(FakeNewEden.Tama);
-        Assert.Equal($"{FakeLogs.Pilot} is in Jita", panel.Elsewhere);
+        Assert.Equal($"{FakeLogs.Pilot} in Jita", panel.Elsewhere);
         panel.GoToCharacterCommand.Execute(null);
         Assert.Equal(("Jita", false), (panel.Title, panel.IsElsewhere));
     }
@@ -114,19 +114,19 @@ public sealed class ScanPanelTests : IDisposable
         Assert.Equal(("4 pilots · 18:00", "EVE does not know these names: Nobody Known"), (panel.PilotsTitle, panel.Unknown));
         Assert.Equal([("2 × Example Alliance", "2 Example Corporation"), ("1 × Other Alliance", "1 unknown")], panel.Groups.Select(group => (group.Title, group.Text)));
         Assert.Equal(["Example Pilot", "Other Pilot", "Third Pilot"], panel.Pilots.Select(pilot => pilot.Name));
-        Assert.Equal((0, "Ask zKillboard about them (3)"), (_web.Count("zkillboard.com/api"), panel.LookUpText));
+        Assert.Equal((0, "Get zKillboard data (3)"), (_web.Count("zkillboard.com/api"), panel.LookUpText));
 
         panel.LookUpCommand.Execute(null);
         Assert.True(panel.IsLooking);
         app.Time.Advance(5);
         Assert.Equal((3, false, null), (_web.Count("zkillboard.com/api"), panel.IsLooking, panel.LookUpText));
-        Assert.Equal([("Other Pilot", "High threat (99) · may light a cyno"), ("Example Pilot", "Low threat (4)"), ("Third Pilot", Strings.PilotNoFights)], panel.Pilots.Select(pilot => (pilot.Name, pilot.Text)));
+        Assert.Equal([("Other Pilot", "High threat (99) · Cyno"), ("Example Pilot", "Low threat (4)"), ("Third Pilot", Strings.PilotNoFights)], panel.Pilots.Select(pilot => (pilot.Name, pilot.Text)));
 
         panel.Pilots[0].Toggle.Execute(null);
         var details = panel.Pilots[0].Details!;
         Assert.Contains("Usually flies: Rifter", details.Text, StringComparison.Ordinal);
-        Assert.Contains("9 of 20 losses", details.Text, StringComparison.Ordinal);
-        Assert.Contains("this is a busy hour too", details.Text, StringComparison.Ordinal);
+        Assert.Contains("Possible Cyno/CovOps 9 losses", details.Text, StringComparison.Ordinal);
+        Assert.Contains("(EVE time) (Now)", details.Text, StringComparison.Ordinal);
         Assert.Equal((24, true), (details.Hours.Count, details.Hours[18].IsNow));
         details.OpenEveWho.Execute(null);
         Assert.Equal("https://evewho.com/character/90000012", app.Services.Opened!.ToString());
@@ -158,7 +158,7 @@ public sealed class ScanPanelTests : IDisposable
         panel.StopCommand.Execute(null);
         await asking.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken); // a stopped pause ends on another thread
         app.Time.Advance(10);
-        Assert.Equal((1, false, "Ask zKillboard about them (2)"), (_web.Count("zkillboard.com/api"), panel.IsLooking, panel.LookUpText));
+        Assert.Equal((1, false, "Get zKillboard data (2)"), (_web.Count("zkillboard.com/api"), panel.IsLooking, panel.LookUpText));
     }
 
     [Fact]
@@ -169,8 +169,8 @@ public sealed class ScanPanelTests : IDisposable
         var panel = Show<PilotsViewModel>(session.App, "local");
         Paste(session.App, $"{FakeLogs.Pilot}\r\nOther Pilot");
         Assert.Equal("Other Pilot", Assert.Single(panel.Pilots).Name);
-        Assert.StartsWith("1 friends", panel.Hidden, StringComparison.Ordinal);
-        Assert.Equal("Ask zKillboard about them (1)", panel.LookUpText);
+        Assert.StartsWith("1 hidden", panel.Hidden, StringComparison.Ordinal);
+        Assert.Equal("Get zKillboard data (1)", panel.LookUpText);
         panel.ShowFriends = true;
         Assert.Equal((2, null), (panel.Pilots.Count, panel.Hidden));
     }

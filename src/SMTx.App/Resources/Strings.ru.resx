@@ -205,13 +205,13 @@
     <value>Безопасность</value>
   </data>
   <data name="SecurityHigh" xml:space="preserve">
-    <value>Высокая</value>
+    <value>Хайсек</value>
   </data>
   <data name="SecurityLow" xml:space="preserve">
-    <value>Низкая</value>
+    <value>Лоусек</value>
   </data>
   <data name="SecurityNull" xml:space="preserve">
-    <value>Нулевая</value>
+    <value>Нульсек</value>
   </data>
   <data name="SecurityValue" xml:space="preserve">
     <value>{0} ({1}), {2}</value>
@@ -796,7 +796,7 @@
     <value>Tranquility, версия {0}, работает с {1} (время EVE)</value>
   </data>
   <data name="ColourKill" xml:space="preserve">
-    <value>Убийства, засады и банды</value>
+    <value>Убийства, засады у врат и банды</value>
   </data>
   <data name="IskBillions" xml:space="preserve">
     <value>{0} млрд ISK</value>
@@ -955,7 +955,7 @@
     <value>Пилотов: {0}, убийств: {1}, среди них {2}</value>
   </data>
   <data name="KillGuesses" xml:space="preserve">
-    <value>Выведено из убийств, может быть ошибкой</value>
+    <value>На основе недавних убийств</value>
   </data>
   <data name="KillsOn" xml:space="preserve">
     <value>Читать убийства с zKillboard</value>
@@ -973,7 +973,7 @@
     <value>Защитник: {0}</value>
   </data>
   <data name="NothingNow" xml:space="preserve">
-    <value>Сейчас нет</value>
+    <value>Пока ничего</value>
   </data>
   <data name="Incursions" xml:space="preserve">
     <value>Вторжение</value>
@@ -1300,7 +1300,7 @@
     <value>Маршрут</value>
   </data>
   <data name="PanelConnections" xml:space="preserve">
-    <value>Мосты и червоточины</value>
+    <value>Ansiblex / Червоточины</value>
   </data>
   <data name="PanelJumps" xml:space="preserve">
     <value>Гипердвигатель</value>
@@ -1390,7 +1390,7 @@
     <value>Лететь коротким путём</value>
   </data>
   <data name="RouteOptions" xml:space="preserve">
-    <value>Как искать путь</value>
+    <value>Параметры маршрута</value>
   </data>
   <data name="RouteShortest" xml:space="preserve">
     <value>Кратчайший</value>
@@ -1465,10 +1465,10 @@
     <value>Червоточины (EVE-Scout)</value>
   </data>
   <data name="HolesTitle" xml:space="preserve">
-    <value>Червоточины Thera и Turnur</value>
+    <value>Thera и Turnur</value>
   </data>
   <data name="HolesHint" xml:space="preserve">
-    <value>Найдены пилотами EVE-Scout. Маршруты используют их, только если включить это на панели «Маршрут».</value>
+    <value>Данные EVE-Scout</value>
   </data>
   <data name="HolesFailed" xml:space="preserve">
     <value>EVE-Scout не отвечает: {0}</value>
@@ -1480,19 +1480,19 @@
     <value>Сейчас открытых не известно</value>
   </data>
   <data name="HoleShip" xml:space="preserve">
-    <value>Ваш корабль должен пройти</value>
+    <value>Максимальный размер корабля</value>
   </data>
   <data name="HoleSmall" xml:space="preserve">
-    <value>До эсминцев</value>
+    <value>Малый (эсминцы)</value>
   </data>
   <data name="HoleMedium" xml:space="preserve">
-    <value>До линейных крейсеров</value>
+    <value>Средний (линейные крейсеры)</value>
   </data>
   <data name="HoleLarge" xml:space="preserve">
-    <value>До линкоров</value>
+    <value>Большой (линкоры, Orca)</value>
   </data>
   <data name="HoleExtraLarge" xml:space="preserve">
-    <value>До грузовых кораблей</value>
+    <value>Очень большой (все, кроме суперов и титанов)</value>
   </data>
   <data name="HoleCapital" xml:space="preserve">
     <value>И корабли большого тоннажа</value>
@@ -1513,7 +1513,7 @@
     <value>Точки бегут вдоль мостов. Карта тогда всё время рисуется и расходует больше энергии.</value>
   </data>
   <data name="BridgesSearch" xml:space="preserve">
-    <value>Найти мосты, доступные моим персонажам</value>
+    <value>Найти Ansiblex через персонажей</value>
   </data>
   <data name="BridgesSearchHint" xml:space="preserve">
     <value>Чтобы найти их в EVE, персонаж должен войти и разрешить это в окне «Персонажи». Можно и вставить список.</value>
@@ -1582,7 +1582,7 @@
     <value>{0} св. г.</value>
   </data>
   <data name="JumpRangeTitle" xml:space="preserve">
-    <value>Куда он достаёт</value>
+    <value>Дальность</value>
   </data>
   <data name="JumpRangeFollows" xml:space="preserve">
     <value>Показывать от места моего персонажа</value>
@@ -1600,13 +1600,13 @@
     <value>Выберите систему на карте, чтобы показать от неё</value>
   </data>
   <data name="JumpReach" xml:space="preserve">
-    <value>Систем в пределах досягаемости: {0}. Если мест несколько, системы, до которых достаёт только одно, на карте бледнее.</value>
+    <value>Систем в пределах дальности: {0}</value>
   </data>
   <data name="JumpPlanTitle" xml:space="preserve">
-    <value>Спланировать путь</value>
+    <value>Спланировать маршрут прыжков</value>
   </data>
   <data name="JumpPlanEmpty" xml:space="preserve">
-    <value>Выберите, где корабль и куда он летит, здесь или правым щелчком на карте.</value>
+    <value>Выберите начало и конец пути здесь или правым щелчком на карте</value>
   </data>
   <data name="JumpFrom" xml:space="preserve">
     <value>Откуда</value>
@@ -1618,10 +1618,10 @@
     <value>Введите название системы</value>
   </data>
   <data name="JumpUseSelected" xml:space="preserve">
-    <value>Взять {0}, выбранную на карте</value>
+    <value>Использовать {0} (выбрано на карте)</value>
   </data>
   <data name="JumpUsePlace" xml:space="preserve">
-    <value>Взять {0}, где находится {1}</value>
+    <value>Использовать {0}, где находится {1}</value>
   </data>
   <data name="JumpSwap" xml:space="preserve">
     <value>Поменять начало и конец местами</value>
@@ -1645,7 +1645,7 @@
     <value>Прыжки до выбранной вами остановки не меняются. Путь после неё строится заново.</value>
   </data>
   <data name="JumpTiredNow" xml:space="preserve">
-    <value>Усталость от прыжков сейчас, в минутах</value>
+    <value>Усталость от прыжков сейчас (минуты)</value>
   </data>
   <data name="JumpStart" xml:space="preserve">
     <value>Начало</value>
@@ -1747,7 +1747,7 @@
     <value>Дальность прыжка и маяки</value>
   </data>
   <data name="RouteOnlyPlanned" xml:space="preserve">
-    <value>Не задано в игре для {0}: маршрут начинается не там, где находится персонаж</value>
+    <value>Не задано в игре для {0}: персонаж не в начале маршрута</value>
   </data>
   <data name="RoutePartlySetInGame" xml:space="preserve">
     <value>Задано в игре для {0}, но без точек маршрута ({1}): {2}</value>
@@ -1939,7 +1939,7 @@
     <value>нет в последнем списке</value>
   </data>
   <data name="SignaturesPasted" xml:space="preserve">
-    <value>Вставлено сигнатур: {0}, из них новых: {1}</value>
+    <value>Вставлено сигнатур: {0}, новых: {1}</value>
   </data>
   <data name="SignaturesRemoveGone" xml:space="preserve">
     <value>Удалить те, которых нет в последнем списке ({0})</value>
@@ -1948,16 +1948,16 @@
     <value>Скопировать для других</value>
   </data>
   <data name="SignaturesClearSure" xml:space="preserve">
-    <value>Удалить все сигнатуры этой системы</value>
+    <value>Удалить все сигнатуры из этой системы</value>
   </data>
   <data name="SignaturesHint" xml:space="preserve">
-    <value>В игре откройте сканер зондов, щёлкните по списку результатов и нажмите Ctrl+A, затем Ctrl+C. После этого вставьте сюда. Сигнатуры будут записаны в систему, указанную выше.</value>
+    <value>В игре откройте сканер зондов, щёлкните по списку результатов и нажмите Ctrl+A, затем Ctrl+C. После этого вставьте сюда</value>
   </data>
   <data name="SignaturesElsewhere" xml:space="preserve">
-    <value>{0} находится в {1}</value>
+    <value>{0} в {1}</value>
   </data>
   <data name="SignaturesGoThere" xml:space="preserve">
-    <value>Показать эту систему</value>
+    <value>Показать систему</value>
   </data>
   <data name="SignaturesOthers" xml:space="preserve">
     <value>Другие системы с сигнатурами</value>
@@ -1993,28 +1993,28 @@
     <value>zKillboard просит присылать меньше запросов. Попробуйте снова после {0} (время EVE).</value>
   </data>
   <data name="PilotsLookUp" xml:space="preserve">
-    <value>Спросить о них zKillboard ({0})</value>
+    <value>Получить данные zKillboard ({0})</value>
   </data>
   <data name="PilotsLookUpSome" xml:space="preserve">
-    <value>Спросить zKillboard о следующих {0} из {1}</value>
+    <value>Получить данные zKillboard для {0} из {1}</value>
   </data>
   <data name="PilotsLooking" xml:space="preserve">
-    <value>Запрос к zKillboard, по одному пилоту…</value>
+    <value>Получение данных zKillboard…</value>
   </data>
   <data name="PilotsStop" xml:space="preserve">
     <value>Остановить</value>
   </data>
   <data name="PilotsShowAll" xml:space="preserve">
-    <value>Показать всех пилотов</value>
+    <value>Показать всех</value>
   </data>
   <data name="PilotsOrder" xml:space="preserve">
     <value>Сортировка</value>
   </data>
   <data name="PilotsShowFriends" xml:space="preserve">
-    <value>Показывать и своих</value>
+    <value>Показывать своих</value>
   </data>
   <data name="PilotsHidden" xml:space="preserve">
-    <value>Не показано своих: {0}. Это пилоты с хорошим отношением и ваши персонажи</value>
+    <value>Скрыто по отношениям: {0}</value>
   </data>
   <data name="OrderThreat" xml:space="preserve">
     <value>Угроза</value>
@@ -2038,46 +2038,46 @@
     <value>Низкая угроза ({0})</value>
   </data>
   <data name="PilotNoFights" xml:space="preserve">
-    <value>Нет боёв на zKillboard</value>
+    <value>Нет данных на zKillboard</value>
   </data>
   <data name="PilotNotAsked" xml:space="preserve">
-    <value>zKillboard ещё не спрашивали об этом пилоте</value>
+    <value>Данные zKillboard неизвестны</value>
   </data>
   <data name="PilotFights" xml:space="preserve">
     <value>Убийств: {0}, потерь: {1}, в одиночку: {2}</value>
   </data>
   <data name="StyleFleet" xml:space="preserve">
-    <value>Обычно воюет во флоте</value>
+    <value>В основном во флоте</value>
   </data>
   <data name="StyleAlone" xml:space="preserve">
-    <value>Часто воюет в одиночку</value>
+    <value>В основном соло</value>
   </data>
   <data name="StyleMixed" xml:space="preserve">
-    <value>Воюет и в одиночку, и во флоте</value>
+    <value>И флот, и соло</value>
   </data>
   <data name="StyleUnknown" xml:space="preserve">
-    <value>Слишком мало боёв, чтобы сказать больше</value>
+    <value>Неизвестно</value>
   </data>
   <data name="PilotShips" xml:space="preserve">
     <value>Обычно летает на: {0}</value>
   </data>
   <data name="PilotMayCommand" xml:space="preserve">
-    <value>возможно, командует флотом</value>
+    <value>FC</value>
   </data>
   <data name="PilotMonitor" xml:space="preserve">
-    <value>Возможно, командует флотом: замечен на Monitor, корабле для командиров флота</value>
+    <value>FC</value>
   </data>
   <data name="PilotMayCyno" xml:space="preserve">
-    <value>возможно, зажигает цино</value>
+    <value>Цино</value>
   </data>
   <data name="PilotCyno" xml:space="preserve">
-    <value>Возможно, зажигает цино. Это догадка: {0} из {1} потерь были дозорно-диверсионными крейсерами, бомбардировщиками-невидимками или тяжёлыми диверсионными кораблями.</value>
+    <value>Возможно, цино/CovOps (потерь: {0})</value>
   </data>
   <data name="PilotBusy" xml:space="preserve">
     <value>Больше всего убийств около {0} (время EVE)</value>
   </data>
   <data name="PilotBusyNow" xml:space="preserve">
-    <value>Больше всего убийств около {0} (время EVE), и сейчас тоже активный час</value>
+    <value>Больше всего убийств около {0} (время EVE) (сейчас)</value>
   </data>
   <data name="PilotHour" xml:space="preserve">
     <value>{0}: убийств {1}</value>
@@ -2140,7 +2140,7 @@
     <value>Модернизации хабов</value>
   </data>
   <data name="LensUpgradesHint" xml:space="preserve">
-    <value>Сколько модернизаций хаба суверенитета включено, по собранным вами данным</value>
+    <value>Сколько модернизаций хаба суверенитета включено</value>
   </data>
   <data name="LensNoUpgrades" xml:space="preserve">
     <value>Модернизации пока неизвестны. Добавьте их на панели хабов суверенитета</value>
@@ -2149,13 +2149,13 @@
     <value>Хабы суверенитета</value>
   </data>
   <data name="HubsHint" xml:space="preserve">
-    <value>EVE не сообщает, что находится в хабе суверенитета. Вставьте сюда список или напишите его сами для выбранной системы: по строке на слот с номером, модернизацией, уровнем и словом Online или Offline.</value>
+    <value>В EVE нет API для хабов суверенитета. Вставьте сюда: по строке на слот с номером, модернизацией, уровнем и словом Online или Offline.</value>
   </data>
   <data name="HubsExample" xml:space="preserve">
     <value>1 Cynosural Suppression Online</value>
   </data>
   <data name="HubsSave" xml:space="preserve">
-    <value>Применить</value>
+    <value>Сохранить</value>
   </data>
   <data name="HubsClearSure" xml:space="preserve">
     <value>Удалить модернизации всех систем</value>
@@ -2446,7 +2446,7 @@
     <value>Гипермостом могут пользоваться только пилоты альянса, которому принадлежит система. Маршруты учитывают это для каждого вашего персонажа.</value>
   </data>
   <data name="RouteBridgesRefused" xml:space="preserve">
-    <value>{0} не может пользоваться частью гипермостов ({1} из {2}), потому что системы не принадлежат альянсу персонажа. Маршрут их не использует.</value>
+    <value>{0} не может пользоваться частью гипермостов ({1} из {2}), потому что системы не принадлежат альянсу персонажа (исключены из маршрута).</value>
   </data>
   <data name="Pinned" xml:space="preserve">
     <value>закреплён</value>
@@ -2467,13 +2467,13 @@
     <value>Переключиться на {0}</value>
   </data>
   <data name="StandingsOf" xml:space="preserve">
-    <value>Отношения персонажа {0}</value>
+    <value>Отношения: {0}</value>
   </data>
   <data name="StandingsUnknown" xml:space="preserve">
     <value>{0}: вход не выполнен, поэтому отношения неизвестны</value>
   </data>
   <data name="ChooseCharacters" xml:space="preserve">
-    <value>Выбрать, кому задать пункт назначения</value>
+    <value>Персонажи для маршрута</value>
   </data>
   <data name="ReasonNotAllowed" xml:space="preserve">
     <value>при входе не разрешено задавать точки маршрута</value>
@@ -2503,7 +2503,7 @@
     <value>Показывать от места персонажа {0}</value>
   </data>
   <data name="OwnShipFor" xml:space="preserve">
-    <value>Свой корабль и навык для {0}</value>
+    <value>Использовать корабль и навык {0}</value>
   </data>
   <data name="OwnWayFor" xml:space="preserve">
     <value>Свои настройки маршрута для {0}</value>
@@ -2695,7 +2695,7 @@
     <value>Возможная банда</value>
   </data>
   <data name="PanelCamps" xml:space="preserve">
-    <value>Засады и банды</value>
+    <value>Засады у врат / Банды</value>
   </data>
   <data name="CampsNone" xml:space="preserve">
     <value>Признаков засад или банд нет</value>
@@ -2842,13 +2842,13 @@
     <value>Потери капсул</value>
   </data>
   <data name="CountedAt" xml:space="preserve">
-    <value>Час до {0} (время EVE)</value>
+    <value>Обновлено в {0} (время EVE)</value>
   </data>
   <data name="SystemInformation" xml:space="preserve">
     <value>О системе</value>
   </data>
   <data name="GoingOn" xml:space="preserve">
-    <value>Что здесь происходит</value>
+    <value>Суверенитет: сведения</value>
   </data>
   <data name="ExternalLinks" xml:space="preserve">
     <value>Ссылки</value>
@@ -2932,7 +2932,7 @@
     <value>В этой области нет конфликтов</value>
   </data>
   <data name="SortLongestThere" xml:space="preserve">
-    <value>Сначала самые давние</value>
+    <value>Сначала самые старые</value>
   </data>
   <data name="SortNewestThere" xml:space="preserve">
     <value>Сначала самые новые</value>

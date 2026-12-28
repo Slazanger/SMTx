@@ -205,13 +205,13 @@
     <value>Seguridad</value>
   </data>
   <data name="SecurityHigh" xml:space="preserve">
-    <value>Seguridad alta</value>
+    <value>Highsec</value>
   </data>
   <data name="SecurityLow" xml:space="preserve">
-    <value>Seguridad baja</value>
+    <value>Lowsec</value>
   </data>
   <data name="SecurityNull" xml:space="preserve">
-    <value>Seguridad nula</value>
+    <value>Nullsec</value>
   </data>
   <data name="SecurityValue" xml:space="preserve">
     <value>{0} ({1}), {2}</value>
@@ -796,7 +796,7 @@
     <value>Tranquility, versión {0}, en marcha desde {1} (hora de EVE)</value>
   </data>
   <data name="ColourKill" xml:space="preserve">
-    <value>Bajas, campamentos y bandas</value>
+    <value>Bajas, campamentos en puertas y bandas</value>
   </data>
   <data name="IskBillions" xml:space="preserve">
     <value>{0} mil M ISK</value>
@@ -955,7 +955,7 @@
     <value>Pilotos: {0}, bajas: {1}, con {2}</value>
   </data>
   <data name="KillGuesses" xml:space="preserve">
-    <value>Deducido de las bajas, puede ser erróneo</value>
+    <value>Basado en bajas recientes</value>
   </data>
   <data name="KillsOn" xml:space="preserve">
     <value>Leer bajas de zKillboard</value>
@@ -973,7 +973,7 @@
     <value>Defensor: {0}</value>
   </data>
   <data name="NothingNow" xml:space="preserve">
-    <value>Ninguna ahora</value>
+    <value>Nada todavía</value>
   </data>
   <data name="Incursions" xml:space="preserve">
     <value>Incursión</value>
@@ -1300,7 +1300,7 @@
     <value>Ruta</value>
   </data>
   <data name="PanelConnections" xml:space="preserve">
-    <value>Puentes y agujeros de gusano</value>
+    <value>Ansiblex / Agujeros de gusano</value>
   </data>
   <data name="PanelJumps" xml:space="preserve">
     <value>Motor de salto</value>
@@ -1390,7 +1390,7 @@
     <value>Tomar el camino corto</value>
   </data>
   <data name="RouteOptions" xml:space="preserve">
-    <value>Cómo buscar el camino</value>
+    <value>Opciones de ruta</value>
   </data>
   <data name="RouteShortest" xml:space="preserve">
     <value>La más corta</value>
@@ -1465,10 +1465,10 @@
     <value>Agujeros de gusano (EVE-Scout)</value>
   </data>
   <data name="HolesTitle" xml:space="preserve">
-    <value>Agujeros de gusano de Thera y Turnur</value>
+    <value>Thera y Turnur</value>
   </data>
   <data name="HolesHint" xml:space="preserve">
-    <value>Encontrados por los pilotos de EVE-Scout. Las rutas solo los usan si lo activas en el panel Ruta.</value>
+    <value>Datos de EVE-Scout</value>
   </data>
   <data name="HolesFailed" xml:space="preserve">
     <value>EVE-Scout no responde: {0}</value>
@@ -1480,19 +1480,19 @@
     <value>Ahora no se conoce ninguno abierto</value>
   </data>
   <data name="HoleShip" xml:space="preserve">
-    <value>Tu nave tiene que caber</value>
+    <value>Tamaño máximo de nave</value>
   </data>
   <data name="HoleSmall" xml:space="preserve">
-    <value>Hasta destructores</value>
+    <value>Pequeño (destructores)</value>
   </data>
   <data name="HoleMedium" xml:space="preserve">
-    <value>Hasta cruceros de combate</value>
+    <value>Mediano (cruceros de combate)</value>
   </data>
   <data name="HoleLarge" xml:space="preserve">
-    <value>Hasta acorazados</value>
+    <value>Grande (acorazados, Orcas)</value>
   </data>
   <data name="HoleExtraLarge" xml:space="preserve">
-    <value>Hasta cargueros</value>
+    <value>Muy grande (todas salvo supers/titanes)</value>
   </data>
   <data name="HoleCapital" xml:space="preserve">
     <value>También naves capitales</value>
@@ -1513,7 +1513,7 @@
     <value>Puntos que recorren los puentes. El mapa no descansa y gasta más energía.</value>
   </data>
   <data name="BridgesSearch" xml:space="preserve">
-    <value>Buscar los puentes que ven mis personajes</value>
+    <value>Buscar Ansiblex con los personajes</value>
   </data>
   <data name="BridgesSearchHint" xml:space="preserve">
     <value>Para buscarlos en EVE, un personaje debe iniciar sesión y permitirlo en la ventana Personajes. También puedes pegar una lista.</value>
@@ -1582,7 +1582,7 @@
     <value>{0} al</value>
   </data>
   <data name="JumpRangeTitle" xml:space="preserve">
-    <value>Hasta dónde llega</value>
+    <value>Alcance</value>
   </data>
   <data name="JumpRangeFollows" xml:space="preserve">
     <value>Mostrarlo desde donde está mi personaje</value>
@@ -1600,13 +1600,13 @@
     <value>Selecciona un sistema en el mapa para mostrarlo desde allí</value>
   </data>
   <data name="JumpReach" xml:space="preserve">
-    <value>Sistemas al alcance: {0}. Con varios lugares, los que solo alcanza uno se ven más tenues en el mapa.</value>
+    <value>Sistemas al alcance: {0}</value>
   </data>
   <data name="JumpPlanTitle" xml:space="preserve">
-    <value>Planear un camino</value>
+    <value>Planear una ruta de salto</value>
   </data>
   <data name="JumpPlanEmpty" xml:space="preserve">
-    <value>Elige dónde está la nave y adónde va, aquí o con un clic derecho en el mapa.</value>
+    <value>Elige origen y destino aquí o con un clic derecho en el mapa</value>
   </data>
   <data name="JumpFrom" xml:space="preserve">
     <value>Desde</value>
@@ -1618,10 +1618,10 @@
     <value>Escribe el nombre de un sistema</value>
   </data>
   <data name="JumpUseSelected" xml:space="preserve">
-    <value>Usar {0}, seleccionado en el mapa</value>
+    <value>Usar {0} (seleccionado en el mapa)</value>
   </data>
   <data name="JumpUsePlace" xml:space="preserve">
-    <value>Usar {0}, donde está {1}</value>
+    <value>Usar {0}, ubicación de {1}</value>
   </data>
   <data name="JumpSwap" xml:space="preserve">
     <value>Intercambiar inicio y destino</value>
@@ -1645,7 +1645,7 @@
     <value>Los saltos anteriores a la parada que elijas no cambian. El camino posterior se vuelve a planear.</value>
   </data>
   <data name="JumpTiredNow" xml:space="preserve">
-    <value>Fatiga de salto actual, en minutos</value>
+    <value>Fatiga de salto actual (minutos)</value>
   </data>
   <data name="JumpStart" xml:space="preserve">
     <value>Inicio</value>
@@ -1747,7 +1747,7 @@
     <value>Alcance de salto y balizas</value>
   </data>
   <data name="RouteOnlyPlanned" xml:space="preserve">
-    <value>No fijada en el juego para {0}, porque esta ruta empieza en otro lugar que el actual</value>
+    <value>No fijada en el juego para {0}, porque no está al inicio de la ruta</value>
   </data>
   <data name="RoutePartlySetInGame" xml:space="preserve">
     <value>Fijada en el juego para {0}, pero sin {1} puntos de ruta: {2}</value>
@@ -1939,7 +1939,7 @@
     <value>no está en la última lista</value>
   </data>
   <data name="SignaturesPasted" xml:space="preserve">
-    <value>{0} señales pegadas, {1} de ellas nuevas</value>
+    <value>{0} señales pegadas, {1} nuevas</value>
   </data>
   <data name="SignaturesRemoveGone" xml:space="preserve">
     <value>Quitar las que no están en la última lista ({0})</value>
@@ -1951,13 +1951,13 @@
     <value>Quitar todas las señales de este sistema</value>
   </data>
   <data name="SignaturesHint" xml:space="preserve">
-    <value>En el juego, abre el escáner de sondas, haz clic en la lista de resultados y pulsa Ctrl+A y luego Ctrl+C. Después pega aquí. Las señales se asignan al sistema de arriba.</value>
+    <value>En el juego, abre el escáner de sondas, haz clic en la lista de resultados y pulsa Ctrl+A y luego Ctrl+C. Después pega aquí</value>
   </data>
   <data name="SignaturesElsewhere" xml:space="preserve">
-    <value>{0} está en {1}</value>
+    <value>{0} en {1}</value>
   </data>
   <data name="SignaturesGoThere" xml:space="preserve">
-    <value>Mostrar ese sistema</value>
+    <value>Mostrar sistema</value>
   </data>
   <data name="SignaturesOthers" xml:space="preserve">
     <value>Otros sistemas con señales</value>
@@ -1993,28 +1993,28 @@
     <value>zKillboard pide menos consultas. Vuelve a intentarlo después de las {0} (hora de EVE).</value>
   </data>
   <data name="PilotsLookUp" xml:space="preserve">
-    <value>Preguntar a zKillboard por ellos ({0})</value>
+    <value>Obtener datos de zKillboard ({0})</value>
   </data>
   <data name="PilotsLookUpSome" xml:space="preserve">
-    <value>Preguntar a zKillboard por los próximos {0} de {1}</value>
+    <value>Obtener datos de zKillboard de {0} de {1}</value>
   </data>
   <data name="PilotsLooking" xml:space="preserve">
-    <value>Preguntando a zKillboard, un piloto tras otro…</value>
+    <value>Obteniendo datos de zKillboard…</value>
   </data>
   <data name="PilotsStop" xml:space="preserve">
     <value>Detener</value>
   </data>
   <data name="PilotsShowAll" xml:space="preserve">
-    <value>Mostrar todos los pilotos</value>
+    <value>Mostrar todos</value>
   </data>
   <data name="PilotsOrder" xml:space="preserve">
     <value>Ordenar por</value>
   </data>
   <data name="PilotsShowFriends" xml:space="preserve">
-    <value>Mostrar también a los amigos</value>
+    <value>Mostrar amigos</value>
   </data>
   <data name="PilotsHidden" xml:space="preserve">
-    <value>No se muestran {0} amigos: pilotos con buena reputación y tus propios personajes</value>
+    <value>{0} ocultos según la reputación</value>
   </data>
   <data name="OrderThreat" xml:space="preserve">
     <value>Amenaza</value>
@@ -2038,46 +2038,46 @@
     <value>Amenaza baja ({0})</value>
   </data>
   <data name="PilotNoFights" xml:space="preserve">
-    <value>Sin combates en zKillboard</value>
+    <value>Sin datos en zKillboard</value>
   </data>
   <data name="PilotNotAsked" xml:space="preserve">
-    <value>Aún no se ha preguntado a zKillboard por este piloto</value>
+    <value>Datos de zKillboard desconocidos</value>
   </data>
   <data name="PilotFights" xml:space="preserve">
     <value>Bajas: {0}, pérdidas: {1}, bajas en solitario: {2}</value>
   </data>
   <data name="StyleFleet" xml:space="preserve">
-    <value>Suele combatir en flotas</value>
+    <value>Sobre todo en flotas</value>
   </data>
   <data name="StyleAlone" xml:space="preserve">
-    <value>Suele combatir en solitario</value>
+    <value>Sobre todo en solitario</value>
   </data>
   <data name="StyleMixed" xml:space="preserve">
-    <value>Combate en solitario y en flotas</value>
+    <value>Mixto: flota / solitario</value>
   </data>
   <data name="StyleUnknown" xml:space="preserve">
-    <value>Muy pocos combates para decir más</value>
+    <value>Desconocido</value>
   </data>
   <data name="PilotShips" xml:space="preserve">
     <value>Suele pilotar: {0}</value>
   </data>
   <data name="PilotMayCommand" xml:space="preserve">
-    <value>puede dirigir flotas</value>
+    <value>FC</value>
   </data>
   <data name="PilotMonitor" xml:space="preserve">
-    <value>Puede dirigir flotas: visto en una Monitor, la nave de los comandantes de flota</value>
+    <value>FC</value>
   </data>
   <data name="PilotMayCyno" xml:space="preserve">
-    <value>puede encender un cino</value>
+    <value>Cino</value>
   </data>
   <data name="PilotCyno" xml:space="preserve">
-    <value>Puede encender un cino. Es una suposición: {0} de {1} pérdidas fueron naves de reconocimiento de fuerza, bombarderos furtivos u operaciones secretas.</value>
+    <value>Posible cino/CovOps (pérdidas: {0})</value>
   </data>
   <data name="PilotBusy" xml:space="preserve">
     <value>La mayoría de bajas hacia las {0} (hora de EVE)</value>
   </data>
   <data name="PilotBusyNow" xml:space="preserve">
-    <value>La mayoría de bajas hacia las {0} (hora de EVE), y ahora también es una hora activa</value>
+    <value>La mayoría de bajas hacia las {0} (hora de EVE) (ahora)</value>
   </data>
   <data name="PilotHour" xml:space="preserve">
     <value>{0}: {1} bajas</value>
@@ -2140,7 +2140,7 @@
     <value>Mejoras de centros</value>
   </data>
   <data name="LensUpgradesHint" xml:space="preserve">
-    <value>Cuántas mejoras del centro de soberanía están en línea, según lo que has recopilado</value>
+    <value>Cuántas mejoras del centro de soberanía están en línea</value>
   </data>
   <data name="LensNoUpgrades" xml:space="preserve">
     <value>Aún no se conoce ninguna mejora. Añádelas en el panel de centros de soberanía</value>
@@ -2149,13 +2149,13 @@
     <value>Centros de soberanía</value>
   </data>
   <data name="HubsHint" xml:space="preserve">
-    <value>EVE no dice qué hay en un centro de soberanía. Pega una lista aquí o escríbela tú para el sistema seleccionado: una línea por ranura con su número, la mejora, su nivel y Online u Offline.</value>
+    <value>EVE no tiene una API para los centros de soberanía. Pega aquí: una línea por ranura con su número, la mejora, su nivel y Online u Offline.</value>
   </data>
   <data name="HubsExample" xml:space="preserve">
     <value>1 Cynosural Suppression Online</value>
   </data>
   <data name="HubsSave" xml:space="preserve">
-    <value>Aplicar</value>
+    <value>Guardar</value>
   </data>
   <data name="HubsClearSure" xml:space="preserve">
     <value>Quitar las mejoras de todos los sistemas</value>
@@ -2446,7 +2446,7 @@
     <value>Solo los pilotos de la alianza que controla un sistema pueden usar su puente de salto. Las rutas lo tienen en cuenta para cada uno de tus personajes.</value>
   </data>
   <data name="RouteBridgesRefused" xml:space="preserve">
-    <value>{0} no puede usar {1} de los {2} puentes de salto, porque su alianza no controla los sistemas. La ruta los omite.</value>
+    <value>{0} no puede usar {1} de los {2} puentes de salto, porque su alianza no controla los sistemas (excluidos de la ruta).</value>
   </data>
   <data name="Pinned" xml:space="preserve">
     <value>fijado</value>
@@ -2467,13 +2467,13 @@
     <value>Cambiar a {0}</value>
   </data>
   <data name="StandingsOf" xml:space="preserve">
-    <value>Reputación según {0}</value>
+    <value>Reputación: {0}</value>
   </data>
   <data name="StandingsUnknown" xml:space="preserve">
     <value>{0} no ha iniciado sesión, así que no se conoce su reputación</value>
   </data>
   <data name="ChooseCharacters" xml:space="preserve">
-    <value>Elegir quién recibe un destino</value>
+    <value>Personajes para fijar la ruta</value>
   </data>
   <data name="ReasonNotAllowed" xml:space="preserve">
     <value>no se permitió fijar puntos de ruta al iniciar sesión</value>
@@ -2503,7 +2503,7 @@
     <value>Mostrarlo desde donde está {0}</value>
   </data>
   <data name="OwnShipFor" xml:space="preserve">
-    <value>Nave y nivel propios para {0}</value>
+    <value>Usar nave y nivel de {0}</value>
   </data>
   <data name="OwnWayFor" xml:space="preserve">
     <value>Opciones de ruta propias para {0}</value>
@@ -2695,7 +2695,7 @@
     <value>Posible banda</value>
   </data>
   <data name="PanelCamps" xml:space="preserve">
-    <value>Campamentos y bandas</value>
+    <value>Campamentos en puertas / Bandas</value>
   </data>
   <data name="CampsNone" xml:space="preserve">
     <value>No hay indicios de campamentos ni bandas</value>
@@ -2842,13 +2842,13 @@
     <value>Cápsulas perdidas</value>
   </data>
   <data name="CountedAt" xml:space="preserve">
-    <value>Hora anterior a las {0} (hora de EVE)</value>
+    <value>Actualizado a las {0} (hora de EVE)</value>
   </data>
   <data name="SystemInformation" xml:space="preserve">
     <value>Información del sistema</value>
   </data>
   <data name="GoingOn" xml:space="preserve">
-    <value>Qué ocurre aquí</value>
+    <value>Info de soberanía</value>
   </data>
   <data name="ExternalLinks" xml:space="preserve">
     <value>Enlaces</value>
@@ -2932,7 +2932,7 @@
     <value>No hay conflictos en esta zona</value>
   </data>
   <data name="SortLongestThere" xml:space="preserve">
-    <value>Primero las que llevan más tiempo</value>
+    <value>Primero las más antiguas</value>
   </data>
   <data name="SortNewestThere" xml:space="preserve">
     <value>Primero las más recientes</value>

@@ -93,7 +93,7 @@ public sealed record MapTheme
 
     public SKColor DangerZone { get; init; } = new(0xFFFFA62B);
 
-    /// <summary>Destroyed ships, camps and gangs.</summary>
+    /// <summary>Destroyed ships, gatecamps and gangs.</summary>
     public SKColor Kill { get; init; } = new(0xFFBE7CFF);
 
     /// <summary>The route and its stops.</summary>

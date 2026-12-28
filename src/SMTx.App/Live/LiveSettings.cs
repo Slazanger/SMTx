@@ -28,7 +28,7 @@ public sealed record LogSettings(
 /// <param name="Mode">How the intel panel shows its events.</param>
 /// <param name="Kind">Only events of this kind. Null for all.</param>
 /// <param name="KillMode">How the kills panel shows its kills.</param>
-/// <param name="CampMode">The same for the panel with camps and gangs.</param>
+/// <param name="CampMode">The same for the panel with gatecamps and gangs.</param>
 /// <param name="Minutes">Only events of the last minutes. Null for all that are kept.</param>
 public sealed record FeedSettings(
     int? Jumps = null, bool NearestFirst = false, bool HideQuiet = false, bool ShowCombat = true, bool Kills = true, EventMode Mode = EventMode.Compact, EventKind? Kind = null, int? Minutes = null,

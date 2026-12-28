@@ -34,7 +34,7 @@ public sealed class SystemMenuTests
         var actions = Actions(session.App);
         var tama = session.App.Maps.Data[FakeNewEden.Tama];
         Assert.Equal(("Tama", tama.Security.ToShortText()), (actions.Name, actions.Security));
-        Assert.Equal($"Low security · {session.App.Maps.Data[tama.Constellation].Name.English} · The Citadel", actions.Place);
+        Assert.Equal($"Lowsec · {session.App.Maps.Data[tama.Constellation].Name.English} · The Citadel", actions.Place);
         int jumps = session.Live.JumpsBetween(TestApp.Jita, FakeNewEden.Tama)!.Value;
         Assert.Equal($"{FakeLogs.Pilot} · {jumps}j", actions.Traveller);
 
