@@ -13,5 +13,3 @@ Building, install the .NET SDK in [global.json](global.json) and run `dotnet run
 ## Licence
 
 [MIT](LICENSE). The licences of the libraries inside are in [licences](licences), in every package, and in the app under "About and licences".
-
-© 2014 CCP hf. All rights reserved. "EVE", "EVE Online", "CCP", and all related logos and images are trademarks or registered trademarks of CCP hf. CCP does not endorse this app and is not affiliated with it.
