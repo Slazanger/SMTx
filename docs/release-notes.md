@@ -14,6 +14,7 @@ SMTx is a live map and intel companion for EVE Online, for Windows, Linux and An
 **v0.0.1-beta.5**
 
 - Better: kills, gangs, camps, flags and signs on the map no longer cover the name of their own system.
+- Fixed: changing the theme could freeze the web version.
 
 **v0.0.1-beta.4**
 

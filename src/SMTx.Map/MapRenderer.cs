@@ -38,7 +38,6 @@ public sealed class MapRenderer : IDisposable
             || frame.Geometries != _last.Geometries || frame.Theme != _last.Theme || pixel != _last.PixelScale;
         if (newAtlas)
         {
-            _atlasPaint.Shader?.Dispose();
             _atlas?.Dispose();
             _atlas = SpriteAtlas.Create(frame.Geometries, frame.Theme, pixel);
             _atlasPaint.Shader = _atlas.CreateShader(gpu);
@@ -99,7 +98,6 @@ public sealed class MapRenderer : IDisposable
             layer.Dispose();
         }
 
-        _atlasPaint.Shader?.Dispose();
         _atlas?.Dispose();
         _atlasPaint.Dispose();
         _plainPaint.Dispose();

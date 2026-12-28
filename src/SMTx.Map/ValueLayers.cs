@@ -271,7 +271,6 @@ internal sealed class ValueLayer : MapLayer
         _dots?.Dispose();
         _marks?.Dispose();
         _texts?.Dispose();
-        _textPaint.Shader?.Dispose();
         _textPaint.Shader = null;
         _own?.Dispose();
         _own = null;

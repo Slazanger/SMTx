@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using SkiaSharp;
 using SMTx.Core.Maps;
 
@@ -23,6 +24,22 @@ public sealed class MapRendererTests : IDisposable
 
         Assert.InRange(atlas.Height, 1, SpriteAtlas.MostHeight);
         Assert.InRange(atlas.PixelScale, 1, 2);
+    }
+
+    [Fact]
+    public void The_garbage_collector_never_gets_the_shader_because_it_would_free_the_texture_without_a_graphics_context()
+    {
+        using var atlas = SpriteAtlas.Create(Shared.Geometries, MapTheme.Dark, 1);
+        var shader = Make(atlas);
+
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+
+        Assert.True(shader.IsAlive);
+
+        // Not inlined, so that nothing here holds the shader.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        static WeakReference Make(SpriteAtlas atlas) => new(atlas.CreateShader(null));
     }
 
     [Fact]

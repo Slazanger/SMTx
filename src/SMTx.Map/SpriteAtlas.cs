@@ -17,6 +17,7 @@ internal sealed class SpriteAtlas : IDisposable
     private readonly Dictionary<string, SKRect> _shapes = [];
     private readonly List<(SKRect Place, Action<SKCanvas, SKRect> Draw)> _pending = [];
     private SKImage? _image;
+    private SKShader? _shader;
     private bool _onGpu;
     private readonly int _width;
     private float _x, _y, _row;
@@ -317,7 +318,11 @@ internal sealed class SpriteAtlas : IDisposable
 
     public SKRect Shape(string shape) => _shapes[shape];
 
-    /// <summary>A shader over the image. Uploads it on first use: a plain image would be copied to the GPU on every frame.</summary>
+    /// <summary>
+    /// A shader over the image, which goes with the atlas: do not dispose it. Uploads the image, because a plain one would be copied to the GPU on every frame.
+    /// A paint does not keep the shader's object alive. If nothing else did, the garbage collector could be the last to let go of the texture, at a time when no graphics
+    /// context is there. That ends the app in a browser.
+    /// </summary>
     public SKShader CreateShader(GRContext? gpu)
     {
         Gpu = gpu;
@@ -333,12 +338,17 @@ internal sealed class SpriteAtlas : IDisposable
             _onGpu = true;
         }
 
-        return _image!.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, new SKSamplingOptions(SKFilterMode.Linear));
+        _shader?.Dispose();
+        return _shader = _image!.ToShader(SKShaderTileMode.Clamp, SKShaderTileMode.Clamp, new SKSamplingOptions(SKFilterMode.Linear));
     }
 
     public void DrawPicture(SKCanvas canvas, SKRect picture, SKRect target) => canvas.DrawImage(_image, picture, target);
 
-    public void Dispose() => _image?.Dispose();
+    public void Dispose()
+    {
+        _shader?.Dispose();
+        _image?.Dispose();
+    }
 
     private void AddShape(string name, float width, float height, Action<SKCanvas, SKRect, SKPaint> draw)
     {
