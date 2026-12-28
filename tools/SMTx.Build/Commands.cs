@@ -12,6 +12,9 @@ internal static class Commands
     private const string DesktopProject = "src/SMTx.Desktop/SMTx.Desktop.csproj";
     private static readonly string[] DesktopSystems = ["win-x64", "linux-x64", "osx-arm64"];
 
+    /// <summary>What a release must hold. Without macOS for now, because GitHub has no Macs free (docs/releasing.md).</summary>
+    private static readonly string[] ReleasedSystems = ["win-x64", "linux-x64"];
+
     public static void Test(Repository repo)
     {
         // Locked: a package version that is not in the lock files fails here instead of changing them.
@@ -142,7 +145,7 @@ internal static class Commands
             throw new BuildException("A release needs a commit with a tag such as v1.2.3, and no changes.");
         }
 
-        var files = Packages.CheckRelease(folder, version, DesktopSystems);
+        var files = Packages.CheckRelease(folder, version, ReleasedSystems);
         string sums = Path.Combine(folder, "SHA256SUMS.txt");
         File.WriteAllText(sums, Packages.Checksums(folder, files));
         Console.WriteLine($"{files.Count} files of version {version} are complete.");

@@ -21,7 +21,7 @@ jobs:
           - { os: windows-latest, rid: win-x64 }
           # Not on Linux: vpk needs a program there that it brings along on Windows.
           - { os: windows-latest, rid: linux-x64 }
-          - { os: macos-latest, rid: osx-arm64 }
+          # Off for now, because GitHub has no Macs free (docs/releasing.md): { os: macos-latest, rid: osx-arm64 }
           - { os: ubuntu-latest, rid: browser, workload: wasm-tools-net10 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40 # Apple can take a while to notarise
