@@ -27,7 +27,7 @@ The whole app, following a folder in which nothing new was written, used 47 and 
 
 ## Readability
 
-If every system had a report at once, the badge of a neighbour would touch 4% of the names in the region view on Windows, and 11% with the wider font of Ubuntu. A system's own badge never covers its name.
+If every system had a report at once, the badge of a neighbour would touch 4% of the names in the region view on Windows, and 11% with the wider font of Ubuntu. A system's own badge never covers its name. Since the marks with the value were made larger, it is 7% on Windows; Ubuntu was not measured again.
 Shipping one font would make every system the same.
 
 ## Made-up sessions

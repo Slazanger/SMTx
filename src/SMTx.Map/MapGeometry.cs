@@ -52,9 +52,10 @@ public sealed class MapGeometry
         Options = options;
 
         float region = DetailLevels.StartOf(DetailLevel.Region, Layout), close = DetailLevels.StartOf(DetailLevel.Close, Layout);
-        PillSize = new SKSize(MathF.Ceiling(text.Measure("-0.0", TextStyle.Value).Width) + 7, text.LineHeight(TextStyle.Value) + 2);
+        float value = MathF.Ceiling(text.Measure("-0.0", TextStyle.Value).Width);
+        PillSize = new SKSize(value + 11, text.LineHeight(TextStyle.Value) + 2 + (2 * NameSlack));
         BadgeSize = new SKSize(MathF.Ceiling(text.Measure($"{LargestCount}", TextStyle.Value).Width) + 6, text.LineHeight(TextStyle.Value) + 1);
-        CardBar = PillSize.Width + 2;
+        CardBar = value + 9;
         CardSize = new SKSize(CardBar + (92 * text.Size), text.LineHeight(TextStyle.SystemName) + text.LineHeight(TextStyle.CardDetail) + 12);
         var pill = Centred(PillSize);
         var card = Centred(CardSize);
@@ -84,7 +85,7 @@ public sealed class MapGeometry
             Cards[i] = new Mark(card, cardFrom, float.PositiveInfinity);
             Pills[i] = new Mark(pill, pillFrom, cardFrom);
             Dots[i] = new Mark(dot, 0, pillFrom);
-            beside.Add(i, WithIcons(i, pill), 0);
+            beside.Add(i, RoomOf(i, pill), 0);
 
             // Always kept free, so that nothing moves when a report comes in.
             cards.Add(i, BadgeBox(i, card), cardFrom);
@@ -93,7 +94,7 @@ public sealed class MapGeometry
         foreach (int i in order)
         {
             // Away from where a neighbour's hostiles would show, but not at the price of a name that is not there at all.
-            var name = beside.Place(i, NamePlaces(i, WithIcons(i, pill)));
+            var name = beside.Place(i, NamePlaces(i, RoomOf(i, pill)));
             Names[i] = new Mark(name.Box, Math.Min(name.From, Cards[i].From), Cards[i].From);
         }
 
@@ -108,7 +109,7 @@ public sealed class MapGeometry
         {
             if (!badges.IsFree(i, Names[i].Box) && Names[i].From < Cards[i].From)
             {
-                var name = beside.Move(i, Names[i].Box, NamePlaces(i, WithIcons(i, pill)), box => badges.IsFree(i, box));
+                var name = beside.Move(i, Names[i].Box, NamePlaces(i, RoomOf(i, pill)), box => badges.IsFree(i, box));
                 Names[i] = new Mark(name.Box, name.From, Cards[i].From);
             }
         }
@@ -150,6 +151,9 @@ public sealed class MapGeometry
     public MapOptions Options { get; }
 
     public SKSize PillSize { get; }
+
+    /// <summary>How far the box of a name may reach over a pill. Text does not fill the height of its box, so the two do not touch.</summary>
+    internal float NameSlack => 3 * Text.Size;
 
     /// <summary>The size of the badge with the number of hostiles.</summary>
     public SKSize BadgeSize { get; }
@@ -389,13 +393,22 @@ public sealed class MapGeometry
     {
         var name = Names[system].Box;
         return name.Height <= 0 || body.Height >= CardSize.Height ? NameSide.None
-            : name.Bottom <= -PillSize.Height / 2 ? NameSide.Above
-            : name.Top >= PillSize.Height / 2 ? NameSide.Below
+            : name.Bottom <= (-PillSize.Height / 2) + NameSlack ? NameSide.Above
+            : name.Top >= (PillSize.Height / 2) - NameSlack ? NameSide.Below
             : name.Left > 0 ? NameSide.Right
             : NameSide.Left;
     }
 
     private SKRect WithIcons(int system, SKRect body) => Icons[system].Length == 0 ? body : body with { Bottom = IconBox(body, 0, 1).Bottom };
+
+    /// <summary>The part of a pill that names keep clear of, with the icons below it.</summary>
+    private SKRect RoomOf(int system, SKRect pill)
+    {
+        var room = WithIcons(system, pill);
+        room.Top += NameSlack;
+        room.Bottom -= Icons[system].Length == 0 ? NameSlack : 0;
+        return room;
+    }
 
     private SKRect WithBadge(int system, SKRect body)
     {

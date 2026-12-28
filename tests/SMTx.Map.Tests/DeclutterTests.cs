@@ -27,8 +27,10 @@ public sealed class DeclutterTests
         var points = geometry.Layout.Points.ToArray();
         SKRect Body(int i)
         {
+            // Text does not fill the height of its box, so that may reach over the edge of a pill.
             var pill = geometry.Pills[i].Box;
-            return geometry.Icons[i].Length == 0 ? pill : pill with { Bottom = geometry.IconBox(pill, 0, 1).Bottom };
+            pill.Inflate(0, -geometry.NameSlack);
+            return geometry.Icons[i].Length == 0 ? pill : pill with { Bottom = geometry.IconBox(geometry.Pills[i].Box, 0, 1).Bottom };
         }
 
         float start = DetailLevels.StartOf(DetailLevel.Region, geometry.Layout);
@@ -63,10 +65,10 @@ public sealed class DeclutterTests
     // the limits were measured with the one of Windows. Others are wider, which Domain feels most: it
     // leaves out up to 16% on macOS and 13% on Ubuntu. See docs/phase-1-results.md.
     [Theory]
-    [InlineData(NameLanguage.English, 0.06, 1.6f)]
+    [InlineData(NameLanguage.English, 0.08, 1.6f)]
     [InlineData(NameLanguage.Japanese, 0.08, 2f)] // longer names
     [InlineData(NameLanguage.Korean, 0.08, 1.6f)]
-    [InlineData(NameLanguage.Chinese, 0.06, 1.6f)] // the others have English names for nearly every system
+    [InlineData(NameLanguage.Chinese, 0.08, 1.6f)] // the others have English names for nearly every system
     public void Every_region_is_readable_when_it_fills_the_window(NameLanguage language, double mostLeftOut, float closer)
     {
         var navigator = new MapNavigator(language == NameLanguage.English
