@@ -211,7 +211,7 @@ internal sealed class CharacterLayer : MapLayer
     private MapTheme _theme = MapTheme.Dark;
     private float _pixel = 1;
 
-    public override void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain)
+    public override void DrawUnderNames(SKCanvas canvas, SKPaint atlas)
     {
         foreach (var group in _groups)
         {
@@ -220,13 +220,14 @@ internal sealed class CharacterLayer : MapLayer
             _line.PathEffect = group.IsOnline ? null : _dashes;
             canvas.DrawRoundRect(group.Ring, Corner * _pixel, Corner * _pixel, _line);
             _line.PathEffect = null;
-            foreach (var label in group.Labels)
-            {
-                if (label.IsShown)
-                {
-                    DrawLabel(canvas, label);
-                }
-            }
+        }
+    }
+
+    public override void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain)
+    {
+        foreach (var label in _groups.SelectMany(group => group.Labels).Where(label => label.IsShown))
+        {
+            DrawLabel(canvas, label);
         }
     }
 
@@ -343,7 +344,9 @@ internal sealed class CharacterLayer : MapLayer
     /// <summary>The room for the names above, below, right or left of a system, clear of its own marks.</summary>
     private static SKRect SideBox(MapGeometry geometry, int system, float scale, SKRect ring, int side, float width, float height)
     {
-        var own = SKRect.Union(ring, geometry.BadgeBox(system, geometry.BodyAt(system, scale)));
+        var body = geometry.BodyAt(system, scale);
+        var own = SKRect.Union(ring, geometry.BadgeBox(system, body));
+        own.Bottom = Math.Max(own.Bottom, geometry.KillBox(system, body).Bottom);
         if (geometry.Icons[system].Length > 0)
         {
             own.Bottom = Math.Max(own.Bottom, geometry.IconBox(geometry.BodyAt(system, scale), 0, 1).Bottom);

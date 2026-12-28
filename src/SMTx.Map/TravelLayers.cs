@@ -161,7 +161,7 @@ internal sealed class BridgeLayer : MapLayer
             {
                 foreach (var body in geometry.Bodies(here.Key).Where(body => body.Until > wide))
                 {
-                    signs.Add(new Sprite(points[here.Key], geometry.SignBox(body.Box, place), atlas.Shape(SpriteAtlas.Shapes.Gateway(gateway.Kind)),
+                    signs.Add(new Sprite(points[here.Key], geometry.SignBox(here.Key, body.Box, place), atlas.Shape(SpriteAtlas.Shapes.Gateway(gateway.Kind)),
                         gateway.Kind == GatewayKind.Cyno ? theme.Reach : theme.Wormhole, Math.Max(body.From, wide), body.Until));
                 }
             }

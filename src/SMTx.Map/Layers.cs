@@ -68,6 +68,11 @@ internal abstract class MapLayer : IDisposable
     {
     }
 
+    /// <summary>Draws marks beside systems without text of their own, which names of any system may cover.</summary>
+    public virtual void DrawUnderNames(SKCanvas canvas, SKPaint atlas)
+    {
+    }
+
     public virtual void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain)
     {
     }

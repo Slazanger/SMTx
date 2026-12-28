@@ -14,8 +14,8 @@ public sealed class MapRenderer : IDisposable
     // The ground of the first is under that of the others, and so with the marks.
     private readonly MapLayer[] _layers =
     [
-        new GroundLayer(), new ConstellationLayer(), new GateLayer(), new DangerLayer(), new ReachLayer(), new BridgeLayer(), new RouteLayer(), new CardLayer(), new ValueLayer(), new IconLayer(), new NameLayer(),
-        new BookmarkLayer(), new CharacterLayer(), new KillLayer(), new IntelLayer(),
+        new GroundLayer(), new ConstellationLayer(), new GateLayer(), new DangerLayer(), new ReachLayer(), new BridgeLayer(), new RouteLayer(), new CardLayer(), new ValueLayer(), new IconLayer(), new BookmarkLayer(), new NameLayer(),
+        new CharacterLayer(), new KillLayer(), new IntelLayer(),
     ];
 
     private readonly SKPaint _atlasPaint = new(), _plainPaint = new() { Color = SKColors.White };
@@ -71,6 +71,11 @@ public sealed class MapRenderer : IDisposable
         foreach (var layer in _layers)
         {
             layer.DrawMotion(canvas, frame);
+        }
+
+        foreach (var layer in _layers)
+        {
+            layer.DrawUnderNames(canvas, _atlasPaint);
         }
 
         foreach (var layer in _layers)

@@ -39,7 +39,7 @@ public sealed class MapGeometry
     public const int LargestCount = 99;
 
     internal const float Gap = 2;
-    internal const float PinSize = 21, SignSize = 11, StationSize = 9;
+    internal const float PinSize = 21, SignSize = 11, StationSize = 9, CampSize = 13;
     private const float FarGate = 4, IconSize = 10;
 
     private readonly List<int> _near = [];
@@ -100,7 +100,7 @@ public sealed class MapGeometry
         foreach (int i in order)
         {
             badges.Add(i, BadgeBox(i, pill), 0);
-            badges.Add(i, KillBox(pill), 0);
+            badges.Add(i, KillBox(i, pill), 0);
         }
 
         // Then away from where a neighbour's hostiles would show, if that costs no name anything. Being there comes first.
@@ -220,40 +220,100 @@ public sealed class MapGeometry
     public SKRect BadgeBox(int system, SKRect body)
     {
         float over = Math.Min(body.Width / 4, 4), down = Math.Min(body.Height / 4, 3);
-        bool nameAbove = Names[system].Box is { Height: > 0 } name && name.Bottom <= -PillSize.Height / 2 && body.Height < CardSize.Height;
-        return SKRect.Create(body.Right - over, nameAbove ? -BadgeSize.Height / 2 : body.Top - BadgeSize.Height + down, BadgeSize.Width, BadgeSize.Height);
+        return SKRect.Create(body.Right - over, SideOfName(system, body) == NameSide.Above ? -BadgeSize.Height / 2 : body.Top - BadgeSize.Height + down, BadgeSize.Width, BadgeSize.Height);
     }
 
-    /// <summary>Where kills are shown: on the top left corner of a body.</summary>
-    public SKRect KillBox(SKRect body)
+    /// <summary>Where kills are shown: on the top left corner of a body, or on the bottom left if the system's name is above it.</summary>
+    public SKRect KillBox(int system, SKRect body)
     {
         float over = Math.Min(body.Width / 4, 4), down = Math.Min(body.Height / 4, 3);
-        return SKRect.Create(body.Left + over - BadgeSize.Width, body.Top - BadgeSize.Height + down, BadgeSize.Width, BadgeSize.Height);
+        return SKRect.Create(body.Left + over - BadgeSize.Width, SideOfName(system, body) == NameSide.Above ? body.Bottom - down : body.Top - BadgeSize.Height + down, BadgeSize.Width, BadgeSize.Height);
     }
 
-    /// <summary>Where the size of a gang is shown: on the bottom left corner of a body.</summary>
-    public SKRect GangBox(SKRect body) => KillBox(body) with { Top = body.Bottom - 3, Bottom = body.Bottom - 3 + BadgeSize.Height };
+    /// <summary>Where the size of a gang is shown: on the bottom left corner of a body, or on its left side if the system's name is above or below it.</summary>
+    /// <param name="signs">How many wormholes and beacons are shown on the left side already.</param>
+    public SKRect GangBox(int system, SKRect body, int signs = 0)
+    {
+        var kills = KillBox(system, body);
+        var side = SideOfName(system, body);
+        if (side is not (NameSide.Above or NameSide.Below))
+        {
+            return kills with { Top = body.Bottom - 3, Bottom = body.Bottom - 3 + BadgeSize.Height };
+        }
 
-    /// <summary>Where the player's own flag stands: on the bottom right corner of a body, below the place for hostiles.</summary>
+        float right = signs == 0 ? kills.Right : SignBox(system, body, signs - 1).Left;
+        return SKRect.Create(right - BadgeSize.Width, side == NameSide.Above ? kills.Top - BadgeSize.Height : kills.Bottom, BadgeSize.Width, BadgeSize.Height);
+    }
+
+    /// <summary>Where the player's own flag stands: on the bottom right corner of a body, below the place for hostiles and clear of the system's name.</summary>
     public SKRect FlagBox(int system, SKRect body)
     {
         float size = (body.Width <= DotRadius * 2 ? 9 : 12) * Text.Size;
-        return SKRect.Create(body.Right - 3, Math.Max(body.Bottom - (size / 2), BadgeBox(system, body).Bottom), size, size);
+        float top = body.Bottom - (size / 2);
+        top = SideOfName(system, body) switch
+        {
+            NameSide.Below => Math.Min(top, Names[system].Box.Top - size),
+            NameSide.Right => Math.Max(top, Names[system].Box.Bottom),
+            NameSide.Left => Math.Max(top, SignBox(system, body, 0).Bottom),
+            _ => top,
+        };
+        return SKRect.Create(body.Right - 3, Math.Max(top, BadgeBox(system, body).Bottom), size, size);
     }
 
     /// <summary>Where the number of a stop stands: a pin above the middle of a body, or above the system's own name if that is there.</summary>
     public SKRect PinBox(int system, SKRect body)
     {
         float size = PinSize * Text.Size;
-        bool nameAbove = Names[system].Box is { Height: > 0 } name && name.Bottom <= -PillSize.Height / 2 && body.Height < CardSize.Height && body.Width > DotRadius * 2;
+        bool nameAbove = SideOfName(system, body) == NameSide.Above && body.Width > DotRadius * 2;
         return SKRect.Create(body.MidX - (size / 2), (nameAbove ? Names[system].Box.Top : body.Top) - size + 1, size, size);
     }
 
-    /// <summary>Where a wormhole or beacon is shown: left of the middle of a body, between the places for kills and gangs.</summary>
-    public SKRect SignBox(SKRect body, int place)
+    /// <summary>Where a wormhole or beacon is shown: left of the middle of a body, or right of it if the system's name is on the left.</summary>
+    public SKRect SignBox(int system, SKRect body, int place)
     {
         float size = SignSize * Text.Size;
-        return SKRect.Create(body.Left + 2 - (size * (place + 1)), body.MidY - (size / 2), size, size);
+        float left = SideOfName(system, body) == NameSide.Left ? body.Right - 2 + (size * place) : body.Left + 2 - (size * (place + 1));
+        return SKRect.Create(left, body.MidY - (size / 2), size, size);
+    }
+
+    /// <summary>
+    /// Where a camp is shown: on the edge of a body, towards the gate. If the name or the icons of the system are there, it moves along the line to
+    /// the gate until it is past them, as soon as that is still in the nearer half of the line. Further out it would seem to be at the other end.
+    /// </summary>
+    /// <param name="body">The body, with the scales at which it is shown.</param>
+    public IEnumerable<Mark> CampBoxes(int system, Mark body, SKPoint toGate)
+    {
+        float length = Math.Max(toGate.Length, 1e-6f), x = toGate.X / length, y = toGate.Y / length;
+        float edge = Math.Min(
+            Math.Abs(x) < 0.01f ? float.MaxValue : body.Box.Width / 2 / Math.Abs(x),
+            Math.Abs(y) < 0.01f ? float.MaxValue : body.Box.Height / 2 / Math.Abs(y)) + (CampSize / 2);
+        var name = SideOfName(system, body.Box) == NameSide.None ? SKRect.Empty : Names[system].Box;
+        var icons = SKRect.Empty;
+        if (Icons[system].Length > 0 && body.Box.Width > DotRadius * 2)
+        {
+            int shown = Math.Min(Icons[system].Length, MostIcons);
+            icons = SKRect.Union(IconBox(body.Box, 0, shown), IconBox(body.Box, shown - 1, shown));
+        }
+
+        float reach = edge;
+        float furthest = edge + 300;
+        while (reach < furthest && (At(reach).IntersectsWith(name) || At(reach).IntersectsWith(icons)))
+        {
+            reach++;
+        }
+
+        float clearFrom = reach > edge ? Math.Clamp(2 * reach / length, body.From, body.Until) : body.From;
+        if (clearFrom > body.From)
+        {
+            yield return new Mark(At(edge), body.From, clearFrom);
+        }
+
+        if (clearFrom < body.Until)
+        {
+            yield return new Mark(At(reach), clearFrom, body.Until);
+        }
+
+        SKRect At(float distance) => SKRect.Create((x * distance) - (CampSize / 2), (y * distance) - (CampSize / 2), CampSize, CampSize);
     }
 
     /// <summary>The boxes that stand for a system, each with the scales at which it does.</summary>
@@ -323,6 +383,17 @@ public sealed class MapGeometry
     }
 
     private static SKRect Centred(SKSize size) => new(-size.Width / 2, -size.Height / 2, size.Width / 2, size.Height / 2);
+
+    /// <summary>Where the name of a system is, seen from a body. A card has the name inside.</summary>
+    private NameSide SideOfName(int system, SKRect body)
+    {
+        var name = Names[system].Box;
+        return name.Height <= 0 || body.Height >= CardSize.Height ? NameSide.None
+            : name.Bottom <= -PillSize.Height / 2 ? NameSide.Above
+            : name.Top >= PillSize.Height / 2 ? NameSide.Below
+            : name.Left > 0 ? NameSide.Right
+            : NameSide.Left;
+    }
 
     private SKRect WithIcons(int system, SKRect body) => Icons[system].Length == 0 ? body : body with { Bottom = IconBox(body, 0, 1).Bottom };
 
@@ -485,5 +556,14 @@ public sealed class MapGeometry
                 SKRect.Create(-size.Width / 2, (size.Height * lines) - (size.Height / 2), size.Width + after, size.Height))]);
             return new AreaName(area.Text, places.Points[i], new Mark(placed.Box with { Right = placed.Box.Right - after }, placed.From, until), area.Constellation);
         })];
+    }
+
+    private enum NameSide
+    {
+        None,
+        Above,
+        Below,
+        Left,
+        Right,
     }
 }

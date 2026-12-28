@@ -164,26 +164,77 @@ public sealed class LensLayerTests : IDisposable
             foreach (var body in new[] { _geometry.Pills[i].Box, _geometry.Cards[i].Box })
             {
                 var hostiles = _geometry.BadgeBox(i, body);
-                Assert.False(hostiles.IntersectsWith(_geometry.KillBox(body)));
-                Assert.False(hostiles.IntersectsWith(_geometry.GangBox(body)));
-                Assert.False(_geometry.KillBox(body).IntersectsWith(_geometry.GangBox(body)));
-                Assert.False(_geometry.GangBox(body).IntersectsWith(_geometry.FlagBox(i, body)));
+                Assert.False(hostiles.IntersectsWith(_geometry.KillBox(i, body)));
+                Assert.False(hostiles.IntersectsWith(_geometry.GangBox(i, body)));
+                Assert.False(_geometry.KillBox(i, body).IntersectsWith(_geometry.GangBox(i, body)));
+                Assert.False(_geometry.GangBox(i, body).IntersectsWith(_geometry.FlagBox(i, body)));
                 Assert.False(hostiles.IntersectsWith(_geometry.FlagBox(i, body)));
             }
         }
+    }
+
+    [Theory]
+    [InlineData(LayoutKind.Schematic)]
+    [InlineData(LayoutKind.Geographic)]
+    public void No_mark_covers_the_name_of_its_own_system(LayoutKind kind)
+    {
+        var geometry = Shared.Geometry(kind);
+        for (int i = 0; i < Shared.Scene.Systems.Length; i++)
+        {
+            var name = geometry.Names[i].Box;
+            var body = geometry.Pills[i].Box;
+            name.Inflate(0, -3.5f); // text does not fill the height of its box
+            Assert.All(
+                new[]
+                {
+                    geometry.BadgeBox(i, body), geometry.KillBox(i, body), geometry.GangBox(i, body), geometry.GangBox(i, body, signs: 2),
+                    geometry.FlagBox(i, body), geometry.PinBox(i, body), geometry.SignBox(i, body, 0), geometry.SignBox(i, body, 1),
+                },
+                box => Assert.False(box.IntersectsWith(name), $"{Shared.Scene.Systems[i].Name.English}: {box} covers {name}"));
+            var shared = SKRect.Intersect(geometry.GangBox(i, body, signs: 2), geometry.SignBox(i, body, 1));
+            Assert.True(Math.Min(shared.Width, shared.Height) < 2, // at most the corners touch
+                $"{Shared.Scene.Systems[i].Name.English}: the gang covers {shared} of a sign");
+        }
+    }
+
+    [Fact]
+    public void A_camp_moves_past_the_name_once_there_is_room_on_its_own_half_of_the_gate()
+    {
+        int moved = 0;
+        foreach (var gate in Shared.Scene.Gates)
+        {
+            var body = _geometry.Pills[gate.A];
+            var towards = _geometry.Layout.Points[gate.B] - _geometry.Layout.Points[gate.A];
+            Mark[] boxes = [.. _geometry.CampBoxes(gate.A, body, towards)];
+            Assert.Equal((body.From, body.Until), body.From < body.Until ? (boxes[0].From, boxes[^1].Until) : (body.From, body.Until));
+            if (boxes.Length == 2)
+            {
+                moved++;
+                Assert.Equal(boxes[0].Until, boxes[1].From);
+                Assert.False(boxes[1].Box.IntersectsWith(_geometry.Names[gate.A].Box));
+                float away = new SKPoint(boxes[1].Box.MidX, boxes[1].Box.MidY).Length;
+                Assert.True(away <= (towards.Length * boxes[1].From / 2) + 0.01f);
+            }
+        }
+
+        Assert.True(moved > 100);
     }
 
     [Fact]
     public void Kills_show_at_every_level_and_a_gang_along_its_way()
     {
         var marks = LiveMarks.None with { Kills = [new(Jita, 3)], Camps = [new(Jita, Perimeter)], Gangs = [new([Perimeter, Jita], 7)] };
-        var (ways, glows, badges) = KillLayer.Items(_geometry, MapTheme.Dark, _atlas, marks, showCounts: true);
+        var (ways, glows, camps, badges) = KillLayer.Items(_geometry, MapTheme.Dark, _atlas, marks, TravelMarks.None, showCounts: true);
         Assert.Single(ways);
         Assert.Single(glows);
-        Assert.Equal(4 + 3 + 4, badges.Length); // the count and the size on pill and card, with their numbers, and the camp at three levels
+        Assert.Equal(4 + 4, badges.Length); // the count and the size on pill and card, with their numbers
+        foreach (float scale in new[] { 0.5f, 1, 3, 100 }.Select(times => times * DetailLevels.StartOf(DetailLevel.Region, _geometry.Layout)))
+        {
+            Assert.Single(camps, camp => scale >= camp.From && scale < camp.Until);
+        }
 
         // Where the value of the systems is the number of kills, it is not said twice.
-        Assert.Equal(3 + 4, KillLayer.Items(_geometry, MapTheme.Dark, _atlas, marks, showCounts: false).Badges.Length);
+        Assert.Equal(4, KillLayer.Items(_geometry, MapTheme.Dark, _atlas, marks, TravelMarks.None, showCounts: false).Badges.Length);
     }
 
     [Fact]
