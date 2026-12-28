@@ -20,6 +20,8 @@
 
   <PropertyGroup>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- Packages only from nuget.org. The .NET SDK on Windows brings copies of some in a folder of its own, which differ from those there, and so from the lock files. -->
+    <DisableImplicitLibraryPacksFolder>true</DisableImplicitLibraryPacksFolder>
     <!-- The lock files must cover every system we package for, whichever one restores them. -->
     <RuntimeIdentifiers>win-x64;linux-x64;osx-x64;osx-arm64</RuntimeIdentifiers>
   </PropertyGroup>
