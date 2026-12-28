@@ -80,6 +80,11 @@ public sealed class MapRendererTests : IDisposable
     {
         int jita = Shared.Scene.IndexOf(new(30000142)), perimeter = Shared.Scene.IndexOf(new(30000144));
         var points = _navigator.Geometry.Layout.Points;
+
+        // Close enough to see the gate between the two boxes with any font.
+        _navigator.ZoomBy(2, new(View.Width / 2, View.Height / 2));
+        _navigator.Advance(TimeSpan.Zero);
+        _navigator.Advance(TimeSpan.FromSeconds(1));
         var middle = _navigator.Camera.ToView(new((points[jita].X + points[perimeter].X) / 2, (points[jita].Y + points[perimeter].Y) / 2), View);
 
         Draw();

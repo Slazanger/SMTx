@@ -53,7 +53,8 @@ public sealed class MapGeometry
 
         float region = DetailLevels.StartOf(DetailLevel.Region, Layout), close = DetailLevels.StartOf(DetailLevel.Close, Layout);
         float value = MathF.Ceiling(text.Measure("-0.0", TextStyle.Value).Width);
-        PillSize = new SKSize(value + 11, text.LineHeight(TextStyle.Value) + 2 + (2 * NameSlack));
+        // One pixel wider, and with the font of Ubuntu there is no room for 14 more names in Domain.
+        PillSize = new SKSize(value + 10, text.LineHeight(TextStyle.Value) + 2 + (2 * NameSlack));
         BadgeSize = new SKSize(MathF.Ceiling(text.Measure($"{LargestCount}", TextStyle.Value).Width) + 6, text.LineHeight(TextStyle.Value) + 1);
         CardBar = value + 9;
         CardSize = new SKSize(CardBar + (92 * text.Size), text.LineHeight(TextStyle.SystemName) + text.LineHeight(TextStyle.CardDetail) + 12);

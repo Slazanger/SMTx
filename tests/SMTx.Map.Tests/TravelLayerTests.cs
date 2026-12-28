@@ -112,6 +112,10 @@ public sealed class TravelLayerTests : IDisposable
     [Fact]
     public void The_route_is_seen_in_every_lens_and_its_dots_move()
     {
+        // Close enough to see the gate between the two boxes with any font.
+        _navigator.ZoomBy(2, new(View.Width / 2, View.Height / 2));
+        _navigator.Advance(TimeSpan.Zero);
+        _navigator.Advance(TimeSpan.FromSeconds(1));
         byte[] empty = Draw();
         _navigator.Travel = new TravelMarks { Route = [new(Jita, Perimeter, true)], Stops = [Perimeter], MovesRoute = true };
         byte[] first = Draw(0.2f);
