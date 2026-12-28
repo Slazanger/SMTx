@@ -97,6 +97,6 @@ With the default, Android once said that the app does not respond: it was starte
 ## Next
 
 1. **On a phone:** install the package, look at the speed, and sign in after registering `eveauth-smtx://callback/` at developers.eveonline.com, with [its own client ID](releasing.md#client-ids).
-2. **How players get it:** a signing key, and GitHub or Google Play. Then the Release workflow needs a step for it.
+2. **How players get it:** on GitHub, with every release ([decision 0024](decisions/0024-android-app-from-github.md)). The maintainer has to [make the key](releasing.md#android) first.
 3. **Browser app:** sign in there, and try it in other browsers and on a phone.
 4. **iOS app:** much as Android, with the keychain. It needs a Mac or a GitHub runner with macOS, and an Apple developer account.

@@ -66,16 +66,17 @@ public sealed class PackagesTests : IDisposable
     {
         Fill();
         var files = Packages.CheckRelease(_folder, "1.2.3", Rids);
-        Assert.Equal(7, files.Count);
+        Assert.Equal(8, files.Count);
 
         string[] sums = Packages.Checksums(_folder, files).Split('\n', StringSplitOptions.RemoveEmptyEntries);
-        Assert.Equal(7, sums.Length);
+        Assert.Equal(8, sums.Length);
         Assert.All(sums, line => Assert.Matches("^[0-9a-f]{64}  [^ ]+$", line));
     }
 
     [Theory]
     [InlineData("releases.linux-x64.json", "linux-x64 are missing")]
     [InlineData("SMTx-1.2.3-browser.zip", "website is missing")]
+    [InlineData("SMTx-1.2.3-android-arm64.apk", "Android app is missing")]
     [InlineData("SMTx-1.2.3-linux-x64.AppImage", "nothing of version 1.2.3")]
     [InlineData("Slazanger.SMTx-1.2.3-win-x64-full.nupkg", "has to hold every file")]
     public void A_release_without_one_of_its_files_is_refused(string missing, string reason)
@@ -83,6 +84,14 @@ public sealed class PackagesTests : IDisposable
         Fill();
         File.Delete(Path.Combine(_folder, missing));
         Refused(reason);
+    }
+
+    [Fact]
+    public void A_release_never_holds_an_Android_app_with_a_test_key()
+    {
+        Fill();
+        File.WriteAllText(Path.Combine(_folder, "SMTx-1.2.3-android-arm64-test-key.apk"), "phone");
+        Refused("must not be published");
     }
 
     [Fact]
@@ -109,6 +118,7 @@ public sealed class PackagesTests : IDisposable
     private void Fill(string feedVersion = "1.2.3")
     {
         File.WriteAllText(Path.Combine(_folder, BrowserPackage.NameOf("1.2.3")), "website");
+        File.WriteAllText(Path.Combine(_folder, "SMTx-1.2.3-android-arm64.apk"), "phone");
         foreach (string rid in Rids)
         {
             string name = $"Slazanger.SMTx-1.2.3-{rid}-full.nupkg";

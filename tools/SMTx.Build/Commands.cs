@@ -86,8 +86,12 @@ internal static class Commands
     /// <summary>Needs the Android workload: "dotnet workload install android".</summary>
     private static void PackageAndroid(Repository repo, string rid)
     {
-        string[] signing = AndroidPackage.SigningArguments(Environment.GetEnvironmentVariable);
-        string version = repo.GetVersion(), output = EmptyFolder(repo, "publish", rid);
+        // First, so that a mistake there shows before a long build.
+        string version = repo.GetVersion();
+        using var keys = AndroidKeys.Install(Environment.GetEnvironmentVariable);
+        string[] signing = AndroidPackage.SigningArguments(version, keys?.Over(Environment.GetEnvironmentVariable) ?? Environment.GetEnvironmentVariable);
+
+        string output = EmptyFolder(repo, "publish", rid);
         NoticeFiles.CheckLocked(repo.Root, "SMTx.Android");
         repo.DotNet("restore", AndroidPackage.Project, "--locked-mode");
         repo.DotNet(["publish", AndroidPackage.Project, "--no-restore", "--configuration", "Release", "--output", output, $"-p:AndroidSystem={rid}", $"-p:Version={version}",

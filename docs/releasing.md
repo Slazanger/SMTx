@@ -1,13 +1,13 @@
 # Making a release
 
-The [Release workflow](../.github/workflows/release.yml) makes every desktop package and the website from a version tag and puts them into a **draft** under [Releases](https://github.com/Slazanger/SMTx/releases). Players do not see it until a person publishes it. The steps are in
-`tools/SMTx.Build` ([decision 0005](decisions/0005-builds.md), [decision 0013](decisions/0013-velopack-and-github-releases.md), [decision 0023](decisions/0023-everything-in-one-public-repository.md)).
+The [Release workflow](../.github/workflows/release.yml) makes every desktop package, the Android app and the website from a version tag and puts them into a **draft** under [Releases](https://github.com/Slazanger/SMTx/releases). Players do not see it until a person publishes it. The steps are in
+`tools/SMTx.Build` ([decision 0005](decisions/0005-builds.md), [decision 0013](decisions/0013-velopack-and-github-releases.md), [decision 0023](decisions/0023-everything-in-one-public-repository.md), [decision 0024](decisions/0024-android-app-from-github.md)).
 
 ## Each time
 
 1. The Check workflow passes for the commit. Update [release-notes.md](release-notes.md), which becomes the text of the release, and commit it.
 2. Tag the commit and push the tag. `v1.0.0-beta.1` is a version for testing, `v1.0.0` one for everybody.
-3. When the workflow is done, look at the draft: 2 systems, each with a list of versions (`releases.<system>.json`), a package for updates (`.nupkg`) and something to download, and `SHA256SUMS.txt`. The website is there too, as `SMTx-<version>-browser.zip`.
+3. When the workflow is done, look at the draft: 2 systems, each with a list of versions (`releases.<system>.json`), a package for updates (`.nupkg`) and something to download, and `SHA256SUMS.txt`. The website is there too, as `SMTx-<version>-browser.zip`, and the Android app, as `SMTx-<version>-android-arm64.apk`.
 4. Install it, and look at "About and licences" for the version and at "Characters" for signing in.
 5. Publish it. From then on, installed copies offer it within a day.
 6. To put the same version on the website, start the [Website workflow](../.github/workflows/website.yml) under Actions and enter the version. [More about it](#browser).
@@ -26,6 +26,7 @@ install guide and the release notes. The lock files still cover it.
 
 - [ ] The secret `SMTX_CLIENT_ID_DESKTOP` with the [client ID](#client-ids) of the application at EVE. A release is refused without it.
 - [ ] The secret `SMTX_CLIENT_ID_BROWSER`, for the website. It is part of every release, so a release is refused without this one too.
+- [ ] The secret `SMTX_CLIENT_ID_ANDROID`, and the three with the [key for Android](#android). A release is refused without them.
 - [ ] Under Settings, Pages, choose "GitHub Actions" as the source. The Website workflow fails without it.
 - [ ] A rule under Settings, Rules, so that only the maintainer can make tags that begin with `v`: such a tag starts a release.
 - [ ] Under Settings, Advanced Security: private vulnerability reporting, and secret scanning with push protection. Under Settings, Actions, General: approval for workflows of everybody from outside.
@@ -92,13 +93,25 @@ The build puts the certificates of macOS into a keychain of its own and deletes 
 `package android-arm64` makes one file (`.apk`) that a phone installs after the player allows it. Android refuses a file without a signature, so without our key it has that of the computer it was made on, and
 its name says `-test-key`. Such a file cannot replace one from another computer: the player has to remove the app first, and loses its settings.
 
-| Variable, all three | Holds |
+A version with a tag is refused without our key ([decision 0024](decisions/0024-android-app-from-github.md)).
+
+| Variable | Holds |
 |---|---|
-| `SMTX_SIGN_ANDROID_KEYSTORE` | The path of a key store (`.p12`), made once with `keytool -genkeypair -storetype PKCS12 -keyalg RSA -keysize 4096 -validity 10000`. On GitHub, a step before has to write it |
-| `SMTX_SIGN_ANDROID_ALIAS` | The name of the key in it |
+| `SMTX_ANDROID_KEYS`, on GitHub | The key store (`.p12`), as Base64 |
+| `SMTX_SIGN_ANDROID_KEYSTORE`, on your own computer | The path of the key store |
+| `SMTX_SIGN_ANDROID_ALIAS` | The name of the key in it: `smtx` |
 | `SMTX_SIGN_ANDROID_PASSWORD` | The password of both |
 
-**Never lose this key.** Without it, nobody who has the app can ever get an update. The Release workflow does not make an Android package yet: first there must be a key, and a decision between GitHub and Google Play.
+Make the key once, in PowerShell. `keytool` comes with Java, and the Android workload of Visual Studio puts it under `C:\Program Files\Android\openjdk`. It asks for a new password and for a name, which everybody can read in the app: `SMTx` is enough.
+
+```
+keytool -genkeypair -storetype PKCS12 -keyalg RSA -keysize 4096 -validity 10000 -alias smtx -keystore "$HOME\.smtx\android.p12"
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\.smtx\android.p12")) | Set-Clipboard
+```
+
+The second line puts what `SMTX_ANDROID_KEYS` needs onto the clipboard.
+
+**Never lose this key, and never make another.** Without it, nobody who has the app can ever get an update, and GitHub does not give a secret back. Keep the file and its password in two places, such as a password manager and a drive that is not in the computer.
 
 ### Browser
 

@@ -1,6 +1,6 @@
 # Installing SMTx
 
-A live map and intel companion for [EVE Online](https://www.eveonline.com), for Windows, macOS and Linux.
+A live map and intel companion for [EVE Online](https://www.eveonline.com), for Windows, macOS, Linux and Android.
 
 ## Downloading it
 
@@ -26,14 +26,22 @@ Make the AppImage executable and start it: `chmod +x SMTx-*.AppImage`. Without F
 
 - Sounds need `pw-play`, `paplay` or `aplay`, spoken alerts `spd-say`, and staying signed in `secret-tool`. Most desktops have them.
 
+## Android
+
+For phones and tablets with Android 9 or newer and a 64-bit ARM processor, which nearly all have. Download the `.apk` file on the device and open it. Android asks whether your browser or file app may install apps: allow it. If Play Protect warns that it does not know the app, you can install it anyway.
+
+SMTx does not look for updates on Android. Download the new file and install it over the old one: settings and sign-ins stay.
+
 ## Updates
+
+This is about computers.
 
 SMTx looks for a new version when it starts and once a day, and says so in a bar at the top. It downloads and installs nothing until you click. You can turn this off under **Options**, **General**. Settings and sign-ins stay.
 
 ## Removing it
 
-- **Windows:** Settings > Apps > SMTx. **macOS:** delete the app. **Linux:** delete the AppImage.
-- Your settings stay, in case you come back. To remove them too, delete the folder `%AppData%\SMTx`, `~/Library/Application Support/SMTx` or `~/.config/SMTx`. Sign characters out in the app first, which deletes their sign-ins
+- **Windows:** Settings > Apps > SMTx. **macOS:** delete the app. **Linux:** delete the AppImage. **Android:** remove it like any app, which deletes its settings too.
+- On a computer, your settings stay, in case you come back. To remove them too, delete the folder `%AppData%\SMTx`, `~/Library/Application Support/SMTx` or `~/.config/SMTx`. Sign characters out in the app first, which deletes their sign-ins
   from the credential store of your system.
 
 ## Coming from SMT
@@ -43,6 +51,7 @@ SMTx can take over settings, channels, alerts and more: open **Options**, **Shar
 ## Known limits
 
 - **Hardly tried on macOS and on Linux desktops.** The tests of the app run on all three systems, but it was used by hand on Windows only.
+- **On Android it was only tried in an emulator.** It has no overlay and does not read the logs of EVE.
 - **The overlay** needs EVE in a window or in "fixed window" mode. On Linux with Wayland, the desktop decides whether it stays on top. The keys for click-through work on Windows and on Linux with X11.
 - **The translations** were not checked by native speakers yet.
 - **EVE on Linux** is looked for in the usual places of Steam. Otherwise choose the folder with the logs in the setup.

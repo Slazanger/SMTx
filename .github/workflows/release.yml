@@ -1,6 +1,6 @@
 name: Release
 
-# Packages for every desktop system and the website, in a draft release that a person checks and publishes. Build steps belong in tools/SMTx.Build, not here
+# Packages for every desktop system, the Android app and the website, in a draft release that a person checks and publishes. Build steps belong in tools/SMTx.Build, not here
 # (docs/decisions/0005-builds.md). docs/releasing.md says how to make a release and what each secret holds.
 
 on:
@@ -22,6 +22,7 @@ jobs:
           # Not on Linux: vpk needs a program there that it brings along on Windows.
           - { os: windows-latest, rid: linux-x64 }
           # Off for now, because GitHub has no Macs free (docs/releasing.md): { os: macos-latest, rid: osx-arm64 }
+          - { os: ubuntu-latest, rid: android-arm64, workload: android }
           - { os: ubuntu-latest, rid: browser, workload: wasm-tools-net10 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40 # Apple can take a while to notarise
@@ -40,8 +41,13 @@ jobs:
         env:
           SMTX_CLIENT_ID: ${{ secrets.SMTX_CLIENT_ID }}
           SMTX_CLIENT_ID_DESKTOP: ${{ secrets.SMTX_CLIENT_ID_DESKTOP }}
+          SMTX_CLIENT_ID_ANDROID: ${{ secrets.SMTX_CLIENT_ID_ANDROID }}
           SMTX_CLIENT_ID_BROWSER: ${{ secrets.SMTX_CLIENT_ID_BROWSER }}
-          # Without these the packages are not signed, and their names say so.
+          # Android needs these: a release without them is refused. The key can never be replaced, so no other job gets it.
+          SMTX_ANDROID_KEYS: ${{ matrix.rid == 'android-arm64' && secrets.SMTX_ANDROID_KEYS || '' }}
+          SMTX_SIGN_ANDROID_ALIAS: ${{ matrix.rid == 'android-arm64' && secrets.SMTX_SIGN_ANDROID_ALIAS || '' }}
+          SMTX_SIGN_ANDROID_PASSWORD: ${{ matrix.rid == 'android-arm64' && secrets.SMTX_SIGN_ANDROID_PASSWORD || '' }}
+          # Without these the packages for desktops are not signed, and their names say so.
           SMTX_SIGN_WINDOWS_PARAMS: ${{ secrets.SMTX_SIGN_WINDOWS_PARAMS }}
           SMTX_SIGN_WINDOWS_COMMAND: ${{ secrets.SMTX_SIGN_WINDOWS_COMMAND }}
           SMTX_SIGN_MAC_APP: ${{ secrets.SMTX_SIGN_MAC_APP }}

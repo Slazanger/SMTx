@@ -95,7 +95,7 @@ internal static class Packages
         .. files,
     ];
 
-    /// <summary>Makes sure that a release has the website and everything for every system, all of the same version, and that each list of versions fits its files.</summary>
+    /// <summary>Makes sure that a release has the website, the Android app with our key and everything for every desktop system, all of the same version, and that each list of versions fits its files.</summary>
     /// <returns>The files to publish.</returns>
     public static IReadOnlyList<string> CheckRelease(string folder, string version, IReadOnlyList<string> rids)
     {
@@ -103,6 +103,16 @@ internal static class Packages
         if (!files.Contains(BrowserPackage.NameOf(version)))
         {
             throw new BuildException($"There is no {BrowserPackage.NameOf(version)} in {folder}, so the website is missing.");
+        }
+
+        if (AndroidPackage.NameOf(AndroidPackage.Phones, version, signed: true) is var android && !files.Contains(android))
+        {
+            throw new BuildException($"There is no {android} in {folder}, so the Android app is missing or not signed with our key.");
+        }
+
+        if (files.Find(name => name.EndsWith($"{AndroidPackage.TestKeySuffix}.apk", StringComparison.Ordinal)) is { } test)
+        {
+            throw new BuildException($"{test} is not signed with our key, so it must not be published.");
         }
 
         foreach (string rid in rids)

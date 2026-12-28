@@ -2,6 +2,8 @@ namespace SMTx.Build.Tests;
 
 public sealed class AndroidPackageTests
 {
+    private const string Development = "0.0.1-dev.gabcdef12";
+
     [Theory]
     [InlineData("0.0.1-dev.gabcdef12", 1)]
     [InlineData("1.0.0-beta.1", 1_000_000)]
@@ -19,12 +21,43 @@ public sealed class AndroidPackageTests
     public void Signing_needs_everything_and_never_shows_the_password()
     {
         var given = new Dictionary<string, string> { ["SMTX_SIGN_ANDROID_KEYSTORE"] = "keys.p12", ["SMTX_SIGN_ANDROID_ALIAS"] = "smtx" };
-        Assert.Empty(AndroidPackage.SigningArguments(_ => ""));
-        Assert.Contains("SMTX_SIGN_ANDROID_PASSWORD", Assert.Throws<BuildException>(() => AndroidPackage.SigningArguments(given.GetValueOrDefault)).Message, StringComparison.Ordinal);
+        Assert.Empty(AndroidPackage.SigningArguments(Development, _ => ""));
+        Assert.Contains("SMTX_SIGN_ANDROID_PASSWORD", Assert.Throws<BuildException>(() => AndroidPackage.SigningArguments(Development, given.GetValueOrDefault)).Message, StringComparison.Ordinal);
 
         given["SMTX_SIGN_ANDROID_PASSWORD"] = "very-secret";
-        string all = string.Join(' ', AndroidPackage.SigningArguments(given.GetValueOrDefault));
+        string all = string.Join(' ', AndroidPackage.SigningArguments("1.2.3", given.GetValueOrDefault));
         Assert.Contains("-p:AndroidSigningKeyAlias=smtx", all, StringComparison.Ordinal);
         Assert.DoesNotContain("very-secret", all, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("1.2.3")]
+    [InlineData("1.0.0-beta.1")]
+    public void A_release_without_our_key_is_refused(string version) =>
+        Assert.Contains("our key", Assert.Throws<BuildException>(() => AndroidPackage.SigningArguments(version, _ => "")).Message, StringComparison.Ordinal);
+
+    [Fact]
+    public void A_key_store_from_a_secret_is_a_file_only_while_it_is_needed()
+    {
+        var given = new Dictionary<string, string> { [AndroidKeys.Secret] = Convert.ToBase64String([1, 2, 3]), ["SMTX_SIGN_ANDROID_ALIAS"] = "smtx" };
+        string file;
+        using (var keys = AndroidKeys.Install(given.GetValueOrDefault))
+        {
+            var read = keys!.Over(given.GetValueOrDefault);
+            file = read(AndroidPackage.Keys)!;
+            Assert.Equal([1, 2, 3], File.ReadAllBytes(file));
+            Assert.Equal("smtx", read("SMTX_SIGN_ANDROID_ALIAS"));
+        }
+
+        Assert.False(Directory.Exists(Path.GetDirectoryName(file)));
+    }
+
+    [Fact]
+    public void A_secret_that_is_missing_or_not_a_file_is_noticed()
+    {
+        Assert.Null(AndroidKeys.Install(_ => ""));
+        string message = Assert.Throws<BuildException>(() => AndroidKeys.Install(_ => "not base64!")).Message;
+        Assert.Contains(AndroidKeys.Secret, message, StringComparison.Ordinal);
+        Assert.DoesNotContain("not base64!", message, StringComparison.Ordinal);
     }
 }
