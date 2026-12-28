@@ -11,6 +11,6 @@ SMTx is a live map and intel companion for EVE Online, for Windows, Linux and An
 | Linux | `SMTx-…-linux-x64….AppImage` |
 | Android 9 and newer | `SMTx-…-android-arm64.apk` |
 
-**v0.0.1-beta.3**
+**v0.0.1-beta.4**
 
-Initial test release
+- New: an app for Android phones and tablets. The [install guide](https://github.com/Slazanger/SMTx/blob/main/docs/installing.md#android) says how to install it.
