@@ -1,6 +1,6 @@
 name: Release
 
-# Packages for every desktop system, in a draft release that a person checks and publishes, in the public repository. Build steps belong in tools/SMTx.Build, not here
+# Packages for every desktop system and the website, in a draft release that a person checks and publishes, in the public repository. Build steps belong in tools/SMTx.Build, not here
 # (docs/decisions/0005-builds.md). docs/releasing.md says how to make a release and what each secret holds.
 
 on:
@@ -23,6 +23,7 @@ jobs:
           - { os: windows-latest, rid: linux-x64 }
           - { os: macos-latest, rid: osx-x64 }
           - { os: macos-latest, rid: osx-arm64 }
+          - { os: ubuntu-latest, rid: browser, workload: wasm-tools-net10 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40 # Apple can take a while to notarise
     steps:
@@ -34,10 +35,13 @@ jobs:
           global-json-file: global.json
           # The SDK in global.json builds the app; this one brings the .NET 10 runtime that the build tool runs on.
           dotnet-version: 10.0.x
+      - if: matrix.workload
+        run: dotnet workload install ${{ matrix.workload }}
       - run: dotnet run --project tools/SMTx.Build -- package ${{ matrix.rid }}
         env:
           SMTX_CLIENT_ID: ${{ secrets.SMTX_CLIENT_ID }}
           SMTX_CLIENT_ID_DESKTOP: ${{ secrets.SMTX_CLIENT_ID_DESKTOP }}
+          SMTX_CLIENT_ID_BROWSER: ${{ secrets.SMTX_CLIENT_ID_BROWSER }}
           # Without these the packages are not signed, and their names say so.
           SMTX_SIGN_WINDOWS_PARAMS: ${{ secrets.SMTX_SIGN_WINDOWS_PARAMS }}
           SMTX_SIGN_WINDOWS_COMMAND: ${{ secrets.SMTX_SIGN_WINDOWS_COMMAND }}

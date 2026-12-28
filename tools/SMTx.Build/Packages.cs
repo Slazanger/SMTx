@@ -95,11 +95,16 @@ internal static class Packages
         .. files,
     ];
 
-    /// <summary>Makes sure that a release has everything for every system, all of the same version, and that each list of versions fits its files.</summary>
+    /// <summary>Makes sure that a release has the website and everything for every system, all of the same version, and that each list of versions fits its files.</summary>
     /// <returns>The files to publish.</returns>
     public static IReadOnlyList<string> CheckRelease(string folder, string version, IReadOnlyList<string> rids)
     {
         var files = Directory.EnumerateFiles(folder).Select(file => Path.GetFileName(file)).Where(name => !name.StartsWith("SHA256SUMS", StringComparison.Ordinal)).Order(StringComparer.Ordinal).ToList();
+        if (!files.Contains(BrowserPackage.NameOf(version)))
+        {
+            throw new BuildException($"There is no {BrowserPackage.NameOf(version)} in {folder}, so the website is missing.");
+        }
+
         foreach (string rid in rids)
         {
             if (!files.Contains(FeedOf(rid)))

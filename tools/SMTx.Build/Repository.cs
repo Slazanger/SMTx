@@ -42,7 +42,17 @@ internal sealed partial class Repository(string root)
         }
     }
 
-    /// <summary>The same, but shows only the first word of what it was told, because the rest may be a password.</summary>
+    /// <summary>Runs a program and returns what it wrote, without spaces and line ends around it. Fails if the program does.</summary>
+    public string Read(string program, params string[] arguments)
+    {
+        Console.WriteLine($"> {program} {string.Join(' ', arguments)}");
+        using var process = Start(program, arguments, capture: true);
+        string output = process.StandardOutput.ReadToEnd().Trim();
+        process.WaitForExit();
+        return process.ExitCode == 0 ? output : throw new BuildException($"{program} {arguments[0]} returned {process.ExitCode}");
+    }
+
+    /// <summary>The same as <see cref="Run"/>, but shows only the first word of what it was told, because the rest may be a password.</summary>
     public void RunQuietly(string program, params string[] arguments)
     {
         Console.WriteLine($"> {program} {arguments[0]} ...");
@@ -67,7 +77,7 @@ internal sealed partial class Repository(string root)
 
         var tags = (Git("tag", "--points-at", "HEAD", "--list", "v*") ?? "")
             .Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
-            .Where(tag => ReleaseTag().IsMatch(tag))
+            .Where(IsReleaseTag)
             .ToList();
         if (tags.Count > 1)
         {
@@ -78,6 +88,9 @@ internal sealed partial class Repository(string root)
             ? release[1..]
             : $"{Packages.DevelopmentVersion}.g{commit}{(dirty ? ".modified" : "")}";
     }
+
+    /// <summary>Whether a text is the name of a tag that makes a release, such as v1.2.3 or v1.0.0-beta.1.</summary>
+    public static bool IsReleaseTag(string tag) => ReleaseTag().IsMatch(tag);
 
     private string? Git(params string[] arguments)
     {

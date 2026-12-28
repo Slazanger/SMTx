@@ -49,7 +49,8 @@ can be made on any system, but macOS ones only on a Mac. Confirm the choice at t
 |---|---|---|
 | Check | Every push and pull request | Build and test on Windows, macOS and Linux |
 | Package | On demand | Unsigned packages for every desktop system, to download and try |
-| Release (phase 7) | A version tag | Signed packages attached to a draft release, published by a person |
+| Release (phase 7) | A version tag | Signed packages and the website attached to a draft release, published by a person |
+| Website (phase 8) | On demand | Puts the website of a published release on GitHub Pages |
 
 Standard runners are [free for public repositories](https://docs.github.com/en/actions/reference/runners/github-hosted-runners). Pull requests from forks never
 receive secrets.

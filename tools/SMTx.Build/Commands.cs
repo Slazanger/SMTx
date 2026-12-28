@@ -1,3 +1,5 @@
+using SMTx.App.About;
+
 namespace SMTx.Build;
 
 internal static class Commands
@@ -150,5 +152,58 @@ internal static class Commands
         }
 
         repo.Run("gh", Packages.ReleaseArguments(version, Path.Combine(repo.Root, "docs", "release-notes.md"), [.. files.Select(name => Path.Combine(folder, name)), sums]));
+    }
+
+    /// <summary>Publishes the website of a release that a person has published. The files are those of the release, not built again. An older version goes back to it.</summary>
+    /// <param name="version">Such as 1.2.3, with or without the v of its tag.</param>
+    /// <param name="checkout">The repository with the website, checked out by somebody who may push to it.</param>
+    /// <param name="checkOnly">Change the files there, but do not commit or push.</param>
+    public static void Site(Repository repo, string version, string checkout, bool checkOnly)
+    {
+        string tag = version.StartsWith('v') ? version : $"v{version}";
+        if (!Repository.IsReleaseTag(tag))
+        {
+            throw new BuildException($"\"{version}\" is not a version such as 1.2.3 or 1.0.0-beta.1.");
+        }
+
+        checkout = Path.GetFullPath(checkout);
+        BrowserPackage.CheckCheckout(checkout);
+        if (repo.Read("git", "-C", checkout, "status", "--porcelain") != "")
+        {
+            throw new BuildException($"There are changes in {checkout} that are not committed.");
+        }
+
+        // Who may write to the releases sees drafts too.
+        if (repo.Read("gh", "release", "view", tag, "--repo", PublicSite.Repository, "--json", "isDraft", "--jq", ".isDraft") != "false")
+        {
+            throw new BuildException($"{tag} is still a draft. Publish it first.");
+        }
+
+        string folder = EmptyFolder(repo, "site", tag), name = BrowserPackage.NameOf(tag[1..]), file = Path.Combine(folder, name), sums = Path.Combine(folder, "SHA256SUMS.txt");
+        repo.Run("gh", ["release", "download", tag, "--repo", PublicSite.Repository, "--dir", folder, "--pattern", name, "--pattern", "SHA256SUMS.txt"]);
+        if (!File.Exists(file) || !File.Exists(sums))
+        {
+            throw new BuildException($"The release {tag} has no {name} or no SHA256SUMS.txt. Releases before the website was part of them cannot be published this way.");
+        }
+
+        BrowserPackage.CheckSum(file, File.ReadAllText(sums));
+        BrowserPackage.Replace(file, checkout);
+        if (checkOnly)
+        {
+            Console.WriteLine($"The website of {tag} is in {checkout}. Nothing was committed.");
+            return;
+        }
+
+        // Forced, because a list of files that git ignores on this computer must not leave holes in the website.
+        repo.Run("git", ["-C", checkout, "add", "--all", "--force", "--", BrowserPackage.SiteFolder]);
+        if (repo.Read("git", "-C", checkout, "status", "--porcelain") == "")
+        {
+            Console.WriteLine($"The website is {tag} already.");
+            return;
+        }
+
+        repo.Run("git", ["-C", checkout, "commit", "--quiet", "--message", $"Publish the browser version of SMTx {tag[1..]}"]);
+        repo.Run("git", ["-C", checkout, "push"]);
+        Console.WriteLine($"The website is now {tag}. GitHub may take ten minutes to show it.");
     }
 }

@@ -34,6 +34,7 @@ dotnet run --project tools/SMTx.Build -- package win-x64  # installer and update
 dotnet run --project tools/SMTx.Build -- package win-x64 --test 0.0.1 artifacts/feed  # looks for updates in that folder
 dotnet run --project tools/SMTx.Build -- package android-arm64  # one file for phones and tablets; android-x64 for emulators
 dotnet run --project tools/SMTx.Build -- package browser        # a website, takes six minutes
+dotnet run --project tools/SMTx.Build -- site 1.0.0 <checkout>  # publishes the website of a published release, from a checkout of slazanger.github.io
 dotnet run --project tools/SMTx.Build -- data             # rebuilds data/map.json
 dotnet run --project tools/SMTx.Build -- data --update    # the same, from CCP's newest export
 
