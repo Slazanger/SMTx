@@ -10,7 +10,7 @@ Measured on 24 December 2026 on the computer of [phase 1](phase-1-results.md), w
 - **Licences**: in every package and in the options, under "Licences". A package with a library that has no notice is refused.
 - **Release workflow**: a version tag makes all packages and a draft release, which a person publishes. A tagged version without the client ID for EVE is refused.
 - **One running copy**: starting SMTx again shows the window that is open already, also from the tray.
-- **For the beta**: [how to install it, known limits and how to report a problem](../release-site/README.md), [how to make a release](releasing.md), and forms for reports.
+- **For the beta**: [how to install it, known limits and how to report a problem](installing.md), [how to make a release](releasing.md), and forms for reports.
 
 ## Tried on Windows
 
@@ -51,7 +51,7 @@ about it. No file was really signed.
 ## Not checked
 
 - **macOS**: packages, installer, updates, signing and notarisation. They need a Mac or a run of the Package workflow.
-- **The Release workflow**, and with it GitHub's part of updates: only made-up answers were read, because the public repository does not exist yet. The same goes for the token that lets the workflow write there.
+- **The Release workflow**, and with it GitHub's part of updates: only made-up answers were read, because there is no published release yet. On 28 December 2026 it made all four packages on GitHub, but not the draft.
 - **Signing with real certificates.** `release --check` was only tried with test files, which it refused, as it should.
 - **Linux on a real desktop**: the window, the menu entry and an update by a click.
 - **The warnings of Windows and macOS** for unsigned files, which only appear for files from the internet.
@@ -63,11 +63,9 @@ about it. No file was really signed.
 - **The updater that Velopack adds** (`Update.exe`) has code of others too, and Velopack lists none for it.
 - **The AppImage runtime** contains libfuse, which is under the LGPL. The notice names it with links. Whether that is enough for a program that contains it, the project does not say.
 
-The releases go to a public repository of their own, `Slazanger/SMTx-releases`. Until it exists no installed copy can find updates.
+The code and the releases are in one public repository since 28 December 2026 ([decision 0023](decisions/0023-everything-in-one-public-repository.md)).
 
 The beta begins without signatures (decided on 24 December 2026). [What certificates there are and what they cost](releasing.md#what-there-is-to-get), for later.
-
-The code stays private (decided on 24 December 2026). So the app no longer calls itself open source, and gives the public repository `Slazanger/SMTx-releases` as its address to EVE's servers and others.
 
 The setup keeps putting a shortcut on the desktop as well as in the start menu (decided on 24 December 2026).
 

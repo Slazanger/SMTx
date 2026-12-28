@@ -86,11 +86,11 @@ internal static class Packages
         return $"{Convert.ToHexStringLower(SHA256.HashData(stream))}  {name}\n";
     }));
 
-    /// <summary>Tells gh to make a draft. The tag appears in the public repository when a person publishes it. The code and its own tag are in another one.</summary>
+    /// <summary>Tells gh to make a draft for a tag that is on GitHub already.</summary>
     /// <param name="files">With their folders.</param>
     public static string[] ReleaseArguments(string version, string notes, IEnumerable<string> files) =>
     [
-        "release", "create", $"v{version}", "--repo", PublicSite.Repository, "--draft", "--title", $"SMTx {version}", "--notes-file", notes,
+        "release", "create", $"v{version}", "--repo", PublicSite.Repository, "--draft", "--verify-tag", "--title", $"SMTx {version}", "--notes-file", notes,
         .. version.Contains('-', StringComparison.Ordinal) ? ["--prerelease"] : Array.Empty<string>(),
         .. files,
     ];

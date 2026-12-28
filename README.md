@@ -4,7 +4,7 @@ A live map and intel companion for [EVE Online](https://www.eveonline.com), for 
 
 It shows where your characters are, warns you when somebody reports hostiles nearby, and plans routes, jumps and wormhole connections. It reads EVE's own log files and public services, and works in eight languages.
 
-- [Installing](release-site/README.md), with the known limits of the beta and how to report a problem
+- [Installing](docs/installing.md), with the known limits of the beta and how to report a problem
 - [Features](docs/feature-parity.md), compared with SMT
 - [How it is built](docs/PLAN.md), and [how a release is made](docs/releasing.md)
 

@@ -87,7 +87,7 @@ With the default, Android once said that the app does not respond: it was starte
 
 ## Not checked
 
-- The Website workflow on GitHub. Its command was tried with a made-up release and a local copy of the repository for the website.
+- The Website workflow on GitHub. Its command was tried with a made-up release on one computer.
 - A real phone or tablet. The package for them was made and looked into, but never started.
 - **Signing in with a character on Android.** EVE accepts the address, and the one for the browser, up to the choice of a character. Nobody has gone further.
 - The browser app in Firefox, Safari and Chrome, on a phone, with sound and speech, and signing in with a character there.

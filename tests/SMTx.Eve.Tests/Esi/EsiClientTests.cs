@@ -23,7 +23,7 @@ public sealed class EsiClientTests
         await Ask();
 
         var headers = _web.Requests[0].Headers;
-        Assert.Equal("SMTx/1.2.3 (+https://github.com/Slazanger/SMTx-releases)", headers["User-Agent"]);
+        Assert.Equal("SMTx/1.2.3 (+https://github.com/Slazanger/SMTx)", headers["User-Agent"]);
         Assert.Equal(EsiClient.CompatibilityDate, headers["X-Compatibility-Date"]);
     }
 

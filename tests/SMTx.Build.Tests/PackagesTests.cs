@@ -7,10 +7,10 @@ public sealed class PackagesTests : IDisposable
     [Theory]
     [InlineData("1.0.0", false)]
     [InlineData("1.0.0-beta.1", true)]
-    public void A_release_is_a_draft_in_the_public_repository(string version, bool forTesting)
+    public void A_release_is_a_draft_for_a_tag_that_exists(string version, bool forTesting)
     {
         string[] arguments = Packages.ReleaseArguments(version, "notes.md", ["a.zip"]);
-        Assert.Equal(["release", "create", "v" + version, "--repo", "Slazanger/SMTx-releases", "--draft"], arguments[..6]);
+        Assert.Equal(["release", "create", "v" + version, "--repo", "Slazanger/SMTx", "--draft", "--verify-tag"], arguments[..7]);
         Assert.Equal(forTesting, arguments.Contains("--prerelease"));
         Assert.Equal("a.zip", arguments[^1]);
     }

@@ -1,7 +1,7 @@
 name: Website
 
-# Publishes the browser app of a release at https://slazanger.github.io/SMTx/. The files are those of the release, not built again. Everybody has them at once, so a person starts
-# it, after publishing the release. Build steps belong in tools/SMTx.Build, not here (docs/decisions/0005-builds.md). docs/releasing.md says more.
+# Publishes the browser app of a release at https://slazanger.github.io/SMTx/, with GitHub Pages. The files are those of the release, not built again. Everybody has them at once,
+# so a person starts it, after publishing the release. Build steps belong in tools/SMTx.Build, not here (docs/decisions/0005-builds.md). docs/releasing.md says more.
 
 on:
   workflow_dispatch:
@@ -20,26 +20,27 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: write
+      id-token: write # GitHub Pages wants proof of which workflow it comes from
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # The website is in another repository, which the token of this workflow cannot write to.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: Slazanger/slazanger.github.io
-          token: ${{ secrets.SMTX_SITE_TOKEN }}
-          path: website
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
           dotnet-version: 10.0.x
-      - run: dotnet run --project tools/SMTx.Build -- site "$VERSION" website
+      - run: dotnet run --project tools/SMTx.Build -- site "$VERSION"
         env:
           VERSION: ${{ inputs.version }}
-          # Reads the public releases.
           GH_TOKEN: ${{ github.token }}
-          GIT_AUTHOR_NAME: github-actions[bot]
-          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
-          GIT_COMMITTER_NAME: github-actions[bot]
-          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: artifacts/site/wwwroot
+      - id: pages
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

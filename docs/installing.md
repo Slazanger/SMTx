@@ -1,10 +1,10 @@
-# SMTx
+# Installing SMTx
 
-A live map and intel companion for [EVE Online](https://www.eveonline.com), for Windows, macOS and Linux. This is the place for its downloads and for reporting problems.
+A live map and intel companion for [EVE Online](https://www.eveonline.com), for Windows, macOS and Linux.
 
 ## Downloading it
 
-Download the file for your system from the [releases](https://github.com/Slazanger/SMTx-releases/releases). SMTx is free. Never pay for it, and do not download it from anywhere else.
+Download the file for your system from the [releases](https://github.com/Slazanger/SMTx/releases). SMTx is free. Never pay for it, and do not download it from anywhere else.
 
 To check a download, compare its SHA-256 with the line in `SHA256SUMS.txt`: `Get-FileHash <file>` on Windows, `shasum -a 256 <file>` on a Mac, `sha256sum <file>` on Linux.
 
@@ -51,7 +51,7 @@ SMTx can take over settings, channels, alerts and more: open **Options**, **Shar
 
 1. In SMTx, open **Options**, **App log**. It shows what the app did and what went wrong, in English. Choose **Copy for a report**, which also copies the versions of the app and your system.
    If SMTx crashed, start it again first: the copy goes back to before the crash. If it does not start at all, attach the file `smtx.log` from the folder `log` inside the settings folder, which is named under "Removing it".
-2. Choose **Report a problem**. Say what you did, what happened and what you expected. A picture helps.
+2. Choose **Report a problem**, or [open a report](https://github.com/Slazanger/SMTx/issues/new/choose). Say what you did, what happened and what you expected. A picture helps.
 
 Reports are public. SMTx leaves sign-ins, your user name and the names of your characters out of the log, but read it before you post it. Leave out anything you do not want others to read: names of characters, chat logs, the settings folder. Never send a sign-in, a token or a password to anybody. Nobody from SMTx will ask for one.
 

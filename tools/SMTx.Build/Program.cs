@@ -16,10 +16,7 @@ const string Usage = """
                       Look whether a folder has the packages of every system for a release
       release <folder>
                       Put them into a draft release on GitHub. A person publishes it
-      site <version> <checkout> --check
-                      Put the website of a published release into a checkout of the repository with the website
-      site <version> <checkout>
-                      The same, and commit and push it there, which publishes it
+      site <version>  Get the website of a published release into artifacts/site/wwwroot, for GitHub Pages
     """;
 
 try
@@ -48,11 +45,8 @@ try
         case ["release", string folder, "--check"]:
             Commands.Release(repo, folder, checkOnly: true);
             return 0;
-        case ["site", string version, string checkout]:
-            Commands.Site(repo, version, checkout, checkOnly: false);
-            return 0;
-        case ["site", string version, string checkout, "--check"]:
-            Commands.Site(repo, version, checkout, checkOnly: true);
+        case ["site", string version]:
+            Commands.Site(repo, version);
             return 0;
         default:
             Console.Error.WriteLine(Usage);

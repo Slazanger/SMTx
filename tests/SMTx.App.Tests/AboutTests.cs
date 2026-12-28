@@ -33,7 +33,7 @@ public sealed class AboutTests
         Assert.Equal(4, details.Split('\n').Length);
 
         await About.ReportCommand.ExecuteAsync(null);
-        Assert.Equal("https://github.com/Slazanger/SMTx-releases/issues/new/choose", _app.Services.Opened!.AbsoluteUri);
+        Assert.Equal("https://github.com/Slazanger/SMTx/issues/new/choose", _app.Services.Opened!.AbsoluteUri);
         Assert.Empty(_app.Services.Opened.Query);
     }
 

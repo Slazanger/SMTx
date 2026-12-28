@@ -84,7 +84,7 @@ internal sealed class ExportStore(string lockPath, string cache)
     private static HttpClient CreateClient()
     {
         var http = new HttpClient(new HttpClientHandler { AutomaticDecompression = DecompressionMethods.All });
-        http.DefaultRequestHeaders.UserAgent.ParseAdd("SMTx.DataGen (+https://github.com/Slazanger/SMTx-releases)");
+        http.DefaultRequestHeaders.UserAgent.ParseAdd("SMTx.DataGen (+https://github.com/Slazanger/SMTx)");
         return http;
     }
 

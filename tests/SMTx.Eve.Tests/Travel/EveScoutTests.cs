@@ -29,7 +29,7 @@ public sealed class EveScoutTests
         var hole = Assert.Single(_poll.Value!.Links);
         Assert.Equal((RouteFinder.Thera, "AAA-100", 30002813, "Tama", "BBB-200", HoleSize.ExtraLarge), (hole.Hub, hole.HubSignature, hole.System.Value, hole.SystemName, hole.Signature, hole.Size));
         Assert.DoesNotContain("Example Scout", hole.ToString(), StringComparison.Ordinal);
-        Assert.Equal("SMTx/1.2.3 (+https://github.com/Slazanger/SMTx-releases)", _web.Requests[0].Headers["User-Agent"]);
+        Assert.Equal("SMTx/1.2.3 (+https://github.com/Slazanger/SMTx)", _web.Requests[0].Headers["User-Agent"]);
 
         _web.Put(Page, "", HttpStatusCode.NotModified);
         _time.Advance(290);

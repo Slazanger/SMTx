@@ -20,7 +20,7 @@ CCP can ban an app that ignores these. Check the current docs before changing re
 - Routes without a bucket use the older error limit (`X-ESI-Error-Limit-Remain` and `-Reset`). Going over it returns 420 on **every** route.
 - Do not retry 4xx responses automatically. 5xx: back off with jitter.
 - Poll only for data that something visible or an enabled alert needs.
-- User-Agent form: `SMTx/<version> (+https://github.com/Slazanger/SMTx-releases)`. Never put a player's details in it.
+- User-Agent form: `SMTx/<version> (+https://github.com/Slazanger/SMTx)`. Never put a player's details in it.
 
 ## Sign-in
 

@@ -1,6 +1,6 @@
 name: Release
 
-# Packages for every desktop system and the website, in a draft release that a person checks and publishes, in the public repository. Build steps belong in tools/SMTx.Build, not here
+# Packages for every desktop system and the website, in a draft release that a person checks and publishes. Build steps belong in tools/SMTx.Build, not here
 # (docs/decisions/0005-builds.md). docs/releasing.md says how to make a release and what each secret holds.
 
 on:
@@ -61,6 +61,8 @@ jobs:
   draft:
     needs: package
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # to make the draft
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -76,5 +78,4 @@ jobs:
           merge-multiple: true
       - run: dotnet run --project tools/SMTx.Build -- release artifacts/release
         env:
-          # The releases are in another repository, which the token of this workflow cannot write to.
-          GH_TOKEN: ${{ secrets.SMTX_RELEASES_TOKEN }}
+          GH_TOKEN: ${{ github.token }}

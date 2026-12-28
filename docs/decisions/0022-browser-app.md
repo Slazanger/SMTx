@@ -1,6 +1,6 @@
 # 0022: The browser app is a website of plain files, compiled beforehand, that keeps everything in the browser
 
-Status: Proposed
+Status: Proposed, partly changed by [0023](0023-everything-in-one-public-repository.md)
 Date: 2026-12-27
 
 ## Context
