@@ -26,10 +26,10 @@ public sealed class SigningTests
     [Fact]
     public void Half_of_what_macOS_needs_is_an_error_and_not_an_unsigned_package()
     {
-        var error = Assert.Throws<BuildException>(() => Signing.From("osx-x64", Given(("SMTX_SIGN_MAC_APP", "Developer ID Application: Somebody"))));
+        var error = Assert.Throws<BuildException>(() => Signing.From("osx-arm64", Given(("SMTX_SIGN_MAC_APP", "Developer ID Application: Somebody"))));
         Assert.Contains("SMTX_SIGN_MAC_INSTALLER, SMTX_SIGN_MAC_NOTARY", error.Message, StringComparison.Ordinal);
 
-        var signing = Signing.From("osx-x64", Given(("SMTX_SIGN_MAC_APP", "a"), ("SMTX_SIGN_MAC_INSTALLER", "b"), ("SMTX_SIGN_MAC_NOTARY", "c"), ("SMTX_SIGN_MAC_KEYCHAIN", "d")));
+        var signing = Signing.From("osx-arm64", Given(("SMTX_SIGN_MAC_APP", "a"), ("SMTX_SIGN_MAC_INSTALLER", "b"), ("SMTX_SIGN_MAC_NOTARY", "c"), ("SMTX_SIGN_MAC_KEYCHAIN", "d")));
         Assert.Equal(["VPK_KEYCHAIN", "VPK_NOTARY_PROFILE", "VPK_SIGN_APP_IDENTITY", "VPK_SIGN_INSTALL_IDENTITY"], signing!.ForVpk.Keys.Order());
     }
 

@@ -16,6 +16,8 @@ The portable zip needs no installation: unpack it anywhere and start `SMTx.exe`.
 
 ## macOS
 
+SMTx needs a Mac with an Apple chip (M1 or later). There is no version for Intel Macs for now.
+
 Open the `.pkg` file. If the name ends in `-unsigned`, macOS refuses. Then open **System Settings > Privacy & Security**, scroll down and choose **Open Anyway**.
 
 ## Linux

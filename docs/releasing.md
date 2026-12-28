@@ -7,7 +7,7 @@ The [Release workflow](../.github/workflows/release.yml) makes every desktop pac
 
 1. The Check workflow passes for the commit. Update [release-notes.md](release-notes.md), which becomes the text of the release, and commit it.
 2. Tag the commit and push the tag. `v1.0.0-beta.1` is a version for testing, `v1.0.0` one for everybody.
-3. When the workflow is done, look at the draft: 4 systems, each with a list of versions (`releases.<system>.json`), a package for updates (`.nupkg`) and something to download, and `SHA256SUMS.txt`. The website is there too, as `SMTx-<version>-browser.zip`.
+3. When the workflow is done, look at the draft: 3 systems, each with a list of versions (`releases.<system>.json`), a package for updates (`.nupkg`) and something to download, and `SHA256SUMS.txt`. The website is there too, as `SMTx-<version>-browser.zip`.
 4. Install it, and look at "About and licences" for the version and at "Characters" for signing in.
 5. Publish it. From then on, installed copies offer it within a day.
 6. To put the same version on the website, start the [Website workflow](../.github/workflows/website.yml) under Actions and enter the version. [More about it](#browser).
@@ -15,6 +15,9 @@ The [Release workflow](../.github/workflows/release.yml) makes every desktop pac
 A version that was published must never be changed. If it is bad, publish a higher one: apps do not go back by themselves.
 
 After moving to a newer Avalonia, copy its `NOTICE.md` from GitHub to `licences/texts/avalonia-third-party.txt` again (now from 12.2.2): its packages do not contain it.
+
+There is no package for Macs with an Intel chip for now (28 December 2026). To bring it back, add `osx-x64` to `DesktopSystems` in `tools/SMTx.Build/Commands.cs` and to the Release and Package workflows, and to the
+install guide and the release notes. The lock files still cover it.
 
 ## Before the first one
 

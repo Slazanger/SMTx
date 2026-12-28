@@ -7,7 +7,7 @@ const string Usage = """
       data            Build data/map.json, the map data that ships with the app
       data --update   The same, after moving to CCP's newest export
       package <rid>   Make installers and update files in artifacts/packages
-                      win-x64, linux-x64, osx-x64 or osx-arm64 (the last two on a Mac only)
+                      win-x64, linux-x64 or osx-arm64 (the last on a Mac only)
                       android-arm64 for phones and tablets, android-x64 for emulators
                       browser for a website
       package <rid> --test <version> <folder>

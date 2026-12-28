@@ -10,7 +10,7 @@ internal static class Commands
     private const string WithoutAndroid = "SMTx.Desktop.slnf";
 
     private const string DesktopProject = "src/SMTx.Desktop/SMTx.Desktop.csproj";
-    private static readonly string[] DesktopSystems = ["win-x64", "linux-x64", "osx-x64", "osx-arm64"];
+    private static readonly string[] DesktopSystems = ["win-x64", "linux-x64", "osx-arm64"];
 
     public static void Test(Repository repo)
     {
