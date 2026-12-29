@@ -138,7 +138,7 @@ public sealed class SettingsTests : IDisposable
         var settings = JsonSerializer.Deserialize(json, SettingsJson.Default.AppSettings)!;
 
         Assert.Equal(MapTheme.Classic with { Gate = new SKColor(1, 2, 3) }, ColourSchemes.Current(settings).Theme);
-        Assert.Equal(MapTheme.Dark, ColourSchemes.Current(settings with { Scheme = "gone" }).Theme);
+        Assert.Equal(AppThemes.All[0].MapColours, ColourSchemes.Current(settings with { Scheme = "gone" }).Theme);
     }
 
     [Theory]
@@ -156,11 +156,11 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
-    public void A_theme_is_remembered_and_one_that_is_not_known_is_graphite()
+    public void A_theme_is_remembered_and_one_that_is_not_known_is_ash()
     {
         using (var settings = new SettingsService(_folder, TimeProvider.System))
         {
-            Assert.Equal("graphite", AppThemes.Current(settings.Current).Id);
+            Assert.Equal("ash", AppThemes.Current(settings.Current).Id);
             settings.Change(s => s with { Appearance = new("slate", InterfaceDensity.Touch, 0.8f, 0.5f, true, true), Workspace = "Hunt" });
             settings.Save();
         }
@@ -168,8 +168,8 @@ public sealed class SettingsTests : IDisposable
         using var again = new SettingsService(_folder, TimeProvider.System);
         Assert.Equal(new AppearanceSettings("slate", InterfaceDensity.Touch, 0.8f, 0.5f, true, true), again.Current.Look);
         Assert.Equal("Hunt", again.Current.Workspace);
-        Assert.Equal("graphite", AppThemes.Current(again.Current with { Appearance = new("neon") }).Id);
-        Assert.Equal("graphite", AppThemes.Current(again.Current with { Appearance = new(null!) }).Id);
+        Assert.Equal("ash", AppThemes.Current(again.Current with { Appearance = new("neon") }).Id);
+        Assert.Equal("ash", AppThemes.Current(again.Current with { Appearance = new(null!) }).Id);
     }
 
     [Fact]

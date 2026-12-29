@@ -14,7 +14,7 @@ The app was light or dark because the scheme of the map was. The maintainer want
   the part of the palette they show, are set the same way.
 - **Three kinds of colour stay apart**: the theme, what has a meaning such as "out of date" (the same colour, moved towards the text until its contrast is enough), and EVE's facts, which no theme changes.
 - **The map follows the app** with the scheme `app`, or has a scheme of its own. Brightness only makes systems and gates fainter, never routes, bridges or what is picked.
-- Settings are version 4. A map that was "light" gives Light Grey, and "dark" gives Graphite, both with a map that follows. Other schemes stay.
+- Settings are version 4. A map that was "light" gives Light Grey, and "dark" gives Graphite, both with a map that follows. Other schemes stay. A new installation starts with Ash.
 - Density is a set of sizes in `LookOfApp`. There are no other views for it.
 - In Light Grey, the muted text and the accent are darker than first proposed (#5A6772 and #3F688C), because #6C7A86 and #527DA3 were under 4.5 to 1 on grey.
 

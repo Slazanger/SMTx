@@ -23,10 +23,10 @@ public sealed class ThemeTests
     public static TheoryData<string> Ids => [.. AppThemes.All.Select(theme => theme.Id)];
 
     [Fact]
-    public void There_are_six_themes_and_graphite_is_the_usual_one()
+    public void There_are_six_themes_and_ash_is_the_usual_one()
     {
-        Assert.Equal(["graphite", "midnight", "ash", "carbon", "slate", "light-grey"], AppThemes.All.Select(theme => theme.Id));
-        Assert.Equal("graphite", new AppSettings().Look.Theme);
+        Assert.Equal(["ash", "graphite", "midnight", "carbon", "slate", "light-grey"], AppThemes.All.Select(theme => theme.Id));
+        Assert.Equal(AppThemes.All[0].Id, new AppSettings().Look.Theme);
         Assert.Equal(["light-grey"], AppThemes.All.Where(theme => theme.IsLight).Select(theme => theme.Id));
     }
 
@@ -173,7 +173,7 @@ public sealed class ThemeTests
     {
         var app = new TestApp();
         var options = app.Options<AppearanceOptionsViewModel>("colours");
-        Assert.Equal(MapTheme.Dark, app.Maps.Theme);
+        Assert.Equal(AppThemes.All[0].MapColours, app.Maps.Theme);
 
         options.Themes.Single(theme => theme.Theme.IsLight).PickCommand.Execute(null);
         await app.Maps.ApplyAsync(NameLanguage.English);
@@ -193,7 +193,7 @@ public sealed class ThemeTests
         (options.Nodes, options.Connections) = (60, 50);
         await app.Maps.ApplyAsync(NameLanguage.English);
 
-        var (theme, usual) = (app.Maps.Theme, MapTheme.Dark);
+        var (theme, usual) = (app.Maps.Theme, AppThemes.All[0].MapColours);
         Assert.True(AppTheme.Contrast(theme.Gate, theme.Background) < AppTheme.Contrast(usual.Gate, usual.Background));
         Assert.True(AppTheme.Contrast(theme.Body(SKColors.Lime), theme.Background) < AppTheme.Contrast(SKColors.Lime, theme.Background));
         Assert.Equal(usual with { Gate = theme.Gate, ConstellationGate = theme.ConstellationGate, RegionGate = theme.RegionGate, NodeBrightness = 0.6f }, theme);

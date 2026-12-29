@@ -69,9 +69,9 @@ public static class AppThemes
     /// <summary>The first is that of a new installation.</summary>
     public static IReadOnlyList<AppTheme> All { get; } =
     [
+        Make("ash", () => Strings.ThemeAsh, false, 0x242322, 0x343331, 0x403E3B, 0x4A4743, 0x514C46, 0xEAE6E1, 0xB8B1A8, 0x8F8981, 0x504C47, 0xB5ADA2, 0x1F1E1D),
         Make("graphite", () => Strings.ThemeGraphite, false, 0x17191C, 0x25292E, 0x30353B, 0x363C43, 0x34424D, 0xE6E8EB, 0xA0A7AE, 0x747D86, 0x3A4047, 0x7D9DB5, 0x14181E),
         Make("midnight", () => Strings.ThemeMidnight, false, 0x101722, 0x1B2735, 0x283748, 0x34465A, 0x2B4560, 0xE3EAF2, 0xA5B5C7, 0x73879C, 0x35485C, 0x6B9FD0, 0x101723),
-        Make("ash", () => Strings.ThemeAsh, false, 0x242322, 0x343331, 0x403E3B, 0x4A4743, 0x514C46, 0xEAE6E1, 0xB8B1A8, 0x8F8981, 0x504C47, 0xB5ADA2, 0x1F1E1D),
         Make("carbon", () => Strings.ThemeCarbon, false, 0x0D0E10, 0x1A1C20, 0x26292E, 0x30343A, 0x353B43, 0xF0F1F3, 0xB8BDC4, 0x858B94, 0x3B4047, 0xB0B5BC, 0x0E0F11),
         Make("slate", () => Strings.ThemeSlate, false, 0x1B242C, 0x2B3640, 0x374550, 0x435360, 0x3B5366, 0xE5EBEF, 0xAFBDC7, 0x8294A1, 0x465662, 0x84A3BA, 0x19222A),
 
@@ -109,7 +109,7 @@ public enum InterfaceDensity
 /// <param name="Still">Nothing glides, runs or fades.</param>
 /// <param name="StrongFocus">A thick frame in the colour of the text around what the keyboard is on.</param>
 public sealed record AppearanceSettings(
-    string Theme = "graphite", InterfaceDensity Density = InterfaceDensity.Comfortable, float Nodes = 1, float Connections = 1, bool Still = false, bool StrongFocus = false)
+    string Theme = "ash", InterfaceDensity Density = InterfaceDensity.Comfortable, float Nodes = 1, float Connections = 1, bool Still = false, bool StrongFocus = false)
 {
     /// <summary>Darker than this nobody finds them any more.</summary>
     public const float LeastNodes = 0.4f, LeastConnections = 0.2f;

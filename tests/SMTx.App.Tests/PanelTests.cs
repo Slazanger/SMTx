@@ -216,7 +216,7 @@ public sealed class PanelTests
 
         var gate = colours.Colours.Single(colour => colour.Name == Strings.ColourGate);
         gate.Value = Avalonia.Media.Colors.Red;
-        Assert.Equal(MapTheme.Dark, colours.Scheme.Theme);
+        Assert.Equal(AppThemes.All[0].MapColours, colours.Scheme.Theme);
 
         colours.CopySchemeCommand.Execute(null);
         gate.Value = Avalonia.Media.Colors.Red;
@@ -227,7 +227,7 @@ public sealed class PanelTests
 
         colours.DeleteSchemeCommand.Execute(null);
         await _app.Maps.ApplyAsync(NameLanguage.English);
-        Assert.Equal(MapTheme.Dark, map.Theme);
+        Assert.Equal(AppThemes.All[0].MapColours, map.Theme);
     }
 
     [Fact]
