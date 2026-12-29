@@ -39,7 +39,11 @@ public sealed class MapGeometry
     public const int LargestCount = 99;
 
     internal const float Gap = 2;
-    internal const float PinSize = 21, SignSize = 11, StationSize = 9, CampSize = 13;
+
+    /// <summary>The corners of what has stations.</summary>
+    internal const float SquareCorner = 2;
+
+    internal const float PinSize = 21, SignSize = 11, CampSize = 13;
     private const float FarGate = 4, IconSize = 10;
 
     private readonly List<int> _near = [];
@@ -202,6 +206,9 @@ public sealed class MapGeometry
     /// <summary>The area around each system, for a ground without gaps. Empty in the geographic layout, where systems of other heights would cut it to pieces.</summary>
     public AreaCorner[][] Areas { get; }
 
+    /// <summary>The corners of a card without stations. Much rounder, and the longest names would touch them.</summary>
+    public float CardCorner => CardSize.Height * 0.42f;
+
     /// <summary>Empty in the geographic layout, where the areas of constellations overlap.</summary>
     public BorderPiece[] Borders { get; }
 
@@ -221,15 +228,6 @@ public sealed class MapGeometry
     {
         float size = IconSize * Text.Size;
         return SKRect.Create(body.MidX - (shown * size / 2) + (index * size), body.Bottom - (size * 0.3f), size, size);
-    }
-
-    /// <summary>Where the stations of a system are shown: an icon and their number, below the value on the bar of its card.</summary>
-    public (SKRect Icon, SKRect Number) StationBoxes(SKRect bar, string count)
-    {
-        float size = StationSize * Text.Size;
-        var number = Text.Measure(count, TextStyle.Value);
-        float left = bar.MidX - ((size + Gap + number.Width) / 2), middle = bar.Bottom - 2 - (number.Height / 2);
-        return (SKRect.Create(left, middle - (size / 2), size, size), SKRect.Create(left + size + Gap, middle - (number.Height / 2), number.Width, number.Height));
     }
 
     /// <summary>Where hostiles are shown: on the top right corner of a body, or on its right side if the system's name is above it.</summary>
@@ -351,6 +349,10 @@ public sealed class MapGeometry
         float radius = DotRadius * DotGrowth(scale);
         return new SKRect(-radius, -radius, radius, radius);
     }
+
+    /// <summary>How round the corners of the box are that stands for the system at a scale: those of a circle, of a card, or square with stations.</summary>
+    public float CornerAt(int system, float scale) =>
+        Scene.Systems[system].NpcStations > 0 ? SquareCorner : IsRoundAt(system, scale) ? BodyAt(system, scale).Width / 2 : CardCorner;
 
     /// <summary>If the box that stands for the system at a scale is a circle: always but with stations, or as a card.</summary>
     public bool IsRoundAt(int system, float scale) => Scene.Systems[system].NpcStations == 0 && !Cards[system].IsShownAt(scale);

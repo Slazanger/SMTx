@@ -166,13 +166,6 @@ internal sealed class ValueLayer : MapLayer
             var bar = card.Box with { Right = card.Box.Left + geometry.CardBar };
             marks.Add(new Sprite(place, pill.Box, atlas.Shape(stations ? SpriteAtlas.Shapes.SquarePill : SpriteAtlas.Shapes.Pill), colour, pill.From, pill.Until));
             marks.Add(new Sprite(place, bar, atlas.Shape(stations ? SpriteAtlas.Shapes.SquareCardBar : SpriteAtlas.Shapes.CardBar), colour, card.From, card.Until));
-            if (stations)
-            {
-                string count = $"{Math.Min(system.NpcStations, MapGeometry.LargestCount)}";
-                var (icon, number) = geometry.StationBoxes(bar, count);
-                marks.Add(new Sprite(place, icon, atlas.Shape(SpriteAtlas.Shapes.Station), MapTheme.TextOn(colour), card.From, card.Until));
-                marks.Add(TextSprite(atlas, place, number, count, TextStyle.Value, SKColors.White, card.From, card.Until) with { Tint = MapTheme.TextOn(colour) });
-            }
 
             if (own is null || value is { Text.Length: > 0 })
             {

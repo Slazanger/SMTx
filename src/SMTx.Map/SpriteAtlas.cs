@@ -11,7 +11,7 @@ internal sealed class SpriteAtlas : IDisposable
     /// <summary>Every graphics card that can run the app has textures of this size. Larger ones may be refused.</summary>
     public const int MostWidth = 8192, MostHeight = 6144;
     private const int UsualWidth = 4096, OwnWidth = 2048;
-    private const float IconPixels = 12, SquareCorner = 2;
+    private const float IconPixels = 12;
 
     private readonly Dictionary<(string, TextStyle, uint), SKRect> _texts = [];
     private readonly Dictionary<string, SKRect> _shapes = [];
@@ -48,7 +48,7 @@ internal sealed class SpriteAtlas : IDisposable
             canvas.DrawRect(box, paint);
         });
         AddPill(Shapes.Pill, geometry.PillSize.Height / 2);
-        AddPill(Shapes.SquarePill, SquareCorner);
+        AddPill(Shapes.SquarePill, MapGeometry.SquareCorner);
         foreach (var icon in Enum.GetValues<MarkerIcon>())
         {
             AddPicture(Shapes.Icon(icon), IconPixels * text.Size, MarkerShapes.PathOf(icon));
@@ -104,23 +104,11 @@ internal sealed class SpriteAtlas : IDisposable
             canvas.DrawRoundRect(box, corner - pixelScale, corner - pixelScale, paint);
         });
 
-        // The same corners as pills: round usually, square with stations.
-        float round = geometry.CardSize.Height * 0.3f;
-        AddCard(Shapes.Card, round);
-        AddCard(Shapes.SquareCard, SquareCorner);
-        AddCardBar(Shapes.CardBar, round);
-        AddCardBar(Shapes.SquareCardBar, SquareCorner);
-
-        // Without a dark edge, because it stands on the bar like the value.
-        AddShape(Shapes.Station, MapGeometry.StationSize * text.Size, MapGeometry.StationSize * text.Size, (canvas, box, paint) =>
-        {
-            using var path = SKPath.ParseSvgPathData(MarkerShapes.Station);
-            canvas.Save();
-            canvas.Translate(box.Left, box.Top);
-            canvas.Scale(box.Width / 24);
-            canvas.DrawPath(path, paint);
-            canvas.Restore();
-        });
+        // Like pills: round usually, square with stations.
+        AddCard(Shapes.Card, geometry.CardCorner);
+        AddCard(Shapes.SquareCard, MapGeometry.SquareCorner);
+        AddCardBar(Shapes.CardBar, geometry.CardCorner);
+        AddCardBar(Shapes.SquareCardBar, MapGeometry.SquareCorner);
 
         void AddCard(string name, float round) => AddShape(name, geometry.CardSize.Width, geometry.CardSize.Height, (canvas, box, paint) =>
         {
@@ -424,7 +412,7 @@ internal sealed class SpriteAtlas : IDisposable
     public static class Shapes
     {
         public const string Dot = "dot", SquareDot = "square dot", Pill = "pill", SquarePill = "square pill", Card = "card", SquareCard = "square card",
-            CardBar = "card bar", SquareCardBar = "square card bar", Station = "station",
+            CardBar = "card bar", SquareCardBar = "square card bar",
             Badge = "badge", HollowBadge = "hollow badge", ClearBadge = "clear badge", Glow = "glow", Ground = "ground",
             KillBadge = "kill badge", HollowKillBadge = "hollow kill badge", Camp = "camp", Flag = "flag", Pin = "pin";
 

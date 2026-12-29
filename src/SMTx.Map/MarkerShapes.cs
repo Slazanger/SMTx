@@ -9,9 +9,6 @@ public static class MarkerShapes
     /// <summary>A pin that points down, with room for a number.</summary>
     public const string Pin = "M2 0.5 H22 V16.5 H16 L12 23.5 L8 16.5 H2 Z";
 
-    /// <summary>A mast with two rows of arms, for stations.</summary>
-    public const string Station = "M10 0.5 H14 V5 H19 V9.5 H23.5 V14.5 H19 V19 H14 V23.5 H10 V19 H5 V14.5 H0.5 V9.5 H5 V5 H10 Z";
-
     public static string PathOf(GatewayKind kind) => kind switch
     {
         // A spiral of two arms, a ring with a dot, and a star with four points.

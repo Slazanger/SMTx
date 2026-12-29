@@ -171,7 +171,7 @@ public sealed class MapRenderer : IDisposable
             ((place.X * scale) + box.Right) * pixel, ((place.Y * scale) + box.Bottom) * pixel);
         _ring.Color = colour;
         _ring.StrokeWidth = width * pixel;
-        float corner = frame.Geometry.IsRoundAt(system, scale) ? ring.Width / 2 : 6 * pixel;
+        float corner = (frame.Geometry.CornerAt(system, scale) + MapGeometry.Gap) * pixel;
         canvas.DrawRoundRect(ring, corner, corner, _ring);
 
         // A picked system always has its name, even where there is no room for it.

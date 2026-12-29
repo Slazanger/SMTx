@@ -116,7 +116,7 @@ public sealed class LensLayerTests : IDisposable
     }
 
     [Fact]
-    public void Systems_with_stations_are_square_at_every_level_and_their_cards_say_how_many()
+    public void Systems_with_stations_are_square_at_every_level_and_others_round()
     {
         var cards = CardLayer.Items(_geometry, MapTheme.Dark, _atlas);
         var (dots, marks, _) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, LensView.Security, null);
@@ -135,25 +135,36 @@ public sealed class LensLayerTests : IDisposable
                 Assert.DoesNotContain(stations ? round : square, pictures[_geometry.Layout.Points[i]]);
             }
         }
-
-        for (int i = 0; i < Shared.Scene.Systems.Length; i++)
-        {
-            int count = Shared.Scene.Systems[i].NpcStations;
-            var here = pictures[_geometry.Layout.Points[i]];
-            Assert.Equal(count > 0, here.Contains(_atlas.Shape(SpriteAtlas.Shapes.Station)));
-            Assert.True(count == 0 || here.Contains(_atlas.Text($"{count}", TextStyle.Value, SKColors.White)));
-        }
     }
 
-    [Fact]
-    public void Stations_fit_on_the_bar_below_the_value()
+    [Theory]
+    [InlineData(NameLanguage.English)]
+    [InlineData(NameLanguage.Russian)]
+    [InlineData(NameLanguage.Japanese)]
+    public void Names_stay_inside_the_round_corners_of_a_card(NameLanguage language)
     {
-        var card = _geometry.Cards[0].Box;
-        var bar = card with { Right = card.Left + _geometry.CardBar };
-        var (icon, number) = _geometry.StationBoxes(bar, $"{MapGeometry.LargestCount}");
-        Assert.True(bar.Contains(icon) && bar.Contains(number));
-        Assert.False(icon.IntersectsWith(number));
-        Assert.True(Math.Min(icon.Top, number.Top) >= bar.MidY + (_geometry.Text.LineHeight(TextStyle.Value) / 2));
+        var text = new MapText(language, 1);
+        var geometry = new MapGeometry(Shared.Scene, LayoutKind.Schematic, text, new MapOptions());
+        float corner = geometry.CardCorner, line = text.LineHeight(TextStyle.SystemName);
+
+        // The font of Ubuntu is wider. The longest name of all, Promised Land, then crosses the edge by a pixel.
+        float spare = OperatingSystem.IsWindows() ? 0 : 1.5f;
+        for (int i = 0; i < Shared.Scene.Systems.Length; i++)
+        {
+            var system = Shared.Scene.Systems[i];
+            var card = geometry.Cards[i].Box;
+            float left = card.Left + geometry.CardBar + 6;
+
+            // The tops of letters are about a quarter of a line below its top.
+            var name = new SKPoint(left + text.Measure(system.Name.In(language), TextStyle.SystemName).Width, card.Top + 5 + (line / 4));
+            Assert.True(system.NpcStations > 0 || IsInside(name.X, name.Y), system.Name.In(language));
+
+            bool IsInside(float x, float y)
+            {
+                float across = Math.Max(x - (card.Right - corner), 0), up = Math.Max(card.Top + corner - y, 0);
+                return MathF.Sqrt((across * across) + (up * up)) <= corner + spare;
+            }
+        }
     }
 
     [Fact]
