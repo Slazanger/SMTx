@@ -8,7 +8,8 @@ It combines the two sources below ([decision 0007](../docs/decisions/0007-map-da
 - `authored/`: what the export does not have. Each row starts with an ID; the name beside it is for the reader. An unknown ID stops the build, and a changed
   name is reported. Texts cannot contain commas.
 
-`map.json` also holds the position of each stargate, to tell a kill at a gate from one elsewhere, and the factions. `ships.json` holds the names and classes of ships, for reading intel, and which
+`map.json` also holds the position of each stargate, to tell a kill at a gate from one elsewhere, the factions, and the NPC stations. The app puts the names of stations together from their
+parts, as EVE does. `ships.json` holds the names and classes of ships, for reading intel, and which
 weapons are smartbombs. It is built by the same command from the same export.
 
 Names are in every language of the export (`en`, `de`, `es`, `fr`, `ja`, `ko`, `ru`, `zh`). `map.json` holds only the ones that differ from English. The build stops if CCP drops
@@ -22,4 +23,6 @@ a language or adds one.
 | `hidden-regions.csv` | Regions in the export that players cannot enter | SMTx |
 | `region-factions.csv` | The faction of a region where the export has none or the wrong one | SMT `8eebc98` and the owners of the NPC stations there |
 | `ship-nicknames.csv` | What players call ships in chat | SMTx |
+| `station-places.csv` | Planets and moons with stations and a name of their own, by the ID of the planet or moon | The tables `mapPlanets` and `mapMoons` of the export `20261217T111834Z`, which are too large to download for these |
+| `station-services.csv` | The services of stations to show, in this order. The export also has some that the game does not | SMTx |
 | `layout-corrections.csv` | Systems to move in the schematic layout, in the units of `map.json` | SMTx. Empty so far |

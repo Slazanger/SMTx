@@ -50,7 +50,10 @@ public sealed class PanelTests
         Assert.Equal(TestApp.Jita, second.Navigator.Selected);
         Assert.Equal("Jita", details.Name);
         Assert.Null(details.OtherName);
-        Assert.Contains(new Fact(Strings.Stations, "18"), details.Facts);
+        string[] stations = [.. details.Stations.Select(station => station.Name)];
+        Assert.Equal(_app.Maps.Data[TestApp.Jita].NpcStations, stations.Length);
+        Assert.Contains("Jita IV - Moon 4 - Caldari Navy Assembly Plant", stations);
+        Assert.StartsWith("Cloning · Repair Facilities · Factory", details.Stations.First(station => station.Name.EndsWith("Navy Assembly Plant", StringComparison.Ordinal)).Services, StringComparison.Ordinal);
         Assert.Contains(details.Facts, fact => fact.Label == Strings.MarketHub && fact.Value.StartsWith("Jita IV", StringComparison.Ordinal));
         Assert.Equal(7, details.Neighbours.Count);
         Assert.Equal("Lonetrek", details.Neighbours.Single(n => n.Name == "Sobaseki").Region);

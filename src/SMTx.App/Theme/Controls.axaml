@@ -398,7 +398,7 @@
   </Style>
 
   <!-- A row that is a button, with a coloured edge and a thin line below. It can have buttons of its own. -->
-  <Style Selector="Button.row">
+  <Style Selector="Button.row, ToggleButton.row">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{DynamicResource PanelBackground}" />
     <Setter Property="BorderThickness" Value="0,0,0,1" />
@@ -407,8 +407,19 @@
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
   </Style>
-  <Style Selector="Button.row /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource PrimaryText}" /></Style>
-  <Style Selector="Button.row:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+  <Style Selector="Button.row /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.row /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource PrimaryText}" /></Style>
+  <!-- Open is seen by the arrow -->
+  <Style Selector="ToggleButton.row:checked /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource PanelBackground}" />
+    <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
+  </Style>
+  <Style Selector="ToggleButton.row PathIcon">
+    <Setter Property="Width" Value="10" />
+    <Setter Property="Height" Value="10" />
+    <Setter Property="Foreground" Value="{DynamicResource SecondaryText}" />
+  </Style>
+  <Style Selector="Button.row:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.row:pointerover /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="{DynamicResource ControlHover}" />
     <Setter Property="BorderBrush" Value="{DynamicResource PanelBackground}" />
   </Style>

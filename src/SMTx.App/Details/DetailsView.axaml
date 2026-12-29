@@ -220,6 +220,25 @@
               <Button Classes="link" Command="{Binding Actions.CopyNameCommand}" Content="{x:Static res:Strings.CopyName}" />
               <Button ToolTip.Tip="{x:Static res:Strings.CopyInGameLinkHint}" Classes="link" Command="{Binding Actions.CopyInGameLinkCommand}" Content="{x:Static res:Strings.CopyInGameLink}" />
             </WrapPanel>
+            <!-- Last, because a trade hub has twenty. -->
+            <StackPanel Name="StationPart" IsVisible="{Binding !!Stations.Count}">
+              <Border Classes="section">
+                <DockPanel HorizontalSpacing="8">
+                  <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding Stations.Count}" />
+                  <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.Stations}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </Border>
+              <ItemsControl Name="StationList" Margin="0,4" ItemsSource="{Binding Stations}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="details:StationItem">
+                    <StackPanel Margin="12,3">
+                      <SelectableTextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                      <TextBlock Classes="muted" Text="{Binding Services}" TextWrapping="Wrap" />
+                    </StackPanel>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
           </StackPanel>
         </ScrollViewer>
 
@@ -377,6 +396,32 @@
               </DockPanel>
             </Border>
             <ItemsControl Name="FactList" Margin="0,4" ItemsSource="{Binding Facts}" ItemTemplate="{StaticResource FactRow}" />
+            <StackPanel IsVisible="{Binding !!Stations.Count}">
+              <Border Classes="section">
+                <DockPanel HorizontalSpacing="8">
+                  <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding Stations.Count}" />
+                  <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.Stations}" TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+              </Border>
+              <ItemsControl Name="StationRows" ItemsSource="{Binding Stations}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="details:StationItem">
+                    <ToggleButton Name="Row" Classes="row" MinHeight="32" AutomationProperties.Name="{Binding Name}">
+                      <DockPanel Margin="12,4,8,4" HorizontalSpacing="8">
+                        <Panel DockPanel.Dock="Left" VerticalAlignment="Top" Margin="0,5,0,0">
+                          <PathIcon Data="{Binding Source={x:Static panels:Icons.Collapse}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding #Row.IsChecked}" />
+                          <PathIcon Data="{Binding Source={x:Static panels:Icons.Expand}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding !#Row.IsChecked}" />
+                        </Panel>
+                        <StackPanel>
+                          <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                          <TextBlock Classes="muted" Text="{Binding Services}" TextWrapping="Wrap" IsVisible="{Binding #Row.IsChecked}" />
+                        </StackPanel>
+                      </DockPanel>
+                    </ToggleButton>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
             <StackPanel IsVisible="{Binding !!News.Count}">
               <Border Classes="section">
                 <DockPanel HorizontalSpacing="8">

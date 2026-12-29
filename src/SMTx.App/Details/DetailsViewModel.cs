@@ -29,6 +29,9 @@ public sealed record Fact(string Label, string Value, string? Copy = null)
     public string CopyText => $"{Strings.CopyValue}: {Label}";
 }
 
+/// <param name="Services">What it offers, the most telling first.</param>
+public sealed record StationItem(string Name, string Services);
+
 /// <summary>One number of the hour that EVE counted last.</summary>
 /// <param name="Change">How it was different an hour before. Null if that is not known.</param>
 public sealed record Metric(string Name, string Value, string? Change = null)
@@ -245,6 +248,11 @@ public sealed partial class DetailsViewModel : PanelViewModel
 
     /// <summary>What the overview says about the system. It has the same rows for every system.</summary>
     public IReadOnlyList<Fact> Summary => System is { } system ? Keep(SummaryOf(system)) : [];
+
+    /// <summary>The NPC stations, from the star outwards.</summary>
+    public IReadOnlyList<StationItem> Stations => System is { } system
+        ? Keep(_maps.Data.StationsIn(system.Id).Select(station => new StationItem(station.NameIn(_maps.Language, system.Name), string.Join(" · ", station.Operation.Services.Select(Text)))))
+        : [];
 
     /// <summary>All properties of the system.</summary>
     public IReadOnlyList<Fact> Facts => System is { } system ? Keep(FactsOf(system)) : [];
@@ -468,7 +476,6 @@ public sealed partial class DetailsViewModel : PanelViewModel
         yield return new(Strings.Region, Region);
         yield return new(Strings.GroundOwner, OwnerText());
         yield return new(Strings.Faction, _maps.Data[system.Region].Faction is { } faction ? Text(faction) : Strings.FactionNone);
-        yield return new(Strings.Stations, system.NpcStations.ToString(CultureInfo.CurrentCulture));
         yield return new(Strings.Radius, Strings.Format(Strings.RadiusValue, system.RadiusAu));
     }
 

@@ -6,7 +6,7 @@ public sealed class MapBuilderTests
 {
     private static readonly AuthoredData NoAuthored = new(
         new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>(),
-        new Dictionary<int, (string, InvasionOutcome)>(), [], new Dictionary<int, (string, PlanePosition)>(), new Dictionary<int, (string, string)>(), []);
+        new Dictionary<int, (string, InvasionOutcome)>(), [], new Dictionary<int, (string, PlanePosition)>(), new Dictionary<int, (string, string)>(), [], new Dictionary<int, LocalizedName>(), []);
 
     private static readonly Export SmallExport = new(
         "20260101T000000Z",
@@ -19,11 +19,14 @@ public sealed class MapBuilderTests
             new(31_000_001, 21, 11, new("J000001"), -1, new(0, 0, 0), 1),
         ],
         [new(30_000_002, new(30_000_001), new(7, 8, 9)), new(30_000_001, new(30_000_002), new(1, 1, 1))],
-        [new(30_000_001), new(30_000_001)],
+        [new(60, 30_000_001, 100, 7, true, 40, 4, 2), new(61, 30_000_001, 100, 7, false, 41, 9)],
         [new(30_000_001, 6), new(30_000_002, 3801), new(31_000_001, 3801)],
         [new(500, new("Us", Zh: "我们"))],
         [new(25, 6, new("Frigate")), new(18, 25, new("Rock")), new(72, 7, new("Smart Bomb"))],
-        [new(587, 25, new("Rifter", Zh: "裂谷级"), true), new(588, 25, new("Unfinished"), false), new(34, 18, new("Ore"), true), new(3977, 72, new("Small Bomb"), true)]);
+        [new(587, 25, new("Rifter", Zh: "裂谷级"), true), new(588, 25, new("Unfinished"), false), new(34, 18, new("Ore"), true), new(3977, 72, new("Small Bomb"), true)],
+        [new(100, new("Our Navy", Zh: "我们的海军"))],
+        [new(7, new("Factory", Zh: "工厂"), [1, 2, 3])],
+        [new(1, new("Gambling")), new(2, new("Market")), new(3, new("Cloning"))]);
 
     [Fact]
     public void Ships_are_the_published_types_of_the_ship_category()
@@ -56,6 +59,32 @@ public sealed class MapBuilderTests
         Assert.Equal(new PlanePosition(2, -5), system.Schematic);
         Assert.Equal(new SpacePosition(1, 2, 3), system.Position);
         Assert.Equal(2, system.NpcStations);
+    }
+
+    [Fact]
+    public void Stations_are_named_as_in_the_game()
+    {
+        var map = MapBuilder.Build(SmallExport, NoAuthored).Map;
+        Assert.Equal(["Alpha IV - Moon 2 - Our Navy Factory", "Alpha IX - Our Navy"], Names(map, NameLanguage.English));
+        Assert.Equal(["甲 IV - 卫星 2 - 我们的海军 工厂", "甲 IX - 我们的海军"], Names(map, NameLanguage.Chinese));
+
+        var named = NoAuthored with { StationPlaces = new Dictionary<int, LocalizedName> { [41] = new("Alpha Prime") } };
+        Assert.Equal("Alpha Prime - Our Navy", Names(MapBuilder.Build(SmallExport, named).Map, NameLanguage.English)[1]);
+
+        Assert.Throws<DataGenException>(() => MapBuilder.Build(SmallExport, NoAuthored with { StationPlaces = new Dictionary<int, LocalizedName> { [99] = new("Nowhere") } }));
+        Assert.Throws<DataGenException>(() => MapBuilder.Build(SmallExport with { Corporations = [] }, NoAuthored));
+        Assert.Throws<DataGenException>(() => MapBuilder.Build(SmallExport with { Operations = [] }, NoAuthored));
+
+        static string[] Names(MapData map, NameLanguage language) => [.. map.StationsIn(new(30_000_001)).Select(station => station.NameIn(language, map[station.System].Name))];
+    }
+
+    [Fact]
+    public void Stations_offer_the_chosen_services_in_the_chosen_order()
+    {
+        var chosen = NoAuthored with { StationServices = [(3, "Cloning"), (2, "Market")] };
+        Assert.All(MapBuilder.Build(SmallExport, chosen).Map.Stations, station => Assert.Equal(["Cloning", "Market"], station.Operation.Services.Select(name => name.English)));
+        Assert.Throws<DataGenException>(() => MapBuilder.Build(SmallExport, NoAuthored with { StationServices = [(3, "Market")] }));
+        Assert.Throws<DataGenException>(() => MapBuilder.Build(SmallExport, NoAuthored with { StationServices = [(4, "Bar")] }));
     }
 
     [Fact]

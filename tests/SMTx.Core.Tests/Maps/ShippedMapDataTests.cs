@@ -33,6 +33,19 @@ public sealed class ShippedMapDataTests
     }
 
     [Fact]
+    public void Stations_have_the_names_that_EVE_gives_them()
+    {
+        Assert.All(Map.Systems, system => Assert.Equal(system.NpcStations, Map.StationsIn(system.Id).Count()));
+        Assert.Contains("Jita IV - Moon 4 - Caldari Navy Assembly Plant", Names(30000142));
+        Assert.Contains("Luminaire VII (Caldari Prime) - Moon 6 - Federation Navy Assembly Plant", Names(30004967));
+
+        var trade = Map.StationsIn(new(30000142)).Single(station => station.Id == 60003760);
+        Assert.Equal(["Cloning", "Repair Facilities", "Factory"], trade.Operation.Services.Take(3).Select(name => name.English));
+
+        static IEnumerable<string> Names(int system) => Map.StationsIn(new(system)).Select(station => station.NameIn(NameLanguage.English, Map[station.System].Name));
+    }
+
+    [Fact]
     public void Distances_come_from_real_positions()
     {
         double distance = Map[new SystemId(30000142)].Position.LightYearsTo(Map[new SystemId(30002187)].Position);

@@ -13,7 +13,9 @@ internal sealed record AuthoredData(
     IReadOnlyList<(int System, string Name, PointOfInterestKind Kind, LocalizedName Text)> PointsOfInterest,
     IReadOnlyDictionary<int, (string Name, PlanePosition Position)> LayoutCorrections,
     IReadOnlyDictionary<int, (string Name, string Faction)> RegionFactions,
-    IReadOnlyList<(int Ship, string Name, string Nickname)> ShipNicknames)
+    IReadOnlyList<(int Ship, string Name, string Nickname)> ShipNicknames,
+    IReadOnlyDictionary<int, LocalizedName> StationPlaces,
+    IReadOnlyList<(int Service, string Name)> StationServices)
 {
     public static AuthoredData Load(string folder) => new(
         Read(folder, "ice-belts.csv", "id,name", row => row[1]),
@@ -25,7 +27,9 @@ internal sealed record AuthoredData(
             .Select(row => (Whole(row[0]), row[1], Named<PointOfInterestKind>(row[2]), LocalizedName.Create(row[3], new(row[4], row[5], row[6], row[7], row[8], row[9], row[10]))))],
         Read(folder, "layout-corrections.csv", "id,name,x,y", row => (row[1], new PlanePosition(Number(row[2]), Number(row[3])))),
         Read(folder, "region-factions.csv", "id,name,faction", row => (row[1], row[2])),
-        [.. Rows(folder, "ship-nicknames.csv", "id,name,nickname").Select(row => (Whole(row[0]), row[1], row[2]))]);
+        [.. Rows(folder, "ship-nicknames.csv", "id,name,nickname").Select(row => (Whole(row[0]), row[1], row[2]))],
+        Read(folder, "station-places.csv", "id,en,de,es,fr,ja,ko,ru,zh", row => LocalizedName.Create(row[1], new(row[2], row[3], row[4], row[5], row[6], row[7], row[8]))),
+        [.. Rows(folder, "station-services.csv", "id,name").Select(row => (Whole(row[0]), row[1]))]);
 
     private static Dictionary<int, T> Read<T>(string folder, string file, string header, Func<string[], T> convert)
     {

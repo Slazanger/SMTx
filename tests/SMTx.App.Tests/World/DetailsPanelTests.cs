@@ -226,6 +226,33 @@ public sealed class DetailsPanelTests
         window.Close();
     }
 
+    [AvaloniaFact]
+    public void A_station_opens_to_show_its_services_and_stays_open_when_nothing_new_is_known()
+    {
+        var app = new TestApp(web: _web);
+        var panel = Open(app);
+        panel.Tab = DetailsTab.Details;
+        var window = new Window { Width = 380, Height = 600, Content = new DetailsView { DataContext = panel } };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var list = ((Control)window.Content).FindControl<ItemsControl>("StationRows")!;
+        var row = list.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().First();
+        string services = panel.Stations[0].Services;
+        Assert.False(Services().IsVisible);
+
+        row.IsChecked = true;
+        app.Time.Advance(20);
+        panel.Tab = DetailsTab.Overview;
+        Dispatcher.UIThread.RunJobs();
+        panel.Tab = DetailsTab.Details;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(Services().IsEffectivelyVisible);
+        Assert.Single(list.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>(), button => button.IsChecked == true);
+        window.Close();
+
+        TextBlock Services() => row.GetVisualDescendants().OfType<TextBlock>().Single(text => text.Text == services);
+    }
+
     public static TheoryData<DetailsTab, string, double> Sizes => new MatrixTheoryData<DetailsTab, string, double>(Enum.GetValues<DetailsTab>(), ["en", "de", "ru"], [1, 1.5]);
 
     [AvaloniaTheory]

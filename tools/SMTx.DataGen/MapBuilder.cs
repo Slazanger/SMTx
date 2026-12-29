@@ -66,7 +66,8 @@ internal static class MapBuilder
             Gates(export, systemNames),
             authored.PointsOfInterest.Select(p => new PointOfInterest(new(p.System), p.Kind, p.Text)),
             export.Stargates.Select(g => new Stargate(new(g.System), new(g.Destination.System), new(g.Position.X, g.Position.Y, g.Position.Z))),
-            export.Factions.Select(f => new Faction(new(f.Id), Name(f.Name))));
+            export.Factions.Select(f => new Faction(new(f.Id), Name(f.Name))),
+            Stations(export, authored, systemNames));
         return (map, notes);
 
         LocalizedName? Faction(ExportRegion region) =>
@@ -108,8 +109,42 @@ internal static class MapBuilder
         }
     }
 
+    private static LocalizedName Name(ExportTypeName name) =>
+        LocalizedName.Create(name.En, new(name.De, name.Es, name.Fr, name.Ja, name.Ko, name.Ru, name.Zh));
+
     private static LocalizedName Name(ExportName name) =>
         LocalizedName.Create(name.En, new(name.De, name.Es, name.Fr, name.Ja, name.Ko, name.Ru, name.Zh));
+
+    private static List<NpcStation> Stations(Export export, AuthoredData authored, Dictionary<int, string> known)
+    {
+        var owners = export.Corporations.ToDictionary(c => c.Id, c => Name(c.Name));
+        var names = export.Services.ToDictionary(s => s.Id, s => Name(s.Name));
+        foreach (var (service, name) in authored.StationServices)
+        {
+            if (!names.TryGetValue(service, out var current) || current.English != name)
+            {
+                throw new DataGenException($"station-services.csv has {service} ({name}), but the export has no service of that ID and name.");
+            }
+        }
+
+        var operations = export.Operations.ToDictionary(o => o.Id, o => new StationOperation(o.Id, Name(o.Name),
+            [.. authored.StationServices.Where(service => o.Services?.Contains(service.Service) == true).Select(service => names[service.Service])]));
+        var orbits = export.Stations.Select(s => s.Orbit).ToHashSet();
+        foreach (var (orbit, name) in authored.StationPlaces)
+        {
+            if (!orbits.Contains(orbit))
+            {
+                throw new DataGenException($"station-places.csv has {orbit} ({name}), where no station is in this export.");
+            }
+        }
+
+        return [.. export.Stations.Where(s => known.ContainsKey(s.System)).Select(s => new NpcStation(
+            s.Id, new(s.System), s.Planet ?? 0, s.Moon ?? 0,
+            owners.TryGetValue(s.Owner, out var owner) ? owner : throw new DataGenException($"Station {s.Id} belongs to unknown corporation {s.Owner}."),
+            operations.TryGetValue(s.Operation, out var operation) ? operation : throw new DataGenException($"Station {s.Id} has unknown operation {s.Operation}."),
+            s.UseOperationName,
+            authored.StationPlaces.TryGetValue(s.Orbit, out var place) ? place : null))];
+    }
 
     private static IEnumerable<Gate> Gates(Export export, Dictionary<int, string> known)
     {

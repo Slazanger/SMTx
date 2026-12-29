@@ -16,9 +16,12 @@ internal sealed record Export(
     IReadOnlyList<ExportStar> Stars,
     IReadOnlyList<ExportFaction> Factions,
     IReadOnlyList<ExportGroup> Groups,
-    IReadOnlyList<ExportType> Types)
+    IReadOnlyList<ExportType> Types,
+    IReadOnlyList<ExportCorporation> Corporations,
+    IReadOnlyList<ExportOperation> Operations,
+    IReadOnlyList<ExportService> Services)
 {
-    public static readonly string[] Tables = ["factions", "groups", "mapConstellations", "mapRegions", "mapSolarSystems", "mapStargates", "mapStars", "npcStations", "types"];
+    public static readonly string[] Tables = ["factions", "groups", "mapConstellations", "mapRegions", "mapSolarSystems", "mapStargates", "mapStars", "npcCorporations", "npcStations", "stationOperations", "stationServices", "types"];
 
     public static Export Load(string folder, string release, int build) => new(
         release,
@@ -31,7 +34,10 @@ internal sealed record Export(
         Read(folder, "mapStars", TablesJson.Default.ExportStar),
         Read(folder, "factions", TablesJson.Default.ExportFaction),
         Read(folder, "groups", TablesJson.Default.ExportGroup),
-        Read(folder, "types", TablesJson.Default.ExportType));
+        Read(folder, "types", TablesJson.Default.ExportType),
+        Read(folder, "npcCorporations", TablesJson.Default.ExportCorporation),
+        Read(folder, "stationOperations", TablesJson.Default.ExportOperation),
+        Read(folder, "stationServices", TablesJson.Default.ExportService));
 
     private static List<T> Read<T>(string folder, string table, JsonTypeInfo<T> type)
     {
@@ -97,13 +103,34 @@ internal sealed record ExportStargate(
     [property: JsonRequired] ExportDestination Destination,
     [property: JsonRequired] ExportPoint3 Position);
 
-internal sealed record ExportStation([property: JsonRequired, JsonPropertyName("solarSystemID")] int System);
+/// <param name="Orbit">The planet or moon.</param>
+/// <param name="Planet">Its number from the star.</param>
+/// <param name="Moon">Its number from the planet.</param>
+internal sealed record ExportStation(
+    [property: JsonRequired, JsonPropertyName("stationID")] int Id,
+    [property: JsonRequired, JsonPropertyName("solarSystemID")] int System,
+    [property: JsonRequired, JsonPropertyName("ownerID")] int Owner,
+    [property: JsonRequired, JsonPropertyName("operationID")] int Operation,
+    [property: JsonRequired] bool UseOperationName,
+    [property: JsonRequired, JsonPropertyName("orbitID")] int Orbit,
+    [property: JsonPropertyName("celestialIndex")] int? Planet = null,
+    [property: JsonPropertyName("orbitIndex")] int? Moon = null);
+
+internal sealed record ExportCorporation([property: JsonRequired, JsonPropertyName("corporationID")] int Id, [property: JsonRequired] ExportName Name);
+
+/// <param name="Services">What a station with this operation offers. Some exist only in the export.</param>
+internal sealed record ExportOperation(
+    [property: JsonRequired, JsonPropertyName("operationID")] int Id,
+    [property: JsonRequired, JsonPropertyName("operationName")] ExportTypeName Name,
+    IReadOnlyList<int>? Services = null);
+
+internal sealed record ExportService([property: JsonRequired, JsonPropertyName("serviceID")] int Id, [property: JsonRequired, JsonPropertyName("serviceName")] ExportTypeName Name);
 
 internal sealed record ExportStar(
     [property: JsonRequired, JsonPropertyName("solarSystemID")] int System,
     [property: JsonRequired, JsonPropertyName("typeID")] int Type);
 
-/// <summary>The name of a type or group. Many that are not ships have only some languages.</summary>
+/// <summary>The name of a type, a group, or what a station does or offers. Many have only some languages.</summary>
 internal sealed record ExportTypeName(
     [property: JsonRequired] string En, string? De = null, string? Es = null, string? Fr = null, string? Ja = null, string? Ko = null, string? Ru = null, string? Zh = null);
 
@@ -129,4 +156,7 @@ internal sealed record ExportType(
 [JsonSerializable(typeof(ExportFaction))]
 [JsonSerializable(typeof(ExportGroup))]
 [JsonSerializable(typeof(ExportType))]
+[JsonSerializable(typeof(ExportCorporation))]
+[JsonSerializable(typeof(ExportOperation))]
+[JsonSerializable(typeof(ExportService))]
 internal sealed partial class TablesJson : JsonSerializerContext;

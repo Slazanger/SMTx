@@ -24,6 +24,10 @@ public static class MapDataFile
             throw new InvalidDataException($"The map data has format {file.Format}, but this version of SMTx reads format {FormatVersion}.");
         }
 
+        var owners = (file.StationOwners ?? []).ToDictionary(o => o.Id, o => new LocalizedName(o.Name, o.Names));
+        var services = (file.StationServices ?? []).ToDictionary(s => s.Id, s => new LocalizedName(s.Name, s.Names));
+        var operations = (file.StationOperations ?? []).ToDictionary(o => o.Id, o => new StationOperation(o.Id, new(o.Name, o.Names), [.. (o.Services ?? []).Select(id => Named(services, id))]));
+        var places = (file.StationPlaces ?? []).ToDictionary(p => p.Id, p => (LocalizedName?)new LocalizedName(p.Name, p.Names));
         return new MapData(
             new MapDataSource(file.Release, file.Build),
             file.Regions.Select(r => new Region(new(r.Id), new(r.Name, r.Names), r.Hidden, r.Faction is null ? null : new(r.Faction, r.FactionNames))),
@@ -39,7 +43,11 @@ public static class MapDataFile
             file.Gates.Select(g => new Gate(new((int)At(g, 0, 2)), new((int)At(g, 1, 2)))),
             file.PointsOfInterest.Select(p => new PointOfInterest(new(p.System), p.Kind, new(p.Text, p.Texts))),
             (file.Stargates ?? []).Select(g => new Stargate(new((int)At(g, 0, 5)), new((int)At(g, 1, 5)), new(At(g, 2, 5), At(g, 3, 5), At(g, 4, 5)))),
-            (file.Factions ?? []).Select(f => new Faction(new(f.Id), new(f.Name, f.Names))));
+            (file.Factions ?? []).Select(f => new Faction(new(f.Id), new(f.Name, f.Names))),
+            (file.Stations ?? []).Select(s => s.Length == 7 ? new NpcStation(s[0], new(s[1]), s[2], s[3], Named(owners, s[4]), Named(operations, s[5]), s[6] != 0, places.GetValueOrDefault(s[0]))
+                : throw new InvalidDataException($"Expected 7 numbers but found {s.Length}.")));
+
+        static T Named<T>(Dictionary<int, T> names, int id) => names.TryGetValue(id, out var name) ? name : throw new InvalidDataException($"A station needs the name {id}, which is missing.");
     }
 
     public static void Write(Stream stream, MapData data)
@@ -62,10 +70,32 @@ public static class MapDataFile
         WriteList(writer, "stargates", data.Stargates.OrderBy(g => g.System.Value).ThenBy(g => g.Destination.Value)
             .Select(g => new double[] { g.System.Value, g.Destination.Value, g.Position.X, g.Position.Y, g.Position.Z }), MapDataJson.Readable.DoubleArray);
         WriteList(writer, "factions", data.Factions.OrderBy(f => f.Id.Value)
-            .Select(f => new FactionRecord(f.Id.Value, f.Name.English, f.Name.Others)), MapDataJson.Readable.FactionRecord);
+            .Select(f => new NameRecord(f.Id.Value, f.Name.English, f.Name.Others)), MapDataJson.Readable.NameRecord);
+        // Each name once: owners and services get numbers of their own here.
+        var owners = Numbered(data.Stations.Select(s => s.Owner).Distinct().OrderBy(name => name.English, StringComparer.Ordinal));
+        var operations = data.Stations.Select(s => s.Operation).DistinctBy(o => o.Id).OrderBy(o => o.Id).ToList();
+        var services = Numbered(operations.SelectMany(o => o.Services).Distinct().OrderBy(name => name.English, StringComparer.Ordinal));
+        WriteList(writer, "stationOwners", owners.Select(o => new NameRecord(o.Value, o.Key.English, o.Key.Others)), MapDataJson.Readable.NameRecord);
+        WriteList(writer, "stationServices", services.Select(s => new NameRecord(s.Value, s.Key.English, s.Key.Others)), MapDataJson.Readable.NameRecord);
+        WriteList(writer, "stationOperations", operations.Select(o => new OperationRecord(o.Id, o.Name.English, o.Name.Others, [.. o.Services.Select(name => services[name])])), MapDataJson.Readable.OperationRecord);
+        WriteList(writer, "stationPlaces", data.Stations.Where(s => s.Place is not null).OrderBy(s => s.Id)
+            .Select(s => new NameRecord(s.Id, s.Place!.Value.English, s.Place.Value.Others)), MapDataJson.Readable.NameRecord);
+        WriteList(writer, "stations", data.Stations.OrderBy(s => s.Id)
+            .Select(s => new[] { s.Id, s.System.Value, s.Planet, s.Moon, owners[s.Owner], s.Operation.Id, s.SaysOperation ? 1 : 0 }), MapDataJson.Readable.Int32Array);
         WriteList(writer, "pointsOfInterest", data.PointsOfInterest.OrderBy(p => p.System.Value).ThenBy(p => p.Description.English, StringComparer.Ordinal)
             .Select(p => new PointRecord(p.System.Value, p.Kind, p.Description.English, p.Description.Others)), MapDataJson.Readable.PointRecord, last: true);
         writer.WriteLine("}");
+    }
+
+    private static OrderedDictionary<LocalizedName, int> Numbered(IEnumerable<LocalizedName> names)
+    {
+        var numbers = new OrderedDictionary<LocalizedName, int>();
+        foreach (var name in names)
+        {
+            numbers.Add(name, numbers.Count + 1);
+        }
+
+        return numbers;
     }
 
     private static void WriteList<T>(StreamWriter writer, string name, IEnumerable<T> records, JsonTypeInfo<T> type, bool last = false)
@@ -89,9 +119,13 @@ public static class MapDataFile
 internal sealed record FileRecord(
     int Format, string Release, int Build,
     RegionRecord[] Regions, ConstellationRecord[] Constellations, SystemRecord[] Systems, double[][] Gates, PointRecord[] PointsOfInterest,
-    double[][]? Stargates = null, FactionRecord[]? Factions = null);
+    double[][]? Stargates = null, NameRecord[]? Factions = null,
+    NameRecord[]? StationOwners = null, NameRecord[]? StationServices = null, OperationRecord[]? StationOperations = null, NameRecord[]? StationPlaces = null, int[][]? Stations = null);
 
-internal sealed record FactionRecord(int Id, string Name, Translations? Names);
+internal sealed record OperationRecord(int Id, string Name, Translations? Names, int[]? Services);
+
+/// <summary>A faction, a service, or a part of the names of stations.</summary>
+internal sealed record NameRecord(int Id, string Name, Translations? Names);
 
 internal sealed record RegionRecord(int Id, string Name, Translations? Names, bool Hidden, string? Faction, Translations? FactionNames);
 
@@ -112,8 +146,10 @@ internal sealed record PointRecord(int System, PointOfInterestKind Kind, string 
 [JsonSerializable(typeof(ConstellationRecord))]
 [JsonSerializable(typeof(SystemRecord))]
 [JsonSerializable(typeof(PointRecord))]
-[JsonSerializable(typeof(FactionRecord))]
+[JsonSerializable(typeof(NameRecord))]
 [JsonSerializable(typeof(double[]))]
+[JsonSerializable(typeof(OperationRecord))]
+[JsonSerializable(typeof(int[]))]
 [JsonSerializable(typeof(string))]
 internal sealed partial class MapDataJson : JsonSerializerContext
 {

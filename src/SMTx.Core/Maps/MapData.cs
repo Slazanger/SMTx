@@ -63,6 +63,42 @@ public readonly record struct Stargate(SystemId System, SystemId Destination, Sp
 
 public sealed record Faction(FactionId Id, LocalizedName Name);
 
+/// <summary>What a station does, which decides its services.</summary>
+/// <param name="Services">Those that players can use, the most telling first.</param>
+public sealed record StationOperation(int Id, LocalizedName Name, ImmutableArray<LocalizedName> Services);
+
+/// <summary>A station that belongs to the game. Its name is put together as EVE does it, because all of them in every language would fill megabytes.</summary>
+/// <param name="Planet">Its number from the star. 0 if the station is at none.</param>
+/// <param name="Moon">Its number from the planet. 0 if the station is at the planet itself.</param>
+/// <param name="SaysOperation">The name ends with what is done there.</param>
+/// <param name="Place">The planet and moon, where they have a name of their own.</param>
+public sealed record NpcStation(int Id, SystemId System, int Planet, int Moon, LocalizedName Owner, StationOperation Operation, bool SaysOperation = true, LocalizedName? Place = null)
+{
+    // As CCP writes it in the names of moons. In German and Russian that is the English word.
+    private static readonly LocalizedName MoonWord = new("Moon", new(Spanish: "Luna", French: "Lune", Japanese: "衛星", Korean: "위성", Chinese: "卫星"));
+
+    public string NameIn(NameLanguage language, LocalizedName system)
+    {
+        string place = Place?.In(language)
+            ?? system.In(language) + (Planet > 0 ? $" {Roman(Planet)}" : "") + (Moon > 0 ? $" - {MoonWord.In(language)} {Moon}" : "");
+        return $"{place} - {Owner.In(language)}{(SaysOperation ? $" {Operation.Name.In(language)}" : "")}";
+    }
+
+    private static string Roman(int number)
+    {
+        string text = "";
+        foreach (var (value, letters) in new[] { (10, "X"), (9, "IX"), (5, "V"), (4, "IV"), (1, "I") })
+        {
+            for (; number >= value; number -= value)
+            {
+                text += letters;
+            }
+        }
+
+        return text;
+    }
+}
+
 public sealed record PointOfInterest(SystemId System, PointOfInterestKind Kind, LocalizedName Description);
 
 /// <summary>Everything about New Eden that does not change while the app runs.</summary>
@@ -73,6 +109,7 @@ public sealed class MapData
     private readonly FrozenDictionary<SystemId, SolarSystem> _systems;
     private readonly FrozenDictionary<FactionId, Faction> _factions;
     private readonly ILookup<SystemId, Stargate> _stargates;
+    private readonly ILookup<SystemId, NpcStation> _stations;
 
     public MapData(
         MapDataSource source,
@@ -82,7 +119,8 @@ public sealed class MapData
         IEnumerable<Gate> gates,
         IEnumerable<PointOfInterest> pointsOfInterest,
         IEnumerable<Stargate>? stargates = null,
-        IEnumerable<Faction>? factions = null)
+        IEnumerable<Faction>? factions = null,
+        IEnumerable<NpcStation>? stations = null)
     {
         Source = source;
         Regions = [.. regions];
@@ -92,12 +130,14 @@ public sealed class MapData
         PointsOfInterest = [.. pointsOfInterest];
         Stargates = [.. stargates ?? []];
         Factions = [.. factions ?? []];
+        Stations = [.. stations ?? []];
 
         _regions = Regions.ToFrozenDictionary(region => region.Id);
         _constellations = Constellations.ToFrozenDictionary(constellation => constellation.Id);
         _systems = Systems.ToFrozenDictionary(system => system.Id);
         _factions = Factions.ToFrozenDictionary(faction => faction.Id);
         _stargates = Stargates.ToLookup(gate => gate.System);
+        _stations = Stations.ToLookup(station => station.System);
         CheckReferences();
     }
 
@@ -116,6 +156,8 @@ public sealed class MapData
     public ImmutableArray<Stargate> Stargates { get; }
 
     public ImmutableArray<Faction> Factions { get; }
+
+    public ImmutableArray<NpcStation> Stations { get; }
 
     public Region this[RegionId id] => _regions[id];
 
@@ -136,6 +178,9 @@ public sealed class MapData
     public Faction? Find(FactionId id) => _factions.GetValueOrDefault(id);
 
     public IEnumerable<Stargate> StargatesIn(SystemId id) => _stargates[id];
+
+    /// <summary>The stations of a system from the star outwards.</summary>
+    public IEnumerable<NpcStation> StationsIn(SystemId id) => _stations[id].OrderBy(station => station.Planet).ThenBy(station => station.Moon).ThenBy(station => station.Id);
 
     private void CheckReferences()
     {
@@ -159,6 +204,11 @@ public sealed class MapData
         foreach (var gate in Stargates)
         {
             Require(_systems.ContainsKey(gate.System) && _systems.ContainsKey(gate.Destination), $"A stargate from {gate.System} to {gate.Destination} is in or leads to an unknown system.");
+        }
+
+        foreach (var station in Stations)
+        {
+            Require(_systems.ContainsKey(station.System), $"Station {station.Id} is in unknown system {station.System}.");
         }
 
         foreach (var point in PointsOfInterest)
