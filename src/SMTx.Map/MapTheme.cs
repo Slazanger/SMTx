@@ -26,7 +26,7 @@ public sealed record MapTheme
 
     public static MapTheme Light { get; } = new()
     {
-        Background = new(0xFFF4F5F7),
+        Background = new(0xFFEBEDF0),
         SystemName = new(0xFF1B232D),
         ConstellationName = new(0xFF4A5C73),
         RegionName = new(0xFF10161D),
@@ -52,7 +52,7 @@ public sealed record MapTheme
         Hover = new(0xFF5C6B7C),
     };
 
-    public SKColor Background { get; init; } = new(0xFF0E1116);
+    public SKColor Background { get; init; } = new(0xFF14181E);
 
     public SKColor SystemName { get; init; } = new(0xFFDDE3EA);
 
