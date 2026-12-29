@@ -964,7 +964,7 @@
     <value>Pods too</value>
   </data>
   <data name="KillMinutes" xml:space="preserve">
-    <value>Minutes a kill counts</value>
+    <value>Show Kills on Map for (Minutes)</value>
   </data>
   <data name="NoCampaigns" xml:space="preserve">
     <value>There are no fights over sovereignty right now</value>

@@ -3,7 +3,7 @@ SMTx is a live map and intel companion for EVE Online, for Windows, Linux and An
 **This is a beta.** It was tested mostly on Windows, and the Android app only on an emulator. Please read [what is not certain yet](https://github.com/Slazanger/SMTx/blob/main/docs/installing.md#known-limits) and
 [report problems](https://github.com/Slazanger/SMTx/issues/new/choose).
 
-**Windows will warn you**, because these files are not signed yet. The [install guide](https://github.com/Slazanger/SMTx/blob/main/docs/installing.md) says what to click, and how to check that your download is the right one.
+**Windows will warn you**, because these files are not signed yet. The [install guide](https://github.com/Slazanger/SMTx/blob/main/docs/installing.md)
 
 | System | Download |
 |---|---|
@@ -13,12 +13,14 @@ SMTx is a live map and intel companion for EVE Online, for Windows, Linux and An
 
 **v0.0.1-beta.5**
 
-- Improvement: kills, gangs, camps, flags and signs on the map no longer cover the name of their own system.
-- Improvement: the value of each system on the map stands in a bigger circle, or in a square if the system has NPC stations.
-- Improvement: close up, systems without NPC stations are rounder, and the number of stations is gone from the map. The system panel lists them.
-- New: the system panel lists the NPC stations by name, with their services.
+- Improvement: kills, gangs, camps etc shouldnt overlap the system names.
+- Improvement: larger system icons; better readbility for systems with NPC Stations
+- New: the system panel lists the NPC stations by name with their services.
+- Changed: the default theme is Ash now, in place of Graphite. 
+- Changed: adjusted the background of the map .
 - Fixed: changing the theme could freeze the web version.
-- Fixed: the longest names reached over the edge of their system close up.
+- Fixed: the map did not always keep the colour scheme you picked.
+- Fixed: the longest system names overlap system edges.
 
 **v0.0.1-beta.4**
 
