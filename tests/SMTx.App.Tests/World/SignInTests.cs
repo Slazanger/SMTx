@@ -1,6 +1,7 @@
 using System.Net.Sockets;
 using System.Text;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
@@ -307,6 +308,7 @@ public sealed class SignInTests
              {"jump_clone_id":3,"name":"","location_id":1000000000002,"location_type":"structure","implants":[]}]}
             """);
         _web.Put("/characters/90000001/implants", "[9941,9899]");
+        _web.Put("/types/9899/icon?size=64", _ => new(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent([1, 2, 3]) });
         _web.Put("/universe/structures/1000000000001", """{"name":"Tama - Example Fortizar","owner_id":98000001,"solar_system_id":30002813}""");
         _web.Put("/universe/structures/1000000000002", """{"error":"Forbidden"}""", System.Net.HttpStatusCode.Forbidden);
     }
@@ -326,23 +328,24 @@ public sealed class SignInTests
         Assert.Equal((true, null), (page.HasClones, page.ClonesMissing));
         Assert.Equal(new CloneItem(Station, null, null, FakeNewEden.Jita), page.Home);
         Assert.Contains(page.Facts, fact => fact.Label == Strings.HomeStation && fact.Value == Station);
-        string[] implants = page.ImplantsNow!.Split('\n');
-        Assert.Equal(2, implants.Length);
-        Assert.StartsWith("Slot 1: Ocular Filter", implants[0], StringComparison.Ordinal);
+        Assert.Equal(["Slot 1: Ocular Filter - Basic", "Slot 2: Memory Augmentation - Basic"], page.ImplantsNow!.Items.Select(implant => implant.Text));
+        Assert.Equal([1, 2, 3], page.ImplantsNow.Items[0].Picture);
+        Assert.Null(page.ImplantsNow.Items[1].Picture); // the server has none
         Assert.Equal([Strings.StructureUnnamed, "Tama - Example Fortizar", "Travel"], page.JumpClones.Select(clone => clone.Title));
         Assert.Equal([null, FakeNewEden.Tama, FakeNewEden.Jita], page.JumpClones.Select(clone => clone.System));
-        Assert.Equal((Station, Strings.ImplantsNone), (page.JumpClones[2].Place, page.JumpClones[2].Implants));
-        Assert.EndsWith($"\n{Strings.UnknownName}", page.JumpClones[1].Implants, StringComparison.Ordinal); // newer than the app
+        Assert.Equal((Station, true), (page.JumpClones[2].Place, page.JumpClones[2].Implants!.IsEmpty));
+        Assert.EndsWith($"\n{Strings.UnknownName}", page.JumpClones[1].Implants!.Names, StringComparison.Ordinal); // newer than the app
         Assert.NotNull(page.LastCloneJump);
         page.ShowSystemCommand.Execute(FakeNewEden.Tama);
         Assert.Equal(FakeNewEden.Tama, app.Navigation.Selected);
 
         // The same list while nothing changed. Structures are not asked for each time, also not those that refuse.
-        var before = page.JumpClones;
+        var (before, implants) = (page.JumpClones, page.ImplantsNow);
         app.Time.Advance(400);
         Assert.True(_web.Count("/characters/90000001/clones") >= 3);
         Assert.Equal(2, _web.Count("/universe/structures/"));
         Assert.True(before == page.JumpClones);
+        Assert.Same(implants, page.ImplantsNow);
 
         app.Shell.Characters.Close();
         int asked = _web.Count("/clones");
@@ -397,6 +400,15 @@ public sealed class SignInTests
         // One for the home station and two for clones: the third is somewhere unknown.
         var places = view.GetVisualDescendants().OfType<Button>().Where(button => button.Command == app.Shell.Characters.SelectedCharacter!.ShowSystemCommand && button.IsEffectivelyVisible).ToList();
         Assert.Equal([FakeNewEden.Jita, FakeNewEden.Tama, FakeNewEden.Jita], places.Select(button => button.CommandParameter));
+
+        // The icons say their names, and the arrow shows them all, for whoever has no mouse.
+        var part = view.FindControl<ContentControl>("ImplantPart")!;
+        Assert.Equal(["Slot 1: Ocular Filter - Basic", "Slot 2: Memory Augmentation - Basic"], part.GetVisualDescendants().OfType<Border>().Select(ToolTip.GetTip).OfType<string>());
+        var names = part.GetVisualDescendants().OfType<SelectableTextBlock>().Single();
+        Assert.False(names.IsEffectivelyVisible);
+        part.GetVisualDescendants().OfType<ToggleButton>().Single().IsChecked = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(names.IsEffectivelyVisible);
         window.Close();
     }
 

@@ -25,6 +25,34 @@
           </WrapPanel>
         </DockPanel>
       </DataTemplate>
+      <!-- As in the game: icons that say their name, and an arrow for all names, which also works without a mouse. -->
+      <DataTemplate x:Key="Implants" x:DataType="chars:ImplantSet">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="secondary" Text="{x:Static res:Strings.ImplantsNone}" TextWrapping="Wrap" IsVisible="{Binding IsEmpty}" />
+          <DockPanel IsVisible="{Binding !IsEmpty}" HorizontalSpacing="4" HorizontalAlignment="Left">
+            <ToggleButton Name="NamesButton" DockPanel.Dock="Right" Classes="tool in-row" VerticalAlignment="Center" ToolTip.Tip="{x:Static res:Strings.TabDetails}" AutomationProperties.Name="{x:Static res:Strings.TabDetails}">
+              <Panel>
+                <PathIcon Data="{Binding Source={x:Static panels:Icons.Expand}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding !#NamesButton.IsChecked}" />
+                <PathIcon Data="{Binding Source={x:Static panels:Icons.Collapse}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding #NamesButton.IsChecked}" />
+              </Panel>
+            </ToggleButton>
+            <ItemsControl ItemsSource="{Binding Items}">
+              <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="4" LineSpacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="chars:ImplantItem">
+                  <Border Width="32" Height="32" CornerRadius="4" ClipToBounds="True" Background="{DynamicResource ElevatedSurface}" ToolTip.Tip="{Binding Text}" AutomationProperties.Name="{Binding Text}">
+                    <Panel>
+                      <TextBlock Classes="secondary small" Text="{Binding Slot}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="{Binding Picture, Converter={x:Static ObjectConverters.IsNull}}" />
+                      <Image Source="{Binding Picture, Converter={x:Static app:Converters.Image}}" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                    </Panel>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </DockPanel>
+          <SelectableTextBlock Text="{Binding Names}" TextWrapping="Wrap" IsVisible="{Binding #NamesButton.IsChecked}" />
+        </StackPanel>
+      </DataTemplate>
       <DataTemplate x:Key="Clone" x:DataType="chars:CloneItem">
         <Border Padding="12,6" BorderBrush="{DynamicResource PanelBackground}" BorderThickness="0,0,0,1">
           <DockPanel HorizontalSpacing="6">
@@ -36,7 +64,7 @@
             <StackPanel Spacing="2">
               <SelectableTextBlock Text="{Binding Title}" TextWrapping="Wrap" />
               <TextBlock Classes="secondary small" Text="{Binding Place}" TextWrapping="Wrap" IsVisible="{Binding Place, Converter={x:Static ObjectConverters.IsNotNull}}" />
-              <SelectableTextBlock Text="{Binding Implants}" TextWrapping="Wrap" IsVisible="{Binding Implants, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <ContentControl HorizontalContentAlignment="Stretch" Content="{Binding Implants}" ContentTemplate="{StaticResource Implants}" IsVisible="{Binding Implants, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
           </DockPanel>
         </Border>
@@ -366,7 +394,7 @@
             <Border Classes="section">
               <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.ImplantsNow}" TextTrimming="CharacterEllipsis" />
             </Border>
-            <SelectableTextBlock Name="ImplantText" Margin="12,6" Text="{Binding ImplantsNow}" TextWrapping="Wrap" />
+            <ContentControl Name="ImplantPart" Margin="12,6" HorizontalContentAlignment="Stretch" Content="{Binding ImplantsNow}" ContentTemplate="{StaticResource Implants}" />
             <Border Classes="section">
               <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding JumpClonesText}" TextTrimming="CharacterEllipsis" />
             </Border>

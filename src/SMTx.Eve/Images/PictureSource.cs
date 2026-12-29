@@ -7,10 +7,10 @@ using SMTx.Eve.Web;
 
 namespace SMTx.Eve.Images;
 
-/// <summary>Portraits and logos from EVE's image server, one request at a time. Keeps them until the app closes. Safe for several threads; its event comes from any.</summary>
+/// <summary>Portraits, logos and icons from EVE's image server, one request at a time. Keeps them until the app closes. Safe for several threads; its event comes from any.</summary>
 public sealed class PictureSource(WebSender web, TimeProvider time) : IDisposable
 {
-    private const int PortraitSize = 128, LogoSize = 64, BetweenNews = 10;
+    private const int PortraitSize = 128, LogoSize = 64, IconSize = 64, BetweenNews = 10;
     private static readonly TimeSpan Retry = TimeSpan.FromMinutes(10);
 
     private readonly ConcurrentDictionary<string, byte[]> _known = [];
@@ -29,6 +29,8 @@ public sealed class PictureSource(WebSender web, TimeProvider time) : IDisposabl
 
     /// <summary>The server has the logos of factions between those of corporations.</summary>
     public byte[]? FindLogo(FactionId faction) => Find($"corporations/{faction}/logo?size={LogoSize}");
+
+    public byte[]? FindIcon(ImplantId implant) => Find($"types/{implant.Value}/icon?size={IconSize}");
 
     public void Dispose() => _closing.Cancel();
 

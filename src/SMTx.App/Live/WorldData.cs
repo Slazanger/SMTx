@@ -233,6 +233,9 @@ public sealed class WorldData : IDisposable
     /// <summary>The logo of an alliance as an image file, or null while there is none.</summary>
     public byte[]? LogoOf(AllianceId alliance) => _pictures?.FindLogo(alliance);
 
+    /// <summary>The icon of an implant as an image file, or null while there is none.</summary>
+    public byte[]? IconOf(ImplantId implant) => _pictures?.FindIcon(implant);
+
     public byte[]? LogoOf(FactionId faction) => _pictures?.FindLogo(faction);
 
     /// <summary>The colour that an owner has everywhere: that of the logo for an alliance. Without an owner it is transparent.</summary>
