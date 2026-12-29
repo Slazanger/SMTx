@@ -96,7 +96,7 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
     private IEnumerable<LensValue> ValuesOf(LensKind kind) => kind switch
     {
         LensKind.Intel => situation.HasKills
-            ? situation.Kills.Systems.Select(system => Count(kind, system.Key, system.Value.All, 20, Strings.Format(Strings.ShipsAndPods, system.Value.Ships, system.Value.Pods)))
+            ? situation.Kills.Systems.Select(system => Count(kind, system.Key, system.Value.All, 20, KillsOf(system.Value.All)))
             : Active(system => system.ShipKills + system.PodKills).Select(system => Count(kind, system.Id, system.Count, 20, Losses(system.Id))),
         LensKind.Ratting => Active(system => system.NpcKills).Select(system => Count(kind, system.Id, system.Count, 1500, ChangeOf(system.Id))),
         LensKind.Travel => Active(system => system.Jumps).Select(system => Count(kind, system.Id, system.Count, 3000, Losses(system.Id))),
@@ -137,7 +137,10 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
 
     private string? ChangeOf(SystemId system) => world.NpcChange?.GetValueOrDefault(system) is { } change and not 0 ? Strings.Format(Strings.ChangeShort, WorldText.Signed(change)) : null;
 
-    private string? Losses(SystemId system) => world.Activity?[system] is { } activity && activity.ShipKills + activity.PodKills > 0 ? Strings.Format(Strings.ShipsAndPods, activity.ShipKills, activity.PodKills) : null;
+    private string? Losses(SystemId system) => world.Activity?[system] is { } activity && activity.ShipKills + activity.PodKills > 0 ? KillsOf(activity.ShipKills + activity.PodKills) : null;
+
+    /// <summary>Ships and pods together, because a card on the map has no room for both. The details tell them apart.</summary>
+    private static string KillsOf(int count) => Strings.Format(Strings.KillsShort, WorldText.Short(count));
 
     private string? OwnerAndTimer(SystemClaim claim)
     {

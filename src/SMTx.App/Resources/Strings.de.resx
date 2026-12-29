@@ -909,6 +909,9 @@
   <data name="ShipsAndPods" xml:space="preserve">
     <value>Schiffe verloren: {0}, Kapseln: {1}</value>
   </data>
+  <data name="KillsShort" xml:space="preserve">
+    <value>Abschüsse: {0}</value>
+  </data>
   <data name="ChangeShort" xml:space="preserve">
     <value>{0} in einer Stunde</value>
   </data>

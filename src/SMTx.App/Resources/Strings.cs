@@ -670,6 +670,8 @@ public static class Strings
 
     public static string ShipsAndPods => Get();
 
+    public static string KillsShort => Get();
+
     public static string ChangeShort => Get();
 
     public static string SuppressionShort => Get();

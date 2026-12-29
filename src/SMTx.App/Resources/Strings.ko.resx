@@ -909,6 +909,9 @@
   <data name="ShipsAndPods" xml:space="preserve">
     <value>함선 {0}, 캡슐 {1}</value>
   </data>
+  <data name="KillsShort" xml:space="preserve">
+    <value>킬 {0}</value>
+  </data>
   <data name="ChangeShort" xml:space="preserve">
     <value>1시간에 {0}</value>
   </data>

@@ -20,7 +20,7 @@ public sealed class LensTests
 
     [Theory]
     [InlineData(LensKind.Ratting, 30004759, "1.5k", null)]
-    [InlineData(LensKind.Travel, 30000142, "2.0k", "Ships lost: 12, pods: 3")]
+    [InlineData(LensKind.Travel, 30000142, "2.0k", "Kills: 15")]
     [InlineData(LensKind.Travel, 30000144, "12k", null)]
     [InlineData(LensKind.Sovereignty, 30004759, "5.8", "EXMPL · 18:20")]
     [InlineData(LensKind.War, 30002813, "45", "Rearguard")]
