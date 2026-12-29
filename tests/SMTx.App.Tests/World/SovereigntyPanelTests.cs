@@ -294,6 +294,14 @@ public sealed class SovereigntyPanelTests
         owner.Highlight.Execute(null);
         Assert.Equal((null, null), (panel.SelectedOwner, app.Maps.HighlightedOwner));
 
+        // Somebody who was chosen in the key of a map stays when the panel closes.
+        panel.SelectedOwner = owner;
+        app.Maps.HighlightOwner(99000001);
+        Assert.Null(panel.SelectedOwner);
+        panel.Appear(false);
+        panel.Appear(true);
+        Assert.Equal(99000001, app.Maps.HighlightedOwner);
+
         panel.SelectedOwner = owner;
         Zoom(app, app.Maps.Data.Find(FakeNewEden.Jita)!.Region);
         app.Time.Advance(2);

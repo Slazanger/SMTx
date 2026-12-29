@@ -177,7 +177,7 @@
         </maps:MapControl.ContextFlyout>
       </maps:MapControl>
       <!-- Whose the colours under the systems are -->
-      <Border Name="OwnerKey" IsVisible="{Binding Owners.HasItems}" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8" Width="240" MaxHeight="320" CornerRadius="4" ClipToBounds="True"
+      <Border Name="OwnerKey" IsVisible="{Binding Owners.HasItems}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8" Width="240" MaxHeight="320" CornerRadius="4" ClipToBounds="True"
               Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource DefaultBorder}" BorderThickness="1">
         <DockPanel>
           <ToggleButton Name="OwnerKeyButton" DockPanel.Dock="Top" Classes="section" IsChecked="{Binding IsKeyOpen}">
@@ -186,7 +186,7 @@
                 <PathIcon Data="{Binding Source={x:Static panels:Icons.Collapse}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding IsKeyOpen}" />
                 <PathIcon Data="{Binding Source={x:Static panels:Icons.Expand}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding !IsKeyOpen}" />
               </Panel>
-              <TextBlock DockPanel.Dock="Right" Text="{Binding Owners.Items.Count}" />
+              <TextBlock DockPanel.Dock="Right" Text="{Binding Owners.InView}" />
               <TextBlock Text="{x:Static res:Strings.OwnersInView}" TextTrimming="CharacterEllipsis" />
             </DockPanel>
           </ToggleButton>
@@ -195,12 +195,14 @@
               <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="world:OwnerKeyItem">
-                  <DockPanel HorizontalSpacing="8" Margin="8,2,14,2" Background="Transparent" ToolTip.Tip="{Binding Summary}">
+                  <Button Classes="row" Classes.selected="{Binding IsHighlighted}" MinHeight="0" BorderThickness="0" Padding="8,2,14,2" Command="{Binding Highlight}" ToolTip.Tip="{Binding Summary}" AutomationProperties.Name="{Binding Summary}">
+                  <DockPanel HorizontalSpacing="8">
                     <Border DockPanel.Dock="Left" Width="14" Height="14" CornerRadius="3" VerticalAlignment="Center" Background="{Binding Colour, Converter={x:Static app:Converters.Brush}}" />
                     <Image DockPanel.Dock="Left" Width="20" Height="20" Source="{Binding Logo, Converter={x:Static app:Converters.Image}}" RenderOptions.BitmapInterpolationMode="HighQuality" />
                     <TextBlock DockPanel.Dock="Right" Classes="secondary small" VerticalAlignment="Center" Text="{Binding Count}" />
                     <TextBlock Classes="small" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
                   </DockPanel>
+                  </Button>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>

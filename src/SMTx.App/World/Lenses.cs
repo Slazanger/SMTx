@@ -168,7 +168,7 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
         var now = situation.Moment;
         return kind switch
         {
-            GroundKind.Owner => Owned().Select(claim => new GroundMark(claim.System, world.ColourOf(claim).WithAlpha(OwnerAlpha(claim.Owner!.Value)))),
+            GroundKind.Owner => Owned().Select(claim => new GroundMark(claim.System, world.ColourOf(claim).WithAlpha(OwnerAlpha(claim.Owner!.Value)), claim.Owner == maps.HighlightedOwner)),
             GroundKind.Standings => Judged().Select(judged => (judged.Claim.System, Level: Standings.LevelOf(judged.Standing)))
                 .Select(claim => new GroundMark(claim.System, LensColours.OfStanding(claim.Level - StandingLevel.Neutral).WithAlpha(claim.Level is StandingLevel.Terrible or StandingLevel.Excellent ? Strong : Weak))),
             // The first one counts where several are about one system: a fight, then a timer, then the constellation of a fight, and those of later days last.

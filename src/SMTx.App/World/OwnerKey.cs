@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using SkiaSharp;
 using SMTx.App.Live;
 using SMTx.App.Maps;
@@ -9,8 +10,11 @@ using SMTx.Map;
 namespace SMTx.App.World;
 
 /// <summary>One owner in the key of a map. It stays the same while the map moves, so that its row is not made again.</summary>
-public sealed partial class OwnerKeyItem(long id) : ObservableObject
+public sealed partial class OwnerKeyItem(long id, IRelayCommand highlight) : ObservableObject
 {
+    /// <summary>Lets them stand out on the map, or ends that.</summary>
+    public IRelayCommand Highlight { get; } = highlight;
+
     /// <summary>The alliance or faction.</summary>
     public long Id { get; } = id;
 
@@ -30,10 +34,14 @@ public sealed partial class OwnerKeyItem(long id) : ObservableObject
     [NotifyPropertyChangedFor(nameof(Summary))]
     public partial int Count { get; set; }
 
+    /// <summary>They stand out on the map.</summary>
+    [ObservableProperty]
+    public partial bool IsHighlighted { get; set; }
+
     public string Summary => $"{Name}\n{Strings.Format(Strings.SystemCount, Count)}";
 }
 
-/// <summary>Says whose the colours on a map are: everybody who holds a system that is in view, those with the most first.</summary>
+/// <summary>Says whose the colours on a map are: everybody who holds a system that is in view, those with the most first. Whoever stands out stays in it, so that this can be ended.</summary>
 public sealed partial class OwnerKey(MapNavigator navigator, Lenses lenses, MapWorkspace maps, WorldData world) : ObservableObject
 {
     private readonly Dictionary<long, OwnerKeyItem> _made = [];
@@ -44,6 +52,10 @@ public sealed partial class OwnerKey(MapNavigator navigator, Lenses lenses, MapW
     public partial IReadOnlyList<OwnerKeyItem> Items { get; private set; } = [];
 
     public bool HasItems => Items.Count > 0;
+
+    /// <summary>How many owners have a system in view.</summary>
+    [ObservableProperty]
+    public partial int InView { get; private set; }
 
     /// <summary>The map may look at another place. Costs next to nothing if it does not.</summary>
     public void Follow()
@@ -60,21 +72,30 @@ public sealed partial class OwnerKey(MapNavigator navigator, Lenses lenses, MapW
     {
         _seen = Now;
         var items = new List<OwnerKeyItem>();
-        foreach (var here in lenses.Owned().Where(claim => navigator.Shows(claim.System)).GroupBy(claim => claim.Owner!.Value))
+        foreach (var here in lenses.Owned().GroupBy(claim => claim.Owner!.Value))
         {
+            int count = here.Count(claim => navigator.Shows(claim.System));
+            bool isHighlighted = here.Key == maps.HighlightedOwner;
+            if (count == 0 && !isHighlighted)
+            {
+                continue;
+            }
+
             var claim = here.First();
             if (!_made.TryGetValue(here.Key, out var item))
             {
-                _made.Add(here.Key, item = new OwnerKeyItem(here.Key));
+                _made.Add(here.Key, item = new OwnerKeyItem(here.Key, new RelayCommand(() => maps.HighlightOwner(here.Key == maps.HighlightedOwner ? null : here.Key))));
             }
 
             item.Colour = world.ColourOf(claim);
             item.Logo = claim.Alliance is { } alliance ? world.LogoOf(alliance) : world.LogoOf(claim.Faction!.Value);
             item.Name = WorldText.Owner(claim, maps, world) ?? Strings.UnknownName;
-            item.Count = here.Count();
+            item.Count = count;
+            item.IsHighlighted = isHighlighted;
             items.Add(item);
         }
 
+        InView = items.Count(item => item.Count > 0);
         List<OwnerKeyItem> sorted = [.. items.OrderByDescending(item => item.Count).ThenBy(item => item.Name, StringComparer.Create(Strings.Culture, ignoreCase: true)).ThenBy(item => item.Id)];
         if (!sorted.SequenceEqual(Items))
         {
@@ -83,7 +104,7 @@ public sealed partial class OwnerKey(MapNavigator navigator, Lenses lenses, MapW
     }
 
     /// <summary>The map says nothing about owners, or nobody sees it.</summary>
-    public void Clear() => (_seen, Items) = (null, []);
+    public void Clear() => (_seen, Items, InView) = (null, [], 0);
 
     private (MapCamera, SKSize, MapGeometry, ImmutableArray<GroundMark>) Now => (navigator.Camera, navigator.View, navigator.Geometry, navigator.Lens.Ground);
 }

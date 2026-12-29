@@ -64,7 +64,8 @@ public enum GroundKind
 public readonly record struct LensValue(SystemId System, string Text, SKColor Colour, string? Extra = null);
 
 /// <param name="Colour">With its strength in the alpha.</param>
-public readonly record struct GroundMark(SystemId System, SKColor Colour);
+/// <param name="IsOutlined">A bright line goes around all of these together.</param>
+public readonly record struct GroundMark(SystemId System, SKColor Colour, bool IsOutlined = false);
 
 public readonly record struct ConstellationTotal(ConstellationId Constellation, string Text);
 

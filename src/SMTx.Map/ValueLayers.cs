@@ -4,15 +4,16 @@ namespace SMTx.Map;
 
 /// <summary>
 /// The ground under systems, in the colour of whoever holds them or of what goes on there. In the schematic layout it fills the area of each system, with a line where
-/// the colour changes. Elsewhere, and over a game that has to stay visible, it is a patch around each system, and neighbours of one colour join.
+/// the colour changes. Elsewhere, and over a game that has to stay visible, it is a patch around each system, and neighbours of one colour join. Whoever is highlighted
+/// has a bright outline as well.
 /// </summary>
 internal sealed class GroundLayer : MapLayer
 {
-    private const float Reach = 11, ReachOfDot = 5;
+    private const float Reach = 11, ReachOfDot = 5, Rim = 2.5f;
     private const byte EdgeStrength = 150;
     private AreaMesh? _areas;
-    private LineMesh? _edges, _gates;
-    private SpriteMesh? _places;
+    private LineMesh? _edges, _outline, _gates, _rimGates;
+    private SpriteMesh? _places, _rimPlaces;
     private float _scale;
     private bool _edgesShown;
 
@@ -39,8 +40,34 @@ internal sealed class GroundLayer : MapLayer
         return ([.. colours.Select(pair => (geometry.Areas[pair.Key], pair.Value))], [.. edges]);
     }
 
+    /// <summary>The line around the areas that are highlighted, seen from inside, so that it is there at the edge of the map too.</summary>
+    public static Line[] Outline(MapGeometry geometry, MapTheme theme, LensView lens)
+    {
+        var colours = ColoursOf(geometry, Outlined(lens));
+        return
+        [
+            .. colours.SelectMany(place => geometry.Areas[place.Key] is var corners
+                ? corners.Select((corner, k) => (corner.Beyond, Line: new Line(corner.Place, corners[(k + 1) % corners.Length].Place, Bright(place.Value, theme), Rim)))
+                    .Where(edge => !colours.ContainsKey(edge.Beyond)).Select(edge => edge.Line)
+                : []),
+        ];
+    }
+
+    /// <summary>What is behind the patches that are highlighted, and looks out on all sides.</summary>
+    public static (Line[] Gates, Sprite[] Places) Rims(MapGeometry geometry, MapTheme theme, SpriteAtlas atlas, LensView lens)
+    {
+        var outlined = Outlined(lens);
+        return Items(geometry, atlas, outlined with { Ground = [.. outlined.Ground.Select(mark => mark with { Colour = Bright(mark.Colour, theme) })] }, Rim);
+    }
+
+    private static LensView Outlined(LensView lens) => lens with { Ground = [.. lens.Ground.Where(mark => mark.IsOutlined)] };
+
+    /// <summary>Still a little of the own colour, and easy to see on the background of the scheme.</summary>
+    private static SKColor Bright(SKColor colour, MapTheme theme) => MapTheme.Mix(colour, theme.Selection, 0.65f);
+
     /// <summary>The ground as patches around the systems.</summary>
-    public static (Line[] Gates, Sprite[] Places) Items(MapGeometry geometry, SpriteAtlas atlas, LensView lens)
+    /// <param name="more">How much larger than usual they are.</param>
+    public static (Line[] Gates, Sprite[] Places) Items(MapGeometry geometry, SpriteAtlas atlas, LensView lens, float more = 0)
     {
         if (lens.Ground.IsEmpty)
         {
@@ -50,11 +77,11 @@ internal sealed class GroundLayer : MapLayer
         var colours = ColoursOf(geometry, lens);
         var layout = geometry.Layout;
         var gates = geometry.Scene.Gates.Where(gate => colours.TryGetValue(gate.A, out var a) && colours.TryGetValue(gate.B, out var b) && a == b && !geometry.IsFar(gate))
-            .Select(gate => new Line(layout.Points[gate.A], layout.Points[gate.B], colours[gate.A], Reach));
+            .Select(gate => new Line(layout.Points[gate.A], layout.Points[gate.B], colours[gate.A], Reach + more));
         var places = colours.SelectMany(place => geometry.Bodies(place.Key).Select(body =>
         {
             var box = body.Box;
-            float reach = body.From > 0 ? Reach : ReachOfDot;
+            float reach = (body.From > 0 ? Reach : ReachOfDot) + more;
             box.Inflate(reach, reach);
             return new Sprite(layout.Points[place.Key], box, atlas.Shape(SpriteAtlas.Shapes.Ground), place.Value, body.From, body.Until);
         }));
@@ -69,23 +96,33 @@ internal sealed class GroundLayer : MapLayer
             _edges?.Draw(canvas, plain);
         }
 
+        _outline?.Draw(canvas, plain);
+        _rimGates?.Draw(canvas, plain);
+        _rimPlaces?.Draw(canvas, atlas);
         _gates?.Draw(canvas, plain);
         _places?.Draw(canvas, atlas);
     }
 
-    protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Lens.Ground != now.Lens.Ground || before.IsSeeThrough != now.IsSeeThrough;
+    protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Lens.Ground != now.Lens.Ground || before.IsSeeThrough != now.IsSeeThrough
+        || (before.Theme != now.Theme && now.Lens.Ground.Any(mark => mark.IsOutlined));
 
     protected override void MakeItems(MapFrame frame, SpriteAtlas atlas)
     {
         if (frame.Geometry.Areas.Length > 0 && !frame.IsSeeThrough)
         {
             var (areas, edges) = Filled(frame.Geometry, frame.Lens);
-            (_areas, _edges) = (new AreaMesh(areas), new LineMesh(edges));
+            (_areas, _edges, _outline) = (new AreaMesh(areas), new LineMesh(edges), new LineMesh(Outline(frame.Geometry, frame.Theme, frame.Lens)));
             return;
         }
 
         var (gates, places) = Items(frame.Geometry, atlas, frame.Lens);
         (_gates, _places) = (new LineMesh(gates), new SpriteMesh(places));
+        if (!frame.IsSeeThrough)
+        {
+            // It covers what is below, so never over a game.
+            var (rimGates, rimPlaces) = Rims(frame.Geometry, frame.Theme, atlas, frame.Lens);
+            (_rimGates, _rimPlaces) = (new LineMesh(rimGates), new SpriteMesh(rimPlaces));
+        }
     }
 
     protected override void Build(MapFrame frame, bool snap)
@@ -98,10 +135,15 @@ internal sealed class GroundLayer : MapLayer
             _edges?.Build(frame.Camera.Scale, frame.PixelScale);
         }
 
-        _gates?.Build(frame.Camera.Scale, frame.PixelScale, growth: frame.Geometry.DotGrowth(frame.Camera.Scale));
+        // Also on the whole map: there it is what makes the owner easy to find.
+        _outline?.Build(frame.Camera.Scale, frame.PixelScale);
+        float growth = frame.Geometry.DotGrowth(frame.Camera.Scale);
+        _gates?.Build(frame.Camera.Scale, frame.PixelScale, growth: growth);
+        _rimGates?.Build(frame.Camera.Scale, frame.PixelScale, growth: growth);
 
         // Smaller together with the dots. Otherwise neighbours cover each other far away, and the ground is no longer muted.
-        _places?.Build(frame.Camera.Scale, frame.PixelScale, snap: false, resting: snap, frame.Geometry.DotGrowth(frame.Camera.Scale));
+        _places?.Build(frame.Camera.Scale, frame.PixelScale, snap: false, resting: snap, growth);
+        _rimPlaces?.Build(frame.Camera.Scale, frame.PixelScale, snap: false, resting: snap, growth);
     }
 
     protected override void DisposeMeshes()
@@ -110,7 +152,10 @@ internal sealed class GroundLayer : MapLayer
         _edges?.Dispose();
         _gates?.Dispose();
         _places?.Dispose();
-        (_areas, _edges, _gates, _places) = (null, null, null, null);
+        _outline?.Dispose();
+        _rimGates?.Dispose();
+        _rimPlaces?.Dispose();
+        (_areas, _edges, _outline, _gates, _places, _rimGates, _rimPlaces) = (null, null, null, null, null, null, null);
     }
 
     private static Dictionary<int, SKColor> ColoursOf(MapGeometry geometry, LensView lens)

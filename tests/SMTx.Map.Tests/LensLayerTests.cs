@@ -91,6 +91,24 @@ public sealed class LensLayerTests : IDisposable
         static LensView Of(params (SystemId System, SKColor Colour)[] marks) => LensView.Security with { Ground = [.. marks.Select(mark => new GroundMark(mark.System, mark.Colour))] };
     }
 
+    [Fact]
+    public void One_line_goes_around_all_areas_that_are_highlighted()
+    {
+        int jita = Shared.Scene.IndexOf(Jita);
+        var next = Shared.Scene.Systems[_geometry.Areas[jita].First(corner => corner.Beyond >= 0).Beyond].Id;
+        Assert.Empty(Around(new(Jita, Colour), new(next, Colour)));
+
+        int one = Around(new(Jita, Colour, true), new(next, Colour)).Length, other = Around(new GroundMark(next, Colour, true)).Length;
+        Assert.Equal(_geometry.Areas[jita].Length, one);
+        Assert.Equal(one + other - 2, Around(new(Jita, Colour, true), new(next, Colour, true)).Length);
+
+        var (_, rims) = GroundLayer.Rims(_geometry, MapTheme.Dark, _atlas, LensView.Security with { Ground = [new(Jita, Colour, true), new(Perimeter, Colour)] });
+        Assert.All(rims, rim => Assert.Equal(_geometry.Layout.Points[jita], rim.Place));
+        Assert.Equal(3, rims.Length);
+
+        Line[] Around(params GroundMark[] marks) => GroundLayer.Outline(_geometry, MapTheme.Dark, LensView.Security with { Ground = [.. marks] });
+    }
+
     [Theory]
     [InlineData(LayoutKind.Schematic, false, true)]
     [InlineData(LayoutKind.Schematic, true, false)]

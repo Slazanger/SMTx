@@ -1,6 +1,9 @@
 using System.Net;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
+using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SkiaSharp;
@@ -130,6 +133,45 @@ public sealed class OwnerKeyTests
         Assert.False(map.Owners.HasItems);
         map.Navigator.ZoomBy(2, new(400, 300));
         Assert.False(map.Owners.HasItems);
+    }
+
+    [AvaloniaFact]
+    public void A_click_on_a_row_lets_the_owner_stand_out_until_the_next_one()
+    {
+        var app = new TestApp(web: _web);
+        var map = Show(app);
+        var window = new Window { Width = 900, Height = 600, Content = new MapView { DataContext = map } };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var key = window.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "OwnerKey");
+        Assert.Equal(new Point(8, 8), key.Bounds.Position);
+
+        var item = map.Owners.Items.Single(owner => owner.Id == 99000001);
+        var row = key.GetVisualDescendants().OfType<Button>().Single(button => button.DataContext == item);
+        var middle = row.TranslatePoint(new(row.Bounds.Width / 2, row.Bounds.Height / 2), window)!.Value;
+        Click();
+        Assert.Equal((99000001L, true, true), (app.Maps.HighlightedOwner, item.IsHighlighted, row.Classes.Contains("selected")));
+        Assert.Equal([FakeNewEden.Claimed], map.Navigator.Lens.Ground.Where(mark => mark.IsOutlined).Select(mark => mark.System));
+
+        // Out of view it stays in the key, or nobody could end it.
+        int all = map.Owners.InView;
+        map.Navigator.ShowRegion(app.Maps.Data[FakeNewEden.Jita].Region, animate: false);
+        Assert.Equal((0, 1, 2), (item.Count, map.Owners.InView, map.Owners.Items.Count));
+        map.Navigator.ShowAll(animate: false);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(all, map.Owners.InView);
+
+        item.Highlight.Execute(null);
+        Assert.Equal((null, false), (app.Maps.HighlightedOwner, item.IsHighlighted));
+        Assert.DoesNotContain(map.Navigator.Lens.Ground, mark => mark.IsOutlined);
+        window.Close();
+
+        void Click()
+        {
+            window.MouseDown(middle, MouseButton.Left);
+            window.MouseUp(middle, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
     }
 
     [AvaloniaFact]

@@ -73,14 +73,25 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
         world.Changed += OnWorldChanged;
         live.Ticked += OnTicked;
         settings.Changed += OnSettingsChanged;
+        maps.OwnerHighlighted += OnOwnerHighlighted;
         OnDispose(() =>
         {
             situation.StandingsChanged -= Refresh;
             world.Changed -= OnWorldChanged;
             live.Ticked -= OnTicked;
             settings.Changed -= OnSettingsChanged;
-            maps.HighlightOwner(null);
+            maps.OwnerHighlighted -= OnOwnerHighlighted;
+            EndHighlight();
         });
+
+        // The key of a map or another panel can choose somebody else.
+        void OnOwnerHighlighted(bool show)
+        {
+            if (IsShown && _selected is not null && maps.HighlightedOwner != _selected)
+            {
+                Forget();
+            }
+        }
 
         void OnWorldChanged(WorldParts parts)
         {
@@ -398,11 +409,18 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
     protected override void OnShown()
     {
         Refresh();
-        _maps.HighlightOwner(_selected);
+        if (_maps.HighlightedOwner is null)
+        {
+            _maps.HighlightOwner(_selected);
+        }
+        else if (_maps.HighlightedOwner != _selected)
+        {
+            Forget();
+        }
     }
 
     // Nobody could tell then why somebody stands out, or change it.
-    protected override void OnHidden() => _maps.HighlightOwner(null);
+    protected override void OnHidden() => EndHighlight();
 
     protected override IDisposable? Lease() => _world.Use(WorldParts.Campaigns | WorldParts.Sovereignty | WorldParts.Standings);
 
@@ -611,10 +629,34 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
 
     private void Select(long? owner)
     {
+        if (owner is null)
+        {
+            EndHighlight();
+        }
+
         _selected = owner;
         OnPropertyChanged(nameof(SelectedOwner));
         OnPropertyChanged(nameof(SelectedTopOwner));
-        _maps.HighlightOwner(owner);
+        if (owner is not null)
+        {
+            _maps.HighlightOwner(owner);
+        }
+    }
+
+    /// <summary>Nobody is selected here any more. Whoever stands out on the map was chosen elsewhere, and stays.</summary>
+    private void Forget()
+    {
+        _selected = null;
+        OnPropertyChanged(nameof(SelectedOwner));
+        OnPropertyChanged(nameof(SelectedTopOwner));
+    }
+
+    private void EndHighlight()
+    {
+        if (_selected is not null && _maps.HighlightedOwner == _selected)
+        {
+            _maps.HighlightOwner(null);
+        }
     }
 
     /// <summary>Makes sure that the map shows it, or ends it if it does so already.</summary>
