@@ -2367,6 +2367,9 @@
   <data name="AboutHome" xml:space="preserve">
     <value>项目主页</value>
   </data>
+  <data name="AboutDiscordServer" xml:space="preserve">
+    <value>Discord 服务器</value>
+  </data>
   <data name="AboutLicences" xml:space="preserve">
     <value>许可证</value>
   </data>

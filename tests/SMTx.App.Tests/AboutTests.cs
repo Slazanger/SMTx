@@ -37,6 +37,26 @@ public sealed class AboutTests
         Assert.Empty(_app.Services.Opened.Query);
     }
 
+    [AvaloniaFact]
+    public void The_author_is_shown_with_a_link_to_the_discord_server()
+    {
+        var view = new AboutView { DataContext = About };
+        var window = new Window { Content = view, Width = 400, Height = 600 };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        var old = view.FindControl<Image>("OldPicture")!;
+        var portrait = view.FindControl<Image>("PortraitPicture")!;
+        Assert.NotNull(old.Source);
+        Assert.NotNull(portrait.Source);
+        Assert.Equal(old.Bounds.Y, portrait.Bounds.Y);
+        Assert.True(portrait.Bounds.X >= old.Bounds.Right);
+
+        view.FindControl<HyperlinkButton>("DiscordButton")!.Command!.Execute(null);
+        Assert.Equal("https://discord.gg/QSuJjNn", _app.Services.Opened!.AbsoluteUri);
+        window.Close();
+    }
+
     [Fact]
     public void Servers_are_told_an_address_that_anybody_can_open() =>
         Assert.Equal($"SMTx/1.2.3 (+{PublicSite.Home})", SMTx.Eve.Web.WebSender.NameFor("1.2.3"));

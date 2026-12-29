@@ -2367,6 +2367,9 @@
   <data name="AboutHome" xml:space="preserve">
     <value>Projektseite</value>
   </data>
+  <data name="AboutDiscordServer" xml:space="preserve">
+    <value>Discord-Server</value>
+  </data>
   <data name="AboutLicences" xml:space="preserve">
     <value>Lizenzen</value>
   </data>

@@ -8,6 +8,20 @@
     <StackPanel Margin="12" Spacing="10">
       <SelectableTextBlock Name="TitleText" Classes="large" Text="{Binding Title}" TextWrapping="Wrap" />
       <TextBlock Text="{x:Static res:Strings.AboutIntroduction}" TextWrapping="Wrap" />
+      <WrapPanel ItemSpacing="8" LineSpacing="8">
+        <Image Name="OldPicture" Source="avares://SMTx.App/Assets/slazanger.png" Width="128" Height="128" AutomationProperties.Name="Slazanger" />
+        <Image Name="PortraitPicture" Source="avares://SMTx.App/Assets/slazanger-portrait.jpg" Width="128" Height="128" AutomationProperties.Name="Slazanger" />
+      </WrapPanel>
+      <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="4">
+        <TextBlock Classes="secondary" Text="EVE" TextWrapping="Wrap" MaxWidth="140" />
+        <SelectableTextBlock Grid.Column="1" Text="Slazanger" TextWrapping="Wrap" />
+        <TextBlock Grid.Row="1" Classes="secondary" Text="Discord" TextWrapping="Wrap" MaxWidth="140" />
+        <SelectableTextBlock Grid.Row="1" Grid.Column="1" Text="@Slazanger" TextWrapping="Wrap" />
+        <TextBlock Grid.Row="2" Classes="secondary" Text="{x:Static res:Strings.AboutDiscordServer}" TextWrapping="Wrap" MaxWidth="140" />
+        <HyperlinkButton Name="DiscordButton" Grid.Row="2" Grid.Column="1" Padding="0" MinHeight="0" VerticalAlignment="Top" Command="{Binding OpenDiscordCommand}">
+          <TextBlock Text="{x:Static about:PublicSite.Discord}" TextWrapping="Wrap" />
+        </HyperlinkButton>
+      </Grid>
       <WrapPanel ItemSpacing="6" LineSpacing="6">
         <Button Name="ReportButton" Content="{x:Static res:Strings.AboutReport}" Command="{Binding ReportCommand}" />
         <Button Name="DetailsButton" Content="{x:Static res:Strings.AboutCopyDetails}" Command="{Binding CopyDetailsCommand}" />

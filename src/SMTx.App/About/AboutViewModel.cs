@@ -11,7 +11,7 @@ public sealed partial class AboutViewModel : PanelViewModel
 {
     public const string PanelId = "about";
 
-    private static readonly Uri Home = new(PublicSite.Home), Issues = new(PublicSite.Issues);
+    private static readonly Uri Home = new(PublicSite.Home), Issues = new(PublicSite.Issues), Discord = new(PublicSite.Discord);
 
     private readonly ISystemServices _services;
     private readonly Action? _showLog;
@@ -52,6 +52,9 @@ public sealed partial class AboutViewModel : PanelViewModel
 
     [RelayCommand]
     private Task ReportAsync() => OpenAsync(Issues);
+
+    [RelayCommand]
+    private Task OpenDiscordAsync() => OpenAsync(Discord);
 
     private async Task OpenAsync(Uri page) => Message = await _services.OpenAsync(page) ? null : page.AbsoluteUri;
 }

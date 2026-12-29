@@ -1662,6 +1662,8 @@ public static class Strings
 
     public static string AboutHome => Get();
 
+    public static string AboutDiscordServer => Get();
+
     public static string AboutLicences => Get();
 
     public static string UpdateSection => Get();

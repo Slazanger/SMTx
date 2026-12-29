@@ -12,4 +12,7 @@ public static class PublicSite
     public const string Releases = Home + "/releases";
 
     public const string Issues = Home + "/issues/new/choose";
+
+    /// <summary>The invitation to the Discord server of SMT.</summary>
+    public const string Discord = "https://discord.gg/QSuJjNn";
 }
