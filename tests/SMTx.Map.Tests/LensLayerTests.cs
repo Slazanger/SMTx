@@ -145,24 +145,20 @@ public sealed class LensLayerTests : IDisposable
     {
         var text = new MapText(language, 1);
         var geometry = new MapGeometry(Shared.Scene, LayoutKind.Schematic, text, new MapOptions());
-        float corner = geometry.CardCorner, line = text.LineHeight(TextStyle.SystemName);
-
-        // The font of Ubuntu is wider. The longest name of all, Promised Land, then crosses the edge by a pixel.
-        float spare = OperatingSystem.IsWindows() ? 0 : 1.5f;
+        float corner = geometry.CardCorner;
         for (int i = 0; i < Shared.Scene.Systems.Length; i++)
         {
             var system = Shared.Scene.Systems[i];
             var card = geometry.Cards[i].Box;
-            float left = card.Left + geometry.CardBar + 6;
-
-            // The tops of letters are about a quarter of a line below its top.
-            var name = new SKPoint(left + text.Measure(system.Name.In(language), TextStyle.SystemName).Width, card.Top + 5 + (line / 4));
-            Assert.True(system.NpcStations > 0 || IsInside(name.X, name.Y), system.Name.In(language));
+            var size = text.Measure(system.Name.In(language), TextStyle.SystemName);
+            var name = geometry.CardNameBox(i, size);
+            Assert.True(name.Width > size.Width * 0.7f, $"{system.Name.In(language)} is too small to read");
+            Assert.True(system.NpcStations > 0 || IsInside(name.Right, name.Top + (name.Height / 4)), system.Name.In(language));
 
             bool IsInside(float x, float y)
             {
                 float across = Math.Max(x - (card.Right - corner), 0), up = Math.Max(card.Top + corner - y, 0);
-                return MathF.Sqrt((across * across) + (up * up)) <= corner + spare;
+                return MathF.Sqrt((across * across) + (up * up)) <= corner;
             }
         }
     }

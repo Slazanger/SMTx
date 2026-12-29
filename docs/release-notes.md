@@ -18,6 +18,7 @@ SMTx is a live map and intel companion for EVE Online, for Windows, Linux and An
 - Improvement: close up, systems without NPC stations are rounder, and the number of stations is gone from the map. The system panel lists them.
 - New: the system panel lists the NPC stations by name, with their services.
 - Fixed: changing the theme could freeze the web version.
+- Fixed: the longest names reached over the edge of their system close up.
 
 **v0.0.1-beta.4**
 

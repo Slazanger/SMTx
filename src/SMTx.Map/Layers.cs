@@ -254,8 +254,10 @@ internal sealed class CardLayer : MapLayer
             marks.Add(new Sprite(place, card.Box, atlas.Shape(systems[i].NpcStations > 0 ? SpriteAtlas.Shapes.SquareCard : SpriteAtlas.Shapes.Card), SKColors.White, card.From, card.Until));
             string name = systems[i].Name.In(geometry.Text.Language);
             var size = geometry.Text.Measure(name, TextStyle.SystemName);
-            var box = SKRect.Create(card.Box.Left + geometry.CardBar + 6, card.Box.Top + 5, size.Width, size.Height);
-            marks.Add(TextSprite(atlas, place, box, name, TextStyle.SystemName, theme.SystemName, card.From, card.Until));
+            var box = geometry.CardNameBox(i, size);
+            float halo = SpriteAtlas.Halo * box.Height / size.Height;
+            box.Inflate(halo, halo);
+            marks.Add(TextSprite(atlas, place, box, name, TextStyle.SystemName, theme.SystemName, card.From, card.Until) with { Box = box });
         }
 
         return [.. marks];

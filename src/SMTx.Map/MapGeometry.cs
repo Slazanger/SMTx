@@ -206,8 +206,20 @@ public sealed class MapGeometry
     /// <summary>The area around each system, for a ground without gaps. Empty in the geographic layout, where systems of other heights would cut it to pieces.</summary>
     public AreaCorner[][] Areas { get; }
 
-    /// <summary>The corners of a card without stations. Much rounder, and the longest names would touch them.</summary>
+    /// <summary>The corners of a card without stations.</summary>
     public float CardCorner => CardSize.Height * 0.42f;
+
+    /// <summary>Where the name of a system stands on its card: smaller if it would cross the edge or a round corner, as the longest do with wide fonts.</summary>
+    public SKRect CardNameBox(int system, SKSize text)
+    {
+        // The tops of letters are about a quarter of a line below its top.
+        var card = Cards[system].Box;
+        float corner = Scene.Systems[system].NpcStations > 0 ? SquareCorner : CardCorner;
+        float left = card.Left + CardBar + 6, top = card.Top + 5, up = Math.Max(corner - 5 - (text.Height / 4), 0);
+        float room = card.Right - corner + MathF.Sqrt((corner * corner) - (up * up)) - 1 - left;
+        float fit = Math.Min(room / text.Width, 1);
+        return SKRect.Create(left, top + (text.Height * (1 - fit) / 2), text.Width * fit, text.Height * fit);
+    }
 
     /// <summary>Empty in the geographic layout, where the areas of constellations overlap.</summary>
     public BorderPiece[] Borders { get; }
