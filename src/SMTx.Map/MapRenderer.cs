@@ -134,6 +134,11 @@ public sealed class MapRenderer : IDisposable
             float Inset(int end)
             {
                 var box = frame.Geometry.BodyAt(end, scale);
+                if (frame.Geometry.IsRoundAt(end, scale))
+                {
+                    return box.Width / 2 * pixel;
+                }
+
                 float x = Math.Abs(along.X) < 0.01f ? float.MaxValue : box.Width / 2 * pixel * length / Math.Abs(along.X);
                 float y = Math.Abs(along.Y) < 0.01f ? float.MaxValue : box.Height / 2 * pixel * length / Math.Abs(along.Y);
                 return Math.Min(x, y);
@@ -166,7 +171,8 @@ public sealed class MapRenderer : IDisposable
             ((place.X * scale) + box.Right) * pixel, ((place.Y * scale) + box.Bottom) * pixel);
         _ring.Color = colour;
         _ring.StrokeWidth = width * pixel;
-        canvas.DrawRoundRect(ring, 6 * pixel, 6 * pixel, _ring);
+        float corner = frame.Geometry.IsRoundAt(system, scale) ? ring.Width / 2 : 6 * pixel;
+        canvas.DrawRoundRect(ring, corner, corner, _ring);
 
         // A picked system always has its name, even where there is no room for it.
         var geometry = frame.Geometry;

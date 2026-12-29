@@ -39,7 +39,7 @@ as Jove observatories. At most three small icons, then "+2".
 Next to a system with its name outside, marks give way to the name: kills, gangs, flags and signs use the sides it is not on, and a camp
 moves along its gate line past the name once there is room. The places depend only on where the name is, so nothing moves when a report comes in.
 
-**Added on 2026-12-26.** Square corners mean NPC stations at every level, from dot to card. On a card, an icon with their number stands below the value on the left
+**Added on 2026-12-26.** Square corners mean NPC stations at every level, from dot to card. Since 2026-12-29 the value stands in a circle or a square, not in a wider capsule. On a card, an icon with their number stands below the value on the left
 bar. Beside the name there is no room for it: the longest names fill the card.
 
 **4. Supporting rules.**

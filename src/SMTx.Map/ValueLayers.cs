@@ -179,7 +179,10 @@ internal sealed class ValueLayer : MapLayer
                 string text = value?.Text ?? system.Security.ToShortText();
                 var size = geometry.Text.Measure(text, TextStyle.Value);
                 var (from, target) = own is null ? (atlas, marks) : (own, texts);
-                target.Add(TextSprite(from, place, Around(pill.Box, size), text, TextStyle.Value, MapTheme.TextOn(colour), pill.From, pill.Until));
+                var fitted = geometry.ValueBox(size);
+                float halo = SpriteAtlas.Halo * fitted.Height / size.Height;
+                fitted.Inflate(halo, halo);
+                target.Add(TextSprite(from, place, fitted, text, TextStyle.Value, MapTheme.TextOn(colour), pill.From, pill.Until) with { Box = fitted });
                 target.Add(TextSprite(from, place, Around(bar, size), text, TextStyle.Value, MapTheme.TextOn(colour), card.From, card.Until));
             }
 

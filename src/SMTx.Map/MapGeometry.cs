@@ -24,7 +24,7 @@ public readonly record struct AreaName(string Text, SKPoint Place, Mark Mark, Co
 public readonly record struct RegionExit(int From, int To, int Direction, string ShortText, Mark Short, string LongText, Mark Long);
 
 /// <summary>
-/// What a system looks like at each scale in one layout: a dot, then a pill with its value, then a card, with its name beside
+/// What a system looks like at each scale in one layout: a dot, then a pill (a circle, or a square with stations) with its value, then a card, with its name beside
 /// it. Drawing and hit testing both use these boxes.
 /// </summary>
 public sealed class MapGeometry
@@ -53,8 +53,8 @@ public sealed class MapGeometry
 
         float region = DetailLevels.StartOf(DetailLevel.Region, Layout), close = DetailLevels.StartOf(DetailLevel.Close, Layout);
         float value = MathF.Ceiling(text.Measure("-0.0", TextStyle.Value).Width);
-        // One pixel wider, and with the font of Ubuntu there is no room for 14 more names in Domain.
-        PillSize = new SKSize(value + 10, text.LineHeight(TextStyle.Value) + 2 + (2 * NameSlack));
+        // The same with every font. Any larger, and neighbours in crowded regions such as Domain have no room for their values and stay dots.
+        PillSize = new SKSize(20 * text.Size, 20 * text.Size);
         BadgeSize = new SKSize(MathF.Ceiling(text.Measure($"{LargestCount}", TextStyle.Value).Width) + 6, text.LineHeight(TextStyle.Value) + 1);
         CardBar = value + 9;
         CardSize = new SKSize(CardBar + (92 * text.Size), text.LineHeight(TextStyle.SystemName) + text.LineHeight(TextStyle.CardDetail) + 12);
@@ -152,6 +152,17 @@ public sealed class MapGeometry
     public MapOptions Options { get; }
 
     public SKSize PillSize { get; }
+
+    /// <summary>The box of a value in the middle of a pill. Smaller than the text if that would reach over the edge of the circle, as with wide fonts.</summary>
+    public SKRect ValueBox(SKSize text)
+    {
+        const float Edge = 1.2f;
+
+        // Digits fill about 60% of the height of a line.
+        float x = text.Width / 2, y = text.Height * 0.3f;
+        float part = Math.Min(1, ((PillSize.Width / 2) - Edge) / MathF.Sqrt((x * x) + (y * y)));
+        return Centred(new SKSize(text.Width * part, text.Height * part));
+    }
 
     /// <summary>How far the box of a name may reach over a pill. Text does not fill the height of its box, so the two do not touch.</summary>
     internal float NameSlack => 3 * Text.Size;
@@ -340,6 +351,9 @@ public sealed class MapGeometry
         float radius = DotRadius * DotGrowth(scale);
         return new SKRect(-radius, -radius, radius, radius);
     }
+
+    /// <summary>If the box that stands for the system at a scale is a circle: always but with stations, or as a card.</summary>
+    public bool IsRoundAt(int system, float scale) => Scene.Systems[system].NpcStations == 0 && !Cards[system].IsShownAt(scale);
 
     /// <summary>The system under a pixel, or -1. Forgiving by a few pixels, because dots are small.</summary>
     public int HitTest(SKPoint pixel, MapCamera camera, SKSize view)

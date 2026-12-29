@@ -82,8 +82,8 @@ public sealed class LiveLayerTests : IDisposable
         int[] all = [.. Enumerable.Range(0, _geometry.Names.Length).Where(i => _geometry.Names[i].IsShownAt(scale))];
         Assert.DoesNotContain(all, i => Covers(i, i));
 
-        // The map uses the font of the system. It is 7% on Windows. Those of Linux are wider.
-        Assert.InRange(all.Count(i => all.Any(j => Covers(j, i))), 0, all.Length / (OperatingSystem.IsWindows() ? 14 : 6));
+        // The map uses the font of the system. Those of Linux are wider.
+        Assert.InRange(all.Count(i => all.Any(j => Covers(j, i))), 0, all.Length / (OperatingSystem.IsWindows() ? 20 : 8));
 
         bool Covers(int badgeOf, int nameOf)
         {

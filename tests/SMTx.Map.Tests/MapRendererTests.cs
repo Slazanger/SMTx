@@ -69,10 +69,26 @@ public sealed class MapRendererTests : IDisposable
         int jita = Shared.Scene.IndexOf(new(30000142));
         var at = _navigator.Camera.ToView(_navigator.Geometry.Layout.Points[jita], View);
 
-        // Left of the number, inside the pill.
-        var colour = pixels.GetPixelColor((int)(at.X - (_navigator.Geometry.PillSize.Width / 2) + 2.5f), (int)at.Y);
+        // Above the number, inside the pill.
+        var colour = pixels.GetPixelColor((int)at.X, (int)(at.Y - (_navigator.Geometry.PillSize.Height / 2) + 2.5f));
 
         Assert.Equal(MapTheme.Of(Shared.Scene.Systems[jita].Security, new MapOptions()), colour);
+    }
+
+    [Theory]
+    [InlineData("0.9")]
+    [InlineData("-0.0")]
+    [InlineData("12.5k")]
+    public void A_value_stays_inside_its_circle(string value)
+    {
+        var geometry = _navigator.Geometry;
+        var text = geometry.Text.Measure(value, TextStyle.Value);
+        var box = geometry.ValueBox(text);
+
+        // The corners of the digits, which are lower than their line.
+        float x = box.Width / 2, y = box.Height * 0.3f;
+        Assert.InRange(MathF.Sqrt((x * x) + (y * y)), 0, (geometry.PillSize.Width / 2) - 1.1f);
+        Assert.Equal(text.Width / text.Height, box.Width / box.Height, 0.01f);
     }
 
     [Fact]

@@ -65,10 +65,10 @@ public sealed class DeclutterTests
     // the limits were measured with the one of Windows. Others are wider, which Domain feels most: it
     // leaves out up to 16% on macOS and 13% on Ubuntu. See docs/phase-1-results.md.
     [Theory]
-    [InlineData(NameLanguage.English, 0.08, 1.6f)]
+    [InlineData(NameLanguage.English, 0.06, 1.6f)]
     [InlineData(NameLanguage.Japanese, 0.08, 2f)] // longer names
     [InlineData(NameLanguage.Korean, 0.08, 1.6f)]
-    [InlineData(NameLanguage.Chinese, 0.08, 1.6f)] // the others have English names for nearly every system
+    [InlineData(NameLanguage.Chinese, 0.06, 1.6f)] // the others have English names for nearly every system
     public void Every_region_is_readable_when_it_fills_the_window(NameLanguage language, double mostLeftOut, float closer)
     {
         var navigator = new MapNavigator(language == NameLanguage.English
@@ -90,6 +90,7 @@ public sealed class DeclutterTests
             int Unnamed(float at) => systems.Count(i => !navigator.Geometry.Names[i].IsShownAt(at) && !navigator.Geometry.Cards[i].IsShownAt(at));
 
             Check(navigator.Level >= DetailLevel.Region, $"{region.Name} opens at {navigator.Level}");
+            Check(!systems.Any(i => navigator.Geometry.Dots[i].IsShownAt(scale)), $"{region.Name} has systems without a value");
             Check(Unnamed(scale) <= systems.Length * limit, $"{region.Name} leaves out {Unnamed(scale)} of {systems.Length} names");
             Check(Unnamed(scale * closer) == 0, $"{region.Name} still leaves out {Unnamed(scale * closer)} names one zoom step closer");
         }

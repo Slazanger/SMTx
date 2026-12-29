@@ -31,7 +31,7 @@ Each region opened at its default size in the schematic layout, with a 1280 x 80
 - 62 of 67 regions show every name in English.
 - Domain leaves out 11 of 189 names, Vale of the Silent 6 of 118, Stain 1 of 132, Sinq Laison 2 of 107 and Metropolis 2 of 158. In Japanese Domain leaves out
   14, in Korean 12. All appear by 1.6 times closer (twice, for one name in Japanese), and on hovering over the system.
-- Later the marks with the value were made larger. Domain then leaves out 14 in English and Vale of the Silent 9. The other numbers here are from before that.
+- Since the value stands in a circle or a square, Domain leaves out 7 in English and Vale of the Silent 5, and 15 and 6 with the font of Ubuntu. The other numbers here are from before that.
 - That is with the font of Windows. The map uses each system's own font, and others are wider. Domain, the most crowded region, then leaves out 13 of 189 on
   macOS (30 in Japanese) and 25 on Ubuntu. Even with text 20% wider, no other region leaves out more than 12%, and all names appear by twice the scale.
   Shipping one font would make every system the same.
