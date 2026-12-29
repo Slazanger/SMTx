@@ -11,7 +11,7 @@ public static class SystemAreas
     private const int Sides = 12;
 
     // In usual distances between neighbours. Large enough for the areas of neighbours to join up.
-    private const float Reach = 0.85f;
+    private const float Reach = 1.6f;
 
     /// <summary>The corners of the area of each system.</summary>
     public static AreaCorner[][] Find(MapLayout layout)
@@ -53,8 +53,10 @@ public static class SystemAreas
     {
         result.Clear();
         var direction = other - own;
-        float limit = ((other.X * other.X) + (other.Y * other.Y) - (own.X * own.X) - (own.Y * own.Y)) / 2;
-        float Side(SKPoint p) => (p.X * direction.X) + (p.Y * direction.Y) - limit; // above zero is the other's
+
+        // From half way between them. Squares of whole places lose so much that two neighbours would not agree on the side they share, and the background would show there.
+        var half = new SKPoint((own.X + other.X) / 2, (own.Y + other.Y) / 2);
+        float Side(SKPoint p) => ((p.X - half.X) * direction.X) + ((p.Y - half.Y) * direction.Y); // above zero is the other's
         for (int k = 0; k < area.Count; k++)
         {
             var (a, beyond) = area[k];

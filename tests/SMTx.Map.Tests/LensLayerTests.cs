@@ -134,6 +134,37 @@ public sealed class LensLayerTests : IDisposable
     }
 
     [Fact]
+    public void The_ground_is_stronger_on_dark_backgrounds_and_the_same_on_light_ones()
+    {
+        var weak = Colour.WithAlpha(55);
+        Assert.Equal(weak, MapTheme.Light.Ground(weak));
+        foreach (var theme in new[] { MapTheme.Dark, MapTheme.Classic })
+        {
+            Assert.InRange(theme.Ground(weak).Alpha, 80, 110);
+            Assert.Equal(Colour, theme.Ground(weak).WithAlpha(255));
+            Assert.Equal(Colour, theme.Ground(Colour));
+            Assert.True(theme.Ground(Colour.WithAlpha(25)).Alpha < theme.Ground(weak).Alpha);
+        }
+
+        // One renderer for all, so that another scheme has to make the ground again.
+        using var renderer = new MapRenderer();
+        var expected = MapTheme.Mix(MapTheme.Dark.Background, SKColors.Red, MapTheme.Dark.Ground(SKColors.Red.WithAlpha(55)).Alpha / 255f);
+        Assert.InRange(RedOf(MapTheme.Light), MapTheme.Light.Background.Red - 1, 255);
+        Assert.InRange(RedOf(MapTheme.Dark), expected.Red - 2, expected.Red + 2);
+
+        int RedOf(MapTheme theme)
+        {
+            using var bitmap = new SKBitmap(640, 480);
+            using var canvas = new SKCanvas(bitmap);
+            int jita = Shared.Scene.IndexOf(Jita);
+            var (place, corner) = (_geometry.Layout.Points[jita], _geometry.Areas[jita][0].Place);
+            var camera = new MapCamera(new((place.X + corner.X) / 2, (place.Y + corner.Y) / 2), 1000 / _geometry.Layout.Spacing);
+            renderer.Draw(canvas, null, new MapFrame(Shared.Geometries, LayoutKind.Schematic, theme, camera, 1) { Lens = LensView.Security with { Ground = [new(Jita, SKColors.Red.WithAlpha(55))] } }, View);
+            return bitmap.GetPixel(320, 240).Red;
+        }
+    }
+
+    [Fact]
     public void Systems_with_stations_are_square_at_every_level_and_others_round()
     {
         var cards = CardLayer.Items(_geometry, MapTheme.Dark, _atlas);

@@ -3,9 +3,9 @@ using SkiaSharp;
 namespace SMTx.Map;
 
 /// <summary>
-/// The ground under systems, in the colour of whoever holds them or of what goes on there. In the schematic layout it fills the area of each system, with a line where
-/// the colour changes. Elsewhere, and over a game that has to stay visible, it is a patch around each system, and neighbours of one colour join. Whoever is highlighted
-/// has a bright outline as well.
+/// The ground under systems, in the colour of whoever holds them or of what goes on there. In the schematic layout it fills the area of each system, and the gaps
+/// that one colour surrounds, with a line where the colour changes. Elsewhere, and over a game that has to stay visible, it is a patch around each system, and
+/// neighbours of one colour join. Whoever is highlighted has a bright outline as well.
 /// </summary>
 internal sealed class GroundLayer : MapLayer
 {
@@ -21,6 +21,7 @@ internal sealed class GroundLayer : MapLayer
     public static ((AreaCorner[] Corners, SKColor Colour)[] Areas, Line[] Edges) Filled(MapGeometry geometry, LensView lens)
     {
         var colours = ColoursOf(geometry, lens);
+        var (gaps, closed) = GapsOf(geometry, colours);
         var edges = new List<Line>();
         foreach (var (system, colour) in colours)
         {
@@ -30,25 +31,44 @@ internal sealed class GroundLayer : MapLayer
                 // Another strength of the same colour is still the same owner or event. Between two colours, one of them draws the line.
                 int beyond = corners[k].Beyond;
                 bool known = colours.TryGetValue(beyond, out var other);
-                if (!known || (other.WithAlpha(0) != colour.WithAlpha(0) && system < beyond))
+                if ((!known && !closed.Contains((system, k))) || (known && other.WithAlpha(0) != colour.WithAlpha(0) && system < beyond))
                 {
                     edges.Add(new Line(corners[k].Place, corners[(k + 1) % corners.Length].Place, colour.WithAlpha(EdgeStrength), 1.2f));
                 }
             }
         }
 
-        return ([.. colours.Select(pair => (geometry.Areas[pair.Key], pair.Value))], [.. edges]);
+        return ([.. colours.Select(pair => (geometry.Areas[pair.Key], pair.Value)), .. gaps], [.. edges]);
+    }
+
+    /// <summary>The gaps that one colour surrounds, and the sides of areas that look into them.</summary>
+    private static (List<(AreaCorner[] Corners, SKColor Colour)> Pieces, HashSet<(int System, int Side)> Sides) GapsOf(MapGeometry geometry, Dictionary<int, SKColor> colours)
+    {
+        var pieces = new List<(AreaCorner[], SKColor)>();
+        var sides = new HashSet<(int, int)>();
+        foreach (var gap in geometry.Gaps)
+        {
+            if (colours.TryGetValue(gap.Sides[0].System, out var colour)
+                && gap.Sides.All(side => colours.TryGetValue(side.System, out var other) && other.WithAlpha(0) == colour.WithAlpha(0)))
+            {
+                pieces.AddRange(gap.Pieces.Select(piece => (piece, colour)));
+                sides.UnionWith(gap.Sides);
+            }
+        }
+
+        return (pieces, sides);
     }
 
     /// <summary>The line around the areas that are highlighted, seen from inside, so that it is there at the edge of the map too.</summary>
     public static Line[] Outline(MapGeometry geometry, MapTheme theme, LensView lens)
     {
         var colours = ColoursOf(geometry, Outlined(lens));
+        var closed = GapsOf(geometry, colours).Sides;
         return
         [
             .. colours.SelectMany(place => geometry.Areas[place.Key] is var corners
-                ? corners.Select((corner, k) => (corner.Beyond, Line: new Line(corner.Place, corners[(k + 1) % corners.Length].Place, Bright(place.Value, theme), Rim)))
-                    .Where(edge => !colours.ContainsKey(edge.Beyond)).Select(edge => edge.Line)
+                ? corners.Select((corner, k) => (corner.Beyond, Side: k, Line: new Line(corner.Place, corners[(k + 1) % corners.Length].Place, Bright(place.Value, theme), Rim)))
+                    .Where(edge => !colours.ContainsKey(edge.Beyond) && !closed.Contains((place.Key, edge.Side))).Select(edge => edge.Line)
                 : []),
         ];
     }
@@ -104,23 +124,25 @@ internal sealed class GroundLayer : MapLayer
     }
 
     protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Lens.Ground != now.Lens.Ground || before.IsSeeThrough != now.IsSeeThrough
-        || (before.Theme != now.Theme && now.Lens.Ground.Any(mark => mark.IsOutlined));
+        || (before.Theme != now.Theme && !now.Lens.Ground.IsEmpty);
 
     protected override void MakeItems(MapFrame frame, SpriteAtlas atlas)
     {
+        // Over a game the background of the scheme is not there, and the game has to stay visible.
+        var lens = frame.IsSeeThrough ? frame.Lens : frame.Lens with { Ground = [.. frame.Lens.Ground.Select(mark => mark with { Colour = frame.Theme.Ground(mark.Colour) })] };
         if (frame.Geometry.Areas.Length > 0 && !frame.IsSeeThrough)
         {
-            var (areas, edges) = Filled(frame.Geometry, frame.Lens);
-            (_areas, _edges, _outline) = (new AreaMesh(areas), new LineMesh(edges), new LineMesh(Outline(frame.Geometry, frame.Theme, frame.Lens)));
+            var (areas, edges) = Filled(frame.Geometry, lens);
+            (_areas, _edges, _outline) = (new AreaMesh(areas), new LineMesh(edges), new LineMesh(Outline(frame.Geometry, frame.Theme, lens)));
             return;
         }
 
-        var (gates, places) = Items(frame.Geometry, atlas, frame.Lens);
+        var (gates, places) = Items(frame.Geometry, atlas, lens);
         (_gates, _places) = (new LineMesh(gates), new SpriteMesh(places));
         if (!frame.IsSeeThrough)
         {
             // It covers what is below, so never over a game.
-            var (rimGates, rimPlaces) = Rims(frame.Geometry, frame.Theme, atlas, frame.Lens);
+            var (rimGates, rimPlaces) = Rims(frame.Geometry, frame.Theme, atlas, lens);
             (_rimGates, _rimPlaces) = (new LineMesh(rimGates), new SpriteMesh(rimPlaces));
         }
     }

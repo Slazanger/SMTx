@@ -125,6 +125,7 @@ public sealed class MapGeometry
         var numbers = constellations.Select((c, i) => (c.Id, i)).ToDictionary(x => x.Id, x => x.i);
         ConstellationOf = [.. scene.Systems.Select(s => numbers[s.Constellation])];
         Areas = kind == LayoutKind.Schematic ? SystemAreas.Find(Layout) : [];
+        Gaps = AreaGaps.Find(Layout, Areas);
         Borders = ConstellationBorders.Find(Areas, ConstellationOf);
         if (scene.Region is { } only)
         {
@@ -205,6 +206,9 @@ public sealed class MapGeometry
 
     /// <summary>The area around each system, for a ground without gaps. Empty in the geographic layout, where systems of other heights would cut it to pieces.</summary>
     public AreaCorner[][] Areas { get; }
+
+    /// <summary>The blank places that areas surround.</summary>
+    public AreaGap[] Gaps { get; }
 
     /// <summary>The corners of a card without stations.</summary>
     public float CardCorner => CardSize.Height * 0.42f;
