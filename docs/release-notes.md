@@ -3,7 +3,7 @@ SMTx is a live map and intel companion for EVE Online, for Windows, Linux and An
 **This is a beta.** It was tested mostly on Windows, and the Android app only on an emulator. Please read [what is not certain yet](https://github.com/Slazanger/SMTx/blob/main/docs/installing.md#known-limits) and
 [report problems](https://github.com/Slazanger/SMTx/issues/new/choose).
 
-**Windows will warn you**, because these files are not signed yet. The [install guide](https://github.com/Slazanger/SMTx/blob/main/docs/installing.md)
+**Windows will warn you**, because these files are not signed yet. See the [install guide](https://github.com/Slazanger/SMTx/blob/main/docs/installing.md) for more Info.
 
 | System | Download |
 |---|---|
@@ -13,14 +13,14 @@ SMTx is a live map and intel companion for EVE Online, for Windows, Linux and An
 
 **v0.0.1-beta.5**
 
-- Improvement: kills, gangs, camps etc shouldnt overlap the system names.
-- Improvement: larger system icons; better readbility for systems with NPC Stations
-- New: the system panel lists the NPC stations by name with their services.
-- Changed: the default theme is Ash now, in place of Graphite. 
-- Changed: adjusted the background of the map .
+- Improvement: kills, gangs, camps etc. shouldn't overlap the system names.
+- Improvement: larger system icons; better readability for systems with NPC stations.
+- New: the system panel shows the NPC stations by name with their services.
+- Changed: the default theme is now Ash.
+- Changed: adjusted the background of the map.
 - Fixed: changing the theme could freeze the web version.
 - Fixed: the map did not always keep the colour scheme you picked.
-- Fixed: the longest system names overlap system edges.
+- Fixed: the longest system names no longer overlap system edges.
 
 **v0.0.1-beta.4**
 
