@@ -4,6 +4,7 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SkiaSharp;
+using SMTx.App.Live;
 using SMTx.App.Maps;
 using SMTx.App.World;
 using SMTx.Core.Maps;
@@ -50,6 +51,20 @@ public sealed class OwnerKeyTests
         var (one, other) = (ColourAt(map, FakeNewEden.Claimed), ColourAt(map, FakeNewEden.Next));
         Assert.All([one, other], colour => Assert.Equal((colour.Red, colour.Red), (colour.Green, colour.Blue)));
         Assert.NotEqual(one, other);
+    }
+
+    [Fact]
+    public void A_faction_has_the_colour_of_its_logo_unless_it_is_an_empire()
+    {
+        byte[] green = PictureOf(Green);
+        byte[]? logo = null;
+        var colours = new OwnerColours(_ => null, _ => logo, TimeProvider.System);
+        FactionId mordu = new(500018), caldari = new(500001);
+        Assert.Equal(LensColours.OfOwner(500018), colours.Of(mordu));
+
+        logo = green;
+        Assert.InRange(HueOf(colours.Of(mordu)), 115, 125);
+        Assert.Equal(LensColours.OfFaction(caldari), colours.Of(caldari));
     }
 
     [Fact]
@@ -164,10 +179,15 @@ public sealed class OwnerKeyTests
 
     private void PutLogo(long alliance, SKColor colour)
     {
+        byte[] bytes = PictureOf(colour);
+        _web.Put($"/alliances/{alliance}/logo?size=64", _ => new(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) });
+    }
+
+    private static byte[] PictureOf(SKColor colour)
+    {
         using var picture = new SKBitmap(64, 64);
         picture.Erase(colour);
         using var file = picture.Encode(SKEncodedImageFormat.Png, 100);
-        byte[] bytes = file.ToArray();
-        _web.Put($"/alliances/{alliance}/logo?size=64", _ => new(HttpStatusCode.OK) { Content = new ByteArrayContent(bytes) });
+        return file.ToArray();
     }
 }

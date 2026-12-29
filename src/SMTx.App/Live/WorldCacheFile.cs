@@ -11,8 +11,9 @@ namespace SMTx.App.Live;
 public sealed record SavedNpcKills(DateTimeOffset Time, IReadOnlyDictionary<int, int> Kills);
 
 /// <summary>What was asked from the internet and is worth keeping over a restart. Losing it costs a few requests and nothing else.</summary>
+/// <param name="OwnerColours">Up to beta 5 there were "Colours", which had another way to choose greys. They are not read.</param>
 public sealed record WorldCache(int Version, Dictionary<long, KnownName>? Names, IReadOnlyList<SavedNpcKills>? NpcKills, FeedPosition? Feed, ImmutableArray<Kill>? Kills,
-    Dictionary<long, SavedColour>? Colours = null)
+    Dictionary<long, SavedColour>? OwnerColours = null)
 {
     public const int CurrentVersion = 1;
 }

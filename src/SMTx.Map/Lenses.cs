@@ -110,14 +110,17 @@ public static class LensColours
         return SKColor.FromHsl((float)(turn * 360), 62 + (id % 3 * 12), 52 + (id % 5 * 3));
     }
 
-    /// <summary>The four empires of faction warfare, near the colours of their own pages.</summary>
-    public static SKColor OfFaction(FactionId faction) => faction.Value switch
+    /// <summary>One that is made up for any faction but the four empires.</summary>
+    public static SKColor OfFaction(FactionId faction) => OfEmpire(faction) ?? OfOwner(faction.Value);
+
+    /// <summary>The four empires of faction warfare, near the colours of their own pages. Null for other factions.</summary>
+    public static SKColor? OfEmpire(FactionId faction) => faction.Value switch
     {
         500001 => new(0xFF4A9BD9),
         500002 => new(0xFFC4553B),
         500003 => new(0xFFD9B23A),
         500004 => new(0xFF4FAE6B),
-        _ => OfOwner(faction.Value),
+        _ => null,
     };
 
     /// <summary>The colours of the damage that each storm makes worse, as in the game.</summary>

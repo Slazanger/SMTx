@@ -19,6 +19,15 @@ public sealed class LogoColoursTests
     }
 
     [Fact]
+    public void A_dark_grey_logo_is_darker_than_a_white_one_whatever_black_is_around_them()
+    {
+        var dark = LogoColours.MainOf(Mixed((new(0xFF606060), 50), (Black, 50)))!.Value;
+        var light = LogoColours.MainOf(Mixed((White, 50), (Black, 50)))!.Value;
+        Assert.InRange(dark.Red, 100, 130);
+        Assert.InRange(light.Red, 190, 215);
+    }
+
+    [Fact]
     public void What_cannot_be_seen_does_not_count()
     {
         Assert.InRange(HueOf(Mixed((Nothing, 90), (Blue, 10))), 210, 225);

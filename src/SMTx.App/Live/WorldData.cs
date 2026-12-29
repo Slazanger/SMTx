@@ -88,7 +88,7 @@ public sealed class WorldData : IDisposable
     private readonly NameService? _names;
     private readonly OwnAffiliations? _affiliations;
     private readonly PictureSource? _pictures;
-    private readonly AllianceColours _colours;
+    private readonly OwnerColours _colours;
     private readonly ITimer _timer;
     private DateTimeOffset _saved;
     private bool _disposed;
@@ -103,7 +103,7 @@ public sealed class WorldData : IDisposable
         Ships = new ShipKinds(ships);
         Implants = implants;
         Hubs = new HubBook(folder);
-        _colours = new AllianceColours(LogoOf, time);
+        _colours = new OwnerColours(LogoOf, LogoOf, time);
         Hubs.Changed += () => Tell(WorldParts.Hubs);
         if (http is not null)
         {
@@ -238,8 +238,8 @@ public sealed class WorldData : IDisposable
 
     public byte[]? LogoOf(FactionId faction) => _pictures?.FindLogo(faction);
 
-    /// <summary>The colour that an owner has everywhere: that of the logo for an alliance. Without an owner it is transparent.</summary>
-    public SKColor ColourOf(SystemClaim claim) => claim.Alliance is { } alliance ? _colours.Of(alliance) : claim.Faction is { } faction ? LensColours.OfFaction(faction) : SKColors.Transparent;
+    /// <summary>The colour that an owner has everywhere: that of the logo, except for the four empires. Without an owner it is transparent.</summary>
+    public SKColor ColourOf(SystemClaim claim) => claim.Alliance is { } alliance ? _colours.Of(alliance) : claim.Faction is { } faction ? _colours.Of(faction) : SKColors.Transparent;
 
     /// <summary>Asks for some parts until the result is disposed.</summary>
     public IDisposable Use(WorldParts parts)
@@ -433,7 +433,7 @@ public sealed class WorldData : IDisposable
     {
         var cache = _cache.Load();
         _names!.Remember(cache.Names ?? new Dictionary<long, KnownName>());
-        _colours.Remember(cache.Colours ?? []);
+        _colours.Remember(cache.OwnerColours ?? []);
         foreach (var sample in cache.NpcKills ?? [])
         {
             _npcKills.Add(new NpcKillSample(sample.Time, sample.Kills.ToFrozenDictionary(system => new SystemId(system.Key), system => system.Value)));

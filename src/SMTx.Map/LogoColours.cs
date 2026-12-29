@@ -10,6 +10,12 @@ public static class LogoColours
     /// <summary>Darker than this there is no telling one colour from another on the map, and lighter than this they all look white.</summary>
     private const float Darkest = 42, Lightest = 72;
 
+    /// <summary>The same for greys. Dark ones may stay dark, because there is no colour to tell.</summary>
+    private const float DarkestGrey = 46, LightestGrey = 80;
+
+    /// <summary>What is darker is the black behind a logo or around its lines, and says nothing about how light the logo looks.</summary>
+    private const float Black = 0.2f;
+
     /// <summary>Less than this is a shade of grey.</summary>
     private const float LeastChroma = 0.14f;
 
@@ -31,7 +37,7 @@ public static class LogoColours
     {
         Span<float> weights = stackalloc float[Parts];
         weights.Clear();
-        int seen = 0, coloured = 0;
+        int seen = 0, coloured = 0, lit = 0;
         float light = 0;
         foreach (var pixel in pixels)
         {
@@ -42,7 +48,13 @@ public static class LogoColours
 
             seen++;
             float chroma = ChromaOf(pixel);
-            light += Math.Max(pixel.Red, Math.Max(pixel.Green, pixel.Blue)) / 255f;
+            float bright = Math.Max(pixel.Red, Math.Max(pixel.Green, pixel.Blue)) / 255f;
+            if (bright > Black)
+            {
+                lit++;
+                light += bright;
+            }
+
             if (chroma >= LeastChroma)
             {
                 coloured++;
@@ -57,7 +69,7 @@ public static class LogoColours
 
         if (coloured < seen * LeastShare)
         {
-            return SKColor.FromHsl(0, 0, Math.Clamp(light / seen * 100, 55, 80));
+            return SKColor.FromHsl(0, 0, Math.Clamp(light / Math.Max(lit, 1) * 100, DarkestGrey, LightestGrey));
         }
 
         // Shades of one colour are often on both sides of a border between two parts.
