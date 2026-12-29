@@ -3504,4 +3504,13 @@
   <data name="ClonesWaiting" xml:space="preserve">
     <value>まだ情報がありません。</value>
   </data>
+  <data name="HomesOnMap" xml:space="preserve">
+    <value>自分のキャラクターのホームステーション</value>
+  </data>
+  <data name="ClonesOnMap" xml:space="preserve">
+    <value>自分のキャラクターのジャンプクローン</value>
+  </data>
+  <data name="ClonesOnMapHint" xml:space="preserve">
+    <value>ホームステーションとクローンは、サインイン時に許可したキャラクターのものだけが表示されます。</value>
+  </data>
 </root>

@@ -9,28 +9,47 @@ using SMTx.Map;
 namespace SMTx.App.Options;
 
 /// <summary>A kind of marker that can be turned off.</summary>
-public sealed class MarkerChoice(SettingsService settings, SystemMarkers marker, string name, params MarkerIcon[] icons) : ObservableObject
+public sealed class MarkerChoice(string name, Func<IReadOnlyList<MarkerPicture>> icons, Func<bool> get, Action<bool> set) : ObservableObject
 {
     public static IReadOnlyList<MarkerChoice> All(SettingsService settings) =>
     [
-        new(settings, SystemMarkers.PointsOfInterest, Strings.MarkerPoints, MarkerIcon.MarketHub, MarkerIcon.PointOfInterest, MarkerIcon.JoveGate),
-        new(settings, SystemMarkers.Invasion, Strings.MarkerInvasion, MarkerIcon.Triglavian, MarkerIcon.Edencom),
-        new(settings, SystemMarkers.JoveObservatories, Strings.MarkerObservatories, MarkerIcon.JoveObservatory),
-        new(settings, SystemMarkers.BlueStars, Strings.MarkerBlueStars, MarkerIcon.BlueStar),
-        new(settings, SystemMarkers.IceBelts, Strings.MarkerIce, MarkerIcon.IceBelt),
+        Permanent(settings, SystemMarkers.PointsOfInterest, Strings.MarkerPoints, MarkerIcon.MarketHub, MarkerIcon.PointOfInterest, MarkerIcon.JoveGate),
+        Permanent(settings, SystemMarkers.Invasion, Strings.MarkerInvasion, MarkerIcon.Triglavian, MarkerIcon.Edencom),
+        Permanent(settings, SystemMarkers.JoveObservatories, Strings.MarkerObservatories, MarkerIcon.JoveObservatory),
+        Permanent(settings, SystemMarkers.BlueStars, Strings.MarkerBlueStars, MarkerIcon.BlueStar),
+        Permanent(settings, SystemMarkers.IceBelts, Strings.MarkerIce, MarkerIcon.IceBelt),
     ];
+
+    /// <summary>Those about the player's characters.</summary>
+    public static IReadOnlyList<MarkerChoice> OfCharacters(SettingsService settings)
+    {
+        return
+        [
+            new(Strings.HomesOnMap, () => Icon(MarkerShapes.Home), () => Live().Homes, isOn => settings.Change(s => s with { Live = Live() with { Homes = isOn } })),
+            new(Strings.ClonesOnMap, () => Icon(MarkerShapes.Clone), () => Live().Clones, isOn => settings.Change(s => s with { Live = Live() with { Clones = isOn } })),
+        ];
+
+        LiveMapSettings Live() => settings.Current.Live ?? new();
+        IReadOnlyList<MarkerPicture> Icon(string path) => [new(path, ColourSchemes.Current(settings.Current).Theme.Character)];
+    }
 
     public string Name => name;
 
-    public IReadOnlyList<MarkerPicture> Icons { get; } = [.. icons.Select(icon => new MarkerPicture(MarkerShapes.PathOf(icon), MapTheme.Of(icon)))];
+    public IReadOnlyList<MarkerPicture> Icons => icons();
 
     public bool IsOn
     {
-        get => settings.Current.Markers.HasFlag(marker);
-        set => settings.Change(s => s with { Markers = value ? s.Markers | marker : s.Markers & ~marker });
+        get => get();
+        set => set(value);
     }
 
-    public void Refresh() => OnPropertyChanged(nameof(IsOn));
+    public void Refresh() => OnPropertyChanged(string.Empty);
+
+    private static MarkerChoice Permanent(SettingsService settings, SystemMarkers marker, string name, params MarkerIcon[] icons)
+    {
+        MarkerPicture[] pictures = [.. icons.Select(icon => new MarkerPicture(MarkerShapes.PathOf(icon), MapTheme.Of(icon)))];
+        return new(name, () => pictures, () => settings.Current.Markers.HasFlag(marker), isOn => settings.Change(s => s with { Markers = isOn ? s.Markers | marker : s.Markers & ~marker }));
+    }
 }
 
 public sealed record MarkerPicture(string Path, SKColor Colour);
@@ -45,6 +64,7 @@ public sealed class MapOptionsViewModel : PanelViewModel
     {
         _settings = settings;
         Markers = MarkerChoice.All(settings);
+        CharacterMarkers = MarkerChoice.OfCharacters(settings);
         HasLogs = platform.Device.HasFlag(Capabilities.ClientLogs);
         settings.Changed += OnSettingsChanged;
         OnDispose(() => settings.Changed -= OnSettingsChanged);
@@ -52,10 +72,10 @@ public sealed class MapOptionsViewModel : PanelViewModel
         // Another workspace changes them too.
         void OnSettingsChanged(AppSettings before)
         {
-            if (before.MapOptions != settings.Current.MapOptions || before.Live != settings.Current.Live)
+            if (before.MapOptions != settings.Current.MapOptions || before.Live != settings.Current.Live || before.Scheme != settings.Current.Scheme || before.Schemes != settings.Current.Schemes)
             {
                 OnPropertyChanged(string.Empty);
-                foreach (var marker in Markers)
+                foreach (var marker in Markers.Concat(CharacterMarkers))
                 {
                     marker.Refresh();
                 }
@@ -67,6 +87,8 @@ public sealed class MapOptionsViewModel : PanelViewModel
         "map", () => Strings.MapSection, Icons.Map, id => new MapOptionsViewModel(id, settings, platform));
 
     public IReadOnlyList<MarkerChoice> Markers { get; }
+
+    public IReadOnlyList<MarkerChoice> CharacterMarkers { get; }
 
     public bool ConstellationBorders
     {

@@ -3504,4 +3504,13 @@
   <data name="ClonesWaiting" xml:space="preserve">
     <value>Nothing is known yet.</value>
   </data>
+  <data name="HomesOnMap" xml:space="preserve">
+    <value>Home stations of my characters</value>
+  </data>
+  <data name="ClonesOnMap" xml:space="preserve">
+    <value>Jump clones of my characters</value>
+  </data>
+  <data name="ClonesOnMapHint" xml:space="preserve">
+    <value>Home stations and clones are only known for characters who allowed it when they signed in.</value>
+  </data>
 </root>

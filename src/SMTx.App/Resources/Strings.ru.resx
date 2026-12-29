@@ -3504,4 +3504,13 @@
   <data name="ClonesWaiting" xml:space="preserve">
     <value>Пока ничего не известно.</value>
   </data>
+  <data name="HomesOnMap" xml:space="preserve">
+    <value>Домашние станции моих персонажей</value>
+  </data>
+  <data name="ClonesOnMap" xml:space="preserve">
+    <value>Джамп-клоны моих персонажей</value>
+  </data>
+  <data name="ClonesOnMapHint" xml:space="preserve">
+    <value>Домашние станции и клоны известны только для персонажей, которые разрешили это при входе.</value>
+  </data>
 </root>

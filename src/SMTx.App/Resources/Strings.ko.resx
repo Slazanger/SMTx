@@ -3504,4 +3504,13 @@
   <data name="ClonesWaiting" xml:space="preserve">
     <value>아직 정보가 없습니다.</value>
   </data>
+  <data name="HomesOnMap" xml:space="preserve">
+    <value>내 캐릭터의 홈 스테이션</value>
+  </data>
+  <data name="ClonesOnMap" xml:space="preserve">
+    <value>내 캐릭터의 점프 클론</value>
+  </data>
+  <data name="ClonesOnMapHint" xml:space="preserve">
+    <value>홈 스테이션과 클론은 로그인할 때 허용한 캐릭터만 알 수 있습니다.</value>
+  </data>
 </root>

@@ -3504,4 +3504,13 @@
   <data name="ClonesWaiting" xml:space="preserve">
     <value>Noch ist nichts bekannt.</value>
   </data>
+  <data name="HomesOnMap" xml:space="preserve">
+    <value>Heimatstationen meiner Charaktere</value>
+  </data>
+  <data name="ClonesOnMap" xml:space="preserve">
+    <value>Sprungklone meiner Charaktere</value>
+  </data>
+  <data name="ClonesOnMapHint" xml:space="preserve">
+    <value>Heimatstationen und Klone sind nur für Charaktere bekannt, die es bei der Anmeldung erlaubt haben.</value>
+  </data>
 </root>

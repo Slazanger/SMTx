@@ -2332,6 +2332,12 @@ public static class Strings
 
     public static string ClonesWaiting => Get();
 
+    public static string HomesOnMap => Get();
+
+    public static string ClonesOnMap => Get();
+
+    public static string ClonesOnMapHint => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 

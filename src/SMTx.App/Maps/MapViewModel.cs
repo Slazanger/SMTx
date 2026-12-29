@@ -117,7 +117,7 @@ public sealed partial class MapViewModel : PanelViewModel
                 OnPropertyChanged(nameof(IsKeyOpen));
             }
 
-            if (before.Markers != settings.Current.Markers)
+            if (before.Markers != settings.Current.Markers || before.Live != settings.Current.Live)
             {
                 OnPropertyChanged(nameof(Legend));
             }
@@ -322,7 +322,7 @@ public sealed partial class MapViewModel : PanelViewModel
     /// <summary>What the signs and colours on the map mean: the markers that are on, and the lines and live marks.</summary>
     public IReadOnlyList<LegendItem> Legend =>
     [
-        .. MarkerChoice.All(_settings).Where(marker => marker.IsOn).Select(marker => new LegendItem(marker.Name, marker.Icons)),
+        .. MarkerChoice.All(_settings).Concat(MarkerChoice.OfCharacters(_settings)).Where(marker => marker.IsOn).Select(marker => new LegendItem(marker.Name, marker.Icons)),
         .. ThemeColours.All.Where(colour => InLegend.Contains(colour.Key)).Select(colour => new LegendItem(colour.Name(), [new(Swatch, colour.Get(Theme))])),
     ];
 

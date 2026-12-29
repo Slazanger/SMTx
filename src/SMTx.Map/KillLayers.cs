@@ -140,23 +140,25 @@ internal sealed class KillLayer : MapLayer
     private static string CountText(int count) => count > MapGeometry.LargestCount ? $"{MapGeometry.LargestCount}+" : $"{Math.Max(count, 1)}";
 }
 
-/// <summary>The player's own marks: a flag in their colour at the right of a system, clear of its name, at every level.</summary>
+/// <summary>What belongs to the player: a flag in their colour at the right of a system, clear of its name, at every level. Beside it a house and a clone for their characters.</summary>
 internal sealed class BookmarkLayer : MapLayer
 {
     private SpriteMesh? _flags;
 
-    public static Sprite[] Items(MapGeometry geometry, SpriteAtlas atlas, LiveMarks live) =>
+    public static Sprite[] Items(MapGeometry geometry, MapTheme theme, SpriteAtlas atlas, LiveMarks live) =>
     [
-        .. live.Bookmarks.Select(mark => (System: geometry.Scene.IndexOf(mark.System), mark.Colour)).Where(mark => mark.System >= 0)
-            .SelectMany(mark => geometry.Bodies(mark.System).Select(body => new Sprite(
-                geometry.Layout.Points[mark.System], geometry.FlagBox(mark.System, body.Box), atlas.Shape(SpriteAtlas.Shapes.Flag), mark.Colour, body.From, body.Until))),
+        .. live.Bookmarks.Select(mark => (mark.System, Shape: SpriteAtlas.Shapes.Flag, mark.Colour))
+            .Concat(live.Clones.OrderByDescending(mark => mark.IsHome).Select(mark => (mark.System, Shape: mark.IsHome ? SpriteAtlas.Shapes.Home : SpriteAtlas.Shapes.Clone, Colour: theme.Character)))
+            .GroupBy(mark => geometry.Scene.IndexOf(mark.System)).Where(here => here.Key >= 0)
+            .SelectMany(here => here.SelectMany((mark, place) => geometry.Bodies(here.Key).Select(body => new Sprite(
+                geometry.Layout.Points[here.Key], geometry.FlagBox(here.Key, body.Box, place), atlas.Shape(mark.Shape), mark.Colour, body.From, body.Until)))),
     ];
 
     public override void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _flags?.Draw(canvas, atlas);
 
-    protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Live.Bookmarks != now.Live.Bookmarks;
+    protected override bool NeedsItems(MapFrame before, MapFrame now) => base.NeedsItems(before, now) || before.Live.Bookmarks != now.Live.Bookmarks || before.Live.Clones != now.Live.Clones;
 
-    protected override void MakeItems(MapFrame frame, SpriteAtlas atlas) => _flags = new SpriteMesh(Items(frame.Geometry, atlas, frame.Live));
+    protected override void MakeItems(MapFrame frame, SpriteAtlas atlas) => _flags = new SpriteMesh(Items(frame.Geometry, frame.Theme, atlas, frame.Live));
 
     protected override void Build(MapFrame frame, bool snap) => _flags!.Build(frame.Camera.Scale, frame.PixelScale, snap, resting: snap);
 

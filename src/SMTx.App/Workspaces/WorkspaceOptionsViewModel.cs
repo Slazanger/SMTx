@@ -111,6 +111,8 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
                 Layer(Strings.OfflineCharacters, w => w.OfflineCharacters, (w, isOn) => w with { OfflineCharacters = isOn }),
             ],
             Layer(Strings.PanelFleet, w => w.Fleet, (w, isOn) => w with { Fleet = isOn }),
+            Layer(Strings.HomesOnMap, w => w.Homes, (w, isOn) => w with { Homes = isOn }),
+            Layer(Strings.ClonesOnMap, w => w.Clones, (w, isOn) => w with { Clones = isOn }),
             Layer(Strings.BridgesTitle, w => w.Bridges, (w, isOn) => w with { Bridges = isOn }),
             Layer(Strings.HolesTitle, w => w.Holes, (w, isOn) => w with { Holes = isOn }),
             Layer(Strings.BeaconsTitle, w => w.Beacons, (w, isOn) => w with { Beacons = isOn }),

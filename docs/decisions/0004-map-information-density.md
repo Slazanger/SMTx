@@ -39,6 +39,9 @@ as Jove observatories. At most three small icons, then "+2".
 Next to a system with its name outside, marks give way to the name: kills, gangs, flags and signs use the sides it is not on, and a camp
 moves along its gate line past the name once there is room. The places depend only on where the name is, so nothing moves when a report comes in.
 
+**Added on 2026-12-29.** Bottom right is for what belongs to the player: the flag of a bookmark, then a house for a home station and a clone for a jump clone, in one row and without gaps.
+The last two have the colour of the characters. Names would not fit, so the details say whose they are.
+
 **Added on 2026-12-26.** Square corners mean NPC stations at every level, from dot to card. Since 2026-12-29 the value stands in a circle or a square, not in a wider capsule. Cards
 of systems without stations are rounder than before, and no card says how many stations there are: the details list them.
 

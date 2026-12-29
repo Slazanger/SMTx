@@ -149,6 +149,8 @@ internal sealed class SpriteAtlas : IDisposable
         });
         AddPicture(Shapes.Camp, 13, "M12 3 A9 9 0 1 1 11.99 3 Z M12 6 A6 6 0 1 0 12.01 6 Z M12 10 A2 2 0 1 1 11.99 10 Z M10.9 0 H13.1 V5 H10.9 Z M10.9 19 H13.1 V24 H10.9 Z M0 10.9 H5 V13.1 H0 Z M19 10.9 H24 V13.1 H19 Z");
         AddPicture(Shapes.Flag, 12, MarkerShapes.Bookmark);
+        AddPicture(Shapes.Home, 12, MarkerShapes.Home);
+        AddPicture(Shapes.Clone, 12, MarkerShapes.Clone);
         AddPicture(Shapes.Pin, MapGeometry.PinSize * text.Size, MarkerShapes.Pin);
         foreach (var kind in Enum.GetValues<GatewayKind>())
         {
@@ -414,7 +416,7 @@ internal sealed class SpriteAtlas : IDisposable
         public const string Dot = "dot", SquareDot = "square dot", Pill = "pill", SquarePill = "square pill", Card = "card", SquareCard = "square card",
             CardBar = "card bar", SquareCardBar = "square card bar",
             Badge = "badge", HollowBadge = "hollow badge", ClearBadge = "clear badge", Glow = "glow", Ground = "ground",
-            KillBadge = "kill badge", HollowKillBadge = "hollow kill badge", Camp = "camp", Flag = "flag", Pin = "pin";
+            KillBadge = "kill badge", HollowKillBadge = "hollow kill badge", Camp = "camp", Flag = "flag", Home = "home", Clone = "clone", Pin = "pin";
 
         public static string Icon(MarkerIcon icon) => $"icon {icon}";
 

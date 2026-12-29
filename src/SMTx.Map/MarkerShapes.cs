@@ -6,6 +6,12 @@ public static class MarkerShapes
     /// <summary>A ribbon with a notch, for what the player marked.</summary>
     public const string Bookmark = "M4 1 H20 V23 L12 16.5 L4 23 Z";
 
+    /// <summary>A house, for a home station.</summary>
+    public const string Home = "M12 1 L23.5 12 H20 V23 H14.5 V15 H9.5 V23 H4 V12 H0.5 Z";
+
+    /// <summary>Head and shoulders, for a jump clone.</summary>
+    public const string Clone = "M12 0.5 A6 6 0 1 1 11.99 0.5 Z M1.5 23.5 C1.5 17 6 14 12 14 C18 14 22.5 17 22.5 23.5 Z";
+
     /// <summary>A pin that points down, with room for a number.</summary>
     public const string Pin = "M2 0.5 H22 V16.5 H16 L12 23.5 L8 16.5 H2 Z";
 

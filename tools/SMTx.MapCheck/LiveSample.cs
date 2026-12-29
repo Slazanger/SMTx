@@ -31,6 +31,7 @@ internal static class LiveSample
             Camps = [.. data.Gates.Where(gate => gate.A == near[0]).Take(2).Select(gate => new CampMark(gate.A, gate.B))],
             Gangs = [new([near[0], near[1], near[Math.Min(5, near.Length - 1)]], 12)],
             Bookmarks = [.. near.Skip(3).Where((_, i) => i % 6 == 0).Take(10).Select((system, i) => new BookmarkMark(system, i % 2 == 0 ? new(0xFFFFD84D) : new(0xFF5FD38D)))],
+            Clones = [new(near[Math.Min(3, near.Length - 1)], true), new(near[Math.Min(3, near.Length - 1)], false), new(near[Math.Min(8, near.Length - 1)], true), new(near[Math.Min(12, near.Length - 1)], false)],
         };
     }
 

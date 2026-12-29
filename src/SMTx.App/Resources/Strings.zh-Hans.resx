@@ -3504,4 +3504,13 @@
   <data name="ClonesWaiting" xml:space="preserve">
     <value>尚无信息。</value>
   </data>
+  <data name="HomesOnMap" xml:space="preserve">
+    <value>我的角色的基地空间站</value>
+  </data>
+  <data name="ClonesOnMap" xml:space="preserve">
+    <value>我的角色的远距克隆</value>
+  </data>
+  <data name="ClonesOnMapHint" xml:space="preserve">
+    <value>只有登录时授予权限的角色，才能显示其基地空间站和克隆。</value>
+  </data>
 </root>

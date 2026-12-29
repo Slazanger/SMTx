@@ -40,6 +40,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private AlertService? _alerts;
     private SignInService? _signIn;
     private FleetService? _fleet;
+    private CloneService? _clones;
     private TravelService? _travel;
     private ScanService? _scans;
     private OverlayService? _overlays;
@@ -94,6 +95,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             _signIn = new SignInService(_maps.Data, _live, _world, _situation, _settings, _services, _platform.Tokens, TimeProvider.System, _onUiThread, _platform.EveClientId, callback: _platform.SignInCallback);
             _sourceLog = new SourceLog(_live, _world, _signIn, _platform.Log?.Privacy);
             _fleet = new FleetService(_maps, _live, _world, _situation, _signIn, _settings);
+            _clones = new CloneService(_maps, _live, _situation, _signIn, _settings);
             _travel = new TravelService(_maps, _live, _world, _situation, _signIn, _settings, TimeProvider.System, _onUiThread);
             _scans = new ScanService(_maps.Data, _live, _world, _situation, _navigation, _services, TimeProvider.System, _onUiThread, _settings.Folder);
             _overlays = _platform.Overlays is { } overlays && _overlayHost is not null ? new OverlayService(overlays, _overlayHost, _maps, _live, _world, _situation, _travel, _navigation, _settings, _onUiThread) : null;
@@ -141,6 +143,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         _scans?.Dispose();
         _travel?.Dispose();
         _fleet?.Dispose();
+        _clones?.Dispose();
         _sourceLog?.Dispose();
         _signIn?.Dispose();
         _alerts?.Dispose();

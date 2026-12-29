@@ -393,7 +393,7 @@ public sealed class SignInService : IDisposable
         }
     }
 
-    /// <summary>Contacts are asked for while something shows standings, for everybody, because characters can disagree. Fleets are asked for all who are in the game, because the boss can be any of them. Clones are asked for while the window of the characters is open.</summary>
+    /// <summary>Contacts are asked for while something shows standings, for everybody, because characters can disagree. Fleets are asked for all who are in the game, because the boss can be any of them. Clones are asked for while the window of the characters is open, or while they are on the map.</summary>
     private void Refresh()
     {
         if (_disposed)
@@ -403,7 +403,7 @@ public sealed class SignInService : IDisposable
 
         var active = _live.ActiveCharacter?.Id is { } id ? _characters.GetValueOrDefault(id) : null;
         bool wanted = _world.IsUsed(WorldParts.Standings);
-        bool clones = _world.IsUsed(WorldParts.Clones);
+        bool clones = _world.IsUsed(WorldParts.Clones) || _settings.Current.Live is { Homes: true } or { Clones: true };
         bool fleet = (_settings.Current.Fleet ?? new()).OnMap || _world.IsUsed(WorldParts.Fleet);
         foreach (var character in _characters.Values)
         {

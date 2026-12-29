@@ -162,6 +162,7 @@
               </WrapPanel>
               <TextBox Name="NoteBox" Text="{Binding BookmarkNote}" PlaceholderText="{x:Static res:Strings.BookmarkNote}" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{x:Static res:Strings.BookmarkNote}" />
             </StackPanel>
+            <ItemsControl Name="OwnFacts" Margin="0,0,0,6" ItemsSource="{Binding Own}" ItemTemplate="{StaticResource FactRow}" IsVisible="{Binding !!Own.Count}" />
             <StackPanel IsVisible="{Binding !!Events.Count}">
               <Border Classes="section">
                 <DockPanel HorizontalSpacing="8">

@@ -272,7 +272,8 @@ public sealed class MapGeometry
     }
 
     /// <summary>Where the player's own flag stands: on the bottom right corner of a body, below the place for hostiles and clear of the system's name.</summary>
-    public SKRect FlagBox(int system, SKRect body)
+    /// <param name="place">Further ones, for homes and clones, stand to the right of it.</param>
+    public SKRect FlagBox(int system, SKRect body, int place = 0)
     {
         float size = (body.Width <= DotRadius * 2 ? 9 : 12) * Text.Size;
         float top = body.Bottom - (size / 2);
@@ -283,7 +284,7 @@ public sealed class MapGeometry
             NameSide.Left => Math.Max(top, SignBox(system, body, 0).Bottom),
             _ => top,
         };
-        return SKRect.Create(body.Right - 3, Math.Max(top, BadgeBox(system, body).Bottom), size, size);
+        return SKRect.Create(body.Right - 3 + (size * place), Math.Max(top, BadgeBox(system, body).Bottom), size, size);
     }
 
     /// <summary>Where the number of a stop stands: a pin above the middle of a body, or above the system's own name if that is there.</summary>

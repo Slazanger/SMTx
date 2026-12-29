@@ -62,6 +62,9 @@ internal enum NewsKind
 
     /// <summary>A way out that is no gate.</summary>
     Way,
+
+    /// <summary>The player's characters have something there.</summary>
+    Own,
 }
 
 /// <summary>Everything about the selected system: a summary, and a tab each for getting there, for what happened there and for all that is known.</summary>
@@ -93,6 +96,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
         scans.Changed += TellNews;
         situation.KillsChanged += TellNews;
         situation.StandingsChanged += TellNews;
+        situation.ClonesChanged += TellNews;
         navigation.SelectionChanged += OnSelectionChanged;
         settings.Changed += OnSettingsChanged;
         live.IntelChanged += OnIntelChanged;
@@ -105,6 +109,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
             scans.Changed -= TellNews;
             situation.KillsChanged -= TellNews;
             situation.StandingsChanged -= TellNews;
+            situation.ClonesChanged -= TellNews;
             navigation.SelectionChanged -= OnSelectionChanged;
             settings.Changed -= OnSettingsChanged;
             live.IntelChanged -= OnIntelChanged;
@@ -116,7 +121,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
         {
             if (IsShown)
             {
-                Tell(nameof(News), nameof(Recent), nameof(Events), nameof(Ways), nameof(Facts), nameof(Summary), nameof(Owner), nameof(Metrics), nameof(MetricsTime), nameof(NoMetrics), nameof(HasKills));
+                Tell(nameof(News), nameof(Recent), nameof(Events), nameof(Own), nameof(Ways), nameof(Facts), nameof(Summary), nameof(Owner), nameof(Metrics), nameof(MetricsTime), nameof(NoMetrics), nameof(HasKills));
             }
         }
 
@@ -265,6 +270,9 @@ public sealed partial class DetailsViewModel : PanelViewModel
 
     /// <summary>What a pilot who flies there wants to know first: kills, camps, and what goes on for a while.</summary>
     public IReadOnlyList<Fact> Events => System is { } system ? Keep(NewsOf(system).Where(news => news.Kind is NewsKind.Recent or NewsKind.Event).Select(news => news.Fact)) : [];
+
+    /// <summary>Home stations and jump clones, as far as the map shows them.</summary>
+    public IReadOnlyList<Fact> Own => System is { } system ? Keep(NewsOf(system).Where(news => news.Kind == NewsKind.Own).Select(news => news.Fact)) : [];
 
     /// <summary>Jump bridges and wormholes.</summary>
     public IReadOnlyList<Fact> Ways => System is { } system ? Keep(NewsOf(system).Where(news => news.Kind == NewsKind.Way).Select(news => news.Fact)) : [];
@@ -546,6 +554,12 @@ public sealed partial class DetailsViewModel : PanelViewModel
         if (_scans.Signatures.Of(system.Id).Signatures is { IsEmpty: false } signatures)
         {
             yield return (NewsKind.Other, new(Strings.PanelSignatures, Strings.Format(Strings.SignaturesCount, signatures.Length, signatures.Count(signature => signature.Kind == SignatureKind.Wormhole))));
+        }
+
+        foreach (var clones in _situation.Clones.Where(clone => clone.System == system.Id).GroupBy(clone => clone.IsHome).OrderByDescending(clones => clones.Key))
+        {
+            yield return (NewsKind.Own, new(clones.Key ? Strings.HomeStation : Strings.JumpClones, string.Join('\n', clones.Select(clone =>
+                string.Join(" · ", new[] { clone.Character, clone.Name, _maps.NameOf(clone.Place, _world) }.OfType<string>())))));
         }
 
         foreach (var (label, text) in _travel.Routes.Ways(system.Id, _maps, _live.Now, _travel.Routes.Traveller))

@@ -9,6 +9,7 @@ using SMTx.App.Characters;
 using SMTx.App.Details;
 using SMTx.App.Live;
 using SMTx.App.Maps;
+using SMTx.App.Options;
 using SMTx.App.Regions;
 using SMTx.App.Resources;
 using SMTx.App.Scans;
@@ -348,6 +349,44 @@ public sealed class SignInTests
         Assert.Same(implants, page.ImplantsNow);
 
         app.Shell.Characters.Close();
+        int asked = _web.Count("/clones");
+        app.Time.Advance(400);
+        Assert.Equal(asked, _web.Count("/clones"));
+    }
+
+    [Fact]
+    public void Home_stations_and_clones_are_on_the_map_only_if_wanted()
+    {
+        Clone();
+        var app = Start(allowed: AllClones);
+        var map = app.Maps.Map("map");
+        var options = app.Options<MapOptionsViewModel>("map").CharacterMarkers;
+        app.Time.Advance(130);
+        Assert.Equal((0, 0), (map.Live.Clones.Length, _web.Count("/clones")));
+        Assert.DoesNotContain(app.Panel<MapViewModel>("map").Legend, item => item.Name == Strings.HomesOnMap);
+
+        options[0].IsOn = true;
+        app.Time.Advance(2);
+        Assert.Equal([new CloneMark(FakeNewEden.Jita, true)], map.Live.Clones);
+        Assert.Contains(app.Panel<MapViewModel>("map").Legend, item => item.Name == Strings.HomesOnMap);
+
+        // The one in a structure that nobody may see is nowhere.
+        options[1].IsOn = true;
+        Assert.Equal([new CloneMark(FakeNewEden.Jita, true), new(FakeNewEden.Jita, false), new(FakeNewEden.Tama, false)], map.Live.Clones);
+        app.Navigation.Select(FakeNewEden.Tama);
+        var details = app.Panel<DetailsViewModel>("details");
+        Assert.Equal([new(Strings.JumpClones, $"{Pilot} · Tama - Example Fortizar")], details.Own);
+        app.Navigation.Select(FakeNewEden.Jita);
+        Assert.Contains(details.News, fact => fact.Label == Strings.JumpClones && fact.Value.StartsWith($"{Pilot} · Travel · Jita IV", StringComparison.Ordinal));
+
+        // Nothing is drawn again while nothing changed.
+        var before = map.Live.Clones;
+        app.Time.Advance(400);
+        Assert.True(_web.Count("/characters/90000001/clones") >= 3);
+        Assert.True(before == map.Live.Clones);
+
+        options[0].IsOn = options[1].IsOn = false;
+        Assert.Empty(map.Live.Clones);
         int asked = _web.Count("/clones");
         app.Time.Advance(400);
         Assert.Equal(asked, _web.Count("/clones"));

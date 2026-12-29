@@ -49,14 +49,16 @@ public sealed record SavedWorkspace(
     bool Bridges = true,
     bool Holes = true,
     bool Beacons = true,
-    bool Range = false)
+    bool Range = false,
+    bool Homes = false,
+    bool Clones = false)
 {
     /// <summary>What the player sees now.</summary>
     public static SavedWorkspace Of(AppSettings settings, IReadOnlyDictionary<string, MapLook> looks)
     {
         var (live, travel) = (settings.Live ?? new(), settings.Travel ?? new());
         return new(settings.Layout, looks, settings.Markers, settings.ConstellationBorders, live.CharacterNames, live.OfflineCharacters, (settings.Fleet ?? new()).OnMap,
-            travel.ShowBridges, travel.ShowHoles, travel.ShowBeacons, (travel.Jumps ?? new()).ShowRange);
+            travel.ShowBridges, travel.ShowHoles, travel.ShowBeacons, (travel.Jumps ?? new()).ShowRange, live.Homes, live.Clones);
     }
 
     /// <summary>Only which layers are on, to compare.</summary>
@@ -71,7 +73,7 @@ public sealed record SavedWorkspace(
             Layout = Layout,
             Markers = Markers,
             ConstellationBorders = ConstellationBorders,
-            Live = (settings.Live ?? new()) with { CharacterNames = CharacterNames, OfflineCharacters = OfflineCharacters },
+            Live = (settings.Live ?? new()) with { CharacterNames = CharacterNames, OfflineCharacters = OfflineCharacters, Homes = Homes, Clones = Clones },
             Fleet = (settings.Fleet ?? new()) with { OnMap = Fleet },
             Travel = travel with { ShowBridges = Bridges, ShowHoles = Holes, ShowBeacons = Beacons, Jumps = (travel.Jumps ?? new()) with { ShowRange = Range } },
         };

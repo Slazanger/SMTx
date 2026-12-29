@@ -176,6 +176,7 @@ public sealed class LensLayerTests : IDisposable
                 Assert.False(_geometry.KillBox(i, body).IntersectsWith(_geometry.GangBox(i, body)));
                 Assert.False(_geometry.GangBox(i, body).IntersectsWith(_geometry.FlagBox(i, body)));
                 Assert.False(hostiles.IntersectsWith(_geometry.FlagBox(i, body)));
+                Assert.False(hostiles.IntersectsWith(_geometry.FlagBox(i, body, 2)));
             }
         }
     }
@@ -195,7 +196,7 @@ public sealed class LensLayerTests : IDisposable
                 new[]
                 {
                     geometry.BadgeBox(i, body), geometry.KillBox(i, body), geometry.GangBox(i, body), geometry.GangBox(i, body, signs: 2),
-                    geometry.FlagBox(i, body), geometry.PinBox(i, body), geometry.SignBox(i, body, 0), geometry.SignBox(i, body, 1),
+                    geometry.FlagBox(i, body), geometry.FlagBox(i, body, 1), geometry.FlagBox(i, body, 2), geometry.PinBox(i, body), geometry.SignBox(i, body, 0), geometry.SignBox(i, body, 1),
                 },
                 box => Assert.False(box.IntersectsWith(name), $"{Shared.Scene.Systems[i].Name.English}: {box} covers {name}"));
             var shared = SKRect.Intersect(geometry.GangBox(i, body, signs: 2), geometry.SignBox(i, body, 1));
@@ -247,9 +248,24 @@ public sealed class LensLayerTests : IDisposable
     [Fact]
     public void A_bookmark_shows_once_at_every_zoom()
     {
-        var flags = BookmarkLayer.Items(_geometry, _atlas, LiveMarks.None with { Bookmarks = [new(Jita, Colour), new(new(1), Colour)] });
+        var flags = BookmarkLayer.Items(_geometry, MapTheme.Dark, _atlas, LiveMarks.None with { Bookmarks = [new(Jita, Colour), new(new(1), Colour)] });
         Assert.All(flags, flag => Assert.Equal(Colour, flag.Tint));
         Assert.All(new[] { 0.001f, 1, 3, 100 }.Select(times => times * DetailLevels.StartOf(DetailLevel.Region, _geometry.Layout)), scale => Assert.Single(flags, flag => scale >= flag.From && scale < flag.Until));
+    }
+
+    [Fact]
+    public void A_home_and_a_clone_stand_beside_the_bookmark()
+    {
+        float scale = DetailLevels.StartOf(DetailLevel.Region, _geometry.Layout) * 3;
+        var marks = LiveMarks.None with { Bookmarks = [new(Jita, Colour)], Clones = [new(Jita, false), new(Jita, true), new(Perimeter, false), new(new(1), true)] };
+        Sprite[] shown = [.. BookmarkLayer.Items(_geometry, MapTheme.Dark, _atlas, marks).Where(sprite => scale >= sprite.From && scale < sprite.Until)];
+
+        Assert.Equal(
+            [SpriteAtlas.Shapes.Flag, SpriteAtlas.Shapes.Home, SpriteAtlas.Shapes.Clone, SpriteAtlas.Shapes.Clone],
+            shown.Select(sprite => new[] { SpriteAtlas.Shapes.Flag, SpriteAtlas.Shapes.Home, SpriteAtlas.Shapes.Clone }.Single(shape => _atlas.Shape(shape) == sprite.Picture)));
+        Assert.All(shown[1..], sprite => Assert.Equal(MapTheme.Dark.Character, sprite.Tint));
+        Assert.True(shown[0].Box.Right <= shown[1].Box.Left && shown[1].Box.Right <= shown[2].Box.Left);
+        Assert.Equal(_geometry.FlagBox(Shared.Scene.IndexOf(Perimeter), _geometry.BodyAt(Shared.Scene.IndexOf(Perimeter), scale)), shown[3].Box); // no gap where there is no bookmark
     }
 
     [Fact]

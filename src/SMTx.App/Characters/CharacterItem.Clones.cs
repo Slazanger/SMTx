@@ -97,11 +97,9 @@ public sealed partial class CharacterItem
             .OrderBy(clone => clone.Title, StringComparer.CurrentCultureIgnoreCase),
     ];
 
-    private string NameOf(ClonePlace place) => maps.Data.FindStation(place.Id) is { } station ? station.NameIn(maps.Language, maps.Data[station.System].Name)
-        : place.IsStructure ? place.Name ?? Strings.StructureUnnamed
-        : world.NameOf(place.Id) ?? Strings.UnknownName;
+    private string NameOf(ClonePlace place) => maps.NameOf(place, world);
 
-    private SystemId? SystemOf(ClonePlace place) => (maps.Data.FindStation(place.Id)?.System ?? place.System) is { } system && maps.Data.Find(system) is not null ? system : null;
+    private SystemId? SystemOf(ClonePlace place) => maps.SystemOf(place);
 
     private ImplantSet Show(ImmutableArray<ImplantId> implants) => new(
     [

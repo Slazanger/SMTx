@@ -3504,4 +3504,13 @@
   <data name="ClonesWaiting" xml:space="preserve">
     <value>Rien n’est encore connu.</value>
   </data>
+  <data name="HomesOnMap" xml:space="preserve">
+    <value>Stations d’attache de mes personnages</value>
+  </data>
+  <data name="ClonesOnMap" xml:space="preserve">
+    <value>Clones de saut de mes personnages</value>
+  </data>
+  <data name="ClonesOnMapHint" xml:space="preserve">
+    <value>Les stations d’attache et les clones ne sont connus que pour les personnages qui l’ont autorisé à la connexion.</value>
+  </data>
 </root>

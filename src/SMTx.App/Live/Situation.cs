@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using SMTx.App.Characters;
 using SMTx.App.Settings;
 using SMTx.App.World;
 using SMTx.Core.Kills;
@@ -48,6 +49,9 @@ public sealed class Situation : IDisposable
 
     public event Action? MarksChanged;
 
+    /// <summary>Other home stations or jump clones are on the map.</summary>
+    public event Action? ClonesChanged;
+
     /// <summary>The player looks at another moment, or stopped doing so.</summary>
     public event Action? RewindChanged;
 
@@ -89,6 +93,21 @@ public sealed class Situation : IDisposable
             {
                 field = value;
                 MakeMarks();
+            }
+        }
+    } = [];
+
+    /// <summary>The home stations and jump clones of the player's characters, as far as they want them on the map.</summary>
+    public ImmutableArray<CloneHere> Clones
+    {
+        get;
+        set
+        {
+            if (field != value)
+            {
+                field = value;
+                MakeMarks();
+                ClonesChanged?.Invoke();
             }
         }
     } = [];
@@ -229,6 +248,7 @@ public sealed class Situation : IDisposable
         ImmutableArray<CampMark> camps = [.. Kills.Camps.Select(camp => new CampMark(camp.System, camp.Gate))];
         ImmutableArray<GangMark> gangs = [.. Kills.Gangs.Select(gang => new GangMark([.. gang.Path.Select(stop => stop.System)], gang.Pilots))];
         ImmutableArray<BookmarkMark> bookmarks = [.. _settings.All().Select(bookmark => new BookmarkMark(bookmark.Id, bookmark.ColourOf()))];
+        ImmutableArray<CloneMark> clones = [.. Clones.Select(clone => new CloneMark(clone.System, clone.IsHome)).Distinct()];
         var marks = _live.Marks with
         {
             Kills = Marks.Kills.SequenceEqual(kills) ? Marks.Kills : kills,
@@ -236,6 +256,7 @@ public sealed class Situation : IDisposable
             Gangs = Marks.Gangs.Length == gangs.Length && Marks.Gangs.Zip(gangs).All(pair => pair.First.Pilots == pair.Second.Pilots && pair.First.Path.SequenceEqual(pair.Second.Path)) ? Marks.Gangs : gangs,
             Fleet = Past is null ? Fleet : [], // nobody knows where they were
             Bookmarks = Marks.Bookmarks.SequenceEqual(bookmarks) ? Marks.Bookmarks : bookmarks,
+            Clones = Marks.Clones.SequenceEqual(clones) ? Marks.Clones : clones,
         };
         if (marks != Marks)
         {

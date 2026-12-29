@@ -34,6 +34,10 @@ public readonly record struct GangMark(ImmutableArray<SystemId> Path, int Pilots
 /// <summary>A system that the player marked.</summary>
 public readonly record struct BookmarkMark(SystemId System, SKColor Colour);
 
+/// <summary>Where characters of the player wake up, or where clones wait for them. Only one of each kind in a system.</summary>
+/// <param name="IsHome">The home station is there. Otherwise it is a jump clone.</param>
+public readonly record struct CloneMark(SystemId System, bool IsHome);
+
 /// <summary>
 /// What changes while the player watches. Never changes once made. Each part is compared by the array it is in, so keep the same array while
 /// it holds the same marks: only the layers whose array is another are made again.
@@ -48,6 +52,8 @@ public sealed record LiveMarks(ImmutableArray<HostileMark> Hostiles, ImmutableAr
     public ImmutableArray<GangMark> Gangs { get; init; } = [];
 
     public ImmutableArray<BookmarkMark> Bookmarks { get; init; } = [];
+
+    public ImmutableArray<CloneMark> Clones { get; init; } = [];
 
     public ImmutableArray<FleetMark> Fleet { get; init; } = [];
 

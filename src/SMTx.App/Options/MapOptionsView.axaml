@@ -5,6 +5,24 @@
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.Options.MapOptionsView"
              x:DataType="local:MapOptionsViewModel">
+  <UserControl.Resources>
+    <DataTemplate x:Key="Marker" x:DataType="local:MarkerChoice">
+      <CheckBox IsChecked="{Binding IsOn}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+          <ItemsControl ItemsSource="{Binding Icons}" VerticalAlignment="Center">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="local:MarkerPicture">
+                <Path Width="14" Height="14" Stretch="Uniform" Data="{Binding Path, Converter={x:Static app:Converters.Icon}}"
+                      Fill="{Binding Colour, Converter={x:Static app:Converters.Brush}}" Stroke="#80000000" StrokeThickness="0.5" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" />
+        </Grid>
+      </CheckBox>
+    </DataTemplate>
+  </UserControl.Resources>
   <ScrollViewer>
     <StackPanel Margin="12" Spacing="10">
       <CheckBox IsChecked="{Binding ConstellationBorders}"><TextBlock Text="{x:Static res:Strings.ShowConstellationBorders}" TextWrapping="Wrap" /></CheckBox>
@@ -28,26 +46,9 @@
 
       <TextBlock Text="{x:Static res:Strings.MarkersSection}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
       <TextBlock Text="{x:Static res:Strings.MarkerStationsHint}" TextWrapping="Wrap" Opacity="0.7" />
-      <ItemsControl ItemsSource="{Binding Markers}">
-        <ItemsControl.ItemTemplate>
-          <DataTemplate x:DataType="local:MarkerChoice">
-            <CheckBox IsChecked="{Binding IsOn}">
-              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
-                <ItemsControl ItemsSource="{Binding Icons}" VerticalAlignment="Center">
-                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
-                  <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="local:MarkerPicture">
-                      <Path Width="14" Height="14" Stretch="Uniform" Data="{Binding Path, Converter={x:Static app:Converters.Icon}}"
-                            Fill="{Binding Colour, Converter={x:Static app:Converters.Brush}}" Stroke="#80000000" StrokeThickness="0.5" />
-                    </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-                <TextBlock Grid.Column="1" Text="{Binding Name}" TextWrapping="Wrap" />
-              </Grid>
-            </CheckBox>
-          </DataTemplate>
-        </ItemsControl.ItemTemplate>
-      </ItemsControl>
+      <ItemsControl ItemsSource="{Binding Markers}" ItemTemplate="{StaticResource Marker}" />
+      <ItemsControl Name="CharacterMarkers" ItemsSource="{Binding CharacterMarkers}" ItemTemplate="{StaticResource Marker}" />
+      <TextBlock Text="{x:Static res:Strings.ClonesOnMapHint}" TextWrapping="Wrap" Opacity="0.7" />
     </StackPanel>
   </ScrollViewer>
 </UserControl>

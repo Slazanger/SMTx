@@ -37,9 +37,11 @@ public sealed record FeedSettings(
 /// <summary>How reports and characters look on the map, and who is the active one.</summary>
 /// <param name="FollowWindow">The character whose EVE window is used becomes the active one.</param>
 /// <param name="Pinned">Stays the active one, whatever window is used and after a restart too. Null for nobody.</param>
+/// <param name="Homes">Mark the systems with the home stations of the characters.</param>
+/// <param name="Clones">The same for their jump clones.</param>
 public sealed record LiveMapSettings(
     int FreshSeconds = 30, int StaleSeconds = 120, int HistoricSeconds = 600, bool CharacterNames = true, bool OfflineCharacters = true, bool FollowWindow = true,
-    string? Pinned = null)
+    string? Pinned = null, bool Homes = false, bool Clones = false)
 {
     public const int LongestSeconds = 3600;
 
