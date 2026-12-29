@@ -129,6 +129,45 @@ public sealed class ThemeTests
         window.Close();
     }
 
+    [AvaloniaTheory]
+    [InlineData("graphite")]
+    [InlineData("light-grey")]
+    public void The_list_of_schemes_keeps_what_the_player_picks(string theme)
+    {
+        var own = ColourSchemes.Save("mine", "Mine", MapTheme.Classic);
+        var app = new TestApp(new AppSettings { Appearance = new(theme), Scheme = "dark", Schemes = [own] });
+        var options = app.Options<AppearanceOptionsViewModel>("colours");
+        var window = new Window { Width = 500, Height = 900, Content = new AppearanceOptionsView { DataContext = options } };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var box = window.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "SchemeBox");
+        Assert.Equal("dark", (box.SelectedItem as ColourScheme)?.Id);
+
+        foreach (string id in new[] { "app", "light", "mine", "dark", "classic", "app", "dark", "app" })
+        {
+            box.SelectedIndex = options.Schemes.Select(scheme => scheme.Id).ToList().IndexOf(id);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal((id, id), (app.Settings.Current.Scheme, (box.SelectedItem as ColourScheme)?.Id));
+        }
+
+        // The colours of the scheme that follows are others now, but it is still the one picked.
+        foreach (var choice in options.Themes.Reverse())
+        {
+            choice.PickCommand.Execute(null);
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(("app", "app"), (app.Settings.Current.Scheme, (box.SelectedItem as ColourScheme)?.Id));
+        }
+
+        options.CopySchemeCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal((options.Schemes[^1].Id, options.Schemes[^1].Id), (app.Settings.Current.Scheme, (box.SelectedItem as ColourScheme)?.Id));
+        options.DeleteSchemeCommand.Execute(null);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal(("app", "app"), (app.Settings.Current.Scheme, (box.SelectedItem as ColourScheme)?.Id));
+
+        window.Close();
+    }
+
     [Fact]
     public async Task A_map_follows_the_app_unless_it_has_its_own_colours()
     {

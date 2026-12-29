@@ -65,6 +65,7 @@ public sealed partial class AppearanceOptionsViewModel : PanelViewModel
 {
     private readonly SettingsService _settings;
     private readonly MapWorkspace _maps;
+    private bool _showingSchemes;
 
     public AppearanceOptionsViewModel(string id, SettingsService settings, MapWorkspace maps)
         : base(id)
@@ -168,8 +169,8 @@ public sealed partial class AppearanceOptionsViewModel : PanelViewModel
         get => ColourSchemes.Current(_settings.Current);
         set
         {
-            // A list box sets null while its items change. That is not a choice.
-            if (value is not null)
+            // A list box sets null or what was picked before while its items change. That is not a choice.
+            if (value is not null && !_showingSchemes)
             {
                 _settings.Change(s => s with { Scheme = value.Id });
             }
@@ -263,8 +264,17 @@ public sealed partial class AppearanceOptionsViewModel : PanelViewModel
             bool sameList = now.Scheme == before.Scheme && now.Schemes?.Count == before.Schemes?.Count && ColourSchemes.Current(before).Name == Scheme.Name;
             if (!sameList)
             {
-                OnPropertyChanged(nameof(Schemes));
-                OnPropertyChanged(nameof(Scheme));
+                _showingSchemes = true;
+                try
+                {
+                    OnPropertyChanged(nameof(Schemes));
+                    OnPropertyChanged(nameof(Scheme));
+                }
+                finally
+                {
+                    _showingSchemes = false;
+                }
+
                 OnPropertyChanged(nameof(IsOwnScheme));
                 OnPropertyChanged(nameof(SchemeName));
                 DeleteSchemeCommand.NotifyCanExecuteChanged();
