@@ -14,9 +14,9 @@ public sealed record MapTheme
         Background = new(0xFF2B2B30),
         SystemName = new(0xFFFFEBCD),
         ConstellationName = new(0xFFB5AFA4),
-        Gate = new(0xFF7A6CC4),
-        ConstellationGate = new(0xFF708090),
-        RegionGate = new(0xFFA05050),
+        Gate = new(0xFFA195E6),
+        ConstellationGate = new(0xFF9DB0C4),
+        RegionGate = new(0xFFCC7070),
         ConstellationBorder = new(0xFF6B6262),
         ConstellationHighlight = new(0xFFC9B0B0),
         CardFill = new(0xFF37373D),
@@ -65,11 +65,11 @@ public sealed record MapTheme
 
     public SKColor RegionName { get; init; } = new(0xFFF2F5F8);
 
-    public SKColor Gate { get; init; } = new(0xFF5B6B80);
+    public SKColor Gate { get; init; } = new(0xFF93A7C0);
 
-    public SKColor ConstellationGate { get; init; } = new(0xFF7F7396);
+    public SKColor ConstellationGate { get; init; } = new(0xFFB3A3D6);
 
-    public SKColor RegionGate { get; init; } = new(0xFF9C7A50);
+    public SKColor RegionGate { get; init; } = new(0xFFC79C66);
 
     public SKColor ConstellationBorder { get; init; } = new(0xFF323D4C);
 

@@ -147,7 +147,11 @@ internal sealed class GateLayer : MapLayer
 
     protected override void MakeItems(MapFrame frame, SpriteAtlas atlas) => _mesh = new LineMesh(Items(frame.Geometry, frame.Theme));
 
-    protected override void Build(MapFrame frame, bool snap) => _mesh!.Build(frame.Camera.Scale, frame.PixelScale, FarStrength(frame));
+    protected override void Build(MapFrame frame, bool snap) => _mesh!.Build(frame.Camera.Scale, frame.PixelScale, FarStrength(frame), Growth(frame));
+
+    /// <summary>Thin on the whole map, where thousands of lines are close together, and thicker up to where a region fills the screen.</summary>
+    private static float Growth(MapFrame frame) =>
+        1 + (0.6f * Math.Clamp(frame.Camera.Scale / DetailLevels.StartOf(DetailLevel.Region, frame.Geometry.Layout), 0, 1));
 
     // Labels at the systems take over from the long lines, which would only cross other regions.
     private static float FarStrength(MapFrame frame)

@@ -225,4 +225,16 @@ public sealed class ThemeTests
 
     private static SKColor Of(string key) =>
         Application.Current!.TryGetResource(key, Application.Current.ActualThemeVariant, out object? value) && value is ISolidColorBrush brush ? Of(brush.Color) : throw new KeyNotFoundException(key);
+
+    /// <summary>The ground of an owner in a middling grey is the hardest one for the lines.</summary>
+    [Fact]
+    public void Gates_stand_out_from_the_ground_of_owners_on_dark_maps()
+    {
+        foreach (var theme in AppThemes.All.Where(theme => !theme.IsLight).Select(theme => theme.MapColours).Append(MapTheme.Classic))
+        {
+            var ground = theme.Ground(new SKColor(128, 128, 128, 55));
+            var below = MapTheme.Mix(theme.Background, ground.WithAlpha(255), ground.Alpha / 255f);
+            Assert.All([theme.Gate, theme.ConstellationGate], gate => Assert.True(AppTheme.Contrast(gate, below) >= 3));
+        }
+    }
 }
