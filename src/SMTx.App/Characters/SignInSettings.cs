@@ -9,4 +9,6 @@ public sealed record SavedSignIn(long Id, string Name, string Client);
 /// <param name="Waypoints">Ask to set the route in the game.</param>
 /// <param name="Structures">Ask which structures the character may see, to find jump bridges.</param>
 /// <param name="Fleet">Ask who is in the character's fleet, and where.</param>
-public sealed record SignInSettings(string? Client = null, bool Contacts = true, IReadOnlyList<SavedSignIn>? Characters = null, bool Waypoints = false, bool Structures = false, bool Fleet = false);
+/// <param name="Clones">Ask for the character's clones, implants and home station.</param>
+public sealed record SignInSettings(string? Client = null, bool Contacts = true, IReadOnlyList<SavedSignIn>? Characters = null, bool Waypoints = false, bool Structures = false, bool Fleet = false,
+    bool Clones = false);

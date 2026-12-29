@@ -3465,4 +3465,43 @@
   <data name="InsurgenciesNotInBrowser" xml:space="preserve">
     <value>EVE のウェブサイトは、ブラウザのページには反乱の情報を提供していません。パソコン版とスマートフォン版の SMTx では表示されます。</value>
   </data>
+  <data name="TabClones" xml:space="preserve">
+    <value>クローン</value>
+  </data>
+  <data name="HomeStation" xml:space="preserve">
+    <value>ホームステーション</value>
+  </data>
+  <data name="ImplantsNow" xml:space="preserve">
+    <value>使用中のインプラント</value>
+  </data>
+  <data name="ImplantsNone" xml:space="preserve">
+    <value>インプラントなし</value>
+  </data>
+  <data name="ImplantSlot" xml:space="preserve">
+    <value>スロット{0}: {1}</value>
+  </data>
+  <data name="JumpClones" xml:space="preserve">
+    <value>ジャンプクローン</value>
+  </data>
+  <data name="JumpClonesNone" xml:space="preserve">
+    <value>ジャンプクローンなし</value>
+  </data>
+  <data name="LastCloneJump" xml:space="preserve">
+    <value>最後のクローンジャンプ</value>
+  </data>
+  <data name="StructureUnnamed" xml:space="preserve">
+    <value>EVEが名前を示さないストラクチャ</value>
+  </data>
+  <data name="ScopeClones" xml:space="preserve">
+    <value>クローンとインプラント</value>
+  </data>
+  <data name="SignInClones" xml:space="preserve">
+    <value>クローン、インプラント、ホームステーションを表示</value>
+  </data>
+  <data name="ClonesNeedSignIn" xml:space="preserve">
+    <value>クローン、インプラント、ホームステーションを表示するには、権限を選び、もう一度サインインしてください。</value>
+  </data>
+  <data name="ClonesWaiting" xml:space="preserve">
+    <value>まだ情報がありません。</value>
+  </data>
 </root>

@@ -4,7 +4,7 @@ using SMTx.DataGen;
 const string Usage = """
     Usage: dotnet run --project tools/SMTx.DataGen -- [--update]
 
-      (nothing)   Build data/map.json and data/ships.json from the locked export and data/authored
+      (nothing)   Build data/map.json, data/ships.json and data/implants.json from the locked export and data/authored
       --update    Lock the newest export first, then build
     """;
 
@@ -30,8 +30,10 @@ try
     var (map, notes) = MapBuilder.Build(export, authored);
 
     var ships = ShipBuilder.Build(export, authored);
+    var implants = ImplantBuilder.Build(export);
     var (mapFile, mapNews) = Save("map.json", stream => MapDataFile.Write(stream, map));
     var (shipFile, shipNews) = Save("ships.json", ships.Write);
+    var (implantFile, implantNews) = Save("implants.json", implants.Write);
 
     foreach (string note in notes)
     {
@@ -39,9 +41,10 @@ try
     }
 
     Console.WriteLine($"Export {map.Source.Release}, build {map.Source.Build}: {map.Regions.Length} regions, " +
-        $"{map.Constellations.Length} constellations, {map.Systems.Length} systems, {map.Gates.Length} gates, {ships.Ships.Length} ships.");
+        $"{map.Constellations.Length} constellations, {map.Systems.Length} systems, {map.Gates.Length} gates, {ships.Ships.Length} ships, {implants.All.Length} implants.");
     Console.WriteLine($"{mapFile} {mapNews}.");
     Console.WriteLine($"{shipFile} {shipNews}.");
+    Console.WriteLine($"{implantFile} {implantNews}.");
     return 0;
 
     (string Path, string News) Save(string name, Action<Stream> write)

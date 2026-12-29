@@ -10,7 +10,7 @@ It combines the two sources below ([decision 0007](../docs/decisions/0007-map-da
 
 `map.json` also holds the position of each stargate, to tell a kill at a gate from one elsewhere, the factions, and the NPC stations. The app puts the names of stations together from their
 parts, as EVE does. `ships.json` holds the names and classes of ships, for reading intel, and which
-weapons are smartbombs. It is built by the same command from the same export.
+weapons are smartbombs. `implants.json` holds the names and slots of implants, for the clones of the player's characters. Both are built by the same command from the same export.
 
 Names are in every language of the export (`en`, `de`, `es`, `fr`, `ja`, `ko`, `ru`, `zh`). `map.json` holds only the ones that differ from English. The build stops if CCP drops
 a language or adds one.

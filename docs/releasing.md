@@ -35,7 +35,7 @@ install guide and the release notes. The lock files still cover it.
 
 ## Client IDs
 
-EVE takes one callback address for each application, so every app needs its own at [developers.eveonline.com](https://developers.eveonline.com/applications), all with the same scopes. None is in the repository.
+EVE takes one callback address for each application, so every app needs its own at [developers.eveonline.com](https://developers.eveonline.com/applications), all with the same scopes, which are listed in [SsoTokens.cs](../src/SMTx.Eve/SignIn/SsoTokens.cs). None is in the repository.
 
 | App | Callback address | GitHub secret, or variable | File in the home folder |
 |---|---|---|---|

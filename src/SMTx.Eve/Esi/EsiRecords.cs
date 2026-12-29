@@ -51,6 +51,14 @@ internal sealed record FleetRecord([property: JsonRequired] long FleetId, [prope
 
 internal sealed record FleetMemberRecord([property: JsonRequired] long CharacterId, [property: JsonRequired] int SolarSystemId, int ShipTypeId);
 
+internal sealed record ClonesRecord(ClonePlaceRecord? HomeLocation, [property: JsonRequired] JumpCloneRecord[] JumpClones, DateTimeOffset? LastCloneJumpDate);
+
+/// <param name="LocationType">"station" or "structure".</param>
+internal sealed record ClonePlaceRecord(long LocationId, string? LocationType);
+
+internal sealed record JumpCloneRecord(
+    [property: JsonRequired] long JumpCloneId, [property: JsonRequired] long LocationId, [property: JsonRequired] string LocationType, [property: JsonRequired] int[] Implants, string? Name);
+
 internal sealed record AffiliationRecord([property: JsonRequired] long CorporationId, long? AllianceId, long CharacterId = 0);
 
 internal sealed record ContactRecord([property: JsonRequired] long ContactId, string? ContactType, double Standing);
@@ -72,5 +80,7 @@ internal sealed record ContactRecord([property: JsonRequired] long ContactId, st
 [JsonSerializable(typeof(FleetMemberRecord[]))]
 [JsonSerializable(typeof(AffiliationRecord[]))]
 [JsonSerializable(typeof(ContactRecord[]))]
+[JsonSerializable(typeof(ClonesRecord))]
+[JsonSerializable(typeof(int[]))]
 [JsonSerializable(typeof(long[]))]
 internal sealed partial class EsiJson : JsonSerializerContext;

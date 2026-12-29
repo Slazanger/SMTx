@@ -22,11 +22,13 @@ public sealed class MapBuilderTests
         [new(60, 30_000_001, 100, 7, true, 40, 4, 2), new(61, 30_000_001, 100, 7, false, 41, 9)],
         [new(30_000_001, 6), new(30_000_002, 3801), new(31_000_001, 3801)],
         [new(500, new("Us", Zh: "我们"))],
-        [new(25, 6, new("Frigate")), new(18, 25, new("Rock")), new(72, 7, new("Smart Bomb"))],
-        [new(587, 25, new("Rifter", Zh: "裂谷级"), true), new(588, 25, new("Unfinished"), false), new(34, 18, new("Ore"), true), new(3977, 72, new("Small Bomb"), true)],
+        [new(25, 6, new("Frigate")), new(18, 25, new("Rock")), new(72, 7, new("Smart Bomb")), new(300, 20, new("Cyberimplant")), new(303, 20, new("Booster"))],
+        [new(587, 25, new("Rifter", Zh: "裂谷级"), true), new(588, 25, new("Unfinished"), false), new(34, 18, new("Ore"), true), new(3977, 72, new("Small Bomb"), true),
+            new(9899, 300, new("Ocular Filter", Zh: "眼部过滤器"), true), new(9900, 300, new("Old Filter"), false), new(15000, 303, new("Drug"), true)],
         [new(100, new("Our Navy", Zh: "我们的海军"))],
         [new(7, new("Factory", Zh: "工厂"), [1, 2, 3])],
-        [new(1, new("Gambling")), new(2, new("Market")), new(3, new("Cloning"))]);
+        [new(1, new("Gambling")), new(2, new("Market")), new(3, new("Cloning"))],
+        [new(9899, [new(277, 1), new(331, 1)]), new(9900, [new(331, 2)]), new(15000, [new(1087, 1)]), new(34)]);
 
     [Fact]
     public void Ships_are_the_published_types_of_the_ship_category()
@@ -39,6 +41,15 @@ public sealed class MapBuilderTests
         Assert.Equal(["rifty"], ship.Nicknames);
         Assert.Throws<DataGenException>(() => ShipBuilder.Build(SmallExport with { Groups = [] }, NoAuthored));
         Assert.Throws<DataGenException>(() => ShipBuilder.Build(SmallExport, NoAuthored with { ShipNicknames = [(587, "Slasher", "rifty")] }));
+    }
+
+    [Fact]
+    public void Implants_are_what_has_a_slot_in_a_head()
+    {
+        var data = ImplantBuilder.Build(SmallExport);
+        Assert.Equal([(9899, 1), (9900, 2)], data.All.Select(implant => (implant.Id.Value, implant.Slot)).Order());
+        Assert.Equal("眼部过滤器", data.Find(new(9899))!.Name.In(NameLanguage.Chinese));
+        Assert.Throws<DataGenException>(() => ImplantBuilder.Build(SmallExport with { Dogma = [] }));
     }
 
     [Fact]

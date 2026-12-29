@@ -59,7 +59,10 @@ public enum WorldParts
 
     /// <summary>The corporation and alliance of the player's own characters.</summary>
     Affiliations = 16384,
-    All = 32767,
+
+    /// <summary>The clones and implants of the player's own characters. Asked for by the sign-in, not from here.</summary>
+    Clones = 32768,
+    All = 65535,
 }
 
 /// <summary>
@@ -93,11 +96,12 @@ public sealed class WorldData : IDisposable
     /// <param name="http">Null for no internet at all.</param>
     /// <param name="folder">Where to keep what is worth keeping. Null keeps nothing.</param>
     /// <param name="onUiThread">Runs something on the UI thread, soon.</param>
-    public WorldData(MapData map, ShipData ships, SettingsService settings, TimeProvider time, Action<Action> onUiThread, HttpMessageInvoker? http, string version, string? folder, bool isWebPage = false)
+    public WorldData(MapData map, ShipData ships, ImplantData implants, SettingsService settings, TimeProvider time, Action<Action> onUiThread, HttpMessageInvoker? http, string version, string? folder, bool isWebPage = false)
     {
         (_settings, _time, _onUiThread, _cache, _saved) = (settings, time, onUiThread, new WorldCacheFile(folder), time.GetUtcNow());
         IsWebPage = isWebPage;
         Ships = new ShipKinds(ships);
+        Implants = implants;
         Hubs = new HubBook(folder);
         _colours = new AllianceColours(LogoOf, time);
         Hubs.Changed += () => Tell(WorldParts.Hubs);
@@ -153,6 +157,8 @@ public sealed class WorldData : IDisposable
     internal EsiClient? Esi { get; }
 
     public ShipKinds Ships { get; }
+
+    public ImplantData Implants { get; }
 
     public DateTimeOffset Now => _time.GetUtcNow();
 

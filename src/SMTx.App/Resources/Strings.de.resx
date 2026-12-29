@@ -3465,4 +3465,43 @@
   <data name="InsurgenciesNotInBrowser" xml:space="preserve">
     <value>Die Website von EVE gibt Aufstände nicht an Seiten im Browser weiter. Die SMTx-App für Computer und Handys zeigt sie.</value>
   </data>
+  <data name="TabClones" xml:space="preserve">
+    <value>Klone</value>
+  </data>
+  <data name="HomeStation" xml:space="preserve">
+    <value>Heimatstation</value>
+  </data>
+  <data name="ImplantsNow" xml:space="preserve">
+    <value>Implantate im Einsatz</value>
+  </data>
+  <data name="ImplantsNone" xml:space="preserve">
+    <value>Keine Implantate</value>
+  </data>
+  <data name="ImplantSlot" xml:space="preserve">
+    <value>Slot {0}: {1}</value>
+  </data>
+  <data name="JumpClones" xml:space="preserve">
+    <value>Sprungklone</value>
+  </data>
+  <data name="JumpClonesNone" xml:space="preserve">
+    <value>Keine Sprungklone</value>
+  </data>
+  <data name="LastCloneJump" xml:space="preserve">
+    <value>Letzter Klonsprung</value>
+  </data>
+  <data name="StructureUnnamed" xml:space="preserve">
+    <value>Eine Struktur, die EVE nicht nennt</value>
+  </data>
+  <data name="ScopeClones" xml:space="preserve">
+    <value>Klone und Implantate</value>
+  </data>
+  <data name="SignInClones" xml:space="preserve">
+    <value>Klone, Implantate und Heimatstation zeigen</value>
+  </data>
+  <data name="ClonesNeedSignIn" xml:space="preserve">
+    <value>Um Klone, Implantate und Heimatstation zu sehen, wähle die Berechtigung dafür und melde dich neu an.</value>
+  </data>
+  <data name="ClonesWaiting" xml:space="preserve">
+    <value>Noch ist nichts bekannt.</value>
+  </data>
 </root>

@@ -2659,7 +2659,7 @@
     <value>Shown on the maps</value>
   </data>
   <data name="WorkspaceRange" xml:space="preserve">
-    <value>What my ship reaches by jumping</value>
+    <value>Systems in jump range</value>
   </data>
   <data name="IntelModeCompact" xml:space="preserve">
     <value>Compact</value>
@@ -3464,5 +3464,44 @@
   </data>
   <data name="InsurgenciesNotInBrowser" xml:space="preserve">
     <value>EVE's website does not give insurgencies to pages in a browser. The SMTx app for computers and phones shows them.</value>
+  </data>
+  <data name="TabClones" xml:space="preserve">
+    <value>Clones</value>
+  </data>
+  <data name="HomeStation" xml:space="preserve">
+    <value>Home station</value>
+  </data>
+  <data name="ImplantsNow" xml:space="preserve">
+    <value>Implants in use</value>
+  </data>
+  <data name="ImplantsNone" xml:space="preserve">
+    <value>No implants</value>
+  </data>
+  <data name="ImplantSlot" xml:space="preserve">
+    <value>Slot {0}: {1}</value>
+  </data>
+  <data name="JumpClones" xml:space="preserve">
+    <value>Jump clones</value>
+  </data>
+  <data name="JumpClonesNone" xml:space="preserve">
+    <value>No jump clones</value>
+  </data>
+  <data name="LastCloneJump" xml:space="preserve">
+    <value>Last clone jump</value>
+  </data>
+  <data name="StructureUnnamed" xml:space="preserve">
+    <value>A structure that EVE does not name</value>
+  </data>
+  <data name="ScopeClones" xml:space="preserve">
+    <value>Clones and implants</value>
+  </data>
+  <data name="SignInClones" xml:space="preserve">
+    <value>Show the clones, implants and home station</value>
+  </data>
+  <data name="ClonesNeedSignIn" xml:space="preserve">
+    <value>To see the clones, implants and home station, choose the permission for them and sign in again.</value>
+  </data>
+  <data name="ClonesWaiting" xml:space="preserve">
+    <value>Nothing is known yet.</value>
   </data>
 </root>

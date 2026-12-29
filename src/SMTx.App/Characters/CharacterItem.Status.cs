@@ -126,7 +126,7 @@ public sealed partial class CharacterItem
             if (value != Tab)
             {
                 settings.Change(s => s with { CharacterWindow = (s.CharacterWindow ?? new()) with { Tab = value } });
-                foreach (string name in new[] { nameof(Tab), nameof(IsOverview), nameof(IsMap), nameof(IsNavigation), nameof(IsPermissions) })
+                foreach (string name in new[] { nameof(Tab), nameof(IsOverview), nameof(IsMap), nameof(IsNavigation), nameof(IsClones), nameof(IsPermissions) })
                 {
                     OnPropertyChanged(name);
                 }
@@ -134,7 +134,7 @@ public sealed partial class CharacterItem
         }
     }
 
-    // For the four buttons. One that goes up says nothing: the one that goes down does.
+    // For the buttons. One that goes up says nothing: the one that goes down does.
     public bool IsOverview
     {
         get => Tab == CharacterTab.Overview;
@@ -153,6 +153,12 @@ public sealed partial class CharacterItem
         set => Tab = value ? CharacterTab.Navigation : Tab;
     }
 
+    public bool IsClones
+    {
+        get => Tab == CharacterTab.Clones;
+        set => Tab = value ? CharacterTab.Clones : Tab;
+    }
+
     public bool IsPermissions
     {
         get => Tab == CharacterTab.Permissions;
@@ -169,7 +175,7 @@ public sealed partial class CharacterItem
         if (now != _looked)
         {
             _looked = now;
-            foreach (string name in new[] { nameof(IsFollowed), nameof(TrackingStatus), nameof(LastUpdate), nameof(Summary), nameof(Facts) })
+            foreach (string name in new[] { nameof(IsFollowed), nameof(TrackingStatus), nameof(LastUpdate), nameof(LastCloneJump), nameof(Summary), nameof(Facts) })
             {
                 OnPropertyChanged(name);
             }

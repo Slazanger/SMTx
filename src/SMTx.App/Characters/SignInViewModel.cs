@@ -68,6 +68,12 @@ public sealed partial class SignInViewModel : ObservableObject, IDisposable
         set => Change(SignIn with { Fleet = value });
     }
 
+    public bool Clones
+    {
+        get => SignIn.Clones;
+        set => Change(SignIn with { Clones = value });
+    }
+
     private SignInSettings SignIn => _settings.Current.SignIn ?? new();
 
     public void Dispose() => _signIn.Changed -= OnChanged;

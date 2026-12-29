@@ -91,7 +91,7 @@ public sealed class SignInService : IDisposable
             }
 
             var problems = _characters.Values.Where(character => character.IsLost).Select(character => Strings.Format(Strings.SignInLost, character.Name)).ToList();
-            var status = WorldData.Worst([.. _characters.Values.Where(character => character.Feed is not null).SelectMany(character => new[] { character.Feed!.Presence.Status, character.Feed.Location.Status, character.Feed.Standings.Status, character.Feed.Fleet.Status })]);
+            var status = WorldData.Worst([.. _characters.Values.Where(character => character.Feed is not null).SelectMany(character => new[] { character.Feed!.Presence.Status, character.Feed.Location.Status, character.Feed.Standings.Status, character.Feed.Fleet.Status, character.Feed.Clones.Status })]);
             return problems.Count == 0 ? status : status with { State = SourceState.Unavailable, Problem = string.Join('\n', problems.Append(status.Problem).OfType<string>()) };
         }
     }
@@ -122,6 +122,11 @@ public sealed class SignInService : IDisposable
     internal bool IsUnanswered(CharacterId id) => _characters.TryGetValue(id, out var character) && !character.IsLost
         && (!HasInternet || character.Feed is { Presence.Status.State: SourceState.Unavailable } or { Location.Status.State: SourceState.Unavailable });
 
+    /// <summary>The clones of a character as EVE last told them. Null if it never did.</summary>
+    internal CloneState? ClonesOf(CharacterId id) => _characters.GetValueOrDefault(id)?.Feed?.Clones.Value;
+
+    internal SourceStatus CloneStatusOf(CharacterId id) => _characters.GetValueOrDefault(id)?.Feed?.Clones.Status ?? new(SourceState.Off);
+
     /// <summary>For when EVE last said where a character is. Null if it never did.</summary>
     internal DateTimeOffset? LocatedAt(CharacterId id) => _characters.GetValueOrDefault(id)?.Feed?.Location.Last?.Time;
 
@@ -149,7 +154,15 @@ public sealed class SignInService : IDisposable
             return;
         }
 
-        string[] scopes = [.. Scopes.Always, .. Settings.Contacts ? Scopes.Standings : [], .. Settings.Waypoints ? [Scopes.Waypoints] : (string[])[], .. Settings.Structures ? Scopes.Structures : [], .. Settings.Fleet ? [Scopes.Fleet] : (string[])[]];
+        // Clones can be in structures, and those have a name only for whoever may read them.
+        string[] scopes =
+        [
+            .. new[]
+            {
+                Scopes.Always, Settings.Contacts ? Scopes.Standings : [], Settings.Waypoints ? [Scopes.Waypoints] : [], Settings.Structures ? Scopes.Structures : [], Settings.Fleet ? [Scopes.Fleet] : [],
+                Settings.Clones ? [.. Scopes.Clones, Scopes.ReadStructures] : [],
+            }.SelectMany(some => some).Distinct(),
+        ];
         var pages = new SignInPages(Strings.SignInPageDone, Strings.SignInPageFailed);
         using var cancel = _signingIn = new CancellationTokenSource(Patience, _time);
         Problem = null;
@@ -338,6 +351,7 @@ public sealed class SignInService : IDisposable
             feed.Presence.Want(false);
             feed.Location.Want(false);
             feed.Fleet.Want(false);
+            feed.Clones.Want(false);
             Refresh();
             Tell();
         });
@@ -345,6 +359,7 @@ public sealed class SignInService : IDisposable
         feed.Location.Changed += () => OnUi(() => Look(character, feed));
         feed.Standings.Changed += () => OnUi(() => Look(character, feed));
         feed.Fleet.Changed += () => OnUi(() => Look(character, feed));
+        feed.Clones.Changed += () => OnUi(() => Look(character, feed));
         feed.Presence.Want(true);
         feed.Location.Want(true);
         Refresh();
@@ -378,7 +393,7 @@ public sealed class SignInService : IDisposable
         }
     }
 
-    /// <summary>Contacts are asked for while something shows standings, for everybody, because characters can disagree. Fleets are asked for all who are in the game, because the boss can be any of them.</summary>
+    /// <summary>Contacts are asked for while something shows standings, for everybody, because characters can disagree. Fleets are asked for all who are in the game, because the boss can be any of them. Clones are asked for while the window of the characters is open.</summary>
     private void Refresh()
     {
         if (_disposed)
@@ -388,11 +403,13 @@ public sealed class SignInService : IDisposable
 
         var active = _live.ActiveCharacter?.Id is { } id ? _characters.GetValueOrDefault(id) : null;
         bool wanted = _world.IsUsed(WorldParts.Standings);
+        bool clones = _world.IsUsed(WorldParts.Clones);
         bool fleet = (_settings.Current.Fleet ?? new()).OnMap || _world.IsUsed(WorldParts.Fleet);
         foreach (var character in _characters.Values)
         {
             character.Feed?.Standings.Want(wanted && !character.IsLost);
             character.Feed?.Fleet.Want(fleet && !character.IsLost && character.Feed.Presence.Value is { IsOnline: true } && character.Feed.Session.Allowed?.Contains(Scopes.Fleet) == true);
+            character.Feed?.Clones.Want(clones && !character.IsLost && character.Feed.Session.Allowed is { } allowed && Scopes.Clones.All(allowed.Contains));
         }
 
         // Where they were a while ago says nothing.

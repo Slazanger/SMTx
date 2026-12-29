@@ -3465,4 +3465,43 @@
   <data name="InsurgenciesNotInBrowser" xml:space="preserve">
     <value>Сайт EVE не передаёт данные о мятежах страницам в браузере. Их показывает приложение SMTx для компьютеров и телефонов.</value>
   </data>
+  <data name="TabClones" xml:space="preserve">
+    <value>Клоны</value>
+  </data>
+  <data name="HomeStation" xml:space="preserve">
+    <value>Домашняя станция</value>
+  </data>
+  <data name="ImplantsNow" xml:space="preserve">
+    <value>Установленные импланты</value>
+  </data>
+  <data name="ImplantsNone" xml:space="preserve">
+    <value>Нет имплантов</value>
+  </data>
+  <data name="ImplantSlot" xml:space="preserve">
+    <value>Слот {0}: {1}</value>
+  </data>
+  <data name="JumpClones" xml:space="preserve">
+    <value>Джамп-клоны</value>
+  </data>
+  <data name="JumpClonesNone" xml:space="preserve">
+    <value>Нет джамп-клонов</value>
+  </data>
+  <data name="LastCloneJump" xml:space="preserve">
+    <value>Последний прыжок в клон</value>
+  </data>
+  <data name="StructureUnnamed" xml:space="preserve">
+    <value>Сооружение, название которого EVE не сообщает</value>
+  </data>
+  <data name="ScopeClones" xml:space="preserve">
+    <value>Клоны и импланты</value>
+  </data>
+  <data name="SignInClones" xml:space="preserve">
+    <value>Показывать клоны, импланты и домашнюю станцию</value>
+  </data>
+  <data name="ClonesNeedSignIn" xml:space="preserve">
+    <value>Чтобы видеть клоны, импланты и домашнюю станцию, выберите разрешение и войдите снова.</value>
+  </data>
+  <data name="ClonesWaiting" xml:space="preserve">
+    <value>Пока ничего не известно.</value>
+  </data>
 </root>

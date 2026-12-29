@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Globalization;
 using System.Net;
@@ -5,6 +6,7 @@ using SMTx.Core.Characters;
 using SMTx.Core.Maps;
 using SMTx.Core.Organisations;
 using SMTx.Eve.SignIn;
+using SMTx.Eve.Travel;
 using SMTx.Eve.Web;
 
 namespace SMTx.Eve.Esi;
@@ -17,11 +19,15 @@ public sealed record CharacterPresence(bool IsOnline);
 public sealed class CharacterFeed : IDisposable
 {
     private static readonly TimeSpan BetweenPresence = TimeSpan.FromMinutes(1), OnTheMove = TimeSpan.FromSeconds(5), WithLogs = TimeSpan.FromSeconds(30), WhileOffline = TimeSpan.FromMinutes(10),
-        BetweenStandings = TimeSpan.FromMinutes(10), BetweenFleets = TimeSpan.FromMinutes(1), BetweenMembers = TimeSpan.FromSeconds(10);
+        BetweenStandings = TimeSpan.FromMinutes(10), BetweenFleets = TimeSpan.FromMinutes(1), BetweenMembers = TimeSpan.FromSeconds(10),
+        BetweenClones = TimeSpan.FromMinutes(2), StructureHolds = TimeSpan.FromHours(1);
 
     private readonly EsiClient _esi;
     private readonly TimeProvider _time;
     private readonly Func<bool> _hasLogs;
+
+    // Only the poll of the clones uses it, which never runs twice at once.
+    private readonly Dictionary<long, (ClonePlace Place, DateTimeOffset Until)> _structures = [];
 
     /// <param name="hasLogs">Whether the logs already tell where this character is. Then ESI is asked less often. Called from any thread.</param>
     public CharacterFeed(EsiClient esi, EsiSession session, TimeProvider time, Func<bool> hasLogs)
@@ -31,6 +37,7 @@ public sealed class CharacterFeed : IDisposable
         Presence = new(LoadPresenceAsync, time, TimeSpan.FromHours(24));
         Standings = new(LoadStandingsAsync, time, TimeSpan.FromHours(6));
         Fleet = new(LoadFleetAsync, time, TimeSpan.FromMinutes(1));
+        Clones = new(LoadClonesAsync, time, TimeSpan.FromHours(1));
         Presence.Changed += () =>
         {
             // Somebody who has just logged in may be anywhere.
@@ -56,8 +63,12 @@ public sealed class CharacterFeed : IDisposable
     /// <summary>Needs <see cref="Scopes.Fleet"/>.</summary>
     public Poll<Fleet> Fleet { get; }
 
+    /// <summary>Needs <see cref="Scopes.Clones"/>.</summary>
+    public Poll<CloneState> Clones { get; }
+
     public void Dispose()
     {
+        Clones.Dispose();
         Fleet.Dispose();
         Location.Dispose();
         Presence.Dispose();
@@ -110,6 +121,62 @@ public sealed class CharacterFeed : IDisposable
         }
 
         Loaded<Fleet> Make(Fleet found, TimeSpan wait) => new(found, _time.GetUtcNow(), _time.GetUtcNow() + wait);
+    }
+
+    private async Task<Loaded<CloneState>> LoadClonesAsync(CancellationToken cancel)
+    {
+        var clones = await _esi.GetAsync($"{Path}/clones", EsiJson.Default.ClonesRecord, cancel, Session).ConfigureAwait(false);
+        var implants = await _esi.GetAsync($"{Path}/implants", EsiJson.Default.Int32Array, cancel, Session).ConfigureAwait(false);
+        var home = clones.Value.HomeLocation is { LocationId: > 0 } place ? await PlaceAsync(place.LocationId, place.LocationType, cancel).ConfigureAwait(false) : null;
+        var jumps = ImmutableArray.CreateBuilder<JumpClone>();
+        foreach (var clone in clones.Value.JumpClones)
+        {
+            var where = await PlaceAsync(clone.LocationId, clone.LocationType, cancel).ConfigureAwait(false);
+            jumps.Add(new(clone.JumpCloneId, string.IsNullOrWhiteSpace(clone.Name) ? null : clone.Name.Trim(), where, Ids(clone.Implants)));
+        }
+
+        var now = _time.GetUtcNow();
+        return new(new CloneState(Ids(implants.Value), home, jumps.ToImmutable(), clones.Value.LastCloneJumpDate), now, Later(Later(clones.Expires, implants.Expires), now + BetweenClones));
+
+        static ImmutableArray<ImplantId> Ids(int[] ids) => [.. ids.Select(id => new ImplantId(id))];
+    }
+
+    private async Task<ClonePlace> PlaceAsync(long id, string? type, CancellationToken cancel)
+    {
+        if (type != "structure")
+        {
+            return new(id, IsStructure: false);
+        }
+
+        if (_structures.TryGetValue(id, out var known) && _time.GetUtcNow() < known.Until)
+        {
+            return known.Place;
+        }
+
+        var place = new ClonePlace(id, IsStructure: true);
+        if (Session.Allowed?.Contains(Scopes.ReadStructures) != true)
+        {
+            return place;
+        }
+
+        try
+        {
+            var structure = (await _esi.GetAsync($"/universe/structures/{id.ToString(CultureInfo.InvariantCulture)}", TravelJson.Default.StructureRecord, cancel, Session).ConfigureAwait(false)).Value;
+            place = place with { Name = structure.Name, System = new(structure.SolarSystemId) };
+        }
+        catch (SourceException error) when (error.Status is HttpStatusCode.Forbidden or HttpStatusCode.NotFound)
+        {
+            // The character may no longer dock there, or it is gone. ESI counts such refusals, so it is not asked again soon.
+        }
+        catch (SourceException error)
+        {
+            // The clones are worth showing without the name, or with the one from before. The next time asks again.
+            Trace.TraceWarning(error.Message);
+            return known.Place ?? place;
+        }
+
+        _structures[id] = (place, _time.GetUtcNow() + StructureHolds);
+        return place;
     }
 
     private async Task<Loaded<Standings>> LoadStandingsAsync(CancellationToken cancel)

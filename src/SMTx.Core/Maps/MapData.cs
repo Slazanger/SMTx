@@ -110,6 +110,7 @@ public sealed class MapData
     private readonly FrozenDictionary<FactionId, Faction> _factions;
     private readonly ILookup<SystemId, Stargate> _stargates;
     private readonly ILookup<SystemId, NpcStation> _stations;
+    private readonly FrozenDictionary<long, NpcStation> _stationsById;
 
     public MapData(
         MapDataSource source,
@@ -138,6 +139,7 @@ public sealed class MapData
         _factions = Factions.ToFrozenDictionary(faction => faction.Id);
         _stargates = Stargates.ToLookup(gate => gate.System);
         _stations = Stations.ToLookup(station => station.System);
+        _stationsById = Stations.ToFrozenDictionary(station => (long)station.Id);
         CheckReferences();
     }
 
@@ -181,6 +183,9 @@ public sealed class MapData
 
     /// <summary>The stations of a system from the star outwards.</summary>
     public IEnumerable<NpcStation> StationsIn(SystemId id) => _stations[id].OrderBy(station => station.Planet).ThenBy(station => station.Moon).ThenBy(station => station.Id);
+
+    /// <summary>A station by its number. Null for the structures of players, among others.</summary>
+    public NpcStation? FindStation(long id) => _stationsById.GetValueOrDefault(id);
 
     private void CheckReferences()
     {

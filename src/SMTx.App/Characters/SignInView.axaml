@@ -17,6 +17,7 @@
         <CheckBox IsChecked="{Binding Waypoints}"><TextBlock Text="{x:Static res:Strings.SignInWaypoints}" TextWrapping="Wrap" /></CheckBox>
         <CheckBox IsChecked="{Binding Structures}"><TextBlock Text="{x:Static res:Strings.SignInStructures}" TextWrapping="Wrap" /></CheckBox>
         <CheckBox IsChecked="{Binding Fleet}"><TextBlock Text="{x:Static res:Strings.SignInFleet}" TextWrapping="Wrap" /></CheckBox>
+        <CheckBox IsChecked="{Binding Clones}"><TextBlock Text="{x:Static res:Strings.SignInClones}" TextWrapping="Wrap" /></CheckBox>
         <TextBlock Text="{x:Static res:Strings.SignInScopesHint}" TextWrapping="Wrap" Classes="secondary" />
         <WrapPanel ItemSpacing="8" LineSpacing="4">
           <Button Classes="action" Name="SignInButton" Command="{Binding StartSignInCommand}" IsEnabled="{Binding CanSignIn}"><TextBlock Text="{x:Static res:Strings.SignIn}" TextWrapping="Wrap" /></Button>

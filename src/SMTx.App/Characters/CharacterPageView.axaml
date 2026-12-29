@@ -25,6 +25,22 @@
           </WrapPanel>
         </DockPanel>
       </DataTemplate>
+      <DataTemplate x:Key="Clone" x:DataType="chars:CloneItem">
+        <Border Padding="12,6" BorderBrush="{DynamicResource PanelBackground}" BorderThickness="0,0,0,1">
+          <DockPanel HorizontalSpacing="6">
+            <Button DockPanel.Dock="Right" Classes="tool in-row" VerticalAlignment="Top" IsVisible="{Binding System, Converter={x:Static ObjectConverters.IsNotNull}}"
+                    Command="{Binding $parent[chars:CharacterPageView].((chars:CharacterItem)DataContext).ShowSystemCommand}" CommandParameter="{Binding System}"
+                    ToolTip.Tip="{x:Static res:Strings.ShowPlace}" AutomationProperties.Name="{x:Static res:Strings.ShowPlace}">
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" />
+            </Button>
+            <StackPanel Spacing="2">
+              <SelectableTextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+              <TextBlock Classes="secondary small" Text="{Binding Place}" TextWrapping="Wrap" IsVisible="{Binding Place, Converter={x:Static ObjectConverters.IsNotNull}}" />
+              <SelectableTextBlock Text="{Binding Implants}" TextWrapping="Wrap" IsVisible="{Binding Implants, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+          </DockPanel>
+        </Border>
+      </DataTemplate>
     </ResourceDictionary>
   </UserControl.Resources>
   <UserControl.Styles>
@@ -112,6 +128,9 @@
           </RadioButton>
           <RadioButton Name="NavigationTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsNavigation}" ToolTip.Tip="{x:Static res:Strings.TabNavigation}" AutomationProperties.Name="{x:Static res:Strings.TabNavigation}">
             <TextBlock Text="{x:Static res:Strings.TabNavigation}" TextTrimming="CharacterEllipsis" />
+          </RadioButton>
+          <RadioButton Name="ClonesTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsClones}" ToolTip.Tip="{x:Static res:Strings.TabClones}" AutomationProperties.Name="{x:Static res:Strings.TabClones}">
+            <TextBlock Text="{x:Static res:Strings.TabClones}" TextTrimming="CharacterEllipsis" />
           </RadioButton>
           <RadioButton Name="PermissionsTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsPermissions}" ToolTip.Tip="{x:Static res:Strings.TabPermissions}" AutomationProperties.Name="{x:Static res:Strings.TabPermissions}">
             <TextBlock Text="{x:Static res:Strings.TabPermissions}" TextTrimming="CharacterEllipsis" />
@@ -329,6 +348,32 @@
               </WrapPanel>
               </StackPanel>
             </StackPanel>
+        </StackPanel>
+      </ScrollViewer>
+
+      <ScrollViewer Name="ClonesPage" IsVisible="{Binding IsClones}">
+        <StackPanel>
+          <StackPanel Classes="fields" Spacing="8" IsVisible="{Binding ClonesMissing, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <TextBlock Name="ClonesMissingText" Classes="secondary" Text="{Binding ClonesMissing}" TextWrapping="Wrap" />
+            <Button Classes="action" Command="{Binding ShowSignInCommand}" IsVisible="{Binding NeedsClonePermission}"><TextBlock Text="{x:Static res:Strings.ChangePermissions}" TextWrapping="Wrap" /></Button>
+          </StackPanel>
+          <StackPanel IsVisible="{Binding HasClones}">
+            <Border Classes="section">
+              <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.HomeStation}" TextTrimming="CharacterEllipsis" />
+            </Border>
+            <ContentControl Name="HomePart" HorizontalContentAlignment="Stretch" Content="{Binding Home}" ContentTemplate="{StaticResource Clone}" IsVisible="{Binding Home, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Classes="secondary" Margin="12,6" Text="{x:Static res:Strings.UnknownName}" IsVisible="{Binding Home, Converter={x:Static ObjectConverters.IsNull}}" />
+            <Border Classes="section">
+              <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.ImplantsNow}" TextTrimming="CharacterEllipsis" />
+            </Border>
+            <SelectableTextBlock Name="ImplantText" Margin="12,6" Text="{Binding ImplantsNow}" TextWrapping="Wrap" />
+            <Border Classes="section">
+              <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding JumpClonesText}" TextTrimming="CharacterEllipsis" />
+            </Border>
+            <ItemsControl Name="CloneList" ItemsSource="{Binding JumpClones}" ItemTemplate="{StaticResource Clone}" />
+            <TextBlock Classes="secondary" Margin="12,6" Text="{x:Static res:Strings.JumpClonesNone}" TextWrapping="Wrap" IsVisible="{Binding HasNoJumpClones}" />
+            <TextBlock Classes="secondary small" Margin="12,8" Text="{Binding LastCloneJump}" TextWrapping="Wrap" IsVisible="{Binding LastCloneJump, Converter={x:Static ObjectConverters.IsNotNull}}" />
+          </StackPanel>
         </StackPanel>
       </ScrollViewer>
 

@@ -18,6 +18,9 @@ public enum CharacterTab
 
     /// <summary>What they allowed the app at EVE.</summary>
     Permissions,
+
+    /// <summary>Their clones, implants and home station.</summary>
+    Clones,
 }
 
 /// <summary>How the window of the characters was left.</summary>

@@ -118,7 +118,7 @@ public sealed class WorldTests
                 Assert.Equal(["https://r2z2.zkillboard.com/ephemeral/8.json"], web.Requests.Select(request => request.Address));
             }
 
-            WorldData Make() => new(ShippedMap.Load(), ShippedMap.LoadShips(), new SettingsService(null, time), time, run => run(), new HttpMessageInvoker(web), "1.2.3", folder);
+            WorldData Make() => new(ShippedMap.Load(), ShippedMap.LoadShips(), ShippedMap.LoadImplants(), new SettingsService(null, time), time, run => run(), new HttpMessageInvoker(web), "1.2.3", folder);
         }
         finally
         {

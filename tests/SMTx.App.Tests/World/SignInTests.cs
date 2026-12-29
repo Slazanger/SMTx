@@ -3,6 +3,7 @@ using System.Text;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
+using Avalonia.VisualTree;
 using SMTx.App.Characters;
 using SMTx.App.Details;
 using SMTx.App.Live;
@@ -294,6 +295,111 @@ public sealed class SignInTests
         Assert.Equal((true, Strings.FleetNeedsSignIn, 0), (panel.NeedsSignIn, panel.News, _web.Count("/fleet")));
     }
 
+    private const string AllClones = "esi-clones.read_clones.v1\",\"esi-clones.read_implants.v1\",\"esi-universe.read_structures.v1";
+
+    /// <summary>One clone in Jita with a name, one in a structure in Tama, and one in a structure that is closed to the character.</summary>
+    private void Clone()
+    {
+        _web.Put("/characters/90000001/clones", """
+            {"home_location":{"location_id":60003760,"location_type":"station"},"last_clone_jump_date":"2026-12-01T00:00:00Z","jump_clones":[
+             {"jump_clone_id":1,"name":"Travel","location_id":60003760,"location_type":"station","implants":[]},
+             {"jump_clone_id":2,"location_id":1000000000001,"location_type":"structure","implants":[9941,9899,2147483000]},
+             {"jump_clone_id":3,"name":"","location_id":1000000000002,"location_type":"structure","implants":[]}]}
+            """);
+        _web.Put("/characters/90000001/implants", "[9941,9899]");
+        _web.Put("/universe/structures/1000000000001", """{"name":"Tama - Example Fortizar","owner_id":98000001,"solar_system_id":30002813}""");
+        _web.Put("/universe/structures/1000000000002", """{"error":"Forbidden"}""", System.Net.HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public void Clones_implants_and_the_home_station_are_shown_while_the_window_is_open()
+    {
+        const string Station = "Jita IV - Moon 4 - Caldari Navy Assembly Plant";
+        Clone();
+        var app = Start(allowed: AllClones);
+        app.Time.Advance(130);
+        Assert.Equal(0, _web.Count("/clones"));
+        app.Navigation.ShowCharacters(Pilot);
+        app.Time.Advance(2);
+
+        var page = app.Shell.Characters.SelectedCharacter!;
+        Assert.Equal((true, null), (page.HasClones, page.ClonesMissing));
+        Assert.Equal(new CloneItem(Station, null, null, FakeNewEden.Jita), page.Home);
+        Assert.Contains(page.Facts, fact => fact.Label == Strings.HomeStation && fact.Value == Station);
+        string[] implants = page.ImplantsNow!.Split('\n');
+        Assert.Equal(2, implants.Length);
+        Assert.StartsWith("Slot 1: Ocular Filter", implants[0], StringComparison.Ordinal);
+        Assert.Equal([Strings.StructureUnnamed, "Tama - Example Fortizar", "Travel"], page.JumpClones.Select(clone => clone.Title));
+        Assert.Equal([null, FakeNewEden.Tama, FakeNewEden.Jita], page.JumpClones.Select(clone => clone.System));
+        Assert.Equal((Station, Strings.ImplantsNone), (page.JumpClones[2].Place, page.JumpClones[2].Implants));
+        Assert.EndsWith($"\n{Strings.UnknownName}", page.JumpClones[1].Implants, StringComparison.Ordinal); // newer than the app
+        Assert.NotNull(page.LastCloneJump);
+        page.ShowSystemCommand.Execute(FakeNewEden.Tama);
+        Assert.Equal(FakeNewEden.Tama, app.Navigation.Selected);
+
+        // The same list while nothing changed. Structures are not asked for each time, also not those that refuse.
+        var before = page.JumpClones;
+        app.Time.Advance(400);
+        Assert.True(_web.Count("/characters/90000001/clones") >= 3);
+        Assert.Equal(2, _web.Count("/universe/structures/"));
+        Assert.True(before == page.JumpClones);
+
+        app.Shell.Characters.Close();
+        int asked = _web.Count("/clones");
+        app.Time.Advance(400);
+        Assert.Equal(asked, _web.Count("/clones"));
+    }
+
+    [Fact]
+    public void Clones_say_why_they_are_missing()
+    {
+        Clone();
+        var app = Start();
+        app.Navigation.ShowCharacters(Pilot);
+        app.Time.Advance(130);
+        var page = app.Shell.Characters.SelectedCharacter!;
+        Assert.Equal((false, true, Strings.ClonesNeedSignIn, 0), (page.HasClones, page.NeedsClonePermission, page.ClonesMissing, _web.Count("/clones")));
+        Assert.Null(page.Home);
+    }
+
+    [Fact]
+    public void Structures_with_clones_are_asked_for_only_with_permission_and_an_outage_is_said()
+    {
+        Clone();
+        var app = Start(allowed: "esi-clones.read_clones.v1\",\"esi-clones.read_implants.v1");
+        app.Navigation.ShowCharacters(Pilot);
+        app.Time.Advance(4);
+        var page = app.Shell.Characters.SelectedCharacter!;
+        Assert.Equal(2, page.JumpClones.Count(clone => clone.Title == Strings.StructureUnnamed));
+        Assert.Equal(0, _web.Count("/universe/structures/"));
+
+        // The other one has no answer at all.
+        app.Navigation.ShowCharacters(Other);
+        app.Time.Advance(60);
+        Assert.Equal(Strings.SignInNoAnswer, app.Shell.Characters.SelectedCharacter!.ClonesMissing);
+    }
+
+    [AvaloniaFact]
+    public void The_page_shows_the_clones()
+    {
+        Clone();
+        var app = Start(allowed: AllClones);
+        app.Navigation.ShowCharacters(Pilot);
+        app.Time.Advance(4);
+        app.Shell.Characters.SelectedCharacter!.Tab = CharacterTab.Clones;
+        var window = new CharacterWindow { DataContext = app.Shell.Characters };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var view = window.GetVisualDescendants().OfType<CharacterPageView>().Single();
+        Assert.True(view.FindControl<ScrollViewer>("ClonesPage")!.IsEffectivelyVisible);
+        Assert.Equal(3, view.FindControl<ItemsControl>("CloneList")!.GetRealizedContainers().Count());
+
+        // One for the home station and two for clones: the third is somewhere unknown.
+        var places = view.GetVisualDescendants().OfType<Button>().Where(button => button.Command == app.Shell.Characters.SelectedCharacter!.ShowSystemCommand && button.IsEffectivelyVisible).ToList();
+        Assert.Equal([FakeNewEden.Jita, FakeNewEden.Tama, FakeNewEden.Jita], places.Select(button => button.CommandParameter));
+        window.Close();
+    }
+
     [Fact]
     public async Task Signing_out_forgets_everything()
     {
@@ -353,7 +459,7 @@ public sealed class SignInTests
         app.Time.Advance(2);
         Assert.Equal((Pilot, "Example Corporation", "Example Alliance", Strings.SignedIn), (page.Name, Of(Strings.OrderCorporation), Of(Strings.OrderAlliance), Of(Strings.CharacterSignIn)));
         Assert.Equal(
-            [(Strings.PermissionPlace, Strings.PermissionGiven), (Strings.PermissionContacts, Strings.PermissionMissing), (Strings.SignInWaypoints, Strings.PermissionGiven), (Strings.SignInStructures, Strings.PermissionMissing), (Strings.SignInFleet, Strings.PermissionMissing)],
+            [(Strings.PermissionPlace, Strings.PermissionGiven), (Strings.PermissionContacts, Strings.PermissionMissing), (Strings.SignInWaypoints, Strings.PermissionGiven), (Strings.SignInStructures, Strings.PermissionMissing), (Strings.SignInFleet, Strings.PermissionMissing), (Strings.SignInClones, Strings.PermissionMissing)],
             page.Permissions.Select(permission => (permission.About, permission.Status.Text)));
         Assert.Equal(Strings.ChangePermissions, page.SignInAction);
         page.ShowSignInCommand.Execute(null);
@@ -448,9 +554,12 @@ public sealed class SignInTests
     public async Task The_player_can_change_their_mind()
     {
         var app = Start(known: [], characters: []);
-        app.Settings.Change(s => s with { SignIn = new SignInSettings(FakeSso.Client, Contacts: false) });
+        app.Settings.Change(s => s with { SignIn = new SignInSettings(FakeSso.Client, Contacts: false, Structures: true, Clones: true) });
         var signIn = app.SignIn.SignInAsync();
-        Assert.DoesNotContain("contacts", (await UntilAsync(() => app.Services.Opened)).Query, StringComparison.Ordinal);
+        string query = (await UntilAsync(() => app.Services.Opened)).Query;
+        Assert.DoesNotContain("contacts", query, StringComparison.Ordinal);
+        Assert.Contains("esi-clones.read_clones.v1", query, StringComparison.Ordinal);
+        Assert.Equal(2, query.Split("read_structures").Length); // once, though two choices want it
         app.SignIn.Cancel();
         await signIn.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
         Assert.Equal((false, null, 0), (app.SignIn.IsWaiting, app.SignIn.Problem, app.Live.Characters.Length));

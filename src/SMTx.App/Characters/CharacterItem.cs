@@ -369,6 +369,11 @@ public sealed partial class CharacterItem(
         facts.Add(new(Strings.CharacterSignIn, SignInStatus.Text));
         facts.Add(new(Strings.EveClient, ClientStatus.Text));
         facts.Add(new(Strings.CharacterPlace, Location));
+        if (Home is { } home)
+        {
+            facts.Add(new(Strings.HomeStation, home.Title, home.Title));
+        }
+
         if (LastUpdate is { } updated)
         {
             facts.Add(new(Strings.LastUpdate, updated));
@@ -396,7 +401,7 @@ public sealed partial class CharacterItem(
         [
             Say(Strings.ScopePlace, Strings.PermissionPlace, [.. Scopes.Always]), Say(Strings.ScopeContacts, Strings.PermissionContacts, [.. Scopes.Standings]),
             Say(Strings.ScopeWaypoints, Strings.SignInWaypoints, Scopes.Waypoints), Say(Strings.BridgesTitle, Strings.SignInStructures, [.. Scopes.Structures]),
-            Say(Strings.PanelFleet, Strings.SignInFleet, Scopes.Fleet),
+            Say(Strings.PanelFleet, Strings.SignInFleet, Scopes.Fleet), Say(Strings.ScopeClones, Strings.SignInClones, [.. Scopes.Clones]),
         ];
 
         CharacterPermission Say(string name, string about, params string[] scopes) => new(name, about,

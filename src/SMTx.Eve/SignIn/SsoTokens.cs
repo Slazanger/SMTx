@@ -20,7 +20,7 @@ public static class Scopes
     public const string Location = "esi-location.read_location.v1", Online = "esi-location.read_online.v1",
         Contacts = "esi-characters.read_contacts.v1", CorporationContacts = "esi-corporations.read_contacts.v1", AllianceContacts = "esi-alliances.read_contacts.v1",
         Waypoints = "esi-ui.write_waypoint.v1", SearchStructures = "esi-search.search_structures.v1", ReadStructures = "esi-universe.read_structures.v1",
-        Fleet = "esi-fleets.read_fleet.v1";
+        Fleet = "esi-fleets.read_fleet.v1", JumpClones = "esi-clones.read_clones.v1", Implants = "esi-clones.read_implants.v1";
 
     /// <summary>Where the character is and whether the client runs. Without these a sign-in has no use.</summary>
     public static ImmutableArray<string> Always { get; } = [Location, Online];
@@ -30,6 +30,9 @@ public static class Scopes
 
     /// <summary>Which structures the character may see, to find jump bridges.</summary>
     public static ImmutableArray<string> Structures { get; } = [SearchStructures, ReadStructures];
+
+    /// <summary>Where the clones are and what is in them. Structures have no name without <see cref="ReadStructures"/>.</summary>
+    public static ImmutableArray<string> Clones { get; } = [JumpClones, Implants];
 }
 
 internal sealed record MetadataRecord(

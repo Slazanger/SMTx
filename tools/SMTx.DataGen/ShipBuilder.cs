@@ -35,6 +35,6 @@ internal static class ShipBuilder
     }
 
     // New ships can lack translations. The English name then stands in.
-    private static LocalizedName Name(ExportTypeName name) =>
+    internal static LocalizedName Name(ExportTypeName name) =>
         LocalizedName.Create(name.En, new(name.De, name.Es, name.Fr, name.Ja, name.Ko, name.Ru, name.Zh));
 }

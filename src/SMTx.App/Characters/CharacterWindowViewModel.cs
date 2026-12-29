@@ -177,7 +177,7 @@ public sealed partial class CharacterWindowViewModel : ObservableObject, ISideWi
             _ => _list.Items.FirstOrDefault(item => item.Name == page) ?? (page is null && !_wasOpen ? _list.Active : null) ?? Selected,
         };
         (IsOpen, _wasOpen) = (true, true);
-        _use ??= _world.Use(WorldParts.Affiliations);
+        _use ??= _world.Use(WorldParts.Affiliations | WorldParts.Clones);
         Look();
         Requested?.Invoke();
     }

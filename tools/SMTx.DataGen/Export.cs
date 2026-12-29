@@ -19,9 +19,10 @@ internal sealed record Export(
     IReadOnlyList<ExportType> Types,
     IReadOnlyList<ExportCorporation> Corporations,
     IReadOnlyList<ExportOperation> Operations,
-    IReadOnlyList<ExportService> Services)
+    IReadOnlyList<ExportService> Services,
+    IReadOnlyList<ExportDogma> Dogma)
 {
-    public static readonly string[] Tables = ["factions", "groups", "mapConstellations", "mapRegions", "mapSolarSystems", "mapStargates", "mapStars", "npcCorporations", "npcStations", "stationOperations", "stationServices", "types"];
+    public static readonly string[] Tables = ["factions", "groups", "mapConstellations", "mapRegions", "mapSolarSystems", "mapStargates", "mapStars", "npcCorporations", "npcStations", "stationOperations", "stationServices", "typeDogma", "types"];
 
     public static Export Load(string folder, string release, int build) => new(
         release,
@@ -37,7 +38,8 @@ internal sealed record Export(
         Read(folder, "types", TablesJson.Default.ExportType),
         Read(folder, "npcCorporations", TablesJson.Default.ExportCorporation),
         Read(folder, "stationOperations", TablesJson.Default.ExportOperation),
-        Read(folder, "stationServices", TablesJson.Default.ExportService));
+        Read(folder, "stationServices", TablesJson.Default.ExportService),
+        Read(folder, "typeDogma", TablesJson.Default.ExportDogma));
 
     private static List<T> Read<T>(string folder, string table, JsonTypeInfo<T> type)
     {
@@ -146,6 +148,13 @@ internal sealed record ExportType(
     [property: JsonRequired] ExportTypeName Name,
     [property: JsonRequired] bool Published);
 
+/// <summary>The numbers of a type, such as the slot of an implant.</summary>
+internal sealed record ExportDogma(
+    [property: JsonRequired, JsonPropertyName("typeID")] int Type,
+    [property: JsonPropertyName("dogmaAttributes")] IReadOnlyList<ExportAttribute>? Attributes = null);
+
+internal sealed record ExportAttribute([property: JsonRequired, JsonPropertyName("attributeID")] int Id, [property: JsonRequired] double Value);
+
 [JsonSourceGenerationOptions(PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase)]
 [JsonSerializable(typeof(ExportRegion))]
 [JsonSerializable(typeof(ExportConstellation))]
@@ -159,4 +168,5 @@ internal sealed record ExportType(
 [JsonSerializable(typeof(ExportCorporation))]
 [JsonSerializable(typeof(ExportOperation))]
 [JsonSerializable(typeof(ExportService))]
+[JsonSerializable(typeof(ExportDogma))]
 internal sealed partial class TablesJson : JsonSerializerContext;

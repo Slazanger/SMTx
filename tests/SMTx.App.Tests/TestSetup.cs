@@ -143,6 +143,8 @@ internal sealed class TestApp
 
     private static readonly ShipData Ships = ShippedMapData.LoadShips();
 
+    private static readonly SMTx.Core.Characters.ImplantData Implants = ShippedMapData.LoadImplants();
+
     public TestApp(AppSettings? settings = null, Platform? platform = null, INotifier? notifier = null, FakeWeb? web = null, ITokenStore? tokens = null, string? folder = null)
     {
         Strings.Culture = CultureInfo.GetCultureInfo("en");
@@ -152,7 +154,7 @@ internal sealed class TestApp
         }
 
         Maps = new MapWorkspace(Geometries, Settings, Navigation);
-        World = new WorldData(Maps.Data, Ships, Settings, Time, run => run(), web is null ? null : new HttpMessageInvoker(web), "1.2.3", folder);
+        World = new WorldData(Maps.Data, Ships, Implants, Settings, Time, run => run(), web is null ? null : new HttpMessageInvoker(web), "1.2.3", folder);
         Live = new LiveData(Maps.Data, Ships, Settings, platform ?? Platform.Nothing, Time, run => run());
         Situation = new Situation(Live, World, Settings);
         Situation.MarksChanged += () => Maps.Show(Situation.Marks);

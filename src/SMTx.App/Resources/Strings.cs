@@ -2306,6 +2306,32 @@ public static class Strings
 
     public static string SchemeFollows => Get();
 
+    public static string TabClones => Get();
+
+    public static string HomeStation => Get();
+
+    public static string ImplantsNow => Get();
+
+    public static string ImplantsNone => Get();
+
+    public static string ImplantSlot => Get();
+
+    public static string JumpClones => Get();
+
+    public static string JumpClonesNone => Get();
+
+    public static string LastCloneJump => Get();
+
+    public static string StructureUnnamed => Get();
+
+    public static string ScopeClones => Get();
+
+    public static string SignInClones => Get();
+
+    public static string ClonesNeedSignIn => Get();
+
+    public static string ClonesWaiting => Get();
+
     /// <summary>Fills in the {0} places of a text.</summary>
     public static string Format(string text, params ReadOnlySpan<object?> values) => string.Format(CultureInfo.CurrentCulture, text, values);
 
