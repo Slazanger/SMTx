@@ -37,4 +37,5 @@ The map is the product. It must stay smooth with every layer on.
 - Redraw when something changes or animates. An idle map uses no CPU.
 - Hit testing uses the same geometry as drawing, through a spatial index.
 - Test layers by their draw items, not pixels. Keep a small number of rendered-image tests for the whole map.
+- Sizes of text differ between systems: Ubuntu has a wider font than Windows. Measure the text and make it fit, and run `check-ubuntu` before a push.
 - Benchmark a change to the draw path before and after, and put both numbers in the PR.

@@ -95,5 +95,7 @@ Older code lives in sibling folders on the maintainer's machine. Read it; never 
 
 - Port a feature with the `port-feature` skill; record a hard-to-reverse choice with `record-decision`.
 - Update `docs/feature-parity.md` in the same change that finishes a feature.
+- Look at a changed view with `look-at-ui`. Commit and push with `land-change`, and use `check-ubuntu` before pushing changes to the map or to how text fits: Ubuntu has a wider font.
+- Several sessions often share this folder. Changes you did not make belong to one of them: do not commit, change or discard them, and make trial edits in a copy outside the folder.
 - Commit messages carry no `Co-Authored-By` lines or other AI attribution.
 - The repo's `.gitignore` ignores any folder named `Log`, `Logs`, `Release` or `Debug`. Do not name source folders that.
