@@ -150,6 +150,8 @@ public sealed class OwnerKeyTests
         app.Time.Advance(3); // for the tickers
         Assert.Empty(map.Navigator.Lens.Ground);
         Assert.Equal((example, "EXMPL"), (ValueAt(FakeNewEden.Claimed).Colour, ValueAt(FakeNewEden.Claimed).Extra));
+        Assert.NotNull(ValueAt(FakeNewEden.Claimed).Logo);
+        Assert.Null(ValueAt(FakeNewEden.Next).Logo); // it has none
         Assert.Equal((LensColours.OfFaction(new(500001)), null), (ValueAt(FakeNewEden.Jita).Colour, ValueAt(FakeNewEden.Jita).Extra));
         Assert.Equal(["Caldari State [NPC]", "Example Alliance", "Other Alliance"], map.Owners.Items.Select(item => item.Name).Order(StringComparer.Ordinal));
         map.Navigator.ShowRegion(app.Maps.Data[FakeNewEden.Jita].Region, animate: false);

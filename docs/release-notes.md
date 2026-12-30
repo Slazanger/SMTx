@@ -15,12 +15,12 @@ SMTx is a live map and intel companion for EVE Online, for Windows, Linux and An
 
 - New: maps of the two faction warfare warzones, using the layout from the Official EVE's FW website. Pick "Frontlines" in the list of regions.
 - New: the names and tickers of alliances have the colour of your active character's standing towards them: red, orange, light blue or blue. The standing follows the name, such as [−10.0]. Turn off "Colour alliance text based on standings" under Options > Appearance to have plain names.
-- New: the systems on the map can have the colour of their sov owner. Pick "Sov owner" as the value. The key on the map lists the owners.
+- New: the systems on the map can have the colour of their sov owner. Pick "Sov owner" as the value. The key on the map lists the owners, and their logos show when you zoom in.
 - New: owners that are NPC factions, such as Caldari State, have "[NPC]" after their names.
-- New: the page of each character shows their home station, implants and jump clones. This needs new permissions, so sign in again to see them.
+- New: characters shows their home station, implants and jump clones. This needs new permissions, so sign in again to see them.
 - New: the map can show the home stations and jump clones of your characters. Turn them on in the options of the map.
 - New: kills in the lists have the overview icon of the ship that was lost.
-- New: the kills panel has a column with the ticker of the alliance that lost the ship, if there is room for it.
+- New: the kills panel has a column with the ticker of the alliance that lost the ship (if there is room for it).
 - Improvement: click an owner in the key on the map to highlight their systems. The key is now at the top left.
 - Improvement: systems of one owner form areas without gaps on the map, in stronger colours on dark colour schemes.
 - Improvement: the connections between systems are brighter on dark colour schemes, and thicker when you zoom in.

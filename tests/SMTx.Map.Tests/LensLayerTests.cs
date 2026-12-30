@@ -51,6 +51,34 @@ public sealed class LensLayerTests : IDisposable
     }
 
     [Fact]
+    public void A_logo_stands_on_the_bar_of_the_card_where_there_is_no_text()
+    {
+        byte[] logo = PictureOf(SKColors.Lime);
+        var lens = Lens(new LensValue(Jita, "", Colour, Logo: logo), new LensValue(Perimeter, "", Colour, Logo: [1, 2, 3]));
+        using var own = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, lens, 1);
+        var (_, _, texts) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, lens, own);
+
+        // What is no picture is left out.
+        var sprite = Assert.Single(texts);
+        var card = _geometry.Cards[Shared.Scene.IndexOf(Jita)];
+        Assert.Equal((own!.Logo(logo)!.Value, card.From, card.Until), (sprite.Picture, sprite.From, sprite.Until));
+        Assert.True((card.Box with { Right = card.Box.Left + _geometry.CardBar }).Contains(sprite.Box));
+
+        // A number comes first.
+        var numbers = Lens(new LensValue(Jita, "5", Colour, Logo: logo));
+        using var other = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, numbers, 1);
+        Assert.Null(other!.Logo(logo));
+
+        static byte[] PictureOf(SKColor colour)
+        {
+            using var bitmap = new SKBitmap(64, 64);
+            bitmap.Erase(colour);
+            using var data = bitmap.Encode(SKEncodedImageFormat.Png, 100);
+            return data.ToArray();
+        }
+    }
+
+    [Fact]
     public void A_total_stands_behind_the_name_of_its_constellation_and_covers_no_other()
     {
         var totals = Shared.Scene.Data.Constellations.Select(constellation => new ConstellationTotal(constellation.Id, "99.9k")).ToArray();

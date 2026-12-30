@@ -69,7 +69,8 @@ public readonly record struct TickerMark(string Text, StandingLevel Level);
 /// <param name="Text">Short enough for a pill: four characters. Empty for only a colour.</param>
 /// <param name="Extra">One more value, shown on the card. Null for the name of the constellation.</param>
 /// <param name="Ticker">What <paramref name="Extra"/> starts with, if it has a colour of its own.</param>
-public readonly record struct LensValue(SystemId System, string Text, SKColor Colour, string? Extra = null, TickerMark? Ticker = null);
+/// <param name="Logo">An image file, shown on the card where the text would be. Only for values without a text. The same picture has to be the same object.</param>
+public readonly record struct LensValue(SystemId System, string Text, SKColor Colour, string? Extra = null, TickerMark? Ticker = null, byte[]? Logo = null);
 
 /// <param name="Colour">With its strength in the alpha.</param>
 /// <param name="IsOutlined">A bright line goes around all of these together.</param>

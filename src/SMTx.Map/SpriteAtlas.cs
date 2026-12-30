@@ -12,9 +12,11 @@ internal sealed class SpriteAtlas : IDisposable
     public const int MostWidth = 8192, MostHeight = 6144;
     private const int UsualWidth = 4096, OwnWidth = 2048;
     private const float IconPixels = 12;
+    private static readonly SKColor LogoPlate = new(0xFF14181E);
 
     private readonly Dictionary<(string, TextStyle, uint), SKRect> _texts = [];
     private readonly Dictionary<string, SKRect> _shapes = [];
+    private readonly Dictionary<byte[], SKRect> _logos = [];
     private readonly List<(SKRect Place, Action<SKCanvas, SKRect> Draw)> _pending = [];
     private SKImage? _image;
     private SKShader? _shader;
@@ -273,10 +275,22 @@ internal sealed class SpriteAtlas : IDisposable
         return atlas;
     }
 
-    /// <summary>Only some texts, for what is not known when the map is made.</summary>
+    /// <summary>Only some texts and logos, for what is not known when the map is made.</summary>
     /// <param name="texts">With the colour of the text and of its edge.</param>
-    public static SpriteAtlas OfTexts(MapText fonts, float pixelScale, IReadOnlyList<(string Text, TextStyle Style, SKColor Colour, SKColor? Halo)> texts)
+    /// <param name="logos">Image files. Those that cannot be read are left out.</param>
+    /// <param name="logoSize">In device-independent pixels, with the plate behind it.</param>
+    public static SpriteAtlas OfTexts(MapText fonts, float pixelScale, IReadOnlyList<(string Text, TextStyle Style, SKColor Colour, SKColor? Halo)> texts, IEnumerable<byte[]> logos, float logoSize)
     {
+        List<(byte[] File, SKImage Picture)> pictures = [];
+        foreach (byte[] file in logos.Distinct())
+        {
+            using var data = SKData.CreateCopy(file);
+            if (SKImage.FromEncodedData(data) is { } picture)
+            {
+                pictures.Add((file, picture));
+            }
+        }
+
         SpriteAtlas atlas;
         float scale = pixelScale;
         do
@@ -287,11 +301,17 @@ internal sealed class SpriteAtlas : IDisposable
                 atlas.AddText(fonts, text, style, colour, halo);
             }
 
+            foreach (var (file, picture) in pictures)
+            {
+                atlas.AddLogo(file, picture, logoSize);
+            }
+
             scale *= 0.85f;
         }
         while (atlas.Height > MostHeight);
 
         atlas.Paint();
+        pictures.ForEach(logo => logo.Picture.Dispose());
         return atlas;
     }
 
@@ -307,6 +327,9 @@ internal sealed class SpriteAtlas : IDisposable
     public SKRect Text(string text, TextStyle style, SKColor colour) => _texts[(text, style, (uint)colour)];
 
     public SKRect Shape(string shape) => _shapes[shape];
+
+    /// <summary>Where a logo is in the image. Null if its file could not be read.</summary>
+    public SKRect? Logo(byte[] file) => _logos.TryGetValue(file, out var place) ? place : null;
 
     /// <summary>
     /// A shader over the image, which goes with the atlas: do not dispose it. Uploads the image, because a plain one would be copied to the GPU on every frame.
@@ -348,6 +371,18 @@ internal sealed class SpriteAtlas : IDisposable
             draw(canvas, box, paint);
         });
     }
+
+    /// <summary>On a dark plate, as in the game: many logos are light, and what is behind has the main colour of the logo itself.</summary>
+    private void AddLogo(byte[] file, SKImage picture, float size) => _logos[file] = Reserve(size * PixelScale, size * PixelScale, (canvas, box) =>
+    {
+        using var paint = new SKPaint { IsAntialias = true, Color = LogoPlate };
+        canvas.DrawRoundRect(box, 4 * PixelScale, 4 * PixelScale, paint);
+        box.Inflate(-PixelScale, -PixelScale);
+        float scale = Math.Min(box.Width / picture.Width, box.Height / picture.Height);
+        paint.Color = SKColors.White;
+        canvas.DrawImage(picture, SKRect.Create(box.MidX - (picture.Width * scale / 2), box.MidY - (picture.Height * scale / 2), picture.Width * scale, picture.Height * scale),
+            new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear), paint);
+    });
 
     private void AddText(MapText fonts, string text, TextStyle style, SKColor colour, SKColor? halo)
     {

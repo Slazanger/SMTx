@@ -251,6 +251,14 @@ internal sealed class ValueLayer : MapLayer
                 target.Add(TextSprite(from, place, Around(bar, size), text, TextStyle.Value, MapTheme.TextOn(colour), card.From, card.Until));
             }
 
+            if (value is { Text.Length: 0, Logo: { } file } && own!.Logo(file) is { } logo)
+            {
+                // A little to the right, away from the round side of the card.
+                float side = LogoSize(geometry);
+                var box = SKRect.Create(bar.MidX + 1 - (side / 2), bar.MidY - (side / 2), side, side);
+                texts.Add(new Sprite(place, box, logo, SKColors.White, card.From, card.Until));
+            }
+
             // Below the name on the card.
             string detail = value?.Extra ?? (geometry.Scene.IsBeyond(i) ? geometry.RegionOf(i) : geometry.Scene.Data[system.Constellation].Name.In(geometry.Text.Language));
             var detailSize = geometry.Text.Measure(detail, TextStyle.CardDetail);
@@ -299,6 +307,8 @@ internal sealed class ValueLayer : MapLayer
         return (dots, [.. marks], [.. texts]);
     }
 
+    private static float LogoSize(MapGeometry geometry) => geometry.CardBar - 6;
+
     /// <summary>For systems of which a lens says nothing.</summary>
     public static SKColor QuietColour(MapTheme theme) => MapTheme.Mix(theme.Background, theme.ConstellationName, 0.4f);
 
@@ -311,7 +321,7 @@ internal sealed class ValueLayer : MapLayer
 
     private static bool IsDark(SKColor ground) => MapTheme.TextOn(ground) == SKColors.White;
 
-    /// <summary>The texts of a lens, each once. Null for security.</summary>
+    /// <summary>The texts and logos of a lens, each once. Null for security.</summary>
     public static SpriteAtlas? AtlasFor(MapGeometry geometry, MapTheme theme, LensView lens, float pixelScale) => lens.Kind == LensKind.Security ? null
         : SpriteAtlas.OfTexts(geometry.Text, pixelScale,
         [
@@ -319,7 +329,7 @@ internal sealed class ValueLayer : MapLayer
             .. lens.Values.Where(value => value.Extra is not null).Select(value => PartsOf(value, theme)).SelectMany(parts => new[] { parts.Ticker, (parts.Others, theme.SystemName) })
                 .OfType<(string Text, SKColor Colour)>().Where(part => part.Text.Length > 0).Select(part => (part.Text, TextStyle.CardDetail, part.Colour, (SKColor?)null)),
             .. lens.Totals.Select(total => (total.Text, TextStyle.Value, ColourOf(total, theme), (SKColor?)theme.Background)),
-        ]);
+        ], lens.Values.Where(value => value.Text.Length == 0).Select(value => value.Logo).OfType<byte[]>(), LogoSize(geometry));
 
     public override void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain)
     {

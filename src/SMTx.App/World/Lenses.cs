@@ -117,10 +117,11 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
             system.System, Percent(system.Corruption), LensColours.Of(kind, system.Corruption / 100), Strings.Format(Strings.SuppressionShort, Percent(system.Suppression) is { Length: > 0 } part ? part : "0"))),
         LensKind.Upgrades => world.Hubs.Systems.Select(system => (system.Key, Online: system.Value.Where(upgrade => upgrade.IsOnline != false).ToList())).Where(system => system.Online.Count > 0).Select(system => new LensValue(
             system.Key, system.Online.Count.ToString(CultureInfo.InvariantCulture), LensColours.Of(kind, system.Online.Count / ManyUpgrades), system.Online[0].FullName + (system.Online.Count > 1 ? $" +{system.Online.Count - 1}" : ""))),
-        // Only a colour. The key of the map has the names.
+        // A colour and the logo. The key of the map has the names.
         LensKind.Owner => Owned().Select(claim => new LensValue(
             claim.System, "", maps.PickedOwner is null && maps.HighlightedOwner is { } highlighted && claim.Owner != highlighted ? LensColours.Quiet(world.ColourOf(claim)) : world.ColourOf(claim),
-            claim.Alliance is { } alliance ? world.TickerOf(alliance) : null, TickerOf(claim.Alliance))),
+            claim.Alliance is { } alliance ? world.TickerOf(alliance) : null, TickerOf(claim.Alliance),
+            claim.Alliance is { } holder ? world.LogoOf(holder) : world.LogoOf(claim.Faction!.Value))),
 
         // Only a colour. The number is in the details.
         LensKind.Standings => Judged().Select(judged => new LensValue(
