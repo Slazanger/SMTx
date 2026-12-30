@@ -89,7 +89,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
 
     /// <summary>What a map is about in a workspace. One that the workspace says nothing about stays as it is.</summary>
     public MapLook LookIn(SavedWorkspace content, string map) =>
-        content.Looks is null ? map == MapWorkspace.PanelId ? new() : _maps.LookOf(map) : content.Looks.TryGetValue(map, out var look) ? look : _maps.LookOf(map);
+        content.Looks is null ? map == MapWorkspace.PanelId ? new() : _maps.OwnLookOf(map) : content.Looks.TryGetValue(map, out var look) ? look : _maps.OwnLookOf(map);
 
     /// <summary>Changes what is in a workspace. If it is in use, the screen follows.</summary>
     public void Edit(string id, Func<SavedWorkspace, SavedWorkspace> change)

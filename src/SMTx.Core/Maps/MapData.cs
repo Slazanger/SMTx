@@ -101,6 +101,24 @@ public sealed record NpcStation(int Id, SystemId System, int Planet, int Moon, L
 
 public sealed record PointOfInterest(SystemId System, PointOfInterestKind Kind, LocalizedName Description);
 
+/// <summary>One of the two wars between empires. Its systems are fixed: only who holds them changes from day to day.</summary>
+public enum Warzone
+{
+    CaldariGallente,
+    AmarrMinmatar,
+}
+
+/// <summary>Where a system is on the map of a warzone.</summary>
+/// <param name="Area">The corners of its own area, clockwise on the screen. Neighbours share corners. Empty for a system that is only near the warzone.</param>
+public sealed record WarzonePlace(SystemId System, PlanePosition Place, ImmutableArray<PlanePosition> Area)
+{
+    /// <summary>The two militias fight for it.</summary>
+    public bool IsInside => !Area.IsEmpty;
+}
+
+/// <summary>A warzone as EVE's website draws it, with the systems around it.</summary>
+public sealed record WarzoneMap(Warzone Zone, ImmutableArray<WarzonePlace> Places);
+
 /// <summary>Everything about New Eden that does not change while the app runs.</summary>
 public sealed class MapData
 {
@@ -121,7 +139,8 @@ public sealed class MapData
         IEnumerable<PointOfInterest> pointsOfInterest,
         IEnumerable<Stargate>? stargates = null,
         IEnumerable<Faction>? factions = null,
-        IEnumerable<NpcStation>? stations = null)
+        IEnumerable<NpcStation>? stations = null,
+        IEnumerable<WarzoneMap>? warzones = null)
     {
         Source = source;
         Regions = [.. regions];
@@ -132,6 +151,7 @@ public sealed class MapData
         Stargates = [.. stargates ?? []];
         Factions = [.. factions ?? []];
         Stations = [.. stations ?? []];
+        Warzones = [.. warzones ?? []];
 
         _regions = Regions.ToFrozenDictionary(region => region.Id);
         _constellations = Constellations.ToFrozenDictionary(constellation => constellation.Id);
@@ -161,6 +181,8 @@ public sealed class MapData
 
     public ImmutableArray<NpcStation> Stations { get; }
 
+    public ImmutableArray<WarzoneMap> Warzones { get; }
+
     public Region this[RegionId id] => _regions[id];
 
     public Constellation this[ConstellationId id] => _constellations[id];
@@ -172,6 +194,8 @@ public sealed class MapData
         .Where(gate => gate.A == id || gate.B == id)
         .Select(gate => _systems[gate.A == id ? gate.B : gate.A])
         .OrderBy(system => system.Name.English, StringComparer.Ordinal);
+
+    public WarzoneMap? Find(Warzone zone) => Warzones.FirstOrDefault(map => map.Zone == zone);
 
     public SolarSystem? Find(SystemId id) => _systems.GetValueOrDefault(id);
 
@@ -214,6 +238,11 @@ public sealed class MapData
         foreach (var station in Stations)
         {
             Require(_systems.ContainsKey(station.System), $"Station {station.Id} is in unknown system {station.System}.");
+        }
+
+        foreach (var place in Warzones.SelectMany(map => map.Places))
+        {
+            Require(_systems.ContainsKey(place.System) && place.Area.Length is 0 or > 2, $"The map of a warzone has unknown system {place.System}, or an area without corners.");
         }
 
         foreach (var point in PointsOfInterest)

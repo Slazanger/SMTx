@@ -67,6 +67,19 @@ public sealed class WorldTests
         static WarSystem System(SystemId id, FactionId occupier) => new(id, occupier, occupier, Contest.Contested, 750, 3000, WarPosition.Rearguard);
     }
 
+    [Theory]
+    [InlineData("Alparena", 500001, WarPosition.Frontline)] // held by the Caldari, with a gate to Placid
+    [InlineData("Alparena", 500004, WarPosition.Rearguard)]
+    [InlineData("Evati", 500003, WarPosition.Frontline)] // held by the Amarr, with a gate to Metropolis
+    public void Space_of_the_enemy_outside_the_warzone_is_a_front_too(string name, int occupier, WarPosition expected)
+    {
+        var map = ShippedMap.Load();
+        var war = FactionWar.Create(Now, [.. map.Warzones.SelectMany(zone => zone.Places).Where(place => place.IsInside)
+            .Select(place => new WarSystem(place.System, new(occupier), new(occupier), Contest.Uncontested, 0, 3000, WarPosition.Rearguard))], map);
+
+        Assert.Equal(expected, war.Systems.Values.Single(system => map[system.System].Name.English == name).Position);
+    }
+
     [Fact]
     public void Standings_take_the_nearest_opinion_and_the_alliance_before_the_corporation()
     {

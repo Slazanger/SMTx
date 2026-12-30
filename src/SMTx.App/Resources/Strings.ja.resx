@@ -189,6 +189,21 @@
   <data name="OnlyRegionHint" xml:space="preserve">
     <value>1つのリージョンだけを、ゲートの先にあるシステムと一緒に表示します。そのシステムをダブルクリックすると、そのリージョンに移ります。</value>
   </data>
+  <data name="Frontlines" xml:space="preserve">
+    <value>フロントライン</value>
+  </data>
+  <data name="FrontlinesHint" xml:space="preserve">
+    <value>勢力戦争の戦域。配置はEVEのウェブサイトと同じです。</value>
+  </data>
+  <data name="WarzoneMinmatar" xml:space="preserve">
+    <value>ミンマター 対 アマー</value>
+  </data>
+  <data name="WarzoneCaldari" xml:space="preserve">
+    <value>カルダリ 対 ガレンテ</value>
+  </data>
+  <data name="ShowWarzone" xml:space="preserve">
+    <value>戦域を表示</value>
+  </data>
   <data name="NothingSelected" xml:space="preserve">
     <value>マップ上の星系をクリックするか、名前で検索してください</value>
   </data>

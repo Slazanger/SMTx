@@ -189,6 +189,21 @@
   <data name="OnlyRegionHint" xml:space="preserve">
     <value>只显示一个星域，并在旁边显示其星门另一侧的星系。双击这些星系可转到其所在星域。</value>
   </data>
+  <data name="Frontlines" xml:space="preserve">
+    <value>前线地图</value>
+  </data>
+  <data name="FrontlinesHint" xml:space="preserve">
+    <value>势力战争的战区，布局与EVE官网相同</value>
+  </data>
+  <data name="WarzoneMinmatar" xml:space="preserve">
+    <value>米玛塔尔 对 艾玛</value>
+  </data>
+  <data name="WarzoneCaldari" xml:space="preserve">
+    <value>加达里 对 盖伦特</value>
+  </data>
+  <data name="ShowWarzone" xml:space="preserve">
+    <value>显示战区</value>
+  </data>
   <data name="NothingSelected" xml:space="preserve">
     <value>点击地图上的星系，或按名称查找</value>
   </data>

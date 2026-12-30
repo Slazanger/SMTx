@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using SMTx.Core.Maps;
 
 namespace SMTx.DataGen.Tests;
@@ -6,7 +7,7 @@ public sealed class MapBuilderTests
 {
     private static readonly AuthoredData NoAuthored = new(
         new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>(),
-        new Dictionary<int, (string, InvasionOutcome)>(), [], new Dictionary<int, (string, PlanePosition)>(), new Dictionary<int, (string, string)>(), [], new Dictionary<int, LocalizedName>(), []);
+        new Dictionary<int, (string, InvasionOutcome)>(), [], new Dictionary<int, (string, PlanePosition)>(), new Dictionary<int, (string, string)>(), [], new Dictionary<int, LocalizedName>(), [], []);
 
     private static readonly Export SmallExport = new(
         "20260101T000000Z",
@@ -146,6 +147,20 @@ public sealed class MapBuilderTests
 
         var error = Assert.Throws<DataGenException>(() => MapBuilder.Build(SmallExport, authored));
         Assert.Contains("31000001", error.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_maps_of_the_warzones_come_from_their_own_file()
+    {
+        ImmutableArray<PlanePosition> area = [new(0, 0), new(2, 0), new(1, 2)];
+        var authored = NoAuthored with { Frontlines = [(30_000_001, "Alpha", Warzone.AmarrMinmatar, new(1, 1), area), (30_000_002, "Beta", Warzone.AmarrMinmatar, new(5, 1), [])] };
+
+        var warzone = Assert.Single(MapBuilder.Build(SmallExport, authored).Map.Warzones);
+
+        Assert.Equal(Warzone.AmarrMinmatar, warzone.Zone);
+        Assert.Equal([(30_000_001, new PlanePosition(1, 1), true), (30_000_002, new PlanePosition(5, 1), false)], warzone.Places.Select(place => (place.System.Value, place.Place, place.IsInside)));
+        Assert.Throws<DataGenException>(() => MapBuilder.Build(SmallExport, authored with { Frontlines = [.. authored.Frontlines, authored.Frontlines[0]] }));
+        Assert.Throws<DataGenException>(() => MapBuilder.Build(SmallExport, authored with { Frontlines = [(31_000_001, "J000001", Warzone.AmarrMinmatar, new(1, 1), area)] }));
     }
 
     [Fact]

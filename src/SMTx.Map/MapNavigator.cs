@@ -33,7 +33,7 @@ public sealed class MapNavigator
     public MapScene Scene => _geometries.Scene;
 
     /// <summary>A region on its own is always schematic.</summary>
-    public LayoutKind LayoutKind => Scene.Region is null ? WholeLayout : LayoutKind.Schematic;
+    public LayoutKind LayoutKind => Scene.Part.IsWhole ? WholeLayout : LayoutKind.Schematic;
 
     /// <summary>The layout that the player chose for the whole map. It is kept while the map shows one region.</summary>
     public LayoutKind WholeLayout { get; private set; }
@@ -203,8 +203,8 @@ public sealed class MapNavigator
         }
     }
 
-    /// <summary>The region in the middle of the view. Null while the names of regions are on the map, and when the map is about one region anyway.</summary>
-    public RegionId? RegionInView => Scene.Region is null && Level >= DetailLevel.Region && IsPlaced ? Scene.Systems[Geometry.Layout.Nearest(Camera.Centre)].Region : null;
+    /// <summary>The region in the middle of the view. Null while the names of regions are on the map, and when the map is about one region or warzone anyway.</summary>
+    public RegionId? RegionInView => Scene.Part.IsWhole && Level >= DetailLevel.Region && IsPlaced ? Scene.Systems[Geometry.Layout.Nearest(Camera.Centre)].Region : null;
 
     public void ShowRegion(RegionId region, bool animate = true) => ShowSystems(system => system.Region == region, animate);
 
@@ -252,13 +252,13 @@ public sealed class MapNavigator
     }
 
     /// <summary>
-    /// Brings a system to the middle without selecting it, and without coming closer unless names cannot be read. A map of one region keeps still while the system
+    /// Brings a system to the middle without selecting it, and without coming closer unless names cannot be read. A map of one region or warzone keeps still while the system
     /// can be seen.
     /// </summary>
     public void Follow(SystemId system)
     {
         int index = Scene.IndexOf(system);
-        if (index >= 0 && Scene.Region is not null && IsPlaced && View is { Width: > 0, Height: > 0 } && IsInView(Geometry.Layout.Points[index]))
+        if (index >= 0 && !Scene.Part.IsWhole && IsPlaced && View is { Width: > 0, Height: > 0 } && IsInView(Geometry.Layout.Points[index]))
         {
             return;
         }
@@ -277,10 +277,10 @@ public sealed class MapNavigator
         return exit < 0 ? null : Scene.Systems[Geometry.Exits[exit].To].Id;
     }
 
-    /// <summary>Changes the layout around the selected system, or the one nearest the middle, which stays where it is on screen. Not for a region on its own.</summary>
+    /// <summary>Changes the layout around the selected system, or the one nearest the middle, which stays where it is on screen. Not for a region or warzone on its own.</summary>
     public void SwitchTo(LayoutKind kind)
     {
-        if (kind == LayoutKind || Scene.Region is not null)
+        if (kind == LayoutKind || !Scene.Part.IsWhole)
         {
             return;
         }
@@ -427,7 +427,7 @@ public sealed class MapNavigator
 
     /// <summary>A region on its own that only just misses the scale where names begin is shown with them, and its edges a little closer to those of the view.</summary>
     private float ReadableScale(float scale) =>
-        Scene.Region is not null && DetailLevels.StartOf(DetailLevel.Region, Geometry.Layout) is var names && scale < names && scale > names * 0.85f ? names : scale;
+        !Scene.Part.IsWhole && DetailLevels.StartOf(DetailLevel.Region, Geometry.Layout) is var names && scale < names && scale > names * 0.85f ? names : scale;
 
     private bool IsInView(SKPoint place)
     {

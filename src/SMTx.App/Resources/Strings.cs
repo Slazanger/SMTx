@@ -138,6 +138,17 @@ public static class Strings
 
     public static string OnlyRegionHint => Get();
 
+    /// <summary>In the list of regions: the maps of the two warzones.</summary>
+    public static string Frontlines => Get();
+
+    public static string FrontlinesHint => Get();
+
+    public static string WarzoneMinmatar => Get();
+
+    public static string WarzoneCaldari => Get();
+
+    public static string ShowWarzone => Get();
+
     public static string NothingSelected => Get();
 
     public static string Region => Get();

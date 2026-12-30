@@ -10,7 +10,7 @@ namespace SMTx.Map;
 internal sealed class GroundLayer : MapLayer
 {
     private const float Reach = 11, ReachOfDot = 5, Rim = 2.5f;
-    private const byte EdgeStrength = 150;
+    private const byte EdgeStrength = 150, InnerEdgeStrength = 90;
     private AreaMesh? _areas;
     private LineMesh? _edges, _outline, _gates, _rimGates;
     private SpriteMesh? _places, _rimPlaces;
@@ -35,10 +35,15 @@ internal sealed class GroundLayer : MapLayer
                 {
                     edges.Add(new Line(corners[k].Place, corners[(k + 1) % corners.Length].Place, colour.WithAlpha(EdgeStrength), 1.2f));
                 }
+                else if (known && geometry.Scene.Warzone is not null && system < beyond)
+                {
+                    // There each system counts, not what an owner has altogether.
+                    edges.Add(new Line(corners[k].Place, corners[(k + 1) % corners.Length].Place, colour.WithAlpha(InnerEdgeStrength), 1));
+                }
             }
         }
 
-        return ([.. colours.Select(pair => (geometry.Areas[pair.Key], pair.Value)), .. gaps], [.. edges]);
+        return ([.. colours.SelectMany(pair => geometry.AreaPieces[pair.Key].Select(piece => (piece, pair.Value))), .. gaps], [.. edges]);
     }
 
     /// <summary>The gaps that one colour surrounds, and the sides of areas that look into them.</summary>

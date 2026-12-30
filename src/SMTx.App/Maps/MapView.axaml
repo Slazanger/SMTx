@@ -66,6 +66,10 @@
             <RadioButton Name="SchematicButton" Classes="tool text" Theme="{StaticResource {x:Type ToggleButton}}" Content="{x:Static res:Strings.LayoutSchematic}" ToolTip.Tip="{x:Static res:Strings.LayoutSchematicHint}" IsChecked="{Binding IsSchematic}" />
             <RadioButton Name="GeographicButton" Classes="tool text" Theme="{StaticResource {x:Type ToggleButton}}" Content="{x:Static res:Strings.LayoutGeographic}" ToolTip.Tip="{x:Static res:Strings.LayoutGeographicHint}" IsChecked="{Binding IsGeographic}" />
           </StackPanel>
+          <StackPanel Orientation="Horizontal" IsVisible="{Binding IsFrontlines}">
+            <RadioButton Name="MinmatarButton" Classes="tool text" Theme="{StaticResource {x:Type ToggleButton}}" Content="{x:Static res:Strings.WarzoneMinmatar}" ToolTip.Tip="{x:Static res:Strings.FrontlinesHint}" IsChecked="{Binding IsMinmatarWar}" />
+            <RadioButton Name="CaldariButton" Classes="tool text" Theme="{StaticResource {x:Type ToggleButton}}" Content="{x:Static res:Strings.WarzoneCaldari}" ToolTip.Tip="{x:Static res:Strings.FrontlinesHint}" IsChecked="{Binding IsCaldariWar}" />
+          </StackPanel>
         </Panel>
         <Button Classes="tool" Command="{Binding ZoomOutCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomOut}" AutomationProperties.Name="{x:Static res:Strings.ZoomOut}"><PathIcon Data="{Binding Source={x:Static panels:Icons.Minus}, Converter={x:Static app:Converters.Icon}}" /></Button>
         <Button Classes="tool" Command="{Binding ZoomInCommand}" ToolTip.Tip="{x:Static res:Strings.ZoomIn}" AutomationProperties.Name="{x:Static res:Strings.ZoomIn}"><PathIcon Data="{Binding Source={x:Static panels:Icons.Add}, Converter={x:Static app:Converters.Icon}}" /></Button>
@@ -90,6 +94,10 @@
             <RadioButton Classes="tool text" Theme="{StaticResource {x:Type ToggleButton}}" Content="{x:Static res:Strings.LayoutSchematic}" ToolTip.Tip="{x:Static res:Strings.LayoutSchematicHint}" IsChecked="{Binding IsSchematic}" />
             <RadioButton Classes="tool text" Theme="{StaticResource {x:Type ToggleButton}}" Content="{x:Static res:Strings.LayoutGeographic}" ToolTip.Tip="{x:Static res:Strings.LayoutGeographicHint}" IsChecked="{Binding IsGeographic}" />
                 </StackPanel>
+                <StackPanel IsVisible="{Binding IsFrontlines}">
+            <RadioButton Classes="tool text" Theme="{StaticResource {x:Type ToggleButton}}" Content="{x:Static res:Strings.WarzoneMinmatar}" ToolTip.Tip="{x:Static res:Strings.FrontlinesHint}" IsChecked="{Binding IsMinmatarWar}" />
+            <RadioButton Classes="tool text" Theme="{StaticResource {x:Type ToggleButton}}" Content="{x:Static res:Strings.WarzoneCaldari}" ToolTip.Tip="{x:Static res:Strings.FrontlinesHint}" IsChecked="{Binding IsCaldariWar}" />
+                </StackPanel>
                 <TextBlock Classes="secondary small" Text="{x:Static res:Strings.LensName}" TextWrapping="Wrap" />
                 <ComboBox Classes="tool" ItemsSource="{Binding LensChoices}" SelectedItem="{Binding Lens}" AutomationProperties.Name="{x:Static res:Strings.LensName}" />
                 <TextBlock Classes="secondary small" Text="{x:Static res:Strings.GroundName}" TextWrapping="Wrap" />
@@ -110,6 +118,7 @@
       <Button Name="OwnerButton" Classes="action" Margin="8,4" Command="{Binding ShowAllOwnersCommand}" ToolTip.Tip="{x:Static res:Strings.AllOwners}" IsVisible="{Binding PickedOwner, Converter={x:Static ObjectConverters.IsNotNull}}">
         <TextBlock Text="{Binding PickedOwner}" TextWrapping="Wrap" />
       </Button>
+      <TextBlock Name="WarControlText" Classes="secondary small" Margin="8,4" Text="{Binding WarControl}" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding WarControl, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Name="WhoseText" Classes="secondary small" Margin="8,4" Text="{Binding Whose}" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding Whose, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Name="ProblemText" Classes="secondary small" Margin="8,4" Text="{Binding Problem}" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding Problem, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </WrapPanel>

@@ -23,7 +23,7 @@ public sealed class RegionMapTests
         var map = Open(_app, TheForge);
         var all = map.RegionChoices;
 
-        Assert.Equal((67 + 1, Strings.WholeMap), (all.Count, all[0].Name));
+        Assert.Equal((67 + 2, Strings.WholeMap, Strings.Frontlines), (all.Count, all[0].Name, all[1].Name));
         Assert.Equal(("The Forge", false, Strings.ShowRegion), (map.OnlyRegion.Name, map.IsWhole, map.ShowAllText));
         Assert.True(map.Navigator.Scene.IndexOf(TestApp.Jita) >= 0);
         Assert.Equal(-1, map.Navigator.Scene.IndexOf(Amarr));
@@ -70,13 +70,13 @@ public sealed class RegionMapTests
         int beyond = Enumerable.Range(0, map.Navigator.Scene.Systems.Length).First(map.Navigator.Scene.IsBeyond);
 
         _app.Navigation.ShowSystem(map.Navigator.Scene.Systems[beyond].Id);
-        Assert.Equal(TheForge, map.OnlyRegion.Value);
+        Assert.Equal(TheForge, map.OnlyRegion.Value.Region);
         _app.Navigation.ShowSystem(Amarr);
-        Assert.Equal((Domain, Amarr), (map.OnlyRegion.Value, map.Navigator.Selected));
+        Assert.Equal((Domain, Amarr), (map.OnlyRegion.Value.Region, map.Navigator.Selected));
         _app.Navigation.ShowRegion(Delve);
-        Assert.Equal(Delve, map.OnlyRegion.Value);
+        Assert.Equal(Delve, map.OnlyRegion.Value.Region);
         _app.Navigation.ShowConstellation(_app.Maps.Data[TestApp.Jita].Constellation);
-        Assert.Equal(TheForge, map.OnlyRegion.Value);
+        Assert.Equal(TheForge, map.OnlyRegion.Value.Region);
         _app.Navigation.ShowInUniverse(Amarr);
         Assert.True(map.IsWhole);
     }
@@ -93,7 +93,7 @@ public sealed class RegionMapTests
         int index = Enumerable.Range(0, scene.Systems.Length).First(scene.IsBeyond);
         var beyond = scene.Systems[index];
         map.GoBeyond(index);
-        Assert.Equal((beyond.Region, beyond.Id), (map.OnlyRegion.Value, map.Navigator.Selected));
+        Assert.Equal((beyond.Region, beyond.Id), (map.OnlyRegion.Value.Region, map.Navigator.Selected));
     }
 
     [Fact]
@@ -102,12 +102,12 @@ public sealed class RegionMapTests
         var map = Open(_app, TheForge);
         _app.Settings.Change(s => s with { Markers = SystemMarkers.None });
         await _app.Maps.ApplyAsync(NameLanguage.English);
-        Assert.Equal(TheForge, map.OnlyRegion.Value);
+        Assert.Equal(TheForge, map.OnlyRegion.Value.Region);
         Assert.All(map.Navigator.Geometry.Icons, Assert.Empty);
 
         _app.Maps.SaveViews();
         var again = new TestApp(_app.Settings.Current).Panel<MapViewModel>("map");
-        Assert.Equal((TheForge, map.Navigator.Camera), (again.OnlyRegion.Value, again.Navigator.Camera));
+        Assert.Equal((TheForge, map.Navigator.Camera), (again.OnlyRegion.Value.Region, again.Navigator.Camera));
 
         // Such as from a newer version, or a region that nobody can visit.
         Assert.True(new TestApp(new AppSettings().WithMap("map", new SavedMap(LayoutKind.Schematic, Region: 5))).Panel<MapViewModel>("map").IsWhole);
@@ -123,7 +123,7 @@ public sealed class RegionMapTests
         session.Windows.Now = session.Windows.Now with { Focused = FakeLogs.Other };
         session.App.Time.Advance(1.1);
 
-        Assert.Equal((Domain, true, Amarr), (map.OnlyRegion.Value, map.IsFollowing, map.Navigator.Selected));
+        Assert.Equal((Domain, true, Amarr), (map.OnlyRegion.Value.Region, map.IsFollowing, map.Navigator.Selected));
     }
 
     [Fact]
@@ -135,14 +135,14 @@ public sealed class RegionMapTests
 
         int amarr = map.Navigator.Scene.IndexOf(Amarr);
         Assert.True(amarr >= 0 && map.Navigator.Scene.IsBeyond(amarr));
-        Assert.Equal((TheForge, camera), (map.OnlyRegion.Value, map.Navigator.Camera));
+        Assert.Equal((TheForge, camera), (map.OnlyRegion.Value.Region, map.Navigator.Camera));
     }
 
     private static MapViewModel Open(TestApp app, RegionId region)
     {
         var map = app.Panel<MapViewModel>("map");
         map.Navigator.Resize(new SKSize(1280, 800));
-        map.OnlyRegion = map.RegionChoices.Single(choice => choice.Value == region);
+        map.OnlyRegion = map.RegionChoices.Single(choice => choice.Value.Region == region);
         return map;
     }
 }

@@ -119,6 +119,9 @@ public static class AreaGaps
         return inside;
     }
 
+    /// <summary>Triangles that fill an area, whatever its shape.</summary>
+    internal static AreaCorner[][] Triangles(AreaCorner[] area, float slack) => Triangles([.. area.Select(corner => corner.Place)], slack);
+
     /// <summary>Cuts off one corner after the other, where the triangle has no other corner in it.</summary>
     /// <param name="slack">How far a corner may reach into a triangle, as the size it makes with a side. Corners that are almost on a side would stop everything otherwise.</param>
     private static AreaCorner[][] Triangles(List<SKPoint> ring, float slack)

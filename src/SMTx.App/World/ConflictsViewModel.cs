@@ -346,7 +346,7 @@ public sealed partial class ConflictsViewModel : PanelViewModel
             if (value)
             {
                 _before = (map, Look);
-                _maps.SetLooks(new Dictionary<string, MapLook> { [map] = wanted });
+                _maps.HighlightLook(map, wanted);
                 return;
             }
 
@@ -354,7 +354,7 @@ public sealed partial class ConflictsViewModel : PanelViewModel
             var before = _before is { } known && known.Map == map && Highlight(known.Look) != known.Look ? known.Look : new MapLook();
             before = Tab is ConflictTab.Incursions or ConflictTab.Storms ? Look with { Ground = before.Ground } : Look with { Lens = before.Lens };
             _before = null;
-            _maps.SetLooks(new Dictionary<string, MapLook> { [map] = before });
+            _maps.HighlightLook(map, before);
         }
     }
 

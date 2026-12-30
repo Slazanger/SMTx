@@ -8,7 +8,7 @@ It combines the two sources below ([decision 0007](../docs/decisions/0007-map-da
 - `authored/`: what the export does not have. Each row starts with an ID; the name beside it is for the reader. An unknown ID stops the build, and a changed
   name is reported. Texts cannot contain commas.
 
-`map.json` also holds the position of each stargate, to tell a kill at a gate from one elsewhere, the factions, and the NPC stations. The app puts the names of stations together from their
+`map.json` also holds the position of each stargate, to tell a kill at a gate from one elsewhere, the factions, the NPC stations, and the maps of the two warzones. The app puts the names of stations together from their
 parts, as EVE does. `ships.json` holds the names and classes of ships, for reading intel, and which
 weapons are smartbombs. `implants.json` holds the names and slots of implants, for the clones of the player's characters. Both are built by the same command from the same export.
 
@@ -25,4 +25,5 @@ a language or adds one.
 | `ship-nicknames.csv` | What players call ships in chat | SMTx |
 | `station-places.csv` | Planets and moons with stations and a name of their own, by the ID of the planet or moon | The tables `mapPlanets` and `mapMoons` of the export `20261217T111834Z`, which are too large to download for these |
 | `station-services.csv` | The services of stations to show, in this order. The export also has some that the game does not | SMTx |
+| `frontlines.csv` | Where the systems of the two warzones are on the map of their war, the corners of their areas, and the systems near them, which have no area | `https://www.eveonline.com/staticdata/warzone/amarr-minmatar.json` and `caldari-gallente.json`, read on 30 December 2026. All numbers are divided by 100, and corners that almost touch are joined |
 | `layout-corrections.csv` | Systems to move in the schematic layout, in the units of `map.json` | SMTx. Empty so far |

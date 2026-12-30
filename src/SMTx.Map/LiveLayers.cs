@@ -45,7 +45,7 @@ internal sealed class DangerLayer : MapLayer
             }
         }
 
-        return ([.. inside.Select(system => (geometry.Areas[system], area))], [.. outline], [.. links]);
+        return ([.. inside.SelectMany(system => geometry.AreaPieces[system].Select(piece => (piece, area)))], [.. outline], [.. links]);
     }
 
     public static (Line[] Gates, Sprite[] Places) Items(MapGeometry geometry, MapTheme theme, SpriteAtlas atlas, LiveMarks live)

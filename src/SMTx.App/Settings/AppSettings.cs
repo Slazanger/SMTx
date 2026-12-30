@@ -13,6 +13,7 @@ using SMTx.App.Travel;
 using SMTx.App.Updates;
 using SMTx.App.Workspaces;
 using SMTx.App.World;
+using SMTx.Core.Maps;
 using SMTx.Map;
 
 namespace SMTx.App.Settings;
@@ -22,8 +23,10 @@ public sealed record SavedScheme(string Id, string Name, IReadOnlyDictionary<str
 
 /// <summary>How one map panel was left. Without a scale it shows everything.</summary>
 /// <param name="Region">The ID of the only region it shows. 0 for the whole map.</param>
+/// <param name="Warzone">The warzone it shows instead, if it shows one.</param>
+/// <param name="WarLook">What it shows on warzones. Null if the player never changed that.</param>
 public sealed record SavedMap(LayoutKind Layout, float X = 0, float Y = 0, float Scale = 0, bool Follow = false, LensKind Lens = LensKind.Security, GroundKind Ground = GroundKind.None,
-    int Region = 0);
+    int Region = 0, Warzone? Warzone = null, MapLook? WarLook = null);
 
 /// <summary>What a map shows, under a name that the player gave it.</summary>
 public sealed record SavedLens(string Name, LensKind Lens, GroundKind Ground = GroundKind.None);

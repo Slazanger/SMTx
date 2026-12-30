@@ -11,9 +11,13 @@ public sealed class MapWorkspace
     public const string PanelId = "map";
 
     private readonly Dictionary<string, MapNavigator> _maps = [];
-    private readonly Dictionary<string, MapLook> _looks = [];
+    private readonly Dictionary<string, MapLook> _looks = [], _warLooks = [];
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
+
+    /// <summary>What a warzone is about, until the player chooses something else there.</summary>
+    private static readonly MapLook WarLook = new(LensKind.War, GroundKind.Occupier);
+
     // Jita in The Forge
     private static readonly RegionId SampleRegion = new(10000002);
     private static readonly SystemId SampleSystem = new(30000142);
@@ -39,16 +43,18 @@ public sealed class MapWorkspace
         };
         navigation.SystemRequested += system => InActiveMap(map =>
         {
-            if (map.Scene.Region is not null && map.Scene.IndexOf(system) < 0 && Data.Find(system) is { } wanted)
+            if (!map.Scene.Part.IsWhole && map.Scene.IndexOf(system) < 0 && Data.Find(system) is { } wanted)
             {
-                Open(map, wanted.Region);
+                Open(map, PartWith(map.Scene, wanted));
             }
 
             map.ShowSystem(system);
         });
         navigation.ConstellationRequested += constellation => InActiveMap(map =>
         {
-            if (map.Scene.Region is not null)
+            // A warzone has only some systems of the constellations around it.
+            bool isHere = map.Scene.Warzone is not null && Enumerable.Range(0, map.Scene.Systems.Length).Any(i => map.Scene.Systems[i].Constellation == constellation && !map.Scene.IsBeyond(i));
+            if (!map.Scene.Part.IsWhole && !isHere)
             {
                 Open(map, Data[constellation].Region);
             }
@@ -57,7 +63,7 @@ public sealed class MapWorkspace
         });
         navigation.RegionRequested += region => InActiveMap(map =>
         {
-            if (map.Scene.Region is not null)
+            if (!map.Scene.Part.IsWhole)
             {
                 Open(map, region);
                 map.ShowAll(animate: false);
@@ -69,14 +75,14 @@ public sealed class MapWorkspace
         });
         navigation.UniverseRequested += system => InActiveMap(map =>
         {
-            Open(map, null);
+            Open(map, default);
             map.ShowFromAfar(system);
         });
     }
 
     public event Action? ThemeChanged;
 
-    /// <summary>A map shows only one region now, another one, or the whole map again.</summary>
+    /// <summary>A map shows only one region or warzone now, another one, or the whole map again.</summary>
     public event Action<MapNavigator>? RegionChanged;
 
     /// <summary>Maps are laid out for another language, text size or set of options now.</summary>
@@ -111,7 +117,7 @@ public sealed class MapWorkspace
         if (!_maps.TryGetValue(id, out var map))
         {
             var saved = _settings.Current.Map(id);
-            map = new MapNavigator(saved.Region != 0 && new RegionId(saved.Region) is var region && IsOnMap(region) ? GeometryOf(region) : _geometries, saved.Layout, saved.Scale > 0 ? new MapCamera(new(saved.X, saved.Y), saved.Scale) : null);
+            map = new MapNavigator(GeometryOf(PartOf(saved)), saved.Layout, saved.Scale > 0 ? new MapCamera(new(saved.X, saved.Y), saved.Scale) : null);
             map.Select(_navigation.Selected);
             map.Live = _live;
             map.Travel = Resting(_travel);
@@ -165,20 +171,20 @@ public sealed class MapWorkspace
     /// <summary>Without dots that run along lines, if the player wants nothing to move.</summary>
     private TravelMarks Resting(TravelMarks travel) => _settings.Current.Look.Still && travel.Moves ? travel with { MovesRoute = false, MovesBridges = false } : travel;
 
-    /// <summary>Shows only one region on a map, with the systems beyond its gates. Null for the whole map, in the same place.</summary>
-    public void ShowOnly(string id, RegionId? region)
+    /// <summary>Shows only one region or warzone on a map, with the systems next to it. The default is the whole map, in the same place.</summary>
+    public void ShowOnly(string id, MapPart part)
     {
         var map = Map(id);
-        var before = map.Scene.Region;
-        if (region == before || (region is { } wanted && !IsOnMap(wanted)))
+        var before = map.Scene;
+        if (part == before.Part || !IsOnMap(part))
         {
             return;
         }
 
-        Open(map, region);
-        if (region is null)
+        Open(map, part);
+        if (part.IsWhole)
         {
-            map.ShowRegion(before!.Value, animate: false);
+            map.ShowSystems(before.Systems.Where((_, i) => !before.IsBeyond(i)).Select(system => system.Id).ToHashSet(), animate: false);
         }
         else
         {
@@ -240,22 +246,39 @@ public sealed class MapWorkspace
 
     public void SaveViews() => _settings.Change(settings => _maps.Aggregate(settings, (current, map) =>
         current.WithMap(map.Key, new SavedMap(map.Value.WholeLayout, map.Value.Camera.Centre.X, map.Value.Camera.Centre.Y, map.Value.IsPlaced ? map.Value.Camera.Scale : 0, map.Value.IsFollowing,
-            LookOf(map.Key).Lens, LookOf(map.Key).Ground, map.Value.Scene.Region?.Value ?? 0))));
+            OwnLookOf(map.Key).Lens, OwnLookOf(map.Key).Ground, map.Value.Scene.Region?.Value ?? 0,
+            map.Value.Scene.Part.Warzone, _warLooks.TryGetValue(map.Key, out var war) ? war : _settings.Current.Map(map.Key).WarLook))));
 
-    /// <summary>What the player chose to see on a map.</summary>
-    public MapLook LookOf(string id) => _looks.TryGetValue(id, out var look) ? look : _settings.Current.Map(id) is var saved ? new MapLook(saved.Lens, saved.Ground) : default;
+    /// <summary>What a map shows now. Warzones have a look of their own, so that whoever comes back from one finds the map as it was.</summary>
+    public MapLook LookOf(string id) => !IsAtWar(id) ? OwnLookOf(id) : _warLooks.TryGetValue(id, out var look) ? look : _settings.Current.Map(id).WarLook ?? WarLook;
+
+    /// <summary>What the player chose to see on a map, apart from warzones. This is what belongs to a workspace.</summary>
+    public MapLook OwnLookOf(string id) => _looks.TryGetValue(id, out var look) ? look : _settings.Current.Map(id) is var saved ? new MapLook(saved.Lens, saved.Ground) : default;
 
     public void SetLook(string id, MapLook look)
     {
+        if (IsAtWar(id))
+        {
+            HighlightLook(id, look);
+            return;
+        }
+
         _looks[id] = look;
         LookChosen?.Invoke();
+    }
+
+    /// <summary>Shows something else on a map without making it a choice for the workspace.</summary>
+    public void HighlightLook(string id, MapLook look)
+    {
+        (IsAtWar(id) ? _warLooks : _looks)[id] = look;
+        LooksReplaced?.Invoke();
     }
 
     /// <summary>The player chose what a map is about.</summary>
     public event Action? LookChosen;
 
     /// <summary>What every map shows, also those that are closed now.</summary>
-    public IReadOnlyDictionary<string, MapLook> Looks => _maps.Keys.Concat(_settings.Current.Maps?.Keys ?? []).Append(PanelId).Distinct().ToDictionary(id => id, LookOf);
+    public IReadOnlyDictionary<string, MapLook> Looks => _maps.Keys.Concat(_settings.Current.Maps?.Keys ?? []).Append(PanelId).Distinct().ToDictionary(id => id, OwnLookOf);
 
     /// <summary>Many maps are about something else now.</summary>
     public event Action? LooksReplaced;
@@ -320,8 +343,8 @@ public sealed class MapWorkspace
             _geometries = made;
             foreach (var map in _maps.Values)
             {
-                // A region takes a few milliseconds, so it need not wait for another thread.
-                map.Open(map.Scene.Region is { } region ? GeometryOf(region) : made);
+                // A region or warzone takes a few milliseconds, so it need not wait for another thread.
+                map.Open(GeometryOf(map.Scene.Part));
             }
 
             Replaced?.Invoke();
@@ -332,9 +355,9 @@ public sealed class MapWorkspace
     {
         if (map.IsFollowing && _followed is { } system)
         {
-            if (map.Scene.Region is { } region && Data.Find(system) is { } place && place.Region != region && IsOnMap(place.Region))
+            if (Data.Find(system) is { } place && IsOnMap(place.Region) && (map.Scene.Region is { } region ? place.Region != region : map.Scene.Warzone is not null && map.Scene.IndexOf(system) < 0))
             {
-                Open(map, place.Region);
+                Open(map, PartWith(map.Scene, place));
                 map.ShowAllAndFollow();
             }
 
@@ -345,17 +368,40 @@ public sealed class MapWorkspace
 
     private static (SystemId, SystemId) Ends(BridgeMark bridge) => (bridge.A, bridge.B);
 
+    /// <summary>Where to go on from a region or warzone that a system is not in: from one war to the other, or to the region.</summary>
+    private MapPart PartWith(MapScene scene, SolarSystem system) =>
+        scene.Warzone is not null && Data.Warzones.FirstOrDefault(map => map.Places.Any(place => place.IsInside && place.System == system.Id)) is { } other ? other.Zone : system.Region;
+
+    private MapPart PartOf(SavedMap saved)
+    {
+        MapPart part = saved.Warzone is { } zone ? zone : saved.Region != 0 ? new RegionId(saved.Region) : default(MapPart);
+        return IsOnMap(part) ? part : default;
+    }
+
+    private bool IsAtWar(string id) => (_maps.TryGetValue(id, out var map) ? map.Scene.Part : PartOf(_settings.Current.Map(id))).Warzone is not null;
+
+    private bool IsOnMap(MapPart part) => part.Warzone is { } zone ? Data.Find(zone) is not null : part.Region is not { } region || IsOnMap(region);
+
     private bool IsOnMap(RegionId region) => Data.Regions.Any(other => other.Id == region && !other.Hidden);
+
+    private MapGeometrySet GeometryOf(MapPart part) => part.IsWhole ? _geometries
+        : part.Warzone is { } zone ? new(new MapScene(WarzoneCut.Of(Data, Data.Find(zone)!), zone), _geometries.Text, _geometries.Options)
+        : GeometryOf(part.Region!.Value);
 
     private MapGeometrySet GeometryOf(RegionId region) =>
         new(new MapScene(RegionCut.Of(Data, region, Scene.Schematic.Spacing, _travel.Bridges.Select(Ends)), region), _geometries.Text, _geometries.Options);
 
-    private void Open(MapNavigator map, RegionId? region)
+    private void Open(MapNavigator map, MapPart part)
     {
-        if (map.Scene.Region != region && (region is not { } wanted || IsOnMap(wanted)))
+        if (map.Scene.Part != part && IsOnMap(part))
         {
-            map.Open(region is { } only ? GeometryOf(only) : _geometries);
+            bool isOtherLook = map.Scene.Part.Warzone is null != part.Warzone is null;
+            map.Open(GeometryOf(part));
             RegionChanged?.Invoke(map);
+            if (isOtherLook)
+            {
+                LooksReplaced?.Invoke();
+            }
         }
     }
 

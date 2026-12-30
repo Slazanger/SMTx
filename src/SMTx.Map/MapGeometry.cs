@@ -124,19 +124,32 @@ public sealed class MapGeometry
         var constellations = scene.Data.Constellations.Where(c => !scene.Data[c.Region].Hidden).ToList();
         var numbers = constellations.Select((c, i) => (c.Id, i)).ToDictionary(x => x.Id, x => x.i);
         ConstellationOf = [.. scene.Systems.Select(s => numbers[s.Constellation])];
-        Areas = kind == LayoutKind.Schematic ? SystemAreas.Find(Layout) : [];
-        Gaps = AreaGaps.Find(Layout, Areas);
-        Borders = ConstellationBorders.Find(Areas, ConstellationOf);
-        if (scene.Region is { } only)
+        if (scene.Warzone is { } warzone && kind == LayoutKind.Schematic)
         {
-            // Of the constellations next door there are only some systems, so their borders and names would say something wrong.
-            var inside = constellations.Select(c => c.Region == only).ToArray();
-            Borders = [.. Borders.Where(piece => inside[piece.Own] || (piece.Other >= 0 && inside[piece.Other]))];
-            constellations.RemoveAll(c => c.Region != only);
+            // The blank places between these are meant to be there.
+            (Areas, Gaps) = (WarzoneAreas.Find(scene, warzone), []);
+            AreaPieces = [.. Areas.Select(area => AreaGaps.Triangles(area, 0.005f * Layout.Spacing * Layout.Spacing))];
+        }
+        else
+        {
+            Areas = kind == LayoutKind.Schematic ? SystemAreas.Find(Layout) : [];
+            Gaps = AreaGaps.Find(Layout, Areas);
+            AreaPieces = [.. Areas.Select(area => new[] { area })];
         }
 
-        var inConstellation = Enumerable.Range(0, count).ToLookup(i => scene.Systems[i].Constellation);
-        var inRegion = Enumerable.Range(0, count).ToLookup(i => scene.Systems[i].Region);
+        Borders = ConstellationBorders.Find(Areas, ConstellationOf);
+        int[] own = [.. Enumerable.Range(0, count).Where(i => !scene.IsBeyond(i))];
+        if (!scene.Part.IsWhole)
+        {
+            // Of the constellations next door there are only some systems, so their borders and names would say something wrong.
+            var known = own.Select(i => scene.Systems[i].Constellation).ToHashSet();
+            var inside = constellations.Select(c => known.Contains(c.Id)).ToArray();
+            Borders = [.. Borders.Where(piece => inside[piece.Own] || (piece.Other >= 0 && inside[piece.Other]))];
+            constellations.RemoveAll(c => !known.Contains(c.Id));
+        }
+
+        var inConstellation = own.ToLookup(i => scene.Systems[i].Constellation);
+        var inRegion = own.ToLookup(i => scene.Systems[i].Region);
         var language = text.Language;
         LocalConstellationNames = LocalNames(beside, constellations.Where(c => c.Name.English.Length > 0).Select(c => (c.Name.In(language), inConstellation[c.Id].ToArray())), close);
 
@@ -144,7 +157,7 @@ public sealed class MapGeometry
         float total = text.Measure("99.9k", TextStyle.Value).Width + 5;
         ConstellationNames = AreaNames(constellations.Where(c => c.Name.English.Length > 0).Select(c => (c.Name.In(language), (ConstellationId?)c.Id, inConstellation[c.Id].ToArray())), TextStyle.ConstellationName,
             DetailLevels.StartOf(DetailLevel.WideRegion, Layout), region, total);
-        RegionNames = AreaNames(scene.Data.Regions.Where(r => !r.Hidden && r.Id == (scene.Region ?? r.Id) && r.Name.English.Length > 0).Select(r => (r.Name.In(language), (ConstellationId?)null, inRegion[r.Id].ToArray())), TextStyle.RegionName,
+        RegionNames = AreaNames(scene.Data.Regions.Where(r => !r.Hidden && inRegion.Contains(r.Id) && r.Name.English.Length > 0).Select(r => (r.Name.In(language), (ConstellationId?)null, inRegion[r.Id].ToArray())), TextStyle.RegionName,
             0.2f / Layout.Spacing, DetailLevels.StartOf(DetailLevel.WideRegion, Layout) * 1.25f, 0);
     }
 
@@ -207,6 +220,9 @@ public sealed class MapGeometry
     /// <summary>The area around each system, for a ground without gaps. Empty in the geographic layout, where systems of other heights would cut it to pieces.</summary>
     public AreaCorner[][] Areas { get; }
 
+    /// <summary>What to fill for each of the <see cref="Areas"/>: convex pieces.</summary>
+    public AreaCorner[][][] AreaPieces { get; }
+
     /// <summary>The blank places that areas surround.</summary>
     public AreaGap[] Gaps { get; }
 
@@ -233,10 +249,10 @@ public sealed class MapGeometry
 
     /// <summary>A gate whose line crosses so much of the map that a label says more than the line does.</summary>
     public bool IsFar(in SceneGate gate) =>
-        Layout.Kind == LayoutKind.Schematic && Scene.Region is null && gate.Kind is GateKind.BetweenRegions or GateKind.Jove
+        Layout.Kind == LayoutKind.Schematic && Scene.Part.IsWhole && gate.Kind is GateKind.BetweenRegions or GateKind.Jove
         && SKPoint.Distance(Layout.Points[gate.A], Layout.Points[gate.B]) > FarGate * Layout.Spacing;
 
-    /// <summary>What stands below the name of a system beyond the region that the map is about.</summary>
+    /// <summary>What stands below the name of a system beyond the region or warzone that the map is about.</summary>
     public string RegionOf(int system) => $"({Scene.Data[Scene.Systems[system].Region].Name.In(Text.Language)})";
 
     /// <summary>The box of one icon on the bottom edge of a body.</summary>

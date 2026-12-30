@@ -189,6 +189,21 @@
   <data name="OnlyRegionHint" xml:space="preserve">
     <value>Muestra una sola región, con los sistemas al otro lado de sus portales al lado. Haz doble clic en uno de ellos para pasar a su región.</value>
   </data>
+  <data name="Frontlines" xml:space="preserve">
+    <value>Frentes</value>
+  </data>
+  <data name="FrontlinesHint" xml:space="preserve">
+    <value>Una zona de guerra de la guerra de facciones, dispuesta como en la web de EVE</value>
+  </data>
+  <data name="WarzoneMinmatar" xml:space="preserve">
+    <value>Minmatar contra Amarr</value>
+  </data>
+  <data name="WarzoneCaldari" xml:space="preserve">
+    <value>Caldari contra Gallente</value>
+  </data>
+  <data name="ShowWarzone" xml:space="preserve">
+    <value>Mostrar zona de guerra</value>
+  </data>
   <data name="NothingSelected" xml:space="preserve">
     <value>Haz clic en un sistema del mapa o búscalo por su nombre</value>
   </data>

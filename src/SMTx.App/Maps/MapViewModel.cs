@@ -9,6 +9,7 @@ using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.Sharing;
 using SMTx.App.World;
+using SMTx.Core.Factions;
 using SMTx.Core.Maps;
 using SMTx.Map;
 
@@ -44,8 +45,9 @@ public sealed partial class MapViewModel : PanelViewModel
         Owners = new OwnerKey(Navigator, _lenses, maps, world);
         RegionChoices =
         [
-            new(null, Strings.WholeMap),
-            .. maps.Data.Regions.Where(region => !region.Hidden).Select(region => new Choice<RegionId?>(region.Id, region.Name.In(maps.Language))).OrderBy(choice => choice.Name, StringComparer.Create(Strings.Culture, ignoreCase: true)),
+            new(default, Strings.WholeMap),
+            new(Warzone.AmarrMinmatar, Strings.Frontlines),
+            .. maps.Data.Regions.Where(region => !region.Hidden).Select(region => new Choice<MapPart>(region.Id, region.Name.In(maps.Language))).OrderBy(choice => choice.Name, StringComparer.Create(Strings.Culture, ignoreCase: true)),
         ];
         maps.RegionChanged += OnRegionChanged;
         maps.ThemeChanged += OnThemeChanged;
@@ -147,7 +149,7 @@ public sealed partial class MapViewModel : PanelViewModel
         {
             if (map == Navigator)
             {
-                foreach (string name in new[] { nameof(OnlyRegion), nameof(IsWhole), nameof(TabName), nameof(ShowAllText), nameof(IsSchematic), nameof(IsGeographic) })
+                foreach (string name in new[] { nameof(OnlyRegion), nameof(IsWhole), nameof(TabName), nameof(ShowAllText), nameof(IsSchematic), nameof(IsGeographic), nameof(IsFrontlines), nameof(IsMinmatarWar), nameof(IsCaldariWar), nameof(WarControl) })
                 {
                     OnPropertyChanged(name);
                 }
@@ -184,28 +186,61 @@ public sealed partial class MapViewModel : PanelViewModel
         set => IsSchematic = !value;
     }
 
-    /// <summary>The whole map, and every region by its name.</summary>
-    public IReadOnlyList<Choice<RegionId?>> RegionChoices { get; }
+    /// <summary>The two wars, by their names in the player's language.</summary>
+    public static IReadOnlyList<Choice<Warzone>> Warzones => [new(Warzone.AmarrMinmatar, Strings.WarzoneMinmatar), new(Warzone.CaldariGallente, Strings.WarzoneCaldari)];
 
-    /// <summary>The only region that this map shows, with the systems beyond its gates beside them.</summary>
-    public Choice<RegionId?> OnlyRegion
+    /// <summary>The whole map, the frontlines, and every region by its name.</summary>
+    public IReadOnlyList<Choice<MapPart>> RegionChoices { get; }
+
+    /// <summary>The only region that this map shows, with the systems beyond its gates beside them. The frontlines are one choice for both wars.</summary>
+    public Choice<MapPart> OnlyRegion
     {
-        get => RegionChoices.FirstOrDefault(choice => choice.Value == Navigator.Scene.Region) ?? RegionChoices[0];
+        get => RegionChoices.FirstOrDefault(choice => IsFrontlines ? choice.Value.Warzone is not null : choice.Value == Navigator.Scene.Part) ?? RegionChoices[0];
         set
         {
-            if (value is not null)
+            if (value is not null && !(IsFrontlines && value.Value.Warzone is not null))
             {
                 _maps.ShowOnly(Id, value.Value);
             }
         }
     }
 
-    public bool IsWhole => Navigator.Scene.Region is null;
+    public bool IsWhole => Navigator.Scene.Part.IsWhole;
 
-    /// <summary>The region it shows, or New Eden for the whole map.</summary>
-    public override string TabName => IsWhole ? Strings.NewEden : OnlyRegion.Name;
+    /// <summary>It shows one of the two warzones, as EVE's website does.</summary>
+    public bool IsFrontlines => Navigator.Scene.Warzone is not null;
 
-    public string ShowAllText => IsWhole ? Strings.ShowAll : Strings.ShowRegion;
+    // For the two buttons. One that goes up says nothing: the one that goes down does.
+    public bool IsMinmatarWar
+    {
+        get => Navigator.Scene.Part.Warzone == Warzone.AmarrMinmatar;
+        set => ShowWar(value, Warzone.AmarrMinmatar);
+    }
+
+    public bool IsCaldariWar
+    {
+        get => Navigator.Scene.Part.Warzone == Warzone.CaldariGallente;
+        set => ShowWar(value, Warzone.CaldariGallente);
+    }
+
+    private void ShowWar(bool show, Warzone zone)
+    {
+        if (show && IsFrontlines)
+        {
+            _maps.ShowOnly(Id, zone);
+        }
+    }
+
+    /// <summary>How many systems of the warzone each side holds. Null for other maps, and until that is known.</summary>
+    public string? WarControl => Navigator.Scene.Warzone is { } zone && _world.War is { } war
+        ? string.Join(" · ", zone.Places.Where(place => place.IsInside).Select(place => war.Systems.GetValueOrDefault(place.System)).OfType<WarSystem>()
+            .GroupBy(system => system.Occupier).OrderByDescending(side => side.Count()).ThenBy(side => side.Key.Value).Select(side => $"{_maps.Name(side.Key)}: {side.Count()}")) is { Length: > 0 } text ? text : null
+        : null;
+
+    /// <summary>The region or war it shows, or New Eden for the whole map.</summary>
+    public override string TabName => IsWhole ? Strings.NewEden : Navigator.Scene.Part.Warzone is { } zone ? Warzones.First(choice => choice.Value == zone).Name : OnlyRegion.Name;
+
+    public string ShowAllText => IsWhole ? Strings.ShowAll : IsFrontlines ? Strings.ShowWarzone : Strings.ShowRegion;
 
     /// <summary>How maps are drawn, everywhere.</summary>
     [RelayCommand]
@@ -215,7 +250,7 @@ public sealed partial class MapViewModel : PanelViewModel
     [RelayCommand]
     private void OpenLayers() => _navigation.ShowOptions("workspaces");
 
-    /// <summary>Goes on to the region of a system beyond the one that is shown. Does nothing with any other system.</summary>
+    /// <summary>Goes on to the region of a system beyond the region or warzone that is shown. Does nothing with any other system.</summary>
     /// <param name="system">Its place in the scene, or -1.</param>
     public void GoBeyond(int system)
     {
@@ -397,6 +432,7 @@ public sealed partial class MapViewModel : PanelViewModel
         OnPropertyChanged(nameof(Problem));
         OnPropertyChanged(nameof(Whose));
         OnPropertyChanged(nameof(PickedOwner));
+        OnPropertyChanged(nameof(WarControl));
         if (IsShown && Look.Ground == GroundKind.Owner)
         {
             Owners.Refresh();

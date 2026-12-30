@@ -189,6 +189,21 @@
   <data name="OnlyRegionHint" xml:space="preserve">
     <value>Affiche une seule région, avec à côté les systèmes situés derrière ses portails. Double-cliquez sur l'un d'eux pour passer à sa région.</value>
   </data>
+  <data name="Frontlines" xml:space="preserve">
+    <value>Lignes de front</value>
+  </data>
+  <data name="FrontlinesHint" xml:space="preserve">
+    <value>Une zone de guerre de la guerre de factions, disposée comme sur le site d'EVE</value>
+  </data>
+  <data name="WarzoneMinmatar" xml:space="preserve">
+    <value>Minmatar contre Amarr</value>
+  </data>
+  <data name="WarzoneCaldari" xml:space="preserve">
+    <value>Caldari contre Gallente</value>
+  </data>
+  <data name="ShowWarzone" xml:space="preserve">
+    <value>Afficher la zone de guerre</value>
+  </data>
   <data name="NothingSelected" xml:space="preserve">
     <value>Cliquez sur un système de la carte ou cherchez-le par son nom</value>
   </data>

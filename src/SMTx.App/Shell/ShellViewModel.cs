@@ -110,17 +110,22 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         PanelMenu = [.. Panels.Available.Select(panel => new PanelMenuItem(panel.Name(), panel.Icon, new RelayCommand(() => navigation.ShowPanel(panel.Id))))];
         Find = new FindViewModel(maps, navigation, () =>
         [
-            // A region on its own has only one layout.
-            .. maps.Map(maps.Active).Scene.Region is not null ? Array.Empty<AppCommand>() :
+            // A region or warzone on its own has only one layout.
+            .. !maps.Map(maps.Active).Scene.Part.IsWhole ? Array.Empty<AppCommand>() :
             [
                 new(Strings.UseSchematic, () => SwitchLayout(LayoutKind.Schematic)),
                 new(Strings.UseGeographic, () => SwitchLayout(LayoutKind.Geographic)),
             ],
             new(Strings.ShowAll, () =>
             {
-                maps.ShowOnly(maps.Active, null);
+                maps.ShowOnly(maps.Active, default);
                 maps.Map(maps.Active).ShowAll();
             }),
+            .. MapViewModel.Warzones.Select(zone => new AppCommand($"{Strings.Frontlines}: {zone.Name}", () =>
+            {
+                maps.ShowOnly(maps.Active, zone.Value);
+                navigation.ShowPanel(maps.Active);
+            })),
             .. IsCompanion ? Array.Empty<AppCommand>() : Workspaces.Choices.Where(choice => choice != Workspaces.Current).Select(choice => new AppCommand($"{Strings.Workspace}: {choice.Name}", () => Workspaces.Current = choice)),
             .. PanelMenu.Select(panel => new AppCommand(panel.Name, () => panel.Show.Execute(null))),
             .. Options.Tabs.Select(tab => new AppCommand($"{Strings.Options}: {tab.Name}", () => navigation.ShowOptions(tab.Id))),

@@ -40,6 +40,8 @@ The names in code may differ; they are given where that helps.
 | system | a solar system | star, node |
 | universe | the map of all regions | world, whole map |
 | region map | a map of one region | |
+| warzone | the systems that two militias fight for | front |
+| Frontlines | the maps of the two warzones. A frontline, in lower case, is a system next to the enemy | warzone map |
 | schematic, geographic | the two layouts of the map | 2D, real |
 | connection | any link between systems: gate, jump bridge or wormhole | edge, line |
 | value | the number on each system (`LensKind`) | lens, subject |

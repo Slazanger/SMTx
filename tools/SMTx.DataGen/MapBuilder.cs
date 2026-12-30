@@ -36,6 +36,12 @@ internal static class MapBuilder
         CheckIds("points-of-interest.csv", authored.PointsOfInterest.Select(p => KeyValuePair.Create(p.System, p.Name)), systemNames);
         CheckIds("layout-corrections.csv", authored.LayoutCorrections.Select(c => KeyValuePair.Create(c.Key, c.Value.Name)), systemNames);
 
+        CheckIds("frontlines.csv", authored.Frontlines.Select(f => KeyValuePair.Create(f.System, f.Name)), systemNames);
+        if (authored.Frontlines.GroupBy(f => (f.System, f.Zone)).FirstOrDefault(places => places.Count() > 1) is { } twice)
+        {
+            throw new DataGenException($"frontlines.csv lists {twice.Key.System} twice for {twice.Key.Zone}.");
+        }
+
         CheckIds("region-factions.csv", authored.RegionFactions.Select(f => KeyValuePair.Create(f.Key, f.Value.Name)), regionNames);
 
         var factions = export.Factions.ToDictionary(f => f.Id, f => Name(f.Name));
@@ -67,7 +73,8 @@ internal static class MapBuilder
             authored.PointsOfInterest.Select(p => new PointOfInterest(new(p.System), p.Kind, p.Text)),
             export.Stargates.Select(g => new Stargate(new(g.System), new(g.Destination.System), new(g.Position.X, g.Position.Y, g.Position.Z))),
             export.Factions.Select(f => new Faction(new(f.Id), Name(f.Name))),
-            Stations(export, authored, systemNames));
+            Stations(export, authored, systemNames),
+            authored.Frontlines.GroupBy(f => f.Zone).OrderBy(zone => zone.Key).Select(zone => new WarzoneMap(zone.Key, [.. zone.Select(f => new WarzonePlace(new(f.System), f.Place, f.Area))])));
         return (map, notes);
 
         LocalizedName? Faction(ExportRegion region) =>

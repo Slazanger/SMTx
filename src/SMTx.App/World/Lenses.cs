@@ -184,7 +184,7 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
             GroundKind.NpcChange => (world.NpcChange ?? System.Collections.Frozen.FrozenDictionary<SystemId, int>.Empty)
                 .Select(change => new GroundMark(change.Key, (change.Value > 0 ? LensColours.More : LensColours.Fewer).WithAlpha((byte)Math.Clamp(25 + (Math.Abs(change.Value) / 4), 25, 130)))),
             GroundKind.Occupier => (world.War?.Systems.Values ?? [])
-                .Select(system => new GroundMark(system.System, LensColours.OfFaction(system.Occupier).WithAlpha(system.Position == WarPosition.Frontline ? (byte)130 : Weak))),
+                .Select(system => new GroundMark(system.System, LensColours.OfFaction(system.Occupier).WithAlpha(system.Position switch { WarPosition.Frontline => 130, WarPosition.CommandOperations => 85, _ => Weak }))),
             GroundKind.Storms => (world.Storms?.Effects ?? System.Collections.Frozen.FrozenDictionary<SystemId, ImmutableArray<Core.Universe.StormEffect>>.Empty).Select(system =>
                 new GroundMark(system.Key, LensColours.OfStorm(system.Value[0].Storm.Kind).WithAlpha(system.Value[0].Jumps == 0 ? (byte)160 : system.Value[0].IsStrong ? Strong : Weak))),
             _ => [],

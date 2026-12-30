@@ -17,7 +17,7 @@ public enum Contest
 /// <summary>How near a system is to the enemy. EVE gives more points for fighting at the front.</summary>
 public enum WarPosition
 {
-    /// <summary>Next to a system of the enemy.</summary>
+    /// <summary>Next to a system of the enemy, in the warzone or outside it.</summary>
     Frontline,
 
     /// <summary>Next to the frontline.</summary>
@@ -46,6 +46,8 @@ public sealed record FactionWar(DateTimeOffset Time, FrozenDictionary<SystemId, 
     {
         var all = systems.ToDictionary(system => system.System);
         var next = new Dictionary<SystemId, List<SystemId>>();
+        var empires = map.Factions.ToDictionary(faction => faction.Name.English, faction => faction.Id);
+        var front = new HashSet<SystemId>();
         foreach (var gate in map.Gates)
         {
             if (all.ContainsKey(gate.A) && all.ContainsKey(gate.B))
@@ -53,15 +55,28 @@ public sealed record FactionWar(DateTimeOffset Time, FrozenDictionary<SystemId, 
                 Neighbours(gate.A).Add(gate.B);
                 Neighbours(gate.B).Add(gate.A);
             }
+
+            // Space of the enemy that nobody can take is a front too, such as Placid next to Alparena. EVE's website says the same.
+            AddIfAtBorder(gate.A, gate.B);
+            AddIfAtBorder(gate.B, gate.A);
         }
 
-        var front = all.Values.Where(system => Neighbours(system.System).Any(other => AreEnemies(system.Occupier, all[other].Occupier))).Select(system => system.System).ToHashSet();
+        front.UnionWith(all.Values.Where(system => Neighbours(system.System).Any(other => AreEnemies(system.Occupier, all[other].Occupier))).Select(system => system.System));
         return new FactionWar(time, all.Values.Select(system => system with
         {
             Position = front.Contains(system.System) ? WarPosition.Frontline
                 : Neighbours(system.System).Any(other => front.Contains(other) && all[other].Occupier == system.Occupier) ? WarPosition.CommandOperations
                 : WarPosition.Rearguard,
         }).ToFrozenDictionary(system => system.System));
+
+        void AddIfAtBorder(SystemId system, SystemId beyond)
+        {
+            if (all.TryGetValue(system, out var held) && !all.ContainsKey(beyond) && map.Find(beyond) is { } outside
+                && map[outside.Region].Faction is { } owner && empires.TryGetValue(owner.English, out var empire) && AreEnemies(held.Occupier, empire))
+            {
+                front.Add(system);
+            }
+        }
 
         List<SystemId> Neighbours(SystemId system) => next.TryGetValue(system, out var list) ? list : next[system] = [];
     }

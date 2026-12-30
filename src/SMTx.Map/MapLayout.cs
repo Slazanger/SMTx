@@ -25,6 +25,16 @@ public enum GateKind
     Jove,
 }
 
+/// <summary>What a map is about: all of New Eden, or only one region or warzone, with the systems next to it.</summary>
+public readonly record struct MapPart(RegionId? Region = null, Warzone? Warzone = null)
+{
+    public bool IsWhole => Region is null && Warzone is null;
+
+    public static implicit operator MapPart(RegionId? region) => new(region);
+
+    public static implicit operator MapPart(Warzone warzone) => new(Warzone: warzone);
+}
+
 /// <summary>The systems and gates that are drawn. Layers use a system's place in this list and never store coordinates.</summary>
 public sealed class MapScene
 {
@@ -32,10 +42,14 @@ public sealed class MapScene
 
     private readonly Dictionary<SystemId, int> _indexes;
 
-    /// <param name="region">The region that the scene is about, if it is about one.</param>
-    public MapScene(MapData data, RegionId? region = null)
+    private readonly HashSet<SystemId> _fought;
+
+    /// <param name="part">The region or warzone that the scene is about, if it is about one. The data has to have the map of the warzone.</param>
+    public MapScene(MapData data, MapPart part = default)
     {
-        (Data, Region) = (data, region);
+        (Data, Part) = (data, part);
+        Warzone = part.Warzone is { } zone ? data.Find(zone) ?? throw new ArgumentException($"There is no map of {zone}.", nameof(part)) : null;
+        _fought = [.. (Warzone?.Places ?? []).Where(place => place.IsInside).Select(place => place.System)];
         Systems = [.. data.Systems.Where(system => !data[system.Region].Hidden)];
         _indexes = Systems.Select((system, index) => (system.Id, index)).ToDictionary(pair => pair.Id, pair => pair.index);
         Gates = [.. data.Gates.Where(gate => _indexes.ContainsKey(gate.A) && _indexes.ContainsKey(gate.B)).Select(ToScene)];
@@ -52,8 +66,13 @@ public sealed class MapScene
 
     public MapData Data { get; }
 
+    public MapPart Part { get; }
+
     /// <summary>The one region that the scene is about. Systems of others are only there because a gate or bridge leads to them. Null for the whole map and other parts of it.</summary>
-    public RegionId? Region { get; }
+    public RegionId? Region => Part.Region;
+
+    /// <summary>The warzone that the scene is about. Null for all other scenes.</summary>
+    public WarzoneMap? Warzone { get; }
 
     public SolarSystem[] Systems { get; }
 
@@ -70,8 +89,8 @@ public sealed class MapScene
     /// <summary>The place of a system in <see cref="Systems"/>, or -1 if it is not on the map.</summary>
     public int IndexOf(SystemId id) => _indexes.GetValueOrDefault(id, -1);
 
-    /// <summary>A system that belongs to a neighbour of the region that the scene is about.</summary>
-    public bool IsBeyond(int system) => Region is { } region && Systems[system].Region != region;
+    /// <summary>A system that is only next to the region or warzone that the scene is about.</summary>
+    public bool IsBeyond(int system) => Region is { } region ? Systems[system].Region != region : Warzone is not null && !_fought.Contains(Systems[system].Id);
 
     private SceneGate ToScene(Gate gate)
     {

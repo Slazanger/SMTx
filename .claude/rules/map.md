@@ -13,6 +13,7 @@ The map is the product. It must stay smooth with every layer on.
   A change in one must not rebuild the others.
 - Two layouts, schematic and geographic, chosen per map panel. Layers refer to systems by ID and get positions from the active layout; they never store or
   assume coordinates. Calculate distance from 3D positions, never from screen or layout positions.
+- The map of a warzone has areas drawn by hand (decision 0025), which can have corners that point inwards: fill `AreaPieces`, never `Areas`.
 - Follow decision 0004 for what a system shows: one lens value plus at most one extra, four zoom levels, a fixed place per kind of mark. A new mark needs
   a place and a zoom level, and must not cover or replace another.
 - Hostiles, the player's characters and the active route show in every lens and at every zoom level.

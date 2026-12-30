@@ -22,6 +22,11 @@ public sealed class MapDataFileTests
             [
                 new NpcStation(60, new(3), 4, 2, new("Navy", new Translations(Chinese: "海军")), factory),
                 new NpcStation(61, new(5), 0, 0, new("Navy", new Translations(Chinese: "海军")), factory, SaysOperation: false, new("Prime")),
+            ],
+            warzones:
+            [
+                new WarzoneMap(Warzone.AmarrMinmatar, [new(new(3), new(1.5, -2), [new(0, 0), new(2.25, 0), new(1, 3)]), new(new(5), new(4, 4), [])]),
+                new WarzoneMap(Warzone.CaldariGallente, [new(new(3), new(7, 8), [])]),
             ]);
 
         using var stream = new MemoryStream();
@@ -37,6 +42,12 @@ public sealed class MapDataFileTests
         Assert.All(after.Stations, station => Assert.Equal(factory.Services, station.Operation.Services));
         Assert.Equal(before.Stations, after.Stations.Select(station => station with { Operation = station.Operation with { Services = factory.Services } }));
 
+        Assert.Equal([1, 2], new[] { after.Find(Warzone.CaldariGallente)!, after.Find(Warzone.AmarrMinmatar)! }.Select(warzone => warzone.Places.Length));
+        var place = after.Find(Warzone.AmarrMinmatar)!.Places[0];
+        Assert.Equal((new SystemId(3), new PlanePosition(1.5, -2), true), (place.System, place.Place, place.IsInside));
+        Assert.Equal(before.Warzones[0].Places[0].Area.AsEnumerable(), place.Area);
+        Assert.False(after.Find(Warzone.AmarrMinmatar)!.Places[1].IsInside);
+
         // A name that is the same in every language is stored once, and reads the same.
         Assert.Null(after.Constellations[0].Name.Others);
         Assert.Equal("Cradle", after.Constellations[0].Name.In(NameLanguage.Chinese));
@@ -50,6 +61,10 @@ public sealed class MapDataFileTests
         var error = Assert.Throws<InvalidDataException>(() => MapDataFile.Read(new MemoryStream(Encoding.UTF8.GetBytes(Json))));
         Assert.Contains("999", error.Message, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void A_warzone_with_an_unknown_system_is_refused() =>
+        Assert.Throws<InvalidDataException>(() => new MapData(new("x", 1), [], [], [], [], [], warzones: [new(Warzone.AmarrMinmatar, [new(new(1), new(0, 0), [])])]));
 
     [Fact]
     public void A_gate_to_an_unknown_system_is_refused() =>

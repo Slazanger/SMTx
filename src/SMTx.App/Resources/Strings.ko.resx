@@ -189,6 +189,21 @@
   <data name="OnlyRegionHint" xml:space="preserve">
     <value>한 지역만 게이트 너머의 항성계와 함께 표시합니다. 그 항성계를 두 번 클릭하면 해당 지역으로 이동합니다.</value>
   </data>
+  <data name="Frontlines" xml:space="preserve">
+    <value>전선</value>
+  </data>
+  <data name="FrontlinesHint" xml:space="preserve">
+    <value>팩션 전쟁의 전쟁 지역. EVE 웹사이트와 같은 배치입니다.</value>
+  </data>
+  <data name="WarzoneMinmatar" xml:space="preserve">
+    <value>민마타 대 아마르</value>
+  </data>
+  <data name="WarzoneCaldari" xml:space="preserve">
+    <value>칼다리 대 갈란테</value>
+  </data>
+  <data name="ShowWarzone" xml:space="preserve">
+    <value>전쟁 지역 보기</value>
+  </data>
   <data name="NothingSelected" xml:space="preserve">
     <value>지도에서 항성계를 클릭하거나 이름으로 찾으세요</value>
   </data>

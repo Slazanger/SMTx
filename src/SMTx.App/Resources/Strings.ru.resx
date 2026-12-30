@@ -189,6 +189,21 @@
   <data name="OnlyRegionHint" xml:space="preserve">
     <value>Показать один регион, а рядом с ним системы за его вратами. Двойной щелчок по такой системе открывает её регион.</value>
   </data>
+  <data name="Frontlines" xml:space="preserve">
+    <value>Линии фронта</value>
+  </data>
+  <data name="FrontlinesHint" xml:space="preserve">
+    <value>Зона боевых действий войны фракций, расположенная как на сайте EVE</value>
+  </data>
+  <data name="WarzoneMinmatar" xml:space="preserve">
+    <value>Минматар — Амарр</value>
+  </data>
+  <data name="WarzoneCaldari" xml:space="preserve">
+    <value>Калдари — Галленте</value>
+  </data>
+  <data name="ShowWarzone" xml:space="preserve">
+    <value>Показать зону боевых действий</value>
+  </data>
   <data name="NothingSelected" xml:space="preserve">
     <value>Щёлкните систему на карте или найдите её по названию</value>
   </data>
