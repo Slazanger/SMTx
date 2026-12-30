@@ -11,6 +11,11 @@ SMTx is a live map and intel companion for EVE Online, for Windows, Linux and An
 | Linux | `SMTx-…-linux-x64….AppImage` |
 | Android 9 and newer | `SMTx-…-android-arm64.apk` |
 
+**v0.0.1-beta.6**
+
+- New: maps of the two faction warfare warzones, using the layout from the Official EVE's FW website. Pick "Frontlines" in the list of regions.
+- Fixed: Alparena was not shown as a frontline system when the Caldari held it.
+
 **v0.0.1-beta.5**
 
 - Improvement: kills, gangs, camps etc. shouldn't overlap the system names.
