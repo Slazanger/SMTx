@@ -1365,8 +1365,6 @@ public static class Strings
 
     public static string PanelSignatures => Get();
 
-    public static string PanelLocal => Get();
-
     public static string PasteClipboard => Get();
 
     public static string PasteEmpty => Get();
@@ -1403,95 +1401,11 @@ public static class Strings
 
     public static string SignaturesCount => Get();
 
-    public static string LocalHint => Get();
-
-    public static string ScanTitle => Get();
-
-    public static string ScanNear => Get();
-
-    public static string ScanOthers => Get();
-
-    public static string PilotsTitle => Get();
-
-    public static string PilotsSearching => Get();
-
-    public static string PilotsUnknown => Get();
-
-    public static string PilotsProblem => Get();
-
-    public static string PilotsPause => Get();
-
-    public static string PilotsLookUp => Get();
-
-    public static string PilotsLookUpSome => Get();
-
-    public static string PilotsLooking => Get();
-
-    public static string PilotsStop => Get();
-
-    public static string PilotsShowAll => Get();
-
-    public static string PilotsOrder => Get();
-
-    public static string PilotsShowFriends => Get();
-
-    public static string PilotsHidden => Get();
-
-    public static string OrderThreat => Get();
-
     public static string OrderName => Get();
 
     public static string OrderCorporation => Get();
 
     public static string OrderAlliance => Get();
-
-    public static string ThreatHigh => Get();
-
-    public static string ThreatMedium => Get();
-
-    public static string ThreatLow => Get();
-
-    public static string PilotNoFights => Get();
-
-    public static string PilotNotAsked => Get();
-
-    public static string PilotFights => Get();
-
-    public static string StyleFleet => Get();
-
-    public static string StyleAlone => Get();
-
-    public static string StyleMixed => Get();
-
-    public static string StyleUnknown => Get();
-
-    public static string PilotShips => Get();
-
-    public static string PilotMayCommand => Get();
-
-    public static string PilotMonitor => Get();
-
-    public static string PilotMayCyno => Get();
-
-    public static string PilotCyno => Get();
-
-    public static string PilotBusy => Get();
-
-    public static string PilotBusyNow => Get();
-
-    public static string PilotHour => Get();
-
-    public static string PilotNotes => Get();
-
-    public static string PilotCommander => Get();
-
-    public static string PilotCamper => Get();
-
-    public static string PilotHunter => Get();
-
-    public static string PilotGanker => Get();
-
-    public static string OpenEveWho => Get();
 
     public static string Storms => Get();
 

@@ -182,7 +182,7 @@ public sealed class CompanionTests : IDisposable
         var other = shell.Panels.Available.Select(panel => panel.Id).ToList();
 
         // Nothing that needs EVE's logs, windows or a large screen.
-        Assert.Equal(["bookmarks", "camps", "conflicts", "connections", "details", "fleet", "hubs", "jumps", "kills", "local", "map", "route", "signatures", "sovereignty"], other.Order());
+        Assert.Equal(["bookmarks", "camps", "conflicts", "connections", "details", "fleet", "hubs", "jumps", "kills", "map", "route", "signatures", "sovereignty"], other.Order());
         Assert.DoesNotContain(shell.Options.Tabs, tab => tab.Id is "workspaces" or "overlay" or "setup" or "game-log");
 
         Tap(window, TabButton(view, Strings.CompanionMore));

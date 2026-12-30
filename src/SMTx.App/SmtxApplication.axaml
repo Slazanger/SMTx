@@ -46,7 +46,6 @@
     <DataTemplate DataType="travel:ConnectionsViewModel"><travel:ConnectionsView /></DataTemplate>
     <DataTemplate DataType="travel:JumpsViewModel"><travel:JumpsView /></DataTemplate>
     <DataTemplate DataType="scans:SignaturesViewModel"><scans:SignaturesView /></DataTemplate>
-    <DataTemplate DataType="scans:PilotsViewModel"><scans:PilotsView /></DataTemplate>
     <DataTemplate DataType="overlay:OverlaysViewModel"><overlay:OverlaysView /></DataTemplate>
     <DataTemplate DataType="chars:CharacterOptionsViewModel"><chars:CharacterOptionsView /></DataTemplate>
     <DataTemplate DataType="chars:CharacterItem"><chars:CharacterPageView /></DataTemplate>

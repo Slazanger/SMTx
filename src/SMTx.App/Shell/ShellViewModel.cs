@@ -75,7 +75,6 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 FleetViewModel.Info(fleet, signIn, world, maps, navigation),
                 HubsViewModel.Info(scans, world, maps, navigation, actions),
                 SignaturesViewModel.Info(scans, live, maps, navigation, actions),
-                PilotsViewModel.Info(scans, live, world, situation, maps, settings, services),
                 GameLogViewModel.Info(live, navigation, settings, actions),
                 .. overlays is null ? Array.Empty<PanelInfo>() : [OverlaysViewModel.Info(overlays, live, navigation)],
             ],

@@ -199,32 +199,6 @@ public sealed class SignInTests
         }
     }
 
-    [Fact]
-    public void A_local_list_is_judged_by_the_own_character_on_it()
-    {
-        Affiliate();
-        _web.Put("/universe/ids", """{"characters":[{"id":90000011,"name":"Example Friend"}]}""");
-        var app = Start(allowed: Scopes.Contacts);
-        var panel = app.Panel<PilotsViewModel>("local");
-        panel.Appear(true);
-        app.Time.Advance(4);
-        var friend = new Pilot(new(90000011), "Example Friend", new(new(98000001), new(99000002)));
-
-        Paste("Example Friend");
-        Assert.Equal((Pilot, StandingLevel.Terrible), (app.Scans.Judge, app.Scans.StandingOf(friend)));
-        Paste($"Example Friend\r\n{Other}");
-        Assert.Equal((Other, StandingLevel.Excellent, $"Standings: {Other}"), (app.Scans.Judge, app.Scans.StandingOf(friend), panel.Whose));
-        Paste($"{Other}\r\n{Pilot}");
-        Assert.Equal(Pilot, app.Scans.Judge); // the active one
-
-        void Paste(string text)
-        {
-            app.Services.Clipboard = text;
-            panel.PasteCommand.Execute(null);
-            app.Time.Advance(1);
-        }
-    }
-
     /// <summary>The first character is in the alliance that holds one system and an enemy of the one that holds the next, where the second character is.</summary>
     private void Affiliate()
     {

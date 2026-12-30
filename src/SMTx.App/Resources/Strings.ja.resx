@@ -1926,9 +1926,6 @@
   <data name="PanelSignatures" xml:space="preserve">
     <value>シグネチャ</value>
   </data>
-  <data name="PanelLocal" xml:space="preserve">
-    <value>ローカルとDスキャン</value>
-  </data>
   <data name="PasteClipboard" xml:space="preserve">
     <value>ゲームから貼り付け</value>
   </data>
@@ -1936,7 +1933,7 @@
     <value>クリップボードにテキストがありません</value>
   </data>
   <data name="PasteUnknown" xml:space="preserve">
-    <value>シグネチャ、Dスキャン、パイロットのいずれのリストでもありません。ゲーム内でリストをクリックし、Ctrl+A、続けて Ctrl+C を押してください。</value>
+    <value>シグネチャのリストでも、ハブのアップグレードのリストでもありません。ゲーム内でリストをクリックし、Ctrl+A、続けて Ctrl+C を押してください。</value>
   </data>
   <data name="PasteOnlyAnomalies" xml:space="preserve">
     <value>このリストには宇宙の特異点しかないため、何も変更していません</value>
@@ -1983,60 +1980,6 @@
   <data name="SignaturesCount" xml:space="preserve">
     <value>シグネチャ: {0}、ワームホール: {1}</value>
   </data>
-  <data name="LocalHint" xml:space="preserve">
-    <value>ゲーム内でローカルチャットのパイロット一覧か指向性スキャンの結果をクリックし、Ctrl+A、続けて Ctrl+C を押します。その後ここに貼り付けてください。パイロット名は、誰なのかを調べるために EVE に送られます。</value>
-  </data>
-  <data name="ScanTitle" xml:space="preserve">
-    <value>Dスキャン: 艦船 {0} 隻</value>
-  </data>
-  <data name="ScanNear" xml:space="preserve">
-    <value>同一グリッドに {0}</value>
-  </data>
-  <data name="ScanOthers" xml:space="preserve">
-    <value>その他: {0}</value>
-  </data>
-  <data name="PilotsTitle" xml:space="preserve">
-    <value>パイロット {0} 人</value>
-  </data>
-  <data name="PilotsSearching" xml:space="preserve">
-    <value>EVE に誰なのかを問い合わせています…</value>
-  </data>
-  <data name="PilotsUnknown" xml:space="preserve">
-    <value>EVE にない名前: {0}</value>
-  </data>
-  <data name="PilotsProblem" xml:space="preserve">
-    <value>うまくいきませんでした: {0}</value>
-  </data>
-  <data name="PilotsPause" xml:space="preserve">
-    <value>zKillboard から問い合わせを減らすよう求められました。{0}（EVE 時間）以降にもう一度お試しください。</value>
-  </data>
-  <data name="PilotsLookUp" xml:space="preserve">
-    <value>zKillboard のデータを取得（{0}）</value>
-  </data>
-  <data name="PilotsLookUpSome" xml:space="preserve">
-    <value>zKillboard のデータを取得（{1} 人中 {0} 人）</value>
-  </data>
-  <data name="PilotsLooking" xml:space="preserve">
-    <value>zKillboard のデータを取得中…</value>
-  </data>
-  <data name="PilotsStop" xml:space="preserve">
-    <value>停止</value>
-  </data>
-  <data name="PilotsShowAll" xml:space="preserve">
-    <value>すべて表示</value>
-  </data>
-  <data name="PilotsOrder" xml:space="preserve">
-    <value>並べ替え</value>
-  </data>
-  <data name="PilotsShowFriends" xml:space="preserve">
-    <value>味方を表示</value>
-  </data>
-  <data name="PilotsHidden" xml:space="preserve">
-    <value>スタンディングにより {0} 人を非表示</value>
-  </data>
-  <data name="OrderThreat" xml:space="preserve">
-    <value>脅威</value>
-  </data>
   <data name="OrderName" xml:space="preserve">
     <value>名前</value>
   </data>
@@ -2045,78 +1988,6 @@
   </data>
   <data name="OrderAlliance" xml:space="preserve">
     <value>アライアンス</value>
-  </data>
-  <data name="ThreatHigh" xml:space="preserve">
-    <value>脅威: 高（{0}）</value>
-  </data>
-  <data name="ThreatMedium" xml:space="preserve">
-    <value>脅威: 中（{0}）</value>
-  </data>
-  <data name="ThreatLow" xml:space="preserve">
-    <value>脅威: 低（{0}）</value>
-  </data>
-  <data name="PilotNoFights" xml:space="preserve">
-    <value>zKillboard にデータなし</value>
-  </data>
-  <data name="PilotNotAsked" xml:space="preserve">
-    <value>zKillboard のデータは不明</value>
-  </data>
-  <data name="PilotFights" xml:space="preserve">
-    <value>キル: {0}、ロス: {1}、ソロキル: {2}</value>
-  </data>
-  <data name="StyleFleet" xml:space="preserve">
-    <value>主にフリート</value>
-  </data>
-  <data name="StyleAlone" xml:space="preserve">
-    <value>主にソロ</value>
-  </data>
-  <data name="StyleMixed" xml:space="preserve">
-    <value>フリート／ソロ混合</value>
-  </data>
-  <data name="StyleUnknown" xml:space="preserve">
-    <value>不明</value>
-  </data>
-  <data name="PilotShips" xml:space="preserve">
-    <value>よく乗る艦船: {0}</value>
-  </data>
-  <data name="PilotMayCommand" xml:space="preserve">
-    <value>FC</value>
-  </data>
-  <data name="PilotMonitor" xml:space="preserve">
-    <value>FC</value>
-  </data>
-  <data name="PilotMayCyno" xml:space="preserve">
-    <value>サイノ</value>
-  </data>
-  <data name="PilotCyno" xml:space="preserve">
-    <value>サイノ／CovOps の可能性（ロス {0} 回）</value>
-  </data>
-  <data name="PilotBusy" xml:space="preserve">
-    <value>キルが最も多い時間帯: {0} ごろ（EVE 時間）</value>
-  </data>
-  <data name="PilotBusyNow" xml:space="preserve">
-    <value>キルが最も多い時間帯: {0} ごろ（EVE 時間）（今）</value>
-  </data>
-  <data name="PilotHour" xml:space="preserve">
-    <value>{0}: キル {1}</value>
-  </data>
-  <data name="PilotNotes" xml:space="preserve">
-    <value>自分のメモ</value>
-  </data>
-  <data name="PilotCommander" xml:space="preserve">
-    <value>フリート指揮官</value>
-  </data>
-  <data name="PilotCamper" xml:space="preserve">
-    <value>潜伏キャンパー</value>
-  </data>
-  <data name="PilotHunter" xml:space="preserve">
-    <value>ジャンプフレイター狩り</value>
-  </data>
-  <data name="PilotGanker" xml:space="preserve">
-    <value>ガンカー</value>
-  </data>
-  <data name="OpenEveWho" xml:space="preserve">
-    <value>EVE Who で開く</value>
   </data>
   <data name="Storms" xml:space="preserve">
     <value>メタリミナルストーム</value>

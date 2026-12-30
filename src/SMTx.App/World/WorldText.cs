@@ -121,10 +121,7 @@ public static class WorldText
     };
 
     /// <summary>Whose view the standings on show are. Null if there is only one character, or if nobody is active.</summary>
-    public static string? Whose(Situation situation) => Whose(situation, situation.Judge);
-
-    /// <param name="judge">The character whose view it is.</param>
-    public static string? Whose(Situation situation, string? judge) => judge is null || !situation.HasSeveral ? null
+    public static string? Whose(Situation situation) => situation.Judge is not { } judge || !situation.HasSeveral ? null
         : Strings.Format(situation.OpinionOf(judge) is null ? Strings.StandingsUnknown : Strings.StandingsOf, judge);
 
     /// <summary>What each character who disagrees with the active one thinks of somebody. Empty if nobody does.</summary>

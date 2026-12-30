@@ -1926,9 +1926,6 @@
   <data name="PanelSignatures" xml:space="preserve">
     <value>Signaturen</value>
   </data>
-  <data name="PanelLocal" xml:space="preserve">
-    <value>Lokal und D-Scan</value>
-  </data>
   <data name="PasteClipboard" xml:space="preserve">
     <value>Aus dem Spiel einfügen</value>
   </data>
@@ -1936,7 +1933,7 @@
     <value>In der Zwischenablage ist kein Text</value>
   </data>
   <data name="PasteUnknown" xml:space="preserve">
-    <value>Das ist keine Liste von Signaturen, kein D-Scan und keine Pilotenliste. Klicke im Spiel in die Liste und drücke Strg+A, dann Strg+C.</value>
+    <value>Das ist keine Liste von Signaturen oder Hub-Upgrades. Klicke im Spiel in die Liste und drücke Strg+A, dann Strg+C.</value>
   </data>
   <data name="PasteOnlyAnomalies" xml:space="preserve">
     <value>Diese Liste enthält nur kosmische Anomalien, darum wurde nichts geändert</value>
@@ -1983,60 +1980,6 @@
   <data name="SignaturesCount" xml:space="preserve">
     <value>Signaturen: {0}, Wurmlöcher: {1}</value>
   </data>
-  <data name="LocalHint" xml:space="preserve">
-    <value>Klicke im Spiel in die Pilotenliste des lokalen Chats oder in die Ergebnisse des Richtungsscanners und drücke Strg+A, dann Strg+C. Füge sie dann hier ein. Die Namen der Piloten werden an EVE geschickt, um herauszufinden, wer sie sind.</value>
-  </data>
-  <data name="ScanTitle" xml:space="preserve">
-    <value>D-Scan: {0} Schiffe</value>
-  </data>
-  <data name="ScanNear" xml:space="preserve">
-    <value>{0} in Sichtweite</value>
-  </data>
-  <data name="ScanOthers" xml:space="preserve">
-    <value>Außerdem dort: {0}</value>
-  </data>
-  <data name="PilotsTitle" xml:space="preserve">
-    <value>{0} Piloten</value>
-  </data>
-  <data name="PilotsSearching" xml:space="preserve">
-    <value>EVE wird gefragt, wer sie sind …</value>
-  </data>
-  <data name="PilotsUnknown" xml:space="preserve">
-    <value>EVE kennt diese Namen nicht: {0}</value>
-  </data>
-  <data name="PilotsProblem" xml:space="preserve">
-    <value>Das hat nicht geklappt: {0}</value>
-  </data>
-  <data name="PilotsPause" xml:space="preserve">
-    <value>zKillboard bittet um weniger Anfragen. Versuche es nach {0} (EVE-Zeit) noch einmal.</value>
-  </data>
-  <data name="PilotsLookUp" xml:space="preserve">
-    <value>zKillboard-Daten abrufen ({0})</value>
-  </data>
-  <data name="PilotsLookUpSome" xml:space="preserve">
-    <value>zKillboard-Daten für {0} von {1} abrufen</value>
-  </data>
-  <data name="PilotsLooking" xml:space="preserve">
-    <value>zKillboard-Daten werden abgerufen …</value>
-  </data>
-  <data name="PilotsStop" xml:space="preserve">
-    <value>Anhalten</value>
-  </data>
-  <data name="PilotsShowAll" xml:space="preserve">
-    <value>Alle zeigen</value>
-  </data>
-  <data name="PilotsOrder" xml:space="preserve">
-    <value>Sortieren nach</value>
-  </data>
-  <data name="PilotsShowFriends" xml:space="preserve">
-    <value>Freunde zeigen</value>
-  </data>
-  <data name="PilotsHidden" xml:space="preserve">
-    <value>{0} aufgrund des Ansehens ausgeblendet</value>
-  </data>
-  <data name="OrderThreat" xml:space="preserve">
-    <value>Bedrohung</value>
-  </data>
   <data name="OrderName" xml:space="preserve">
     <value>Name</value>
   </data>
@@ -2045,78 +1988,6 @@
   </data>
   <data name="OrderAlliance" xml:space="preserve">
     <value>Allianz</value>
-  </data>
-  <data name="ThreatHigh" xml:space="preserve">
-    <value>Hohe Bedrohung ({0})</value>
-  </data>
-  <data name="ThreatMedium" xml:space="preserve">
-    <value>Mittlere Bedrohung ({0})</value>
-  </data>
-  <data name="ThreatLow" xml:space="preserve">
-    <value>Geringe Bedrohung ({0})</value>
-  </data>
-  <data name="PilotNoFights" xml:space="preserve">
-    <value>Keine Daten auf zKillboard</value>
-  </data>
-  <data name="PilotNotAsked" xml:space="preserve">
-    <value>zKillboard-Daten unbekannt</value>
-  </data>
-  <data name="PilotFights" xml:space="preserve">
-    <value>Abschüsse: {0}, Verluste: {1}, Solo-Abschüsse: {2}</value>
-  </data>
-  <data name="StyleFleet" xml:space="preserve">
-    <value>Meist in Flotten</value>
-  </data>
-  <data name="StyleAlone" xml:space="preserve">
-    <value>Meist solo</value>
-  </data>
-  <data name="StyleMixed" xml:space="preserve">
-    <value>Gemischt: Flotte / Solo</value>
-  </data>
-  <data name="StyleUnknown" xml:space="preserve">
-    <value>Unbekannt</value>
-  </data>
-  <data name="PilotShips" xml:space="preserve">
-    <value>Fliegt meist: {0}</value>
-  </data>
-  <data name="PilotMayCommand" xml:space="preserve">
-    <value>FC</value>
-  </data>
-  <data name="PilotMonitor" xml:space="preserve">
-    <value>FC</value>
-  </data>
-  <data name="PilotMayCyno" xml:space="preserve">
-    <value>Cyno</value>
-  </data>
-  <data name="PilotCyno" xml:space="preserve">
-    <value>Möglicherweise Cyno/CovOps (Verluste: {0})</value>
-  </data>
-  <data name="PilotBusy" xml:space="preserve">
-    <value>Die meisten Abschüsse gegen {0} (EVE-Zeit)</value>
-  </data>
-  <data name="PilotBusyNow" xml:space="preserve">
-    <value>Die meisten Abschüsse gegen {0} (EVE-Zeit) (jetzt)</value>
-  </data>
-  <data name="PilotHour" xml:space="preserve">
-    <value>{0}: {1} Abschüsse</value>
-  </data>
-  <data name="PilotNotes" xml:space="preserve">
-    <value>Deine Notizen</value>
-  </data>
-  <data name="PilotCommander" xml:space="preserve">
-    <value>Flottenkommandant</value>
-  </data>
-  <data name="PilotCamper" xml:space="preserve">
-    <value>Getarnter Camper</value>
-  </data>
-  <data name="PilotHunter" xml:space="preserve">
-    <value>Jagt Sprungfrachter</value>
-  </data>
-  <data name="PilotGanker" xml:space="preserve">
-    <value>Ganker</value>
-  </data>
-  <data name="OpenEveWho" xml:space="preserve">
-    <value>In EVE Who öffnen</value>
   </data>
   <data name="Storms" xml:space="preserve">
     <value>Metaliminal Storms</value>

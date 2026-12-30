@@ -117,7 +117,7 @@ Built: [phase 5 results](phase-5-results.md) says what works on which system and
 
 ### 6. Remaining features and moving over from SMT
 
-Signatures, pasted local lists and d-scans, fleet, storms, hub upgrades, tray behaviour, importing SMT settings, sharing a setup
+Signatures, fleet, storms, hub upgrades, tray behaviour, importing SMT settings, sharing a setup
 as a file.
 
 *Done when:* every row in [feature-parity.md](feature-parity.md) is done or deliberately dropped.

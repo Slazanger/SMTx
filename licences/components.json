@@ -113,7 +113,7 @@
     "name": "zKillboard",
     "licence": "Data asked for while the app runs. None of it is shipped",
     "url": "https://zkillboard.com/",
-    "notice": "Kills and the records of pilots come from zKillboard. It does not endorse this app and is not affiliated with it.",
+    "notice": "Kills come from zKillboard. It does not endorse this app and is not affiliated with it.",
     "packages": [],
     "texts": []
   },

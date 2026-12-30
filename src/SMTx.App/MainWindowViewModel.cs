@@ -97,7 +97,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             _fleet = new FleetService(_maps, _live, _world, _situation, _signIn, _settings);
             _clones = new CloneService(_maps, _live, _situation, _signIn, _settings);
             _travel = new TravelService(_maps, _live, _world, _situation, _signIn, _settings, TimeProvider.System, _onUiThread);
-            _scans = new ScanService(_maps.Data, _live, _world, _situation, _navigation, _services, TimeProvider.System, _onUiThread, _settings.Folder);
+            _scans = new ScanService(_maps.Data, _live, _world, _navigation, _services, _settings.Folder);
             _overlays = _platform.Overlays is { } overlays && _overlayHost is not null ? new OverlayService(overlays, _overlayHost, _maps, _live, _world, _situation, _travel, _navigation, _settings, _onUiThread) : null;
             Shell = MakeShell(_maps, _live, _world, _situation, _alerts, _signIn, _fleet, _travel, _scans);
             Shell.Notice = _settings.LoadProblem;
@@ -140,7 +140,6 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     public void Dispose()
     {
         _overlays?.Dispose();
-        _scans?.Dispose();
         _travel?.Dispose();
         _fleet?.Dispose();
         _clones?.Dispose();

@@ -17,12 +17,12 @@ public static class WorkspacePresets
 
         // Where players die, and where somebody is busy with computer players right now.
         WorkspaceIds.Hunt => new(
-            Beside(["camps", "intel"], ["kills", "route", "local", "details"], 0.45), Look(LensKind.Intel, GroundKind.NpcChange), SystemMarkers.PointsOfInterest,
+            Beside(["camps", "intel"], ["kills", "route", "details"], 0.45), Look(LensKind.Intel, GroundKind.NpcChange), SystemMarkers.PointsOfInterest,
             OfflineCharacters: false, Beacons: false),
 
         // All characters, wherever they are.
         WorkspaceIds.Intel => new(
-            Beside(["intel", "game-log"], ["fleet", "details", "local"], 0.6), Look(LensKind.Intel), SystemMarkers.None, Beacons: false),
+            Beside(["intel", "game-log"], ["fleet", "details"], 0.6), Look(LensKind.Intel), SystemMarkers.None, Beacons: false),
 
         // The table of the regions is wide, so it is below the map.
         WorkspaceIds.Strategic => new(

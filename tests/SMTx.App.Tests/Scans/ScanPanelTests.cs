@@ -13,23 +13,7 @@ namespace SMTx.App.Tests.Scans;
 public sealed class ScanPanelTests : IDisposable
 {
     private const string Two = "AAA-111\tCosmic Signature\tWormhole\tUnstable Wormhole\t100.0%\t4.21 AU\r\nBBB-222\tCosmic Signature\t\t\t0.0%\t12.3 AU";
-    private const string Local = "Example Pilot\r\nOther Pilot\r\nThird Pilot\r\nNobody Known";
-
-    private readonly FakeWeb _web = FakeNewEden.Make();
     private readonly string _folder = Directory.CreateTempSubdirectory("smtx-scans").FullName;
-
-    public ScanPanelTests()
-    {
-        _web.Put("/universe/ids", """{"characters":[{"id":90000011,"name":"Example Pilot"},{"id":90000012,"name":"Other Pilot"},{"id":90000013,"name":"Third Pilot"}]}""");
-        _web.Put("/characters/affiliation", """
-            [{"character_id":90000011,"corporation_id":98000001,"alliance_id":99000001},{"character_id":90000012,"corporation_id":98000001,"alliance_id":99000001},{"character_id":90000013,"corporation_id":98000002,"alliance_id":99000002}]
-            """);
-        _web.Put("characterID/90000011/kills/", """{"shipsDestroyed":4,"shipsLost":8}""");
-        _web.Put("characterID/90000012/kills/", """
-            {"shipsDestroyed":600,"shipsLost":20,"soloKills":3,"iskDestroyed":1e12,"gangRatio":95,"soloRatio":1,"groups":{"834":{"shipsLost":9}},"topShips":[{"shipTypeID":587,"appearances":30}],"activity":{"1":{"18":9,"20":2}}}
-            """);
-        _web.Put("characterID/90000013/kills/", "{}");
-    }
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
@@ -91,97 +75,6 @@ public sealed class ScanPanelTests : IDisposable
         var app = new TestApp(folder: _folder);
         Assert.Contains("signatures.json", Show<SignaturesViewModel>(app, "signatures").News, StringComparison.Ordinal);
         Assert.Equal("{ broken", File.ReadAllText(Path.Combine(_folder, "signatures.json.broken")));
-    }
-
-    [Fact]
-    public void A_directional_scan_is_summed_up_by_class()
-    {
-        var app = new TestApp();
-        var panel = Show<PilotsViewModel>(app, "local");
-        Paste(app, "587\tone\tRifter\t12 km\r\n587\ttwo\tRifter\t-\r\n670\tpod\tCapsule\t-\r\n14\tTama - Star\tSun G5\t3.1 AU");
-        Assert.Equal("Directional scan, ships: 2 · 18:00", panel.ScanTitle);
-        Assert.Equal(("2 × Frigate", "2 Rifter", "1 on grid"), (Assert.Single(panel.Ships).Title, panel.Ships[0].Text, panel.Ships[0].Side));
-        Assert.Equal("Also there: 1 Capsule · 1 Sun G5", panel.Others);
-    }
-
-    [Fact]
-    public void Pilots_are_grouped_and_zkillboard_is_asked_only_on_request()
-    {
-        var app = new TestApp(web: _web, folder: _folder);
-        var panel = Show<PilotsViewModel>(app, "local");
-        Paste(app, Local);
-        app.Time.Advance(2);
-        Assert.Equal(("Pilots: 4 · 18:00", "EVE does not know these names: Nobody Known"), (panel.PilotsTitle, panel.Unknown));
-        Assert.Equal([("2 × Example Alliance", "2 Example Corporation"), ("1 × Other Alliance", "1 unknown")], panel.Groups.Select(group => (group.Title, group.Text)));
-        Assert.Equal(["Example Pilot", "Other Pilot", "Third Pilot"], panel.Pilots.Select(pilot => pilot.Name));
-        Assert.Equal((0, "Get zKillboard data (3)"), (_web.Count("zkillboard.com/api"), panel.LookUpText));
-
-        panel.LookUpCommand.Execute(null);
-        Assert.True(panel.IsLooking);
-        app.Time.Advance(5);
-        Assert.Equal((3, false, null), (_web.Count("zkillboard.com/api"), panel.IsLooking, panel.LookUpText));
-        Assert.Equal([("Other Pilot", "High threat (99) · Cyno"), ("Example Pilot", "Low threat (4)"), ("Third Pilot", Strings.PilotNoFights)], panel.Pilots.Select(pilot => (pilot.Name, pilot.Text)));
-
-        panel.Pilots[0].Toggle.Execute(null);
-        var details = panel.Pilots[0].Details!;
-        Assert.Contains("Usually flies: Rifter", details.Text, StringComparison.Ordinal);
-        Assert.Contains("Possible cyno or CovOps, losses: 9", details.Text, StringComparison.Ordinal);
-        Assert.Contains("(EVE time), now", details.Text, StringComparison.Ordinal);
-        Assert.Equal((24, true), (details.Hours.Count, details.Hours[18].IsNow));
-        details.OpenEveWho.Execute(null);
-        Assert.Equal("https://evewho.com/character/90000012", app.Services.Opened!.ToString());
-        details.Notes.Single(note => note.Name == Strings.PilotGanker).IsOn = true;
-        Assert.EndsWith("· Ganker", panel.Pilots[0].Text, StringComparison.Ordinal);
-
-        panel.Groups[1].Show.Execute(null);
-        Assert.Equal(("Other Alliance", "Third Pilot"), (panel.Filter, Assert.Single(panel.Pilots).Name));
-
-        // Everything is still known after a restart, without a question.
-        var next = new TestApp(web: _web, folder: _folder);
-        var later = Show<PilotsViewModel>(next, "local");
-        Paste(next, Local);
-        Assert.Equal((null, "Other Pilot"), (later.LookUpText, later.Pilots[0].Name));
-        Assert.EndsWith("· Ganker", later.Pilots[0].Text, StringComparison.Ordinal);
-        later.Order = later.Orders.Single(order => order.Value == PilotOrder.Name);
-        Assert.Equal("Example Pilot", later.Pilots[0].Name);
-        Assert.Equal(3, _web.Count("zkillboard.com/api"));
-    }
-
-    [Fact]
-    public async Task Asking_can_be_stopped()
-    {
-        var app = new TestApp(web: _web);
-        var panel = Show<PilotsViewModel>(app, "local");
-        Paste(app, Local);
-        panel.LookUpCommand.Execute(null);
-        var asking = panel.LookUpCommand.ExecutionTask!;
-        panel.StopCommand.Execute(null);
-        await asking.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken); // a stopped pause ends on another thread
-        app.Time.Advance(10);
-        Assert.Equal((1, false, "Get zKillboard data (2)"), (_web.Count("zkillboard.com/api"), panel.IsLooking, panel.LookUpText));
-    }
-
-    [Fact]
-    public void The_own_characters_are_friends()
-    {
-        _web.Put("/universe/ids", $$"""{"characters":[{"id":90000011,"name":"{{FakeLogs.Pilot}}"},{"id":90000012,"name":"Other Pilot"}]}""");
-        using var session = new LiveSession(_web);
-        var panel = Show<PilotsViewModel>(session.App, "local");
-        Paste(session.App, $"{FakeLogs.Pilot}\r\nOther Pilot");
-        Assert.Equal("Other Pilot", Assert.Single(panel.Pilots).Name);
-        Assert.StartsWith("1 hidden", panel.Hidden, StringComparison.Ordinal);
-        Assert.Equal("Get zKillboard data (1)", panel.LookUpText);
-        panel.ShowFriends = true;
-        Assert.Equal((2, null), (panel.Pilots.Count, panel.Hidden));
-    }
-
-    [Fact]
-    public void Without_internet_it_says_so()
-    {
-        var app = new TestApp();
-        var panel = Show<PilotsViewModel>(app, "local");
-        Paste(app, Local);
-        Assert.Equal((Strings.LensNoInternet, null), (panel.News, panel.LookUpText));
     }
 
     private static T Show<T>(TestApp app, string id)

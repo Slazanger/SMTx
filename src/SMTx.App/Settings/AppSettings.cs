@@ -74,7 +74,6 @@ public sealed record AppSettings(
     TravelSettings? Travel = null,
     OverlaySettings? Overlay = null,
     DesktopSettings? Desktop = null,
-    LocalSettings? Local = null,
     FleetSettings? Fleet = null,
     IReadOnlyList<SavedLens>? Lenses = null,
     UpdateSettings? Updates = null,

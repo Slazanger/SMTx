@@ -1926,9 +1926,6 @@
   <data name="PanelSignatures" xml:space="preserve">
     <value>Сигнатуры</value>
   </data>
-  <data name="PanelLocal" xml:space="preserve">
-    <value>Локал и d-скан</value>
-  </data>
   <data name="PasteClipboard" xml:space="preserve">
     <value>Вставить из игры</value>
   </data>
@@ -1936,7 +1933,7 @@
     <value>В буфере обмена нет текста</value>
   </data>
   <data name="PasteUnknown" xml:space="preserve">
-    <value>Это не список сигнатур, не d-скан и не список пилотов. В игре щёлкните по списку и нажмите Ctrl+A, затем Ctrl+C.</value>
+    <value>Это не список сигнатур и не список модернизаций хабов. В игре щёлкните по списку и нажмите Ctrl+A, затем Ctrl+C.</value>
   </data>
   <data name="PasteOnlyAnomalies" xml:space="preserve">
     <value>В этом списке только космические аномалии, поэтому ничего не изменено</value>
@@ -1983,60 +1980,6 @@
   <data name="SignaturesCount" xml:space="preserve">
     <value>Сигнатур: {0}, червоточин: {1}</value>
   </data>
-  <data name="LocalHint" xml:space="preserve">
-    <value>В игре щёлкните по списку пилотов локального чата или по результатам направленного сканера и нажмите Ctrl+A, затем Ctrl+C. После этого вставьте сюда. Имена пилотов отправляются в EVE, чтобы узнать, кто они.</value>
-  </data>
-  <data name="ScanTitle" xml:space="preserve">
-    <value>D-скан: кораблей {0}</value>
-  </data>
-  <data name="ScanNear" xml:space="preserve">
-    <value>рядом: {0}</value>
-  </data>
-  <data name="ScanOthers" xml:space="preserve">
-    <value>Также там: {0}</value>
-  </data>
-  <data name="PilotsTitle" xml:space="preserve">
-    <value>Пилотов: {0}</value>
-  </data>
-  <data name="PilotsSearching" xml:space="preserve">
-    <value>Запрос к EVE: кто они…</value>
-  </data>
-  <data name="PilotsUnknown" xml:space="preserve">
-    <value>EVE не знает этих имён: {0}</value>
-  </data>
-  <data name="PilotsProblem" xml:space="preserve">
-    <value>Не получилось: {0}</value>
-  </data>
-  <data name="PilotsPause" xml:space="preserve">
-    <value>zKillboard просит присылать меньше запросов. Попробуйте снова после {0} (время EVE).</value>
-  </data>
-  <data name="PilotsLookUp" xml:space="preserve">
-    <value>Получить данные zKillboard ({0})</value>
-  </data>
-  <data name="PilotsLookUpSome" xml:space="preserve">
-    <value>Получить данные zKillboard для {0} из {1}</value>
-  </data>
-  <data name="PilotsLooking" xml:space="preserve">
-    <value>Получение данных zKillboard…</value>
-  </data>
-  <data name="PilotsStop" xml:space="preserve">
-    <value>Остановить</value>
-  </data>
-  <data name="PilotsShowAll" xml:space="preserve">
-    <value>Показать всех</value>
-  </data>
-  <data name="PilotsOrder" xml:space="preserve">
-    <value>Сортировка</value>
-  </data>
-  <data name="PilotsShowFriends" xml:space="preserve">
-    <value>Показывать своих</value>
-  </data>
-  <data name="PilotsHidden" xml:space="preserve">
-    <value>Скрыто по отношениям: {0}</value>
-  </data>
-  <data name="OrderThreat" xml:space="preserve">
-    <value>Угроза</value>
-  </data>
   <data name="OrderName" xml:space="preserve">
     <value>Имя</value>
   </data>
@@ -2045,78 +1988,6 @@
   </data>
   <data name="OrderAlliance" xml:space="preserve">
     <value>Альянс</value>
-  </data>
-  <data name="ThreatHigh" xml:space="preserve">
-    <value>Высокая угроза ({0})</value>
-  </data>
-  <data name="ThreatMedium" xml:space="preserve">
-    <value>Средняя угроза ({0})</value>
-  </data>
-  <data name="ThreatLow" xml:space="preserve">
-    <value>Низкая угроза ({0})</value>
-  </data>
-  <data name="PilotNoFights" xml:space="preserve">
-    <value>Нет данных на zKillboard</value>
-  </data>
-  <data name="PilotNotAsked" xml:space="preserve">
-    <value>Данные zKillboard неизвестны</value>
-  </data>
-  <data name="PilotFights" xml:space="preserve">
-    <value>Убийств: {0}, потерь: {1}, соло-убийств: {2}</value>
-  </data>
-  <data name="StyleFleet" xml:space="preserve">
-    <value>В основном во флоте</value>
-  </data>
-  <data name="StyleAlone" xml:space="preserve">
-    <value>В основном соло</value>
-  </data>
-  <data name="StyleMixed" xml:space="preserve">
-    <value>И флот, и соло</value>
-  </data>
-  <data name="StyleUnknown" xml:space="preserve">
-    <value>Неизвестно</value>
-  </data>
-  <data name="PilotShips" xml:space="preserve">
-    <value>Обычно летает на: {0}</value>
-  </data>
-  <data name="PilotMayCommand" xml:space="preserve">
-    <value>FC</value>
-  </data>
-  <data name="PilotMonitor" xml:space="preserve">
-    <value>FC</value>
-  </data>
-  <data name="PilotMayCyno" xml:space="preserve">
-    <value>Цино</value>
-  </data>
-  <data name="PilotCyno" xml:space="preserve">
-    <value>Возможно, цино/CovOps (потерь: {0})</value>
-  </data>
-  <data name="PilotBusy" xml:space="preserve">
-    <value>Больше всего убийств около {0} (время EVE)</value>
-  </data>
-  <data name="PilotBusyNow" xml:space="preserve">
-    <value>Больше всего убийств около {0} (время EVE) (сейчас)</value>
-  </data>
-  <data name="PilotHour" xml:space="preserve">
-    <value>{0}: убийств {1}</value>
-  </data>
-  <data name="PilotNotes" xml:space="preserve">
-    <value>Ваши пометки</value>
-  </data>
-  <data name="PilotCommander" xml:space="preserve">
-    <value>Командир флота</value>
-  </data>
-  <data name="PilotCamper" xml:space="preserve">
-    <value>Кемпер под клокой</value>
-  </data>
-  <data name="PilotHunter" xml:space="preserve">
-    <value>Охотится на прыжковые фрейтеры</value>
-  </data>
-  <data name="PilotGanker" xml:space="preserve">
-    <value>Ганкер</value>
-  </data>
-  <data name="OpenEveWho" xml:space="preserve">
-    <value>Открыть в EVE Who</value>
   </data>
   <data name="Storms" xml:space="preserve">
     <value>Metaliminal Storms</value>

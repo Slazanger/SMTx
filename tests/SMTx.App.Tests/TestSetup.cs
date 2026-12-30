@@ -166,7 +166,7 @@ internal sealed class TestApp
         _ = new CloneService(Maps, Live, Situation, SignIn, Settings);
         Travel = new TravelService(Maps, Live, World, Situation, SignIn, Settings, Time, run => run());
         Overlays = platform?.Overlays is { } overlays ? new OverlayService(overlays, OverlayHost, Maps, Live, World, Situation, Travel, Navigation, Settings, run => run()) : null;
-        Scans = new ScanService(Maps.Data, Live, World, Situation, Navigation, Services, Time, run => run(), folder);
+        Scans = new ScanService(Maps.Data, Live, World, Navigation, Services, folder);
         Updates = new UpdateService(platform?.Updater, "1.2.3", Settings, Time, run => run());
         Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, SignIn, Fleet, Travel, Scans, Overlays, Navigation, Settings, Services, platform ?? Platform.Nothing, Updates);
     }

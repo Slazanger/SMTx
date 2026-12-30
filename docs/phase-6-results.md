@@ -2,6 +2,8 @@
 
 Measured on 24 December 2026 on the computer of [phase 1](phase-1-results.md): Windows 11, a screen of 3840 x 2160 at 150%.
 
+Pasting local lists and d-scans, and what zKillboard knows about their pilots, was removed on 30 December 2026. What is said about them below is history.
+
 ## What there is now
 
 - **Paste from the game**: one button (panels "Signatures" and "Local and d-scan", or by searching) tells by itself whether a list of signatures, a local list, a directional scan or a list of hub upgrades was copied.

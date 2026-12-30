@@ -1926,9 +1926,6 @@
   <data name="PanelSignatures" xml:space="preserve">
     <value>信号</value>
   </data>
-  <data name="PanelLocal" xml:space="preserve">
-    <value>本地与定向扫描</value>
-  </data>
   <data name="PasteClipboard" xml:space="preserve">
     <value>从游戏粘贴</value>
   </data>
@@ -1936,7 +1933,7 @@
     <value>剪贴板中没有文字</value>
   </data>
   <data name="PasteUnknown" xml:space="preserve">
-    <value>这不是信号列表、定向扫描或飞行员列表。请在游戏中点击列表，按 Ctrl+A，再按 Ctrl+C。</value>
+    <value>这不是信号列表或枢纽升级列表。请在游戏中点击列表，按 Ctrl+A，再按 Ctrl+C。</value>
   </data>
   <data name="PasteOnlyAnomalies" xml:space="preserve">
     <value>此列表中只有异常空间，因此未作更改</value>
@@ -1983,60 +1980,6 @@
   <data name="SignaturesCount" xml:space="preserve">
     <value>信号：{0}，虫洞：{1}</value>
   </data>
-  <data name="LocalHint" xml:space="preserve">
-    <value>在游戏中点击本地聊天的飞行员列表或定向扫描结果，按 Ctrl+A，再按 Ctrl+C，然后粘贴到这里。飞行员名字会发送给 EVE 以查明其身份。</value>
-  </data>
-  <data name="ScanTitle" xml:space="preserve">
-    <value>定向扫描：{0} 艘舰船</value>
-  </data>
-  <data name="ScanNear" xml:space="preserve">
-    <value>同屏 {0}</value>
-  </data>
-  <data name="ScanOthers" xml:space="preserve">
-    <value>此外还有：{0}</value>
-  </data>
-  <data name="PilotsTitle" xml:space="preserve">
-    <value>{0} 名飞行员</value>
-  </data>
-  <data name="PilotsSearching" xml:space="preserve">
-    <value>正在向 EVE 查询他们是谁…</value>
-  </data>
-  <data name="PilotsUnknown" xml:space="preserve">
-    <value>EVE 中没有这些名字：{0}</value>
-  </data>
-  <data name="PilotsProblem" xml:space="preserve">
-    <value>操作失败：{0}</value>
-  </data>
-  <data name="PilotsPause" xml:space="preserve">
-    <value>zKillboard 要求减少请求。请在 {0}（EVE 时间）之后重试。</value>
-  </data>
-  <data name="PilotsLookUp" xml:space="preserve">
-    <value>获取 zKillboard 数据（{0}）</value>
-  </data>
-  <data name="PilotsLookUpSome" xml:space="preserve">
-    <value>获取 zKillboard 数据（{1} 人中的 {0} 人）</value>
-  </data>
-  <data name="PilotsLooking" xml:space="preserve">
-    <value>正在获取 zKillboard 数据…</value>
-  </data>
-  <data name="PilotsStop" xml:space="preserve">
-    <value>停止</value>
-  </data>
-  <data name="PilotsShowAll" xml:space="preserve">
-    <value>显示全部</value>
-  </data>
-  <data name="PilotsOrder" xml:space="preserve">
-    <value>排序方式</value>
-  </data>
-  <data name="PilotsShowFriends" xml:space="preserve">
-    <value>显示友方</value>
-  </data>
-  <data name="PilotsHidden" xml:space="preserve">
-    <value>根据声望隐藏了 {0} 人</value>
-  </data>
-  <data name="OrderThreat" xml:space="preserve">
-    <value>威胁</value>
-  </data>
   <data name="OrderName" xml:space="preserve">
     <value>名字</value>
   </data>
@@ -2045,78 +1988,6 @@
   </data>
   <data name="OrderAlliance" xml:space="preserve">
     <value>联盟</value>
-  </data>
-  <data name="ThreatHigh" xml:space="preserve">
-    <value>威胁高（{0}）</value>
-  </data>
-  <data name="ThreatMedium" xml:space="preserve">
-    <value>威胁中（{0}）</value>
-  </data>
-  <data name="ThreatLow" xml:space="preserve">
-    <value>威胁低（{0}）</value>
-  </data>
-  <data name="PilotNoFights" xml:space="preserve">
-    <value>zKillboard 上没有数据</value>
-  </data>
-  <data name="PilotNotAsked" xml:space="preserve">
-    <value>zKillboard 数据未知</value>
-  </data>
-  <data name="PilotFights" xml:space="preserve">
-    <value>击杀：{0}，损失：{1}，单人击杀：{2}</value>
-  </data>
-  <data name="StyleFleet" xml:space="preserve">
-    <value>多为舰队</value>
-  </data>
-  <data name="StyleAlone" xml:space="preserve">
-    <value>多为单人</value>
-  </data>
-  <data name="StyleMixed" xml:space="preserve">
-    <value>舰队 / 单人混合</value>
-  </data>
-  <data name="StyleUnknown" xml:space="preserve">
-    <value>未知</value>
-  </data>
-  <data name="PilotShips" xml:space="preserve">
-    <value>常用舰船：{0}</value>
-  </data>
-  <data name="PilotMayCommand" xml:space="preserve">
-    <value>FC</value>
-  </data>
-  <data name="PilotMonitor" xml:space="preserve">
-    <value>FC</value>
-  </data>
-  <data name="PilotMayCyno" xml:space="preserve">
-    <value>诱导</value>
-  </data>
-  <data name="PilotCyno" xml:space="preserve">
-    <value>可能是诱导/CovOps（损失 {0} 次）</value>
-  </data>
-  <data name="PilotBusy" xml:space="preserve">
-    <value>击杀最多的时段：{0} 左右（EVE 时间）</value>
-  </data>
-  <data name="PilotBusyNow" xml:space="preserve">
-    <value>击杀最多的时段：{0} 左右（EVE 时间）（现在）</value>
-  </data>
-  <data name="PilotHour" xml:space="preserve">
-    <value>{0}：{1} 次击杀</value>
-  </data>
-  <data name="PilotNotes" xml:space="preserve">
-    <value>你的备注</value>
-  </data>
-  <data name="PilotCommander" xml:space="preserve">
-    <value>舰队指挥官</value>
-  </data>
-  <data name="PilotCamper" xml:space="preserve">
-    <value>隐形蹲守者</value>
-  </data>
-  <data name="PilotHunter" xml:space="preserve">
-    <value>猎杀跳跃货舰</value>
-  </data>
-  <data name="PilotGanker" xml:space="preserve">
-    <value>自杀袭击者</value>
-  </data>
-  <data name="OpenEveWho" xml:space="preserve">
-    <value>在 EVE Who 中打开</value>
   </data>
   <data name="Storms" xml:space="preserve">
     <value>超阈限风暴</value>

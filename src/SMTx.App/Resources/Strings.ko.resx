@@ -1926,9 +1926,6 @@
   <data name="PanelSignatures" xml:space="preserve">
     <value>시그니처</value>
   </data>
-  <data name="PanelLocal" xml:space="preserve">
-    <value>로컬 및 방향 스캔</value>
-  </data>
   <data name="PasteClipboard" xml:space="preserve">
     <value>게임에서 붙여넣기</value>
   </data>
@@ -1936,7 +1933,7 @@
     <value>클립보드에 텍스트가 없습니다</value>
   </data>
   <data name="PasteUnknown" xml:space="preserve">
-    <value>시그니처 목록, 방향 스캔, 파일럿 목록이 아닙니다. 게임에서 목록을 클릭하고 Ctrl+A, Ctrl+C를 차례로 누르세요.</value>
+    <value>시그니처 목록이나 허브 업그레이드 목록이 아닙니다. 게임에서 목록을 클릭하고 Ctrl+A, Ctrl+C를 차례로 누르세요.</value>
   </data>
   <data name="PasteOnlyAnomalies" xml:space="preserve">
     <value>이 목록에는 코즈믹 어노말리만 있어 아무것도 바꾸지 않았습니다</value>
@@ -1983,60 +1980,6 @@
   <data name="SignaturesCount" xml:space="preserve">
     <value>시그니처: {0}, 웜홀: {1}</value>
   </data>
-  <data name="LocalHint" xml:space="preserve">
-    <value>게임에서 로컬 채팅의 파일럿 목록이나 방향 스캐너 결과를 클릭한 뒤 Ctrl+A, Ctrl+C를 차례로 누르세요. 그런 다음 여기에 붙여넣으세요. 파일럿 이름은 누구인지 확인하기 위해 EVE로 전송됩니다.</value>
-  </data>
-  <data name="ScanTitle" xml:space="preserve">
-    <value>방향 스캔: 함선 {0}척</value>
-  </data>
-  <data name="ScanNear" xml:space="preserve">
-    <value>그리드 내 {0}</value>
-  </data>
-  <data name="ScanOthers" xml:space="preserve">
-    <value>기타: {0}</value>
-  </data>
-  <data name="PilotsTitle" xml:space="preserve">
-    <value>파일럿 {0}명</value>
-  </data>
-  <data name="PilotsSearching" xml:space="preserve">
-    <value>EVE에 누구인지 확인하는 중…</value>
-  </data>
-  <data name="PilotsUnknown" xml:space="preserve">
-    <value>EVE에 없는 이름: {0}</value>
-  </data>
-  <data name="PilotsProblem" xml:space="preserve">
-    <value>작업에 실패했습니다: {0}</value>
-  </data>
-  <data name="PilotsPause" xml:space="preserve">
-    <value>zKillboard에서 요청을 줄여 달라고 합니다. {0}(EVE 시간) 이후에 다시 시도하세요.</value>
-  </data>
-  <data name="PilotsLookUp" xml:space="preserve">
-    <value>zKillboard 데이터 가져오기({0})</value>
-  </data>
-  <data name="PilotsLookUpSome" xml:space="preserve">
-    <value>zKillboard 데이터 가져오기({1}명 중 {0}명)</value>
-  </data>
-  <data name="PilotsLooking" xml:space="preserve">
-    <value>zKillboard 데이터를 가져오는 중…</value>
-  </data>
-  <data name="PilotsStop" xml:space="preserve">
-    <value>중지</value>
-  </data>
-  <data name="PilotsShowAll" xml:space="preserve">
-    <value>모두 표시</value>
-  </data>
-  <data name="PilotsOrder" xml:space="preserve">
-    <value>정렬 기준</value>
-  </data>
-  <data name="PilotsShowFriends" xml:space="preserve">
-    <value>아군 표시</value>
-  </data>
-  <data name="PilotsHidden" xml:space="preserve">
-    <value>스탠딩 기준으로 {0}명 숨김</value>
-  </data>
-  <data name="OrderThreat" xml:space="preserve">
-    <value>위협</value>
-  </data>
   <data name="OrderName" xml:space="preserve">
     <value>이름</value>
   </data>
@@ -2045,78 +1988,6 @@
   </data>
   <data name="OrderAlliance" xml:space="preserve">
     <value>얼라이언스</value>
-  </data>
-  <data name="ThreatHigh" xml:space="preserve">
-    <value>위협 높음({0})</value>
-  </data>
-  <data name="ThreatMedium" xml:space="preserve">
-    <value>위협 보통({0})</value>
-  </data>
-  <data name="ThreatLow" xml:space="preserve">
-    <value>위협 낮음({0})</value>
-  </data>
-  <data name="PilotNoFights" xml:space="preserve">
-    <value>zKillboard에 데이터 없음</value>
-  </data>
-  <data name="PilotNotAsked" xml:space="preserve">
-    <value>zKillboard 데이터 알 수 없음</value>
-  </data>
-  <data name="PilotFights" xml:space="preserve">
-    <value>킬: {0}, 손실: {1}, 솔로 킬: {2}</value>
-  </data>
-  <data name="StyleFleet" xml:space="preserve">
-    <value>주로 함대</value>
-  </data>
-  <data name="StyleAlone" xml:space="preserve">
-    <value>주로 솔로</value>
-  </data>
-  <data name="StyleMixed" xml:space="preserve">
-    <value>함대 / 솔로 혼합</value>
-  </data>
-  <data name="StyleUnknown" xml:space="preserve">
-    <value>알 수 없음</value>
-  </data>
-  <data name="PilotShips" xml:space="preserve">
-    <value>주로 타는 함선: {0}</value>
-  </data>
-  <data name="PilotMayCommand" xml:space="preserve">
-    <value>FC</value>
-  </data>
-  <data name="PilotMonitor" xml:space="preserve">
-    <value>FC</value>
-  </data>
-  <data name="PilotMayCyno" xml:space="preserve">
-    <value>사이노</value>
-  </data>
-  <data name="PilotCyno" xml:space="preserve">
-    <value>사이노/CovOps 가능성(손실 {0}회)</value>
-  </data>
-  <data name="PilotBusy" xml:space="preserve">
-    <value>킬이 가장 많은 시간: {0}경(EVE 시간)</value>
-  </data>
-  <data name="PilotBusyNow" xml:space="preserve">
-    <value>킬이 가장 많은 시간: {0}경(EVE 시간)(지금)</value>
-  </data>
-  <data name="PilotHour" xml:space="preserve">
-    <value>{0}: 킬 {1}</value>
-  </data>
-  <data name="PilotNotes" xml:space="preserve">
-    <value>내 메모</value>
-  </data>
-  <data name="PilotCommander" xml:space="preserve">
-    <value>함대 지휘관</value>
-  </data>
-  <data name="PilotCamper" xml:space="preserve">
-    <value>은폐 캠퍼</value>
-  </data>
-  <data name="PilotHunter" xml:space="preserve">
-    <value>점프 화물선 사냥꾼</value>
-  </data>
-  <data name="PilotGanker" xml:space="preserve">
-    <value>갱커</value>
-  </data>
-  <data name="OpenEveWho" xml:space="preserve">
-    <value>EVE Who에서 열기</value>
   </data>
   <data name="Storms" xml:space="preserve">
     <value>메타경계성 폭풍</value>
