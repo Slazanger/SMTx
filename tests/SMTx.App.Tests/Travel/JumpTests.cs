@@ -109,7 +109,7 @@ public sealed class JumpTests
         Type(panel.To, "1dq1");
         Assert.Equal(("HED-GP", "1DQ1-A"), (panel.From.Text, panel.To.Text));
         Assert.False(panel.To.HasMatches);
-        Assert.StartsWith($"Jumps: {app.Travel.Jumps.Route.Jumps}, stops in between: {app.Travel.Jumps.Route.Jumps - 1}", panel.Summary, StringComparison.Ordinal);
+        Assert.StartsWith($"Jumps: {app.Travel.Jumps.Route.Jumps}, midpoints: {app.Travel.Jumps.Route.Jumps - 1}", panel.Summary, StringComparison.Ordinal);
         Assert.Equal(("HED-GP → 1DQ1-A", true, null), (panel.WayText, panel.HasWay, panel.Problem));
         var route = app.Travel.Jumps.Route;
         Assert.Equal([$"{route.Jumps}", $"{route.Jumps - 1}", TravelText.LightYears(route.LightYears), TravelText.Time(route.Waits)], panel.Metrics.Select(metric => metric.Value));

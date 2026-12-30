@@ -313,7 +313,7 @@
     <value>星座边界</value>
   </data>
   <data name="TrueSecurity" xml:space="preserve">
-    <value>按精确数值加深零安颜色</value>
+    <value>显示 TrueSec（越接近 -1.0 越深）</value>
   </data>
   <data name="SimpleSecurity" xml:space="preserve">
     <value>只用三种颜色：高安、低安、零安</value>
@@ -322,7 +322,7 @@
     <value>星系标记</value>
   </data>
   <data name="MarkerStationsHint" xml:space="preserve">
-    <value>方形星系有NPC空间站，圆形星系没有。</value>
+    <value>方形星系有NPC空间站，圆形星系没有</value>
   </data>
   <data name="MarkerPoints" xml:space="preserve">
     <value>交易中心、地标和朱庇特星门</value>
@@ -367,7 +367,7 @@
     <value>名称</value>
   </data>
   <data name="SchemeBuiltIn" xml:space="preserve">
-    <value>要更改这些颜色，请先创建副本。</value>
+    <value>要更改这些颜色，请先创建副本</value>
   </data>
   <data name="ColourBackground" xml:space="preserve">
     <value>背景</value>
@@ -382,7 +382,7 @@
     <value>星域名称</value>
   </data>
   <data name="ColourExit" xml:space="preserve">
-    <value>通往其他星域的出口</value>
+    <value>跨星域星门的标签</value>
   </data>
   <data name="ColourGate" xml:space="preserve">
     <value>星门</value>
@@ -391,7 +391,7 @@
     <value>星座间星门</value>
   </data>
   <data name="ColourRegionGate" xml:space="preserve">
-    <value>星域间星门</value>
+    <value>跨星域星门</value>
   </data>
   <data name="ColourConstellationBorder" xml:space="preserve">
     <value>星座边界</value>
@@ -466,7 +466,7 @@
     <value>默认规则</value>
   </data>
   <data name="ResetRulesHint" xml:space="preserve">
-    <value>将所有规则替换为初始规则。</value>
+    <value>将所有规则替换为初始规则</value>
   </data>
   <data name="RuleDetails" xml:space="preserve">
     <value>更多</value>
@@ -556,13 +556,13 @@
     <value>显示战斗</value>
   </data>
   <data name="GameLogEmpty" xml:space="preserve">
-    <value>游戏日志中暂无内容。</value>
+    <value>游戏日志中暂无内容</value>
   </data>
   <data name="ClearList" xml:space="preserve">
     <value>清空列表</value>
   </data>
   <data name="ClearIntelHint" xml:space="preserve">
-    <value>从此列表和地图中移除所有报告。</value>
+    <value>从此列表和地图中移除所有报告</value>
   </data>
   <data name="HideQuiet" xml:space="preserve">
     <value>隐藏询问和“安全”</value>
@@ -586,7 +586,7 @@
     <value>未识别星系</value>
   </data>
   <data name="IntelAllHidden" xml:space="preserve">
-    <value>有报告，但全部被上方的筛选隐藏了。</value>
+    <value>有报告，但全部被上方的筛选隐藏了</value>
   </data>
   <data name="IntelNothingYet" xml:space="preserve">
     <value>正在读取日志。过去一小时内没有任何报告。</value>
@@ -655,7 +655,7 @@
     <value>EVE 日志与频道</value>
   </data>
   <data name="SetupInvitation" xml:space="preserve">
-    <value>SMTx 读取 EVE 的聊天和游戏日志，以显示情报和你的角色。</value>
+    <value>SMTx 读取 EVE 的聊天和游戏日志，以显示情报和你的角色</value>
   </data>
   <data name="SetupOpen" xml:space="preserve">
     <value>选择频道</value>
@@ -688,7 +688,7 @@
     <value>情报频道</value>
   </data>
   <data name="ChannelTexts" xml:space="preserve">
-    <value>读取名称中包含以下任一文字的频道，每行一个。</value>
+    <value>读取名称中包含以下任一文字的频道，每行一个</value>
   </data>
   <data name="RecentChannels" xml:space="preserve">
     <value>有日志的频道</value>
@@ -703,7 +703,7 @@
     <value>测试</value>
   </data>
   <data name="TestWaiting" xml:space="preserve">
-    <value>正在等待这些频道中的消息。</value>
+    <value>正在等待这些频道中的消息</value>
   </data>
   <data name="TestHeard" xml:space="preserve">
     <value>工作正常。{0} 的最后一条消息，{1}：{2} &gt; {3}</value>
@@ -712,10 +712,10 @@
     <value>消息中的词语</value>
   </data>
   <data name="ClearWords" xml:space="preserve">
-    <value>表示星系安全的词语，每行一个。</value>
+    <value>表示星系安全的词语，每行一个</value>
   </data>
   <data name="IgnoredTexts" xml:space="preserve">
-    <value>忽略包含以下任一文字的消息，每行一个。</value>
+    <value>忽略包含以下任一文字的消息，每行一个</value>
   </data>
   <data name="OldLogs" xml:space="preserve">
     <value>旧日志文件</value>
@@ -730,7 +730,7 @@
     <value>查找旧日志</value>
   </data>
   <data name="OldLogsNone" xml:space="preserve">
-    <value>没有这么旧的日志。</value>
+    <value>没有这么旧的日志</value>
   </data>
   <data name="OldLogsFound" xml:space="preserve">
     <value>找到文件：{0} 个（{1} MB），最后写入早于 {2}，位于 {3}。删除后无法恢复。</value>
@@ -787,7 +787,7 @@
     <value>{0} 名玩家在线</value>
   </data>
   <data name="ServerVip" xml:space="preserve">
-    <value>服务器：仅限 CCP 登录</value>
+    <value>服务器：VIP 模式</value>
   </data>
   <data name="ServerUnknown" xml:space="preserve">
     <value>服务器：无响应</value>
@@ -829,7 +829,7 @@
     <value>{0} 至 {1}（EVE 时间），{2}后</value>
   </data>
   <data name="CampaignHub" xml:space="preserve">
-    <value>主权枢纽</value>
+    <value>主权中心</value>
   </data>
   <data name="CampaignClaim" xml:space="preserve">
     <value>领土主张装置</value>
@@ -841,7 +841,7 @@
     <value>空间站自由港</value>
   </data>
   <data name="CampaignOther" xml:space="preserve">
-    <value>建筑争夺</value>
+    <value>其他建筑</value>
   </data>
   <data name="StartsIn" xml:space="preserve">
     <value>{0}后开始，{1}（EVE 时间）</value>
@@ -970,7 +970,7 @@
     <value>击杀保留的分钟数</value>
   </data>
   <data name="NoCampaigns" xml:space="preserve">
-    <value>目前没有主权争夺</value>
+    <value>目前没有主权战役</value>
   </data>
   <data name="Defender" xml:space="preserve">
     <value>防守方：{0}</value>
@@ -1027,7 +1027,7 @@
     <value>跳跃</value>
   </data>
   <data name="LensSovereignty" xml:space="preserve">
-    <value>主权 (ADM)</value>
+    <value>ADM</value>
   </data>
   <data name="LensWar" xml:space="preserve">
     <value>势力战争</value>
@@ -1039,7 +1039,7 @@
     <value>安全等级</value>
   </data>
   <data name="LensIntelHint" xml:space="preserve">
-    <value>近期损失的舰船和太空舱。没有损失的星系为灰色</value>
+    <value>近期损失的舰船和太空舱。没有损失的星系为灰色。</value>
   </data>
   <data name="LensRattingHint" xml:space="preserve">
     <value>EVE 最近一次统计的一小时内击杀的 NPC</value>
@@ -1048,7 +1048,7 @@
     <value>EVE 最近一次统计的一小时内通过星门的舰船</value>
   </data>
   <data name="LensSovereigntyHint" xml:space="preserve">
-    <value>星系的防御程度，从 1（绿色，易攻）到 6（红色）</value>
+    <value>各星系的 ADM，从 1（绿色，易受攻击）到 6（红色）</value>
   </data>
   <data name="LensWarHint" xml:space="preserve">
     <value>星系争夺百分比，颜色为占领方</value>
@@ -1081,13 +1081,13 @@
     <value>星系背后不显示内容</value>
   </data>
   <data name="GroundOwnerHint" xml:space="preserve">
-    <value>每个所有者一种颜色，联盟使用其徽标的主色。名称见地图上的列表</value>
+    <value>每个所有者一种颜色，联盟使用其徽标的主色。名称见地图上的列表。</value>
   </data>
   <data name="GroundStandingsHint" xml:space="preserve">
     <value>当前角色对所有者的声望：红橙为差，蓝为好，灰为中立</value>
   </data>
   <data name="GroundTimersHint" xml:space="preserve">
-    <value>红色现在可攻击，橙色半小时内可攻击。紫色为正在进行或即将开始的争夺，浅紫色为稍后开始的争夺</value>
+    <value>红色现在可攻击，橙色30分钟内可攻击。紫色为正在进行或即将开始的主权战役，浅紫色为稍后开始的战役。</value>
   </data>
   <data name="GroundIncursionsHint" xml:space="preserve">
     <value>有入侵的星座，集结星系颜色更深</value>
@@ -1120,7 +1120,7 @@
     <value>可攻击时间</value>
   </data>
   <data name="Campaign" xml:space="preserve">
-    <value>主权争夺</value>
+    <value>主权战役</value>
   </data>
   <data name="CorruptionAndSuppression" xml:space="preserve">
     <value>腐化 {0}（阶段 {1}），镇压 {2}（阶段 {3}）</value>
@@ -1159,7 +1159,7 @@
     <value>登录 EVE</value>
   </data>
   <data name="SignInAbout" xml:space="preserve">
-    <value>这样即使没有日志文件，应用也能知道角色的位置和是否在线。你在 EVE 自己的页面上登录：本应用不会看到你的密码，并且只能读取数据。</value>
+    <value>登录后可使用更多功能：设置路线、查找跳桥、舰队和克隆信息，以及离线时的部分信息</value>
   </data>
   <data name="SignInContacts" xml:space="preserve">
     <value>同时读取联系人，用于在地图上显示声望。下次登录时生效。</value>
@@ -1291,10 +1291,10 @@
     <value>星系：{0}</value>
   </data>
   <data name="FightsInRegion" xml:space="preserve">
-    <value>仅显示地图所示星域的争夺</value>
+    <value>仅显示地图所示星域的主权战役</value>
   </data>
   <data name="FightsElsewhere" xml:space="preserve">
-    <value>有争夺战，但不在此星域</value>
+    <value>有主权战役，但不在此星域</value>
   </data>
   <data name="LensKillsMissing" xml:space="preserve">
     <value>zKillboard 没有响应，因此缺少最近的击杀</value>
@@ -1423,7 +1423,7 @@
     <value>同时在游戏中设置路线</value>
   </data>
   <data name="RouteInGameHint" xml:space="preserve">
-    <value>需要在角色窗口中登录角色并授权。</value>
+    <value>需要在角色窗口中登录角色并授权</value>
   </data>
   <data name="RouteEverySystem" xml:space="preserve">
     <value>在游戏中设置沿途每个星系，而不只是路径点</value>
@@ -1498,7 +1498,7 @@
     <value>超大型（除超级航母/泰坦外全部）</value>
   </data>
   <data name="HoleCapital" xml:space="preserve">
-    <value>旗舰也可</value>
+    <value>旗舰</value>
   </data>
   <data name="HoleUnknown" xml:space="preserve">
     <value>大小未知</value>
@@ -1645,7 +1645,7 @@
     <value>所有停靠点改为自动选择</value>
   </data>
   <data name="JumpInsteadHint" xml:space="preserve">
-    <value>所选停靠点之前的跳跃保持不变，之后的路线会重新规划。</value>
+    <value>所选停靠点之前的跳跃保持不变，之后的路线会重新规划</value>
   </data>
   <data name="JumpTiredNow" xml:space="preserve">
     <value>当前跳跃疲劳（分钟）</value>
@@ -1801,7 +1801,7 @@
     <value>让点击穿过并到达游戏</value>
   </data>
   <data name="OverlayKeys" xml:space="preserve">
-    <value>悬浮窗打开时，可按 Ctrl+Alt+Shift+T 开启或关闭，在游戏中也有效。</value>
+    <value>悬浮窗打开时，可按 Ctrl+Alt+Shift+T 开启或关闭，在游戏中也有效</value>
   </data>
   <data name="OverlayKeysTaken" xml:space="preserve">
     <value>另一个程序占用了 Ctrl+Alt+Shift+T，因此这组按键在此无效。请在“悬浮窗”面板或“视图”菜单中设置点击的去向。</value>
@@ -1810,19 +1810,19 @@
     <value>此系统上没有对应的快捷键。请在此处或“视图”菜单中开启或关闭。</value>
   </data>
   <data name="OverlayCannotThrough" xml:space="preserve">
-    <value>此系统无法让点击穿过窗口到达后面的游戏。</value>
+    <value>此系统无法让点击穿过窗口到达后面的游戏</value>
   </data>
   <data name="OverlayWayland" xml:space="preserve">
     <value>此桌面使用 Wayland，由它自行决定哪个窗口在最上层。如果悬浮窗跑到游戏后面，请用桌面的窗口菜单将其置顶。</value>
   </data>
   <data name="OverlayBackByKeys" xml:space="preserve">
-    <value>点击会到达游戏。切换：Ctrl+Alt+Shift+T</value>
+    <value>点击会到达游戏。切换：Ctrl+Alt+Shift+T。</value>
   </data>
   <data name="OverlayBackByPanel" xml:space="preserve">
-    <value>点击会到达游戏。切换：SMTx 的“视图”菜单</value>
+    <value>点击会到达游戏。切换：SMTx 的“视图”菜单。</value>
   </data>
   <data name="OverlayRefused" xml:space="preserve">
-    <value>系统未允许点击穿过，因此点击仍由悬浮窗接收。</value>
+    <value>系统未允许点击穿过，因此点击仍由悬浮窗接收</value>
   </data>
   <data name="OverlayHunter" xml:space="preserve">
     <value>猎手</value>
@@ -1837,7 +1837,7 @@
     <value>没有当前角色</value>
   </data>
   <data name="OverlayWaits" xml:space="preserve">
-    <value>角色登录 EVE 后会显示地图。</value>
+    <value>角色登录 EVE 后会显示地图</value>
   </data>
   <data name="OverlayNoPlace" xml:space="preserve">
     <value>此角色位置未知，或所在位置不在地图上。下次跳跃后地图会恢复。</value>
@@ -1894,7 +1894,7 @@
     <value>在托盘中，应用会继续读取日志，警报照常出现，悬浮窗保持打开。要结束应用，请选择托盘菜单或“视图”菜单中的“退出”。</value>
   </data>
   <data name="NoTray" xml:space="preserve">
-    <value>此桌面没有托盘，因此应用无法隐藏到那里。</value>
+    <value>此桌面没有托盘，因此应用无法隐藏到那里</value>
   </data>
   <data name="TrayOpen" xml:space="preserve">
     <value>显示 SMTx</value>
@@ -2104,7 +2104,7 @@
     <value>在 EVE Who 中打开</value>
   </data>
   <data name="Storms" xml:space="preserve">
-    <value>临界风暴</value>
+    <value>超阈限风暴</value>
   </data>
   <data name="Storm" xml:space="preserve">
     <value>风暴</value>
@@ -2113,7 +2113,7 @@
     <value>风暴</value>
   </data>
   <data name="GroundStormsHint" xml:space="preserve">
-    <value>临界风暴，越靠近中心颜色越深：蓝色为电子，灰色为异种，橙色为伽马，红色为等离子</value>
+    <value>超阈限风暴，越靠近中心颜色越深：蓝色为电子，灰色为异种，橙色为伽玛，红色为等离子</value>
   </data>
   <data name="StormElectric" xml:space="preserve">
     <value>电子：舰船对电磁伤害的抗性降低</value>
@@ -2122,7 +2122,7 @@
     <value>异种：舰船对动能伤害的抗性降低</value>
   </data>
   <data name="StormGamma" xml:space="preserve">
-    <value>伽马：舰船对爆炸伤害的抗性降低</value>
+    <value>伽玛：舰船对爆炸伤害的抗性降低</value>
   </data>
   <data name="StormPlasma" xml:space="preserve">
     <value>等离子：舰船对热能伤害的抗性降低</value>
@@ -2143,16 +2143,16 @@
     <value>枢纽升级</value>
   </data>
   <data name="LensUpgradesHint" xml:space="preserve">
-    <value>主权枢纽在线升级的数量</value>
+    <value>主权中心在线升级的数量</value>
   </data>
   <data name="LensNoUpgrades" xml:space="preserve">
-    <value>尚无已知升级。请在主权枢纽面板中添加</value>
+    <value>尚无已知升级。请在主权中心面板中添加。</value>
   </data>
   <data name="PanelHubs" xml:space="preserve">
-    <value>主权枢纽</value>
+    <value>主权中心</value>
   </data>
   <data name="HubsHint" xml:space="preserve">
-    <value>EVE 没有主权枢纽的 API。请粘贴到此处：每个槽位一行，包含编号、升级、等级，以及 Online 或 Offline。</value>
+    <value>EVE 没有主权中心的 API。请粘贴到此处：每个槽位一行，包含编号、升级、等级，以及 Online 或 Offline。</value>
   </data>
   <data name="HubsExample" xml:space="preserve">
     <value>1 Cynosural Suppression Online</value>
@@ -2326,7 +2326,7 @@
     <value>诱导信标</value>
   </data>
   <data name="CampaignNodes" xml:space="preserve">
-    <value>大约还需节点：进攻方 {0}，防守方 {1}</value>
+    <value>大约还需指挥节点：进攻方 {0}，防守方 {1}</value>
   </data>
   <data name="Legend" xml:space="preserve">
     <value>图例</value>
@@ -2365,7 +2365,7 @@
     <value>已复制。请粘贴到您的报告中。</value>
   </data>
   <data name="AboutReportHint" xml:space="preserve">
-    <value>信息仅包括应用版本、系统和语言，不含任何关于您或您角色的内容。</value>
+    <value>信息仅包括应用版本、系统和语言，不含任何关于您或您角色的内容</value>
   </data>
   <data name="AboutHome" xml:space="preserve">
     <value>项目主页</value>
@@ -2380,13 +2380,13 @@
     <value>新版本</value>
   </data>
   <data name="UpdateUnknown" xml:space="preserve">
-    <value>当前版本为 {0}。</value>
+    <value>当前版本为 {0}</value>
   </data>
   <data name="UpdateChecking" xml:space="preserve">
     <value>正在检查新版本…</value>
   </data>
   <data name="UpdateNewest" xml:space="preserve">
-    <value>{0} 已是最新版本。</value>
+    <value>{0} 已是最新版本</value>
   </data>
   <data name="UpdateAvailable" xml:space="preserve">
     <value>SMTx {0} 已发布。您使用的是 {1}。</value>
@@ -2398,7 +2398,7 @@
     <value>SMTx {0} 已下载。您的设置和登录都会保留。</value>
   </data>
   <data name="UpdateWaiting" xml:space="preserve">
-    <value>SMTx {0} 将在您退出应用时安装。</value>
+    <value>SMTx {0} 将在您退出应用时安装</value>
   </data>
   <data name="UpdateFailed" xml:space="preserve">
     <value>操作失败：{0}</value>
@@ -2452,7 +2452,7 @@
     <value>只有拥有星系主权的联盟的飞行员才能使用该星系的跳桥。路线会为你的每个角色考虑这一点。</value>
   </data>
   <data name="RouteBridgesRefused" xml:space="preserve">
-    <value>{0}无法使用{2}座跳桥中的{1}座，因为其联盟不拥有这些星系的主权（已从路线中排除）。</value>
+    <value>{0}无法使用{2}座跳桥中的{1}座，因为其联盟不拥有这些星系的主权（已从路线中排除）</value>
   </data>
   <data name="Pinned" xml:space="preserve">
     <value>已固定</value>
@@ -2461,10 +2461,10 @@
     <value>无论使用哪个EVE窗口，重启后也保持{0}</value>
   </data>
   <data name="PinnedHint" xml:space="preserve">
-    <value>{0}已固定，将保持为当前角色。</value>
+    <value>{0}已固定，将保持为当前角色</value>
   </data>
   <data name="SwitchHint" xml:space="preserve">
-    <value>选择当前角色。</value>
+    <value>选择当前角色</value>
   </data>
   <data name="NoCharacter" xml:space="preserve">
     <value>没有角色</value>
@@ -2515,10 +2515,10 @@
     <value>{0} 使用自己的路线选项</value>
   </data>
   <data name="OwnWayOnly" xml:space="preserve">
-    <value>仅适用于拥有自己路线选项的 {0}。</value>
+    <value>仅适用于拥有自己路线选项的 {0}</value>
   </data>
   <data name="OwnWayRest" xml:space="preserve">
-    <value>以下选项和要避开的地点适用于所有角色。</value>
+    <value>以下选项和要避开的地点适用于所有角色</value>
   </data>
   <data name="Unpin" xml:space="preserve">
     <value>取消固定当前角色</value>
@@ -2542,7 +2542,7 @@
     <value>仅显示问题</value>
   </data>
   <data name="AppLogEmpty" xml:space="preserve">
-    <value>没有可显示的内容。</value>
+    <value>没有可显示的内容</value>
   </data>
   <data name="AppLogCopy" xml:space="preserve">
     <value>复制用于报告</value>
@@ -2605,7 +2605,7 @@
     <value>工作区</value>
   </data>
   <data name="WorkspaceHint" xml:space="preserve">
-    <value>按你正在做的事选择面板和地图图层。如果你更改其中任何一项，当前画面就会成为你的自定义工作区</value>
+    <value>按你正在做的事选择面板和地图图层。如果你更改其中任何一项，当前画面就会成为你的自定义工作区。</value>
   </data>
   <data name="WorkspaceExplore" xml:space="preserve">
     <value>探索</value>
@@ -2653,7 +2653,7 @@
     <value>恢复原样</value>
   </data>
   <data name="WorkspaceChanged" xml:space="preserve">
-    <value>你已更改此工作区。</value>
+    <value>你已更改此工作区</value>
   </data>
   <data name="WorkspaceArrange" xml:space="preserve">
     <value>要调整布局，请在屏幕上移动面板。然后在此处选择该工作区并按“{0}”。</value>
@@ -2770,7 +2770,7 @@
     <value>{0} 小时内</value>
   </data>
   <data name="TimersAllHidden" xml:space="preserve">
-    <value>有争夺战，但被筛选隐藏了</value>
+    <value>有主权战役，但被筛选隐藏了</value>
   </data>
   <data name="ClearFilters" xml:space="preserve">
     <value>清除筛选</value>
@@ -2877,14 +2877,11 @@
   <data name="ForCharacter" xml:space="preserve">
     <value>目标角色</value>
   </data>
-  <data name="ForCharacterHint" xml:space="preserve">
-    <value>这是整个应用的当前角色</value>
-  </data>
   <data name="AdvancedNavigation" xml:space="preserve">
     <value>高级导航</value>
   </data>
   <data name="AvoidHint" xml:space="preserve">
-    <value>回避设置对所有角色的路线生效，直到取消为止</value>
+    <value>回避列表由所有角色共用</value>
   </data>
   <data name="SeveralCharacters" xml:space="preserve">
     <value>多个角色</value>
@@ -2998,7 +2995,7 @@
     <value>异种</value>
   </data>
   <data name="StormNameGamma" xml:space="preserve">
-    <value>伽马</value>
+    <value>伽玛</value>
   </data>
   <data name="StormNamePlasma" xml:space="preserve">
     <value>等离子</value>
@@ -3250,7 +3247,7 @@
     <value>搜索事件</value>
   </data>
   <data name="GameLogAllHidden" xml:space="preserve">
-    <value>有事件，但全部被筛选和设置隐藏了。</value>
+    <value>有事件，但全部被筛选和设置隐藏了</value>
   </data>
   <data name="GroupRepeated" xml:space="preserve">
     <value>合并重复的消息</value>
@@ -3403,7 +3400,7 @@
     <value>预览</value>
   </data>
   <data name="AppearanceMapHint" xml:space="preserve">
-    <value>安全等级、声望、主权等信息的颜色在所有主题中保持不变。</value>
+    <value>安全等级、声望、主权等信息的颜色在所有主题中保持不变</value>
   </data>
   <data name="NodeBrightness" xml:space="preserve">
     <value>星系亮度：{0}</value>
@@ -3412,7 +3409,7 @@
     <value>连接亮度：{0}</value>
   </data>
   <data name="BrightnessHint" xml:space="preserve">
-    <value>路线、跳桥和选中的星系始终保持完整亮度。</value>
+    <value>路线、跳桥和选中的星系始终保持完整亮度</value>
   </data>
   <data name="DensitySection" xml:space="preserve">
     <value>界面密度</value>
@@ -3502,10 +3499,10 @@
     <value>显示克隆、植入体和基地空间站</value>
   </data>
   <data name="ClonesNeedSignIn" xml:space="preserve">
-    <value>要查看克隆、植入体和基地空间站，请选择相应权限并重新登录。</value>
+    <value>要查看克隆、植入体和基地空间站，请选择相应权限并重新登录</value>
   </data>
   <data name="ClonesWaiting" xml:space="preserve">
-    <value>尚无信息。</value>
+    <value>尚无信息</value>
   </data>
   <data name="HomesOnMap" xml:space="preserve">
     <value>我的角色的基地空间站</value>
@@ -3514,6 +3511,6 @@
     <value>我的角色的远距克隆</value>
   </data>
   <data name="ClonesOnMapHint" xml:space="preserve">
-    <value>只有登录时授予权限的角色，才能显示其基地空间站和克隆。</value>
+    <value>只有登录时授予权限的角色，才能显示其基地空间站和克隆</value>
   </data>
 </root>

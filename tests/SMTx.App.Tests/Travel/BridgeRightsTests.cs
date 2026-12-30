@@ -90,7 +90,7 @@ public sealed class BridgeRightsTests : IDisposable
         _web.Put("/characters/affiliation", "", System.Net.HttpStatusCode.BadGateway);
         LearnAndGo();
         Assert.Equal((1, 1), (Routes.Find(FakeLogs.Pilot).Jumps, Routes.Find(FakeLogs.Other).Jumps));
-        Assert.Contains($"not known whether {FakeLogs.Pilot} may use it", App.Panel<RouteViewModel>("route").Steps[1].Text, StringComparison.Ordinal);
+        Assert.Contains($"unknown whether {FakeLogs.Pilot} may use it", App.Panel<RouteViewModel>("route").Steps[1].Text, StringComparison.Ordinal);
         Assert.False(App.Maps.Map("map").Travel.Bridges.Single().IsOff);
 
         _web.Put("/characters/affiliation", Both);

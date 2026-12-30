@@ -313,16 +313,16 @@
     <value>Границы созвездий</value>
   </data>
   <data name="TrueSecurity" xml:space="preserve">
-    <value>Затемнять нулевую безопасность по точному значению</value>
+    <value>Показывать TrueSec (темнее ближе к -1.0)</value>
   </data>
   <data name="SimpleSecurity" xml:space="preserve">
-    <value>Только три цвета: высокая, низкая и нулевая безопасность</value>
+    <value>Только три цвета: хайсек, лоусек и нульсек</value>
   </data>
   <data name="MarkersSection" xml:space="preserve">
     <value>Метки систем</value>
   </data>
   <data name="MarkerStationsHint" xml:space="preserve">
-    <value>В квадратных системах есть станции NPC, в круглых нет.</value>
+    <value>В квадратных системах есть станции NPC, в круглых нет</value>
   </data>
   <data name="MarkerPoints" xml:space="preserve">
     <value>Торговые центры, достопримечательности и джовианские врата</value>
@@ -367,7 +367,7 @@
     <value>Название</value>
   </data>
   <data name="SchemeBuiltIn" xml:space="preserve">
-    <value>Чтобы изменить эти цвета, сначала создайте свою копию.</value>
+    <value>Чтобы изменить эти цвета, сначала создайте свою копию</value>
   </data>
   <data name="ColourBackground" xml:space="preserve">
     <value>Фон</value>
@@ -382,7 +382,7 @@
     <value>Названия регионов</value>
   </data>
   <data name="ColourExit" xml:space="preserve">
-    <value>Выходы в другие регионы</value>
+    <value>Подписи у региональных врат</value>
   </data>
   <data name="ColourGate" xml:space="preserve">
     <value>Врата</value>
@@ -391,7 +391,7 @@
     <value>Врата между созвездиями</value>
   </data>
   <data name="ColourRegionGate" xml:space="preserve">
-    <value>Врата между регионами</value>
+    <value>Региональные врата</value>
   </data>
   <data name="ColourConstellationBorder" xml:space="preserve">
     <value>Границы созвездий</value>
@@ -466,7 +466,7 @@
     <value>Правила по умолчанию</value>
   </data>
   <data name="ResetRulesHint" xml:space="preserve">
-    <value>Заменяет все правила теми, что были при установке.</value>
+    <value>Заменяет все правила теми, что были при установке</value>
   </data>
   <data name="RuleDetails" xml:space="preserve">
     <value>Подробнее</value>
@@ -556,13 +556,13 @@
     <value>Показывать бой</value>
   </data>
   <data name="GameLogEmpty" xml:space="preserve">
-    <value>В журналах игры пока ничего нет.</value>
+    <value>В журналах игры пока ничего нет</value>
   </data>
   <data name="ClearList" xml:space="preserve">
     <value>Очистить список</value>
   </data>
   <data name="ClearIntelHint" xml:space="preserve">
-    <value>Убирает все сообщения из списка и с карты.</value>
+    <value>Убирает все сообщения из списка и с карты</value>
   </data>
   <data name="HideQuiet" xml:space="preserve">
     <value>Скрыть вопросы и «чисто»</value>
@@ -586,7 +586,7 @@
     <value>Система не распознана</value>
   </data>
   <data name="IntelAllHidden" xml:space="preserve">
-    <value>Сообщения есть, но фильтры выше скрывают их все.</value>
+    <value>Сообщения есть, но фильтры выше скрывают их все</value>
   </data>
   <data name="IntelNothingYet" xml:space="preserve">
     <value>Журналы читаются. За последний час никто ничего не сообщил.</value>
@@ -655,7 +655,7 @@
     <value>Журналы и каналы EVE</value>
   </data>
   <data name="SetupInvitation" xml:space="preserve">
-    <value>SMTx читает журналы чата и игры EVE, чтобы показывать разведку и ваших персонажей.</value>
+    <value>SMTx читает журналы чата и игры EVE, чтобы показывать разведку и ваших персонажей</value>
   </data>
   <data name="SetupOpen" xml:space="preserve">
     <value>Выбрать каналы</value>
@@ -688,7 +688,7 @@
     <value>Каналы разведки</value>
   </data>
   <data name="ChannelTexts" xml:space="preserve">
-    <value>Читать каналы, в названии которых есть один из этих текстов, по одному в строке.</value>
+    <value>Читать каналы, в названии которых есть один из этих текстов, по одному в строке</value>
   </data>
   <data name="RecentChannels" xml:space="preserve">
     <value>Каналы с журналами</value>
@@ -703,7 +703,7 @@
     <value>Проверка</value>
   </data>
   <data name="TestWaiting" xml:space="preserve">
-    <value>Ожидание сообщения в одном из этих каналов.</value>
+    <value>Ожидание сообщения в одном из этих каналов</value>
   </data>
   <data name="TestHeard" xml:space="preserve">
     <value>Работает. Последнее сообщение в {0}, {1}: {2} &gt; {3}</value>
@@ -712,10 +712,10 @@
     <value>Слова в сообщениях</value>
   </data>
   <data name="ClearWords" xml:space="preserve">
-    <value>Слова, означающие, что в системе чисто, по одному в строке.</value>
+    <value>Слова, означающие, что в системе чисто, по одному в строке</value>
   </data>
   <data name="IgnoredTexts" xml:space="preserve">
-    <value>Пропускать сообщения с одним из этих текстов, по одному в строке.</value>
+    <value>Пропускать сообщения с одним из этих текстов, по одному в строке</value>
   </data>
   <data name="OldLogs" xml:space="preserve">
     <value>Старые файлы журналов</value>
@@ -730,7 +730,7 @@
     <value>Найти старые журналы</value>
   </data>
   <data name="OldLogsNone" xml:space="preserve">
-    <value>Таких старых журналов нет.</value>
+    <value>Таких старых журналов нет</value>
   </data>
   <data name="OldLogsFound" xml:space="preserve">
     <value>Найдено файлов: {0} ({1} МБ), последняя запись до {2}, папка {3}. Удаление нельзя отменить.</value>
@@ -787,7 +787,7 @@
     <value>Игроков онлайн: {0}</value>
   </data>
   <data name="ServerVip" xml:space="preserve">
-    <value>Сервер: вход только для CCP</value>
+    <value>Сервер: режим VIP</value>
   </data>
   <data name="ServerUnknown" xml:space="preserve">
     <value>Сервер: нет ответа</value>
@@ -829,7 +829,7 @@
     <value>С {0} до {1} (время EVE), через {2}</value>
   </data>
   <data name="CampaignHub" xml:space="preserve">
-    <value>Узел суверенитета</value>
+    <value>Sovereignty Hub</value>
   </data>
   <data name="CampaignClaim" xml:space="preserve">
     <value>Блок территориальных притязаний</value>
@@ -841,7 +841,7 @@
     <value>Вольный порт станции</value>
   </data>
   <data name="CampaignOther" xml:space="preserve">
-    <value>Бой за сооружение</value>
+    <value>Другое сооружение</value>
   </data>
   <data name="StartsIn" xml:space="preserve">
     <value>Начнётся через {0}, в {1} (время EVE)</value>
@@ -904,7 +904,7 @@
     <value>Для отношений нужен персонаж, вошедший в систему</value>
   </data>
   <data name="LensNeedsHour" xml:space="preserve">
-    <value>EVE считает раз в час. Изменение известно после двух подсчётов</value>
+    <value>EVE считает раз в час. Изменение известно после двух подсчётов.</value>
   </data>
   <data name="ShipsAndPods" xml:space="preserve">
     <value>Кораблей: {0}, капсул: {1}</value>
@@ -937,7 +937,7 @@
     <value>Чтение убийств выключено</value>
   </data>
   <data name="KillsNothingYet" xml:space="preserve">
-    <value>Убийств пока нет. Они появляются по мере событий</value>
+    <value>Убийств пока нет. Они появляются по мере событий.</value>
   </data>
   <data name="KillsAllHidden" xml:space="preserve">
     <value>Убийства есть, но не в месте, выбранном в настройках</value>
@@ -970,7 +970,7 @@
     <value>Сколько минут учитывать убийство</value>
   </data>
   <data name="NoCampaigns" xml:space="preserve">
-    <value>Сейчас боёв за суверенитет нет</value>
+    <value>Активных кампаний за суверенитет нет</value>
   </data>
   <data name="Defender" xml:space="preserve">
     <value>Защитник: {0}</value>
@@ -1027,7 +1027,7 @@
     <value>Прыжки</value>
   </data>
   <data name="LensSovereignty" xml:space="preserve">
-    <value>Суверенитет (ADM)</value>
+    <value>ADM</value>
   </data>
   <data name="LensWar" xml:space="preserve">
     <value>Война фракций</value>
@@ -1039,7 +1039,7 @@
     <value>Статус безопасности</value>
   </data>
   <data name="LensIntelHint" xml:space="preserve">
-    <value>Недавно потерянные корабли и капсулы. Системы без потерь серые</value>
+    <value>Недавно потерянные корабли и капсулы. Системы без потерь серые.</value>
   </data>
   <data name="LensRattingHint" xml:space="preserve">
     <value>Пираты и другие NPC, убитые за последний посчитанный час</value>
@@ -1048,7 +1048,7 @@
     <value>Корабли через врата за последний посчитанный час</value>
   </data>
   <data name="LensSovereigntyHint" xml:space="preserve">
-    <value>Насколько защищена система: от 1 (зелёный, легко атаковать) до 6 (красный)</value>
+    <value>ADM каждой системы, от 1 (зелёный, легко атаковать) до 6 (красный)</value>
   </data>
   <data name="LensWarHint" xml:space="preserve">
     <value>Насколько оспорена система, в процентах, цветом владельца</value>
@@ -1081,22 +1081,22 @@
     <value>За системами ничего нет</value>
   </data>
   <data name="GroundOwnerHint" xml:space="preserve">
-    <value>Свой цвет у каждого владельца: у альянса — основной цвет логотипа. Имена — в списке на карте</value>
+    <value>Свой цвет у каждого владельца: у альянса — основной цвет логотипа. Имена — в списке на карте.</value>
   </data>
   <data name="GroundStandingsHint" xml:space="preserve">
     <value>Как активный персонаж относится к владельцу: красный и оранжевый — плохо, синий — хорошо, серый — нейтрально</value>
   </data>
   <data name="GroundTimersHint" xml:space="preserve">
-    <value>Красный — можно атаковать сейчас, оранжевый — в течение получаса. Фиолетовый — бой идёт или скоро начнётся, бледно-фиолетовый — начнётся позже</value>
+    <value>Красный — уязвимо сейчас, оранжевый — в течение 30 минут. Фиолетовый — кампания за суверенитет идёт или скоро начнётся, бледно-фиолетовый — начнётся позже.</value>
   </data>
   <data name="GroundIncursionsHint" xml:space="preserve">
-    <value>Созвездия со вторжением. Система-база ярче</value>
+    <value>Созвездия со вторжением. Система-база ярче.</value>
   </data>
   <data name="GroundNpcChangeHint" xml:space="preserve">
-    <value>Синий — больше, чем часом раньше, оранжевый — меньше. Чем ярче, тем сильнее изменение</value>
+    <value>Синий — больше, чем часом раньше, оранжевый — меньше. Чем ярче, тем сильнее изменение.</value>
   </data>
   <data name="GroundOccupierHint" xml:space="preserve">
-    <value>Кто держит систему в войне фракций. Передовая ярче</value>
+    <value>Кто держит систему в войне фракций. Передовая ярче.</value>
   </data>
   <data name="JumpsCount" xml:space="preserve">
     <value>Прыжков: {0}</value>
@@ -1120,7 +1120,7 @@
     <value>Уязвима</value>
   </data>
   <data name="Campaign" xml:space="preserve">
-    <value>Бой за суверенитет</value>
+    <value>Кампания за суверенитет</value>
   </data>
   <data name="CorruptionAndSuppression" xml:space="preserve">
     <value>Разложение {0} (стадия {1}), подавление {2} (стадия {3})</value>
@@ -1159,7 +1159,7 @@
     <value>Вход в EVE</value>
   </data>
   <data name="SignInAbout" xml:space="preserve">
-    <value>Так приложение знает, где персонаж и в сети ли он, даже без файлов журналов. Вход выполняется на странице самой EVE: приложение не видит ваш пароль и может только читать данные.</value>
+    <value>Вход даёт больше возможностей: прокладка маршрутов в игре, поиск гипермостов, сведения о флоте и клонах и некоторые данные, когда персонаж не в сети</value>
   </data>
   <data name="SignInContacts" xml:space="preserve">
     <value>Читать и контакты, чтобы показывать отношения на карте. Действует со следующего входа.</value>
@@ -1291,10 +1291,10 @@
     <value>Систем: {0}</value>
   </data>
   <data name="FightsInRegion" xml:space="preserve">
-    <value>Только бои в регионе на карте</value>
+    <value>Только кампании за суверенитет в регионе на карте</value>
   </data>
   <data name="FightsElsewhere" xml:space="preserve">
-    <value>Бои есть, но не в этом регионе</value>
+    <value>Кампании за суверенитет есть, но не в этом регионе</value>
   </data>
   <data name="LensKillsMissing" xml:space="preserve">
     <value>zKillboard не отвечает, поэтому последних убийств нет</value>
@@ -1399,10 +1399,10 @@
     <value>Кратчайший</value>
   </data>
   <data name="RouteSafest" xml:space="preserve">
-    <value>Безопасный: через высокий уровень</value>
+    <value>Безопасный: через хайсек</value>
   </data>
   <data name="RoutePreferLow" xml:space="preserve">
-    <value>Через низкий и нулевой уровень</value>
+    <value>Через лоусек и нульсек</value>
   </data>
   <data name="RouteAroundDanger" xml:space="preserve">
     <value>Обходить засады, банды, врагов и места частых убийств</value>
@@ -1423,7 +1423,7 @@
     <value>Задавать маршрут и в игре</value>
   </data>
   <data name="RouteInGameHint" xml:space="preserve">
-    <value>Для этого персонаж должен войти и разрешить это в окне «Персонажи».</value>
+    <value>Для этого персонаж должен войти и разрешить это в окне «Персонажи»</value>
   </data>
   <data name="RouteEverySystem" xml:space="preserve">
     <value>Задавать в игре каждую систему на пути, а не только остановки</value>
@@ -1498,7 +1498,7 @@
     <value>Очень большой (все, кроме суперов и титанов)</value>
   </data>
   <data name="HoleCapital" xml:space="preserve">
-    <value>И корабли большого тоннажа</value>
+    <value>Корабли большого тоннажа</value>
   </data>
   <data name="HoleUnknown" xml:space="preserve">
     <value>Размер неизвестен</value>
@@ -1801,7 +1801,7 @@
     <value>Пропускать щелчки в игру</value>
   </data>
   <data name="OverlayKeys" xml:space="preserve">
-    <value>Пока открыт оверлей, это включается и выключается клавишами Ctrl+Alt+Shift+T, в том числе из игры.</value>
+    <value>Пока открыт оверлей, это включается и выключается клавишами Ctrl+Alt+Shift+T, в том числе из игры</value>
   </data>
   <data name="OverlayKeysTaken" xml:space="preserve">
     <value>Клавиши Ctrl+Alt+Shift+T заняты другой программой, поэтому здесь они не работают. Куда идут щелчки, можно выбрать на панели «Оверлей» или в меню «Вид».</value>
@@ -1810,7 +1810,7 @@
     <value>В этой системе клавиш для этого нет. Включайте и выключайте здесь или в меню «Вид».</value>
   </data>
   <data name="OverlayCannotThrough" xml:space="preserve">
-    <value>Эта система не умеет передавать щелчки сквозь окно в игру.</value>
+    <value>Эта система не умеет передавать щелчки сквозь окно в игру</value>
   </data>
   <data name="OverlayWayland" xml:space="preserve">
     <value>Этот рабочий стол использует Wayland, который сам решает, что лежит сверху. Если оверлей уходит за игру, закрепите его поверх других окон через меню окна.</value>
@@ -1822,7 +1822,7 @@
     <value>Щелчки идут в игру. Изменить: меню «Вид» в SMTx.</value>
   </data>
   <data name="OverlayRefused" xml:space="preserve">
-    <value>Система не пропустила щелчки, поэтому они по-прежнему идут в оверлей.</value>
+    <value>Система не пропустила щелчки, поэтому они по-прежнему идут в оверлей</value>
   </data>
   <data name="OverlayHunter" xml:space="preserve">
     <value>Охотник</value>
@@ -1837,7 +1837,7 @@
     <value>Нет активного персонажа</value>
   </data>
   <data name="OverlayWaits" xml:space="preserve">
-    <value>Карта появится, когда персонаж войдёт в EVE.</value>
+    <value>Карта появится, когда персонаж войдёт в EVE</value>
   </data>
   <data name="OverlayNoPlace" xml:space="preserve">
     <value>Неизвестно, где этот персонаж, или этого места нет на карте. Карта вернётся после следующего прыжка.</value>
@@ -1894,7 +1894,7 @@
     <value>В области уведомлений приложение продолжает читать журналы, оповещения приходят, а оверлеи остаются открытыми. Завершить его можно пунктом «Выход» в меню значка или в меню «Вид».</value>
   </data>
   <data name="NoTray" xml:space="preserve">
-    <value>На этом рабочем столе нет области уведомлений, поэтому приложение не может туда свернуться.</value>
+    <value>На этом рабочем столе нет области уведомлений, поэтому приложение не может туда свернуться</value>
   </data>
   <data name="TrayOpen" xml:space="preserve">
     <value>Показать SMTx</value>
@@ -1954,7 +1954,7 @@
     <value>Удалить все сигнатуры из этой системы</value>
   </data>
   <data name="SignaturesHint" xml:space="preserve">
-    <value>В игре откройте сканер зондов, щёлкните по списку результатов и нажмите Ctrl+A, затем Ctrl+C. После этого вставьте сюда</value>
+    <value>В игре откройте сканер зондов, щёлкните по списку результатов и нажмите Ctrl+A, затем Ctrl+C. После этого вставьте сюда.</value>
   </data>
   <data name="SignaturesElsewhere" xml:space="preserve">
     <value>{0} в {1}</value>
@@ -2047,7 +2047,7 @@
     <value>Данные zKillboard неизвестны</value>
   </data>
   <data name="PilotFights" xml:space="preserve">
-    <value>Убийств: {0}, потерь: {1}, в одиночку: {2}</value>
+    <value>Убийств: {0}, потерь: {1}, соло-убийств: {2}</value>
   </data>
   <data name="StyleFleet" xml:space="preserve">
     <value>В основном во флоте</value>
@@ -2104,7 +2104,7 @@
     <value>Открыть в EVE Who</value>
   </data>
   <data name="Storms" xml:space="preserve">
-    <value>Металиминальные штормы</value>
+    <value>Metaliminal Storms</value>
   </data>
   <data name="Storm" xml:space="preserve">
     <value>Шторм</value>
@@ -2113,19 +2113,19 @@
     <value>Штормы</value>
   </data>
   <data name="GroundStormsHint" xml:space="preserve">
-    <value>Металиминальные штормы, ярче у центра: синий — электрический, серый — экзотический, оранжевый — гамма, красный — плазменный</value>
+    <value>Metaliminal Storms, ярче у центра: синий — Electrical, серый — Exotic, оранжевый — Gamma, красный — Plasma</value>
   </data>
   <data name="StormElectric" xml:space="preserve">
-    <value>Электрический: корабли хуже защищены от ЭМ-урона</value>
+    <value>Electrical: корабли хуже защищены от ЭМ-урона</value>
   </data>
   <data name="StormExotic" xml:space="preserve">
-    <value>Экзотический: корабли хуже защищены от кинетического урона</value>
+    <value>Exotic: корабли хуже защищены от кинетического урона</value>
   </data>
   <data name="StormGamma" xml:space="preserve">
-    <value>Гамма: корабли хуже защищены от фугасного урона</value>
+    <value>Gamma: корабли хуже защищены от фугасного урона</value>
   </data>
   <data name="StormPlasma" xml:space="preserve">
-    <value>Плазменный: корабли хуже защищены от теплового урона</value>
+    <value>Plasma: корабли хуже защищены от теплового урона</value>
   </data>
   <data name="StormCenter" xml:space="preserve">
     <value>Центр здесь</value>
@@ -2143,16 +2143,16 @@
     <value>Модернизации хабов</value>
   </data>
   <data name="LensUpgradesHint" xml:space="preserve">
-    <value>Сколько модернизаций хаба суверенитета включено</value>
+    <value>Сколько модернизаций Sovereignty Hub включено</value>
   </data>
   <data name="LensNoUpgrades" xml:space="preserve">
-    <value>Модернизации пока неизвестны. Добавьте их на панели хабов суверенитета</value>
+    <value>Модернизации пока неизвестны. Добавьте их на панели Sovereignty Hub.</value>
   </data>
   <data name="PanelHubs" xml:space="preserve">
-    <value>Хабы суверенитета</value>
+    <value>Sovereignty Hubs</value>
   </data>
   <data name="HubsHint" xml:space="preserve">
-    <value>В EVE нет API для хабов суверенитета. Вставьте сюда: по строке на слот с номером, модернизацией, уровнем и словом Online или Offline.</value>
+    <value>В EVE нет API для Sovereignty Hub. Вставьте сюда: по строке на слот с номером, модернизацией, уровнем и словом Online или Offline.</value>
   </data>
   <data name="HubsExample" xml:space="preserve">
     <value>1 Cynosural Suppression Online</value>
@@ -2326,7 +2326,7 @@
     <value>Цино-маяки</value>
   </data>
   <data name="CampaignNodes" xml:space="preserve">
-    <value>Осталось узлов, примерно: атакующим {0}, защитнику {1}</value>
+    <value>Осталось Command Node, примерно: атакующим {0}, защитнику {1}</value>
   </data>
   <data name="Legend" xml:space="preserve">
     <value>Обозначения</value>
@@ -2380,13 +2380,13 @@
     <value>Новые версии</value>
   </data>
   <data name="UpdateUnknown" xml:space="preserve">
-    <value>Это версия {0}.</value>
+    <value>Это версия {0}</value>
   </data>
   <data name="UpdateChecking" xml:space="preserve">
     <value>Поиск новой версии…</value>
   </data>
   <data name="UpdateNewest" xml:space="preserve">
-    <value>Версия {0} самая новая.</value>
+    <value>Версия {0} самая новая</value>
   </data>
   <data name="UpdateAvailable" xml:space="preserve">
     <value>Доступна версия SMTx {0}. У вас {1}.</value>
@@ -2398,7 +2398,7 @@
     <value>SMTx {0} загружен. Настройки и входы сохранятся.</value>
   </data>
   <data name="UpdateWaiting" xml:space="preserve">
-    <value>SMTx {0} будет установлен при выходе из программы.</value>
+    <value>SMTx {0} будет установлен при выходе из программы</value>
   </data>
   <data name="UpdateFailed" xml:space="preserve">
     <value>Не получилось: {0}</value>
@@ -2452,7 +2452,7 @@
     <value>Гипермостом могут пользоваться только пилоты альянса, которому принадлежит система. Маршруты учитывают это для каждого вашего персонажа.</value>
   </data>
   <data name="RouteBridgesRefused" xml:space="preserve">
-    <value>{0} не может пользоваться частью гипермостов ({1} из {2}), потому что системы не принадлежат альянсу персонажа (исключены из маршрута).</value>
+    <value>{0} не может пользоваться частью гипермостов ({1} из {2}), потому что системы не принадлежат альянсу персонажа (исключены из маршрута)</value>
   </data>
   <data name="Pinned" xml:space="preserve">
     <value>закреплён</value>
@@ -2461,10 +2461,10 @@
     <value>Оставаться на {0}, какое бы окно EVE ни использовалось, и после перезапуска</value>
   </data>
   <data name="PinnedHint" xml:space="preserve">
-    <value>{0}: закреплён и остаётся активным.</value>
+    <value>{0}: закреплён и остаётся активным</value>
   </data>
   <data name="SwitchHint" xml:space="preserve">
-    <value>Выберите активного персонажа.</value>
+    <value>Выберите активного персонажа</value>
   </data>
   <data name="NoCharacter" xml:space="preserve">
     <value>Нет персонажа</value>
@@ -2515,10 +2515,10 @@
     <value>Свои настройки маршрута для {0}</value>
   </data>
   <data name="OwnWayOnly" xml:space="preserve">
-    <value>Действует только для {0}: у персонажа свои настройки маршрута.</value>
+    <value>Действует только для {0}: у персонажа свои настройки маршрута</value>
   </data>
   <data name="OwnWayRest" xml:space="preserve">
-    <value>То, что ниже, и то, чего избегать, действует для всех персонажей.</value>
+    <value>То, что ниже, и то, чего избегать, действует для всех персонажей</value>
   </data>
   <data name="Unpin" xml:space="preserve">
     <value>Открепить активного персонажа</value>
@@ -2542,7 +2542,7 @@
     <value>Только проблемы</value>
   </data>
   <data name="AppLogEmpty" xml:space="preserve">
-    <value>Показывать нечего.</value>
+    <value>Показывать нечего</value>
   </data>
   <data name="AppLogCopy" xml:space="preserve">
     <value>Скопировать для отчёта</value>
@@ -2605,7 +2605,7 @@
     <value>Рабочее пространство</value>
   </data>
   <data name="WorkspaceHint" xml:space="preserve">
-    <value>Панели и слои карты под то, чем вы заняты. Если что-то изменить, то, что вы видите, станет вашим собственным пространством</value>
+    <value>Панели и слои карты под то, чем вы заняты. Если что-то изменить, то, что вы видите, станет вашим собственным пространством.</value>
   </data>
   <data name="WorkspaceExplore" xml:space="preserve">
     <value>Исследование</value>
@@ -2653,7 +2653,7 @@
     <value>Вернуть исходный вид</value>
   </data>
   <data name="WorkspaceChanged" xml:space="preserve">
-    <value>Вы изменили это рабочее пространство.</value>
+    <value>Вы изменили это рабочее пространство</value>
   </data>
   <data name="WorkspaceArrange" xml:space="preserve">
     <value>Чтобы расположить их, передвиньте панели на экране. Затем выберите здесь это рабочее пространство и нажмите «{0}».</value>
@@ -2770,7 +2770,7 @@
     <value>В ближайшие {0} ч</value>
   </data>
   <data name="TimersAllHidden" xml:space="preserve">
-    <value>Бои есть, но фильтры их скрывают</value>
+    <value>Кампании за суверенитет есть, но фильтры их скрывают</value>
   </data>
   <data name="ClearFilters" xml:space="preserve">
     <value>Сбросить фильтры</value>
@@ -2877,14 +2877,11 @@
   <data name="ForCharacter" xml:space="preserve">
     <value>Для персонажа</value>
   </data>
-  <data name="ForCharacterHint" xml:space="preserve">
-    <value>Это активный персонаж всего приложения</value>
-  </data>
   <data name="AdvancedNavigation" xml:space="preserve">
     <value>Дополнительная навигация</value>
   </data>
   <data name="AvoidHint" xml:space="preserve">
-    <value>Обход действует для маршрутов всех персонажей, пока вы его не отмените</value>
+    <value>Список избегаемых систем общий для всех персонажей</value>
   </data>
   <data name="SeveralCharacters" xml:space="preserve">
     <value>Несколько персонажей</value>
@@ -2992,16 +2989,16 @@
     <value>Босс здесь</value>
   </data>
   <data name="StormNameElectric" xml:space="preserve">
-    <value>Электрический</value>
+    <value>Electrical</value>
   </data>
   <data name="StormNameExotic" xml:space="preserve">
-    <value>Экзотический</value>
+    <value>Exotic</value>
   </data>
   <data name="StormNameGamma" xml:space="preserve">
-    <value>Гамма</value>
+    <value>Gamma</value>
   </data>
   <data name="StormNamePlasma" xml:space="preserve">
-    <value>Плазменный</value>
+    <value>Plasma</value>
   </data>
   <data name="WarTaken" xml:space="preserve">
     <value>Отбито: {0}</value>
@@ -3250,7 +3247,7 @@
     <value>Поиск событий</value>
   </data>
   <data name="GameLogAllHidden" xml:space="preserve">
-    <value>События есть, но фильтры и настройки скрывают их все.</value>
+    <value>События есть, но фильтры и настройки скрывают их все</value>
   </data>
   <data name="GroupRepeated" xml:space="preserve">
     <value>Объединять повторяющиеся сообщения</value>
@@ -3403,7 +3400,7 @@
     <value>Предпросмотр</value>
   </data>
   <data name="AppearanceMapHint" xml:space="preserve">
-    <value>Цвета безопасности, отношений, суверенитета и других данных одинаковы во всех темах.</value>
+    <value>Цвета безопасности, отношений, суверенитета и других данных одинаковы во всех темах</value>
   </data>
   <data name="NodeBrightness" xml:space="preserve">
     <value>Яркость систем: {0}</value>
@@ -3412,7 +3409,7 @@
     <value>Яркость соединений: {0}</value>
   </data>
   <data name="BrightnessHint" xml:space="preserve">
-    <value>Маршруты, мосты и выбранные системы всегда видны в полную силу.</value>
+    <value>Маршруты, мосты и выбранные системы всегда видны в полную силу</value>
   </data>
   <data name="DensitySection" xml:space="preserve">
     <value>Плотность</value>
@@ -3502,10 +3499,10 @@
     <value>Показывать клоны, импланты и домашнюю станцию</value>
   </data>
   <data name="ClonesNeedSignIn" xml:space="preserve">
-    <value>Чтобы видеть клоны, импланты и домашнюю станцию, выберите разрешение и войдите снова.</value>
+    <value>Чтобы видеть клоны, импланты и домашнюю станцию, выберите разрешение и войдите снова</value>
   </data>
   <data name="ClonesWaiting" xml:space="preserve">
-    <value>Пока ничего не известно.</value>
+    <value>Пока ничего не известно</value>
   </data>
   <data name="HomesOnMap" xml:space="preserve">
     <value>Домашние станции моих персонажей</value>
@@ -3514,6 +3511,6 @@
     <value>Джамп-клоны моих персонажей</value>
   </data>
   <data name="ClonesOnMapHint" xml:space="preserve">
-    <value>Домашние станции и клоны известны только для персонажей, которые разрешили это при входе.</value>
+    <value>Домашние станции и клоны известны только для персонажей, которые разрешили это при входе</value>
   </data>
 </root>

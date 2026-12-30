@@ -313,7 +313,7 @@
     <value>コンステレーションの境界</value>
   </data>
   <data name="TrueSecurity" xml:space="preserve">
-    <value>ヌルセクを正確な値に応じて暗くする</value>
+    <value>TrueSecを表示（-1.0に近いほど暗い）</value>
   </data>
   <data name="SimpleSecurity" xml:space="preserve">
     <value>3色のみ：ハイセク、ローセク、ヌルセク</value>
@@ -322,7 +322,7 @@
     <value>星系のマーカー</value>
   </data>
   <data name="MarkerStationsHint" xml:space="preserve">
-    <value>四角い星系にはNPCステーションがあり、丸い星系にはありません。</value>
+    <value>四角い星系にはNPCステーションがあり、丸い星系にはありません</value>
   </data>
   <data name="MarkerPoints" xml:space="preserve">
     <value>交易拠点、名所、ジョヴゲート</value>
@@ -367,7 +367,7 @@
     <value>名前</value>
   </data>
   <data name="SchemeBuiltIn" xml:space="preserve">
-    <value>色を変更するには、まず自分用のコピーを作成してください。</value>
+    <value>色を変更するには、まず自分用のコピーを作成してください</value>
   </data>
   <data name="ColourBackground" xml:space="preserve">
     <value>背景</value>
@@ -382,7 +382,7 @@
     <value>リージョン名</value>
   </data>
   <data name="ColourExit" xml:space="preserve">
-    <value>他のリージョンへの出口</value>
+    <value>リージョナルゲートのラベル</value>
   </data>
   <data name="ColourGate" xml:space="preserve">
     <value>ゲート</value>
@@ -391,7 +391,7 @@
     <value>コンステレーション間のゲート</value>
   </data>
   <data name="ColourRegionGate" xml:space="preserve">
-    <value>リージョン間のゲート</value>
+    <value>リージョナルゲート</value>
   </data>
   <data name="ColourConstellationBorder" xml:space="preserve">
     <value>コンステレーションの境界</value>
@@ -466,7 +466,7 @@
     <value>既定のルール</value>
   </data>
   <data name="ResetRulesHint" xml:space="preserve">
-    <value>すべてのルールを初期状態に戻します。</value>
+    <value>すべてのルールを初期状態に戻します</value>
   </data>
   <data name="RuleDetails" xml:space="preserve">
     <value>詳細</value>
@@ -556,13 +556,13 @@
     <value>戦闘を表示</value>
   </data>
   <data name="GameLogEmpty" xml:space="preserve">
-    <value>ゲームログにはまだ何もありません。</value>
+    <value>ゲームログにはまだ何もありません</value>
   </data>
   <data name="ClearList" xml:space="preserve">
     <value>リストを消去</value>
   </data>
   <data name="ClearIntelHint" xml:space="preserve">
-    <value>このリストとマップからすべての報告を消します。</value>
+    <value>このリストとマップからすべての報告を消します</value>
   </data>
   <data name="HideQuiet" xml:space="preserve">
     <value>質問と「クリア」を隠す</value>
@@ -586,7 +586,7 @@
     <value>システム不明</value>
   </data>
   <data name="IntelAllHidden" xml:space="preserve">
-    <value>報告はありますが、上のフィルターですべて隠れています。</value>
+    <value>報告はありますが、上のフィルターですべて隠れています</value>
   </data>
   <data name="IntelNothingYet" xml:space="preserve">
     <value>ログを読み込んでいます。この1時間に報告はありません。</value>
@@ -655,7 +655,7 @@
     <value>EVEログとチャンネル</value>
   </data>
   <data name="SetupInvitation" xml:space="preserve">
-    <value>SMTxはEVEのチャットログとゲームログを読み、インテルとキャラクターを表示します。</value>
+    <value>SMTxはEVEのチャットログとゲームログを読み、インテルとキャラクターを表示します</value>
   </data>
   <data name="SetupOpen" xml:space="preserve">
     <value>チャンネルを選ぶ</value>
@@ -688,7 +688,7 @@
     <value>インテルチャンネル</value>
   </data>
   <data name="ChannelTexts" xml:space="preserve">
-    <value>名前にこれらのどれかを含むチャンネルを読む（1行に1つ）。</value>
+    <value>名前にこれらのどれかを含むチャンネルを読む（1行に1つ）</value>
   </data>
   <data name="RecentChannels" xml:space="preserve">
     <value>ログのあるチャンネル</value>
@@ -703,7 +703,7 @@
     <value>テスト</value>
   </data>
   <data name="TestWaiting" xml:space="preserve">
-    <value>これらのチャンネルのメッセージを待っています。</value>
+    <value>これらのチャンネルのメッセージを待っています</value>
   </data>
   <data name="TestHeard" xml:space="preserve">
     <value>動作しています。{0}の最後のメッセージ、{1}：{2} &gt; {3}</value>
@@ -712,10 +712,10 @@
     <value>メッセージ中の言葉</value>
   </data>
   <data name="ClearWords" xml:space="preserve">
-    <value>システムがクリアであることを示す言葉（1行に1つ）。</value>
+    <value>システムがクリアであることを示す言葉（1行に1つ）</value>
   </data>
   <data name="IgnoredTexts" xml:space="preserve">
-    <value>これらのどれかを含むメッセージを除く（1行に1つ）。</value>
+    <value>これらのどれかを含むメッセージを除く（1行に1つ）</value>
   </data>
   <data name="OldLogs" xml:space="preserve">
     <value>古いログファイル</value>
@@ -730,7 +730,7 @@
     <value>古いログを探す</value>
   </data>
   <data name="OldLogsNone" xml:space="preserve">
-    <value>そこまで古いログはありません。</value>
+    <value>そこまで古いログはありません</value>
   </data>
   <data name="OldLogsFound" xml:space="preserve">
     <value>見つかったファイル：{0}個（{1} MB）、最終書き込みは{2}より前、場所は{3}。削除すると元に戻せません。</value>
@@ -787,7 +787,7 @@
     <value>オンライン {0} 人</value>
   </data>
   <data name="ServerVip" xml:space="preserve">
-    <value>サーバー: CCPのみログイン可</value>
+    <value>サーバー: VIPモード</value>
   </data>
   <data name="ServerUnknown" xml:space="preserve">
     <value>サーバー: 応答なし</value>
@@ -841,7 +841,7 @@
     <value>ステーション自由港</value>
   </data>
   <data name="CampaignOther" xml:space="preserve">
-    <value>ストラクチャーをめぐる戦い</value>
+    <value>その他のストラクチャー</value>
   </data>
   <data name="StartsIn" xml:space="preserve">
     <value>{0}後に開始、{1} (EVE時間)</value>
@@ -904,7 +904,7 @@
     <value>スタンディングにはログインしたキャラクターが必要です</value>
   </data>
   <data name="LensNeedsHour" xml:space="preserve">
-    <value>EVEの集計は1時間ごとです。2回目の集計後に変化が分かります</value>
+    <value>EVEの集計は1時間ごとです。2回目の集計後に変化が分かります。</value>
   </data>
   <data name="ShipsAndPods" xml:space="preserve">
     <value>艦船 {0}、ポッド {1}</value>
@@ -937,7 +937,7 @@
     <value>キルの読み込みはオフです</value>
   </data>
   <data name="KillsNothingYet" xml:space="preserve">
-    <value>まだキルはありません。発生すると表示されます</value>
+    <value>まだキルはありません。発生すると表示されます。</value>
   </data>
   <data name="KillsAllHidden" xml:space="preserve">
     <value>キルはありますが、設定で選んだ範囲にはありません</value>
@@ -970,7 +970,7 @@
     <value>キルを表示する分数</value>
   </data>
   <data name="NoCampaigns" xml:space="preserve">
-    <value>現在、領有権戦はありません</value>
+    <value>現在、領有権の攻防戦はありません</value>
   </data>
   <data name="Defender" xml:space="preserve">
     <value>防衛側: {0}</value>
@@ -1027,7 +1027,7 @@
     <value>ジャンプ</value>
   </data>
   <data name="LensSovereignty" xml:space="preserve">
-    <value>領有権 (ADM)</value>
+    <value>ADM</value>
   </data>
   <data name="LensWar" xml:space="preserve">
     <value>勢力戦争</value>
@@ -1039,7 +1039,7 @@
     <value>セキュリティステータス</value>
   </data>
   <data name="LensIntelHint" xml:space="preserve">
-    <value>最近失われた艦船とポッド。損失のないシステムは灰色</value>
+    <value>最近失われた艦船とポッド。損失のないシステムは灰色。</value>
   </data>
   <data name="LensRattingHint" xml:space="preserve">
     <value>EVEが最後に集計した1時間に倒されたNPC</value>
@@ -1048,10 +1048,10 @@
     <value>EVEが最後に集計した1時間にゲートを通った艦船</value>
   </data>
   <data name="LensSovereigntyHint" xml:space="preserve">
-    <value>システムの防御度。1 (緑、攻めやすい) から 6 (赤)</value>
+    <value>各システムのADM。1（緑、攻撃しやすい）から6（赤）まで。</value>
   </data>
   <data name="LensWarHint" xml:space="preserve">
-    <value>システムの争奪度 (%)。色は占領勢力</value>
+    <value>システムの争奪度 (%)。色は占領勢力。</value>
   </data>
   <data name="LensInsurgencyHint" xml:space="preserve">
     <value>海賊によるシステムの腐敗度 (%)</value>
@@ -1081,22 +1081,22 @@
     <value>システムの背景に何も表示しない</value>
   </data>
   <data name="GroundOwnerHint" xml:space="preserve">
-    <value>所有者ごとの色。アライアンスはロゴの主な色。名前はマップ上の一覧に表示</value>
+    <value>所有者ごとの色。アライアンスはロゴの主な色。名前はマップ上の一覧に表示。</value>
   </data>
   <data name="GroundStandingsHint" xml:space="preserve">
-    <value>アクティブキャラクターから見た所有者。赤と橙は悪い、青は良い、灰色は中立</value>
+    <value>アクティブキャラクターから見た所有者。赤と橙は悪い、青は良い、灰色は中立。</value>
   </data>
   <data name="GroundTimersHint" xml:space="preserve">
-    <value>赤は今攻撃可能、オレンジは30分以内。紫は進行中または間もなく始まる戦闘、薄い紫は後で始まる戦闘</value>
+    <value>赤は今攻撃可能、オレンジは30分以内。紫は進行中または間もなく始まる領有権の攻防戦、薄い紫は後で始まる攻防戦。</value>
   </data>
   <data name="GroundIncursionsHint" xml:space="preserve">
-    <value>インカージョン中のコンステレーション。拠点は濃い色</value>
+    <value>インカージョン中のコンステレーション。拠点は濃い色。</value>
   </data>
   <data name="GroundNpcChangeHint" xml:space="preserve">
-    <value>青は1時間前より増加、橙は減少。濃いほど変化が大きい</value>
+    <value>青は1時間前より増加、橙は減少。濃いほど変化が大きい。</value>
   </data>
   <data name="GroundOccupierHint" xml:space="preserve">
-    <value>勢力戦争で各システムを占領している側。最前線は濃い色</value>
+    <value>勢力戦争で各システムを占領している側。最前線は濃い色。</value>
   </data>
   <data name="JumpsCount" xml:space="preserve">
     <value>ジャンプ: {0}</value>
@@ -1120,7 +1120,7 @@
     <value>攻撃可能時間</value>
   </data>
   <data name="Campaign" xml:space="preserve">
-    <value>領有権戦</value>
+    <value>領有権の攻防戦</value>
   </data>
   <data name="CorruptionAndSuppression" xml:space="preserve">
     <value>腐敗 {0} (段階 {1})、鎮圧 {2} (段階 {3})</value>
@@ -1159,7 +1159,7 @@
     <value>EVEへのサインイン</value>
   </data>
   <data name="SignInAbout" xml:space="preserve">
-    <value>ログファイルがなくても、キャラクターの位置とオンライン状態がわかります。サインインはEVE自身のページで行います。このアプリはパスワードを見ることはなく、読み取りしかできません。</value>
+    <value>サインインすると、ルートの設定、ジャンプブリッジの検索、フリートやクローンの情報、オフライン時の一部の情報が使えるようになります</value>
   </data>
   <data name="SignInContacts" xml:space="preserve">
     <value>マップにスタンディングを表示するため、コンタクトも読み取る。次回のサインインから有効です。</value>
@@ -1291,10 +1291,10 @@
     <value>システム: {0}</value>
   </data>
   <data name="FightsInRegion" xml:space="preserve">
-    <value>マップ上のリージョンの戦闘のみ</value>
+    <value>マップ上のリージョンの攻防戦のみ</value>
   </data>
   <data name="FightsElsewhere" xml:space="preserve">
-    <value>戦闘はありますが、このリージョンにはありません</value>
+    <value>攻防戦はありますが、このリージョンにはありません</value>
   </data>
   <data name="LensKillsMissing" xml:space="preserve">
     <value>zKillboardが応答しないため、最近のキルが表示されません</value>
@@ -1423,7 +1423,7 @@
     <value>ゲーム内にもルートを設定</value>
   </data>
   <data name="RouteInGameHint" xml:space="preserve">
-    <value>キャラクターウィンドウでログインし、許可する必要があります。</value>
+    <value>キャラクターウィンドウでログインし、許可する必要があります</value>
   </data>
   <data name="RouteEverySystem" xml:space="preserve">
     <value>経由地だけでなく、途中の全システムをゲームに設定</value>
@@ -1498,7 +1498,7 @@
     <value>超大型（スーパーキャリアとタイタン以外すべて）</value>
   </data>
   <data name="HoleCapital" xml:space="preserve">
-    <value>主力艦も可</value>
+    <value>主力艦</value>
   </data>
   <data name="HoleUnknown" xml:space="preserve">
     <value>サイズ不明</value>
@@ -1645,7 +1645,7 @@
     <value>すべての中継を自動選択に戻す</value>
   </data>
   <data name="JumpInsteadHint" xml:space="preserve">
-    <value>選んだ中継地より前のジャンプはそのままで、その先のルートが再計算されます。</value>
+    <value>選んだ中継地より前のジャンプはそのままで、その先のルートが再計算されます</value>
   </data>
   <data name="JumpTiredNow" xml:space="preserve">
     <value>現在のジャンプ疲労（分）</value>
@@ -1801,7 +1801,7 @@
     <value>クリックをゲームに通す</value>
   </data>
   <data name="OverlayKeys" xml:space="preserve">
-    <value>オーバーレイが開いている間は、ゲーム中でも Ctrl+Alt+Shift+T で切り替えられます。</value>
+    <value>オーバーレイが開いている間は、ゲーム中でも Ctrl+Alt+Shift+T で切り替えられます</value>
   </data>
   <data name="OverlayKeysTaken" xml:space="preserve">
     <value>別のプログラムが Ctrl+Alt+Shift+T を使っているため、このキーは使えません。クリックの行き先は「オーバーレイ」パネルか「表示」メニューで切り替えてください。</value>
@@ -1810,19 +1810,19 @@
     <value>このシステムではキーで切り替えられません。ここか「表示」メニューで切り替えてください。</value>
   </data>
   <data name="OverlayCannotThrough" xml:space="preserve">
-    <value>このシステムでは、クリックをウィンドウの後ろのゲームに通せません。</value>
+    <value>このシステムでは、クリックをウィンドウの後ろのゲームに通せません</value>
   </data>
   <data name="OverlayWayland" xml:space="preserve">
     <value>このデスクトップは Wayland を使っており、どのウィンドウを前面にするかは Wayland が決めます。オーバーレイがゲームの後ろに隠れる場合は、デスクトップのウィンドウメニューで常に前面に表示してください。</value>
   </data>
   <data name="OverlayBackByKeys" xml:space="preserve">
-    <value>クリックはゲームに届きます。切り替え: Ctrl+Alt+Shift+T</value>
+    <value>クリックはゲームに届きます。切り替え: Ctrl+Alt+Shift+T。</value>
   </data>
   <data name="OverlayBackByPanel" xml:space="preserve">
-    <value>クリックはゲームに届きます。切り替え: SMTx の「表示」メニュー</value>
+    <value>クリックはゲームに届きます。切り替え: SMTx の「表示」メニュー。</value>
   </data>
   <data name="OverlayRefused" xml:space="preserve">
-    <value>システムがクリックを通さなかったため、クリックは引き続きオーバーレイに届きます。</value>
+    <value>システムがクリックを通さなかったため、クリックは引き続きオーバーレイに届きます</value>
   </data>
   <data name="OverlayHunter" xml:space="preserve">
     <value>ハンター</value>
@@ -1837,7 +1837,7 @@
     <value>アクティブなキャラクターなし</value>
   </data>
   <data name="OverlayWaits" xml:space="preserve">
-    <value>キャラクターが EVE にログインするとマップが表示されます。</value>
+    <value>キャラクターが EVE にログインするとマップが表示されます</value>
   </data>
   <data name="OverlayNoPlace" xml:space="preserve">
     <value>このキャラクターの位置が不明か、マップにない場所です。次のジャンプでマップが戻ります。</value>
@@ -1894,7 +1894,7 @@
     <value>トレイにある間もログの読み取りとアラートは続き、オーバーレイも開いたままです。終了するには、トレイのメニューまたは「表示」メニューの「終了」を選びます。</value>
   </data>
   <data name="NoTray" xml:space="preserve">
-    <value>このデスクトップにはトレイがないため、アプリを格納できません。</value>
+    <value>このデスクトップにはトレイがないため、アプリを格納できません</value>
   </data>
   <data name="TrayOpen" xml:space="preserve">
     <value>SMTx を表示</value>
@@ -1954,7 +1954,7 @@
     <value>このシステムのシグネチャをすべて削除</value>
   </data>
   <data name="SignaturesHint" xml:space="preserve">
-    <value>ゲーム内でプローブスキャナーを開き、結果のリストをクリックして Ctrl+A、続けて Ctrl+C を押します。その後ここに貼り付けてください</value>
+    <value>ゲーム内でプローブスキャナーを開き、結果のリストをクリックして Ctrl+A、続けて Ctrl+C を押します。その後ここに貼り付けてください。</value>
   </data>
   <data name="SignaturesElsewhere" xml:space="preserve">
     <value>{0}：{1}</value>
@@ -2113,7 +2113,7 @@
     <value>ストーム</value>
   </data>
   <data name="GroundStormsHint" xml:space="preserve">
-    <value>メタリミナルストーム。中心に近いほど濃い色です。青は電気、灰色はエキゾチック、オレンジはガンマ、赤はプラズマ</value>
+    <value>メタリミナルストーム。中心に近いほど濃い色です。青は電気、灰色はエキゾチック、オレンジはガンマ、赤はプラズマ。</value>
   </data>
   <data name="StormElectric" xml:space="preserve">
     <value>電気: 艦船の EM ダメージへの耐性が下がります</value>
@@ -2146,7 +2146,7 @@
     <value>領有権ハブのオンラインのアップグレード数</value>
   </data>
   <data name="LensNoUpgrades" xml:space="preserve">
-    <value>アップグレードはまだ登録されていません。領有権ハブのパネルで追加してください</value>
+    <value>アップグレードはまだ登録されていません。領有権ハブのパネルで追加してください。</value>
   </data>
   <data name="PanelHubs" xml:space="preserve">
     <value>領有権ハブ</value>
@@ -2326,7 +2326,7 @@
     <value>サイノビーコン</value>
   </data>
   <data name="CampaignNodes" xml:space="preserve">
-    <value>必要なノード数の目安: 攻撃側 {0}、防衛側 {1}</value>
+    <value>必要なコマンドノード数の目安: 攻撃側 {0}、防衛側 {1}</value>
   </data>
   <data name="Legend" xml:space="preserve">
     <value>凡例</value>
@@ -2344,7 +2344,7 @@
     <value>{0} は他のプログラムが使用中のため、内容を読み込めず、新しい内容も保存されません。SMTx を再起動してください。{1}</value>
   </data>
   <data name="SmtZones" xml:space="preserve">
-    <value>危険区域のアラートには区域の設定が必要です。ここでもう一度キャラクターごとに有効にしてください</value>
+    <value>危険区域のアラートには区域の設定が必要です。ここでもう一度キャラクターごとに有効にしてください。</value>
   </data>
   <data name="OtherCopySilent" xml:space="preserve">
     <value>SMTx はすでに起動していますが、応答しません。先にトレイまたはシステムのタスクマネージャーから終了し、もう一度起動してください。</value>
@@ -2380,13 +2380,13 @@
     <value>新しいバージョン</value>
   </data>
   <data name="UpdateUnknown" xml:space="preserve">
-    <value>このバージョンは {0} です。</value>
+    <value>このバージョンは {0} です</value>
   </data>
   <data name="UpdateChecking" xml:space="preserve">
     <value>新しいバージョンを確認しています…</value>
   </data>
   <data name="UpdateNewest" xml:space="preserve">
-    <value>バージョン {0} は最新です。</value>
+    <value>バージョン {0} は最新です</value>
   </data>
   <data name="UpdateAvailable" xml:space="preserve">
     <value>SMTx {0} が利用できます。現在のバージョンは {1} です。</value>
@@ -2398,7 +2398,7 @@
     <value>SMTx {0} のダウンロードが完了しました。設定とサインインはそのまま残ります。</value>
   </data>
   <data name="UpdateWaiting" xml:space="preserve">
-    <value>SMTx {0} はアプリの終了時にインストールされます。</value>
+    <value>SMTx {0} はアプリの終了時にインストールされます</value>
   </data>
   <data name="UpdateFailed" xml:space="preserve">
     <value>うまくいきませんでした: {0}</value>
@@ -2461,10 +2461,10 @@
     <value>どのEVEウィンドウを使っても、再起動後も{0}のままにする</value>
   </data>
   <data name="PinnedHint" xml:space="preserve">
-    <value>{0}は固定され、アクティブのままです。</value>
+    <value>{0}は固定され、アクティブのままです</value>
   </data>
   <data name="SwitchHint" xml:space="preserve">
-    <value>アクティブなキャラクターを選びます。</value>
+    <value>アクティブなキャラクターを選びます</value>
   </data>
   <data name="NoCharacter" xml:space="preserve">
     <value>キャラクターなし</value>
@@ -2515,10 +2515,10 @@
     <value>{0} 専用のルート設定</value>
   </data>
   <data name="OwnWayOnly" xml:space="preserve">
-    <value>専用のルート設定を持つ {0} だけに適用されます。</value>
+    <value>専用のルート設定を持つ {0} だけに適用されます</value>
   </data>
   <data name="OwnWayRest" xml:space="preserve">
-    <value>以下の設定と回避する場所は、すべてのキャラクターに適用されます。</value>
+    <value>以下の設定と回避する場所は、すべてのキャラクターに適用されます</value>
   </data>
   <data name="Unpin" xml:space="preserve">
     <value>アクティブなキャラクターの固定を解除</value>
@@ -2542,7 +2542,7 @@
     <value>問題のみ</value>
   </data>
   <data name="AppLogEmpty" xml:space="preserve">
-    <value>表示するものはありません。</value>
+    <value>表示するものはありません</value>
   </data>
   <data name="AppLogCopy" xml:space="preserve">
     <value>報告用にコピー</value>
@@ -2605,7 +2605,7 @@
     <value>ワークスペース</value>
   </data>
   <data name="WorkspaceHint" xml:space="preserve">
-    <value>目的に合わせてパネルとマップの表示を切り替えます。何かを変更すると、今の表示がカスタムになります</value>
+    <value>目的に合わせてパネルとマップの表示を切り替えます。何かを変更すると、今の表示がカスタムになります。</value>
   </data>
   <data name="WorkspaceExplore" xml:space="preserve">
     <value>探索</value>
@@ -2653,7 +2653,7 @@
     <value>元に戻す</value>
   </data>
   <data name="WorkspaceChanged" xml:space="preserve">
-    <value>このワークスペースは変更されています。</value>
+    <value>このワークスペースは変更されています</value>
   </data>
   <data name="WorkspaceArrange" xml:space="preserve">
     <value>配置を変えるには、画面上でパネルを動かします。その後ここでこのワークスペースを選び、「{0}」を押してください。</value>
@@ -2770,7 +2770,7 @@
     <value>{0}時間以内</value>
   </data>
   <data name="TimersAllHidden" xml:space="preserve">
-    <value>戦闘はありますが、フィルターで非表示になっています</value>
+    <value>攻防戦はありますが、フィルターで非表示になっています</value>
   </data>
   <data name="ClearFilters" xml:space="preserve">
     <value>フィルターを解除</value>
@@ -2877,14 +2877,11 @@
   <data name="ForCharacter" xml:space="preserve">
     <value>対象キャラクター</value>
   </data>
-  <data name="ForCharacterHint" xml:space="preserve">
-    <value>アプリ全体でアクティブなキャラクターです</value>
-  </data>
   <data name="AdvancedNavigation" xml:space="preserve">
     <value>高度なナビゲーション</value>
   </data>
   <data name="AvoidHint" xml:space="preserve">
-    <value>回避の設定は、解除するまで全キャラクターのルートに適用されます</value>
+    <value>回避リストは全キャラクター共通です</value>
   </data>
   <data name="SeveralCharacters" xml:space="preserve">
     <value>複数のキャラクター</value>
@@ -3250,7 +3247,7 @@
     <value>イベントを検索</value>
   </data>
   <data name="GameLogAllHidden" xml:space="preserve">
-    <value>イベントはありますが、フィルターと設定ですべて隠れています。</value>
+    <value>イベントはありますが、フィルターと設定ですべて隠れています</value>
   </data>
   <data name="GroupRepeated" xml:space="preserve">
     <value>繰り返しのメッセージをまとめる</value>
@@ -3403,7 +3400,7 @@
     <value>プレビュー</value>
   </data>
   <data name="AppearanceMapHint" xml:space="preserve">
-    <value>セキュリティ、スタンディング、主権などの色は、どのテーマでも変わりません。</value>
+    <value>セキュリティ、スタンディング、主権などの色は、どのテーマでも変わりません</value>
   </data>
   <data name="NodeBrightness" xml:space="preserve">
     <value>星系の明るさ: {0}</value>
@@ -3412,7 +3409,7 @@
     <value>接続線の明るさ: {0}</value>
   </data>
   <data name="BrightnessHint" xml:space="preserve">
-    <value>ルート、ブリッジ、選択した星系は常に元の明るさで表示されます。</value>
+    <value>ルート、ブリッジ、選択した星系は常に元の明るさで表示されます</value>
   </data>
   <data name="DensitySection" xml:space="preserve">
     <value>表示密度</value>
@@ -3502,10 +3499,10 @@
     <value>クローン、インプラント、ホームステーションを表示</value>
   </data>
   <data name="ClonesNeedSignIn" xml:space="preserve">
-    <value>クローン、インプラント、ホームステーションを表示するには、権限を選び、もう一度サインインしてください。</value>
+    <value>クローン、インプラント、ホームステーションを表示するには、権限を選び、もう一度サインインしてください</value>
   </data>
   <data name="ClonesWaiting" xml:space="preserve">
-    <value>まだ情報がありません。</value>
+    <value>まだ情報がありません</value>
   </data>
   <data name="HomesOnMap" xml:space="preserve">
     <value>自分のキャラクターのホームステーション</value>
@@ -3514,6 +3511,6 @@
     <value>自分のキャラクターのジャンプクローン</value>
   </data>
   <data name="ClonesOnMapHint" xml:space="preserve">
-    <value>ホームステーションとクローンは、サインイン時に許可したキャラクターのものだけが表示されます。</value>
+    <value>ホームステーションとクローンは、サインイン時に許可したキャラクターのものだけが表示されます</value>
   </data>
 </root>

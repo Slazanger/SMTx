@@ -1918,8 +1918,6 @@ public static class Strings
 
     public static string ForCharacter => Get();
 
-    public static string ForCharacterHint => Get();
-
     public static string AdvancedNavigation => Get();
 
     public static string AvoidHint => Get();

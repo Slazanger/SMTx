@@ -92,7 +92,7 @@ public sealed class SwitchTests
         var told = new List<string?>();
         actions.PropertyChanged += (_, e) => told.Add(e.PropertyName);
         session.Live.Activate(FakeLogs.Other);
-        Assert.Equal(($"Add waypoint for {FakeLogs.Other}", $"Clear route of {FakeLogs.Other}"), (actions.WaypointText, actions.ClearText));
+        Assert.Equal(($"Add waypoint for {FakeLogs.Other}", $"Clear route for {FakeLogs.Other}"), (actions.WaypointText, actions.ClearText));
         Assert.Contains(nameof(actions.DestinationText), told);
 
         Assert.Equal(Strings.SetDestination, new TestApp().Panel<DetailsViewModel>("details").Actions.DestinationText);

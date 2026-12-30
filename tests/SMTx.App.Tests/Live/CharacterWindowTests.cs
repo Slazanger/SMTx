@@ -58,7 +58,7 @@ public sealed class CharacterWindowTests
         app.Live.Pin(FakeLogs.Pilot);
         app.Navigation.ShowCharacters(FakeLogs.Other);
         var page = (CharacterItem)app.Shell.Characters.Selected;
-        Assert.Equal((false, false, $"As for everybody: {Strings.RouteShortest}", $"As for everybody: {Strings.ShipCapital}, skill level 5"), (page.HasOwnWay, page.HasOwnShip, page.SharedWayText, page.SharedShipText));
+        Assert.Equal((false, false, $"Default for all: {Strings.RouteShortest}", $"Default for all: {Strings.ShipCapital}, skill level 5"), (page.HasOwnWay, page.HasOwnShip, page.SharedWayText, page.SharedShipText));
 
         // What everybody shares cannot be changed from here.
         page.Bridges = false;

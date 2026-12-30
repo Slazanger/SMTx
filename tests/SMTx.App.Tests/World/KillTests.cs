@@ -278,7 +278,7 @@ public sealed class KillTests
         panel.Appear(true);
         app.Time.Advance(3);
         Assert.Equal(2, panel.Items.Count);
-        Assert.Equal(("Running. The defender has 60%\nAbout 9 more nodes for the attackers, 6 for the defender", "Defender: Example Alliance", 0.6), (panel.Items[0].Score, panel.Items[0].Defender, panel.Items[0].Progress));
+        Assert.Equal(("Running. The defender has 60%\nAbout 9 more command nodes for the attackers, 6 for the defender", "Defender: Example Alliance", 0.6), (panel.Items[0].Score, panel.Items[0].Defender, panel.Items[0].Progress));
         Assert.Equal(("1 d 1 h", "EVE 19:30"), (panel.Items[1].Countdown, panel.Items[1].Time));
         Assert.Contains("Starts in 1 d 1 h, at 19:30 (EVE time)", panel.Items[1].Summary, StringComparison.Ordinal);
 

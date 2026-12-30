@@ -193,7 +193,7 @@ public sealed class SignInTests
             details.Appear(true);
             app.Time.Advance(4);
             Assert.Equal(Pilot, app.Live.Active);
-            Assert.Equal(($"{Pilot} is not signed in, so their standings are not known", null), (map.Problem, map.Whose));
+            Assert.Equal(($"{Pilot} is not signed in, so their standings are unknown", null), (map.Problem, map.Whose));
             Assert.Empty(map.Navigator.Lens.Ground);
             Assert.Equal($"{Other}: Excellent (+10)", details.News.Single(fact => fact.Label == Strings.GroundStandings).Value);
         }
@@ -476,7 +476,7 @@ public sealed class SignInTests
         var item = app.Characters[0];
         Assert.Equal((true, Strings.SignInAgain), (item.IsLost, item.SignInText));
         var source = app.Shell.Sources.Items.Single(source => source.Text.StartsWith(Strings.SourceSignIn, StringComparison.Ordinal));
-        Assert.Contains($"{Pilot} has to sign in again", source.Hint, StringComparison.Ordinal);
+        Assert.Contains($"{Pilot} needs to sign in again", source.Hint, StringComparison.Ordinal);
         Assert.True(source.IsTrouble);
         Assert.Contains(Pilot, Assert.IsType<CharacterSourceItem>(source).Affected.Select(who => who.Name));
         int asked = _web.Count("/token");

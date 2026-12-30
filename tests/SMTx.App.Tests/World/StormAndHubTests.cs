@@ -54,7 +54,7 @@ public sealed class StormAndHubTests : IDisposable
         Assert.Equal((FakeNewEden.Claimed, "2", "Cynosural Suppression +1", null), (value.System, value.Text, value.Extra, map.Problem));
 
         var panel = app.Panel<HubsViewModel>("hubs");
-        Assert.Equal(("Upgrades of 1 systems were taken over", "1DQ1-A", "Delve"), (panel.News, Assert.Single(panel.Items).Title, panel.Items[0].Side));
+        Assert.Equal(("Upgrades taken over, systems: 1", "1DQ1-A", "Delve"), (panel.News, Assert.Single(panel.Items).Title, panel.Items[0].Side));
         app.Navigation.Select(FakeNewEden.Claimed);
         Assert.Contains(app.Panel<DetailsViewModel>("details").News, fact => fact.Label == Strings.LensUpgrades && fact.Value.EndsWith("Cynosural Navigation (offline)", StringComparison.Ordinal));
         Assert.StartsWith("1\tCynosural Suppression\tOnline", panel.Text, StringComparison.Ordinal);

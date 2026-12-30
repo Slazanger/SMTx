@@ -18,7 +18,7 @@ public sealed class WorldTests
         var app = new TestApp(web: web);
         app.Time.Advance(1);
 
-        Assert.Equal(("23,456 players online", "EVE 18:00"), (app.Shell.Sources.Server, app.Shell.Sources.EveTime));
+        Assert.Equal(("Players online: 23,456", "EVE 18:00"), (app.Shell.Sources.Server, app.Shell.Sources.EveTime));
         Assert.Contains("11:01", app.Shell.Sources.ServerHint, StringComparison.Ordinal);
         app.Time.Advance(60);
         Assert.Equal("EVE 18:01", app.Shell.Sources.EveTime);
@@ -35,11 +35,11 @@ public sealed class WorldTests
         web.Put("/status", Status);
         var app = new TestApp(new AppSettings { World = new WorldSettings(Kills: false) }, web: web);
         app.Time.Advance(1);
-        Assert.Equal(["EVE data (ESI)", "zKillboard: off", "Wormholes (EVE-Scout): not available"], Texts());
+        Assert.Equal(["EVE data (ESI)", "zKillboard: off", "Wormholes (EVE-Scout): unavailable"], Texts());
 
         web.Put("/status", """{"error":"Down for maintenance"}""", HttpStatusCode.ServiceUnavailable);
         app.Time.Advance(60);
-        Assert.Equal("EVE data (ESI): not available", Texts()[0]);
+        Assert.Equal("EVE data (ESI): unavailable", Texts()[0]);
         Assert.Equal(Strings.ServerUnknown, app.Shell.Sources.Server);
         Assert.Contains("Down for maintenance", app.Shell.Sources.Items[0].Hint, StringComparison.Ordinal);
 

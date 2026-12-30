@@ -313,16 +313,16 @@
     <value>Límites de las constelaciones</value>
   </data>
   <data name="TrueSecurity" xml:space="preserve">
-    <value>Oscurecer la seguridad nula según su valor exacto</value>
+    <value>Mostrar TrueSec (más oscuro cuanto más cerca de -1.0)</value>
   </data>
   <data name="SimpleSecurity" xml:space="preserve">
-    <value>Solo tres colores: seguridad alta, baja y nula</value>
+    <value>Solo tres colores: Highsec, Lowsec y Nullsec</value>
   </data>
   <data name="MarkersSection" xml:space="preserve">
     <value>Marcadores de los sistemas</value>
   </data>
   <data name="MarkerStationsHint" xml:space="preserve">
-    <value>Los sistemas cuadrados tienen estaciones de PNJ; los redondos no.</value>
+    <value>Los sistemas cuadrados tienen estaciones de PNJ; los redondos no</value>
   </data>
   <data name="MarkerPoints" xml:space="preserve">
     <value>Centros comerciales, lugares de interés y portales jove</value>
@@ -367,7 +367,7 @@
     <value>Nombre</value>
   </data>
   <data name="SchemeBuiltIn" xml:space="preserve">
-    <value>Para cambiar estos colores, crea primero tu propia copia.</value>
+    <value>Para cambiar estos colores, crea primero tu propia copia</value>
   </data>
   <data name="ColourBackground" xml:space="preserve">
     <value>Fondo</value>
@@ -382,7 +382,7 @@
     <value>Nombres de regiones</value>
   </data>
   <data name="ColourExit" xml:space="preserve">
-    <value>Salidas a otras regiones</value>
+    <value>Textos en los portales regionales</value>
   </data>
   <data name="ColourGate" xml:space="preserve">
     <value>Portales</value>
@@ -391,7 +391,7 @@
     <value>Portales entre constelaciones</value>
   </data>
   <data name="ColourRegionGate" xml:space="preserve">
-    <value>Portales entre regiones</value>
+    <value>Portales regionales</value>
   </data>
   <data name="ColourConstellationBorder" xml:space="preserve">
     <value>Límites de las constelaciones</value>
@@ -466,7 +466,7 @@
     <value>Reglas predeterminadas</value>
   </data>
   <data name="ResetRulesHint" xml:space="preserve">
-    <value>Sustituye todas las reglas por las de una instalación nueva.</value>
+    <value>Sustituye todas las reglas por las de una instalación nueva</value>
   </data>
   <data name="RuleDetails" xml:space="preserve">
     <value>Más</value>
@@ -556,13 +556,13 @@
     <value>Mostrar combate</value>
   </data>
   <data name="GameLogEmpty" xml:space="preserve">
-    <value>Aún no hay nada en los registros del juego.</value>
+    <value>Aún no hay nada en los registros del juego</value>
   </data>
   <data name="ClearList" xml:space="preserve">
     <value>Vaciar lista</value>
   </data>
   <data name="ClearIntelHint" xml:space="preserve">
-    <value>Quita todos los reportes de esta lista y del mapa.</value>
+    <value>Quita todos los reportes de esta lista y del mapa</value>
   </data>
   <data name="HideQuiet" xml:space="preserve">
     <value>Ocultar preguntas y «despejado»</value>
@@ -586,7 +586,7 @@
     <value>Sin sistema conocido</value>
   </data>
   <data name="IntelAllHidden" xml:space="preserve">
-    <value>Hay reportes, pero los filtros de arriba los ocultan todos.</value>
+    <value>Hay reportes, pero los filtros de arriba los ocultan todos</value>
   </data>
   <data name="IntelNothingYet" xml:space="preserve">
     <value>Se están leyendo los registros. Nadie ha reportado nada en la última hora.</value>
@@ -655,7 +655,7 @@
     <value>Registros y canales de EVE</value>
   </data>
   <data name="SetupInvitation" xml:space="preserve">
-    <value>SMTx lee los registros de chat y de juego de EVE para mostrar intel y tus personajes.</value>
+    <value>SMTx lee los registros de chat y de juego de EVE para mostrar intel y tus personajes</value>
   </data>
   <data name="SetupOpen" xml:space="preserve">
     <value>Elegir canales</value>
@@ -688,7 +688,7 @@
     <value>Canales de intel</value>
   </data>
   <data name="ChannelTexts" xml:space="preserve">
-    <value>Leer los canales con uno de estos textos en el nombre, uno por línea.</value>
+    <value>Leer los canales con uno de estos textos en el nombre, uno por línea</value>
   </data>
   <data name="RecentChannels" xml:space="preserve">
     <value>Canales con registros</value>
@@ -703,7 +703,7 @@
     <value>Prueba</value>
   </data>
   <data name="TestWaiting" xml:space="preserve">
-    <value>Esperando un mensaje en uno de estos canales.</value>
+    <value>Esperando un mensaje en uno de estos canales</value>
   </data>
   <data name="TestHeard" xml:space="preserve">
     <value>Funciona. Último mensaje en {0}, {1}: {2} &gt; {3}</value>
@@ -712,10 +712,10 @@
     <value>Palabras en los mensajes</value>
   </data>
   <data name="ClearWords" xml:space="preserve">
-    <value>Palabras que indican que un sistema está despejado, una por línea.</value>
+    <value>Palabras que indican que un sistema está despejado, una por línea</value>
   </data>
   <data name="IgnoredTexts" xml:space="preserve">
-    <value>Omitir mensajes con uno de estos textos, uno por línea.</value>
+    <value>Omitir mensajes con uno de estos textos, uno por línea</value>
   </data>
   <data name="OldLogs" xml:space="preserve">
     <value>Archivos de registro antiguos</value>
@@ -730,7 +730,7 @@
     <value>Buscar registros antiguos</value>
   </data>
   <data name="OldLogsNone" xml:space="preserve">
-    <value>No hay registros tan antiguos.</value>
+    <value>No hay registros tan antiguos</value>
   </data>
   <data name="OldLogsFound" xml:space="preserve">
     <value>Archivos encontrados: {0} ({1} MB), escritos por última vez antes del {2}, en {3}. Borrarlos no se puede deshacer.</value>
@@ -787,7 +787,7 @@
     <value>{0} jugadores en línea</value>
   </data>
   <data name="ServerVip" xml:space="preserve">
-    <value>Servidor: solo puede entrar CCP</value>
+    <value>Servidor: modo VIP</value>
   </data>
   <data name="ServerUnknown" xml:space="preserve">
     <value>Servidor: sin respuesta</value>
@@ -841,7 +841,7 @@
     <value>Puerto franco de estación</value>
   </data>
   <data name="CampaignOther" xml:space="preserve">
-    <value>Lucha por una estructura</value>
+    <value>Otra estructura</value>
   </data>
   <data name="StartsIn" xml:space="preserve">
     <value>Empieza en {0}, a las {1} (hora de EVE)</value>
@@ -904,7 +904,7 @@
     <value>La reputación necesita un personaje que haya iniciado sesión</value>
   </data>
   <data name="LensNeedsHour" xml:space="preserve">
-    <value>EVE cuenta una vez por hora. El cambio se conoce tras dos recuentos</value>
+    <value>EVE cuenta una vez por hora. El cambio se conoce tras dos recuentos.</value>
   </data>
   <data name="ShipsAndPods" xml:space="preserve">
     <value>Naves perdidas: {0}, cápsulas: {1}</value>
@@ -937,7 +937,7 @@
     <value>La lectura de bajas está desactivada</value>
   </data>
   <data name="KillsNothingYet" xml:space="preserve">
-    <value>Aún no hay bajas. Llegan según ocurren</value>
+    <value>Aún no hay bajas. Llegan según ocurren.</value>
   </data>
   <data name="KillsAllHidden" xml:space="preserve">
     <value>Hay bajas, pero ninguna en el lugar elegido en las opciones</value>
@@ -970,7 +970,7 @@
     <value>Minutos que cuenta una baja</value>
   </data>
   <data name="NoCampaigns" xml:space="preserve">
-    <value>Ahora no hay luchas por la soberanía</value>
+    <value>No hay campañas de soberanía activas</value>
   </data>
   <data name="Defender" xml:space="preserve">
     <value>Defensor: {0}</value>
@@ -1027,7 +1027,7 @@
     <value>Saltos</value>
   </data>
   <data name="LensSovereignty" xml:space="preserve">
-    <value>Soberanía (ADM)</value>
+    <value>ADM</value>
   </data>
   <data name="LensWar" xml:space="preserve">
     <value>Guerra de facciones</value>
@@ -1039,7 +1039,7 @@
     <value>El estado de seguridad</value>
   </data>
   <data name="LensIntelHint" xml:space="preserve">
-    <value>Naves y cápsulas perdidas hace poco. Los sistemas sin bajas están en gris</value>
+    <value>Naves y cápsulas perdidas hace poco. Los sistemas sin bajas están en gris.</value>
   </data>
   <data name="LensRattingHint" xml:space="preserve">
     <value>Piratas y otros PNJ abatidos en la última hora contada por EVE</value>
@@ -1048,7 +1048,7 @@
     <value>Naves por las puertas en la última hora contada por EVE</value>
   </data>
   <data name="LensSovereigntyHint" xml:space="preserve">
-    <value>Lo defendido que está un sistema, de 1 (verde, fácil de atacar) a 6 (rojo)</value>
+    <value>ADM de cada sistema, de 1 (verde, fácil de atacar) a 6 (rojo)</value>
   </data>
   <data name="LensWarHint" xml:space="preserve">
     <value>Lo disputado que está un sistema, en porcentaje, con el color de quien lo ocupa</value>
@@ -1081,22 +1081,22 @@
     <value>Nada detrás de los sistemas</value>
   </data>
   <data name="GroundOwnerHint" xml:space="preserve">
-    <value>Un color por propietario: en las alianzas, el principal del logotipo. La lista del mapa tiene los nombres</value>
+    <value>Un color por propietario: en las alianzas, el principal del logotipo. La lista del mapa tiene los nombres.</value>
   </data>
   <data name="GroundStandingsHint" xml:space="preserve">
     <value>Lo que tu personaje activo opina del propietario: rojo y naranja, malo; azul, bueno; gris, neutral</value>
   </data>
   <data name="GroundTimersHint" xml:space="preserve">
-    <value>Rojo se puede atacar ahora, naranja en media hora. Morado es un combate en curso o a punto de empezar, morado pálido uno que empieza más tarde</value>
+    <value>Rojo es vulnerable ahora, naranja en 30 minutos. Morado es una campaña de soberanía en curso o a punto de empezar, morado pálido una que empieza más tarde.</value>
   </data>
   <data name="GroundIncursionsHint" xml:space="preserve">
-    <value>Constelaciones con una incursión. El sistema base resalta más</value>
+    <value>Constelaciones con una incursión. El sistema base resalta más.</value>
   </data>
   <data name="GroundNpcChangeHint" xml:space="preserve">
-    <value>Azul si hay más que una hora antes, naranja si hay menos. Cuanto más intenso, mayor el cambio</value>
+    <value>Azul si hay más que una hora antes, naranja si hay menos. Cuanto más intenso, mayor el cambio.</value>
   </data>
   <data name="GroundOccupierHint" xml:space="preserve">
-    <value>Quién ocupa cada sistema en la guerra de facciones. La primera línea resalta más</value>
+    <value>Quién ocupa cada sistema en la guerra de facciones. La primera línea resalta más.</value>
   </data>
   <data name="JumpsCount" xml:space="preserve">
     <value>Saltos: {0}</value>
@@ -1120,7 +1120,7 @@
     <value>Vulnerable</value>
   </data>
   <data name="Campaign" xml:space="preserve">
-    <value>Lucha por la soberanía</value>
+    <value>Campaña de soberanía</value>
   </data>
   <data name="CorruptionAndSuppression" xml:space="preserve">
     <value>Corrupción {0} (fase {1}), supresión {2} (fase {3})</value>
@@ -1159,7 +1159,7 @@
     <value>Inicio de sesión en EVE</value>
   </data>
   <data name="SignInAbout" xml:space="preserve">
-    <value>Así la aplicación sabe dónde está un personaje y si está conectado, incluso sin archivos de registro. Inicias sesión en la página de EVE: esta aplicación nunca ve tu contraseña y solo puede leer.</value>
+    <value>Al iniciar sesión hay más funciones: fijar rutas, buscar puentes de salto, información de flota y clones, y algunos datos sin conexión</value>
   </data>
   <data name="SignInContacts" xml:space="preserve">
     <value>Leer también los contactos, para las posturas en el mapa. Se aplica la próxima vez que inicies sesión.</value>
@@ -1291,10 +1291,10 @@
     <value>Sistemas: {0}</value>
   </data>
   <data name="FightsInRegion" xml:space="preserve">
-    <value>Solo combates en la región del mapa</value>
+    <value>Solo campañas de soberanía en la región del mapa</value>
   </data>
   <data name="FightsElsewhere" xml:space="preserve">
-    <value>Hay combates, pero ninguno en esta región</value>
+    <value>Hay campañas de soberanía, pero ninguna en esta región</value>
   </data>
   <data name="LensKillsMissing" xml:space="preserve">
     <value>zKillboard no responde, así que faltan bajas recientes</value>
@@ -1399,10 +1399,10 @@
     <value>La más corta</value>
   </data>
   <data name="RouteSafest" xml:space="preserve">
-    <value>La más segura: preferir seguridad alta</value>
+    <value>La más segura: preferir Highsec</value>
   </data>
   <data name="RoutePreferLow" xml:space="preserve">
-    <value>Preferir seguridad baja y nula</value>
+    <value>Preferir Lowsec y Nullsec</value>
   </data>
   <data name="RouteAroundDanger" xml:space="preserve">
     <value>Rodear campamentos, bandas, hostiles y zonas con muchas bajas</value>
@@ -1423,7 +1423,7 @@
     <value>Fijar la ruta también en el juego</value>
   </data>
   <data name="RouteInGameHint" xml:space="preserve">
-    <value>Para esto, un personaje debe iniciar sesión y permitirlo en la ventana Personajes.</value>
+    <value>Para esto, un personaje debe iniciar sesión y permitirlo en la ventana Personajes</value>
   </data>
   <data name="RouteEverySystem" xml:space="preserve">
     <value>Fijar en el juego todos los sistemas del camino, no solo las paradas</value>
@@ -1498,7 +1498,7 @@
     <value>Muy grande (todas salvo supers/titanes)</value>
   </data>
   <data name="HoleCapital" xml:space="preserve">
-    <value>También naves capitales</value>
+    <value>Naves capitales</value>
   </data>
   <data name="HoleUnknown" xml:space="preserve">
     <value>Tamaño desconocido</value>
@@ -1801,7 +1801,7 @@
     <value>Dejar pasar los clics al juego</value>
   </data>
   <data name="OverlayKeys" xml:space="preserve">
-    <value>Mientras haya una superposición abierta, Ctrl+Alt+Mayús+T lo activa y desactiva, también desde el juego.</value>
+    <value>Mientras haya una superposición abierta, Ctrl+Alt+Mayús+T lo activa y desactiva, también desde el juego</value>
   </data>
   <data name="OverlayKeysTaken" xml:space="preserve">
     <value>Otro programa usa Ctrl+Alt+Mayús+T, así que estas teclas no funcionan aquí. Usa el panel Superposición o el menú Ver para decidir adónde van los clics.</value>
@@ -1810,7 +1810,7 @@
     <value>En este sistema no hay teclas para esto. Actívalo y desactívalo aquí o en el menú Ver.</value>
   </data>
   <data name="OverlayCannotThrough" xml:space="preserve">
-    <value>Este sistema no puede pasar los clics a través de una ventana al juego que hay detrás.</value>
+    <value>Este sistema no puede pasar los clics a través de una ventana al juego que hay detrás</value>
   </data>
   <data name="OverlayWayland" xml:space="preserve">
     <value>Este escritorio usa Wayland, que decide por sí mismo qué queda encima. Si la superposición queda detrás del juego, mantenla encima con el menú de ventana de tu escritorio.</value>
@@ -1822,7 +1822,7 @@
     <value>Los clics van al juego. Para cambiarlo: menú Ver de SMTx.</value>
   </data>
   <data name="OverlayRefused" xml:space="preserve">
-    <value>El sistema no dejó pasar los clics, así que siguen yendo a la superposición.</value>
+    <value>El sistema no dejó pasar los clics, así que siguen yendo a la superposición</value>
   </data>
   <data name="OverlayHunter" xml:space="preserve">
     <value>Cazador</value>
@@ -1837,7 +1837,7 @@
     <value>Ningún personaje activo</value>
   </data>
   <data name="OverlayWaits" xml:space="preserve">
-    <value>El mapa aparece cuando un personaje entra en EVE.</value>
+    <value>El mapa aparece cuando un personaje entra en EVE</value>
   </data>
   <data name="OverlayNoPlace" xml:space="preserve">
     <value>No se sabe dónde está este personaje, o el lugar no está en el mapa. El mapa vuelve con el próximo salto.</value>
@@ -1894,7 +1894,7 @@
     <value>En la bandeja, la aplicación sigue leyendo los registros, las alertas llegan y las superposiciones siguen abiertas. «Salir», en el menú de la bandeja o en el menú Ver, la cierra.</value>
   </data>
   <data name="NoTray" xml:space="preserve">
-    <value>Este escritorio no tiene bandeja, así que la aplicación no puede ocultarse allí.</value>
+    <value>Este escritorio no tiene bandeja, así que la aplicación no puede ocultarse allí</value>
   </data>
   <data name="TrayOpen" xml:space="preserve">
     <value>Mostrar SMTx</value>
@@ -1954,7 +1954,7 @@
     <value>Quitar todas las señales de este sistema</value>
   </data>
   <data name="SignaturesHint" xml:space="preserve">
-    <value>En el juego, abre el escáner de sondas, haz clic en la lista de resultados y pulsa Ctrl+A y luego Ctrl+C. Después pega aquí</value>
+    <value>En el juego, abre el escáner de sondas, haz clic en la lista de resultados y pulsa Ctrl+A y luego Ctrl+C. Después pega aquí.</value>
   </data>
   <data name="SignaturesElsewhere" xml:space="preserve">
     <value>{0} en {1}</value>
@@ -2116,7 +2116,7 @@
     <value>Tormentas metaliminales, más fuertes cerca del centro: azul es eléctrica, gris exótica, naranja gamma, rojo de plasma</value>
   </data>
   <data name="StormElectric" xml:space="preserve">
-    <value>Eléctrica: las naves resisten peor el daño electromagnético</value>
+    <value>Eléctrica: las naves resisten peor el daño EM</value>
   </data>
   <data name="StormExotic" xml:space="preserve">
     <value>Exótica: las naves resisten peor el daño cinético</value>
@@ -2146,7 +2146,7 @@
     <value>Cuántas mejoras del centro de soberanía están en línea</value>
   </data>
   <data name="LensNoUpgrades" xml:space="preserve">
-    <value>Aún no se conoce ninguna mejora. Añádelas en el panel de centros de soberanía</value>
+    <value>Aún no se conoce ninguna mejora. Añádelas en el panel de centros de soberanía.</value>
   </data>
   <data name="PanelHubs" xml:space="preserve">
     <value>Centros de soberanía</value>
@@ -2326,7 +2326,7 @@
     <value>Balizas cinosurales</value>
   </data>
   <data name="CampaignNodes" xml:space="preserve">
-    <value>Faltan unos {0} nodos para los atacantes, {1} para el defensor</value>
+    <value>Faltan unos {0} nodos de mando para los atacantes, {1} para el defensor</value>
   </data>
   <data name="Legend" xml:space="preserve">
     <value>Leyenda</value>
@@ -2380,13 +2380,13 @@
     <value>Versiones nuevas</value>
   </data>
   <data name="UpdateUnknown" xml:space="preserve">
-    <value>Esta es la versión {0}.</value>
+    <value>Esta es la versión {0}</value>
   </data>
   <data name="UpdateChecking" xml:space="preserve">
     <value>Buscando una versión nueva…</value>
   </data>
   <data name="UpdateNewest" xml:space="preserve">
-    <value>La versión {0} es la más reciente.</value>
+    <value>La versión {0} es la más reciente</value>
   </data>
   <data name="UpdateAvailable" xml:space="preserve">
     <value>SMTx {0} está disponible. Tienes la {1}.</value>
@@ -2398,7 +2398,7 @@
     <value>SMTx {0} se ha descargado. Tus ajustes e inicios de sesión se conservan.</value>
   </data>
   <data name="UpdateWaiting" xml:space="preserve">
-    <value>SMTx {0} se instalará cuando salgas de la aplicación.</value>
+    <value>SMTx {0} se instalará cuando salgas de la aplicación</value>
   </data>
   <data name="UpdateFailed" xml:space="preserve">
     <value>No ha funcionado: {0}</value>
@@ -2452,7 +2452,7 @@
     <value>Solo los pilotos de la alianza que controla un sistema pueden usar su puente de salto. Las rutas lo tienen en cuenta para cada uno de tus personajes.</value>
   </data>
   <data name="RouteBridgesRefused" xml:space="preserve">
-    <value>{0} no puede usar {1} de los {2} puentes de salto, porque su alianza no controla los sistemas (excluidos de la ruta).</value>
+    <value>{0} no puede usar {1} de los {2} puentes de salto, porque su alianza no controla los sistemas (excluidos de la ruta)</value>
   </data>
   <data name="Pinned" xml:space="preserve">
     <value>fijado</value>
@@ -2461,10 +2461,10 @@
     <value>Seguir con {0}, sea cual sea la ventana de EVE que use y también tras reiniciar</value>
   </data>
   <data name="PinnedHint" xml:space="preserve">
-    <value>{0} está fijado y sigue activo.</value>
+    <value>{0} está fijado y sigue activo</value>
   </data>
   <data name="SwitchHint" xml:space="preserve">
-    <value>Elige quién está activo.</value>
+    <value>Elige quién está activo</value>
   </data>
   <data name="NoCharacter" xml:space="preserve">
     <value>Sin personaje</value>
@@ -2515,10 +2515,10 @@
     <value>Opciones de ruta propias para {0}</value>
   </data>
   <data name="OwnWayOnly" xml:space="preserve">
-    <value>Solo cuenta para {0}, con opciones de ruta propias.</value>
+    <value>Solo cuenta para {0}, con opciones de ruta propias</value>
   </data>
   <data name="OwnWayRest" xml:space="preserve">
-    <value>Lo que sigue y lo que se evita cuenta para todos los personajes.</value>
+    <value>Lo que sigue y lo que se evita cuenta para todos los personajes</value>
   </data>
   <data name="Unpin" xml:space="preserve">
     <value>Dejar de fijar el personaje activo</value>
@@ -2542,7 +2542,7 @@
     <value>Solo problemas</value>
   </data>
   <data name="AppLogEmpty" xml:space="preserve">
-    <value>Nada que mostrar.</value>
+    <value>Nada que mostrar</value>
   </data>
   <data name="AppLogCopy" xml:space="preserve">
     <value>Copiar para un informe</value>
@@ -2605,7 +2605,7 @@
     <value>Espacio de trabajo</value>
   </data>
   <data name="WorkspaceHint" xml:space="preserve">
-    <value>Elige paneles y capas del mapa para lo que estás haciendo. Si cambias algo, lo que ves pasa a ser tu espacio personalizado</value>
+    <value>Elige paneles y capas del mapa para lo que estás haciendo. Si cambias algo, lo que ves pasa a ser tu espacio personalizado.</value>
   </data>
   <data name="WorkspaceExplore" xml:space="preserve">
     <value>Explorar</value>
@@ -2653,7 +2653,7 @@
     <value>Volver al original</value>
   </data>
   <data name="WorkspaceChanged" xml:space="preserve">
-    <value>Has cambiado este espacio de trabajo.</value>
+    <value>Has cambiado este espacio de trabajo</value>
   </data>
   <data name="WorkspaceArrange" xml:space="preserve">
     <value>Para colocarlos, muévelos en la pantalla. Después elige aquí este espacio de trabajo y pulsa «{0}».</value>
@@ -2770,7 +2770,7 @@
     <value>En las próximas {0} h</value>
   </data>
   <data name="TimersAllHidden" xml:space="preserve">
-    <value>Hay combates, pero los filtros los ocultan</value>
+    <value>Hay campañas de soberanía, pero los filtros las ocultan</value>
   </data>
   <data name="ClearFilters" xml:space="preserve">
     <value>Quitar filtros</value>
@@ -2877,14 +2877,11 @@
   <data name="ForCharacter" xml:space="preserve">
     <value>Para el personaje</value>
   </data>
-  <data name="ForCharacterHint" xml:space="preserve">
-    <value>Es el personaje activo de toda la aplicación</value>
-  </data>
   <data name="AdvancedNavigation" xml:space="preserve">
     <value>Navegación avanzada</value>
   </data>
   <data name="AvoidHint" xml:space="preserve">
-    <value>Lo que evitas cuenta para las rutas de todos los personajes hasta que dejes de evitarlo</value>
+    <value>La lista de sistemas evitados es común a todos los personajes</value>
   </data>
   <data name="SeveralCharacters" xml:space="preserve">
     <value>Varios personajes</value>
@@ -3250,7 +3247,7 @@
     <value>Buscar sucesos</value>
   </data>
   <data name="GameLogAllHidden" xml:space="preserve">
-    <value>Hay sucesos, pero los filtros y las opciones los ocultan todos.</value>
+    <value>Hay sucesos, pero los filtros y las opciones los ocultan todos</value>
   </data>
   <data name="GroupRepeated" xml:space="preserve">
     <value>Agrupar mensajes repetidos</value>
@@ -3403,7 +3400,7 @@
     <value>Vista previa</value>
   </data>
   <data name="AppearanceMapHint" xml:space="preserve">
-    <value>La seguridad, las posiciones, la soberanía y otros datos conservan sus colores en todos los temas.</value>
+    <value>La seguridad, las posiciones, la soberanía y otros datos conservan sus colores en todos los temas</value>
   </data>
   <data name="NodeBrightness" xml:space="preserve">
     <value>Brillo de los sistemas: {0}</value>
@@ -3412,7 +3409,7 @@
     <value>Brillo de las conexiones: {0}</value>
   </data>
   <data name="BrightnessHint" xml:space="preserve">
-    <value>Las rutas, los puentes y los sistemas seleccionados mantienen siempre toda su intensidad.</value>
+    <value>Las rutas, los puentes y los sistemas seleccionados mantienen siempre toda su intensidad</value>
   </data>
   <data name="DensitySection" xml:space="preserve">
     <value>Densidad</value>
@@ -3502,10 +3499,10 @@
     <value>Mostrar los clones, los implantes y la estación base</value>
   </data>
   <data name="ClonesNeedSignIn" xml:space="preserve">
-    <value>Para ver los clones, los implantes y la estación base, elige su permiso y vuelve a iniciar sesión.</value>
+    <value>Para ver los clones, los implantes y la estación base, elige su permiso y vuelve a iniciar sesión</value>
   </data>
   <data name="ClonesWaiting" xml:space="preserve">
-    <value>Aún no se sabe nada.</value>
+    <value>Aún no se sabe nada</value>
   </data>
   <data name="HomesOnMap" xml:space="preserve">
     <value>Estaciones base de mis personajes</value>
@@ -3514,6 +3511,6 @@
     <value>Clones de salto de mis personajes</value>
   </data>
   <data name="ClonesOnMapHint" xml:space="preserve">
-    <value>Las estaciones base y los clones solo se conocen para los personajes que lo permitieron al iniciar sesión.</value>
+    <value>Las estaciones base y los clones solo se conocen para los personajes que lo permitieron al iniciar sesión</value>
   </data>
 </root>

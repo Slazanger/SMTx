@@ -73,7 +73,7 @@ public sealed class DetailsPanelTests
         app.Navigation.Select(FakeNewEden.Claimed);
         _ = panel.Owner; // asks for the name
         app.Time.Advance(2);
-        Assert.Equal("Owner: Example Alliance", panel.Owner);
+        Assert.Equal("Sov owner: Example Alliance", panel.Owner);
         app.Navigation.Select(app.Maps.Data.Systems.First(system => app.Maps.Data[system.Region].Faction is null).Id);
         Assert.Equal(Strings.FactionNone, Value(panel.Summary, Strings.Faction));
     }

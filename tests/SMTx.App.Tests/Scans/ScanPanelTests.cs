@@ -43,7 +43,7 @@ public sealed class ScanPanelTests : IDisposable
 
         app.Navigation.Select(FakeNewEden.Tama);
         Paste(app, Two);
-        Assert.Equal(("Tama", "2 signatures pasted, 2 new"), (panel.Title, panel.News));
+        Assert.Equal(("Tama", "Signatures pasted: 2, new: 2"), (panel.Title, panel.News));
         Assert.Equal([("AAA-111 · Wormhole", "Unstable Wormhole"), ("BBB-222 · Unknown", "")], panel.Items.Select(item => (item.Title, item.Text)));
 
         app.Time.Advance(600);
@@ -99,7 +99,7 @@ public sealed class ScanPanelTests : IDisposable
         var app = new TestApp();
         var panel = Show<PilotsViewModel>(app, "local");
         Paste(app, "587\tone\tRifter\t12 km\r\n587\ttwo\tRifter\t-\r\n670\tpod\tCapsule\t-\r\n14\tTama - Star\tSun G5\t3.1 AU");
-        Assert.Equal("Directional scan: 2 ships · 18:00", panel.ScanTitle);
+        Assert.Equal("Directional scan, ships: 2 · 18:00", panel.ScanTitle);
         Assert.Equal(("2 × Frigate", "2 Rifter", "1 on grid"), (Assert.Single(panel.Ships).Title, panel.Ships[0].Text, panel.Ships[0].Side));
         Assert.Equal("Also there: 1 Capsule · 1 Sun G5", panel.Others);
     }
@@ -111,7 +111,7 @@ public sealed class ScanPanelTests : IDisposable
         var panel = Show<PilotsViewModel>(app, "local");
         Paste(app, Local);
         app.Time.Advance(2);
-        Assert.Equal(("4 pilots · 18:00", "EVE does not know these names: Nobody Known"), (panel.PilotsTitle, panel.Unknown));
+        Assert.Equal(("Pilots: 4 · 18:00", "EVE does not know these names: Nobody Known"), (panel.PilotsTitle, panel.Unknown));
         Assert.Equal([("2 × Example Alliance", "2 Example Corporation"), ("1 × Other Alliance", "1 unknown")], panel.Groups.Select(group => (group.Title, group.Text)));
         Assert.Equal(["Example Pilot", "Other Pilot", "Third Pilot"], panel.Pilots.Select(pilot => pilot.Name));
         Assert.Equal((0, "Get zKillboard data (3)"), (_web.Count("zkillboard.com/api"), panel.LookUpText));
@@ -125,8 +125,8 @@ public sealed class ScanPanelTests : IDisposable
         panel.Pilots[0].Toggle.Execute(null);
         var details = panel.Pilots[0].Details!;
         Assert.Contains("Usually flies: Rifter", details.Text, StringComparison.Ordinal);
-        Assert.Contains("Possible Cyno/CovOps 9 losses", details.Text, StringComparison.Ordinal);
-        Assert.Contains("(EVE time) (Now)", details.Text, StringComparison.Ordinal);
+        Assert.Contains("Possible cyno or CovOps, losses: 9", details.Text, StringComparison.Ordinal);
+        Assert.Contains("(EVE time), now", details.Text, StringComparison.Ordinal);
         Assert.Equal((24, true), (details.Hours.Count, details.Hours[18].IsNow));
         details.OpenEveWho.Execute(null);
         Assert.Equal("https://evewho.com/character/90000012", app.Services.Opened!.ToString());

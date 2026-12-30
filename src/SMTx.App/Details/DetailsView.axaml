@@ -262,7 +262,6 @@
                   </ComboBox.ItemTemplate>
                 </ComboBox>
               </Grid>
-              <TextBlock Classes="muted" Text="{x:Static res:Strings.ForCharacterHint}" TextWrapping="Wrap" IsVisible="{Binding HasSeveral}" />
             </StackPanel>
             <UniformGrid Name="RouteButtons" Classes="commands">
               <Button ToolTip.Tip="{Binding Actions.DestinationText}" AutomationProperties.Name="{Binding Actions.DestinationText}" Classes="action fill" Command="{Binding Actions.SetDestinationCommand}">

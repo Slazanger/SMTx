@@ -97,13 +97,13 @@ public sealed class RouteTests
         routes.SetDestination(Dodixie, [FakeLogs.Pilot, FakeLogs.Other]);
         var (shared, other) = (routes.Find(FakeLogs.Pilot), routes.Find(FakeLogs.Other));
         Assert.Contains(shared.Steps, step => step.System == Tama);
-        Assert.Equal((true, false, $"Own route options for {FakeLogs.Pilot}", Strings.RouteOptions, null, false), (panel.CanHaveOwn, panel.HasOwn, panel.OwnText, panel.OptionsText, sizes.SizeNote, pilot.HasOwnWay));
+        Assert.Equal((true, false, $"Override route options for {FakeLogs.Pilot}", Strings.RouteOptions, null, false), (panel.CanHaveOwn, panel.HasOwn, panel.OwnText, panel.OptionsText, sizes.SizeNote, pilot.HasOwnWay));
         var changed = new List<string>();
         routes.WayChanged += who => changed.AddRange(who);
 
         panel.HasOwn = true;
         Assert.Empty(changed); // it starts as what it was
-        Assert.Equal(($"{Strings.RouteOptions} · {FakeLogs.Pilot}", $"Counts only for {FakeLogs.Pilot}, who has own route options."), (panel.OptionsText, sizes.SizeNote));
+        Assert.Equal(($"{Strings.RouteOptions} · {FakeLogs.Pilot}", $"Only for {FakeLogs.Pilot}, who has overridden the route options"), (panel.OptionsText, sizes.SizeNote));
         panel.Mode = panel.Modes.Single(mode => mode.Value == RouteMode.Safest);
         Assert.Equal([FakeLogs.Pilot], changed);
         Assert.DoesNotContain(routes.Route.Steps, step => step.System == Tama);
@@ -168,14 +168,14 @@ public sealed class RouteTests
         session.Say("Tama +15");
         var row = panel.Steps.Single(row => row.Title.EndsWith("Tama", StringComparison.Ordinal));
         Assert.Contains(Strings.DangerHostiles, row.Text, StringComparison.Ordinal);
-        Assert.StartsWith("A safer way has ", panel.OtherText, StringComparison.Ordinal);
+        Assert.StartsWith("A safer route has ", panel.OtherText, StringComparison.Ordinal);
         Assert.EndsWith("Dangerous systems on it: 0 instead of 1.", panel.OtherText, StringComparison.Ordinal);
 
         panel.TakeOtherCommand.Execute(null);
         Assert.True(panel.AroundDanger);
         Assert.DoesNotContain(app.Travel.Routes.Route.Steps, step => step.System == Tama);
         Assert.True(app.Travel.Routes.Route.Jumps > shortest);
-        Assert.StartsWith("A shorter way has ", panel.OtherText, StringComparison.Ordinal);
+        Assert.StartsWith("A shorter route has ", panel.OtherText, StringComparison.Ordinal);
 
         session.Say("Tama clear");
         Assert.Equal((shortest, null), (app.Travel.Routes.Route.Jumps, panel.OtherText));

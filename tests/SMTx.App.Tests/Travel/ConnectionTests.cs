@@ -63,7 +63,7 @@ public sealed class ConnectionTests
         app.Time.Advance(2);
         var panel = app.Panel<ConnectionsViewModel>("connections");
         Assert.Equal(["Thera » 1DQ1-A", "Thera » Tama", "Turnur » J000001"], panel.Holes.Select(row => row.Title).Order(StringComparer.Ordinal));
-        Assert.Equal("Signature in Thera: AAA-100, on the other side: BBB-200\nMedium (Battlecruisers) · closes within 11 h 59 min", panel.Holes.Single(row => row.Title == "Thera » Tama").Text);
+        Assert.Equal("Signature in Thera: AAA-100, on the other side: BBB-200\nMedium (battlecruisers) · closes within 11 h 59 min", panel.Holes.Single(row => row.Title == "Thera » Tama").Text);
         Assert.Contains(Strings.HoleUnknown, panel.Holes.Single(row => row.Title == "Turnur » J000001").Text, StringComparison.Ordinal);
         Assert.Equal([new(Delve, GatewayKind.Thera), new(Tama, GatewayKind.Thera)], app.Maps.Map("map").Travel.Gateways.OrderByDescending(mark => mark.System.Value));
 

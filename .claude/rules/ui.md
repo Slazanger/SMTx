@@ -18,7 +18,7 @@ Most Avalonia examples online are for version 11. When unsure, check the
 - One view model per panel. `SMTx_old` put sign-in, camera, characters and tabs into one 1,100-line class.
 - Services raise changes on any thread; view models marshal to the UI thread. Batch bursts (intel, kills).
 - Every string the user sees comes from resources, in every language of `AppLanguage`: add it to `Strings.resx` and to each `Strings.<code>.resx`. A test fails
-  if one is missing. Use CCP's own words for game terms where the export has them.
+  if one is missing. Its words follow `eve-terms.md`, `language.md` and `glossary.md`.
 - German and Russian texts are long, and text goes up to twice its size: let it wrap.
 - `Strings` are read when a view is made. A language change makes a new `ShellViewModel`, so nothing in it may outlive it: a
   panel that listens to `Navigation`, `MapWorkspace` or `SettingsService` stops doing so through `OnDispose`.

@@ -107,7 +107,7 @@ public sealed class BookmarkTests
     {
         var app = new TestApp(web: _web);
         app.Shell.Find.OpenCommand.Execute(null);
-        app.Shell.Find.Text = "sovereignty (adm)";
+        app.Shell.Find.Text = "adm";
         app.Shell.Find.Run();
         Assert.Equal(LensKind.Sovereignty, app.Panel<SMTx.App.Maps.MapViewModel>("map").Lens.Value);
     }

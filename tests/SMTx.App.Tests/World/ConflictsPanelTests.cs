@@ -56,7 +56,7 @@ public sealed class ConflictsPanelTests
         Assert.All(panel.Summaries, summary => Assert.Equal(("–", Strings.LensWaiting), (summary.Count, summary.Text)));
         app.Time.Advance(3);
         Assert.Equal(
-            [("1", "Mobilising: 1"), ("1", app.Maps.Name(new FactionId(500011))), ("3", "Electric: 2 · Gamma: 1"), ("1", "Frontline: 0 · Contested: 1")],
+            [("1", "Mobilising: 1"), ("1", app.Maps.Name(new FactionId(500011))), ("3", "Electrical: 2 · Gamma: 1"), ("1", "Frontline: 0 · Contested: 1")],
             panel.Summaries.Select(summary => (summary.Count, summary.Text)));
         panel.OpenCommand.Execute(panel.Summaries[1].Tab);
         Assert.True(panel.IsInsurgencies);
