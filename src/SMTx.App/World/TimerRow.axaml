@@ -22,7 +22,7 @@
         <StackPanel Classes="what" Spacing="2">
           <TextBlock FontWeight="SemiBold" Text="{Binding System}" TextWrapping="Wrap" />
           <TextBlock Classes="secondary small" Text="{Binding Place}" TextWrapping="Wrap" />
-          <TextBlock Classes="secondary small" Text="{Binding Defender}" TextWrapping="Wrap" />
+          <TextBlock Classes="secondary small" Text="{Binding Defender}" world:StandingLook.Mark="{Binding Facts.Mark}" TextWrapping="Wrap" />
           <ProgressBar Classes="share" world:TimerLook.Urgency="{Binding Urgency}" Margin="0,2" Maximum="1" Value="{Binding Progress, Mode=OneWay}" IsVisible="{Binding HasProgress}" AutomationProperties.Name="{Binding Score}" />
           <Panel IsVisible="{Binding !#Root.IsBrief}">
             <TextBlock Classes="muted" Text="{Binding Score}" TextWrapping="Wrap" IsVisible="{Binding HasProgress}" />

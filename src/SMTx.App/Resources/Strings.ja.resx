@@ -3327,6 +3327,12 @@
   <data name="StrongFocus" xml:space="preserve">
     <value>キーボードで選択中の項目を太い枠で囲む</value>
   </data>
+  <data name="ColourAlliances" xml:space="preserve">
+    <value>アライアンスのテキストをスタンディングに応じて色分けする</value>
+  </data>
+  <data name="NpcOwner" xml:space="preserve">
+    <value>{0} [NPC]</value>
+  </data>
   <data name="SchemeFollows" xml:space="preserve">
     <value>アプリに合わせる</value>
   </data>

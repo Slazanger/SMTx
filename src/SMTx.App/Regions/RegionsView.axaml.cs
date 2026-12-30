@@ -14,6 +14,7 @@ using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SMTx.App.Events;
 using SMTx.App.Panels;
+using SMTx.App.World;
 
 namespace SMTx.App.Regions;
 
@@ -247,7 +248,9 @@ public sealed partial class RegionsView : EventPanelView
         var value = Small(CompiledBinding.Create((RegionItem i) => i.Value, item));
         value.Margin = new Thickness(6, 0, 0, 0);
         DockPanel.SetDock(value, Avalonia.Controls.Dock.Right);
-        var second = new DockPanel { Children = { empire, value, Small(CompiledBinding.Create((RegionItem i) => i.Detail, item)) } };
+        var detail = Small(CompiledBinding.Create((RegionItem i) => i.Detail, item));
+        detail.Bind(StandingLook.MarkProperty, CompiledBinding.Create((RegionItem i) => i.Mark, item));
+        var second = new DockPanel { Children = { empire, value, detail } };
         // Without it, the name has the box for itself.
         second.Bind(IsVisibleProperty, CompiledBinding.Create((RegionItem i) => i.Detail, item, converter: Avalonia.Data.Converters.ObjectConverters.IsNotNull));
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { name, second } };

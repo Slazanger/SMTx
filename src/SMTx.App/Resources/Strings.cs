@@ -2229,6 +2229,10 @@ public static class Strings
 
     public static string StrongFocus => Get();
 
+    public static string ColourAlliances => Get();
+
+    public static string NpcOwner => Get();
+
     public static string SchemeFollows => Get();
 
     public static string TabClones => Get();

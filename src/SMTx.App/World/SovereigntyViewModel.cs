@@ -338,7 +338,7 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
     public partial IReadOnlyList<Choice<CampaignKind?>> Structures { get; private set; } = [];
 
     [ObservableProperty]
-    public partial IReadOnlyList<Choice<AllianceId?>> Defenders { get; private set; } = [];
+    public partial IReadOnlyList<DefenderChoice> Defenders { get; private set; } = [];
 
     public IReadOnlyList<Choice<int?>> Times { get; }
 
@@ -369,7 +369,7 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
         }
     }
 
-    public Choice<AllianceId?> Defender
+    public DefenderChoice Defender
     {
         get => Defenders.FirstOrDefault(choice => choice.Value == _onlyDefender) ?? Defenders[0];
         set
@@ -502,7 +502,7 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
 
     private TimerFacts FactsOf(Campaign campaign) => new(
         campaign, _maps.Name(campaign.System), WorldText.Of(campaign.Kind), RegionOf(campaign) is { } region ? NameOf(region) : "",
-        campaign.Defender is { } alliance ? _world.NameOf(alliance) ?? Strings.UnknownName : Strings.UnknownName);
+        _world.NameOf(campaign.Defender) ?? Strings.UnknownName, NameMark.Of(_situation, campaign.Defender, _world.NameOf(campaign.Defender)));
 
     private RegionId? RegionOf(Campaign campaign) => _maps.Data.Find(campaign.System)?.Region;
 
@@ -520,7 +520,8 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
         var structures = Keep(Structures,
             [new(null, Strings.AnyStructure), .. Sorted(fights.Select(fight => (CampaignKind?)fight.Kind).Append(_onlyStructure).OfType<CampaignKind>().Distinct().Select(kind => new Choice<CampaignKind?>(kind, WorldText.Of(kind))))]);
         var defenders = Keep(Defenders,
-            [new(null, Strings.AnyDefender), .. Sorted(fights.Select(fight => fight.Defender).Append(_onlyDefender).OfType<AllianceId>().Distinct().Select(alliance => new Choice<AllianceId?>(alliance, _world.NameOf(alliance) ?? Strings.UnknownName)))]);
+            [new(null, Strings.AnyDefender), .. Sorted(fights.Select(fight => fight.Defender).Append(_onlyDefender).OfType<AllianceId>().Distinct().Select(alliance => new Choice<AllianceId?>(alliance, _world.NameOf(alliance) ?? Strings.UnknownName)))
+                .Select(choice => new DefenderChoice(choice.Value, choice.Name, NameMark.Of(_situation, choice.Value, choice.Name)))]);
         bool isSame = regions == Regions && structures == Structures && defenders == Defenders;
         (Regions, Structures, Defenders) = (regions, structures, defenders);
         if (!isSame)
@@ -662,7 +663,7 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
     /// <summary>Makes sure that the map shows it, or ends it if it does so already.</summary>
     private void ToggleHighlight(long owner)
     {
-        if (_selected == owner && _maps.PickedOwner is null && _maps.LookOf(_maps.Active).Ground == GroundKind.Owner)
+        if (_selected == owner && _maps.PickedOwner is null && _maps.LookOf(_maps.Active).ShowsOwners)
         {
             Select(null);
             return;

@@ -6,6 +6,7 @@
              xmlns:chars="using:SMTx.App.Characters"
              xmlns:app="using:SMTx.App"
              xmlns:panels="using:SMTx.App.Panels"
+             xmlns:world="using:SMTx.App.World"
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.Regions.RegionsView"
              x:DataType="regions:RegionsViewModel">
@@ -22,7 +23,7 @@
             <DataTemplate x:DataType="details:Fact">
               <WrapPanel ItemSpacing="8">
                 <TextBlock Classes="secondary small" MinWidth="110" Text="{Binding Label}" TextWrapping="Wrap" />
-                <TextBlock Classes="small" Text="{Binding Value}" TextWrapping="Wrap" />
+                <TextBlock Classes="small" Text="{Binding Value}" world:StandingLook.Mark="{Binding Mark}" ToolTip.Tip="{Binding Mark.Text}" TextWrapping="Wrap" />
               </WrapPanel>
             </DataTemplate>
           </ItemsControl.ItemTemplate>

@@ -2,13 +2,17 @@ using System.Collections.Immutable;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
+using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
+using SMTx.App.World;
 using SMTx.Core.Intel;
+using SMTx.Core.Organisations;
 
 namespace SMTx.App.Intel;
 
 /// <summary>Part of a message, to be shown in its own way.</summary>
-public sealed record IntelWord(string Text, IntelPartKind Kind, bool IsGuess);
+/// <param name="Level">The standing towards the alliance that this is the name of. Neutral for anything else.</param>
+public sealed record IntelWord(string Text, IntelPartKind Kind, bool IsGuess, StandingLevel Level = StandingLevel.Neutral);
 
 /// <summary>
 /// Shows messages with what was recognised in them: systems and gates bold, ships italic, and guesses with dots below.
@@ -54,12 +58,18 @@ public sealed class IntelText : TextBlock
 
                 foreach (var word in line)
                 {
-                    inlines.Add(new Run(word.Text)
+                    var run = new Run(word.Text)
                     {
                         FontWeight = word.Kind is IntelPartKind.System or IntelPartKind.Gate or IntelPartKind.Count or IntelPartKind.Clear ? FontWeight.Bold : FontWeight.Normal,
                         FontStyle = word.Kind is IntelPartKind.Ship or IntelPartKind.ShipClass ? FontStyle.Italic : FontStyle.Normal,
                         TextDecorations = word.IsGuess && word.Kind != IntelPartKind.Text ? Guess : null,
-                    });
+                    };
+                    if (word.Level != StandingLevel.Neutral)
+                    {
+                        run[!TextElement.ForegroundProperty] = new DynamicResourceExtension(StandingLook.BrushOf(word.Level));
+                    }
+
+                    inlines.Add(run);
                 }
             }
 

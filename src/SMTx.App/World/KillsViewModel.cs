@@ -71,12 +71,14 @@ public sealed partial class KillsViewModel : KillPanelViewModel
         var near = Near(kill.System);
         string victim = WorldText.Of(kill.Victim, Maps, World) + (level == StandingLevel.Neutral ? "" : $" · {Strings.GroundStandings}: {WorldText.Of(level)}");
         string killer = Strings.Format(Strings.KilledBy, WorldText.Of(kill.FinalBlow, Maps, World), kill.Attackers);
-        return Made.Get(kill.Id, (kill, level, near, victim, killer), () =>
+        var victimMark = NameMark.Of(_situation, kill.Victim.Alliance, World.NameOf(kill.Victim.Alliance));
+        var killerMark = NameMark.Of(_situation, kill.FinalBlow?.Alliance, World.NameOf(kill.FinalBlow?.Alliance));
+        return Made.Get(kill.Id, (kill, level, near, victim, killer, victimMark, killerMark), () =>
         {
             var ship = new IntelWord(WorldText.Ship(kill, Maps, World), IntelPartKind.Ship, false);
             string worth = WorldText.Isk(kill.Value);
             var kind = EventLook.Of(kill);
-            var item = Item(kill.Id, kill.Time, kill.System, near, kind, victim, Strings.SourceKills, [[ship, Plain($" · {worth}")], [Plain(killer)]], [[ship]], worth, new AsyncRelayCommand(() => _services.OpenAsync(PageOf(kill))));
+            var item = Item(kill.Id, kill.Time, kill.System, near, kind, victim, Strings.SourceKills, [[ship, Plain($" · {worth}")], NameWords.Of(killer, killerMark)], [[ship]], worth, new AsyncRelayCommand(() => _services.OpenAsync(PageOf(kill)))) with { SenderMark = victimMark };
             return level == StandingLevel.Neutral ? item : item with { Standing = LensColours.OfStanding(level - StandingLevel.Neutral) };
         });
     }

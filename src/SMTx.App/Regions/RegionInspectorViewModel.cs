@@ -224,7 +224,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
         yield return new(Strings.ColumnSystems, RegionFacts.Say(_owners.SystemsIn(region.Id)));
         yield return new(Strings.Stations, RegionFacts.Say(_maps.Data.Systems.Where(system => system.Region == region.Id).Sum(system => system.NpcStations)));
         yield return new(Strings.Faction, region.Faction ?? Strings.FactionNone);
-        yield return new(Strings.LargestOwner, _world.Sovereignty is null ? WhyUnknown : _facts.LargestOwner(region.Id, asks: true) ?? Strings.OwnerNotKnown);
+        yield return new(Strings.LargestOwner, _world.Sovereignty is null ? WhyUnknown : _facts.LargestOwner(region.Id, asks: true) ?? Strings.OwnerNotKnown) { Mark = _facts.LargestOwnerMark(region.Id) };
         if (region.Standing is { } standing)
         {
             yield return new(WorldText.Whose(_situation) ?? Strings.GroundStandings, RegionFacts.TextOf(standing));

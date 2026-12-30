@@ -31,7 +31,7 @@ public sealed class CharacterChoices
 
 /// <summary>One of the player's characters: what is known about them, and what the player chose for them.</summary>
 public sealed partial class CharacterItem(
-    Character character, LiveData live, WorldData world, SignInService signIn, TravelService travel, OverlayService? overlays, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions,
+    Character character, LiveData live, WorldData world, Situation situation, SignInService signIn, TravelService travel, OverlayService? overlays, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions,
     CharacterChoices choices) : ObservableObject
 {
     private Character _now = character;
@@ -361,7 +361,7 @@ public sealed partial class CharacterItem(
                 facts.Add(new(Strings.OrderCorporation, world.NameOf(affiliation.Corporation.Value) ?? Strings.UnknownName));
                 if (affiliation.Alliance is { } alliance)
                 {
-                    facts.Add(new(Strings.OrderAlliance, world.NameOf(alliance) ?? Strings.UnknownName));
+                    facts.Add(new(Strings.OrderAlliance, world.NameOf(alliance) ?? Strings.UnknownName) { Mark = NameMark.Of(situation, alliance, world.NameOf(alliance)) });
                 }
             }
         }

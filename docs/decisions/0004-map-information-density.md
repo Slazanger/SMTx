@@ -24,6 +24,7 @@ the background colour around each system. Lenses are set per map panel, and play
 | Sovereignty | ADM | Owner, timers |
 | Travel | Jumps | Route, bridges, wormholes, jump range |
 | Standings (added on 2026-12-26) | What the active character thinks of the owner, as a colour without a number | Owner |
+| Sov owner (added on 2026-12-30) | The colour of the owner, without a number. The key on the map has the names | Ticker of the alliance |
 
 **2. Detail follows zoom.**
 

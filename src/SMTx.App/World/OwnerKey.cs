@@ -29,6 +29,11 @@ public sealed partial class OwnerKeyItem(long id, IRelayCommand highlight) : Obs
     [NotifyPropertyChangedFor(nameof(Summary))]
     public partial string Name { get; set; } = "";
 
+    /// <summary>Null without a standing.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Summary))]
+    public partial NameMark? Mark { get; set; }
+
     /// <summary>How many of their systems are in view.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Summary))]
@@ -38,14 +43,14 @@ public sealed partial class OwnerKeyItem(long id, IRelayCommand highlight) : Obs
     [ObservableProperty]
     public partial bool IsHighlighted { get; set; }
 
-    public string Summary => $"{Name}\n{Strings.Format(Strings.SystemCount, Count)}";
+    public string Summary => $"{Name}\n{Strings.Format(Strings.SystemCount, Count)}{(Mark is { } mark ? $"\n{mark.Text}" : "")}";
 }
 
 /// <summary>Says whose the colours on a map are: everybody who holds a system that is in view, those with the most first. Whoever stands out stays in it, so that this can be ended.</summary>
-public sealed partial class OwnerKey(MapNavigator navigator, Lenses lenses, MapWorkspace maps, WorldData world) : ObservableObject
+public sealed partial class OwnerKey(MapNavigator navigator, Lenses lenses, MapWorkspace maps, WorldData world, Situation situation) : ObservableObject
 {
     private readonly Dictionary<long, OwnerKeyItem> _made = [];
-    private (MapCamera Camera, SKSize View, MapGeometry Geometry, ImmutableArray<GroundMark> Ground)? _seen;
+    private (MapCamera Camera, SKSize View, MapGeometry Geometry, ImmutableArray<GroundMark> Ground, ImmutableArray<LensValue> Values)? _seen;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasItems))]
@@ -90,6 +95,7 @@ public sealed partial class OwnerKey(MapNavigator navigator, Lenses lenses, MapW
             item.Colour = world.ColourOf(claim);
             item.Logo = claim.Alliance is { } alliance ? world.LogoOf(alliance) : world.LogoOf(claim.Faction!.Value);
             item.Name = WorldText.Owner(claim, maps, world) ?? Strings.UnknownName;
+            item.Mark = NameMark.Of(situation, claim.Alliance, item.Name);
             item.Count = count;
             item.IsHighlighted = isHighlighted;
             items.Add(item);
@@ -106,5 +112,5 @@ public sealed partial class OwnerKey(MapNavigator navigator, Lenses lenses, MapW
     /// <summary>The map says nothing about owners, or nobody sees it.</summary>
     public void Clear() => (_seen, Items, InView) = (null, [], 0);
 
-    private (MapCamera, SKSize, MapGeometry, ImmutableArray<GroundMark>) Now => (navigator.Camera, navigator.View, navigator.Geometry, navigator.Lens.Ground);
+    private (MapCamera, SKSize, MapGeometry, ImmutableArray<GroundMark>, ImmutableArray<LensValue>) Now => (navigator.Camera, navigator.View, navigator.Geometry, navigator.Lens.Ground, navigator.Lens.Values);
 }

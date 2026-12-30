@@ -25,6 +25,9 @@ namespace SMTx.App.Details;
 /// <param name="Copy">What a button beside it copies. Null for no button.</param>
 public sealed record Fact(string Label, string Value, string? Copy = null)
 {
+    /// <summary>The standing towards an alliance in the value. Null without one.</summary>
+    public NameMark? Mark { get; init; }
+
     /// <summary>What that button says.</summary>
     public string CopyText => $"{Strings.CopyValue}: {Label}";
 }
@@ -121,7 +124,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
         {
             if (IsShown)
             {
-                Tell(nameof(News), nameof(Recent), nameof(Events), nameof(Own), nameof(Ways), nameof(Facts), nameof(Summary), nameof(Owner), nameof(Metrics), nameof(MetricsTime), nameof(NoMetrics), nameof(HasKills));
+                Tell(nameof(News), nameof(Recent), nameof(Events), nameof(Own), nameof(Ways), nameof(Facts), nameof(Summary), nameof(Owner), nameof(OwnerMark), nameof(Metrics), nameof(MetricsTime), nameof(NoMetrics), nameof(HasKills));
             }
         }
 
@@ -250,6 +253,8 @@ public sealed partial class DetailsViewModel : PanelViewModel
 
     /// <summary>Who holds the system. Null while nobody is known to.</summary>
     public string? Owner => WorldText.Owner(Claim, _maps, _world) is { } owner ? $"{Strings.GroundOwner}: {owner}" : null;
+
+    public NameMark? OwnerMark => NameMark.Of(_situation, Claim?.Alliance, _world.NameOf(Claim?.Alliance));
 
     /// <summary>What the overview says about the system. It has the same rows for every system.</summary>
     public IReadOnlyList<Fact> Summary => System is { } system ? Keep(SummaryOf(system)) : [];
@@ -482,7 +487,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
         yield return new(Strings.Security, Strings.Format(Strings.SecurityValue, system.Security.ToShortText(), system.Security.ToExactText(), WorldText.Of(system.Security.Class)));
         yield return new(Strings.Constellation, Constellation);
         yield return new(Strings.Region, Region);
-        yield return new(Strings.GroundOwner, OwnerText());
+        yield return new(Strings.GroundOwner, OwnerText()) { Mark = OwnerMark };
         yield return new(Strings.Faction, _maps.Data[system.Region].Faction is { } faction ? Text(faction) : Strings.FactionNone);
         yield return new(Strings.Radius, Strings.Format(Strings.RadiusValue, system.RadiusAu));
     }

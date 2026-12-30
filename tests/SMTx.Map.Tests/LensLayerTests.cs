@@ -1,5 +1,6 @@
 using SkiaSharp;
 using SMTx.Core.Maps;
+using SMTx.Core.Organisations;
 
 namespace SMTx.Map.Tests;
 
@@ -24,6 +25,16 @@ public sealed class LensLayerTests : IDisposable
         Assert.Equal(Colour, dots[jita].Tint);
         Assert.All(dots.Where((_, i) => i != jita), dot => Assert.Equal(ValueLayer.QuietColour(MapTheme.Dark), dot.Tint));
         Assert.Equal(3, texts.Length); // on the pill, on the card and below the name on the card
+    }
+
+    [Fact]
+    public void The_ticker_of_an_owner_has_a_colour_of_its_own()
+    {
+        var lens = Lens(new LensValue(Jita, "", Colour, "EXMPL · 18:20", new TickerMark("EXMPL", StandingLevel.Bad)));
+        using var own = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, lens, 1);
+        var (_, _, texts) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, lens, own);
+        Assert.Equal(2, texts.Length); // the ticker, and the time after it
+        Assert.Equal(texts[0].Box.Right - SpriteAtlas.Halo, texts[1].Box.Left + SpriteAtlas.Halo, 0.6);
     }
 
     [Fact]

@@ -3327,6 +3327,12 @@
   <data name="StrongFocus" xml:space="preserve">
     <value>用醒目的边框标出键盘焦点</value>
   </data>
+  <data name="ColourAlliances" xml:space="preserve">
+    <value>根据声望为联盟文字着色</value>
+  </data>
+  <data name="NpcOwner" xml:space="preserve">
+    <value>{0} [NPC]</value>
+  </data>
   <data name="SchemeFollows" xml:space="preserve">
     <value>跟随应用</value>
   </data>

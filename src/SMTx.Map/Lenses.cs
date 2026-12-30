@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using SkiaSharp;
 using SMTx.Core.Maps;
+using SMTx.Core.Organisations;
 using SMTx.Core.Universe;
 
 namespace SMTx.Map;
@@ -36,6 +37,9 @@ public enum LensKind
 
     /// <summary>What the active character thinks of the owner.</summary>
     Standings,
+
+    /// <summary>Who holds a system, in the colour of that owner.</summary>
+    Owner,
 }
 
 /// <summary>What the ground under the systems says. One at a time, and muted. Saved with each map, so never rename one.</summary>
@@ -59,15 +63,20 @@ public enum GroundKind
     Storms,
 }
 
+/// <summary>The ticker of an alliance, with the standing that gives it its colour.</summary>
+public readonly record struct TickerMark(string Text, StandingLevel Level);
+
 /// <param name="Text">Short enough for a pill: four characters. Empty for only a colour.</param>
 /// <param name="Extra">One more value, shown on the card. Null for the name of the constellation.</param>
-public readonly record struct LensValue(SystemId System, string Text, SKColor Colour, string? Extra = null);
+/// <param name="Ticker">What <paramref name="Extra"/> starts with, if it has a colour of its own.</param>
+public readonly record struct LensValue(SystemId System, string Text, SKColor Colour, string? Extra = null, TickerMark? Ticker = null);
 
 /// <param name="Colour">With its strength in the alpha.</param>
 /// <param name="IsOutlined">A bright line goes around all of these together.</param>
 public readonly record struct GroundMark(SystemId System, SKColor Colour, bool IsOutlined = false);
 
-public readonly record struct ConstellationTotal(ConstellationId Constellation, string Text);
+/// <param name="Level">The standing towards the alliance that the text names. Neutral for anything else.</param>
+public readonly record struct ConstellationTotal(ConstellationId Constellation, string Text, StandingLevel Level = StandingLevel.Neutral);
 
 /// <summary>
 /// What one map shows about its systems instead of their security. Never changes once made. Systems without a value are muted, because zero and normal are left out.
@@ -78,7 +87,7 @@ public sealed record LensView(LensKind Kind, ImmutableArray<LensValue> Values, I
 }
 
 /// <summary>
-/// The colours of lens values. Like those of security they are not part of a scheme. The number is there as well, so no colour has to be told from another. Only standings go without.
+/// The colours of lens values. Like those of security they are not part of a scheme. The number is there as well, so no colour has to be told from another. Only standings and owners go without.
 /// </summary>
 public static class LensColours
 {
@@ -111,6 +120,9 @@ public static class LensColours
         return SKColor.FromHsl((float)(turn * 360), 62 + (id % 3 * 12), 52 + (id % 5 * 3));
     }
 
+    /// <summary>The colour of an owner while another one stands out: still there, but quiet.</summary>
+    public static SKColor Quiet(SKColor owner) => MapTheme.Mix(owner, new(0xFF5A646E), 0.8f);
+
     /// <summary>One that is made up for any faction but the four empires.</summary>
     public static SKColor OfFaction(FactionId faction) => OfEmpire(faction) ?? OfOwner(faction.Value);
 
@@ -142,5 +154,16 @@ public static class LensColours
         0 => new(0xFF8A94A0),
         1 => new(0xFF4C9AFF),
         _ => new(0xFF1D3FBF),
+    };
+
+    /// <summary>The same colours in shades that can be read as text. The app has them too, in Theme/Tokens.axaml. Null for neutral, which keeps the usual colour.</summary>
+    /// <param name="isDark">What the text stands on.</param>
+    public static SKColor? OfStandingText(StandingLevel level, bool isDark) => level switch
+    {
+        StandingLevel.Terrible => new(isDark ? 0xFFFF7070 : 0xFFC01616),
+        StandingLevel.Bad => new(isDark ? 0xFFFFA04D : 0xFF9E4A00),
+        StandingLevel.Good => new(isDark ? 0xFF6EDCFF : 0xFF0A6CAD),
+        StandingLevel.Excellent => new(isDark ? 0xFF8CA8FF : 0xFF1D3FBF),
+        _ => null,
     };
 }

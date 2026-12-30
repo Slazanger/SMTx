@@ -266,20 +266,32 @@ internal sealed class ValueLayer : MapLayer
             }
             else
             {
-                texts.Add(TextSprite(own!, place, detailBox, detail, TextStyle.CardDetail, theme.SystemName, card.From, card.Until));
+                var (ticker, rest) = PartsOf(value.Value, theme);
+                if (ticker is { } mark)
+                {
+                    var tickerSize = geometry.Text.Measure(mark.Text, TextStyle.CardDetail);
+                    texts.Add(TextSprite(own!, place, detailBox with { Right = detailBox.Left + tickerSize.Width }, mark.Text, TextStyle.CardDetail, mark.Colour, card.From, card.Until));
+                    detailBox.Left = detailBox.Right - geometry.Text.Measure(rest, TextStyle.CardDetail).Width;
+                }
+
+                if (rest.Length > 0)
+                {
+                    texts.Add(TextSprite(own!, place, detailBox, rest, TextStyle.CardDetail, theme.SystemName, card.From, card.Until));
+                }
             }
         }
 
         if (own is not null)
         {
-            var totals = lens.Totals.DistinctBy(total => total.Constellation).ToDictionary(total => total.Constellation, total => total.Text);
+            var totals = lens.Totals.DistinctBy(total => total.Constellation).ToDictionary(total => total.Constellation);
             foreach (var area in geometry.ConstellationNames)
             {
-                if (totals.TryGetValue(area.Constellation!.Value, out string? text))
+                if (totals.TryGetValue(area.Constellation!.Value, out var total))
                 {
+                    string text = total.Text;
                     var size = geometry.Text.Measure(text, TextStyle.Value);
                     var box = SKRect.Create(area.Mark.Box.Right + 5, area.Mark.Box.MidY - (size.Height / 2), size.Width, size.Height);
-                    texts.Add(TextSprite(own, area.Place, box, text, TextStyle.Value, theme.SystemName, area.Mark.From, area.Mark.Until));
+                    texts.Add(TextSprite(own, area.Place, box, text, TextStyle.Value, ColourOf(total, theme), area.Mark.From, area.Mark.Until));
                 }
             }
         }
@@ -290,13 +302,23 @@ internal sealed class ValueLayer : MapLayer
     /// <summary>For systems of which a lens says nothing.</summary>
     public static SKColor QuietColour(MapTheme theme) => MapTheme.Mix(theme.Background, theme.ConstellationName, 0.4f);
 
+    /// <summary>The extra text of a value: the ticker of its owner in the colour of the standing, and everything else.</summary>
+    private static ((string Text, SKColor Colour)? Ticker, string Others) PartsOf(LensValue value, MapTheme theme) =>
+        value.Ticker is { } mark && value.Extra!.StartsWith(mark.Text, StringComparison.Ordinal) && LensColours.OfStandingText(mark.Level, IsDark(theme.CardFill)) is { } colour
+            ? ((mark.Text, colour), value.Extra[mark.Text.Length..]) : (null, value.Extra!);
+
+    private static SKColor ColourOf(ConstellationTotal total, MapTheme theme) => LensColours.OfStandingText(total.Level, IsDark(theme.Background)) ?? theme.SystemName;
+
+    private static bool IsDark(SKColor ground) => MapTheme.TextOn(ground) == SKColors.White;
+
     /// <summary>The texts of a lens, each once. Null for security.</summary>
     public static SpriteAtlas? AtlasFor(MapGeometry geometry, MapTheme theme, LensView lens, float pixelScale) => lens.Kind == LensKind.Security ? null
         : SpriteAtlas.OfTexts(geometry.Text, pixelScale,
         [
             .. lens.Values.Select(value => (value.Text, TextStyle.Value, MapTheme.TextOn(theme.Body(value.Colour)), (SKColor?)null)),
-            .. lens.Values.Where(value => value.Extra is not null).Select(value => (value.Extra!, TextStyle.CardDetail, theme.SystemName, (SKColor?)null)),
-            .. lens.Totals.Select(total => (total.Text, TextStyle.Value, theme.SystemName, (SKColor?)theme.Background)),
+            .. lens.Values.Where(value => value.Extra is not null).Select(value => PartsOf(value, theme)).SelectMany(parts => new[] { parts.Ticker, (parts.Others, theme.SystemName) })
+                .OfType<(string Text, SKColor Colour)>().Where(part => part.Text.Length > 0).Select(part => (part.Text, TextStyle.CardDetail, part.Colour, (SKColor?)null)),
+            .. lens.Totals.Select(total => (total.Text, TextStyle.Value, ColourOf(total, theme), (SKColor?)theme.Background)),
         ]);
 
     public override void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain)

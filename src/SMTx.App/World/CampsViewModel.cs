@@ -12,9 +12,16 @@ namespace SMTx.App.World;
 /// <summary>The gate camps and gangs that kills give away. They are guesses, so they are kept apart from the kills, which are known.</summary>
 public sealed partial class CampsViewModel : KillPanelViewModel
 {
+    private readonly Situation _situation;
+
     public CampsViewModel(string id, LiveData live, WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions)
-        : base(id, live, world, situation, maps, navigation, settings) =>
+        : base(id, live, world, situation, maps, navigation, settings)
+    {
+        _situation = situation;
         List = new EventRows(live, maps, navigation, actions, (settings.Current.Feed ?? new()).CampMode, mode => settings.Change(s => s with { Feed = (s.Feed ?? new()) with { CampMode = mode } }));
+        situation.StandingsChanged += Refresh;
+        OnDispose(() => situation.StandingsChanged -= Refresh);
+    }
 
     public static PanelInfo Info(LiveData live, WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions) => new(
         "camps", () => Strings.PanelCamps, Icons.Camps, id => new CampsViewModel(id, live, world, situation, maps, navigation, settings, actions));
@@ -29,6 +36,8 @@ public sealed partial class CampsViewModel : KillPanelViewModel
     public bool HasItems => Items.Count > 0;
 
     public EventRows List { get; }
+
+    protected override IDisposable? Lease() => World.Use(WorldParts.Standings);
 
     protected override void Fill(KillPicture picture)
     {
@@ -63,7 +72,8 @@ public sealed partial class CampsViewModel : KillPanelViewModel
 
         var near = Near(gang.System);
         string says = Strings.Format(Strings.GangSays, gang.Pilots, gang.Kills, WorldText.Of(gang.Leader, Maps, World)), path = string.Join(" → ", gang.Path.Select(stop => Maps.Name(stop.System)));
-        return Made.Get(id, (gang.Last, near, says, path), () =>
-            Item(id, gang.Last, gang.System, near, EventKind.Gang, "", "", [[Plain(Strings.Format(Strings.GangIn, Maps.Name(gang.System)))], [Plain(says)], [Plain(path)]], [[Plain(path)], [Plain(says)]]));
+        var mark = NameMark.Of(_situation, gang.Leader?.Alliance, World.NameOf(gang.Leader?.Alliance));
+        return Made.Get(id, (gang.Last, near, says, path, mark), () =>
+            Item(id, gang.Last, gang.System, near, EventKind.Gang, "", "", [[Plain(Strings.Format(Strings.GangIn, Maps.Name(gang.System)))], NameWords.Of(says, mark), [Plain(path)]], [[Plain(path)], NameWords.Of(says, mark)]));
     }
 }

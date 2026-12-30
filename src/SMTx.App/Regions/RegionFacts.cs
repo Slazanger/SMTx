@@ -18,7 +18,7 @@ namespace SMTx.App.Regions;
 /// <param name="Value">A number at the end of that line.</param>
 /// <param name="Edge">The colour at the left. The text says the same.</param>
 /// <param name="Share">How much a count is of the largest one of all regions, from 0 to 1. Null for anything that is no count.</param>
-public readonly record struct RegionReading(string? Text = null, string? Value = null, SKColor? Edge = null, double? Share = null);
+public readonly record struct RegionReading(string? Text = null, string? Value = null, SKColor? Edge = null, double? Share = null, NameMark? Mark = null);
 
 /// <summary>Sums up what is known about the systems of each region. It asks for nothing: whoever shows something asks for the data.</summary>
 public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData world, Situation situation, RegionOwners owners)
@@ -82,7 +82,7 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
         RegionOverlay.Sovereignty => maps.Data.Regions.Where(region => owners.ClaimsIn(region.Id).Count > 0).ToDictionary(region => region.Id, region =>
         {
             var claims = owners.ClaimsIn(region.Id)[0];
-            return new RegionReading(WorldText.Owner(claims[0], maps, world), ShareOf(region.Id), world.ColourOf(claims[0]));
+            return new RegionReading(WorldText.Owner(claims[0], maps, world), ShareOf(region.Id), world.ColourOf(claims[0]), Mark: MarkOf(claims[0].Alliance));
         }),
         RegionOverlay.NpcKills => Counts(LensKind.Ratting, activity => activity.NpcKills),
         RegionOverlay.PlayerKills => Counts(LensKind.Intel, activity => activity.ShipKills + activity.PodKills),
@@ -135,7 +135,7 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
 
         if (LargestOwner(region, asks: false) is { } owner)
         {
-            yield return new(Strings.LargestOwner, owner);
+            yield return new(Strings.LargestOwner, owner) { Mark = LargestOwnerMark(region) };
         }
 
         if (ActivityIn(region) is { } activity)
@@ -163,6 +163,11 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
         string? name = asks || first.Alliance is not { } alliance ? WorldText.Owner(first, maps, world) : world.KnownNameOf(alliance);
         return name is null ? null : $"{name} ({ShareOf(region)})";
     }
+
+    /// <summary>What the active character thinks of that owner.</summary>
+    public NameMark? LargestOwnerMark(RegionId region) => owners.ClaimsIn(region) is [[var first, ..], ..] ? MarkOf(first.Alliance) : null;
+
+    private NameMark? MarkOf(AllianceId? alliance) => alliance is { } id ? NameMark.Of(situation, id, world.KnownNameOf(id)) : null;
 
     public static string Say(int number) => number.ToString("N0", Strings.Culture);
 

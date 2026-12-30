@@ -16,7 +16,8 @@ namespace SMTx.App.World;
 /// <param name="Standing">What the active character thinks of them. Null for no contact.</param>
 /// <param name="Level">The same in steps. Null for factions, and while no standings are known at all.</param>
 /// <param name="Others">Who disagrees. Null if nobody does.</param>
-public sealed record OwnerFacts(long Id, string Name, string? Ticker, int Count, double Share, double? Standing, StandingLevel? Level, string? Others);
+/// <param name="Mark">The name with its ticker, for the colour of the standing. Null without one.</param>
+public sealed record OwnerFacts(long Id, string Name, string? Ticker, int Count, double Share, double? Standing, StandingLevel? Level, string? Others, NameMark? Mark = null);
 
 /// <summary>One owner in a list, with what a player can do. It stays the same when its logo arrives, and its colour with it, so that the list does not have to be made again.</summary>
 public sealed partial class OwnerItem(OwnerFacts facts, SystemId system) : ObservableObject
@@ -46,7 +47,10 @@ public sealed partial class OwnerItem(OwnerFacts facts, SystemId system) : Obser
     /// <summary>Their page at zKillboard. Null for factions.</summary>
     public required ICommand? Open { get; init; }
 
-    public string Name => Facts.Ticker is { } ticker ? $"[{ticker}] {Facts.Name}" : Facts.Name;
+    public string Name => NameOf(Facts.Ticker, Facts.Name);
+
+    /// <summary>The name in the colour of the standing.</summary>
+    public NameMark? Mark => Facts.Mark;
 
     public string Percent => WorldText.Percent(Facts.Share);
 
@@ -59,6 +63,8 @@ public sealed partial class OwnerItem(OwnerFacts facts, SystemId system) : Obser
     public bool HasStandingColour => Facts is { Standing: not null, Level: not null };
 
     public SKColor StandingColour => HasStandingColour ? LensColours.OfStanding(Facts.Level!.Value - StandingLevel.Neutral) : SKColors.Transparent;
+
+    public static string NameOf(string? ticker, string name) => ticker is null ? name : $"[{ticker}] {name}";
 
     public bool HasOpen => Open is not null;
 

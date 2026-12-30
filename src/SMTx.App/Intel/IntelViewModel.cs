@@ -59,6 +59,7 @@ public sealed partial class IntelViewModel : PanelViewModel
         live.StatusChanged += Refresh;
         live.Ticked += OnTicked;
         situation.KillsChanged += Refresh;
+        situation.StandingsChanged += Refresh;
         world.Changed += OnWorldChanged;
         OnDispose(() =>
         {
@@ -67,6 +68,7 @@ public sealed partial class IntelViewModel : PanelViewModel
             live.StatusChanged -= Refresh;
             live.Ticked -= OnTicked;
             situation.KillsChanged -= Refresh;
+            situation.StandingsChanged -= Refresh;
             world.Changed -= OnWorldChanged;
         });
         Refresh();
@@ -181,6 +183,8 @@ public sealed partial class IntelViewModel : PanelViewModel
 
     public static ImmutableArray<IntelWord> WordsOf(IntelMessage message) => [.. message.Parts.Select(part => new IntelWord(message.TextOf(part), part.Kind, part.IsGuess))];
 
+    protected override IDisposable? Lease() => ShowKills ? _world.Use(WorldParts.Standings) : null;
+
     [RelayCommand]
     private void Clear() => _live.ClearIntel();
 
@@ -200,6 +204,7 @@ public sealed partial class IntelViewModel : PanelViewModel
         OnPropertyChanged(nameof(HideQuiet));
         OnPropertyChanged(nameof(ShowKills));
         OnPropertyChanged(nameof(HasFilters));
+        RenewLease();
         Refresh(anew);
     }
 
@@ -235,7 +240,8 @@ public sealed partial class IntelViewModel : PanelViewModel
         {
             if (_live.NearestTo(kill.System) is { } near && near.Jumps <= (Feed.Jumps ?? KillJumps))
             {
-                yield return new(kill, kill.Time, EventLook.Of(kill), (near.Character.Name, near.Jumps), WorldText.Of(kill.Victim, _maps, _world));
+                var mark = NameMark.Of(_situation, kill.Victim.Alliance, _world.NameOf(kill.Victim.Alliance));
+                yield return new(kill, kill.Time, EventLook.Of(kill), (near.Character.Name, near.Jumps), WorldText.Of(kill.Victim, _maps, _world) + (mark is null ? "" : $" · {mark.Text}"), mark);
             }
         }
     }
@@ -252,7 +258,10 @@ public sealed partial class IntelViewModel : PanelViewModel
             -kill.Id, kill.Time, TimeText(kill.Time), Strings.SourceKills, entry.Who!, NameOf(kill.System), kill.System,
             DistanceText(entry.Near), JumpsText(entry.Near), entry.Kind, EventLook.NameOf(entry.Kind), IsOld: false,
             [[ship, new IntelWord($" · {worth}", IntelPartKind.Text, false)]], [[ship]], worth,
-            new RelayCommand(() => Show(kill.System)), new AsyncRelayCommand(() => _services.OpenAsync(KillsViewModel.PageOf(kill))));
+            new RelayCommand(() => Show(kill.System)), new AsyncRelayCommand(() => _services.OpenAsync(KillsViewModel.PageOf(kill))))
+        {
+            SenderMark = entry.Mark,
+        };
     }
 
     private (string Name, int Jumps)? NearestTo(IntelReport report)
@@ -319,6 +328,7 @@ public sealed partial class IntelViewModel : PanelViewModel
 
     /// <summary>What an event is made from.</summary>
     /// <param name="Source">A report or a kill.</param>
+    /// <param name="Mark">The standing towards their alliance.</param>
     /// <param name="Who">Who lost the ship. Their name can become known later.</param>
-    private readonly record struct Entry(object Source, DateTimeOffset Time, EventKind Kind, (string Name, int Jumps)? Near, string? Who = null);
+    private readonly record struct Entry(object Source, DateTimeOffset Time, EventKind Kind, (string Name, int Jumps)? Near, string? Who = null, NameMark? Mark = null);
 }

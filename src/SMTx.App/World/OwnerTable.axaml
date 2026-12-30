@@ -38,7 +38,7 @@
             <TextBlock DockPanel.Dock="Right" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Percent}" />
             <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding Facts.Count}" />
             <ContentControl DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource Logo}" VerticalAlignment="Top" />
-            <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Name}" TextWrapping="Wrap" />
+            <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Name}" world:StandingLook.Mark="{Binding Mark}" TextWrapping="Wrap" />
           </DockPanel>
           <ProgressBar Classes="share" Maximum="1" Value="{Binding Facts.Share, Mode=OneWay}" Foreground="{Binding Colour, Converter={x:Static app:Converters.Brush}}" AutomationProperties.Name="{Binding Percent}" />
           <DockPanel HorizontalSpacing="6">
@@ -60,7 +60,7 @@
           <DockPanel VerticalAlignment="Center" HorizontalSpacing="8">
             <ContentControl DockPanel.Dock="Left" Content="{Binding}" ContentTemplate="{StaticResource Logo}" VerticalAlignment="Center" />
             <StackPanel VerticalAlignment="Center" Spacing="2">
-              <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Name}" TextWrapping="Wrap" />
+              <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Name}" world:StandingLook.Mark="{Binding Mark}" TextWrapping="Wrap" />
               <TextBlock Classes="muted" Text="{Binding Facts.Others}" TextWrapping="Wrap" IsVisible="{Binding Facts.Others, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
           </DockPanel>

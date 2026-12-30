@@ -91,6 +91,9 @@
         </ItemsControl>
       </StackPanel>
 
+      <TextBlock Text="{x:Static res:Strings.GroundStandings}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <CheckBox Name="StandingsBox" IsChecked="{Binding ColoursAlliances}"><TextBlock Text="{x:Static res:Strings.ColourAlliances}" TextWrapping="Wrap" /></CheckBox>
+
       <TextBlock Text="{x:Static res:Strings.DensitySection}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
       <ComboBox Name="DensityBox" ItemsSource="{Binding Densities}" SelectedItem="{Binding Density}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.DensitySection}"
                 DisplayMemberBinding="{Binding Name, x:DataType=local:DensityChoice}" />

@@ -43,10 +43,13 @@ public static class WorldText
 
     public static string Name(this MapWorkspace maps, FactionId faction) => maps.Data.Find(faction)?.Name.In(maps.Language) ?? Strings.UnknownName;
 
+    /// <summary>A faction where an alliance of players could be: as the owner of a system, or in a kill. It says that these are NPCs.</summary>
+    public static string NpcName(this MapWorkspace maps, FactionId faction) => Strings.Format(Strings.NpcOwner, maps.Name(faction));
+
     /// <summary>Who holds a system. Null if nobody does.</summary>
     public static string? Owner(SystemClaim? claim, MapWorkspace maps, WorldData world) =>
         claim?.Alliance is { } alliance ? world.NameOf(alliance) ?? Strings.UnknownName
-        : claim?.Faction is { } faction ? maps.Name(faction)
+        : claim?.Faction is { } faction ? maps.NpcName(faction)
         : null;
 
     public static string? Timer(SystemClaim claim, DateTimeOffset now) => claim is not { VulnerableFrom: { } from, VulnerableUntil: { } until } || now >= until ? null
@@ -132,7 +135,7 @@ public static class WorldText
     public static string Of(KillParty? party, MapWorkspace maps, WorldData world)
     {
         string? pilot = party?.Character is { } character ? world.NameOf(character.Value) ?? Strings.UnknownName : null;
-        string? group = party?.Alliance is { } alliance ? world.NameOf(alliance) : party?.Corporation is { } corporation ? world.NameOf(corporation.Value) : party?.Faction is { } faction ? maps.Name(faction) : null;
+        string? group = party?.Alliance is { } alliance ? world.NameOf(alliance) : party?.Corporation is { } corporation ? world.NameOf(corporation.Value) : party?.Faction is { } faction ? maps.NpcName(faction) : null;
         return (pilot, group) switch
         {
             ({ } one, { } other) => $"{one} ({other})",

@@ -50,6 +50,11 @@
       <SolidColorBrush x:Key="VividUpdating" Color="#7CC8FF" />
       <SolidColorBrush x:Key="VividAttention" Color="#FFC24D" />
       <SolidColorBrush x:Key="VividError" Color="#FF8087" />
+      <!-- Names of alliances, by standing: EVE's colours in shades that can be read as text. The map has the same ones, see LensColours.OfStandingText -->
+      <SolidColorBrush x:Key="StandingTerrible" Color="#FF7070" />
+      <SolidColorBrush x:Key="StandingBad" Color="#FFA04D" />
+      <SolidColorBrush x:Key="StandingGood" Color="#6EDCFF" />
+      <SolidColorBrush x:Key="StandingExcellent" Color="#8CA8FF" />
       <!-- Avalonia's own controls ask for these -->
       <StaticResource x:Key="ToolTipBackground" ResourceKey="ElevatedSurface" />
       <StaticResource x:Key="ToolTipForeground" ResourceKey="PrimaryText" />
@@ -170,6 +175,11 @@
       <SolidColorBrush x:Key="VividUpdating" Color="#0B5A94" />
       <SolidColorBrush x:Key="VividAttention" Color="#854D00" />
       <SolidColorBrush x:Key="VividError" Color="#B3111B" />
+      <!-- Names of alliances, by standing: EVE's colours in shades that can be read as text. The map has the same ones, see LensColours.OfStandingText -->
+      <SolidColorBrush x:Key="StandingTerrible" Color="#C01616" />
+      <SolidColorBrush x:Key="StandingBad" Color="#9E4A00" />
+      <SolidColorBrush x:Key="StandingGood" Color="#0A6CAD" />
+      <SolidColorBrush x:Key="StandingExcellent" Color="#1D3FBF" />
       <!-- Avalonia's own controls ask for these -->
       <StaticResource x:Key="ToolTipBackground" ResourceKey="ElevatedSurface" />
       <StaticResource x:Key="ToolTipForeground" ResourceKey="PrimaryText" />

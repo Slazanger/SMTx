@@ -5,6 +5,7 @@
              xmlns:panels="using:SMTx.App.Panels"
              xmlns:details="using:SMTx.App.Details"
              xmlns:events="using:SMTx.App.Events"
+             xmlns:world="using:SMTx.App.World"
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.Characters.CharacterPageView"
              x:DataType="chars:CharacterItem">
@@ -21,7 +22,7 @@
           </Button>
           <WrapPanel ItemSpacing="8" VerticalAlignment="Center">
             <TextBlock Classes="secondary" Text="{Binding Label}" TextWrapping="Wrap" MinWidth="130" />
-            <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+            <SelectableTextBlock Text="{Binding Value}" world:StandingLook.Mark="{Binding Mark}" ToolTip.Tip="{Binding Mark.Text}" TextWrapping="Wrap" />
           </WrapPanel>
         </DockPanel>
       </DataTemplate>

@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using SkiaSharp;
 using SMTx.App.Intel;
+using SMTx.App.World;
 using SMTx.Core.Maps;
 
 namespace SMTx.App.Events;
@@ -37,6 +38,9 @@ public sealed record EventItem(
 {
     /// <summary>What the active character thinks of who lost the ship, as a colour. The sender says it in words. Null if there is nothing to say.</summary>
     public SKColor? Standing { get; init; }
+
+    /// <summary>The same for the alliance that <see cref="Sender"/> names.</summary>
+    public NameMark? SenderMark { get; init; }
 
     public bool HasStanding => Standing is not null;
 

@@ -11,6 +11,7 @@ using SMTx.App.Sharing;
 using SMTx.App.World;
 using SMTx.Core.Factions;
 using SMTx.Core.Maps;
+using SMTx.Core.Organisations;
 using SMTx.Map;
 
 namespace SMTx.App.Maps;
@@ -42,7 +43,7 @@ public sealed partial class MapViewModel : PanelViewModel
         CanFollow = canFollow;
         Navigator = maps.Map(id);
         LensChoices = world.IsWebPage ? [.. Lenses.Kinds.Where(kind => kind.Value != LensKind.Insurgency)] : Lenses.Kinds;
-        Owners = new OwnerKey(Navigator, _lenses, maps, world);
+        Owners = new OwnerKey(Navigator, _lenses, maps, world, situation);
         RegionChoices =
         [
             new(default, Strings.WholeMap),
@@ -127,7 +128,7 @@ public sealed partial class MapViewModel : PanelViewModel
 
         void OnOwnerPicked()
         {
-            if (maps.PickedOwner is not null && IsActive)
+            if (maps.PickedOwner is not null && IsActive && !Look.ShowsOwners)
             {
                 Look = Look with { Ground = GroundKind.Owner };
             }
@@ -137,7 +138,7 @@ public sealed partial class MapViewModel : PanelViewModel
 
         void OnOwnerHighlighted(bool show)
         {
-            if (show && IsActive)
+            if (show && IsActive && !Look.ShowsOwners)
             {
                 Look = Look with { Ground = GroundKind.Owner };
             }
@@ -322,6 +323,7 @@ public sealed partial class MapViewModel : PanelViewModel
         LensKind.Insurgency => Strings.LensInsurgencyHint,
         LensKind.Upgrades => Strings.LensUpgradesHint,
         LensKind.Standings => Strings.GroundStandingsHint,
+        LensKind.Owner => Strings.GroundOwnerHint,
         _ => Strings.LensSecurityHint,
     };
 
@@ -337,11 +339,15 @@ public sealed partial class MapViewModel : PanelViewModel
         _ => Strings.GroundNoneHint,
     };
 
-    /// <summary>The one owner that the ground is about, if the player picked one.</summary>
-    public string? PickedOwner => Look.Ground == GroundKind.Owner && _maps.PickedOwner is { } owner
-        ? Strings.Format(Strings.OnlyOwner, _world.NameOf(owner) ?? _maps.Name(new FactionId((int)owner)) ?? Strings.UnknownName) : null;
+    /// <summary>The one owner that the map is about, if the player picked one.</summary>
+    public string? PickedOwner => Look.ShowsOwners && _maps.PickedOwner is { } owner
+        ? Strings.Format(Strings.OnlyOwner, _maps.Data.Find(new FactionId((int)owner)) is not null ? _maps.NpcName(new((int)owner)) : _world.NameOf(owner) ?? Strings.UnknownName) : null;
 
-    /// <summary>Whose the colours in view are. Empty unless the ground is about owners.</summary>
+    /// <summary>What the active character thinks of that owner. Null without a standing.</summary>
+    public NameMark? PickedOwnerMark => PickedOwner is not null && _maps.PickedOwner is { } owner && _maps.Data.Find(new FactionId((int)owner)) is null
+        ? NameMark.Of(_situation, new AllianceId(owner), _world.NameOf(owner)) : null;
+
+    /// <summary>Whose the colours in view are. Empty unless the values or the ground are about owners.</summary>
     public OwnerKey Owners { get; }
 
     /// <summary>Closed, only its heading is left. The same for all maps.</summary>
@@ -419,7 +425,7 @@ public sealed partial class MapViewModel : PanelViewModel
     [RelayCommand]
     private void ShowAll() => Navigator.ShowAll();
 
-    protected override IDisposable? Lease() => _world.Use(_lenses.Needs(Look));
+    protected override IDisposable? Lease() => _world.Use(_lenses.Needs(Look) | Lenses.Adds(Look));
 
     protected override void OnShown() => Refresh();
 
@@ -432,8 +438,9 @@ public sealed partial class MapViewModel : PanelViewModel
         OnPropertyChanged(nameof(Problem));
         OnPropertyChanged(nameof(Whose));
         OnPropertyChanged(nameof(PickedOwner));
+        OnPropertyChanged(nameof(PickedOwnerMark));
         OnPropertyChanged(nameof(WarControl));
-        if (IsShown && Look.Ground == GroundKind.Owner)
+        if (IsShown && Look.ShowsOwners)
         {
             Owners.Refresh();
         }

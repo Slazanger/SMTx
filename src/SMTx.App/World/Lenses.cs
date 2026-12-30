@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Globalization;
 using SkiaSharp;
 using SMTx.App.Alerts;
+using System.Text.Json.Serialization;
 using SMTx.App.Live;
 using SMTx.App.Maps;
 using SMTx.App.Resources;
@@ -15,7 +16,12 @@ using SMTx.Map;
 namespace SMTx.App.World;
 
 /// <summary>What the player chose to see on one map.</summary>
-public readonly record struct MapLook(LensKind Lens = LensKind.Security, GroundKind Ground = GroundKind.None);
+public readonly record struct MapLook(LensKind Lens = LensKind.Security, GroundKind Ground = GroundKind.None)
+{
+    /// <summary>Owners have their own colours on it, on the systems or behind them.</summary>
+    [JsonIgnore]
+    public bool ShowsOwners => Lens == LensKind.Owner || Ground == GroundKind.Owner;
+}
 
 /// <summary>Works out what a map shows for a subject, from what is known now.</summary>
 public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situation)
@@ -32,7 +38,7 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
     public static IReadOnlyList<Choice<LensKind>> Kinds =>
     [
         new(LensKind.Security, Strings.LensSecurity), new(LensKind.Intel, Strings.LensIntel), new(LensKind.Ratting, Strings.LensRatting), new(LensKind.Travel, Strings.LensTravel),
-        new(LensKind.Sovereignty, Strings.LensSovereignty), new(LensKind.Standings, Strings.GroundStandings), new(LensKind.War, Strings.LensWar), new(LensKind.Insurgency, Strings.LensInsurgency),
+        new(LensKind.Sovereignty, Strings.LensSovereignty), new(LensKind.Owner, Strings.GroundOwner), new(LensKind.Standings, Strings.GroundStandings), new(LensKind.War, Strings.LensWar), new(LensKind.Insurgency, Strings.LensInsurgency),
         new(LensKind.Upgrades, Strings.LensUpgrades),
     ];
 
@@ -41,7 +47,7 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
     {
         LensKind.Intel when !situation.HasKills => WorldParts.Activity,
         LensKind.Ratting or LensKind.Travel => WorldParts.Activity,
-        LensKind.Sovereignty => WorldParts.Sovereignty,
+        LensKind.Sovereignty or LensKind.Owner => WorldParts.Sovereignty,
         LensKind.War => WorldParts.War,
         LensKind.Insurgency => WorldParts.Insurgencies,
         LensKind.Upgrades => WorldParts.Hubs,
@@ -58,6 +64,9 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
         GroundKind.Storms => WorldParts.Storms,
         _ => WorldParts.None,
     };
+
+    /// <summary>What makes a map better but is not missed: the colours of the owners it names.</summary>
+    public static WorldParts Adds(MapLook look) => look.Lens == LensKind.Sovereignty || look.ShowsOwners ? WorldParts.Standings : WorldParts.None;
 
     /// <summary>Why something that was chosen is not there. Null if everything is.</summary>
     public string? Problem(MapLook look)
@@ -101,17 +110,22 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
         LensKind.Ratting => Active(system => system.NpcKills).Select(system => Count(kind, system.Id, system.Count, 1500, ChangeOf(system.Id))),
         LensKind.Travel => Active(system => system.Jumps).Select(system => Count(kind, system.Id, system.Count, 3000, Losses(system.Id))),
         LensKind.Sovereignty => (world.Sovereignty?.Claims.Values ?? []).Where(claim => claim.Defence is not null).Select(claim => new LensValue(
-            claim.System, claim.Defence!.Value.ToString("0.0", CultureInfo.InvariantCulture), LensColours.Of(kind, (claim.Defence.Value - 1) / 5), OwnerAndTimer(claim))),
+            claim.System, claim.Defence!.Value.ToString("0.0", CultureInfo.InvariantCulture), LensColours.Of(kind, (claim.Defence.Value - 1) / 5), OwnerAndTimer(claim), TickerOf(claim.Alliance))),
         LensKind.War => (world.War?.Systems.Values ?? []).Select(system => new LensValue(
             system.System, Percent(system.Progress * 100), LensColours.OfFaction(system.Occupier), system.Contest == Contest.Vulnerable ? Strings.WarVulnerable : WorldText.Of(system.Position))),
         LensKind.Insurgency => (world.Insurgencies?.Insurgencies ?? []).SelectMany(insurgency => insurgency.Systems).DistinctBy(system => system.System).Select(system => new LensValue(
             system.System, Percent(system.Corruption), LensColours.Of(kind, system.Corruption / 100), Strings.Format(Strings.SuppressionShort, Percent(system.Suppression) is { Length: > 0 } part ? part : "0"))),
         LensKind.Upgrades => world.Hubs.Systems.Select(system => (system.Key, Online: system.Value.Where(upgrade => upgrade.IsOnline != false).ToList())).Where(system => system.Online.Count > 0).Select(system => new LensValue(
             system.Key, system.Online.Count.ToString(CultureInfo.InvariantCulture), LensColours.Of(kind, system.Online.Count / ManyUpgrades), system.Online[0].FullName + (system.Online.Count > 1 ? $" +{system.Online.Count - 1}" : ""))),
+        // Only a colour. The key of the map has the names.
+        LensKind.Owner => Owned().Select(claim => new LensValue(
+            claim.System, "", maps.PickedOwner is null && maps.HighlightedOwner is { } highlighted && claim.Owner != highlighted ? LensColours.Quiet(world.ColourOf(claim)) : world.ColourOf(claim),
+            claim.Alliance is { } alliance ? world.TickerOf(alliance) : null, TickerOf(claim.Alliance))),
+
         // Only a colour. The number is in the details.
         LensKind.Standings => Judged().Select(judged => new LensValue(
             judged.Claim.System, "", LensColours.OfStanding(Standings.LevelOf(judged.Standing) - StandingLevel.Neutral),
-            world.TickerOf(judged.Claim.Alliance!.Value))),
+            world.TickerOf(judged.Claim.Alliance!.Value), TickerOf(judged.Claim.Alliance))),
         _ => [],
     };
 
@@ -142,6 +156,9 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
     /// <summary>Ships and pods together, because a card on the map has no room for both. The details tell them apart.</summary>
     private static string KillsOf(int count) => Strings.Format(Strings.KillsShort, WorldText.Short(count));
 
+    /// <summary>With the standing of the active character, which gives it its colour. Null without a ticker or a standing.</summary>
+    private TickerMark? TickerOf(AllianceId? alliance) => alliance is { } id && NameMark.Of(situation, id, world.TickerOf(id)) is { } mark ? new(mark.Name, mark.Level) : null;
+
     private string? OwnerAndTimer(SystemClaim claim)
     {
         string? ticker = claim.Alliance is { } alliance ? world.TickerOf(alliance) : null;
@@ -156,9 +173,10 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
         LensKind.Intel => situation.HasKills ? Sum(situation.Kills.Systems.Select(system => (system.Key, system.Value.All))) : Sum(Active(system => system.ShipKills + system.PodKills)),
         LensKind.Ratting => Sum(Active(system => system.NpcKills)),
         LensKind.Travel => Sum(Active(system => system.Jumps)),
-        LensKind.Sovereignty => (world.Sovereignty?.Claims.Values ?? []).Where(claim => claim.Alliance is not null).GroupBy(claim => maps.Data.Find(claim.System)?.Constellation).Where(group => group.Key is not null)
-            .Select(group => (Constellation: group.Key!.Value, Ticker: world.TickerOf(group.GroupBy(claim => claim.Alliance!.Value).OrderByDescending(claims => claims.Count()).ThenBy(claims => claims.Key.Value).First().Key)))
-            .Where(total => total.Ticker is not null).Select(total => new ConstellationTotal(total.Constellation, total.Ticker!)),
+        LensKind.Sovereignty or LensKind.Owner => (kind == LensKind.Owner ? Owned() : world.Sovereignty?.Claims.Values ?? []).Where(claim => claim.Alliance is not null).GroupBy(claim => maps.Data.Find(claim.System)?.Constellation).Where(group => group.Key is not null)
+            .Select(group => (Constellation: group.Key!.Value, Owner: group.GroupBy(claim => claim.Alliance!.Value).OrderByDescending(claims => claims.Count()).ThenBy(claims => claims.Key.Value).First().Key))
+            .Select(total => (total.Constellation, Ticker: world.TickerOf(total.Owner), Level: TickerOf(total.Owner)?.Level ?? StandingLevel.Neutral))
+            .Where(total => total.Ticker is not null).Select(total => new ConstellationTotal(total.Constellation, total.Ticker!, total.Level)),
         _ => [],
     };
 
@@ -191,7 +209,7 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
         };
     }
 
-    /// <summary>Every system that has a colour where the ground is about owners.</summary>
+    /// <summary>Every system that has a colour where the map is about owners.</summary>
     public IEnumerable<SystemClaim> Owned() => (world.Sovereignty?.Claims.Values ?? []).Where(claim => claim.Owner is { } owner && (maps.PickedOwner is null || owner == maps.PickedOwner));
 
     /// <summary>The filter comes first: with only one owner on the map there is nobody to stand out from.</summary>

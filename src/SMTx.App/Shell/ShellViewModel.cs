@@ -52,7 +52,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         WorkspaceBar = new WorkspaceBarViewModel(Workspaces, navigation);
         Switch = new CharacterSwitchViewModel(live, maps, settings, navigation);
         var actions = _actions = new SystemActions(maps, live, travel, navigation, settings, services, text => Notice = text);
-        _characters = new CharacterList(live, world, signIn, travel, overlays, maps, navigation, settings, actions);
+        _characters = new CharacterList(live, world, situation, signIn, travel, overlays, maps, navigation, settings, actions);
         Active = new ActiveCharacterViewModel(_characters, Switch, live, navigation);
         Sources = new SourcesViewModel(live, world, signIn, _characters, hasLogs, OpenSetup, () => navigation.ShowCharacters(), () => navigation.ShowCharacters(CharacterWindowViewModel.SignInPage), text => Notice = text);
         _signIn = new SignInViewModel(signIn, settings, services);

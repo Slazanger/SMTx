@@ -108,8 +108,9 @@ public enum InterfaceDensity
 /// <param name="Connections">The same for the lines between them. Routes, bridges and what is picked keep their strength.</param>
 /// <param name="Still">Nothing glides, runs or fades.</param>
 /// <param name="StrongFocus">A thick frame in the colour of the text around what the keyboard is on.</param>
+/// <param name="ColoursAlliances">Names of alliances have the colour of their standing, and its number after them.</param>
 public sealed record AppearanceSettings(
-    string Theme = "ash", InterfaceDensity Density = InterfaceDensity.Comfortable, float Nodes = 1, float Connections = 1, bool Still = false, bool StrongFocus = false)
+    string Theme = "ash", InterfaceDensity Density = InterfaceDensity.Comfortable, float Nodes = 1, float Connections = 1, bool Still = false, bool StrongFocus = false, bool ColoursAlliances = true)
 {
     /// <summary>Darker than this nobody finds them any more.</summary>
     public const float LeastNodes = 0.4f, LeastConnections = 0.2f;

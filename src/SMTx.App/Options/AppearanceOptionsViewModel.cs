@@ -162,6 +162,12 @@ public sealed partial class AppearanceOptionsViewModel : PanelViewModel
         set => Change(look => look with { StrongFocus = value });
     }
 
+    public bool ColoursAlliances
+    {
+        get => Look.ColoursAlliances;
+        set => Change(look => look with { ColoursAlliances = value });
+    }
+
     public IReadOnlyList<ColourScheme> Schemes => ColourSchemes.All(_settings.Current);
 
     public ColourScheme Scheme
@@ -253,7 +259,7 @@ public sealed partial class AppearanceOptionsViewModel : PanelViewModel
         if (now.Look != before.Look)
         {
             ShowTheme();
-            foreach (string name in new[] { nameof(Density), nameof(Nodes), nameof(NodesText), nameof(Connections), nameof(ConnectionsText), nameof(Still), nameof(StrongFocus) })
+            foreach (string name in new[] { nameof(Density), nameof(Nodes), nameof(NodesText), nameof(Connections), nameof(ConnectionsText), nameof(Still), nameof(StrongFocus), nameof(ColoursAlliances) })
             {
                 OnPropertyChanged(name);
             }

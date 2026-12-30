@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using SkiaSharp;
 using SMTx.App.Details;
+using SMTx.App.World;
 using SMTx.Core.Maps;
 
 namespace SMTx.App.Regions;
@@ -26,7 +27,7 @@ public sealed partial class RegionItem(RegionBox box, string name, string? facti
 
     /// <summary>What the subject on show says. Null if it says nothing about this region.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(Detail), nameof(Value), nameof(Edge), nameof(Empire), nameof(Share))]
+    [NotifyPropertyChangedFor(nameof(Detail), nameof(Mark), nameof(Value), nameof(Edge), nameof(Empire), nameof(Share))]
     public partial RegionReading? Reading { get; set; }
 
     /// <summary>Without anything to say, the box names the faction. Only where that cannot be mistaken for the subject.</summary>
@@ -36,6 +37,9 @@ public sealed partial class RegionItem(RegionBox box, string name, string? facti
 
     /// <summary>The line under the name.</summary>
     public string? Detail => Reading is { } reading ? reading.Text : NamesFaction ? faction : null;
+
+    /// <summary>The standing towards the alliance in it. Null without one.</summary>
+    public NameMark? Mark => Reading?.Mark;
 
     public string? Value => Reading?.Value;
 

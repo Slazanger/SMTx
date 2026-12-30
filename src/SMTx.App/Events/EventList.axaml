@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:events="using:SMTx.App.Events"
+             xmlns:world="using:SMTx.App.World"
              xmlns:intel="using:SMTx.App.Intel"
              xmlns:app="using:SMTx.App"
              xmlns:panels="using:SMTx.App.Panels"
@@ -46,7 +47,7 @@
             <ContentControl events:EventRowPanel.Part="State" Classes="badge" events:EventLook.Kind="{Binding Kind}" Content="{Binding State}" />
             <intel:IntelText events:EventRowPanel.Part="Detail" Classes="secondary" VerticalAlignment="Center" Lines="{Binding Brief}" IsOneLine="True" TextTrimming="CharacterEllipsis" />
             <TextBlock events:EventRowPanel.Part="Worth" Classes="secondary" VerticalAlignment="Center" Text="{Binding Worth}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
-            <TextBlock events:EventRowPanel.Part="Who" Classes="muted" VerticalAlignment="Center" Text="{Binding Sender}" TextTrimming="CharacterEllipsis" />
+            <TextBlock events:EventRowPanel.Part="Who" Classes="muted" VerticalAlignment="Center" Text="{Binding Sender}" world:StandingLook.Mark="{Binding SenderMark}" TextTrimming="CharacterEllipsis" />
             <ContentControl events:EventRowPanel.Part="Distance" Classes="badge distance" Content="{Binding Jumps}" IsEnabled="{Binding Jumps, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <StackPanel events:EventRowPanel.Part="Actions" Orientation="Horizontal">
               <Button Classes="tool in-row" Command="{Binding Show}" ToolTip.Tip="{x:Static res:Strings.ShowOnMap}" AutomationProperties.Name="{x:Static res:Strings.ShowOnMap}">
@@ -85,7 +86,7 @@
                   <ContentControl Classes="badge distance" Content="{Binding Jumps}" ToolTip.Tip="{Binding Distance}" IsVisible="{Binding Jumps, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </WrapPanel>
                 <intel:IntelText Classes="secondary" Lines="{Binding Lines}" TextWrapping="Wrap" />
-                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Source}" IsVisible="{Binding Source, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding Source}" world:StandingLook.Mark="{Binding SenderMark}" IsVisible="{Binding Source, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
               </StackPanel>
             </DockPanel>
           </Border>

@@ -116,7 +116,7 @@
     <!-- What the player should know about what they see -->
     <WrapPanel DockPanel.Dock="Top" ItemSpacing="8">
       <Button Name="OwnerButton" Classes="action" Margin="8,4" Command="{Binding ShowAllOwnersCommand}" ToolTip.Tip="{x:Static res:Strings.AllOwners}" IsVisible="{Binding PickedOwner, Converter={x:Static ObjectConverters.IsNotNull}}">
-        <TextBlock Text="{Binding PickedOwner}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding PickedOwner}" world:StandingLook.Mark="{Binding PickedOwnerMark}" ToolTip.Tip="{Binding PickedOwnerMark.Text}" TextWrapping="Wrap" />
       </Button>
       <TextBlock Name="WarControlText" Classes="secondary small" Margin="8,4" Text="{Binding WarControl}" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding WarControl, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Name="WhoseText" Classes="secondary small" Margin="8,4" Text="{Binding Whose}" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding Whose, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -209,7 +209,7 @@
                     <Border DockPanel.Dock="Left" Width="14" Height="14" CornerRadius="3" VerticalAlignment="Center" Background="{Binding Colour, Converter={x:Static app:Converters.Brush}}" />
                     <Image DockPanel.Dock="Left" Width="20" Height="20" Source="{Binding Logo, Converter={x:Static app:Converters.Image}}" RenderOptions.BitmapInterpolationMode="HighQuality" />
                     <TextBlock DockPanel.Dock="Right" Classes="secondary small" VerticalAlignment="Center" Text="{Binding Count}" />
-                    <TextBlock Classes="small" VerticalAlignment="Center" Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Classes="small" VerticalAlignment="Center" Text="{Binding Name}" world:StandingLook.Mark="{Binding Mark}" TextTrimming="CharacterEllipsis" />
                   </DockPanel>
                   </Button>
                 </DataTemplate>

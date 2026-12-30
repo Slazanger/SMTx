@@ -12,18 +12,20 @@ public sealed class CharacterList : IDisposable
 {
     private readonly LiveData _live;
     private readonly WorldData _world;
+    private readonly Situation _situation;
     private readonly SignInService _signIn;
     private readonly OverlayService? _overlays;
     private readonly SettingsService _settings;
     private readonly Func<Core.Characters.Character, CharacterItem> _make;
 
-    public CharacterList(LiveData live, WorldData world, SignInService signIn, TravelService travel, OverlayService? overlays, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions)
+    public CharacterList(LiveData live, WorldData world, Situation situation, SignInService signIn, TravelService travel, OverlayService? overlays, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions)
     {
-        (_live, _world, _signIn, _overlays, _settings) = (live, world, signIn, overlays, settings);
+        (_live, _world, _situation, _signIn, _overlays, _settings) = (live, world, situation, signIn, overlays, settings);
         var choices = new CharacterChoices();
-        _make = character => new CharacterItem(character, live, world, signIn, travel, overlays, maps, navigation, settings, actions, choices);
+        _make = character => new CharacterItem(character, live, world, situation, signIn, travel, overlays, maps, navigation, settings, actions, choices);
         live.CharactersChanged += Refresh;
         signIn.Changed += Refresh;
+        situation.StandingsChanged += Refresh;
         world.Changed += OnWorldChanged;
         settings.Changed += OnSettingsChanged;
         if (overlays is not null)
@@ -45,6 +47,7 @@ public sealed class CharacterList : IDisposable
     {
         _live.CharactersChanged -= Refresh;
         _signIn.Changed -= Refresh;
+        _situation.StandingsChanged -= Refresh;
         _world.Changed -= OnWorldChanged;
         _settings.Changed -= OnSettingsChanged;
         if (_overlays is not null)

@@ -3,6 +3,7 @@
              xmlns:events="using:SMTx.App.Events"
              xmlns:details="using:SMTx.App.Details"
              xmlns:chars="using:SMTx.App.Characters"
+             xmlns:world="using:SMTx.App.World"
              xmlns:res="using:SMTx.App.Resources"
              xmlns:app="using:SMTx.App"
              xmlns:panels="using:SMTx.App.Panels"
@@ -19,7 +20,7 @@
         </Button>
         <WrapPanel ItemSpacing="8" VerticalAlignment="Center">
           <TextBlock Classes="secondary" Text="{Binding Label}" TextWrapping="Wrap" MinWidth="130" />
-          <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+          <SelectableTextBlock Text="{Binding Value}" world:StandingLook.Mark="{Binding Mark}" ToolTip.Tip="{Binding Mark.Text}" TextWrapping="Wrap" />
         </WrapPanel>
       </DockPanel>
     </DataTemplate>
@@ -70,7 +71,7 @@
               <TextBlock Name="RegionText" Classes="small" Text="{Binding Region}" ToolTip.Tip="{x:Static res:Strings.Region}" VerticalAlignment="Center" TextWrapping="Wrap" />
               <TextBlock Name="ConstellationText" Classes="small" Text="{Binding Constellation}" ToolTip.Tip="{x:Static res:Strings.Constellation}" VerticalAlignment="Center" TextWrapping="Wrap" />
               <Panel Classes="roomy" VerticalAlignment="Center">
-                <TextBlock Name="OwnerText" Classes="secondary small" Text="{Binding Owner}" TextWrapping="Wrap" IsVisible="{Binding Owner, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Name="OwnerText" Classes="secondary small" Text="{Binding Owner}" world:StandingLook.Mark="{Binding OwnerMark}" ToolTip.Tip="{Binding OwnerMark.Text}" TextWrapping="Wrap" IsVisible="{Binding Owner, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </Panel>
             </WrapPanel>
           </StackPanel>
@@ -379,7 +380,7 @@
                 <DataTemplate x:DataType="details:Fact">
                   <StackPanel Margin="12,4">
                     <TextBlock Classes="muted" Text="{Binding Label}" TextWrapping="Wrap" />
-                    <SelectableTextBlock Text="{Binding Value}" TextWrapping="Wrap" />
+                    <SelectableTextBlock Text="{Binding Value}" world:StandingLook.Mark="{Binding Mark}" ToolTip.Tip="{Binding Mark.Text}" TextWrapping="Wrap" />
                   </StackPanel>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>

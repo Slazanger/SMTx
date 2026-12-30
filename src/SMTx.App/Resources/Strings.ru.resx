@@ -3327,6 +3327,12 @@
   <data name="StrongFocus" xml:space="preserve">
     <value>Заметная рамка вокруг элемента, выбранного с клавиатуры</value>
   </data>
+  <data name="ColourAlliances" xml:space="preserve">
+    <value>Окрашивать текст альянсов по отношениям</value>
+  </data>
+  <data name="NpcOwner" xml:space="preserve">
+    <value>{0} [NPC]</value>
+  </data>
   <data name="SchemeFollows" xml:space="preserve">
     <value>Как приложение</value>
   </data>

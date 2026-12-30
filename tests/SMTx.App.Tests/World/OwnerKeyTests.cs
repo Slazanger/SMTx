@@ -100,7 +100,7 @@ public sealed class OwnerKeyTests
         PutLogo(99000001, Green);
         var app = new TestApp(web: _web);
         var map = Show(app);
-        Assert.Equal(["Caldari State", "Example Alliance", "Other Alliance"], map.Owners.Items.Select(item => item.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(["Caldari State [NPC]", "Example Alliance", "Other Alliance"], map.Owners.Items.Select(item => item.Name).Order(StringComparer.Ordinal));
         var example = map.Owners.Items.Single(item => item.Name == "Example Alliance");
         Assert.Equal((ColourAt(map, FakeNewEden.Claimed), 1, true), (example.Colour, example.Count, example.Logo is not null));
 
@@ -109,12 +109,12 @@ public sealed class OwnerKeyTests
         Assert.Equal(["Example Alliance", "Other Alliance"], map.Owners.Items.Select(item => item.Name));
         Assert.Same(example, map.Owners.Items[0]);
         map.Navigator.ShowRegion(app.Maps.Data[FakeNewEden.Jita].Region, animate: false);
-        Assert.Equal(["Caldari State"], map.Owners.Items.Select(item => item.Name));
+        Assert.Equal(["Caldari State [NPC]"], map.Owners.Items.Select(item => item.Name));
 
         // On the way somewhere else it waits.
         map.Navigator.ShowRegion(app.Maps.Data[FakeNewEden.Claimed].Region);
         map.Navigator.Advance(TimeSpan.Zero);
-        Assert.Equal(["Caldari State"], map.Owners.Items.Select(item => item.Name));
+        Assert.Equal(["Caldari State [NPC]"], map.Owners.Items.Select(item => item.Name));
         map.Navigator.Advance(TimeSpan.FromSeconds(5));
         Assert.Equal(2, map.Owners.Items.Count);
     }
@@ -133,6 +133,46 @@ public sealed class OwnerKeyTests
         Assert.False(map.Owners.HasItems);
         map.Navigator.ZoomBy(2, new(400, 300));
         Assert.False(map.Owners.HasItems);
+    }
+
+    [Fact]
+    public void The_systems_can_have_the_colours_of_their_owners()
+    {
+        PutLogo(1, Grey);
+        PutLogo(99000001, Green);
+        var app = new TestApp(web: _web);
+        var map = Show(app);
+        var (example, other) = (ColourAt(map, FakeNewEden.Claimed), ColourAt(map, FakeNewEden.Next));
+        map.Ground = map.GroundChoices[0];
+        Assert.False(map.Owners.HasItems);
+
+        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Owner);
+        app.Time.Advance(3); // for the tickers
+        Assert.Empty(map.Navigator.Lens.Ground);
+        Assert.Equal((example, "EXMPL"), (ValueAt(FakeNewEden.Claimed).Colour, ValueAt(FakeNewEden.Claimed).Extra));
+        Assert.Equal((LensColours.OfFaction(new(500001)), null), (ValueAt(FakeNewEden.Jita).Colour, ValueAt(FakeNewEden.Jita).Extra));
+        Assert.Equal(["Caldari State [NPC]", "Example Alliance", "Other Alliance"], map.Owners.Items.Select(item => item.Name).Order(StringComparer.Ordinal));
+        map.Navigator.ShowRegion(app.Maps.Data[FakeNewEden.Jita].Region, animate: false);
+        Assert.Equal(["Caldari State [NPC]"], map.Owners.Items.Select(item => item.Name));
+        map.Navigator.ShowAll(animate: false);
+
+        // Whoever stands out keeps their colour. The background stays as the player left it.
+        app.Maps.HighlightOwner(99000001, show: true);
+        Assert.Equal((example, GroundKind.None), (ValueAt(FakeNewEden.Claimed).Colour, map.Ground.Value));
+        Assert.Equal(LensColours.Quiet(other), ValueAt(FakeNewEden.Next).Colour);
+        app.Maps.HighlightOwner(null);
+        Assert.Equal(other, ValueAt(FakeNewEden.Next).Colour);
+
+        app.Maps.PickOwner(99000002);
+        Assert.Equal(("Only Other Alliance", GroundKind.None), (map.PickedOwner, map.Ground.Value));
+        Assert.All(map.Navigator.Lens.Values, value => Assert.Equal(other, value.Colour));
+        Assert.Equal([99000002L], map.Owners.Items.Select(item => item.Id));
+        app.Maps.PickOwner(null);
+
+        map.Lens = map.LensChoices[0];
+        Assert.False(map.Owners.HasItems);
+
+        LensValue ValueAt(SystemId system) => map.Navigator.Lens.Values.Single(value => value.System == system);
     }
 
     [AvaloniaFact]

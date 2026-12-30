@@ -66,9 +66,12 @@ public sealed class RegionOwners(WorldData world, MapWorkspace maps, Situation s
         var standings = first.Alliance is null ? null : situation.Standings;
         double? standing = standings?.Of(first.Alliance, null);
         string others = first.Alliance is null ? "" : WorldText.Disagreeing(situation, first.Alliance, null);
+        string name = WorldText.Owner(first, maps, world) ?? Strings.UnknownName;
+        string? ticker = first.Alliance is { } id ? world.TickerOf(id) : null;
         var facts = new OwnerFacts(
-            owner, WorldText.Owner(first, maps, world) ?? Strings.UnknownName, first.Alliance is { } id ? world.TickerOf(id) : null, claims.Count, (double)claims.Count / systems,
-            standing, standings is null ? null : Standings.LevelOf(standing), others.Length > 0 ? others : null);
+            owner, name, ticker, claims.Count, (double)claims.Count / systems,
+            standing, standings is null ? null : Standings.LevelOf(standing), others.Length > 0 ? others : null,
+            NameMark.Of(situation, first.Alliance, OwnerItem.NameOf(ticker, name)));
 
         // The capital can move while the rest stays the same.
         var item = before.GetValueOrDefault(facts) is { } same && same.System == first.System ? same : new OwnerItem(facts, first.System)

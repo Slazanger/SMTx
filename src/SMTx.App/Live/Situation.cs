@@ -55,7 +55,7 @@ public sealed class Situation : IDisposable
     /// <summary>The player looks at another moment, or stopped doing so.</summary>
     public event Action? RewindChanged;
 
-    /// <summary>A character thinks differently of others, or another one is active.</summary>
+    /// <summary>A character thinks differently of others, or another one is active, or the player wants standings shown in another way.</summary>
     public event Action? StandingsChanged;
 
     public KillPicture Kills { get; private set; } = KillPicture.Empty;
@@ -82,6 +82,9 @@ public sealed class Situation : IDisposable
 
     /// <summary>What the active character thinks of others. Null if that is not known.</summary>
     public Standings? Standings => OpinionOf(Judge)?.Standings;
+
+    /// <summary>The player wants the names of alliances in the colour of their standing, with its number.</summary>
+    public bool ColoursAlliances => _settings.Current.Look.ColoursAlliances;
 
     /// <summary>The members of the fleet.</summary>
     public ImmutableArray<FleetMark> Fleet
@@ -220,6 +223,11 @@ public sealed class Situation : IDisposable
             {
                 KillsChanged?.Invoke();
             }
+        }
+
+        if (before.Look.ColoursAlliances != ColoursAlliances)
+        {
+            StandingsChanged?.Invoke();
         }
 
         if (before.Bookmarks != _settings.Current.Bookmarks)

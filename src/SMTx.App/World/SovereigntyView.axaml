@@ -105,7 +105,9 @@
                   <TextBlock Classes="muted" Text="{x:Static res:Strings.StructureName}" />
                   <ComboBox Name="StructureBox" Classes="tool" ItemsSource="{Binding Structures}" SelectedItem="{Binding Structure}" AutomationProperties.Name="{x:Static res:Strings.StructureName}" />
                   <TextBlock Classes="muted" Text="{x:Static res:Strings.DefenderName}" />
-                  <ComboBox Name="DefenderBox" Classes="tool" ItemsSource="{Binding Defenders}" SelectedItem="{Binding Defender}" AutomationProperties.Name="{x:Static res:Strings.DefenderName}" />
+                  <ComboBox Name="DefenderBox" Classes="tool" ItemsSource="{Binding Defenders}" SelectedItem="{Binding Defender}" AutomationProperties.Name="{x:Static res:Strings.DefenderName}">
+                    <ComboBox.ItemTemplate><DataTemplate x:DataType="world:DefenderChoice"><TextBlock Text="{Binding Name}" world:StandingLook.Mark="{Binding Mark}" ToolTip.Tip="{Binding Mark.Text}" /></DataTemplate></ComboBox.ItemTemplate>
+                  </ComboBox>
                   <TextBlock Classes="muted" Text="{x:Static res:Strings.TimeRangeName}" />
                   <ComboBox Name="TimeBox" Classes="tool" ItemsSource="{Binding Times}" SelectedItem="{Binding Time}" AutomationProperties.Name="{x:Static res:Strings.TimeRangeName}" />
                   <Button Command="{Binding ClearFiltersCommand}" IsEnabled="{Binding HasFilters}"><TextBlock Text="{x:Static res:Strings.ClearFilters}" TextWrapping="Wrap" /></Button>

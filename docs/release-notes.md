@@ -14,6 +14,9 @@ SMTx is a live map and intel companion for EVE Online, for Windows, Linux and An
 **v0.0.1-beta.6**
 
 - New: maps of the two faction warfare warzones, using the layout from the Official EVE's FW website. Pick "Frontlines" in the list of regions.
+- New: the names and tickers of alliances have the colour of your active character's standing towards them: red, orange, light blue or blue. The standing follows the name, such as [−10.0]. Turn off "Colour alliance text based on standings" under Options > Appearance to have plain names.
+- New: the systems on the map can have the colour of their sov owner. Pick "Sov owner" as the value. The key on the map lists the owners.
+- New: owners that are NPC factions, such as Caldari State, have "[NPC]" after their names.
 - Changed: the panel "Local and d-scan" was removed. Signatures and hub upgrades can still be pasted from the game.
 - Fixed: Alparena was not shown as a frontline system when the Caldari held it.
 

@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 using SMTx.App.Resources;
+using SMTx.Core.Organisations;
 using SMTx.Core.Sovereignty;
 
 namespace SMTx.App.World;
@@ -26,9 +27,17 @@ public enum TimerUrgency
     Active,
 }
 
+/// <param name="Value">Null for all.</param>
+/// <param name="Mark">What the active character thinks of them. Null without a standing.</param>
+public sealed record DefenderChoice(AllianceId? Value, string Name, NameMark? Mark = null)
+{
+    public override string ToString() => Name;
+}
+
 /// <summary>What is known about a fight, with names in the player's language.</summary>
 /// <param name="Region">Empty if the system is not known.</param>
-public sealed record TimerFacts(Campaign Campaign, string System, string Structure, string Region, string Defender);
+/// <param name="Mark">What the active character thinks of the defender. Null without a standing.</param>
+public sealed record TimerFacts(Campaign Campaign, string System, string Structure, string Region, string Defender, NameMark? Mark = null);
 
 /// <summary>One fight over sovereignty in a list. It stays the same while the time goes on, so that the list does not have to be made again.</summary>
 public sealed partial class TimerItem(TimerFacts facts, ICommand show, DateTimeOffset now) : ObservableObject
@@ -66,7 +75,7 @@ public sealed partial class TimerItem(TimerFacts facts, ICommand show, DateTimeO
     public double Progress => Facts.Campaign.DefenderScore ?? 0;
 
     /// <summary>Everything in words.</summary>
-    public string Summary => $"{System} · {Place}\n{WorldText.State(Facts.Campaign, _now)}\n{Defender}";
+    public string Summary => $"{System} · {Place}\n{WorldText.State(Facts.Campaign, _now)}\n{Defender}{(Facts.Mark is { } mark ? $"\n{mark.Text}" : "")}";
 
     public void Update(DateTimeOffset now)
     {
