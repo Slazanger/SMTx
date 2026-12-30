@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using SMTx.App.Events;
@@ -359,6 +360,69 @@ public sealed class KillTests
         Assert.DoesNotContain(list.GetVisualDescendants().OfType<TextBlock>(), text => text.IsEffectivelyVisible && (text.Text == Strings.ShipKill || text.Text == Strings.PodKill));
         Assert.Contains(Strings.PodKill, kills.Items[0].Summary, StringComparison.Ordinal);
         window.Close();
+    }
+
+    [AvaloniaTheory]
+    [InlineData(587, "Rifter", "frigate")]
+    [InlineData(32880, "Venture", "miningfrigate")]
+    [InlineData(35832, "Astrahus", "citadelmedium")]
+    [InlineData(2233, "Customs Office", "customsoffice")]
+    [InlineData(23055, "Templar I", "fightersquad")]
+    [InlineData(1, null, null)]
+    public void What_was_lost_has_its_name_and_its_icon_of_the_overview(int type, string? name, string? icon)
+    {
+        var app = new TestApp(web: _web);
+        var kills = app.Panel<KillsViewModel>("kills");
+        kills.Appear(true);
+        _web.Kill(app, 1000, FakeNewEden.Jita, ship: type);
+        app.Time.Advance(10);
+
+        var item = Assert.Single(kills.Items);
+        Assert.Equal((name ?? Strings.UnknownShip, icon), (item.Brief[0][0].Text, item.Overview));
+
+        var shown = new PathIcon { Classes = { "event" } };
+        EventLook.SetKind(shown, item.Kind);
+        OverviewIcons.SetName(shown, item.Overview);
+        var window = new Window { Content = shown, RequestedThemeVariant = ThemeVariant.Dark };
+        window.Show();
+        var dark = shown.FindDescendantOfType<Image>()!.Source;
+        window.RequestedThemeVariant = ThemeVariant.Light;
+        Dispatcher.UIThread.RunJobs();
+        var light = shown.FindDescendantOfType<Image>()!.Source;
+        window.Close();
+        Assert.NotNull(dark); // the wreck, if the app does not know it
+        Assert.NotNull(light);
+        Assert.NotSame(dark, light);
+        Assert.Equal(icon is null ? null : OverviewIcons.Find(icon, isLight: true), OverviewIcons.GetPicture(shown));
+    }
+
+    [AvaloniaFact]
+    public void The_ticker_of_the_alliance_that_lost_the_ship_has_a_column()
+    {
+        var app = new TestApp(web: _web);
+        var kills = app.Panel<KillsViewModel>("kills");
+        kills.Appear(true);
+        _web.Kill(app, 1000, FakeNewEden.Jita, minutesAgo: 2);
+        _web.Kill(app, 1001, FakeNewEden.Jita, minutesAgo: 1, alliance: 0);
+        app.Time.Advance(15);
+        Assert.Equal([null, "EXMPL"], kills.Items.Select(item => item.Ticker));
+
+        var window = new Window { Width = 600, Height = 400, Content = new KillsView { DataContext = kills } };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        Assert.Contains(window.GetVisualDescendants().OfType<TextBlock>(), text => text.IsEffectivelyVisible && text.Text == "EXMPL");
+        window.Width = 330;
+        Dispatcher.UIThread.RunJobs();
+        Assert.DoesNotContain(window.GetVisualDescendants().OfType<TextBlock>(), text => text.IsEffectivelyVisible && text.Text == "EXMPL");
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Everything_that_can_be_lost_has_an_icon()
+    {
+        var data = ShippedMap.LoadShips();
+        Assert.All(data.Ships.Concat(data.Others), type => Assert.True(type.Icon is { } icon && OverviewIcons.Find(icon, isLight: false) is not null, $"{type.Name.English} has no icon. Add its group to data/authored/overview-icons-of-groups.csv."));
+        Assert.Equal(data.Ships.Concat(data.Others).Select(type => type.Icon!).ToHashSet(), Directory.EnumerateFiles(Path.Combine(ProjectFile.FindRoot(), "src", "SMTx.App", "Assets", "Overview")).Select(file => Path.GetFileNameWithoutExtension(file)!).ToHashSet());
     }
 
     private static string NameOf(EventItem item) => $"{item.Place} · {item.Brief[0][0].Text}";

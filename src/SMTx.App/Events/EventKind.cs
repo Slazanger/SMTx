@@ -94,7 +94,7 @@ public static class EventLook
         _ => Strings.IntelQuestion,
     };
 
-    /// <summary>Null for losses: they have the pictures of the game's overview, which are in the theme.</summary>
+    /// <summary>Null for losses: they have pictures from the game's overview, which are in the theme. In a list, <see cref="OverviewIcons"/> shows what was lost instead.</summary>
     private static string? IconOf(EventKind kind) => kind switch
     {
         EventKind.ShipLost or EventKind.PodLost => null,

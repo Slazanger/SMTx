@@ -105,7 +105,7 @@
     "name": "EVE Online: map, ships, names and live data",
     "licence": "CCP Developer License Agreement",
     "url": "https://developers.eveonline.com/license-agreement",
-    "notice": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf.\n\nThe map data in this app was made from CCP's static data export. The icons of wrecks and capsules come from the EVE client. Live data comes from CCP's API (ESI). CCP does not endorse this app and is not affiliated with it.",
+    "notice": "© 2014 CCP hf. All rights reserved. \"EVE\", \"EVE Online\", \"CCP\", and all related logos and images are trademarks or registered trademarks of CCP hf.\n\nThe map data in this app was made from CCP's static data export. The icons of ships, structures and wrecks come from the EVE client. Live data comes from CCP's API (ESI). CCP does not endorse this app and is not affiliated with it.",
     "packages": [],
     "texts": []
   },

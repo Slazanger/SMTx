@@ -17,7 +17,9 @@ internal sealed record AuthoredData(
     IReadOnlyList<(int Ship, string Name, string Nickname)> ShipNicknames,
     IReadOnlyDictionary<int, LocalizedName> StationPlaces,
     IReadOnlyList<(int Service, string Name)> StationServices,
-    IReadOnlyList<(int System, string Name, Warzone Zone, PlanePosition Place, ImmutableArray<PlanePosition> Area)> Frontlines)
+    IReadOnlyList<(int System, string Name, Warzone Zone, PlanePosition Place, ImmutableArray<PlanePosition> Area)> Frontlines,
+    IReadOnlyDictionary<int, (string Name, string Icon)> GroupIcons,
+    IReadOnlyDictionary<int, (string Name, string Icon)> TypeIcons)
 {
     public static AuthoredData Load(string folder) => new(
         Read(folder, "ice-belts.csv", "id,name", row => row[1]),
@@ -32,7 +34,9 @@ internal sealed record AuthoredData(
         [.. Rows(folder, "ship-nicknames.csv", "id,name,nickname").Select(row => (Whole(row[0]), row[1], row[2]))],
         Read(folder, "station-places.csv", "id,en,de,es,fr,ja,ko,ru,zh", row => LocalizedName.Create(row[1], new(row[2], row[3], row[4], row[5], row[6], row[7], row[8]))),
         [.. Rows(folder, "station-services.csv", "id,name").Select(row => (Whole(row[0]), row[1]))],
-        [.. Rows(folder, "frontlines.csv", "id,name,warzone,x,y,area").Select(row => (Whole(row[0]), row[1], Named<Warzone>(row[2]), new PlanePosition(Number(row[3]), Number(row[4])), Corners(row[5])))]);
+        [.. Rows(folder, "frontlines.csv", "id,name,warzone,x,y,area").Select(row => (Whole(row[0]), row[1], Named<Warzone>(row[2]), new PlanePosition(Number(row[3]), Number(row[4])), Corners(row[5])))],
+        Read(folder, "overview-icons-of-groups.csv", "id,name,icon", row => (row[1], row[2])),
+        Read(folder, "overview-icons-of-types.csv", "id,name,icon", row => (row[1], row[2])));
 
     private static Dictionary<int, T> Read<T>(string folder, string file, string header, Func<string[], T> convert)
     {

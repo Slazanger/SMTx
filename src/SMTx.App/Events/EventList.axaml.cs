@@ -17,6 +17,9 @@ public sealed partial class EventList : UserControl
     /// <summary>The kind of event is written out. Not needed where the icon and the ship say it.</summary>
     public static readonly StyledProperty<bool> HasStateProperty = AvaloniaProperty.Register<EventList, bool>(nameof(HasState), true);
 
+    /// <summary>There is a column for the ticker of the alliance.</summary>
+    public static readonly StyledProperty<bool> HasTickerProperty = AvaloniaProperty.Register<EventList, bool>(nameof(HasTicker));
+
     private const double UsualText = 14;
 
     // The padding of a row in the theme.
@@ -45,6 +48,12 @@ public sealed partial class EventList : UserControl
         set => SetValue(HasStateProperty, value);
     }
 
+    public bool HasTicker
+    {
+        get => GetValue(HasTickerProperty);
+        set => SetValue(HasTickerProperty, value);
+    }
+
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
@@ -67,7 +76,7 @@ public sealed partial class EventList : UserControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == BoundsProperty || change.Property == FontSizeProperty || change.Property == HasStateProperty || change.Property == ButtonWidthProperty)
+        if (change.Property == BoundsProperty || change.Property == FontSizeProperty || change.Property == HasStateProperty || change.Property == HasTickerProperty || change.Property == ButtonWidthProperty)
         {
             Fit();
         }
@@ -105,7 +114,7 @@ public sealed partial class EventList : UserControl
         }
 
         bool longTime = Strings.Culture.DateTimeFormat.ShortTimePattern.Contains('t', StringComparison.Ordinal);
-        EventRowPanel.SetColumns(List, EventColumns.For(Bounds.Width - RowPadding, FontSize / UsualText, _model?.IsGrouped == true, longTime, HasState, ButtonWidth));
+        EventRowPanel.SetColumns(List, EventColumns.For(Bounds.Width - RowPadding, FontSize / UsualText, _model?.IsGrouped == true, longTime, HasState, ButtonWidth, HasTicker));
     }
 
     private static object KeyOf(object row) => row is EventItem item ? item.Id : row;

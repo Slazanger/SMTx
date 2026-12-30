@@ -42,10 +42,11 @@
           <Border Classes="standing" Background="{Binding StandingColour, Converter={x:Static app:Converters.Brush}}" IsVisible="{Binding HasStanding}" />
           <events:EventRowPanel Classes.old="{Binding IsOld}" HasPlace="{Binding Place, Converter={x:Static ObjectConverters.IsNotNull}}">
             <TextBlock events:EventRowPanel.Part="Time" Classes="muted" VerticalAlignment="Center" Text="{Binding Time}" />
-            <PathIcon events:EventRowPanel.Part="Icon" Classes="event" events:EventLook.Kind="{Binding Kind}" VerticalAlignment="Center" AutomationProperties.Name="{Binding State}" />
+            <PathIcon events:EventRowPanel.Part="Icon" Classes="event" events:EventLook.Kind="{Binding Kind}" events:OverviewIcons.Name="{Binding Overview}" VerticalAlignment="Center" AutomationProperties.Name="{Binding State}" />
             <TextBlock events:EventRowPanel.Part="System" VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding Place, TargetNullValue=–}" TextTrimming="CharacterEllipsis" />
             <ContentControl events:EventRowPanel.Part="State" Classes="badge" events:EventLook.Kind="{Binding Kind}" Content="{Binding State}" />
             <intel:IntelText events:EventRowPanel.Part="Detail" Classes="secondary" VerticalAlignment="Center" Lines="{Binding Brief}" IsOneLine="True" TextTrimming="CharacterEllipsis" />
+            <TextBlock events:EventRowPanel.Part="Ticker" Classes="secondary" VerticalAlignment="Center" Text="{Binding Ticker}" world:StandingLook.Mark="{Binding TickerMark}" TextTrimming="CharacterEllipsis" />
             <TextBlock events:EventRowPanel.Part="Worth" Classes="secondary" VerticalAlignment="Center" Text="{Binding Worth}" TextAlignment="Right" TextTrimming="CharacterEllipsis" />
             <TextBlock events:EventRowPanel.Part="Who" Classes="muted" VerticalAlignment="Center" Text="{Binding Sender}" world:StandingLook.Mark="{Binding SenderMark}" TextTrimming="CharacterEllipsis" />
             <ContentControl events:EventRowPanel.Part="Distance" Classes="badge distance" Content="{Binding Jumps}" IsEnabled="{Binding Jumps, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -80,7 +81,7 @@
               <StackPanel Spacing="3">
                 <WrapPanel ItemSpacing="8" LineSpacing="3">
                   <TextBlock Classes="muted" VerticalAlignment="Center" Text="{Binding Time}" />
-                  <PathIcon Classes="event" events:EventLook.Kind="{Binding Kind}" VerticalAlignment="Center" AutomationProperties.Name="{Binding State}" />
+                  <PathIcon Classes="event" events:EventLook.Kind="{Binding Kind}" events:OverviewIcons.Name="{Binding Overview}" VerticalAlignment="Center" AutomationProperties.Name="{Binding State}" />
                   <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Place}" TextWrapping="Wrap" IsVisible="{Binding Place, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   <ContentControl Classes="badge" events:EventLook.Kind="{Binding Kind}" Content="{Binding State}" IsVisible="{Binding $parent[events:EventList].HasState}" />
                   <ContentControl Classes="badge distance" Content="{Binding Jumps}" ToolTip.Tip="{Binding Distance}" IsVisible="{Binding Jumps, Converter={x:Static ObjectConverters.IsNotNull}}" />

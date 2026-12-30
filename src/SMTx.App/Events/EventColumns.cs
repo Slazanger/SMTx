@@ -16,6 +16,9 @@ public enum RowPart
     /// <summary>The ship or the message. It takes the room that is left.</summary>
     Detail,
 
+    /// <summary>The ticker of the alliance that lost it, in lists of kills.</summary>
+    Ticker,
+
     /// <summary>What was lost, in ISK. The detail gets its room if there is nothing in it.</summary>
     Worth,
     Who,
@@ -30,24 +33,28 @@ public enum RowPart
 /// <param name="Unit">How large text is. 1 is normal.</param>
 /// <param name="Button">How wide each of the two buttons at the end is.</param>
 /// <param name="Grouped">Events are under the name of their system, and need not repeat it.</param>
-public readonly record struct EventColumns(double Unit, bool HasDistance, bool HasDetail, bool HasTime, bool HasState, bool HasWorth, bool HasWho, bool Grouped, bool HasLongTime, double Button = EventColumns.UsualButton)
+public readonly record struct EventColumns(double Unit, bool HasDistance, bool HasDetail, bool HasTime, bool HasState, bool HasWorth, bool HasWho, bool Grouped, bool HasLongTime, double Button = EventColumns.UsualButton, bool HasTicker = false)
 {
     public const double Gap = 8, UsualButton = 26;
 
     /// <param name="width">What a row has, without its padding.</param>
     /// <param name="longTime">The time has "AM" or "PM" in it.</param>
     /// <param name="state">The kind of event is written out. If not, others get its room.</param>
-    public static EventColumns For(double width, double unit, bool grouped, bool longTime, bool state = true, double button = UsualButton)
+    /// <param name="ticker">The list has a column for tickers. The ISK and the victim then need more room.</param>
+    public static EventColumns For(double width, double unit, bool grouped, bool longTime, bool state = true, double button = UsualButton, bool ticker = false)
     {
         // What is left after the icon, the buttons and the name of the system, in units.
         double rest = (width - IconWidth - 2 * button - 2 * Gap) / unit - NameWidth;
         double time = (longTime ? LongTime : ShortTime) + Gap;
         const double Distance = DistanceWidth + Gap, Detail = 70 + Gap;
         double saved = state ? 0 : StateWidth + Gap;
-        return new(unit, rest >= Distance - 24, rest >= Distance + Detail, rest >= Distance + Detail + time, state && rest >= 330, rest >= 420 - saved, rest >= 680 - saved, grouped, longTime, button);
+        double worth = 420 - saved + (ticker ? 40 : 0), who = 680 - saved + (ticker ? TickerWidth + Gap : 0);
+        return new(
+            unit, rest >= Distance - 24, rest >= Distance + Detail, rest >= Distance + Detail + time, state && rest >= 330, rest >= worth, rest >= who, grouped, longTime, button,
+            ticker && rest >= Distance + Detail + time + TickerWidth + Gap);
     }
 
-    private const double IconWidth = 16, NameWidth = 100, StateWidth = 112, DistanceWidth = 46, ShortTime = 34, LongTime = 56;
+    private const double IconWidth = 16, NameWidth = 100, StateWidth = 112, DistanceWidth = 46, TickerWidth = 52, ShortTime = 34, LongTime = 56;
 
     /// <param name="hasPlace">Without a system the message takes its place, unless it has room of its own.</param>
     public bool Shows(RowPart part, bool isHeader, bool hasPlace = true) => part switch
@@ -56,6 +63,7 @@ public readonly record struct EventColumns(double Unit, bool HasDistance, bool H
         RowPart.System => isHeader || (!Grouped && (hasPlace || HasDetail)),
         RowPart.Detail => HasDetail || (!isHeader && (Grouped || !hasPlace)),
         RowPart.State => HasState,
+        RowPart.Ticker => HasTicker,
         RowPart.Worth => HasWorth,
         RowPart.Who => HasWho,
         RowPart.Distance => HasDistance,
@@ -68,6 +76,7 @@ public readonly record struct EventColumns(double Unit, bool HasDistance, bool H
         RowPart.Icon => IconWidth,
         RowPart.System => (HasWho ? NameWidth + 40 : NameWidth) * Unit,
         RowPart.State => StateWidth * Unit,
+        RowPart.Ticker => TickerWidth * Unit,
         RowPart.Worth => 80 * Unit,
         RowPart.Who => 190 * Unit,
         RowPart.Distance => DistanceWidth * Unit,

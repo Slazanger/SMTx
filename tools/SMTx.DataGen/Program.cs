@@ -41,7 +41,7 @@ try
     }
 
     Console.WriteLine($"Export {map.Source.Release}, build {map.Source.Build}: {map.Regions.Length} regions, " +
-        $"{map.Constellations.Length} constellations, {map.Systems.Length} systems, {map.Gates.Length} gates, {ships.Ships.Length} ships, {implants.All.Length} implants.");
+        $"{map.Constellations.Length} constellations, {map.Systems.Length} systems, {map.Gates.Length} gates, {ships.Ships.Length} ships, {ships.Others.Length} other things to lose, {implants.All.Length} implants.");
     Console.WriteLine($"{mapFile} {mapNews}.");
     Console.WriteLine($"{shipFile} {shipNews}.");
     Console.WriteLine($"{implantFile} {implantNews}.");

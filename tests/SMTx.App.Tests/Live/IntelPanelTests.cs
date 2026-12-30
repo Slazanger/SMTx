@@ -345,6 +345,31 @@ public sealed class IntelPanelTests
         Assert.Equal((false, true), (narrow.Shows(RowPart.System, false, hasPlace: false), narrow.Shows(RowPart.Detail, false, hasPlace: false)));
     }
 
+    [Fact]
+    public void A_list_with_tickers_still_has_room_for_the_ship()
+    {
+        RowPart[] order = [RowPart.System, RowPart.Icon, RowPart.Distance, RowPart.Detail, RowPart.Time, RowPart.Ticker, RowPart.Worth, RowPart.Who];
+        int before = 0;
+        foreach (bool longTime in new[] { false, true })
+        {
+            before = 0;
+            for (int width = 200; width < 1000; width += 5)
+            {
+                var columns = EventColumns.For(width, 1, grouped: false, longTime, state: false, ticker: true);
+                var shown = order.Where(part => columns.Shows(part, false)).ToList();
+                Assert.Equal(order.Take(shown.Count), shown);
+                Assert.True(shown.Count >= before);
+                before = shown.Count;
+                double others = shown.Where(part => part != RowPart.Detail).Sum(part => columns.WidthOf(part) + EventColumns.Gap) + columns.WidthOf(RowPart.Actions);
+                Assert.True(!shown.Contains(RowPart.Detail) || width - others >= 65, $"{width - others} for the ship at {width}");
+            }
+
+            Assert.Equal(order.Length, before);
+        }
+
+        Assert.False(EventColumns.For(1000, 1, grouped: false, longTime: false).Shows(RowPart.Ticker, false));
+    }
+
     private static (Window Window, ListBox List) Show(IntelViewModel intel, double width)
     {
         var window = new Window { Width = width, Height = 500, Content = new IntelView { DataContext = intel } };

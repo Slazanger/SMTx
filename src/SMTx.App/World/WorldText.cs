@@ -145,6 +145,9 @@ public static class WorldText
 
     public static string Ship(Kill kill, MapWorkspace maps, WorldData world) => ShipOf(kill.Victim, maps, world) ?? (kill.IsPod ? Strings.Pod : Strings.UnknownShip);
 
+    /// <summary>The icon of what was lost in the game's overview. Null if the app does not know it.</summary>
+    public static string? OverviewOf(Kill kill, WorldData world) => kill.Victim.Ship is { } id ? world.Ships.Find(id)?.Icon : null;
+
     /// <summary>What makes a camp worse, in words. Empty if nothing does.</summary>
     public static string Dangers(GateCamp camp) =>
         string.Join(", ", new[] { camp.HasSmartbombs ? Strings.Smartbombs : null, camp.HasBubbles ? Strings.Bubbles : null }.OfType<string>());

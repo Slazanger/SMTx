@@ -1,0 +1,111 @@
+id,name,icon
+25,Frigate,frigate
+26,Cruiser,cruiser
+27,Battleship,battleship
+28,Hauler,industrial
+29,Capsule,capsule
+30,Titan,titan
+31,Shuttle,shuttle
+237,Corvette,rookie
+311,Reprocessing Array,mobilereprocessingarray
+324,Assault Frigate,frigate
+358,Heavy Assault Cruiser,cruiser
+361,Mobile Warp Disruptor,mobilewarpdisruptor
+363,Ship Maintenance Array,shipmaintenancearray
+365,Control Tower,controltower
+380,Deep Space Transport,industrial
+397,Assembly Array,assemblyarray
+404,Silo,silo
+413,Laboratory,mobilelab
+416,Moon Mining,moonmining
+417,Mobile Missile Sentry,mobilesentrymissile
+419,Combat Battlecruiser,battlecruiser
+420,Destroyer,destroyer
+426,Mobile Projectile Sentry,mobilesentryprojectile
+430,Mobile Laser Sentry,mobilesentrylaser
+438,Mobile Reactor,mobilereactor
+439,Electronic Warfare Battery,batteryelectronicwarfare
+440,Sensor Dampening Battery,batterysensordampening
+441,Stasis Webification Battery,batterystasiswebification
+443,Warp Scrambling Battery,batterywarpscrambling
+444,Shield Hardening Array,shieldhardeningarray
+449,Mobile Hybrid Sentry,mobilesentryhybrid
+463,Mining Barge,miningbarge
+471,Corporate Hangar Array,corphangararray
+473,Tracking Array,structure
+485,Dreadnought,dreadnought
+513,Freighter,freighter
+540,Command Ship,battlecruiser
+541,Interdictor,destroyer
+543,Exhumer,miningbarge
+547,Carrier,carrier
+659,Supercarrier,supercarrier
+707,Jump Portal Array,jumpportalarray
+709,Scanner Array,scannerarray
+830,Covert Ops,frigate
+831,Interceptor,frigate
+832,Logistics,cruiser
+833,Force Recon Ship,cruiser
+834,Stealth Bomber,frigate
+837,Energy Neutralizing Battery,batteryenergyneutralizing
+838,Cynosural Generator Array,phasedstabilizer
+839,Cynosural System Jammer,cynosuralsystemjammer
+883,Capital Industrial Ship,freighter
+893,Electronic Attack Ship,frigate
+894,Heavy Interdiction Cruiser,cruiser
+898,Black Ops,battleship
+900,Marauder,battleship
+902,Jump Freighter,freighter
+906,Combat Recon Ship,cruiser
+941,Industrial Command Ship,industrialcommand
+963,Strategic Cruiser,cruiser
+1003,Territorial Claim Unit,territorialclaimunit
+1012,Sovereignty Hub,sovereigntyhub
+1022,Prototype Exploration Ship,rookie
+1025,Orbital Infrastructure,customsoffice
+1106,Orbital Construction Platform,customsoffice
+1201,Attack Battlecruiser,battlecruiser
+1202,Blockade Runner,industrial
+1212,Personal Hangar,personalhangararray
+1246,Mobile Depot,mobilestorage
+1247,Mobile Siphon Unit,mobilesiphonunit
+1249,Mobile Cyno Inhibitor,mobilecynosuralinhibitor
+1250,Mobile Tractor Unit,mobiletractorunit
+1273,Encounter Surveillance System,encountersurveillancesystem
+1275,Mobile Scan Inhibitor,mobilescaninhibitor
+1276,Mobile Micro Jump Unit,mobilemicrojumpunit
+1282,Compression Array,compressionarray
+1283,Expedition Frigate,miningfrigate
+1305,Tactical Destroyer,destroyer
+1404,Engineering Complex,engineeringcomplexmedium
+1406,Refinery,refinerymedium
+1408,Upwell Jump Bridge,playerstargatesmall
+1527,Logistics Frigate,frigate
+1534,Command Destroyer,destroyer
+1537,Support Fighter,fightersquad
+1538,Force Auxiliary,forceauxiliary
+1652,Light Fighter,fightersquad
+1653,Heavy Fighter,fightersquad
+1657,Citadel,citadellarge
+1876,♦ Engineering Complex,engineeringcomplexextralargenpc
+1924,♦ Stronghold,structure
+1972,Flag Cruiser,cruiser
+2016,Upwell Cyno Jammer,cynosuraljammer
+2017,Upwell Cyno Beacon,cynosuralbeacon
+4093,Mobile Cynosural Beacon,mobilemicrojumpunit
+4107,Mobile Observatory,beacon
+4137,Mobile Analysis Beacon,beacon
+4477,FW Propaganda Broadcast Structure,beacon
+4499,FW Listening Outpost,beacon
+4594,Lancer Dreadnought,dreadnought
+4644,Pirate Forward Operating Base,forwardoperatingbase
+4736,Skyhook,skyhook
+4744,Upwell Moon Drill,moondrill
+4777,Structure Light Fighter,fightersquad
+4778,Structure Support Fighter,fightersquad
+4779,Structure Heavy Fighter,fightersquad
+4810,Mercenary Den,mercenaryden
+4902,Expedition Command Ship,battlecruiser
+4913,Mobile Phase Anchor,phasedstabilizer
+5087,Special Edition Yachts,cruiser
+5120,Command Carrier,carrier

@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using SMTx.Core.Maps;
+using SMTx.Core.Ships;
 
 namespace SMTx.DataGen.Tests;
 
@@ -7,7 +8,8 @@ public sealed class MapBuilderTests
 {
     private static readonly AuthoredData NoAuthored = new(
         new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>(), new Dictionary<int, string>(),
-        new Dictionary<int, (string, InvasionOutcome)>(), [], new Dictionary<int, (string, PlanePosition)>(), new Dictionary<int, (string, string)>(), [], new Dictionary<int, LocalizedName>(), [], []);
+        new Dictionary<int, (string, InvasionOutcome)>(), [], new Dictionary<int, (string, PlanePosition)>(), new Dictionary<int, (string, string)>(), [], new Dictionary<int, LocalizedName>(), [], [],
+        new Dictionary<int, (string, string)>(), new Dictionary<int, (string, string)>());
 
     private static readonly Export SmallExport = new(
         "20260101T000000Z",
@@ -42,6 +44,33 @@ public sealed class MapBuilderTests
         Assert.Equal(["rifty"], ship.Nicknames);
         Assert.Throws<DataGenException>(() => ShipBuilder.Build(SmallExport with { Groups = [] }, NoAuthored));
         Assert.Throws<DataGenException>(() => ShipBuilder.Build(SmallExport, NoAuthored with { ShipNicknames = [(587, "Slasher", "rifty")] }));
+    }
+
+    [Fact]
+    public void What_else_can_be_lost_is_kept_apart_and_a_type_can_differ_from_the_icon_of_its_group()
+    {
+        var export = SmallExport with
+        {
+            Groups = [.. SmallExport.Groups, new(1657, 65, new("Citadel")), new(1025, 46, new("Orbital Infrastructure"))],
+            Types = [.. SmallExport.Types, new(35832, 1657, new("Astrahus"), true), new(35833, 1657, new("Fortizar"), true), new(35839, 1657, new("Unfinished"), false), new(2233, 1025, new("Customs Office"), false)],
+        };
+        var authored = NoAuthored with
+        {
+            GroupIcons = new Dictionary<int, (string, string)> { [25] = ("Frigate", "frigate"), [1657] = ("Citadel", "large") },
+            TypeIcons = new Dictionary<int, (string, string)> { [35832] = ("Astrahus", "medium") },
+        };
+        var data = ShipBuilder.Build(export, authored);
+
+        Assert.Equal("frigate", Assert.Single(data.Ships).Icon);
+        Assert.Equal([(35832, "medium"), (35833, "large"), (2233, null)], data.Others.Select(other => (other.Id.Value, other.Icon)));
+        Assert.Throws<DataGenException>(() => ShipBuilder.Build(SmallExport, authored)); // no such group
+
+        using var file = new MemoryStream();
+        data.Write(file);
+        file.Position = 0;
+        var read = ShipData.Read(file);
+        Assert.Equal(["Customs Office", "Astrahus", "Fortizar"], read.Others.Select(other => other.Name.English));
+        Assert.Equal(("medium", "Citadel"), (read.Others[1].Icon, read.Others[1].Class.English));
     }
 
     [Fact]

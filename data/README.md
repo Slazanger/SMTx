@@ -9,8 +9,8 @@ It combines the two sources below ([decision 0007](../docs/decisions/0007-map-da
   name is reported. Texts cannot contain commas.
 
 `map.json` also holds the position of each stargate, to tell a kill at a gate from one elsewhere, the factions, the NPC stations, and the maps of the two warzones. The app puts the names of stations together from their
-parts, as EVE does. `ships.json` holds the names and classes of ships, for reading intel, and which
-weapons are smartbombs. `implants.json` holds the names and slots of implants, for the clones of the player's characters. Both are built by the same command from the same export.
+parts, as EVE does. `ships.json` holds the names, classes and overview icons of ships, for reading intel and
+showing kills, which weapons are smartbombs, and what else can be destroyed, such as structures and fighters. `implants.json` holds the names and slots of implants, for the clones of the player's characters. Both are built by the same command from the same export.
 
 Names are in every language of the export (`en`, `de`, `es`, `fr`, `ja`, `ko`, `ru`, `zh`). `map.json` holds only the ones that differ from English. The build stops if CCP drops
 a language or adds one.
@@ -23,6 +23,7 @@ a language or adds one.
 | `hidden-regions.csv` | Regions in the export that players cannot enter | SMTx |
 | `region-factions.csv` | The faction of a region where the export has none or the wrong one | SMT `8eebc98` and the owners of the NPC stations there |
 | `ship-nicknames.csv` | What players call ships in chat | SMTx |
+| `overview-icons-of-groups.csv`, `overview-icons-of-types.csv` | The icon that ships, structures and fighters have in the overview, for a whole group, and for the types that differ from theirs. The icons are in `src/SMTx.App/Assets/Overview` | The tables `bracketsByCategory`, `bracketsByGroup` and `bracketsByType` of the EVE client, read on 30 December 2026 |
 | `station-places.csv` | Planets and moons with stations and a name of their own, by the ID of the planet or moon | The tables `mapPlanets` and `mapMoons` of the export `20261217T111834Z`, which are too large to download for these |
 | `station-services.csv` | The services of stations to show, in this order. The export also has some that the game does not | SMTx |
 | `frontlines.csv` | Where the systems of the two warzones are on the map of their war, the corners of their areas, and the systems near them, which have no area | `https://www.eveonline.com/staticdata/warzone/amarr-minmatar.json` and `caldari-gallente.json`, read on 30 December 2026. All numbers are divided by 100, and corners that almost touch are joined |

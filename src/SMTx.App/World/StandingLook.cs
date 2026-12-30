@@ -13,11 +13,11 @@ using SMTx.Core.Organisations;
 namespace SMTx.App.World;
 
 /// <summary>The name of an alliance that the active character has a standing towards, as it is in some text.</summary>
-/// <param name="Value">The standing as a number, to be shown after the name.</param>
+/// <param name="Value">The standing as a number, to be shown after the name. Empty where there is only room for the colour.</param>
 public sealed record NameMark(string Name, StandingLevel Level, string Value)
 {
     /// <summary>The name as it is shown, in the colour of the standing.</summary>
-    public string Shown => $"{Name} [{Value}]";
+    public string Shown => Value.Length > 0 ? $"{Name} [{Value}]" : Name;
 
     /// <summary>The same in words, because colour alone is not enough.</summary>
     public string Text => $"{Strings.GroundStandings}: {WorldText.Of(Level)}";

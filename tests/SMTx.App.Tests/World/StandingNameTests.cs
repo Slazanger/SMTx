@@ -120,6 +120,7 @@ public sealed class StandingNameTests
             Assert.Equal(other, sovereignty.Owners.Single(owner => owner.Facts.Id == Other.Value).Mark?.Level);
             Assert.Equal(example, sovereignty.Defenders.Single(defender => defender.Value == Example).Mark?.Level);
             Assert.Equal(example, kills.Items[0].SenderMark?.Level);
+            Assert.Equal((example, example is null ? null : "EXMPL"), (kills.Items[0].TickerMark?.Level, kills.Items[0].TickerMark?.Shown));
             Assert.Equal(other ?? StandingLevel.Neutral, kills.Items[0].Lines[1].Select(word => word.Level).Max());
             Assert.Equal(example, map.PickedOwnerMark?.Level);
             Assert.Equal(example, map.Owners.Items.Single(owner => owner.Id == Example.Value).Mark?.Level);

@@ -42,6 +42,15 @@ public sealed record EventItem(
     /// <summary>The same for the alliance that <see cref="Sender"/> names.</summary>
     public NameMark? SenderMark { get; init; }
 
+    /// <summary>The ticker of the alliance that lost the ship. Null for reports, without an alliance, and while it is not known.</summary>
+    public string? Ticker { get; init; }
+
+    /// <summary>What the active character thinks of that alliance, for the colour of <see cref="Ticker"/>.</summary>
+    public NameMark? TickerMark { get; init; }
+
+    /// <summary>The icon that what was lost has in the game's overview. Null for reports, and for what the app does not know.</summary>
+    public string? Overview { get; init; }
+
     public bool HasStanding => Standing is not null;
 
     public SKColor StandingColour => Standing ?? SKColors.Transparent;

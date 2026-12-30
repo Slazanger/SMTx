@@ -73,12 +73,14 @@ public sealed partial class KillsViewModel : KillPanelViewModel
         string killer = Strings.Format(Strings.KilledBy, WorldText.Of(kill.FinalBlow, Maps, World), kill.Attackers);
         var victimMark = NameMark.Of(_situation, kill.Victim.Alliance, World.NameOf(kill.Victim.Alliance));
         var killerMark = NameMark.Of(_situation, kill.FinalBlow?.Alliance, World.NameOf(kill.FinalBlow?.Alliance));
-        return Made.Get(kill.Id, (kill, level, near, victim, killer, victimMark, killerMark), () =>
+        string? ticker = kill.Victim.Alliance is { } alliance ? World.TickerOf(alliance) : null;
+        var tickerMark = NameMark.Of(_situation, kill.Victim.Alliance, ticker) is { } mark ? mark with { Value = "" } : null;
+        return Made.Get(kill.Id, (kill, level, near, victim, killer, victimMark, killerMark, ticker, tickerMark), () =>
         {
             var ship = new IntelWord(WorldText.Ship(kill, Maps, World), IntelPartKind.Ship, false);
             string worth = WorldText.Isk(kill.Value);
             var kind = EventLook.Of(kill);
-            var item = Item(kill.Id, kill.Time, kill.System, near, kind, victim, Strings.SourceKills, [[ship, Plain($" · {worth}")], NameWords.Of(killer, killerMark)], [[ship]], worth, new AsyncRelayCommand(() => _services.OpenAsync(PageOf(kill)))) with { SenderMark = victimMark };
+            var item = Item(kill.Id, kill.Time, kill.System, near, kind, victim, Strings.SourceKills, [[ship, Plain($" · {worth}")], NameWords.Of(killer, killerMark)], [[ship]], worth, new AsyncRelayCommand(() => _services.OpenAsync(PageOf(kill)))) with { SenderMark = victimMark, Overview = WorldText.OverviewOf(kill, World), Ticker = ticker, TickerMark = tickerMark };
             return level == StandingLevel.Neutral ? item : item with { Standing = LensColours.OfStanding(level - StandingLevel.Neutral) };
         });
     }

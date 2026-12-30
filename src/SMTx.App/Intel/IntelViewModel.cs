@@ -261,6 +261,7 @@ public sealed partial class IntelViewModel : PanelViewModel
             new RelayCommand(() => Show(kill.System)), new AsyncRelayCommand(() => _services.OpenAsync(KillsViewModel.PageOf(kill))))
         {
             SenderMark = entry.Mark,
+            Overview = WorldText.OverviewOf(kill, _world),
         };
     }
 

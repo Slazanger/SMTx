@@ -26,7 +26,7 @@
     </Border>
     <TextBlock Name="WhoseText" DockPanel.Dock="Top" Classes="muted" Margin="8,4" Text="{Binding Whose}" TextWrapping="Wrap" IsVisible="{Binding Whose, Converter={x:Static ObjectConverters.IsNotNull}}" />
     <Panel>
-      <events:EventList Name="KillList" HasState="False" DataContext="{Binding List}" AutomationProperties.Name="{x:Static res:Strings.PanelKills}" />
+      <events:EventList Name="KillList" HasState="False" HasTicker="True" DataContext="{Binding List}" AutomationProperties.Name="{x:Static res:Strings.PanelKills}" />
       <TextBlock Name="EmptyText" Classes="secondary" Margin="12" Text="{Binding Empty}" TextWrapping="Wrap" VerticalAlignment="Top" IsVisible="{Binding Empty, Converter={x:Static ObjectConverters.IsNotNull}}" />
     </Panel>
   </DockPanel>
