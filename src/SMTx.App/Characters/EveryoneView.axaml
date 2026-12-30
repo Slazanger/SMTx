@@ -60,8 +60,8 @@
     <ScrollViewer>
       <StackPanel>
         <TextBlock Classes="secondary" Margin="12" Text="{Binding Nobody}" TextWrapping="Wrap" IsVisible="{Binding Nobody, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <ItemsControl Name="SignedInTable" ItemsSource="{Binding SignedIn.Items}" ItemTemplate="{StaticResource EveryoneRow}" />
-        <ItemsControl Name="OthersTable" ItemsSource="{Binding Others.Items}" ItemTemplate="{StaticResource EveryoneRow}" />
+        <ItemsControl Name="SignedInTable" Classes="vivid" ItemsSource="{Binding SignedIn.Items}" ItemTemplate="{StaticResource EveryoneRow}" />
+        <ItemsControl Name="OthersTable" Classes="vivid" ItemsSource="{Binding Others.Items}" ItemTemplate="{StaticResource EveryoneRow}" />
       </StackPanel>
     </ScrollViewer>
   </DockPanel>

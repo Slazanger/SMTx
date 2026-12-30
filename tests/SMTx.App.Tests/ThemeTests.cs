@@ -19,6 +19,7 @@ namespace SMTx.App.Tests;
 public sealed class ThemeTests
 {
     private static readonly string[] Meanings = ["StatusGood", "StatusUpdating", "StatusAttention", "StatusError"];
+    private static readonly string[] Vivid = ["VividGood", "VividUpdating", "VividAttention", "VividError"];
 
     public static TheoryData<string> Ids => [.. AppThemes.All.Select(theme => theme.Id)];
 
@@ -60,6 +61,9 @@ public sealed class ThemeTests
         Assert.All(Meanings, key => Assert.All(new[] { theme.Background, theme.Panel, theme.Elevated }, ground =>
             Assert.True(AppTheme.Contrast(Of(key), ground) >= (theme.IsLight ? 4.4 : 3.5), $"{key} on {ground}")));
         Assert.Equal(Meanings.Length, Meanings.Select(Of).Distinct().Count());
+
+        // The vivid ones stand out more than the usual ones.
+        Assert.All(Meanings.Zip(Vivid), pair => Assert.True(AppTheme.Contrast(Of(pair.Second), theme.Panel) > AppTheme.Contrast(Of(pair.First), theme.Panel), pair.Second));
         Use(new AppSettings());
     }
 

@@ -45,6 +45,11 @@
       <SolidColorBrush x:Key="StatusAttention" Color="#D6A65F" />
       <SolidColorBrush x:Key="StatusError" Color="#D16B70" />
       <SolidColorBrush x:Key="StatusIdle" Color="#89939D" />
+      <!-- The same, where it has to stand out: see "vivid" in Controls.axaml -->
+      <SolidColorBrush x:Key="VividGood" Color="#5CF2A5" />
+      <SolidColorBrush x:Key="VividUpdating" Color="#7CC8FF" />
+      <SolidColorBrush x:Key="VividAttention" Color="#FFC24D" />
+      <SolidColorBrush x:Key="VividError" Color="#FF8087" />
       <!-- Avalonia's own controls ask for these -->
       <StaticResource x:Key="ToolTipBackground" ResourceKey="ElevatedSurface" />
       <StaticResource x:Key="ToolTipForeground" ResourceKey="PrimaryText" />
@@ -160,6 +165,11 @@
       <SolidColorBrush x:Key="StatusAttention" Color="#8A5A0F" />
       <SolidColorBrush x:Key="StatusError" Color="#B0383E" />
       <SolidColorBrush x:Key="StatusIdle" Color="#5B6670" />
+      <!-- The same, where it has to stand out: see "vivid" in Controls.axaml -->
+      <SolidColorBrush x:Key="VividGood" Color="#006B42" />
+      <SolidColorBrush x:Key="VividUpdating" Color="#0B5A94" />
+      <SolidColorBrush x:Key="VividAttention" Color="#854D00" />
+      <SolidColorBrush x:Key="VividError" Color="#B3111B" />
       <!-- Avalonia's own controls ask for these -->
       <StaticResource x:Key="ToolTipBackground" ResourceKey="ElevatedSurface" />
       <StaticResource x:Key="ToolTipForeground" ResourceKey="PrimaryText" />

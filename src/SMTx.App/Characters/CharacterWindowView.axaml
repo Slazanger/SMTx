@@ -57,7 +57,7 @@
                 <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding SignedIn.Name}" TextTrimming="CharacterEllipsis" />
               </DockPanel>
             </Border>
-            <ListBox Name="SignedInList" Classes="events" ItemsSource="{Binding SignedIn.Items}" SelectedItem="{Binding SignedIn.Selected}" ItemTemplate="{StaticResource Row}" AutomationProperties.Name="{Binding SignedIn.Name}" />
+            <ListBox Name="SignedInList" Classes="events vivid" ItemsSource="{Binding SignedIn.Items}" SelectedItem="{Binding SignedIn.Selected}" ItemTemplate="{StaticResource Row}" AutomationProperties.Name="{Binding SignedIn.Name}" />
           </StackPanel>
           <StackPanel IsVisible="{Binding Others.HasItems}">
             <Border Classes="section">
@@ -66,7 +66,7 @@
                 <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Others.Name}" TextTrimming="CharacterEllipsis" />
               </DockPanel>
             </Border>
-            <ListBox Name="OthersList" Classes="events" ItemsSource="{Binding Others.Items}" SelectedItem="{Binding Others.Selected}" ItemTemplate="{StaticResource Row}" AutomationProperties.Name="{Binding Others.Name}" />
+            <ListBox Name="OthersList" Classes="events vivid" ItemsSource="{Binding Others.Items}" SelectedItem="{Binding Others.Selected}" ItemTemplate="{StaticResource Row}" AutomationProperties.Name="{Binding Others.Name}" />
           </StackPanel>
           </StackPanel>
         </ScrollViewer>

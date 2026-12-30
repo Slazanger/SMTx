@@ -500,6 +500,14 @@
   <Style Selector="PathIcon.status.status-error"><Setter Property="Foreground" Value="{DynamicResource StatusError}" /></Style>
   <Style Selector="PathIcon.status.status-idle"><Setter Property="Foreground" Value="{DynamicResource StatusIdle}" /></Style>
 
+  <!-- Characters and how they are doing, which the player looks for at a glance: brighter icons, and small text as bright as the rest -->
+  <Style Selector=":is(Control).vivid PathIcon.status.status-good"><Setter Property="Foreground" Value="{DynamicResource VividGood}" /></Style>
+  <Style Selector=":is(Control).vivid PathIcon.status.status-updating"><Setter Property="Foreground" Value="{DynamicResource VividUpdating}" /></Style>
+  <Style Selector=":is(Control).vivid PathIcon.status.status-attention"><Setter Property="Foreground" Value="{DynamicResource VividAttention}" /></Style>
+  <Style Selector=":is(Control).vivid PathIcon.status.status-error"><Setter Property="Foreground" Value="{DynamicResource VividError}" /></Style>
+  <Style Selector=":is(Control).vivid PathIcon.status.status-idle"><Setter Property="Foreground" Value="{DynamicResource SecondaryText}" /></Style>
+  <Style Selector=":is(Control).vivid TextBlock.secondary, :is(Control).vivid TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource PrimaryText}" /></Style>
+
   <!-- A link within the text of a row -->
   <Style Selector="Button.link.inline">
     <Setter Property="MinHeight" Value="0" />

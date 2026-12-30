@@ -17,7 +17,7 @@
       <ResourceDictionary.MergedDictionaries><MergeResourceInclude Source="avares://SMTx.App/Characters/CharacterParts.axaml" /><MergeResourceInclude Source="avares://SMTx.App/Live/SourceParts.axaml" /></ResourceDictionary.MergedDictionaries>
       <!-- Of the wide button and of the small one that takes its place. Its data is that of whichever opens it. -->
       <Flyout x:Key="CharacterFlyout" FlyoutPresenterClasses="themed" Placement="BottomEdgeAlignedRight">
-        <StackPanel Name="CharacterPanel" x:DataType="chars:ActiveCharacterViewModel" Spacing="8" Width="290" Button.Click="OnPicked">
+        <StackPanel Name="CharacterPanel" Classes="vivid" x:DataType="chars:ActiveCharacterViewModel" Spacing="8" Width="290" Button.Click="OnPicked">
           <StackPanel DataContext="{Binding Active}" x:DataType="chars:CharacterItem" Spacing="6" IsVisible="{Binding $parent[FlyoutPresenter].((chars:ActiveCharacterViewModel)DataContext).HasActive, FallbackValue=False}">
             <TextBlock Classes="title" Text="{Binding Name}" TextWrapping="Wrap" />
             <TextBlock Classes="secondary small" Text="{Binding Whereabouts}" TextWrapping="Wrap" />
@@ -149,7 +149,7 @@
             <PathIcon Data="{Binding Source={x:Static panels:Icons.Search}, Converter={x:Static app:Converters.Icon}}" />
           </Button>
         </Panel>
-        <Button Name="CharacterButton" Classes="tool character" panels:OverflowRow.Rank="2" DataContext="{Binding Active}" Flyout="{StaticResource CharacterFlyout}" Padding="6,2" MaxWidth="340"
+        <Button Name="CharacterButton" Classes="tool character vivid" panels:OverflowRow.Rank="2" DataContext="{Binding Active}" Flyout="{StaticResource CharacterFlyout}" Padding="6,2" MaxWidth="340"
                 ToolTip.Tip="{Binding Switch.Hint}" AutomationProperties.Name="{Binding Switch.Hint}">
           <Panel>
             <TextBlock Classes="secondary" Text="{x:Static res:Strings.NoCharacter}" IsVisible="{Binding !HasActive}" />
