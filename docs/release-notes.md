@@ -14,6 +14,7 @@ SMTx is a live map and intel companion for EVE Online, for Windows, Linux and An
 **v0.0.1-beta.6**
 
 - New: maps of the two faction warfare warzones, using the layout from the Official EVE's FW website. Pick "Frontlines" in the list of regions.
+- Changed: the panel "Local and d-scan" was removed. Signatures and hub upgrades can still be pasted from the game.
 - Fixed: Alparena was not shown as a frontline system when the Caldari held it.
 
 **v0.0.1-beta.5**
