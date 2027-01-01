@@ -17,6 +17,8 @@ namespace SMTx.App.World;
 /// <summary>The kills of the last while.</summary>
 public sealed partial class KillsViewModel : KillPanelViewModel
 {
+    public const string PanelId = "kills";
+
     private const int Most = 100;
 
     private readonly Situation _situation;
@@ -31,8 +33,8 @@ public sealed partial class KillsViewModel : KillPanelViewModel
         OnDispose(() => situation.StandingsChanged -= Refresh);
     }
 
-    public static PanelInfo Info(LiveData live, WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services, SystemActions actions) => new(
-        "kills", () => Strings.PanelKills, Icons.Kills, id => new KillsViewModel(id, live, world, situation, maps, navigation, settings, services, actions));
+    public static PanelInfo Info(AppServices app, SystemActions actions) => new(
+        PanelId, () => Strings.PanelKills, Icons.Kills, id => new KillsViewModel(id, app.Live, app.World, app.Situation, app.Maps, app.Navigation, app.Settings, app.System, actions));
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TabName))]

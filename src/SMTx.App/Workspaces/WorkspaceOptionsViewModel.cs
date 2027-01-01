@@ -107,6 +107,8 @@ public sealed class WorkspaceMap(
 /// <summary>What is in each workspace, and those that the player adds.</summary>
 public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
 {
+    public const string PanelId = "workspaces";
+
     private readonly WorkspaceViewModel _workspaces;
     private readonly PanelSet _panels;
     private readonly IReadOnlyList<Choice<MapPart?>> _starts;
@@ -149,7 +151,7 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
     }
 
     public static PanelInfo Info(WorkspaceViewModel workspaces, PanelSet panels, Platform platform) => new(
-        "workspaces", () => Strings.Workspaces, Icons.Workspaces, id => new WorkspaceOptionsViewModel(id, workspaces, panels, platform), Capabilities.Docking);
+        PanelId, () => Strings.Workspaces, Icons.Workspaces, id => new WorkspaceOptionsViewModel(id, workspaces, panels, platform), Capabilities.Docking);
 
     public IReadOnlyList<WorkspaceChoice> Choices => _workspaces.Choices;
 

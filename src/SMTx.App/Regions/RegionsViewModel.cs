@@ -18,6 +18,8 @@ namespace SMTx.App.Regions;
 /// <summary>All regions as boxes with lines between those that a gate joins. Says one thing about each, and leads to the map.</summary>
 public sealed partial class RegionsViewModel : PanelViewModel
 {
+    public const string PanelId = "regions";
+
     private const int MostFound = 8;
 
     private readonly MapWorkspace _maps;
@@ -131,8 +133,8 @@ public sealed partial class RegionsViewModel : PanelViewModel
     /// <summary>The player asked for a region by name, so it has to be in view.</summary>
     public event Action<RegionItem>? Found;
 
-    public static PanelInfo Info(MapWorkspace maps, LiveData live, WorldData world, Situation situation, TravelService travel, Navigation navigation, SettingsService settings, ISystemServices services, CharacterSwitchViewModel characters) => new(
-        "regions", () => Strings.PanelRegions, Icons.Regions, id => new RegionsViewModel(id, maps, live, world, situation, travel, navigation, settings, services, characters), SuitsSmallScreen: false, IsMain: true);
+    public static PanelInfo Info(AppServices app, CharacterSwitchViewModel characters) => new(
+        PanelId, () => Strings.PanelRegions, Icons.Regions, id => new RegionsViewModel(id, app.Maps, app.Live, app.World, app.Situation, app.Travel, app.Navigation, app.Settings, app.System, characters), SuitsSmallScreen: false, IsMain: true);
 
     public IReadOnlyList<RegionItem> Items { get; }
 

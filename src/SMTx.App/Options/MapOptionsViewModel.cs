@@ -56,6 +56,8 @@ public sealed record MarkerPicture(string Path, SKColor Colour);
 /// <summary>What every map shows.</summary>
 public sealed class MapOptionsViewModel : PanelViewModel
 {
+    public const string PanelId = "map";
+
     private readonly SettingsService _settings;
 
     public MapOptionsViewModel(string id, SettingsService settings, Platform platform)
@@ -83,7 +85,7 @@ public sealed class MapOptionsViewModel : PanelViewModel
     }
 
     public static PanelInfo Info(SettingsService settings, Platform platform) => new(
-        "map", () => Strings.MapSection, Icons.Map, id => new MapOptionsViewModel(id, settings, platform));
+        PanelId, () => Strings.MapSection, Icons.Map, id => new MapOptionsViewModel(id, settings, platform));
 
     public IReadOnlyList<MarkerChoice> Markers { get; }
 

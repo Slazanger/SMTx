@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using SkiaSharp;
 using SMTx.App.Characters;
+using SMTx.App.Intel;
 using SMTx.App.Live;
 using SMTx.App.Maps;
 using SMTx.App.Panels;
@@ -96,8 +97,8 @@ public sealed partial class DetailsViewModel : PanelViewModel
         }
     }
 
-    public static PanelInfo Info(MapWorkspace maps, LiveData live, WorldData world, Situation situation, TravelService travel, ScanService scans, Navigation navigation, SettingsService settings, SystemActions actions, CharacterSwitchViewModel characters) => new(
-        PanelId, () => Strings.PanelDetails, Icons.Details, id => new DetailsViewModel(id, maps, live, world, situation, travel, scans, navigation, settings, actions, characters));
+    public static PanelInfo Info(AppServices app, SystemActions actions, CharacterSwitchViewModel characters) => new(
+        PanelId, () => Strings.PanelDetails, Icons.Details, id => new DetailsViewModel(id, app.Maps, app.Live, app.World, app.Situation, app.Travel, app.Scans, app.Navigation, app.Settings, actions, characters));
 
     public SystemActions Actions { get; }
 
@@ -214,10 +215,10 @@ public sealed partial class DetailsViewModel : PanelViewModel
     private void OpenRoute() => _navigation.ShowPanel(RouteViewModel.PanelId);
 
     [RelayCommand]
-    private void OpenIntel() => _navigation.ShowPanel("intel");
+    private void OpenIntel() => _navigation.ShowPanel(IntelViewModel.PanelId);
 
     [RelayCommand]
-    private void OpenKills() => _navigation.ShowPanel("kills");
+    private void OpenKills() => _navigation.ShowPanel(KillsViewModel.PanelId);
 
     [RelayCommand]
     private Task Copy(string text) => Actions.CopyAsync(text);

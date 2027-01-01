@@ -167,6 +167,8 @@ public sealed partial class RuleItem(AlertRule rule, AlertService alerts, Action
 /// <summary>When the player is alerted, and how.</summary>
 public sealed partial class AlertsViewModel : PanelViewModel
 {
+    public const string PanelId = "alerts";
+
     private readonly AlertService _alerts;
     private readonly SettingsService _settings;
 
@@ -191,7 +193,7 @@ public sealed partial class AlertsViewModel : PanelViewModel
     }
 
     public static PanelInfo Info(AlertService alerts, SettingsService settings) => new(
-        "alerts", () => Strings.PanelAlerts, Icons.Alerts, id => new AlertsViewModel(id, alerts, settings));
+        PanelId, () => Strings.PanelAlerts, Icons.Alerts, id => new AlertsViewModel(id, alerts, settings));
 
     [ObservableProperty]
     public partial ImmutableArray<RuleItem> Rules { get; private set; }

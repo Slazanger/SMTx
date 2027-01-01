@@ -14,6 +14,8 @@ namespace SMTx.App.World;
 /// <summary>Where EVE itself makes trouble: incursions, insurgencies, storms and faction warfare. A summary with what is near, and a tab for each.</summary>
 public sealed partial class ConflictsViewModel : PanelViewModel
 {
+    public const string PanelId = "conflicts";
+
     private readonly WorldData _world;
     private readonly MapWorkspace _maps;
     private readonly Navigation _navigation;
@@ -84,8 +86,8 @@ public sealed partial class ConflictsViewModel : PanelViewModel
         void OnLookChanged() => OnPropertyChanged(nameof(IsHighlighted));
     }
 
-    public static PanelInfo Info(LiveData live, WorldData world, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions) => new(
-        "conflicts", () => Strings.PanelConflicts, Icons.Conflicts, id => new ConflictsViewModel(id, live, world, maps, navigation, settings, actions));
+    public static PanelInfo Info(AppServices app, SystemActions actions) => new(
+        PanelId, () => Strings.PanelConflicts, Icons.Conflicts, id => new ConflictsViewModel(id, app.Live, app.World, app.Maps, app.Navigation, app.Settings, actions));
 
     public ConflictIncursions Incursions { get; }
 

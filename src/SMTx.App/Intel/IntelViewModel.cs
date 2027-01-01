@@ -27,6 +27,8 @@ public sealed record TimeChoice(int? Minutes, string Name);
 /// <summary>What the intel channels said and what was killed nearby, with the newest or the nearest first.</summary>
 public sealed partial class IntelViewModel : PanelViewModel
 {
+    public const string PanelId = "intel";
+
     /// <summary>With no distance chosen, kills are only of interest this near.</summary>
     private const int KillJumps = 5;
 
@@ -91,9 +93,8 @@ public sealed partial class IntelViewModel : PanelViewModel
         }
     }
 
-    public static PanelInfo Info(
-        LiveData live, WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services, SystemActions actions) => new(
-        "intel", () => Strings.PanelIntel, Icons.Intel, id => new IntelViewModel(id, live, world, situation, maps, navigation, settings, services, actions), Capabilities.ClientLogs);
+    public static PanelInfo Info(AppServices app, SystemActions actions) => new(
+        PanelId, () => Strings.PanelIntel, Icons.Intel, id => new IntelViewModel(id, app.Live, app.World, app.Situation, app.Maps, app.Navigation, app.Settings, app.System, actions), Capabilities.ClientLogs);
 
     /// <summary>The events as rows.</summary>
     public EventRows List { get; }

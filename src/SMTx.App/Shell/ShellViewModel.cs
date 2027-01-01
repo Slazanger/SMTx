@@ -44,7 +44,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     public ShellViewModel(AppServices app, UpdateService updates)
     {
         var (maps, live, world, situation, travel, scans) = (app.Maps, app.Live, app.World, app.Situation, app.Travel, app.Scans);
-        var (alerts, signIn, fleet, overlays) = (app.Alerts, app.SignIn, app.Fleet, app.Overlays);
+        var (alerts, signIn, overlays) = (app.Alerts, app.SignIn, app.Overlays);
         var (navigation, settings, services, platform) = (app.Navigation, app.Settings, app.System, app.Platform);
         (_settings, _overlays) = (settings, overlays);
         Navigation = navigation;
@@ -64,22 +64,22 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         var device = platform.Device | (overlays is null ? Capabilities.None : Capabilities.Overlays) | (IsCompanion ? Capabilities.None : Capabilities.Docking);
         Panels = new PanelSet(
             [
-                MapViewModel.Info(maps, live, world, situation, actions, settings, navigation, hasLogs || IsCompanion),
-                RegionsViewModel.Info(maps, live, world, situation, travel, navigation, settings, services, Switch),
-                DetailsViewModel.Info(maps, live, world, situation, travel, scans, navigation, settings, actions, Switch),
-                IntelViewModel.Info(live, world, situation, maps, navigation, settings, services, actions),
-                KillsViewModel.Info(live, world, situation, maps, navigation, settings, services, actions),
-                CampsViewModel.Info(live, world, situation, maps, navigation, settings, actions),
-                SovereigntyViewModel.Info(live, world, situation, maps, navigation, settings, services),
-                ConflictsViewModel.Info(live, world, maps, navigation, settings, actions),
-                BookmarksViewModel.Info(live, maps, navigation, settings),
-                RouteViewModel.Info(travel, live, maps, navigation, actions),
-                ConnectionsViewModel.Info(travel, live, world, maps, navigation, actions),
-                JumpsViewModel.Info(travel, maps, navigation, actions),
-                FleetViewModel.Info(fleet, signIn, world, maps, navigation),
-                HubsViewModel.Info(scans, world, maps, navigation, actions),
-                SignaturesViewModel.Info(scans, live, maps, navigation, actions),
-                GameLogViewModel.Info(live, navigation, settings, actions),
+                MapViewModel.Info(app, actions, hasLogs || IsCompanion),
+                RegionsViewModel.Info(app, Switch),
+                DetailsViewModel.Info(app, actions, Switch),
+                IntelViewModel.Info(app, actions),
+                KillsViewModel.Info(app, actions),
+                CampsViewModel.Info(app, actions),
+                SovereigntyViewModel.Info(app),
+                ConflictsViewModel.Info(app, actions),
+                BookmarksViewModel.Info(app),
+                RouteViewModel.Info(app, actions),
+                ConnectionsViewModel.Info(app, actions),
+                JumpsViewModel.Info(app, actions),
+                FleetViewModel.Info(app),
+                HubsViewModel.Info(app, actions),
+                SignaturesViewModel.Info(app, actions),
+                GameLogViewModel.Info(app, actions),
                 .. overlays is null ? Array.Empty<PanelInfo>() : [OverlaysViewModel.Info(overlays, live, navigation)],
             ],
             device,
@@ -100,7 +100,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                     FleetOptionsViewModel.Info(settings),
                     GameLogOptionsViewModel.Info(settings),
                     OverlayOptionsViewModel.Info(settings),
-                    SharingViewModel.Info(maps, scans, world, settings, services, platform),
+                    SharingViewModel.Info(app),
                     .. platform.Log is { } log ? [AppLogViewModel.Info(log, live, updates.Version, services)] : Array.Empty<PanelInfo>(),
                     AboutViewModel.Info(updates.Version, services, platform.Log is null ? null : () => navigation.ShowOptions(AppLogViewModel.PanelId)),
                     LicencesViewModel.Info(),

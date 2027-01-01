@@ -45,8 +45,8 @@ public sealed partial class RouteViewModel : PanelViewModel
         Refresh();
     }
 
-    public static PanelInfo Info(TravelService travel, LiveData live, MapWorkspace maps, Navigation navigation, SystemActions actions) => new(
-        PanelId, () => Strings.PanelRoute, Icons.Route, id => new RouteViewModel(id, travel, live, maps, navigation, actions));
+    public static PanelInfo Info(AppServices app, SystemActions actions) => new(
+        PanelId, () => Strings.PanelRoute, Icons.Route, id => new RouteViewModel(id, app.Travel, app.Live, app.Maps, app.Navigation, actions));
 
     /// <summary>Sends a destination to some characters.</summary>
     public RecipientsViewModel Recipients { get; }

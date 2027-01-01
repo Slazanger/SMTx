@@ -11,6 +11,8 @@ namespace SMTx.App.World;
 /// <summary>Every system the player marked, by name. They are changed in the system panel, which a click opens.</summary>
 public sealed partial class BookmarksViewModel : PanelViewModel
 {
+    public const string PanelId = "bookmarks";
+
     private readonly LiveData _live;
     private readonly MapWorkspace _maps;
     private readonly Navigation _navigation;
@@ -38,8 +40,8 @@ public sealed partial class BookmarksViewModel : PanelViewModel
         }
     }
 
-    public static PanelInfo Info(LiveData live, MapWorkspace maps, Navigation navigation, SettingsService settings) => new(
-        "bookmarks", () => Strings.PanelBookmarks, Icons.Bookmarks, id => new BookmarksViewModel(id, live, maps, navigation, settings));
+    public static PanelInfo Info(AppServices app) => new(
+        PanelId, () => Strings.PanelBookmarks, Icons.Bookmarks, id => new BookmarksViewModel(id, app.Live, app.Maps, app.Navigation, app.Settings));
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]

@@ -41,6 +41,8 @@ public sealed partial class BridgeItem(JumpBridge bridge, string name, string no
 /// <summary>Everything between systems that is not a stargate: the jump bridges of the player's alliance, and the wormholes of Thera and Turnur.</summary>
 public sealed partial class ConnectionsViewModel : PanelViewModel
 {
+    public const string PanelId = "connections";
+
     private readonly TravelService _travel;
     private readonly RouteService _routes;
     private readonly LiveData _live;
@@ -69,8 +71,8 @@ public sealed partial class ConnectionsViewModel : PanelViewModel
         Refresh();
     }
 
-    public static PanelInfo Info(TravelService travel, LiveData live, WorldData world, MapWorkspace maps, Navigation navigation, SystemActions actions) => new(
-        "connections", () => Strings.PanelConnections, Icons.Connections, id => new ConnectionsViewModel(id, travel, live, world, maps, navigation, actions));
+    public static PanelInfo Info(AppServices app, SystemActions actions) => new(
+        PanelId, () => Strings.PanelConnections, Icons.Connections, id => new ConnectionsViewModel(id, app.Travel, app.Live, app.World, app.Maps, app.Navigation, actions));
 
     public IReadOnlyList<BridgeItem> Bridges { get; private set; } = [];
 

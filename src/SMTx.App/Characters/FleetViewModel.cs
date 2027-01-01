@@ -30,8 +30,8 @@ public sealed partial class FleetViewModel : PanelViewModel
         Refresh();
     }
 
-    public static PanelInfo Info(FleetService fleet, SignInService signIn, WorldData world, MapWorkspace maps, Navigation navigation) => new(
-        PanelId, () => Strings.PanelFleet, Icons.Fleet, id => new FleetViewModel(id, fleet, signIn, world, maps, navigation));
+    public static PanelInfo Info(AppServices app) => new(
+        PanelId, () => Strings.PanelFleet, Icons.Fleet, id => new FleetViewModel(id, app.Fleet, app.SignIn, app.World, app.Maps, app.Navigation));
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(TabName))]

@@ -63,6 +63,8 @@ public sealed record DensityChoice(InterfaceDensity Value, string Name, string H
 /// <summary>What the app and its maps look like. Each choice works at once and is saved by itself.</summary>
 public sealed partial class AppearanceOptionsViewModel : PanelViewModel
 {
+    public const string PanelId = "colours";
+
     private readonly SettingsService _settings;
     private readonly MapWorkspace _maps;
     private bool _showingSchemes;
@@ -85,7 +87,7 @@ public sealed partial class AppearanceOptionsViewModel : PanelViewModel
     }
 
     public static PanelInfo Info(SettingsService settings, MapWorkspace maps) => new(
-        "colours", () => Strings.AppearanceSection, Icons.Colours, id => new AppearanceOptionsViewModel(id, settings, maps));
+        PanelId, () => Strings.AppearanceSection, Icons.Colours, id => new AppearanceOptionsViewModel(id, settings, maps));
 
     public IReadOnlyList<ThemeChoice> Themes { get; }
 

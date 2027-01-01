@@ -21,6 +21,8 @@ public sealed record LogCategoryChoice(GameLogCategory? Category, string Text);
 /// <summary>What the EVE clients wrote in their game logs, the newest first.</summary>
 public sealed partial class GameLogViewModel : PanelViewModel
 {
+    public const string PanelId = "game-log";
+
     private const int SecondsOfMessage = 3;
 
     private readonly LiveData _live;
@@ -68,8 +70,8 @@ public sealed partial class GameLogViewModel : PanelViewModel
     /// <summary>The list has to go to its top.</summary>
     public event Action? NewestWanted;
 
-    public static PanelInfo Info(LiveData live, Navigation navigation, SettingsService settings, SystemActions actions) => new(
-        "game-log", () => Strings.PanelGameLog, Icons.GameLog, id => new GameLogViewModel(id, live, navigation, settings, actions), Capabilities.ClientLogs);
+    public static PanelInfo Info(AppServices app, SystemActions actions) => new(
+        PanelId, () => Strings.PanelGameLog, Icons.GameLog, id => new GameLogViewModel(id, app.Live, app.Navigation, app.Settings, actions), Capabilities.ClientLogs);
 
     /// <summary>The events that the filters let through, the newest first. How they are shown makes no difference to them.</summary>
     public IReadOnlyList<GameLogItem> Items => [.. _events.Where(item => item.IsShown).Reverse()];

@@ -51,8 +51,8 @@ public sealed partial class SharingViewModel : PanelViewModel
         OnDispose(_closing.Cancel);
     }
 
-    public static PanelInfo Info(MapWorkspace maps, ScanService scans, WorldData world, SettingsService settings, ISystemServices services, Platform platform) => new(
-        PanelId, () => Strings.PanelSharing, Icons.Sharing, id => new SharingViewModel(id, maps, scans, world, settings, services, platform));
+    public static PanelInfo Info(AppServices app) => new(
+        PanelId, () => Strings.PanelSharing, Icons.Sharing, id => new SharingViewModel(id, app.Maps, app.Scans, app.World, app.Settings, app.System, app.Platform));
 
     [ObservableProperty]
     public partial bool Lenses { get; set; } = true;

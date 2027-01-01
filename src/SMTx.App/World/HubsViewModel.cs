@@ -39,8 +39,8 @@ public sealed partial class HubsViewModel : PanelViewModel
         OnHubsChanged();
     }
 
-    public static PanelInfo Info(ScanService scans, WorldData world, MapWorkspace maps, Navigation navigation, SystemActions actions) => new(
-        PanelId, () => Strings.PanelHubs, Icons.Hubs, id => new HubsViewModel(id, scans, world, maps, navigation, actions));
+    public static PanelInfo Info(AppServices app, SystemActions actions) => new(
+        PanelId, () => Strings.PanelHubs, Icons.Hubs, id => new HubsViewModel(id, app.Scans, app.World, app.Maps, app.Navigation, actions));
 
     [ObservableProperty]
     public partial string Title { get; private set; } = "";

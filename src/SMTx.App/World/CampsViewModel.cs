@@ -12,6 +12,8 @@ namespace SMTx.App.World;
 /// <summary>The gate camps and gangs that kills give away. They are guesses, so they are kept apart from the kills, which are known.</summary>
 public sealed partial class CampsViewModel : KillPanelViewModel
 {
+    public const string PanelId = "camps";
+
     private readonly Situation _situation;
 
     public CampsViewModel(string id, LiveData live, WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions)
@@ -23,8 +25,8 @@ public sealed partial class CampsViewModel : KillPanelViewModel
         OnDispose(() => situation.StandingsChanged -= Refresh);
     }
 
-    public static PanelInfo Info(LiveData live, WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions) => new(
-        "camps", () => Strings.PanelCamps, Icons.Camps, id => new CampsViewModel(id, live, world, situation, maps, navigation, settings, actions));
+    public static PanelInfo Info(AppServices app, SystemActions actions) => new(
+        PanelId, () => Strings.PanelCamps, Icons.Camps, id => new CampsViewModel(id, app.Live, app.World, app.Situation, app.Maps, app.Navigation, app.Settings, actions));
 
     /// <summary>Camps first, and then gangs.</summary>
     [ObservableProperty]

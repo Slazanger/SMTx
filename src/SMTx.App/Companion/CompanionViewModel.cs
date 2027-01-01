@@ -6,6 +6,7 @@ using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.App.Shell;
 using SMTx.App.Travel;
+using SMTx.App.World;
 using SMTx.Core.Maps;
 
 namespace SMTx.App.Companion;
@@ -51,8 +52,6 @@ public sealed partial class CompanionViewModel : ObservableObject, IDisposable
 {
     public const string MoreId = "more", OptionsId = "options", CharactersId = "characters";
 
-    private const string KillsId = "kills";
-
     private readonly ShellViewModel _shell;
     private readonly MorePage _more;
     private readonly Dictionary<string, CompanionTab> _tabs;
@@ -62,7 +61,7 @@ public sealed partial class CompanionViewModel : ObservableObject, IDisposable
         _shell = shell;
         Map = shell.Panels.Find(MapWorkspace.PanelId)!.Content;
         ((MapViewModel)Map).Activate(); // the only one, also if another was the last one in use elsewhere
-        string[] withTab = [MapWorkspace.PanelId, DetailsViewModel.PanelId, RouteViewModel.PanelId, KillsId];
+        string[] withTab = [MapWorkspace.PanelId, DetailsViewModel.PanelId, RouteViewModel.PanelId, KillsViewModel.PanelId];
         _more = new MorePage(
         [
             .. shell.Panels.Available.Where(panel => !withTab.Contains(panel.Id)).Select(panel => new PanelMenuItem(panel.Name(), panel.Icon, new RelayCommand(() => Show(panel.Id)))),
@@ -75,7 +74,7 @@ public sealed partial class CompanionViewModel : ObservableObject, IDisposable
             [MapWorkspace.PanelId] = new(Strings.PanelMap, Icons.Map, () => Show(null)),
             [DetailsViewModel.PanelId] = Tab(DetailsViewModel.PanelId, Strings.PanelDetails, Icons.Details),
             [RouteViewModel.PanelId] = Tab(RouteViewModel.PanelId, Strings.PanelRoute, Icons.Route),
-            [KillsId] = Tab(KillsId, Strings.PanelKills, Icons.Kills),
+            [KillsViewModel.PanelId] = Tab(KillsViewModel.PanelId, Strings.PanelKills, Icons.Kills),
             [MoreId] = Tab(MoreId, Strings.CompanionMore, Icons.More),
         };
         shell.Navigation.PanelRequested += OnPanelRequested;
@@ -219,7 +218,7 @@ public sealed partial class CompanionViewModel : ObservableObject, IDisposable
     private static string TabOf(string? id) => id switch
     {
         null => MapWorkspace.PanelId,
-        DetailsViewModel.PanelId or RouteViewModel.PanelId or KillsId => id,
+        DetailsViewModel.PanelId or RouteViewModel.PanelId or KillsViewModel.PanelId => id,
         _ => MoreId,
     };
 

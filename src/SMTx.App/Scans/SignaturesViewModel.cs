@@ -43,8 +43,8 @@ public sealed partial class SignaturesViewModel : PanelViewModel
         Refresh();
     }
 
-    public static PanelInfo Info(ScanService scans, LiveData live, MapWorkspace maps, Navigation navigation, SystemActions actions) => new(
-        PanelId, () => Strings.PanelSignatures, Icons.Signatures, id => new SignaturesViewModel(id, scans, live, maps, navigation, actions));
+    public static PanelInfo Info(AppServices app, SystemActions actions) => new(
+        PanelId, () => Strings.PanelSignatures, Icons.Signatures, id => new SignaturesViewModel(id, app.Scans, app.Live, app.Maps, app.Navigation, actions));
 
     /// <summary>Whose signatures these are. Pasted ones go there, so it is said at the top.</summary>
     [ObservableProperty]

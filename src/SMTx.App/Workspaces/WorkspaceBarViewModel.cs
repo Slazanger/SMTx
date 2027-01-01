@@ -88,7 +88,7 @@ public sealed partial class WorkspaceBarViewModel : ObservableObject, IDisposabl
     private void Reset() => _workspaces.Reset(_workspaces.Current.Id);
 
     [RelayCommand]
-    private void Edit() => _navigation.ShowOptions("workspaces");
+    private void Edit() => _navigation.ShowOptions(WorkspaceOptionsViewModel.PanelId);
 
     private void OnWorkspacesChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => Refresh();
 

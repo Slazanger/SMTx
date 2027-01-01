@@ -8,6 +8,7 @@ using SMTx.App.Options;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.Sharing;
+using SMTx.App.Workspaces;
 using SMTx.App.World;
 using SMTx.Core.Factions;
 using SMTx.Core.Maps;
@@ -170,8 +171,8 @@ public sealed partial class MapViewModel : PanelViewModel
         }
     }
 
-    public static PanelInfo Info(MapWorkspace maps, LiveData live, WorldData world, Situation situation, SystemActions actions, SettingsService settings, Navigation navigation, bool canFollow) => new(
-        MapWorkspace.PanelId, () => Strings.PanelMap, Icons.Map, id => new MapViewModel(id, maps, live, world, situation, actions, settings, navigation, canFollow), IsMain: true, CanHaveSeveral: true);
+    public static PanelInfo Info(AppServices app, SystemActions actions, bool canFollow) => new(
+        MapWorkspace.PanelId, () => Strings.PanelMap, Icons.Map, id => new MapViewModel(id, app.Maps, app.Live, app.World, app.Situation, actions, app.Settings, app.Navigation, canFollow), IsMain: true, CanHaveSeveral: true);
 
     public MapNavigator Navigator { get; }
 
@@ -250,11 +251,11 @@ public sealed partial class MapViewModel : PanelViewModel
 
     /// <summary>How maps are drawn, everywhere.</summary>
     [RelayCommand]
-    private void OpenOptions() => _navigation.ShowOptions("map");
+    private void OpenOptions() => _navigation.ShowOptions(MapOptionsViewModel.PanelId);
 
     /// <summary>What this workspace shows on its maps.</summary>
     [RelayCommand]
-    private void OpenLayers() => _navigation.ShowOptions("workspaces");
+    private void OpenLayers() => _navigation.ShowOptions(WorkspaceOptionsViewModel.PanelId);
 
     /// <summary>Goes on to the region of a system beyond the region or warzone that is shown. Does nothing with any other system.</summary>
     /// <param name="system">Its place in the scene, or -1.</param>

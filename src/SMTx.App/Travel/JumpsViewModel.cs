@@ -151,8 +151,8 @@ public sealed partial class JumpsViewModel : PanelViewModel
         Refresh();
     }
 
-    public static PanelInfo Info(TravelService travel, MapWorkspace maps, Navigation navigation, SystemActions actions) => new(
-        PanelId, () => Strings.PanelJumps, Icons.Jumps, id => new JumpsViewModel(id, travel, maps, navigation, actions));
+    public static PanelInfo Info(AppServices app, SystemActions actions) => new(
+        PanelId, () => Strings.PanelJumps, Icons.Jumps, id => new JumpsViewModel(id, app.Travel, app.Maps, app.Navigation, actions));
 
     public IReadOnlyList<Choice<JumpClass>> Ships { get; } = TravelText.Ships;
 

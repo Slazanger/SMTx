@@ -12,6 +12,8 @@ namespace SMTx.App.World;
 /// <summary>Who holds the region on the map, and the fights over sovereignty: a summary, and a tab for each.</summary>
 public sealed partial class SovereigntyViewModel : PanelViewModel
 {
+    public const string PanelId = "sovereignty";
+
     private const int SecondsBetweenLooks = 10;
 
     private readonly WorldData _world;
@@ -80,8 +82,8 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
         }
     }
 
-    public static PanelInfo Info(LiveData live, WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services) => new(
-        "sovereignty", () => Strings.PanelSovereignty, Icons.Sovereignty, id => new SovereigntyViewModel(id, live, world, situation, maps, navigation, settings, services));
+    public static PanelInfo Info(AppServices app) => new(
+        PanelId, () => Strings.PanelSovereignty, Icons.Sovereignty, id => new SovereigntyViewModel(id, app.Live, app.World, app.Situation, app.Maps, app.Navigation, app.Settings, app.System));
 
     public SovereigntyOwners Owners { get; }
 
