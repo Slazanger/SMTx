@@ -90,6 +90,13 @@ public sealed class MapOptionsViewModel : PanelViewModel
 
     public IReadOnlyList<MarkerChoice> CharacterMarkers { get; }
 
+    /// <summary>The large ones behind the systems.</summary>
+    public bool RegionNames
+    {
+        get => _settings.Current.RegionNames;
+        set => _settings.Change(s => s with { RegionNames = value });
+    }
+
     public bool ConstellationBorders
     {
         get => _settings.Current.ConstellationBorders;

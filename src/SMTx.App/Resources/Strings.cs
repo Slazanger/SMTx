@@ -245,6 +245,8 @@ public static class Strings
 
     public static string MapSection => Get();
 
+    public static string ShowRegionNames => Get();
+
     public static string ShowConstellationBorders => Get();
 
     public static string TrueSecurity => Get();

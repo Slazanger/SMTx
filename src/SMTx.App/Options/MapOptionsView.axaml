@@ -25,6 +25,7 @@
   </UserControl.Resources>
   <ScrollViewer>
     <StackPanel Margin="12" Spacing="10">
+      <CheckBox Name="RegionNamesBox" IsChecked="{Binding RegionNames}"><TextBlock Text="{x:Static res:Strings.ShowRegionNames}" TextWrapping="Wrap" /></CheckBox>
       <CheckBox IsChecked="{Binding ConstellationBorders}"><TextBlock Text="{x:Static res:Strings.ShowConstellationBorders}" TextWrapping="Wrap" /></CheckBox>
       <CheckBox Name="SimpleSecurityBox" IsChecked="{Binding SimpleSecurity}"><TextBlock Text="{x:Static res:Strings.SimpleSecurity}" TextWrapping="Wrap" /></CheckBox>
       <CheckBox Name="TrueSecurityBox" IsChecked="{Binding TrueSecurity}" IsEnabled="{Binding !SimpleSecurity}"><TextBlock Text="{x:Static res:Strings.TrueSecurity}" TextWrapping="Wrap" /></CheckBox>

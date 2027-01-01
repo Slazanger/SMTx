@@ -48,6 +48,21 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
+    public void Region_names_are_on_in_files_and_workspaces_from_before_there_was_an_option_and_stay_off_once_turned_off()
+    {
+        Write("""{"version":4,"workspace":"Hunt","ownWorkspace":{"range":true}}""");
+        using (var settings = new SettingsService(_folder, TimeProvider.System))
+        {
+            Assert.True(settings.Current.MapOptions.RegionNames);
+            Assert.True(settings.Current.OwnWorkspace!.RegionNames);
+            settings.Change(s => s with { RegionNames = false });
+        }
+
+        using var again = new SettingsService(_folder, TimeProvider.System);
+        Assert.False(again.Current.MapOptions.RegionNames);
+    }
+
+    [Fact]
     public void Constellation_borders_are_turned_off_once_in_files_from_before_that_was_usual()
     {
         Write("""{"version":1,"textSize":1.5,"constellationBorders":true,"workspace":"Hunt","ownWorkspace":{"constellationBorders":true,"range":true}}""");

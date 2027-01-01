@@ -126,6 +126,7 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
             Marker(SystemMarkers.JoveObservatories, Strings.MarkerObservatories),
             Marker(SystemMarkers.BlueStars, Strings.MarkerBlueStars),
             Marker(SystemMarkers.IceBelts, Strings.MarkerIce),
+            Layer(Strings.ShowRegionNames, w => w.RegionNames, (w, isOn) => w with { RegionNames = isOn }),
             Layer(Strings.ShowConstellationBorders, w => w.ConstellationBorders, (w, isOn) => w with { ConstellationBorders = isOn }),
             .. !hasLogs ? Array.Empty<WorkspacePart>() :
             [

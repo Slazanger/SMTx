@@ -20,6 +20,7 @@ public sealed class MapRenderer : IDisposable
 
     private readonly SKPaint _atlasPaint = new(), _plainPaint = new() { Color = SKColors.White };
     private readonly SKPaint _ring = new() { IsAntialias = true, Style = SKPaintStyle.Stroke };
+    private readonly RegionTitles _regionTitles = new();
     private SpriteAtlas? _atlas;
     private GRContext? _gpu;
     private MapFrame? _last;
@@ -65,6 +66,10 @@ public sealed class MapRenderer : IDisposable
         foreach (var layer in _layers)
         {
             layer.DrawGround(canvas, _atlasPaint, _plainPaint);
+            if (layer is GroundLayer)
+            {
+                _regionTitles.Draw(canvas, frame, view);
+            }
         }
 
         foreach (var layer in _layers)
@@ -98,6 +103,7 @@ public sealed class MapRenderer : IDisposable
             layer.Dispose();
         }
 
+        _regionTitles.Dispose();
         _atlas?.Dispose();
         _atlasPaint.Dispose();
         _plainPaint.Dispose();

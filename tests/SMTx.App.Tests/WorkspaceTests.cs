@@ -118,6 +118,23 @@ public sealed class WorkspaceTests
     }
 
     [Fact]
+    public void Region_names_behind_the_systems_are_a_layer_of_the_workspace()
+    {
+        var app = new TestApp();
+        var options = app.Options<MapOptionsViewModel>("map");
+        Assert.True(options.RegionNames);
+
+        options.RegionNames = false;
+
+        Assert.False(app.Settings.Current.MapOptions.RegionNames);
+        var saved = SavedWorkspace.LayersOf(app.Settings.Current);
+        Assert.False(saved.RegionNames);
+        Assert.False(saved.In(new AppSettings()).RegionNames);
+        Pick(app, WorkspaceIds.Strategic);
+        Assert.True(options.RegionNames);
+    }
+
+    [Fact]
     public void Options_that_are_open_follow_the_workspace()
     {
         var app = new TestApp();

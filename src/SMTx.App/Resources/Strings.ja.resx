@@ -324,6 +324,9 @@
   <data name="MapSection" xml:space="preserve">
     <value>マップ</value>
   </data>
+  <data name="ShowRegionNames" xml:space="preserve">
+    <value>大きなリージョン名</value>
+  </data>
   <data name="ShowConstellationBorders" xml:space="preserve">
     <value>コンステレーションの境界</value>
   </data>

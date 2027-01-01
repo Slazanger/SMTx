@@ -39,6 +39,10 @@ the background colour around each system. Lenses are set per map panel, and play
 values looked as if they meant something. Systems that are much too close to a neighbour still change later: many in the geographic layout, and a few on maps of one region or warzone. Waiting for
 them would hold back the whole map. With larger text, values need more room, so they all come later.
 
+**Also added on 2027-01-01.** Closer than the level "Universe", the whole map shows the names of regions large and faint behind the systems. Before, only a small text above the map said which region was in view.
+They keep their place among the systems and grow with the zoom. Names that followed the view were tried first, but it was distracting that they moved against the systems. Labels at the edges that point to the
+neighbours were considered too, but they cover systems and move a lot. The names are a layer that can be turned off. Overlays and maps of one region or warzone do not have them.
+
 **3. Each kind of mark has a fixed place.** Left bar: lens value. Top right: hostiles. Outline: the player's characters. Bottom edge: permanent features such
 as Jove observatories. At most three small icons, then "+2".
 Next to a system with its name outside, marks give way to the name: kills, gangs, flags and signs use the sides it is not on, and a camp

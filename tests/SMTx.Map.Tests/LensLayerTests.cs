@@ -167,7 +167,7 @@ public sealed class LensLayerTests : IDisposable
         float scale = Scale / _geometry.Layout.Spacing;
         corner = new(corner.X / 2, corner.Y / 2);
         var camera = new MapCamera(place + corner, scale);
-        var frame = new MapFrame(Shared.Geometries, layout, MapTheme.Dark, camera, 1) { Lens = LensView.Security with { Ground = [new(Jita, SKColors.Red)] }, IsSeeThrough = seeThrough };
+        var frame = new MapFrame(Shared.WithoutRegionNames, layout, MapTheme.Dark, camera, 1) { Lens = LensView.Security with { Ground = [new(Jita, SKColors.Red)] }, IsSeeThrough = seeThrough };
         renderer.Draw(canvas, null, frame, View);
         Assert.Equal(filled, bitmap.GetPixel(320, 240) == SKColors.Red);
     }
@@ -198,7 +198,7 @@ public sealed class LensLayerTests : IDisposable
             int jita = Shared.Scene.IndexOf(Jita);
             var (place, corner) = (_geometry.Layout.Points[jita], _geometry.Areas[jita][0].Place);
             var camera = new MapCamera(new((place.X + corner.X) / 2, (place.Y + corner.Y) / 2), 1000 / _geometry.Layout.Spacing);
-            renderer.Draw(canvas, null, new MapFrame(Shared.Geometries, LayoutKind.Schematic, theme, camera, 1) { Lens = LensView.Security with { Ground = [new(Jita, SKColors.Red.WithAlpha(55))] } }, View);
+            renderer.Draw(canvas, null, new MapFrame(Shared.WithoutRegionNames, LayoutKind.Schematic, theme, camera, 1) { Lens = LensView.Security with { Ground = [new(Jita, SKColors.Red.WithAlpha(55))] } }, View);
             return bitmap.GetPixel(320, 240).Red;
         }
     }

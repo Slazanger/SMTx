@@ -203,7 +203,7 @@ public sealed class MapNavigator
         }
     }
 
-    /// <summary>The region in the middle of the view. Null while the names of regions are on the map, and when the map is about one region or warzone anyway.</summary>
+    /// <summary>The region in the middle of the view. Null while the map is too far away to be about one, and when the map is about one region or warzone anyway.</summary>
     public RegionId? RegionInView => Scene.Part.IsWhole && Level >= DetailLevel.Region && IsPlaced ? Scene.Systems[Geometry.Layout.Nearest(Camera.Centre)].Region : null;
 
     public void ShowRegion(RegionId region, bool animate = true) => ShowSystems(system => system.Region == region, animate);

@@ -61,6 +61,7 @@ public sealed record DesktopSettings(bool OnTop = false, bool MinimiseToTray = f
 /// <param name="LeftWorkspaces">By ID: how wide the panels were, and which were in front, when the player went to another one.</param>
 /// <param name="MapStarts">By the ID of the map: what the maps of the workspace in use open with. Others stay as they are.</param>
 /// <param name="MapsBefore">How the maps in <see cref="MapStarts"/> were before, to go back there in workspaces that say nothing about them.</param>
+/// <param name="RegionNames">The large ones behind the systems.</param>
 public sealed record AppSettings(
     int Version = AppSettings.CurrentVersion,
     string? Language = null,
@@ -102,7 +103,8 @@ public sealed record AppSettings(
     IReadOnlyDictionary<string, LeftWorkspace>? LeftWorkspaces = null,
     AppearanceSettings? Appearance = null,
     IReadOnlyDictionary<string, MapStart>? MapStarts = null,
-    IReadOnlyDictionary<string, SavedMap>? MapsBefore = null)
+    IReadOnlyDictionary<string, SavedMap>? MapsBefore = null,
+    bool RegionNames = true)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 4;
@@ -114,7 +116,7 @@ public sealed record AppSettings(
     public AppearanceSettings Look => Appearance ?? new();
 
     [JsonIgnore]
-    public MapOptions MapOptions => new(Markers, TrueSecurity, SimpleSecurity, ConstellationBorders);
+    public MapOptions MapOptions => new(Markers, TrueSecurity, SimpleSecurity, ConstellationBorders, RegionNames);
 
     public SavedMap Map(string id) => Maps?.GetValueOrDefault(id) ?? new SavedMap(LayoutKind.Schematic);
 

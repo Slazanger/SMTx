@@ -39,6 +39,7 @@ public sealed record LeftWorkspace(string Of, SavedLayout Layout);
 /// <param name="Looks">By the ID of the map panel. A map that is not in it stays as it is.</param>
 /// <param name="Starts">By the ID of the map panel: what it opens with. A map that is not in it stays where the player left it.</param>
 /// <param name="Range">Mark what the ship of the active character reaches.</param>
+/// <param name="RegionNames">The large ones behind the systems.</param>
 public sealed record SavedWorkspace(
     SavedLayout? Layout = null,
     IReadOnlyDictionary<string, MapLook>? Looks = null,
@@ -53,14 +54,15 @@ public sealed record SavedWorkspace(
     bool Range = false,
     bool Homes = false,
     bool Clones = false,
-    IReadOnlyDictionary<string, MapStart>? Starts = null)
+    IReadOnlyDictionary<string, MapStart>? Starts = null,
+    bool RegionNames = true)
 {
     /// <summary>What the player sees now.</summary>
     public static SavedWorkspace Of(AppSettings settings, IReadOnlyDictionary<string, MapLook> looks)
     {
         var (live, travel) = (settings.Live ?? new(), settings.Travel ?? new());
         return new(settings.Layout, looks, settings.Markers, settings.ConstellationBorders, live.CharacterNames, live.OfflineCharacters, (settings.Fleet ?? new()).OnMap,
-            travel.ShowBridges, travel.ShowHoles, travel.ShowBeacons, (travel.Jumps ?? new()).ShowRange, live.Homes, live.Clones, settings.MapStarts);
+            travel.ShowBridges, travel.ShowHoles, travel.ShowBeacons, (travel.Jumps ?? new()).ShowRange, live.Homes, live.Clones, settings.MapStarts, settings.RegionNames);
     }
 
     /// <summary>Only which layers are on, to compare.</summary>
@@ -76,6 +78,7 @@ public sealed record SavedWorkspace(
             MapStarts = Starts,
             Markers = Markers,
             ConstellationBorders = ConstellationBorders,
+            RegionNames = RegionNames,
             Live = (settings.Live ?? new()) with { CharacterNames = CharacterNames, OfflineCharacters = OfflineCharacters, Homes = Homes, Clones = Clones },
             Fleet = (settings.Fleet ?? new()) with { OnMap = Fleet },
             Travel = travel with { ShowBridges = Bridges, ShowHoles = Holes, ShowBeacons = Beacons, Jumps = (travel.Jumps ?? new()) with { ShowRange = Range } },

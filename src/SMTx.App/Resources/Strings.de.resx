@@ -324,6 +324,9 @@
   <data name="MapSection" xml:space="preserve">
     <value>Karte</value>
   </data>
+  <data name="ShowRegionNames" xml:space="preserve">
+    <value>Große Regionsnamen</value>
+  </data>
   <data name="ShowConstellationBorders" xml:space="preserve">
     <value>Grenzen der Konstellationen</value>
   </data>

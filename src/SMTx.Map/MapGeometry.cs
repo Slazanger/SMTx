@@ -172,8 +172,11 @@ public sealed class MapGeometry
         ConstellationNames = AreaNames(constellations.Where(c => c.Name.English.Length > 0).Select(c => (c.Name.In(language), (ConstellationId?)c.Id, inConstellation[c.Id].ToArray())), TextStyle.ConstellationName,
             DetailLevels.StartOf(DetailLevel.WideRegion, Layout), region, total);
         RegionNames = AreaNames(scene.Data.Regions.Where(r => !r.Hidden && inRegion.Contains(r.Id) && r.Name.English.Length > 0).Select(r => (r.Name.In(language), (ConstellationId?)null, inRegion[r.Id].ToArray())), TextStyle.RegionName,
-            0.2f / Layout.Spacing, DetailLevels.StartOf(DetailLevel.WideRegion, Layout) * 1.25f, 0);
+            0.2f / Layout.Spacing, DetailLevels.StartOf(DetailLevel.WideRegion, Layout) * RegionNamesUntil, 0);
     }
+
+    /// <summary>Where <see cref="RegionNames"/> end and <see cref="RegionTitles"/> begin, compared with where the names of constellations begin.</summary>
+    internal const float RegionNamesUntil = 1.25f;
 
     public MapScene Scene { get; }
 
@@ -607,7 +610,7 @@ public sealed class MapGeometry
         ];
     }
 
-    private SKPoint Middle(int[] systems)
+    internal SKPoint Middle(int[] systems)
     {
         float x = 0, y = 0;
         foreach (int i in systems)

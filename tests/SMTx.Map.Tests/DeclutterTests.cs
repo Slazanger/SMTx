@@ -137,5 +137,8 @@ internal static class Shared
 
     public static MapGeometrySet Geometries { get; } = new(Scene, Text, new MapOptions());
 
+    /// <summary>For looking at the colour of the ground, which a letter of a region name could cover.</summary>
+    public static MapGeometrySet WithoutRegionNames { get; } = new(Scene, Text, new MapOptions(RegionNames: false));
+
     public static MapGeometry Geometry(LayoutKind kind) => Geometries[kind];
 }
