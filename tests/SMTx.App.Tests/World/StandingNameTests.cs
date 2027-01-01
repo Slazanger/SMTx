@@ -114,8 +114,8 @@ public sealed class StandingNameTests
 
         void Check(StandingLevel? example, StandingLevel? other)
         {
-            Assert.Equal(example, details.OwnerMark?.Level);
-            Assert.Equal(example, details.Summary.Single(fact => fact.Label == Strings.GroundOwner).Mark?.Level);
+            Assert.Equal(example, details.Facts.OwnerMark?.Level);
+            Assert.Equal(example, details.Facts.Summary.Single(fact => fact.Label == Strings.GroundOwner).Mark?.Level);
             Assert.Equal(example, sovereignty.Owners.Single(owner => owner.Facts.Id == Example.Value).Mark?.Level);
             Assert.Equal(other, sovereignty.Owners.Single(owner => owner.Facts.Id == Other.Value).Mark?.Level);
             Assert.Equal(example, sovereignty.Defenders.Single(defender => defender.Value == Example).Mark?.Level);
@@ -177,9 +177,9 @@ public sealed class StandingNameTests
         map.Appear(true);
         app.Navigation.Select(FakeNewEden.Jita);
         app.Time.Advance(3);
-        Assert.EndsWith("Caldari State [NPC]", details.Owner, StringComparison.Ordinal);
+        Assert.EndsWith("Caldari State [NPC]", details.Facts.Owner, StringComparison.Ordinal);
         app.Navigation.Select(FakeNewEden.Claimed);
-        Assert.DoesNotContain("[NPC]", details.Owner, StringComparison.Ordinal);
+        Assert.DoesNotContain("[NPC]", details.Facts.Owner, StringComparison.Ordinal);
 
         map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.Owner);
         app.Maps.PickOwner(500001);

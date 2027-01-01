@@ -54,8 +54,8 @@
         <DockPanel HorizontalSpacing="6">
           <Button Name="BookmarkButton" DockPanel.Dock="Right" Classes="tool" VerticalAlignment="Top" Command="{Binding Actions.ToggleBookmarkCommand}" ToolTip.Tip="{Binding Actions.BookmarkText}" AutomationProperties.Name="{Binding Actions.BookmarkText}">
             <Panel>
-              <PathIcon Data="{Binding Source={x:Static panels:Icons.BookmarkNone}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding !HasBookmark}" />
-              <PathIcon Data="{Binding Source={x:Static panels:Icons.Bookmarks}, Converter={x:Static app:Converters.Icon}}" Foreground="{Binding BookmarkPaint, Converter={x:Static app:Converters.Brush}}" IsVisible="{Binding HasBookmark}" />
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.BookmarkNone}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding !Bookmark.Exists}" />
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.Bookmarks}, Converter={x:Static app:Converters.Icon}}" Foreground="{Binding Bookmark.Paint, Converter={x:Static app:Converters.Brush}}" IsVisible="{Binding Bookmark.Exists}" />
             </Panel>
           </Button>
           <StackPanel Spacing="4">
@@ -71,7 +71,7 @@
               <TextBlock Name="RegionText" Classes="small" Text="{Binding Region}" ToolTip.Tip="{x:Static res:Strings.Region}" VerticalAlignment="Center" TextWrapping="Wrap" />
               <TextBlock Name="ConstellationText" Classes="small" Text="{Binding Constellation}" ToolTip.Tip="{x:Static res:Strings.Constellation}" VerticalAlignment="Center" TextWrapping="Wrap" />
               <Panel Classes="roomy" VerticalAlignment="Center">
-                <TextBlock Name="OwnerText" Classes="secondary small" Text="{Binding Owner}" world:StandingLook.Mark="{Binding OwnerMark}" ToolTip.Tip="{Binding OwnerMark.Text}" TextWrapping="Wrap" IsVisible="{Binding Owner, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Name="OwnerText" Classes="secondary small" Text="{Binding Facts.Owner}" world:StandingLook.Mark="{Binding Facts.OwnerMark}" ToolTip.Tip="{Binding Facts.OwnerMark.Text}" TextWrapping="Wrap" IsVisible="{Binding Facts.Owner, Converter={x:Static ObjectConverters.IsNotNull}}" />
               </Panel>
             </WrapPanel>
           </StackPanel>
@@ -123,7 +123,7 @@
                 </StackPanel>
               </Button>
             </WrapPanel>
-            <TextBlock Name="ForWhomText" Classes="muted" Text="{Binding ForWhom}" TextWrapping="Wrap" IsVisible="{Binding ForWhom, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Name="ForWhomText" Classes="muted" Text="{Binding Route.ForWhom}" TextWrapping="Wrap" IsVisible="{Binding Route.ForWhom, Converter={x:Static ObjectConverters.IsNotNull}}" />
           </StackPanel>
         </DockPanel>
       </Border>
@@ -150,27 +150,27 @@
           <StackPanel Margin="0,0,0,8">
             <Border Classes="section">
               <DockPanel HorizontalSpacing="8">
-                <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding MetricsTime}" />
+                <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding Hour.Time}" />
                 <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.TabActivity}" TextTrimming="CharacterEllipsis" />
               </DockPanel>
             </Border>
-            <details:MetricTiles Name="OverviewTiles" Margin="12,8" Items="{Binding Metrics}" IsVisible="{Binding !!Metrics.Count}" />
-            <TextBlock Classes="secondary" Margin="12,8" Text="{Binding NoMetrics}" TextWrapping="Wrap" IsVisible="{Binding NoMetrics, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <StackPanel Name="BookmarkBox" Margin="12,4,12,10" Spacing="6" IsVisible="{Binding HasBookmark}">
+            <details:MetricTiles Name="OverviewTiles" Margin="12,8" Items="{Binding Hour.Metrics}" IsVisible="{Binding !!Hour.Metrics.Count}" />
+            <TextBlock Classes="secondary" Margin="12,8" Text="{Binding Hour.Missing}" TextWrapping="Wrap" IsVisible="{Binding Hour.Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <StackPanel Name="BookmarkBox" Margin="12,4,12,10" Spacing="6" IsVisible="{Binding Bookmark.Exists}">
               <WrapPanel ItemSpacing="8" LineSpacing="4">
-                <ComboBox Classes="tool" ItemsSource="{Binding BookmarkColours}" SelectedItem="{Binding BookmarkColour}" ToolTip.Tip="{x:Static res:Strings.BookmarkColour}" AutomationProperties.Name="{x:Static res:Strings.BookmarkColour}" />
-                <CheckBox IsChecked="{Binding BookmarkAlerts}"><TextBlock Text="{x:Static res:Strings.BookmarkAlerts}" TextWrapping="Wrap" /></CheckBox>
+                <ComboBox Classes="tool" ItemsSource="{Binding Bookmark.Colours}" SelectedItem="{Binding Bookmark.Colour}" ToolTip.Tip="{x:Static res:Strings.BookmarkColour}" AutomationProperties.Name="{x:Static res:Strings.BookmarkColour}" />
+                <CheckBox IsChecked="{Binding Bookmark.Alerts}"><TextBlock Text="{x:Static res:Strings.BookmarkAlerts}" TextWrapping="Wrap" /></CheckBox>
               </WrapPanel>
-              <TextBox Name="NoteBox" Text="{Binding BookmarkNote}" PlaceholderText="{x:Static res:Strings.BookmarkNote}" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{x:Static res:Strings.BookmarkNote}" />
+              <TextBox Name="NoteBox" Text="{Binding Bookmark.Note}" PlaceholderText="{x:Static res:Strings.BookmarkNote}" AcceptsReturn="True" TextWrapping="Wrap" AutomationProperties.Name="{x:Static res:Strings.BookmarkNote}" />
             </StackPanel>
-            <ItemsControl Name="OwnFacts" Margin="0,0,0,6" ItemsSource="{Binding Own}" ItemTemplate="{StaticResource FactRow}" IsVisible="{Binding !!Own.Count}" />
-            <StackPanel IsVisible="{Binding !!Events.Count}">
+            <ItemsControl Name="OwnFacts" Margin="0,0,0,6" ItemsSource="{Binding News.Own}" ItemTemplate="{StaticResource FactRow}" IsVisible="{Binding !!News.Own.Count}" />
+            <StackPanel IsVisible="{Binding !!News.Events.Count}">
               <Border Classes="section">
                 <DockPanel HorizontalSpacing="8">
                   <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.GoingOn}" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
               </Border>
-              <ItemsControl Name="EventFacts" Margin="0,4" ItemsSource="{Binding Events}" ItemTemplate="{StaticResource FactRow}" />
+              <ItemsControl Name="EventFacts" Margin="0,4" ItemsSource="{Binding News.Events}" ItemTemplate="{StaticResource FactRow}" />
             </StackPanel>
             <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
               <StackPanel Classes="half">
@@ -179,16 +179,16 @@
                     <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.SystemInformation}" TextTrimming="CharacterEllipsis" />
                   </DockPanel>
                 </Border>
-                <ItemsControl Name="SummaryList" Margin="0,4" ItemsSource="{Binding Summary}" ItemTemplate="{StaticResource FactRow}" />
+                <ItemsControl Name="SummaryList" Margin="0,4" ItemsSource="{Binding Facts.Summary}" ItemTemplate="{StaticResource FactRow}" />
               </StackPanel>
               <StackPanel Classes="half second">
                 <Border Classes="section">
                   <DockPanel HorizontalSpacing="8">
-                    <TextBlock Name="NeighbourCount" DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding NeighbourCount}" />
+                    <TextBlock Name="NeighbourCount" DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding Facts.NeighbourCount}" />
                     <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.Neighbours}" TextTrimming="CharacterEllipsis" />
                   </DockPanel>
                 </Border>
-                <ItemsControl Name="NeighbourList" ItemsSource="{Binding Neighbours}">
+                <ItemsControl Name="NeighbourList" ItemsSource="{Binding Facts.Neighbours}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="details:Neighbour">
                       <Button Classes="row" Command="{Binding Select}" ToolTip.Tip="{Binding Summary}" ToolTip.ShowDelay="700" AutomationProperties.Name="{Binding Summary}">
@@ -208,7 +208,7 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <ItemsControl Name="WayList" Margin="0,4" ItemsSource="{Binding Ways}" ItemTemplate="{StaticResource FactRow}" IsVisible="{Binding !!Ways.Count}" />
+                <ItemsControl Name="WayList" Margin="0,4" ItemsSource="{Binding News.Ways}" ItemTemplate="{StaticResource FactRow}" IsVisible="{Binding !!News.Ways.Count}" />
               </StackPanel>
             </Grid>
             <Border Classes="section">
@@ -223,14 +223,14 @@
               <Button ToolTip.Tip="{x:Static res:Strings.CopyInGameLinkHint}" Classes="link" Command="{Binding Actions.CopyInGameLinkCommand}" Content="{x:Static res:Strings.CopyInGameLink}" />
             </WrapPanel>
             <!-- Last, because a trade hub has twenty. -->
-            <StackPanel Name="StationPart" IsVisible="{Binding !!Stations.Count}">
+            <StackPanel Name="StationPart" IsVisible="{Binding !!Facts.Stations.Count}">
               <Border Classes="section">
                 <DockPanel HorizontalSpacing="8">
-                  <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding Stations.Count}" />
+                  <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding Facts.Stations.Count}" />
                   <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.Stations}" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
               </Border>
-              <ItemsControl Name="StationList" Margin="0,4" ItemsSource="{Binding Stations}">
+              <ItemsControl Name="StationList" Margin="0,4" ItemsSource="{Binding Facts.Stations}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="details:StationItem">
                     <StackPanel Margin="12,3">
@@ -281,11 +281,11 @@
             <Border Classes="section">
               <DockPanel HorizontalSpacing="8">
                 <Button DockPanel.Dock="Right" Classes="link" Command="{Binding OpenRouteCommand}" Content="{Binding OpenRouteText}" />
-                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding RouteTitle}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Route.Title}" TextTrimming="CharacterEllipsis" />
               </DockPanel>
             </Border>
-            <ItemsControl Name="RouteFactList" Margin="0,4" ItemsSource="{Binding RouteFacts}" ItemTemplate="{StaticResource FactRow}" IsVisible="{Binding !!RouteFacts.Count}" />
-            <TextBlock Classes="secondary" Margin="12,4,12,8" Text="{x:Static res:Strings.NoRoute}" TextWrapping="Wrap" IsVisible="{Binding !HasRoute}" />
+            <ItemsControl Name="RouteFactList" Margin="0,4" ItemsSource="{Binding Route.Facts}" ItemTemplate="{StaticResource FactRow}" IsVisible="{Binding !!Route.Facts.Count}" />
+            <TextBlock Classes="secondary" Margin="12,4,12,8" Text="{x:Static res:Strings.NoRoute}" TextWrapping="Wrap" IsVisible="{Binding !Route.HasRoute}" />
             <ToggleButton Name="ShowsAdvancedButton" Classes="section" IsChecked="{Binding ShowsAdvanced}">
               <DockPanel HorizontalSpacing="8">
                 <Panel DockPanel.Dock="Left" VerticalAlignment="Center">
@@ -353,29 +353,29 @@
           <StackPanel Margin="0,0,0,8">
             <Border Classes="section">
               <DockPanel HorizontalSpacing="8">
-                <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding MetricsTime}" />
+                <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding Hour.Time}" />
                 <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.TabActivity}" TextTrimming="CharacterEllipsis" />
               </DockPanel>
             </Border>
-            <details:MetricTiles Name="ActivityTiles" Margin="12,8" Items="{Binding Metrics}" IsVisible="{Binding !!Metrics.Count}" />
-            <TextBlock Classes="secondary" Margin="12,8" Text="{Binding NoMetrics}" TextWrapping="Wrap" IsVisible="{Binding NoMetrics, Converter={x:Static ObjectConverters.IsNotNull}}" />
-            <StackPanel IsVisible="{Binding HasKills}">
+            <details:MetricTiles Name="ActivityTiles" Margin="12,8" Items="{Binding Hour.Metrics}" IsVisible="{Binding !!Hour.Metrics.Count}" />
+            <TextBlock Classes="secondary" Margin="12,8" Text="{Binding Hour.Missing}" TextWrapping="Wrap" IsVisible="{Binding Hour.Missing, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <StackPanel IsVisible="{Binding News.HasKills}">
               <Border Classes="section">
                 <DockPanel HorizontalSpacing="8">
                   <Button DockPanel.Dock="Right" Classes="link" Command="{Binding OpenKillsCommand}" Content="{Binding OpenKillsText}" />
                   <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.LensIntel}" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
               </Border>
-              <ItemsControl Name="RecentList" Margin="0,4" ItemsSource="{Binding Recent}" ItemTemplate="{StaticResource FactRow}" IsVisible="{Binding !!Recent.Count}" />
-              <TextBlock Classes="secondary" Margin="12,8" Text="{x:Static res:Strings.NothingNow}" TextWrapping="Wrap" IsVisible="{Binding !Recent.Count}" />
+              <ItemsControl Name="RecentList" Margin="0,4" ItemsSource="{Binding News.Recent}" ItemTemplate="{StaticResource FactRow}" IsVisible="{Binding !!News.Recent.Count}" />
+              <TextBlock Classes="secondary" Margin="12,8" Text="{x:Static res:Strings.NothingNow}" TextWrapping="Wrap" IsVisible="{Binding !News.Recent.Count}" />
             </StackPanel>
             <Border Classes="section">
               <DockPanel HorizontalSpacing="8">
-                <Button DockPanel.Dock="Right" Classes="link" Command="{Binding OpenIntelCommand}" Content="{Binding OpenIntelText}" IsVisible="{Binding HasReports}" />
+                <Button DockPanel.Dock="Right" Classes="link" Command="{Binding OpenIntelCommand}" Content="{Binding OpenIntelText}" IsVisible="{Binding Reports.HasAny}" />
                 <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.RelatedIntel}" TextTrimming="CharacterEllipsis" />
               </DockPanel>
             </Border>
-            <ItemsControl Name="ReportList" Margin="0,4" ItemsSource="{Binding Reports}" IsVisible="{Binding HasReports}">
+            <ItemsControl Name="ReportList" Margin="0,4" ItemsSource="{Binding Reports.All}" IsVisible="{Binding Reports.HasAny}">
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="details:Fact">
                   <StackPanel Margin="12,4">
@@ -385,7 +385,7 @@
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock Classes="secondary" Margin="12,8" Text="{x:Static res:Strings.NoReports}" TextWrapping="Wrap" IsVisible="{Binding !HasReports}" />
+            <TextBlock Classes="secondary" Margin="12,8" Text="{x:Static res:Strings.NoReports}" TextWrapping="Wrap" IsVisible="{Binding !Reports.HasAny}" />
           </StackPanel>
         </ScrollViewer>
 
@@ -396,15 +396,15 @@
                 <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.SystemInformation}" TextTrimming="CharacterEllipsis" />
               </DockPanel>
             </Border>
-            <ItemsControl Name="FactList" Margin="0,4" ItemsSource="{Binding Facts}" ItemTemplate="{StaticResource FactRow}" />
-            <StackPanel IsVisible="{Binding !!Stations.Count}">
+            <ItemsControl Name="FactList" Margin="0,4" ItemsSource="{Binding Facts.All}" ItemTemplate="{StaticResource FactRow}" />
+            <StackPanel IsVisible="{Binding !!Facts.Stations.Count}">
               <Border Classes="section">
                 <DockPanel HorizontalSpacing="8">
-                  <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding Stations.Count}" />
+                  <TextBlock DockPanel.Dock="Right" Classes="muted" VerticalAlignment="Center" Text="{Binding Facts.Stations.Count}" />
                   <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.Stations}" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
               </Border>
-              <ItemsControl Name="StationRows" ItemsSource="{Binding Stations}">
+              <ItemsControl Name="StationRows" ItemsSource="{Binding Facts.Stations}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="details:StationItem">
                     <ToggleButton Name="Row" Classes="row" MinHeight="32" AutomationProperties.Name="{Binding Name}">
@@ -423,13 +423,13 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </StackPanel>
-            <StackPanel IsVisible="{Binding !!News.Count}">
+            <StackPanel IsVisible="{Binding !!News.All.Count}">
               <Border Classes="section">
                 <DockPanel HorizontalSpacing="8">
                   <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.GoingOn}" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
               </Border>
-              <ItemsControl Name="NewsList" Margin="0,4" ItemsSource="{Binding News}" ItemTemplate="{StaticResource FactRow}" />
+              <ItemsControl Name="NewsList" Margin="0,4" ItemsSource="{Binding News.All}" ItemTemplate="{StaticResource FactRow}" />
             </StackPanel>
           </StackPanel>
         </ScrollViewer>

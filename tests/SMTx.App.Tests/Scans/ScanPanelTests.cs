@@ -42,7 +42,7 @@ public sealed class ScanPanelTests : IDisposable
         Paste(app, "something else");
         Assert.Equal((Strings.PasteUnknown, 2), (panel.News, panel.Items.Count));
 
-        Assert.Contains(app.Panel<DetailsViewModel>("details").News, fact => fact.Value == "Signatures: 2, wormholes: 1");
+        Assert.Contains(app.Panel<DetailsViewModel>("details").News.All, fact => fact.Value == "Signatures: 2, wormholes: 1");
         app.Navigation.Select(FakeNewEden.Jita);
         Assert.Equal((true, "Tama"), (panel.IsEmpty, Assert.Single(panel.Others).Title));
 

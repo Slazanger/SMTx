@@ -32,11 +32,11 @@ public sealed class StormAndHubTests : IDisposable
         list.Appear(true);
         Assert.Equal(("Tama", "The Citadel", Strings.StormPlasma, "there for 1 d 2 h"), (Assert.Single(list.Storms).Name, list.Storms[0].Region, list.Storms[0].Effect, list.Storms[0].Since));
         app.Navigation.Select(FakeNewEden.Tama);
-        Assert.Contains(app.Panel<DetailsViewModel>("details").News, fact => fact.Label == Strings.Storm && fact.Value.EndsWith(Strings.StormCenter, StringComparison.Ordinal));
+        Assert.Contains(app.Panel<DetailsViewModel>("details").News.All, fact => fact.Label == Strings.Storm && fact.Value.EndsWith(Strings.StormCenter, StringComparison.Ordinal));
 
         // Far from any storm the news can still be read.
         app.Navigation.Select(FakeNewEden.Claimed);
-        Assert.DoesNotContain(app.Panel<DetailsViewModel>("details").News, fact => fact.Label == Strings.Storm);
+        Assert.DoesNotContain(app.Panel<DetailsViewModel>("details").News.All, fact => fact.Label == Strings.Storm);
     }
 
     [Fact]
@@ -56,7 +56,7 @@ public sealed class StormAndHubTests : IDisposable
         var panel = app.Panel<HubsViewModel>("hubs");
         Assert.Equal(("Upgrades taken over, systems: 1", "1DQ1-A", "Delve"), (panel.News, Assert.Single(panel.Items).Title, panel.Items[0].Side));
         app.Navigation.Select(FakeNewEden.Claimed);
-        Assert.Contains(app.Panel<DetailsViewModel>("details").News, fact => fact.Label == Strings.LensUpgrades && fact.Value.EndsWith("Cynosural Navigation (offline)", StringComparison.Ordinal));
+        Assert.Contains(app.Panel<DetailsViewModel>("details").News.All, fact => fact.Label == Strings.LensUpgrades && fact.Value.EndsWith("Cynosural Navigation (offline)", StringComparison.Ordinal));
         Assert.StartsWith("1\tCynosural Suppression\tOnline", panel.Text, StringComparison.Ordinal);
         panel.Text = "what is this";
         panel.SaveCommand.Execute(null);

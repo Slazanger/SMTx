@@ -238,22 +238,22 @@ public sealed class LensTests
         details.Appear(true);
         app.Navigation.Select(FakeNewEden.Claimed);
         app.Time.Advance(1);
-        _ = (details.News, details.Facts); // asks for the names
+        _ = (details.News.All, details.Facts.All); // asks for the names
         app.Time.Advance(2);
 
-        var news = details.News.ToDictionary(fact => fact.Label, fact => fact.Value);
-        Assert.Equal("Example Alliance\nCapital system", details.Facts.Single(fact => fact.Label == Strings.GroundOwner).Value);
+        var news = details.News.All.ToDictionary(fact => fact.Label, fact => fact.Value);
+        Assert.Equal("Example Alliance\nCapital system", details.Facts.All.Single(fact => fact.Label == Strings.GroundOwner).Value);
         Assert.Equal("5.8\nStrategic 4, military 5, industrial 2", news[Strings.Defence]);
         Assert.Equal("18:20 to 21:30 (EVE time), in 20 min", news[Strings.Vulnerable]);
         Assert.Equal("Station freeport\nStarts in 1 d 1 h, at 19:30 (EVE time)", news[Strings.Campaign]);
-        Assert.Equal(["0", "0", "0", "1,540"], details.Metrics.Select(metric => metric.Value));
+        Assert.Equal(["0", "0", "0", "1,540"], details.Hour.Metrics.Select(metric => metric.Value));
 
         app.Navigation.Select(FakeNewEden.Tama);
-        news = details.News.ToDictionary(fact => fact.Label, fact => fact.Value);
+        news = details.News.All.ToDictionary(fact => fact.Label, fact => fact.Value);
         Assert.Equal("Caldari State · Rearguard\nContested: 45%", news[Strings.LensWar]);
         Assert.Contains("Corruption 42", news[Strings.Insurgencies], StringComparison.Ordinal);
         app.Navigation.Select(FakeNewEden.Jita);
-        Assert.Contains(details.News, fact => fact.Label == Strings.Incursions && fact.Value.Contains("influence 35%", StringComparison.Ordinal));
+        Assert.Contains(details.News.All, fact => fact.Label == Strings.Incursions && fact.Value.Contains("influence 35%", StringComparison.Ordinal));
     }
 
     [Theory]

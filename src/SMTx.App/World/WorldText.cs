@@ -15,6 +15,9 @@ namespace SMTx.App.World;
 /// <summary>Says things about New Eden in the player's language.</summary>
 public static class WorldText
 {
+    /// <summary>Why there is nothing to say yet about what comes from the internet.</summary>
+    public static string WhyUnknown(WorldData world) => world.HasInternet ? Strings.LensWaiting : Strings.LensNoInternet;
+
     private const string Clock = "HH:mm";
 
     /// <summary>Short enough for the symbol of a system: at most four characters.</summary>

@@ -123,7 +123,7 @@ public sealed class LiveTests
 
         feed.Items[0].Show.Execute(null);
         Assert.Equal(Amarr, session.App.Navigation.Selected);
-        Assert.True(session.App.Panel<DetailsViewModel>("details").HasReports);
+        Assert.True(session.App.Panel<DetailsViewModel>("details").Reports.HasAny);
         feed.ClearCommand.Execute(null);
         Assert.Empty(feed.Items);
         Assert.Empty(session.Live.Marks.Hostiles);

@@ -50,13 +50,13 @@ public sealed class PanelTests
         Assert.Equal(TestApp.Jita, second.Navigator.Selected);
         Assert.Equal("Jita", details.Name);
         Assert.Null(details.OtherName);
-        string[] stations = [.. details.Stations.Select(station => station.Name)];
+        string[] stations = [.. details.Facts.Stations.Select(station => station.Name)];
         Assert.Equal(_app.Maps.Data[TestApp.Jita].NpcStations, stations.Length);
         Assert.Contains("Jita IV - Moon 4 - Caldari Navy Assembly Plant", stations);
-        Assert.StartsWith("Cloning · Repair Facilities · Factory", details.Stations.First(station => station.Name.EndsWith("Navy Assembly Plant", StringComparison.Ordinal)).Services, StringComparison.Ordinal);
-        Assert.Contains(details.Facts, fact => fact.Label == Strings.MarketHub && fact.Value.StartsWith("Jita IV", StringComparison.Ordinal));
-        Assert.Equal(7, details.Neighbours.Count);
-        Assert.Equal("Lonetrek", details.Neighbours.Single(n => n.Name == "Sobaseki").Region);
+        Assert.StartsWith("Cloning · Repair Facilities · Factory", details.Facts.Stations.First(station => station.Name.EndsWith("Navy Assembly Plant", StringComparison.Ordinal)).Services, StringComparison.Ordinal);
+        Assert.Contains(details.Facts.All, fact => fact.Label == Strings.MarketHub && fact.Value.StartsWith("Jita IV", StringComparison.Ordinal));
+        Assert.Equal(7, details.Facts.Neighbours.Count);
+        Assert.Equal("Lonetrek", details.Facts.Neighbours.Single(n => n.Name == "Sobaseki").Region);
     }
 
     [Fact]
@@ -66,7 +66,7 @@ public sealed class PanelTests
         foreach (var system in _app.Maps.Scene.Systems)
         {
             _app.Navigation.Select(system.Id);
-            Assert.All(details.Facts, fact => Assert.False(string.IsNullOrWhiteSpace(fact.Value), $"{system.Name}: {fact.Label}"));
+            Assert.All(details.Facts.All, fact => Assert.False(string.IsNullOrWhiteSpace(fact.Value), $"{system.Name}: {fact.Label}"));
         }
     }
 

@@ -25,7 +25,7 @@ public sealed class DetailsPanelTests
         var panel = Open(app);
         Assert.Equal((DetailsTab.Overview, true), (panel.Tab, panel.IsOverview));
         int asked = _web.Count("");
-        var (facts, metrics, neighbours) = (panel.Facts, panel.Metrics, panel.Neighbours);
+        var (facts, metrics, neighbours) = (panel.Facts.All, panel.Hour.Metrics, panel.Facts.Neighbours);
 
         foreach (var tab in Enum.GetValues<DetailsTab>())
         {
@@ -37,7 +37,7 @@ public sealed class DetailsPanelTests
         panel.IsDetails = false; // what the button that goes up says
         (panel.ShowsAdvanced, panel.ShowsSeveral) = (true, true);
         Assert.Equal(asked, _web.Count(""));
-        Assert.Equal((facts, metrics, neighbours), (panel.Facts, panel.Metrics, panel.Neighbours)); // the same lists, not equal ones
+        Assert.Equal((facts, metrics, neighbours), (panel.Facts.All, panel.Hour.Metrics, panel.Facts.Neighbours)); // the same lists, not equal ones
 
         var again = new TestApp(app.Settings.Current).Panel<DetailsViewModel>("details");
         Assert.Equal((true, true, true), (again.IsActivity, again.ShowsAdvanced, again.ShowsSeveral));
@@ -48,9 +48,9 @@ public sealed class DetailsPanelTests
     {
         var app = new TestApp(web: _web);
         var panel = Open(app);
-        Assert.Equal(["Jumps: 2,000", "Ship losses: 12", "Pod losses: 3", "NPC kills: 40"], panel.Metrics.Select(metric => metric.ToString()));
-        Assert.Contains("(EVE time)", panel.MetricsTime, StringComparison.Ordinal);
-        Assert.Null(panel.NoMetrics);
+        Assert.Equal(["Jumps: 2,000", "Ship losses: 12", "Pod losses: 3", "NPC kills: 40"], panel.Hour.Metrics.Select(metric => metric.ToString()));
+        Assert.Contains("(EVE time)", panel.Hour.Time, StringComparison.Ordinal);
+        Assert.Null(panel.Hour.Missing);
     }
 
     [Fact]
@@ -58,9 +58,9 @@ public sealed class DetailsPanelTests
     {
         var app = new TestApp();
         var panel = Open(app);
-        Assert.Empty(panel.Metrics);
-        Assert.Equal((null, Strings.LensNoInternet, null), (panel.MetricsTime, panel.NoMetrics, panel.Owner));
-        Assert.Equal(Strings.LensNoInternet, Value(panel.Summary, Strings.GroundOwner));
+        Assert.Empty(panel.Hour.Metrics);
+        Assert.Equal((null, Strings.LensNoInternet, null), (panel.Hour.Time, panel.Hour.Missing, panel.Facts.Owner));
+        Assert.Equal(Strings.LensNoInternet, Value(panel.Facts.Summary, Strings.GroundOwner));
     }
 
     [Fact]
@@ -69,13 +69,13 @@ public sealed class DetailsPanelTests
         var app = new TestApp(web: _web);
         var panel = Open(app);
         app.Navigation.Select(FakeNewEden.Perimeter);
-        Assert.Equal((null, Strings.OwnerNotKnown), (panel.Owner, Value(panel.Summary, Strings.GroundOwner)));
+        Assert.Equal((null, Strings.OwnerNotKnown), (panel.Facts.Owner, Value(panel.Facts.Summary, Strings.GroundOwner)));
         app.Navigation.Select(FakeNewEden.Claimed);
-        _ = panel.Owner; // asks for the name
+        _ = panel.Facts.Owner; // asks for the name
         app.Time.Advance(2);
-        Assert.Equal("Sov owner: Example Alliance", panel.Owner);
+        Assert.Equal("Sov owner: Example Alliance", panel.Facts.Owner);
         app.Navigation.Select(app.Maps.Data.Systems.First(system => app.Maps.Data[system.Region].Faction is null).Id);
-        Assert.Equal(Strings.FactionNone, Value(panel.Summary, Strings.Faction));
+        Assert.Equal(Strings.FactionNone, Value(panel.Facts.Summary, Strings.Faction));
     }
 
     [Fact]
@@ -87,10 +87,31 @@ public sealed class DetailsPanelTests
         panel.PropertyChanged += (_, e) => told.Add(e.PropertyName);
         app.Navigation.Select(FakeNewEden.Claimed);
         Assert.Contains("", told);
-        Assert.Equal(("1DQ1-A", "Delve", "Nullsec", "1,540"), (panel.Name, panel.Region, panel.SecurityName, panel.Metrics[3].Value));
-        Assert.Equal("30004759", Value(panel.Facts, Strings.SystemNumber));
-        Assert.Contains(panel.Neighbours, neighbour => neighbour.Name == app.Maps.Data[FakeNewEden.Next].Name.English);
-        Assert.Equal(panel.Neighbours.Count.ToString(CultureInfo.InvariantCulture), panel.NeighbourCount);
+        Assert.Equal(("1DQ1-A", "Delve", "Nullsec", "1,540"), (panel.Name, panel.Region, panel.SecurityName, panel.Hour.Metrics[3].Value));
+        Assert.Equal("30004759", Value(panel.Facts.All, Strings.SystemNumber));
+        Assert.Contains(panel.Facts.Neighbours, neighbour => neighbour.Name == app.Maps.Data[FakeNewEden.Next].Name.English);
+        Assert.Equal(panel.Facts.Neighbours.Count.ToString(CultureInfo.InvariantCulture), panel.Facts.NeighbourCount);
+    }
+
+    [Fact]
+    public async Task The_news_is_made_once_for_all_lists_and_again_after_a_change()
+    {
+        var app = new TestApp(web: _web);
+        var panel = Open(app);
+        app.Navigation.Select(FakeNewEden.Claimed);
+        var news = panel.News;
+        Assert.NotEmpty(news.Events);
+        Assert.All(news.Events, fact => Assert.Contains(news.All, other => ReferenceEquals(fact, other)));
+
+        int told = 0;
+        news.PropertyChanged += (_, _) => told++;
+        panel.Appear(false);
+        app.Services.Clipboard = "AAA-111\tCosmic Signature\tWormhole\tUnstable Wormhole\t100.0%\t4.21 AU";
+        await app.Scans.PasteAsync();
+        Assert.Equal(0, told); // nobody sees it
+        Assert.Contains(news.All, fact => fact.Label == Strings.PanelSignatures);
+        panel.Appear(true);
+        Assert.Equal(1, told);
     }
 
     [Fact]
@@ -100,9 +121,9 @@ public sealed class DetailsPanelTests
         var panel = Open(app);
         int moved = 0;
         app.Navigation.SystemRequested += _ => moved++;
-        panel.Neighbours.Single(neighbour => neighbour.Name == "Perimeter").Select.Execute(null);
+        panel.Facts.Neighbours.Single(neighbour => neighbour.Name == "Perimeter").Select.Execute(null);
         Assert.Equal((FakeNewEden.Perimeter, 0), (app.Navigation.Selected, moved));
-        panel.Neighbours.Single(neighbour => neighbour.Name == "Jita").Show.Execute(null);
+        panel.Facts.Neighbours.Single(neighbour => neighbour.Name == "Jita").Show.Execute(null);
         Assert.Equal((FakeNewEden.Jita, 1), (app.Navigation.Selected, moved));
     }
 
@@ -131,18 +152,18 @@ public sealed class DetailsPanelTests
         using var session = new LiveSession();
         var (app, panel) = (session.App, Open(session.App));
         app.Navigation.Select(FakeNewEden.Tama);
-        Assert.Equal($"For character: {FakeLogs.Pilot}", panel.ForWhom);
-        Assert.False(panel.HasRoute);
-        Assert.Equal("Jita", Value(panel.RouteFacts, Strings.CurrentSystem));
+        Assert.Equal($"For character: {FakeLogs.Pilot}", panel.Route.ForWhom);
+        Assert.False(panel.Route.HasRoute);
+        Assert.Equal("Jita", Value(panel.Route.Facts, Strings.CurrentSystem));
 
         panel.Actions.SetDestinationCommand.Execute(null);
-        Assert.Equal(("Tama", app.Travel.Routes.Route.Jumps.ToString(CultureInfo.InvariantCulture)), (Value(panel.RouteFacts, Strings.CharacterDestination), Value(panel.RouteFacts, Strings.LensTravel)));
+        Assert.Equal(("Tama", app.Travel.Routes.Route.Jumps.ToString(CultureInfo.InvariantCulture)), (Value(panel.Route.Facts, Strings.CharacterDestination), Value(panel.Route.Facts, Strings.LensTravel)));
 
         // To look at another system changes nobody, and only the box changes who gets the commands.
         app.Navigation.Select(FakeNewEden.Claimed);
         Assert.Equal(FakeLogs.Pilot, session.Live.ActiveCharacter!.Name);
         panel.Characters.Selected = panel.Characters.Choices.Single(choice => choice.Name == FakeLogs.Other);
-        Assert.Equal(($"For character: {FakeLogs.Other}", false, "Amarr"), (panel.ForWhom, panel.HasRoute, Value(panel.RouteFacts, Strings.CurrentSystem)));
+        Assert.Equal(($"For character: {FakeLogs.Other}", false, "Amarr"), (panel.Route.ForWhom, panel.Route.HasRoute, Value(panel.Route.Facts, Strings.CurrentSystem)));
     }
 
     [Fact]
@@ -150,7 +171,7 @@ public sealed class DetailsPanelTests
     {
         var app = new TestApp();
         var panel = Open(app);
-        var number = panel.Facts.Single(fact => fact.Label == Strings.SystemNumber);
+        var number = panel.Facts.All.Single(fact => fact.Label == Strings.SystemNumber);
         await panel.CopyCommand.ExecuteAsync(number.Copy);
         Assert.Equal("30000142", app.Services.Copied);
         Assert.Contains(Strings.SystemNumber, number.CopyText, StringComparison.Ordinal);
@@ -237,7 +258,7 @@ public sealed class DetailsPanelTests
         Dispatcher.UIThread.RunJobs();
         var list = ((Control)window.Content).FindControl<ItemsControl>("StationRows")!;
         var row = list.GetVisualDescendants().OfType<Avalonia.Controls.Primitives.ToggleButton>().First();
-        string services = panel.Stations[0].Services;
+        string services = panel.Facts.Stations[0].Services;
         Assert.False(Services().IsVisible);
 
         row.IsChecked = true;
@@ -310,7 +331,7 @@ public sealed class DetailsPanelTests
         panel.Appear(true);
         app.Navigation.Select(FakeNewEden.Jita);
         app.Time.Advance(2);
-        _ = (panel.News, panel.Summary); // asks for the names
+        _ = (panel.News.All, panel.Facts.Summary); // asks for the names
         app.Time.Advance(2);
         return panel;
     }

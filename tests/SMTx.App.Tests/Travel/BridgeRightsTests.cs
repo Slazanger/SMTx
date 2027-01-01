@@ -51,7 +51,7 @@ public sealed class BridgeRightsTests : IDisposable
         Assert.Contains($"{FakeLogs.Other} may not use, because their alliance does not hold the systems: 1 of 1.", route.BridgeNote, StringComparison.Ordinal);
         Assert.Contains($"{FakeLogs.Other} may not use it", list.Bridges[0].Note, StringComparison.Ordinal);
         App.Navigation.Select(Delve);
-        Assert.Contains(new Fact(Strings.ShipAnsiblex, $"» HED-GP ({FakeLogs.Other} may not use it)"), App.Panel<DetailsViewModel>("details").News);
+        Assert.Contains(new Fact(Strings.ShipAnsiblex, $"» HED-GP ({FakeLogs.Other} may not use it)"), App.Panel<DetailsViewModel>("details").News.All);
 
         // The player's own switch is another matter, and nothing of this is saved.
         Assert.False(Routes.Bridges[0].IsOff);

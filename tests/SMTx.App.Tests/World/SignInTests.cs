@@ -132,7 +132,7 @@ public sealed class SignInTests
         app.Situation.Take(Pilot, [.. app.Situation.Opinions.Where(opinion => opinion.Name == Pilot)], false);
         Assert.Equal(("Terrible (−10)", null), (Standings(), map.Whose));
 
-        string Standings() => details.News.Single(fact => fact.Label == Strings.GroundStandings).Value;
+        string Standings() => details.News.All.Single(fact => fact.Label == Strings.GroundStandings).Value;
     }
 
     [AvaloniaFact]
@@ -195,7 +195,7 @@ public sealed class SignInTests
             Assert.Equal(Pilot, app.Live.Active);
             Assert.Equal(($"{Pilot} is not signed in, so their standings are unknown", null), (map.Problem, map.Whose));
             Assert.Empty(map.Navigator.Lens.Ground);
-            Assert.Equal($"{Other}: Excellent (+10)", details.News.Single(fact => fact.Label == Strings.GroundStandings).Value);
+            Assert.Equal($"{Other}: Excellent (+10)", details.News.All.Single(fact => fact.Label == Strings.GroundStandings).Value);
         }
     }
 
@@ -349,9 +349,9 @@ public sealed class SignInTests
         Assert.Equal([new CloneMark(FakeNewEden.Jita, true), new(FakeNewEden.Jita, false), new(FakeNewEden.Tama, false)], map.Live.Clones);
         app.Navigation.Select(FakeNewEden.Tama);
         var details = app.Panel<DetailsViewModel>("details");
-        Assert.Equal([new(Strings.JumpClones, $"{Pilot} · Tama - Example Fortizar")], details.Own);
+        Assert.Equal([new(Strings.JumpClones, $"{Pilot} · Tama - Example Fortizar")], details.News.Own);
         app.Navigation.Select(FakeNewEden.Jita);
-        Assert.Contains(details.News, fact => fact.Label == Strings.JumpClones && fact.Value.StartsWith($"{Pilot} · Travel · Jita IV", StringComparison.Ordinal));
+        Assert.Contains(details.News.All, fact => fact.Label == Strings.JumpClones && fact.Value.StartsWith($"{Pilot} · Travel · Jita IV", StringComparison.Ordinal));
 
         // Nothing is drawn again while nothing changed.
         var before = map.Live.Clones;

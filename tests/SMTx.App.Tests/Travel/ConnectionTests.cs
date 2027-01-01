@@ -207,11 +207,11 @@ public sealed class ConnectionTests
         app.Time.Advance(2);
         app.Travel.Routes.Learn([new(Delve, Hed, First)]);
         app.Navigation.Select(Delve);
-        var news = app.Panel<DetailsViewModel>("details").News;
+        var news = app.Panel<DetailsViewModel>("details").News.All;
         Assert.Contains(new Fact(Strings.ShipAnsiblex, "» HED-GP"), news);
         Assert.StartsWith("» Thera\nSignature in Thera: ", news.Single(fact => fact.Label == Strings.HoleHere).Value, StringComparison.Ordinal);
         app.Panel<ConnectionsViewModel>("connections").ClearCommand.Execute(null);
-        Assert.DoesNotContain(app.Panel<DetailsViewModel>("details").News, fact => fact.Label == Strings.ShipAnsiblex);
+        Assert.DoesNotContain(app.Panel<DetailsViewModel>("details").News.All, fact => fact.Label == Strings.ShipAnsiblex);
     }
 
     [Fact]

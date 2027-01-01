@@ -22,19 +22,19 @@ public sealed class BookmarkTests
         var (details, list) = (app.Panel<DetailsViewModel>("details"), app.Panel<BookmarksViewModel>("bookmarks"));
         Assert.False(details.Actions.ToggleBookmarkCommand.CanExecute(null));
         app.Navigation.Select(FakeNewEden.Tama);
-        Assert.Equal((Strings.AddBookmark, false, true), (details.Actions.BookmarkText, details.HasBookmark, list.IsEmpty));
+        Assert.Equal((Strings.AddBookmark, false, true), (details.Actions.BookmarkText, details.Bookmark.Exists, list.IsEmpty));
         details.Actions.ToggleBookmarkCommand.Execute(null);
-        details.BookmarkColour = details.BookmarkColours.Single(choice => choice.Name == "Blue");
-        details.BookmarkNote = "Watch the gate ";
-        details.BookmarkAlerts = true;
+        details.Bookmark.Colour = details.Bookmark.Colours.Single(choice => choice.Name == "Blue");
+        details.Bookmark.Note = "Watch the gate ";
+        details.Bookmark.Alerts = true;
 
         Assert.Equal(new Bookmark(FakeNewEden.Tama.Value, "#4DA6FF", "Watch the gate ", true), Assert.Single(app.Settings.Current.Bookmarks!));
         Assert.Equal(new BookmarkMark(FakeNewEden.Tama, new SKColor(0xFF4DA6FF)), Assert.Single(app.Maps.Map("map").Live.Bookmarks));
         Assert.Equal(("Tama", "Watch the gate\nAlerts are on", "The Citadel"), (list.Items[0].Title, list.Items[0].Text, list.Items[0].Side));
 
         app.Navigation.Select(FakeNewEden.Jita);
-        Assert.Equal((false, ""), (details.HasBookmark, details.BookmarkNote));
-        details.BookmarkNote = "nothing to write it on";
+        Assert.Equal((false, ""), (details.Bookmark.Exists, details.Bookmark.Note));
+        details.Bookmark.Note = "nothing to write it on";
         Assert.Single(app.Settings.Current.Bookmarks!);
 
         // They are there after a start, before anything else happens.
