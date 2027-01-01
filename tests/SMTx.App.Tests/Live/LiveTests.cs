@@ -160,7 +160,7 @@ public sealed class LiveTests
         Assert.Equal((true, null), (pilot.Alerts, alerts.OffFor));
 
         pilot.Alerts = false;
-        Assert.Equal($"No alerts about {FakeLogs.Pilot}. The Characters window changes that.", alerts.OffFor);
+        Assert.Equal($"Alerts about {FakeLogs.Pilot} are off. Turn them on in the Characters window.", alerts.OffFor);
         session.Say("Perimeter +3");
         session.Happen("combat", Hit);
         Assert.Empty(session.Notifier.Shown);

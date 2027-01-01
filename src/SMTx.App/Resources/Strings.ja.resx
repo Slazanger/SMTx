@@ -1429,7 +1429,7 @@
     <value>ローセク・ヌルセク優先</value>
   </data>
   <data name="RouteAroundDanger" xml:space="preserve">
-    <value>キャンプ、ギャング、敵対者、多数のキルを避ける</value>
+    <value>キャンプやギャングの可能性がある場所、敵対者、多数のキルを避ける</value>
   </data>
   <data name="RouteBridges" xml:space="preserve">
     <value>ジャンプブリッジを使う</value>
@@ -1867,10 +1867,10 @@
     <value>別のプログラムが Ctrl+Alt+Shift+T を使っているため、このキーは使えません。クリックの行き先は「オーバーレイ」パネルか「表示」メニューで切り替えてください。</value>
   </data>
   <data name="OverlayNoKeys" xml:space="preserve">
-    <value>このシステムではキーで切り替えられません。ここか「表示」メニューで切り替えてください。</value>
+    <value>このコンピューターではキーで切り替えられません。ここか「表示」メニューで切り替えてください。</value>
   </data>
   <data name="OverlayCannotThrough" xml:space="preserve">
-    <value>このシステムでは、クリックをウィンドウの後ろのゲームに通せません</value>
+    <value>このコンピューターでは、クリックをウィンドウの後ろのゲームに通せません</value>
   </data>
   <data name="OverlayWayland" xml:space="preserve">
     <value>このデスクトップは Wayland を使っており、どのウィンドウを前面にするかは Wayland が決めます。オーバーレイがゲームの後ろに隠れる場合は、デスクトップのウィンドウメニューで常に前面に表示してください。</value>
@@ -1882,7 +1882,7 @@
     <value>クリックはゲームに届きます。切り替え: SMTx の「表示」メニュー。</value>
   </data>
   <data name="OverlayRefused" xml:space="preserve">
-    <value>システムがクリックを通さなかったため、クリックは引き続きオーバーレイに届きます</value>
+    <value>クリックをゲームに通せなかったため、クリックは引き続きオーバーレイに届きます</value>
   </data>
   <data name="OverlayHunter" xml:space="preserve">
     <value>ハンター</value>

@@ -1429,7 +1429,7 @@
     <value>Lowsec und Nullsec bevorzugen</value>
   </data>
   <data name="RouteAroundDanger" xml:space="preserve">
-    <value>Camps, Gangs, Feinde und viele Abschüsse umgehen</value>
+    <value>Mögliche Camps und Gangs, Feinde und viele Abschüsse umgehen</value>
   </data>
   <data name="RouteBridges" xml:space="preserve">
     <value>Sprungbrücken benutzen</value>
@@ -1867,10 +1867,10 @@
     <value>Ein anderes Programm benutzt Strg+Alt+Umschalt+T, deshalb gehen diese Tasten hier nicht. Wohin Klicks gehen, stellst du im Bereich „Overlay“ oder im Menü „Ansicht“ ein.</value>
   </data>
   <data name="OverlayNoKeys" xml:space="preserve">
-    <value>Auf diesem System gibt es dafür keine Tasten. Schalte es hier oder im Menü „Ansicht“ ein und aus.</value>
+    <value>Auf diesem Computer gibt es dafür kein Tastenkürzel. Schalte es hier oder im Menü „Ansicht“ ein und aus.</value>
   </data>
   <data name="OverlayCannotThrough" xml:space="preserve">
-    <value>Dieses System kann Klicks nicht durch ein Fenster an das Spiel dahinter weitergeben</value>
+    <value>Dieser Computer kann Klicks nicht durch ein Fenster an das Spiel dahinter weitergeben</value>
   </data>
   <data name="OverlayWayland" xml:space="preserve">
     <value>Dieser Desktop benutzt Wayland, das selbst entscheidet, was oben liegt. Verschwindet das Overlay hinter dem Spiel, halte es über das Fenstermenü deines Desktops im Vordergrund.</value>
@@ -1882,7 +1882,7 @@
     <value>Klicks gehen an das Spiel. Ändern: Menü „Ansicht“ in SMTx.</value>
   </data>
   <data name="OverlayRefused" xml:space="preserve">
-    <value>Das System hat Klicks nicht durch das Overlay gelassen. Sie gehen weiter an das Overlay.</value>
+    <value>Klicks konnten nicht an das Spiel weitergegeben werden. Sie gehen weiter an das Overlay.</value>
   </data>
   <data name="OverlayHunter" xml:space="preserve">
     <value>Jäger</value>

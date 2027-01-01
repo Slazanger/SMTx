@@ -120,7 +120,7 @@ public sealed class ConflictsPanelTests
         var panel = Open(app);
         var incursion = panel.Incursions.Items[0];
         Assert.Equal(("Mobilising", 0.35, WorldText.Percent(0.35), "Staging: Perimeter", true), (incursion.State, incursion.Influence, incursion.InfluenceText, incursion.Staging, incursion.HasBoss));
-        Assert.Equal("Kimotoro · The Forge\nMobilising · influence 35% · staging in Perimeter · the boss is there", incursion.Summary.Replace("35 %", "35%", StringComparison.Ordinal));
+        Assert.Equal("Kimotoro · The Forge\nMobilising · influence 35% · staging in Perimeter · boss present", incursion.Summary.Replace("35 %", "35%", StringComparison.Ordinal));
 
         var insurgency = panel.Insurgencies.Items[0];
         Assert.Equal((new InsurgencyProgress(0, 3), new InsurgencyProgress(0, 4)), (insurgency.Corruption, insurgency.Suppression));

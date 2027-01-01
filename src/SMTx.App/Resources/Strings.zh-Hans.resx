@@ -1429,7 +1429,7 @@
     <value>优先低安和零安</value>
   </data>
   <data name="RouteAroundDanger" xml:space="preserve">
-    <value>绕开堵门、团伙、敌对和击杀多的星系</value>
+    <value>绕开可能的蹲点和团伙、敌对和击杀多的星系</value>
   </data>
   <data name="RouteBridges" xml:space="preserve">
     <value>使用跳桥</value>
@@ -1867,10 +1867,10 @@
     <value>另一个程序占用了 Ctrl+Alt+Shift+T，因此这组按键在此无效。请在“悬浮窗”面板或“视图”菜单中设置点击的去向。</value>
   </data>
   <data name="OverlayNoKeys" xml:space="preserve">
-    <value>此系统上没有对应的快捷键。请在此处或“视图”菜单中开启或关闭。</value>
+    <value>此电脑上没有对应的快捷键。请在此处或“视图”菜单中开启或关闭。</value>
   </data>
   <data name="OverlayCannotThrough" xml:space="preserve">
-    <value>此系统无法让点击穿过窗口到达后面的游戏</value>
+    <value>此电脑无法让点击穿过窗口到达后面的游戏</value>
   </data>
   <data name="OverlayWayland" xml:space="preserve">
     <value>此桌面使用 Wayland，由它自行决定哪个窗口在最上层。如果悬浮窗跑到游戏后面，请用桌面的窗口菜单将其置顶。</value>
@@ -1882,7 +1882,7 @@
     <value>点击会到达游戏。切换：SMTx 的“视图”菜单。</value>
   </data>
   <data name="OverlayRefused" xml:space="preserve">
-    <value>系统未允许点击穿过，因此点击仍由悬浮窗接收</value>
+    <value>未能将点击传递给游戏，因此点击仍由悬浮窗接收</value>
   </data>
   <data name="OverlayHunter" xml:space="preserve">
     <value>猎手</value>

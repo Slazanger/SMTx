@@ -26,7 +26,7 @@ public sealed class SavedFileTests : IDisposable
             book = new HubBook(_folder);
         }
 
-        Assert.StartsWith("hubs.json is held by another program", book.Problem, StringComparison.Ordinal);
+        Assert.StartsWith("hubs.json is in use by another program", book.Problem, StringComparison.Ordinal);
         book.Put([new(FakeNewEden.Tama, [new(1, "Cynosural Navigation", 0, true)])]);
         Assert.Equal(before, File.ReadAllText(Hubs));
         Assert.NotNull(book.Problem);

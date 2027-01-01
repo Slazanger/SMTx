@@ -56,7 +56,7 @@ public sealed class JumpTests
         var (app, panel) = (session.App, session.App.Panel<JumpsViewModel>("jumps"));
         app.Live.Pin(FakeLogs.Pilot);
         panel.ShowRange = true;
-        Assert.Equal((true, false, $"Use ship and skill from {FakeLogs.Pilot}", $"Show it from where {FakeLogs.Pilot} is"), (panel.CanHaveOwn, panel.HasOwn, panel.OwnText, panel.FollowText));
+        Assert.Equal((true, false, $"Use {FakeLogs.Pilot}'s ship and skill", $"Show from {FakeLogs.Pilot}'s location"), (panel.CanHaveOwn, panel.HasOwn, panel.OwnText, panel.FollowText));
         string shared = panel.RangeText;
         int before = app.Travel.Jumps.Reach.Length;
 
@@ -70,7 +70,7 @@ public sealed class JumpTests
 
         // The other one still has what everybody shares, and changes that.
         app.Live.Activate(FakeLogs.Other);
-        Assert.Equal((false, shared, $"Use ship and skill from {FakeLogs.Other}"), (panel.HasOwn, panel.RangeText, panel.OwnText));
+        Assert.Equal((false, shared, $"Use {FakeLogs.Other}'s ship and skill"), (panel.HasOwn, panel.RangeText, panel.OwnText));
         panel.Ship = panel.Ships.Single(ship => ship.Value == JumpClass.BlackOps);
         panel.ShowRange = false;
         app.Live.Activate(FakeLogs.Pilot);

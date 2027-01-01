@@ -32,7 +32,7 @@ public sealed class ScanPanelTests : IDisposable
 
         app.Time.Advance(600);
         Paste(app, "BBB-222\tCosmic Signature\tGas Site\tVital Core\t100.0%\t1 AU");
-        Assert.Equal(["10 min ago · not in the last list", "10 min ago"], panel.Items.Select(item => item.Side));
+        Assert.Equal(["10 min ago · not in the latest list", "10 min ago"], panel.Items.Select(item => item.Side));
         panel.CopyCommand.Execute(null);
         Assert.StartsWith("AAA-111\tCosmic Signature\tWormhole\t", app.Services.Copied, StringComparison.Ordinal);
 

@@ -1429,7 +1429,7 @@
     <value>Préférer le Lowsec et le Nullsec</value>
   </data>
   <data name="RouteAroundDanger" xml:space="preserve">
-    <value>Contourner les camps, les gangs, les hostiles et les zones meurtrières</value>
+    <value>Contourner les camps et gangs possibles, les hostiles et les zones meurtrières</value>
   </data>
   <data name="RouteBridges" xml:space="preserve">
     <value>Utiliser les ponts interstellaires</value>
@@ -1867,10 +1867,10 @@
     <value>Un autre programme utilise Ctrl+Alt+Maj+T, donc ces touches ne fonctionnent pas ici. Choisissez où vont les clics dans le panneau Superposition ou le menu Affichage.</value>
   </data>
   <data name="OverlayNoKeys" xml:space="preserve">
-    <value>Sur ce système, il n’y a pas de touches pour cela. Activez-le et désactivez-le ici ou dans le menu Affichage.</value>
+    <value>Sur cet ordinateur, il n’y a pas de raccourci clavier pour cela. Activez-le et désactivez-le ici ou dans le menu Affichage.</value>
   </data>
   <data name="OverlayCannotThrough" xml:space="preserve">
-    <value>Ce système ne peut pas faire passer les clics à travers une fenêtre vers le jeu</value>
+    <value>Cet ordinateur ne peut pas faire passer les clics à travers une fenêtre vers le jeu</value>
   </data>
   <data name="OverlayWayland" xml:space="preserve">
     <value>Ce bureau utilise Wayland, qui décide lui-même de ce qui est au-dessus. Si la superposition passe derrière le jeu, gardez-la au premier plan avec le menu de fenêtre de votre bureau.</value>
@@ -1882,7 +1882,7 @@
     <value>Les clics vont au jeu. Pour changer : menu Affichage de SMTx.</value>
   </data>
   <data name="OverlayRefused" xml:space="preserve">
-    <value>Le système n’a pas laissé passer les clics, ils vont donc toujours à la superposition</value>
+    <value>Les clics n’ont pas pu être transmis au jeu, ils vont donc toujours à la superposition</value>
   </data>
   <data name="OverlayHunter" xml:space="preserve">
     <value>Chasseur</value>

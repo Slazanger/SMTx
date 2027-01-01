@@ -103,7 +103,7 @@ public sealed class RouteTests
 
         panel.HasOwn = true;
         Assert.Empty(changed); // it starts as what it was
-        Assert.Equal(($"{Strings.RouteOptions} · {FakeLogs.Pilot}", $"Only for {FakeLogs.Pilot}, who has overridden the route options"), (panel.OptionsText, sizes.SizeNote));
+        Assert.Equal(($"{Strings.RouteOptions} · {FakeLogs.Pilot}", $"Applies only to {FakeLogs.Pilot}, who has their own route options"), (panel.OptionsText, sizes.SizeNote));
         panel.Mode = panel.Modes.Single(mode => mode.Value == RouteMode.Safest);
         Assert.Equal([FakeLogs.Pilot], changed);
         Assert.DoesNotContain(routes.Route.Steps, step => step.System == Tama);

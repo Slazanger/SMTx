@@ -1429,7 +1429,7 @@
     <value>Через лоусек и нульсек</value>
   </data>
   <data name="RouteAroundDanger" xml:space="preserve">
-    <value>Обходить засады, банды, врагов и места частых убийств</value>
+    <value>Обходить возможные засады и банды, врагов и места частых убийств</value>
   </data>
   <data name="RouteBridges" xml:space="preserve">
     <value>Использовать гипермосты</value>
@@ -1867,10 +1867,10 @@
     <value>Клавиши Ctrl+Alt+Shift+T заняты другой программой, поэтому здесь они не работают. Куда идут щелчки, можно выбрать на панели «Оверлей» или в меню «Вид».</value>
   </data>
   <data name="OverlayNoKeys" xml:space="preserve">
-    <value>В этой системе клавиш для этого нет. Включайте и выключайте здесь или в меню «Вид».</value>
+    <value>На этом компьютере сочетания клавиш для этого нет. Включайте и выключайте здесь или в меню «Вид».</value>
   </data>
   <data name="OverlayCannotThrough" xml:space="preserve">
-    <value>Эта система не умеет передавать щелчки сквозь окно в игру</value>
+    <value>Этот компьютер не может передавать щелчки сквозь окно в игру</value>
   </data>
   <data name="OverlayWayland" xml:space="preserve">
     <value>Этот рабочий стол использует Wayland, который сам решает, что лежит сверху. Если оверлей уходит за игру, закрепите его поверх других окон через меню окна.</value>
@@ -1882,7 +1882,7 @@
     <value>Щелчки идут в игру. Изменить: меню «Вид» в SMTx.</value>
   </data>
   <data name="OverlayRefused" xml:space="preserve">
-    <value>Система не пропустила щелчки, поэтому они по-прежнему идут в оверлей</value>
+    <value>Не удалось передать щелчки в игру, поэтому они по-прежнему идут в оверлей</value>
   </data>
   <data name="OverlayHunter" xml:space="preserve">
     <value>Охотник</value>

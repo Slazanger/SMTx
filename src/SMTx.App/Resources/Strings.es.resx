@@ -1429,7 +1429,7 @@
     <value>Preferir Lowsec y Nullsec</value>
   </data>
   <data name="RouteAroundDanger" xml:space="preserve">
-    <value>Rodear campamentos, bandas, hostiles y zonas con muchas bajas</value>
+    <value>Rodear posibles campamentos y bandas, hostiles y zonas con muchas bajas</value>
   </data>
   <data name="RouteBridges" xml:space="preserve">
     <value>Usar puentes de salto</value>
@@ -1867,10 +1867,10 @@
     <value>Otro programa usa Ctrl+Alt+Mayús+T, así que estas teclas no funcionan aquí. Usa el panel Superposición o el menú Ver para decidir adónde van los clics.</value>
   </data>
   <data name="OverlayNoKeys" xml:space="preserve">
-    <value>En este sistema no hay teclas para esto. Actívalo y desactívalo aquí o en el menú Ver.</value>
+    <value>En este ordenador no hay un atajo de teclado para esto. Actívalo y desactívalo aquí o en el menú Ver.</value>
   </data>
   <data name="OverlayCannotThrough" xml:space="preserve">
-    <value>Este sistema no puede pasar los clics a través de una ventana al juego que hay detrás</value>
+    <value>Este ordenador no puede pasar los clics a través de una ventana al juego que hay detrás</value>
   </data>
   <data name="OverlayWayland" xml:space="preserve">
     <value>Este escritorio usa Wayland, que decide por sí mismo qué queda encima. Si la superposición queda detrás del juego, mantenla encima con el menú de ventana de tu escritorio.</value>
@@ -1882,7 +1882,7 @@
     <value>Los clics van al juego. Para cambiarlo: menú Ver de SMTx.</value>
   </data>
   <data name="OverlayRefused" xml:space="preserve">
-    <value>El sistema no dejó pasar los clics, así que siguen yendo a la superposición</value>
+    <value>No se pudieron pasar los clics al juego, así que siguen yendo a la superposición</value>
   </data>
   <data name="OverlayHunter" xml:space="preserve">
     <value>Cazador</value>

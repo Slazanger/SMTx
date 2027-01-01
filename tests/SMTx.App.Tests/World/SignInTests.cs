@@ -436,7 +436,7 @@ public sealed class SignInTests
         Assert.Equal([FakeLogs.OtherId], _store.Tokens.Keys.Select(id => id.Value));
         Assert.Equal([FakeLogs.OtherId], app.Settings.Current.SignIn.Characters!.Select(saved => saved.Id));
         Assert.Contains("token=refresh-1&", Assert.Single(_web.Requests, request => request.Address.EndsWith("/revoke", StringComparison.Ordinal)).Body, StringComparison.Ordinal);
-        Assert.StartsWith("Signed out here, but EVE could not be told", app.SignIn.Problem, StringComparison.Ordinal); // this one has no such page
+        Assert.StartsWith("Signed out here, but EVE could not be notified", app.SignIn.Problem, StringComparison.Ordinal); // this one has no such page
         int asked = _web.Count("/characters/90000001/");
         app.Time.Advance(600);
         Assert.Equal(asked, _web.Count("/characters/90000001/"));

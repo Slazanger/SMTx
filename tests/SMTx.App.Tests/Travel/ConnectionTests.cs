@@ -30,9 +30,9 @@ public sealed class ConnectionTests
         Assert.False(panel.ImportCommand.CanExecute(null));
         panel.Pasted = $"{First} 1DQ1-A --> HED-GP\n{Second} HED-GP --> 1DQ1-A\n0 Tama --> Nowhere";
         panel.ImportCommand.Execute(null);
-        Assert.Equal("Bridge ends found: 2. New or changed bridges: 1. Not understood: 1.", panel.ImportNews);
+        Assert.Equal("Bridge ends found: 2. New or changed bridges: 1. Could not be read: 1.", panel.ImportNews);
         Assert.NotEqual("", panel.Pasted);
-        Assert.Equal("Bridges: 1. Without the ID of both ends: 0. Turned off: 0.", panel.BridgeSummary);
+        Assert.Equal("Bridges: 1. Missing an ID: 0. Turned off: 0.", panel.BridgeSummary);
 
         app.Travel.Routes.StartAt(Delve);
         app.Travel.Routes.SetDestination(Hed);
@@ -258,7 +258,7 @@ public sealed class ConnectionTests
         panel.InGame = false;
         choice.ClearCommand.Execute(null);
         Assert.Equal((null, null, null), (Item(FakeLogs.Pilot).Way, Item(FakeLogs.Other).Way, app.Travel.Game.RouteNews));
-        Assert.Equal($"Routes stay in this app: {Strings.ReasonTurnedOff}", Item(FakeLogs.Pilot).Game);
+        Assert.Equal($"Routes are not sent to the game: {Strings.ReasonTurnedOff}", Item(FakeLogs.Pilot).Game);
 
         RecipientItem Item(string name) => choice.Items.Single(item => item.Name == name);
     }
@@ -271,11 +271,11 @@ public sealed class ConnectionTests
         app.Navigation.Select(Star);
         app.Travel.Recipients.IsOpen = true;
         var choice = app.Panel<RouteViewModel>("route").Recipients;
-        Assert.All(choice.Items, item => Assert.StartsWith("Routes stay in this app: ", item.Game, StringComparison.Ordinal));
+        Assert.All(choice.Items, item => Assert.StartsWith("Routes are not sent to the game: ", item.Game, StringComparison.Ordinal));
 
         app = SignedIn(Search);
         app.Travel.Recipients.IsOpen = true;
-        Assert.All(app.Panel<RouteViewModel>("route").Recipients.Items, item => Assert.Equal($"Routes stay in this app: {Strings.ReasonNotAllowed}", item.Game));
+        Assert.All(app.Panel<RouteViewModel>("route").Recipients.Items, item => Assert.Equal($"Routes are not sent to the game: {Strings.ReasonNotAllowed}", item.Game));
         app.Travel.Routes.SetDestination(Star, all: true);
         app.Time.Advance(3);
         Assert.Empty(Set());
@@ -316,7 +316,7 @@ public sealed class ConnectionTests
         Assert.True(panel.CanSearch);
         await panel.SearchCommand.ExecuteAsync(null);
         Assert.Equal(new JumpBridge(Delve, Hed, First, Second), Assert.Single(app.Travel.Routes.Bridges));
-        Assert.Equal("Bridge ends found: 2. New or changed bridges: 1. Not understood: 1.", panel.SearchNews);
+        Assert.Equal("Bridge ends found: 2. New or changed bridges: 1. Could not be read: 1.", panel.SearchNews);
         Assert.Equal((true, false), (panel.CanSearch, panel.CannotSearch));
 
         // What answers is kept when something else does not.
