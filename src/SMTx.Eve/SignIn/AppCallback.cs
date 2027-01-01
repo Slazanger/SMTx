@@ -16,7 +16,9 @@ internal interface ISignInCallback : IDisposable
 /// claim the same address, but what it gets is worth nothing without the one-time code of this one. Safe for several threads.
 /// </summary>
 /// <param name="address">Has to be registered for the app at developers.eveonline.com.</param>
+#pragma warning disable CA1001 // Whoever waits for the answer disposes of that.
 public sealed class AppCallback(string address)
+#pragma warning restore CA1001
 {
     /// <summary>What Android and iOS use.</summary>
     public const string UsualAddress = "eveauth-smtx://callback/";

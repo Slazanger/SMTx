@@ -167,12 +167,12 @@ public sealed class KillTests
         _web.Kill(app, 999, FakeNewEden.Perimeter, minutesAgo: 9, victim: 90000009);
         _web.Kill(app, 1000, FakeNewEden.Jita);
         app.Time.Advance(10);
-        Assert.Equal(2, app.World.Kills.Count());
+        Assert.Equal(2, app.World.Kills.Length);
         app.Settings.Change(s => s with { World = new WorldSettings(Kills: false) });
         Assert.Empty(app.World.Kills);
         app.Settings.Change(s => s with { World = new WorldSettings() });
         app.Time.Advance(10);
-        Assert.Equal(2, app.World.Kills.Count());
+        Assert.Equal(2, app.World.Kills.Length);
     }
 
     [AvaloniaFact]

@@ -53,3 +53,24 @@ dotnet_naming_rule.constants_pascal.severity = suggestion
 dotnet_naming_rule.static_readonly_pascal.symbols = static_readonly
 dotnet_naming_rule.static_readonly_pascal.style = pascal
 dotnet_naming_rule.static_readonly_pascal.severity = suggestion
+
+# Rules of "latest-recommended" that do not suit this code
+# Names are sorted and found as the player's language does it
+dotnet_diagnostic.CA1309.severity = none
+# Names that end in "Permission" or are "Short" or "Long" say what they mean here
+dotnet_diagnostic.CA1711.severity = none
+dotnet_diagnostic.CA1720.severity = none
+# Calls to the operating system whose failure changes nothing
+dotnet_diagnostic.CA1806.severity = none
+# Bindings need properties of the instance
+dotnet_diagnostic.CA1822.severity = none
+# Savings too small to see, for code that is harder to read
+dotnet_diagnostic.CA1826.severity = none
+dotnet_diagnostic.CA1859.severity = none
+dotnet_diagnostic.CA1861.severity = none
+
+[tests/**.cs]
+# Names of tests have underscores
+dotnet_diagnostic.CA1707.severity = none
+# What a test leaves behind ends with the run
+dotnet_diagnostic.CA1001.severity = none

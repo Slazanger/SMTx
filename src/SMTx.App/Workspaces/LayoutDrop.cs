@@ -47,7 +47,7 @@ public sealed record LayoutDrop(Rect Preview, Func<SavedLayout, SavedLayout> App
         double length = isAcross ? box.Height : box.Width;
         for (int depth = path.Length - 1; depth >= 0; depth--)
         {
-            var around = areas.First(area => area.Path.SequenceEqual(path[..depth]));
+            var around = areas.First(area => area.Path.SequenceEqual(path.AsSpan(0, depth)));
             if (Math.Abs(SideOf(around.Box, edge) - SideOf(box, edge)) > 1)
             {
                 break;

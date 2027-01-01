@@ -22,7 +22,7 @@ internal sealed class LinuxTokenStore : ITokenStore
 
     public async Task<string?> LoadAsync(CharacterId character, CancellationToken cancel)
     {
-        var (code, output, problem) = await RunAsync(null, cancel, ["lookup", .. Keys(character)]).ConfigureAwait(false);
+        var (code, output, problem) = await RunAsync(null, ["lookup", .. Keys(character)], cancel).ConfigureAwait(false);
 
         // It says nothing at all if there is no such secret.
         return code == 0 && output.Length > 0 ? output : problem.Length == 0 ? null : throw new TokenStoreException(problem);
@@ -30,7 +30,7 @@ internal sealed class LinuxTokenStore : ITokenStore
 
     public async Task SaveAsync(CharacterId character, string token, CancellationToken cancel)
     {
-        var (code, _, problem) = await RunAsync(token, cancel, ["store", "--label", $"SMTx EVE sign-in {character}", .. Keys(character)]).ConfigureAwait(false);
+        var (code, _, problem) = await RunAsync(token, ["store", "--label", $"SMTx EVE sign-in {character}", .. Keys(character)], cancel).ConfigureAwait(false);
         if (code != 0)
         {
             throw new TokenStoreException(problem.Length > 0 ? problem : $"secret-tool: {code}");
@@ -39,7 +39,7 @@ internal sealed class LinuxTokenStore : ITokenStore
 
     public async Task DeleteAsync(CharacterId character, CancellationToken cancel)
     {
-        var (_, _, problem) = await RunAsync(null, cancel, ["clear", .. Keys(character)]).ConfigureAwait(false);
+        var (_, _, problem) = await RunAsync(null, ["clear", .. Keys(character)], cancel).ConfigureAwait(false);
         if (problem.Length > 0)
         {
             throw new TokenStoreException(problem);
@@ -48,7 +48,7 @@ internal sealed class LinuxTokenStore : ITokenStore
 
     private static string[] Keys(CharacterId character) => ["application", "SMTx", "character", character.ToString()];
 
-    private async Task<(int Code, string Output, string Problem)> RunAsync(string? input, CancellationToken cancel, string[] arguments)
+    private async Task<(int Code, string Output, string Problem)> RunAsync(string? input, string[] arguments, CancellationToken cancel)
     {
         using var patience = CancellationTokenSource.CreateLinkedTokenSource(cancel);
         patience.CancelAfter(Patience);

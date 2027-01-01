@@ -18,7 +18,9 @@ internal sealed record EsiAnswer<T>(T Value, DateTimeOffset Time, DateTimeOffset
 /// <summary>
 /// The one way to CCP's web service. Keeps every answer until it expires, asks only for changes after that, and stays inside the limits for all callers together.
 /// </summary>
+#pragma warning disable CA1001 // A semaphore that nobody asks for its wait handle holds nothing to let go of.
 public sealed partial class EsiClient(WebSender web, TimeProvider time)
+#pragma warning restore CA1001
 {
     public const string Server = "https://esi.evetech.net";
 

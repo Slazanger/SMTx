@@ -14,7 +14,9 @@ using SMTx.Map;
 namespace SMTx.App.Maps;
 
 /// <summary>Shows a <see cref="MapNavigator"/> and turns pointer and keyboard input into moves. Draws only when something changed.</summary>
+#pragma warning disable CA1001 // Controls are not disposed of: the renderer goes when the map leaves the window.
 public sealed class MapControl : Control
+#pragma warning restore CA1001
 {
     public static readonly StyledProperty<MapNavigator?> NavigatorProperty = AvaloniaProperty.Register<MapControl, MapNavigator?>(nameof(Navigator));
 

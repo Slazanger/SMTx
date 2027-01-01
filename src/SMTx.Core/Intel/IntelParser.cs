@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Collections.Immutable;
 using System.Globalization;
 using System.Text.RegularExpressions;
@@ -13,6 +14,7 @@ namespace SMTx.Core.Intel;
 public sealed partial class IntelParser(SystemNames systems, ShipNames ships)
 {
     private const int LongestPilotName = 37;
+    private static readonly SearchValues<char> DigitsAndHyphen = SearchValues.Create("0123456789-");
 
     /// <param name="nearest">
     /// Picks one of several systems that a short form such as "1DQ" can mean, usually the one nearest to the player. Null if none is near.
@@ -140,7 +142,7 @@ public sealed partial class IntelParser(SystemNames systems, ShipNames ships)
 
             for (int i = from; i <= to; i++)
             {
-                if (!char.IsUpper(words[i].Text[0]) || words[i].Text.AsSpan().ContainsAny("0123456789-") || (i < first || i >= first + count ? IsKnown(words[i].Text) : false))
+                if (!char.IsUpper(words[i].Text[0]) || words[i].Text.AsSpan().ContainsAny(DigitsAndHyphen) || (i < first || i >= first + count ? IsKnown(words[i].Text) : false))
                 {
                     return false;
                 }

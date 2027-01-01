@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -37,7 +38,7 @@ internal sealed class Notices(Func<string, string> read)
         var all = new StringBuilder("SMTx contains the work of others. These are their notices and licences.\n");
         foreach (var component in Components)
         {
-            all.Append($"\n{Line}\n{component.Name}\n{component.Licence}\n{Line}\n\n{TextOf(component)}\n");
+            all.Append(CultureInfo.InvariantCulture, $"\n{Line}\n{component.Name}\n{component.Licence}\n{Line}\n\n{TextOf(component)}\n");
         }
 
         return all.ToString();

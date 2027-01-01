@@ -9,7 +9,9 @@ namespace SMTx.Browser;
 /// Lets the files of the app outlast the page. In a browser, .NET has a folder that is only in memory. This fills it from the browser's own database at the start, and copies there
 /// what changed since. So the rest of the app can use files as everywhere else.
 /// </summary>
+#pragma warning disable CA1001 // Lives as long as the page.
 internal sealed class BrowserFiles(string folder)
+#pragma warning restore CA1001
 {
     private static readonly TimeSpan Between = TimeSpan.FromSeconds(3);
 
