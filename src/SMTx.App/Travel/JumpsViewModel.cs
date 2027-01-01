@@ -373,7 +373,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
     private SolarSystem? Selected => _navigation.Selected is { } id ? _maps.Data.Find(id) : null;
 
     // Half a way is no use to anybody who is not told so.
-    private bool CanCopy => HasWay;
+    private bool CanShare => HasWay;
 
     private bool HasSelected => Selected is not null;
 
@@ -407,7 +407,10 @@ public sealed partial class JumpsViewModel : PanelViewModel
     [RelayCommand]
     private void Clear() => _jumps.Clear();
 
-    [RelayCommand(CanExecute = nameof(CanCopy))]
+    [RelayCommand(CanExecute = nameof(CanShare))]
+    private Task OpenDotlan() => _actions.OpenAsync(SystemLinks.Dotlan(_jumps.Route, _maps.Data, Settings.Ship, Settings.Skill, Fuel));
+
+    [RelayCommand(CanExecute = nameof(CanShare))]
     private async Task Copy()
     {
         var (route, fuel) = (_jumps.Route, Fuel);
@@ -482,6 +485,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
         }
 
         CopyCommand.NotifyCanExecuteChanged();
+        OpenDotlanCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(string.Empty);
     }
 

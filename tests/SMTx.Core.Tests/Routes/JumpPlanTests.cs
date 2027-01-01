@@ -156,6 +156,18 @@ public sealed class JumpPlanTests
     }
 
     [Fact]
+    public void The_link_to_Dotlan_has_the_ship_the_skills_and_every_stop()
+    {
+        var map = ShippedMap.Load();
+        var route = new JumpRoute([new(Id("Jita"), 0, false, default, default), new(Id("Old Man Star"), 5, false, default, default), new(Id("Tama"), 5, true, default, default)]);
+        Assert.Equal("https://evemaps.dotlan.net/jump/Nomad,543/Jita:Old_Man_Star:Tama", SystemLinks.Dotlan(route, map, JumpClass.Industrial, 5, new(4, IndustrialShip.Nomad, 3)).AbsoluteUri);
+        Assert.Equal("https://evemaps.dotlan.net/jump/Archon,455/Jita:Old_Man_Star:Tama", SystemLinks.Dotlan(route, map, JumpClass.Capital, 4, new()).AbsoluteUri);
+        Assert.Equal("https://evemaps.dotlan.net/jump/Jump_Bridge,555/Jita:Old_Man_Star:Tama", SystemLinks.Dotlan(route, map, JumpClass.Ansiblex, 5, new()).AbsoluteUri);
+        string[] ships = [.. Enum.GetValues<JumpClass>().Select(ship => SystemLinks.Dotlan(route, map, ship, 5, new()).Segments[2])];
+        Assert.Equal(ships.Length, ships.Distinct().Count());
+    }
+
+    [Fact]
     public void Another_ship_keeps_only_what_the_player_chose()
     {
         var route = Find(Plan);

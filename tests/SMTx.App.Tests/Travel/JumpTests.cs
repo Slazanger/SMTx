@@ -163,6 +163,10 @@ public sealed class JumpTests
         Assert.Equal((true, Strings.Copied), (panel.IsCopied, panel.CopyText));
         Assert.StartsWith("Capital Route\n=============\nHED-GP > 1DQ1-A\n", app.Services.Copied, StringComparison.Ordinal);
         Assert.Contains(" LY)", app.Services.Copied, StringComparison.Ordinal);
+        await panel.OpenDotlanCommand.ExecuteAsync(null);
+        string opened = app.Services.Opened!.AbsoluteUri;
+        Assert.StartsWith("https://evemaps.dotlan.net/jump/Archon,555/HED-GP:", opened, StringComparison.Ordinal);
+        Assert.Equal((route.Steps.Length, "1DQ1-A"), (opened.Split('/')[^1].Split(':').Length, opened.Split(':')[^1]));
         panel.SwapCommand.Execute(null);
         Assert.False(panel.IsCopied);
         Assert.Equal(("1DQ1-A", "HED-GP", Delve), (panel.From.Text, panel.To.Text, app.Travel.Jumps.Route.Steps[0].System));
@@ -362,7 +366,7 @@ public sealed class JumpTests
         actions.JumpThroughHereCommand.Execute(null);
         Assert.Contains(Hed, app.Travel.Jumps.Route.Steps.Select(step => step.System));
         app.Travel.Jumps.SetEnd(Jita);
-        Assert.Equal((false, Strings.Format(Strings.RouteNoWay, "Jita")), (panel.CopyCommand.CanExecute(null), panel.Problem));
+        Assert.Equal((false, false, Strings.Format(Strings.RouteNoWay, "Jita")), (panel.CopyCommand.CanExecute(null), panel.OpenDotlanCommand.CanExecute(null), panel.Problem));
         Assert.Equal((false, null, 0), (panel.HasWay, panel.Summary, panel.Metrics.Count));
         Assert.All(panel.Steps, step => Assert.False(step.IsEnd));
 

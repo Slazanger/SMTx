@@ -289,7 +289,8 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
 
     private string TextOf(int? id, string name) => Strings.Format(IsAvoided(id) ? Strings.AvoidNoLonger : Strings.AvoidNamed, name);
 
-    private async Task OpenAsync(Uri page)
+    /// <summary>Opens a page in the browser, or tells the player its address if that fails.</summary>
+    internal async Task OpenAsync(Uri page)
     {
         if (!await _services.OpenAsync(page))
         {

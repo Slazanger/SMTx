@@ -73,6 +73,9 @@
                 <TextBlock Classes="roomy" Text="{Binding CopyText}" VerticalAlignment="Center" />
               </StackPanel>
             </Button>
+            <Button Name="DotlanButton" Classes="tool" Command="{Binding OpenDotlanCommand}" IsVisible="{Binding HasPlan}" ToolTip.Tip="{x:Static res:Strings.OpenDotlan}" AutomationProperties.Name="{x:Static res:Strings.OpenDotlan}">
+              <PathIcon Data="{Binding Source={x:Static panels:Icons.OpenLink}, Converter={x:Static app:Converters.Icon}}" />
+            </Button>
             <Button Name="ClearButton" Classes="tool" Command="{Binding ClearCommand}" ToolTip.Tip="{x:Static res:Strings.ClearRoute}" AutomationProperties.Name="{x:Static res:Strings.ClearRoute}">
               <PathIcon Data="{Binding Source={x:Static panels:Icons.Bin}, Converter={x:Static app:Converters.Icon}}" />
             </Button>
