@@ -16,7 +16,7 @@ public sealed class MapWorkspace
     private readonly SettingsService _settings;
 
     /// <summary>What a warzone map shows until the player chooses something else.</summary>
-    internal static readonly MapLook WarLook = new(LensKind.War, GroundKind.Occupier);
+    internal static readonly MapLook WarLook = new(ValueKind.War, BackgroundKind.Occupier);
 
     // Jita in The Forge
     private static readonly RegionId SampleRegion = new(10000002);
@@ -250,7 +250,7 @@ public sealed class MapWorkspace
     {
         var (map, look) = (Map(id), OwnLookOf(id));
         return new SavedMap(map.WholeLayout, map.Camera.Centre.X, map.Camera.Centre.Y, map.IsPlaced ? map.Camera.Scale : 0, map.IsFollowing,
-            look.Lens, look.Ground, map.Scene.Region?.Value ?? 0, map.Scene.Part.Warzone, _warLooks.TryGetValue(id, out var war) ? war : _settings.Current.Map(id).WarLook);
+            look.Value, look.Background, map.Scene.Region?.Value ?? 0, map.Scene.Part.Warzone, _warLooks.TryGetValue(id, out var war) ? war : _settings.Current.Map(id).WarLook);
     }
 
     /// <summary>Called when another workspace sets starting points for different maps. Maps that no longer have one return to where the player had them.</summary>
@@ -310,7 +310,7 @@ public sealed class MapWorkspace
     public MapLook LookOf(string id) => !IsAtWar(id) ? OwnLookOf(id) : _warLooks.TryGetValue(id, out var look) ? look : _settings.Current.Map(id).WarLook ?? WarLook;
 
     /// <summary>What the player chose to show on a map, apart from warzones. This is the part that belongs to a workspace.</summary>
-    public MapLook OwnLookOf(string id) => _looks.TryGetValue(id, out var look) ? look : _settings.Current.Map(id) is var saved ? new MapLook(saved.Lens, saved.Ground) : default;
+    public MapLook OwnLookOf(string id) => _looks.TryGetValue(id, out var look) ? look : _settings.Current.Map(id) is var saved ? new MapLook(saved.Value, saved.Background) : default;
 
     public void SetLook(string id, MapLook look)
     {

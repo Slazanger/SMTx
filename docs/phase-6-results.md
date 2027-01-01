@@ -9,7 +9,7 @@ Pasting local lists and d-scans, and looking up their pilots on zKillboard, was 
 - **Paste from the game**: one button (panels "Signatures" and "Local and d-scan", or by searching) detects whether a list of signatures, a local list, a directional scan or a list of hub upgrades was copied.
 - **Pilots of a pasted local list**: grouped by corporation and alliance. Threat, style, usual ships, active hours, likely cyno and likely fleet commander come from zKillboard, only after a click.
 - **Fleet**: members on the map and in a list, for the fleet boss.
-- **Storms and hub upgrades**: as the ground and the subject of a map, in panels, and in the details of a system.
+- **Storms and hub upgrades**: as the background and the value of a map, in panels, and in the details of a system.
 - **Window**: always on top, minimise and close to the tray.
 - **Share and import**: a file with saved views, alert rules, intel channels and bookmarks, and moving over from SMT.
 - **Left over from earlier phases**: saved views of the map, a legend, the approximate number of command nodes still needed in a sov campaign, showing a single owner on the map, a region's average standing in the overview, and more commands

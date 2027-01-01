@@ -19,7 +19,7 @@ namespace SMTx.App.Sharing;
 public sealed record SharedSetup(
     [property: JsonRequired] string Kind,
     [property: JsonRequired] int Version,
-    IReadOnlyList<SavedLens>? Lenses = null,
+    IReadOnlyList<SavedView>? Views = null,
     IReadOnlyList<AlertRule>? Rules = null,
     IReadOnlyList<string>? Channels = null,
     IReadOnlyList<string>? ClearWords = null,
@@ -27,18 +27,18 @@ public sealed record SharedSetup(
     IReadOnlyList<Bookmark>? Bookmarks = null)
 {
     public const string ThisKind = "smtx-setup";
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 
     /// <summary>No real setup is this big.</summary>
     public const int MaxBytes = 2_000_000;
 
     private const int MaxEntries = 2000, LongestText = 1000;
 
-    public static SharedSetup Of(AppSettings settings, bool lenses, bool rules, bool channels, bool bookmarks)
+    public static SharedSetup Of(AppSettings settings, bool views, bool rules, bool channels, bool bookmarks)
     {
         var logs = settings.Logs;
         return new(ThisKind, CurrentVersion,
-            lenses ? settings.Lenses ?? [] : null,
+            views ? settings.Views ?? [] : null,
 
             // Rules for specific characters contain their names, and mean nothing to anybody else.
             rules ? [.. settings.Alerts.ActiveRules.Where(rule => rule.Characters is not { Count: > 0 })] : null,
@@ -58,14 +58,14 @@ public sealed record SharedSetup(
             throw new JsonException(Resources.Strings.SharedOtherFile);
         }
 
-        if (read.Version > CurrentVersion)
+        if (read.Version != CurrentVersion)
         {
-            throw new JsonException(Resources.Strings.SharedNewer);
+            throw new JsonException(Resources.Strings.SharedOtherVersion);
         }
 
         return read with
         {
-            Lenses = Some(read.Lenses, lens => IsText(lens.Name) && Enum.IsDefined(lens.Lens) && Enum.IsDefined(lens.Ground) && lens.Lens != LensKind.Distance),
+            Views = Some(read.Views, view => IsText(view.Name) && Enum.IsDefined(view.Value) && Enum.IsDefined(view.Background) && view.Value != ValueKind.Distance),
             Rules = Some(read.Rules, rule => IsText(rule.Id) && Enum.IsDefined(rule.Trigger) && Enum.IsDefined(rule.Area) && rule.Characters is not { Count: > 0 } && (rule.Texts ?? []).All(IsText))
                 ?.Select(rule => rule with
                 {
@@ -91,8 +91,8 @@ public sealed record SharedSetup(
 internal static class Merging
 {
     /// <summary>An existing one with the same name is replaced.</summary>
-    public static AppSettings WithLenses(this AppSettings settings, IReadOnlyList<SavedLens> lenses) =>
-        settings with { Lenses = Merge(settings.Lenses, lenses, lens => lens.Name) };
+    public static AppSettings WithViews(this AppSettings settings, IReadOnlyList<SavedView> views) =>
+        settings with { Views = Merge(settings.Views, views, view => view.Name) };
 
     /// <summary>An existing one with the same ID is replaced.</summary>
     public static AppSettings WithRules(this AppSettings settings, IReadOnlyList<AlertRule> rules)

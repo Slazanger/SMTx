@@ -73,8 +73,8 @@
               <Button.Flyout>
                 <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="themed">
                   <StackPanel Spacing="6" MaxWidth="280">
-                    <TextBlock Classes="muted" Text="{x:Static res:Strings.GroundStandings}" />
-                    <ComboBox Name="StandingBox" Classes="tool" ItemsSource="{Binding Owners.StandingChoices}" SelectedItem="{Binding Owners.OnlyStanding}" AutomationProperties.Name="{x:Static res:Strings.GroundStandings}" />
+                    <TextBlock Classes="muted" Text="{x:Static res:Strings.BackgroundStandings}" />
+                    <ComboBox Name="StandingBox" Classes="tool" ItemsSource="{Binding Owners.StandingChoices}" SelectedItem="{Binding Owners.OnlyStanding}" AutomationProperties.Name="{x:Static res:Strings.BackgroundStandings}" />
                   </StackPanel>
                 </Flyout>
               </Button.Flyout>

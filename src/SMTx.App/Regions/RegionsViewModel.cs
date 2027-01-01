@@ -53,8 +53,8 @@ public sealed partial class RegionsViewModel : PanelViewModel
         Inspector = new RegionInspectorViewModel(this, _graph, _facts, owners, maps, live, world, situation, travel.Routes, navigation, settings);
         Overlays =
         [
-            new(RegionOverlay.Standings, Strings.GroundStandings), new(RegionOverlay.Sovereignty, Strings.PanelSovereignty), new(RegionOverlay.NpcKills, Strings.LensRatting),
-            new(RegionOverlay.PlayerKills, Strings.PlayerKills), new(RegionOverlay.Jumps, Strings.LensTravel), new(RegionOverlay.Intel, Strings.PanelIntel),
+            new(RegionOverlay.Standings, Strings.BackgroundStandings), new(RegionOverlay.Sovereignty, Strings.PanelSovereignty), new(RegionOverlay.NpcKills, Strings.ValueRatting),
+            new(RegionOverlay.PlayerKills, Strings.PlayerKills), new(RegionOverlay.Jumps, Strings.ValueTravel), new(RegionOverlay.Intel, Strings.PanelIntel),
             new(RegionOverlay.Incursions, Strings.TabIncursions), new(RegionOverlay.Insurgencies, Strings.TabInsurgencies), new(RegionOverlay.Storms, Strings.Storms),
         ];
         Reaches = [.. Enumerable.Range(1, RegionsSettings.FarthestReach).Select(reach => new Choice<int>(reach, Strings.Format(Strings.ConnectionCount, reach)))];

@@ -33,19 +33,19 @@ public sealed class ThemeTests
 
     [Theory]
     [MemberData(nameof(Ids))]
-    public void Text_can_be_read_on_every_ground(string id)
+    public void Text_can_be_read_on_every_background(string id)
     {
         var theme = AppThemes.All.Single(theme => theme.Id == id);
-        foreach (var ground in new[] { theme.Background, theme.Panel, theme.Elevated, theme.Hover, theme.Selected })
+        foreach (var background in new[] { theme.Background, theme.Panel, theme.Elevated, theme.Hover, theme.Selected })
         {
-            Assert.True(AppTheme.Contrast(theme.Text, ground) >= 6, $"text on {ground}");
-            Assert.True(AppTheme.Contrast(theme.SecondaryText, ground) >= 4, $"secondary text on {ground}");
+            Assert.True(AppTheme.Contrast(theme.Text, background) >= 6, $"text on {background}");
+            Assert.True(AppTheme.Contrast(theme.SecondaryText, background) >= 4, $"secondary text on {background}");
         }
 
-        foreach (var ground in new[] { theme.Background, theme.Panel })
+        foreach (var background in new[] { theme.Background, theme.Panel })
         {
-            Assert.True(AppTheme.Contrast(theme.MutedText, ground) >= (theme.IsLight ? 4.5 : 3), $"muted text on {ground}");
-            Assert.True(AppTheme.Contrast(theme.Accent, ground) >= (theme.IsLight ? 4.5 : 3), $"accent on {ground}");
+            Assert.True(AppTheme.Contrast(theme.MutedText, background) >= (theme.IsLight ? 4.5 : 3), $"muted text on {background}");
+            Assert.True(AppTheme.Contrast(theme.Accent, background) >= (theme.IsLight ? 4.5 : 3), $"accent on {background}");
         }
 
         Assert.True(AppTheme.Contrast(theme.OnAccent, theme.Accent) >= 4.5);
@@ -58,8 +58,8 @@ public sealed class ThemeTests
         Use(new AppSettings { Appearance = new(id) });
         var theme = AppThemes.All.Single(theme => theme.Id == id);
 
-        Assert.All(Meanings, key => Assert.All(new[] { theme.Background, theme.Panel, theme.Elevated }, ground =>
-            Assert.True(AppTheme.Contrast(Of(key), ground) >= (theme.IsLight ? 4.4 : 3.5), $"{key} on {ground}")));
+        Assert.All(Meanings, key => Assert.All(new[] { theme.Background, theme.Panel, theme.Elevated }, background =>
+            Assert.True(AppTheme.Contrast(Of(key), background) >= (theme.IsLight ? 4.4 : 3.5), $"{key} on {background}")));
         Assert.Equal(Meanings.Length, Meanings.Select(Of).Distinct().Count());
 
         // The vivid colours stand out more than the usual ones.
@@ -232,12 +232,12 @@ public sealed class ThemeTests
 
     /// <summary>An owner whose background is a medium grey is the hardest case for the lines.</summary>
     [Fact]
-    public void Gates_stand_out_from_the_ground_of_owners_on_dark_maps()
+    public void Gates_stand_out_from_the_background_of_owners_on_dark_maps()
     {
         foreach (var theme in AppThemes.All.Where(theme => !theme.IsLight).Select(theme => theme.MapColours).Append(MapTheme.Classic))
         {
-            var ground = theme.Ground(new SKColor(128, 128, 128, 55));
-            var below = MapTheme.Mix(theme.Background, ground.WithAlpha(255), ground.Alpha / 255f);
+            var background = theme.SystemBackground(new SKColor(128, 128, 128, 55));
+            var below = MapTheme.Mix(theme.Background, background.WithAlpha(255), background.Alpha / 255f);
             Assert.All([theme.Gate, theme.ConstellationGate], gate => Assert.True(AppTheme.Contrast(gate, below) >= 3));
         }
     }

@@ -11,10 +11,10 @@ public readonly record struct FrameTimes(double Prepare, double Rebuild, double 
 /// <summary>Draws the map with Skia. Belongs to one map view, and is only used from the render thread.</summary>
 public sealed class MapRenderer : IDisposable
 {
-    // The first layer's ground is beneath the ground of the others, and the same goes for the marks.
+    // The first layer's background is beneath that of the others, and the same goes for the marks.
     private readonly MapLayer[] _layers =
     [
-        new GroundLayer(), new ConstellationLayer(), new GateLayer(), new DangerLayer(), new ReachLayer(), new BridgeLayer(), new RouteLayer(), new CardLayer(), new ValueLayer(), new IconLayer(), new BookmarkLayer(), new NameLayer(),
+        new BackgroundLayer(), new ConstellationLayer(), new GateLayer(), new DangerLayer(), new ReachLayer(), new BridgeLayer(), new RouteLayer(), new CardLayer(), new ValueLayer(), new IconLayer(), new BookmarkLayer(), new NameLayer(),
         new CharacterLayer(), new KillLayer(), new IntelLayer(),
     ];
 
@@ -65,8 +65,8 @@ public sealed class MapRenderer : IDisposable
         canvas.Translate(frame.Zooming ? x : MathF.Round(x), frame.Zooming ? y : MathF.Round(y));
         foreach (var layer in _layers)
         {
-            layer.DrawGround(canvas, _atlasPaint, _plainPaint);
-            if (layer is GroundLayer)
+            layer.DrawBackground(canvas, _atlasPaint, _plainPaint);
+            if (layer is BackgroundLayer)
             {
                 _regionTitles.Draw(canvas, frame, view);
             }

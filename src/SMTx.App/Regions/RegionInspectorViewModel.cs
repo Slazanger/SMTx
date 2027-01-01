@@ -153,7 +153,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
 
     private RegionsSettings Saved => _settings.Current.Regions;
 
-    private string WhyUnknown => _world.HasInternet ? Strings.LensWaiting : Strings.LensNoInternet;
+    private string WhyUnknown => _world.HasInternet ? Strings.ValueWaiting : Strings.ValueNoInternet;
 
     /// <summary>Works out the visible tab again. Lists whose content is unchanged are kept.</summary>
     internal void Refresh(RegionItem? region)
@@ -224,7 +224,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
         yield return new(Strings.LargestOwner, _world.Sovereignty is null ? WhyUnknown : _facts.LargestOwner(region.Id, asks: true) ?? Strings.OwnerNotKnown) { Mark = _facts.LargestOwnerMark(region.Id) };
         if (region.Standing is { } standing)
         {
-            yield return new(WorldText.Whose(_situation) ?? Strings.GroundStandings, RegionFacts.TextOf(standing));
+            yield return new(WorldText.Whose(_situation) ?? Strings.BackgroundStandings, RegionFacts.TextOf(standing));
         }
     }
 
@@ -254,8 +254,8 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
     {
         Metrics = Lists.Keep(Metrics, _facts.ActivityIn(region) is not { } hour ? [] :
         [
-            new(Strings.LensTravel, RegionFacts.FormatNumber(hour.Jumps)), new(Strings.ShipLosses, RegionFacts.FormatNumber(hour.ShipKills)),
-            new(Strings.PodLosses, RegionFacts.FormatNumber(hour.PodKills)), new(Strings.LensRatting, RegionFacts.FormatNumber(hour.NpcKills)),
+            new(Strings.ValueTravel, RegionFacts.FormatNumber(hour.Jumps)), new(Strings.ShipLosses, RegionFacts.FormatNumber(hour.ShipKills)),
+            new(Strings.PodLosses, RegionFacts.FormatNumber(hour.PodKills)), new(Strings.ValueRatting, RegionFacts.FormatNumber(hour.NpcKills)),
         ]);
         (MetricsTime, NoMetrics) = (_facts.ActivityTime, _world.Activity is null ? WhyUnknown : null);
         Events = Lists.Keep(Events, [.. EventsOf(region)]);
@@ -272,7 +272,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
         if (kills.Count > 0)
         {
             int minutes = Math.Clamp(_settings.Current.World.KillMinutes, WorldSettings.MinMinutes, WorldSettings.MaxMinutes);
-            yield return new($"{Strings.LensIntel} · {Strings.Format(Strings.LastMinutes, minutes)}", Strings.Format(Strings.ShipsAndPods, kills.Sum(system => system.Ships), kills.Sum(system => system.Pods)));
+            yield return new($"{Strings.ValueIntel} · {Strings.Format(Strings.LastMinutes, minutes)}", Strings.Format(Strings.ShipsAndPods, kills.Sum(system => system.Ships), kills.Sum(system => system.Pods)));
         }
 
         foreach (var incursion in (_world.Incursions?.Incursions ?? []).Where(incursion => IsIn(incursion.Staging, region)))

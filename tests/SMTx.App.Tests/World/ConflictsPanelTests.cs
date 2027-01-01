@@ -53,7 +53,7 @@ public sealed class ConflictsPanelTests
         PutStorms(app, ("electric_a", FakeNewEden.Jita, 1), ("electric_b", FakeNewEden.Tama, 2), ("gamma_a", FakeNewEden.Claimed, 3));
         var panel = app.Panel<ConflictsViewModel>("conflicts");
         panel.Appear(true);
-        Assert.All(panel.Summaries, summary => Assert.Equal(("–", Strings.LensWaiting), (summary.Count, summary.Text)));
+        Assert.All(panel.Summaries, summary => Assert.Equal(("–", Strings.ValueWaiting), (summary.Count, summary.Text)));
         app.Time.Advance(3);
         Assert.Equal(
             [("1", "Mobilising: 1"), ("1", app.Maps.Name(new FactionId(500011))), ("3", "Electrical: 2 · Gamma: 1"), ("1", "Frontline: 0 · Contested: 1")],
@@ -67,8 +67,8 @@ public sealed class ConflictsPanelTests
 
         var offline = new TestApp();
         var alone = Open(offline);
-        Assert.All(alone.Summaries, summary => Assert.Equal(("–", Strings.LensNoInternet), (summary.Count, summary.Text)));
-        Assert.Equal(Strings.LensNoInternet, alone.Nearby.None);
+        Assert.All(alone.Summaries, summary => Assert.Equal(("–", Strings.ValueNoInternet), (summary.Count, summary.Text)));
+        Assert.Equal(Strings.ValueNoInternet, alone.Nearby.None);
     }
 
     [Fact]
@@ -286,27 +286,27 @@ public sealed class ConflictsPanelTests
         var app = new TestApp(web: _web);
         var map = app.Panel<MapViewModel>("map");
         map.Appear(true);
-        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Travel);
-        map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.Owner);
+        map.Value = map.ValueChoices.Single(choice => choice.Value == ValueKind.Travel);
+        map.Background = map.BackgroundChoices.Single(choice => choice.Value == BackgroundKind.Owner);
         var panel = Open(app);
         panel.IsHighlighted = true; // the overview has nothing to highlight
-        Assert.Equal((false, GroundKind.Owner), (panel.IsHighlighted, map.Ground.Value));
+        Assert.Equal((false, BackgroundKind.Owner), (panel.IsHighlighted, map.Background.Value));
 
         panel.IsIncursions = true;
         panel.IsHighlighted = true;
-        Assert.Equal((true, GroundKind.Incursions, LensKind.Travel), (panel.IsHighlighted, map.Ground.Value, map.Lens!.Value));
-        Assert.NotEmpty(map.Navigator.Lens.Ground);
+        Assert.Equal((true, BackgroundKind.Incursions, ValueKind.Travel), (panel.IsHighlighted, map.Background.Value, map.Value!.Value));
+        Assert.NotEmpty(map.Navigator.MapValues.Background);
         panel.IsHighlighted = false;
-        Assert.Equal((false, GroundKind.Owner, LensKind.Travel), (panel.IsHighlighted, map.Ground.Value, map.Lens!.Value));
+        Assert.Equal((false, BackgroundKind.Owner, ValueKind.Travel), (panel.IsHighlighted, map.Background.Value, map.Value!.Value));
 
         // Changes that the player makes on the map in the meantime are kept.
         panel.IsWar = true;
         panel.IsHighlighted = true;
-        Assert.Equal(LensKind.War, map.Lens!.Value);
-        map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.None);
+        Assert.Equal(ValueKind.War, map.Value!.Value);
+        map.Background = map.BackgroundChoices.Single(choice => choice.Value == BackgroundKind.None);
         panel.IsHighlighted = false;
-        Assert.Equal((LensKind.Travel, GroundKind.None), (map.Lens!.Value, map.Ground.Value));
-        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.War);
+        Assert.Equal((ValueKind.Travel, BackgroundKind.None), (map.Value!.Value, map.Background.Value));
+        map.Value = map.ValueChoices.Single(choice => choice.Value == ValueKind.War);
         Assert.True(panel.IsHighlighted);
     }
 

@@ -15,7 +15,7 @@ namespace SMTx.App.Tests;
 public sealed class FrontlinesTests
 {
     private static readonly SystemId Amamake = new(30002537), Amarr = new(30002187);
-    private static readonly MapLook War = new(LensKind.War, GroundKind.Occupier);
+    private static readonly MapLook War = new(ValueKind.War, BackgroundKind.Occupier);
     private readonly TestApp _app = new(web: FakeNewEden.Make());
 
     [Fact]
@@ -43,20 +43,20 @@ public sealed class FrontlinesTests
     {
         var map = _app.Panel<MapViewModel>("map");
         map.Appear(true);
-        var before = new MapLook(LensKind.Ratting, GroundKind.Owner);
+        var before = new MapLook(ValueKind.Ratting, BackgroundKind.Owner);
         _app.Maps.SetLook("map", before);
 
         Open(_app);
         map.IsCaldariWar = true;
         _app.Time.Advance(5);
-        Assert.Equal((War, LensKind.War), (_app.Maps.LookOf("map"), map.Lens.Value));
-        Assert.Equal("45", Assert.Single(map.Navigator.Lens.Values).Text);
-        Assert.Equal(FakeNewEden.Tama, Assert.Single(map.Navigator.Lens.Ground).System);
+        Assert.Equal((War, ValueKind.War), (_app.Maps.LookOf("map"), map.Value.Value));
+        Assert.Equal("45", Assert.Single(map.Navigator.MapValues.Values).Text);
+        Assert.Equal(FakeNewEden.Tama, Assert.Single(map.Navigator.MapValues.Background).System);
         Assert.Equal("Caldari State: 1", map.WarControl);
         Assert.Equal(before, _app.Maps.Looks["map"]);
 
         map.OnlyRegion = map.RegionChoices[0];
-        Assert.Equal((before, LensKind.Ratting, null), (_app.Maps.LookOf("map"), map.Lens.Value, map.WarControl));
+        Assert.Equal((before, ValueKind.Ratting, null), (_app.Maps.LookOf("map"), map.Value.Value, map.WarControl));
     }
 
     [Fact]
@@ -64,12 +64,12 @@ public sealed class FrontlinesTests
     {
         var map = Open(_app);
         map.IsCaldariWar = true;
-        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Travel);
+        map.Value = map.ValueChoices.Single(choice => choice.Value == ValueKind.Travel);
 
         _app.Maps.SaveViews();
         var app = new TestApp(_app.Settings.Current);
         var again = app.Panel<MapViewModel>("map");
-        Assert.Equal((true, map.Navigator.Camera, War with { Lens = LensKind.Travel }), (again.IsCaldariWar, again.Navigator.Camera, app.Maps.LookOf("map")));
+        Assert.Equal((true, map.Navigator.Camera, War with { Value = ValueKind.Travel }), (again.IsCaldariWar, again.Navigator.Camera, app.Maps.LookOf("map")));
         again.OnlyRegion = again.RegionChoices[0];
         Assert.Equal(default, app.Maps.LookOf("map"));
     }

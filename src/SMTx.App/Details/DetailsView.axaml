@@ -363,7 +363,7 @@
               <Border Classes="section">
                 <DockPanel HorizontalSpacing="8">
                   <Button DockPanel.Dock="Right" Classes="link" Command="{Binding OpenKillsCommand}" Content="{Binding OpenKillsText}" />
-                  <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.LensIntel}" TextTrimming="CharacterEllipsis" />
+                  <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.ValueIntel}" TextTrimming="CharacterEllipsis" />
                 </DockPanel>
               </Border>
               <ItemsControl Name="RecentList" Margin="0,4" ItemsSource="{Binding News.Recent}" ItemTemplate="{StaticResource FactRow}" IsVisible="{Binding !!News.Recent.Count}" />

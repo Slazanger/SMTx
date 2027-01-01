@@ -44,7 +44,7 @@ public sealed record AppTheme(
         for (float part = 0; part < 0.6f; part += 0.05f)
         {
             var now = MapTheme.Mix(colour, Text, part);
-            if (new[] { Background, Panel, Elevated }.All(ground => Contrast(now, ground) >= least))
+            if (new[] { Background, Panel, Elevated }.All(background => Contrast(now, background) >= least))
             {
                 return now;
             }

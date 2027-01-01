@@ -131,16 +131,16 @@ public sealed class KillTests
         var (map, kills) = (app.Panel<MapViewModel>("map"), app.Panel<KillsViewModel>("kills"));
         map.Appear(true);
         kills.Appear(true);
-        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Intel);
+        map.Value = map.ValueChoices.Single(choice => choice.Value == ValueKind.Intel);
         app.Time.Advance(10);
         Assert.Equal(0, _web.Count("zkillboard"));
         Assert.Equal(Strings.KillsOff, kills.Empty);
-        Assert.Equal("15", Assert.Single(map.Navigator.Lens.Values).Text);
+        Assert.Equal("15", Assert.Single(map.Navigator.MapValues.Values).Text);
 
         app.Options<KillOptionsViewModel>("kills").IsOn = true;
         _web.Kill(app, 1000, FakeNewEden.Perimeter);
         app.Time.Advance(10);
-        Assert.Equal((FakeNewEden.Perimeter, "1"), (map.Navigator.Lens.Values.Single().System, map.Navigator.Lens.Values.Single().Text));
+        Assert.Equal((FakeNewEden.Perimeter, "1"), (map.Navigator.MapValues.Values.Single().System, map.Navigator.MapValues.Values.Single().Text));
     }
 
     [Fact]
@@ -150,14 +150,14 @@ public sealed class KillTests
         var app = new TestApp(web: _web);
         var map = app.Panel<MapViewModel>("map");
         map.Appear(true);
-        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Intel);
+        map.Value = map.ValueChoices.Single(choice => choice.Value == ValueKind.Intel);
         app.Time.Advance(30);
-        Assert.Equal(Strings.LensKillsMissing, map.Problem);
+        Assert.Equal(Strings.ValueKillsMissing, map.Problem);
 
         app.Settings.Change(s => s with { World = new WorldSettings(Kills: false) });
         app.Time.Advance(5);
         Assert.Null(map.Problem);
-        Assert.Equal("15", Assert.Single(map.Navigator.Lens.Values).Text);
+        Assert.Equal("15", Assert.Single(map.Navigator.MapValues.Values).Text);
     }
 
     [Fact]
@@ -184,7 +184,7 @@ public sealed class KillTests
         _web.Kill(app, 1000, FakeNewEden.Jita);
         app.Time.Advance(10);
         app.Situation.Take("Example", [new("Example", new(new(new(98000009), null), [new(99000001, -10)], [], []))], false);
-        Assert.Equal(LensColours.OfStanding(-2), kills.Items[0].Standing);
+        Assert.Equal(ValueColours.OfStanding(-2), kills.Items[0].Standing);
         Assert.Contains($"(Example Alliance) · Standings: {Strings.StandingTerrible}", kills.Items[0].Summary, StringComparison.Ordinal);
 
         // The whole row is lightly tinted in that colour. A row without a standing is not.
@@ -194,7 +194,7 @@ public sealed class KillTests
         window.Show();
         Dispatcher.UIThread.RunJobs();
         var tints = window.GetVisualDescendants().OfType<ListBoxItem>().ToDictionary(row => ((EventItem)row.DataContext!).Id, row => ((ISolidColorBrush)row.Background!).Color);
-        var red = LensColours.OfStanding(-2);
+        var red = ValueColours.OfStanding(-2);
         Assert.Equal((red.Red, red.Green, red.Blue), (tints[1000].R, tints[1000].G, tints[1000].B));
         Assert.InRange(tints[1000].A, 1, 80);
         Assert.Equal(0, tints[1001].A);
@@ -216,7 +216,7 @@ public sealed class KillTests
 
         Assert.Equal(("Who holds Delve", "Delve", 2), (panel.Owners.Title, panel.Owners.RegionName, panel.Owners.All.Count));
         var owner = panel.Owners.All.Single(row => row.Name == "[EXMPL] Example Alliance");
-        Assert.Equal((LensColours.OfOwner(99000001), "Systems: 1", Strings.StandingExcellent), (owner.Colour, owner.Systems, owner.Standing));
+        Assert.Equal((ValueColours.OfOwner(99000001), "Systems: 1", Strings.StandingExcellent), (owner.Colour, owner.Systems, owner.Standing));
         owner.Open!.Execute(null);
         Assert.Equal("https://zkillboard.com/alliance/99000001/", app.Services.Opened?.ToString());
 
@@ -224,11 +224,11 @@ public sealed class KillTests
         var map = app.Panel<MapViewModel>("map");
         map.Appear(true);
         owner.Pick!.Execute(null);
-        Assert.Equal((GroundKind.Owner, "Only Example Alliance"), (map.Ground.Value, map.PickedOwner));
-        Assert.Equal([FakeNewEden.Claimed], map.Navigator.Lens.Ground.Select(mark => mark.System));
+        Assert.Equal((BackgroundKind.Owner, "Only Example Alliance"), (map.Background.Value, map.PickedOwner));
+        Assert.Equal([FakeNewEden.Claimed], map.Navigator.MapValues.Background.Select(mark => mark.System));
         map.ShowAllOwnersCommand.Execute(null);
         Assert.Null(map.PickedOwner);
-        Assert.True(map.Navigator.Lens.Ground.Length > 1);
+        Assert.True(map.Navigator.MapValues.Background.Length > 1);
 
         app.Maps.Map("map").ShowRegion(app.Maps.Data[FakeNewEden.Jita].Region, animate: false);
         app.Options<SovereigntyOptionsViewModel>("sovereignty").IsRegionOnly = true;

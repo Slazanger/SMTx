@@ -87,15 +87,15 @@ public sealed class OverlayTests
         using var session = new LiveSession(FakeNewEden.Make());
         var model = Open(session);
         session.App.Time.Advance(2); // the overlay itself requests the kills
-        Assert.Contains(model.Navigator!.Lens.Values, value => value.System == Jita);
-        Assert.All(model.Navigator.Lens.Values, value => Assert.NotNull(model.Navigator.Scene.Data.Find(value.System)));
-        Assert.Equal((OverlayMode.Hunter, Strings.OverlayHunter, LensKind.Ratting), (model.Mode, model.ModeText, model.Navigator!.Lens.Kind));
+        Assert.Contains(model.Navigator!.MapValues.Values, value => value.System == Jita);
+        Assert.All(model.Navigator.MapValues.Values, value => Assert.NotNull(model.Navigator.Scene.Data.Find(value.System)));
+        Assert.Equal((OverlayMode.Hunter, Strings.OverlayHunter, ValueKind.Ratting), (model.Mode, model.ModeText, model.Navigator!.MapValues.Kind));
 
         model.SwitchModeCommand.Execute(null);
-        Assert.Equal((OverlayMode.Gatherer, LensKind.Distance), (model.Mode, model.Navigator.Lens.Kind));
+        Assert.Equal((OverlayMode.Gatherer, ValueKind.Distance), (model.Mode, model.Navigator.MapValues.Kind));
         var near = new JumpMap(session.App.Maps.Data).Within(Jita, OverlaySettings.DefaultJumps);
         Assert.Equal(near.Count, model.Navigator.Scene.Systems.Length);
-        Assert.Equal("1", model.Navigator.Lens.Values.Single(value => value.System == Perimeter).Text);
+        Assert.Equal("1", model.Navigator.MapValues.Values.Single(value => value.System == Perimeter).Text);
 
         // Each window has its own mode, which is kept after a restart.
         session.App.Overlays!.Show(FakeLogs.Other);
@@ -109,7 +109,7 @@ public sealed class OverlayTests
         using var session = new LiveSession(new AppSettings { Overlay = new OverlaySettings(Jumps: 2, WholeRegion: false, NpcKills: false, NpcChange: false) });
         var model = Open(session);
         Assert.Equal(new JumpMap(session.App.Maps.Data).Within(Jita, 2).Keys.ToHashSet(), model.Navigator!.Scene.Systems.Select(system => system.Id).ToHashSet());
-        Assert.Equal(LensKind.Security, model.Navigator.Lens.Kind);
+        Assert.Equal(ValueKind.Security, model.Navigator.MapValues.Kind);
         Assert.Contains(model.Navigator.Scene.Systems, system => system.Constellation.Value != 0);
     }
 
@@ -344,14 +344,14 @@ public sealed class OverlayTests
     [Fact]
     public void The_look_is_kept_within_what_can_be_seen()
     {
-        using var session = new LiveSession(new AppSettings { Overlay = new OverlaySettings(Ground: -3, Strength: double.NaN, Jumps: 99) });
+        using var session = new LiveSession(new AppSettings { Overlay = new OverlaySettings(Background: -3, Strength: double.NaN, Jumps: 99) });
         var (panel, model) = (session.App.Options<OverlayOptionsViewModel>(OverlayOptionsViewModel.PanelId), Open(session));
-        Assert.Equal((5, 100, 10), (panel.Ground, panel.Strength, panel.Jumps));
-        panel.Ground = 50;
+        Assert.Equal((5, 100, 10), (panel.Background, panel.Strength, panel.Jumps));
+        panel.Background = 50;
         panel.Strength = 1;
         panel.Jumps = null;
-        Assert.Equal((128, OverlaySettings.Faintest), (model.GroundColour.Alpha, model.Strength));
-        Assert.Equal((0.5, 10), (session.App.Settings.Current.Overlay.Ground, session.App.Settings.Current.Overlay.Jumps));
+        Assert.Equal((128, OverlaySettings.Faintest), (model.BackgroundColour.Alpha, model.Strength));
+        Assert.Equal((0.5, 10), (session.App.Settings.Current.Overlay.Background, session.App.Settings.Current.Overlay.Jumps));
     }
 
     private static OverlayViewModel Open(LiveSession session, string key = OverlayService.Active)

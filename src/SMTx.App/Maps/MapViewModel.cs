@@ -21,7 +21,7 @@ namespace SMTx.App.Maps;
 public sealed record LegendItem(string Name, IReadOnlyList<MarkerPicture> Icons);
 
 /// <summary>A view: a value and a background that the player saved.</summary>
-public sealed record OwnLens(string Name, IRelayCommand Show, IRelayCommand Remove);
+public sealed record OwnView(string Name, IRelayCommand Show, IRelayCommand Remove);
 
 /// <summary>One map panel: its layout and camera position. The selection is shared with the rest of the app.</summary>
 public sealed partial class MapViewModel : PanelViewModel
@@ -33,18 +33,18 @@ public sealed partial class MapViewModel : PanelViewModel
     private readonly SettingsService _settings;
     private readonly Navigation _navigation;
     private readonly LiveSituation _situation;
-    private readonly Lenses _lenses;
+    private readonly ValueCalculator _calculator;
     private DateTimeOffset _looked;
 
     public MapViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, LiveSituation situation, SystemActions actions, SettingsService settings, Navigation navigation, bool canFollow)
         : base(id)
     {
-        (_maps, _world, _settings, _navigation, _situation, _lenses) = (maps, world, settings, navigation, situation, new Lenses(maps, world, situation, settings));
+        (_maps, _world, _settings, _navigation, _situation, _calculator) = (maps, world, settings, navigation, situation, new ValueCalculator(maps, world, situation, settings));
         Actions = actions;
         CanFollow = canFollow;
         Navigator = maps.Map(id);
-        LensChoices = world.IsWebPage ? [.. Lenses.Kinds.Where(kind => kind.Value != LensKind.Insurgency)] : Lenses.Kinds;
-        Owners = new OwnerKey(Navigator, _lenses, maps, world, situation);
+        ValueChoices = world.IsWebPage ? [.. ValueCalculator.Kinds.Where(kind => kind.Value != ValueKind.Insurgency)] : ValueCalculator.Kinds;
+        Owners = new OwnerKey(Navigator, _calculator, maps, world, situation);
         RegionChoices =
         [
             new(default, Strings.WholeMap),
@@ -85,7 +85,7 @@ public sealed partial class MapViewModel : PanelViewModel
 
         void OnWorldChanged(WorldParts parts)
         {
-            if ((parts & (_lenses.Needs(Look) | WorldParts.Names)) != 0)
+            if ((parts & (_calculator.Needs(Look) | WorldParts.Names)) != 0)
             {
                 Refresh();
             }
@@ -93,7 +93,7 @@ public sealed partial class MapViewModel : PanelViewModel
 
         void OnKillsChanged()
         {
-            if (Look.Lens == LensKind.Intel)
+            if (Look.Value == ValueKind.Intel)
             {
                 RenewLease();
                 Refresh();
@@ -111,9 +111,9 @@ public sealed partial class MapViewModel : PanelViewModel
 
         void OnSettingsChanged(AppSettings before)
         {
-            if (before.Lenses != settings.Current.Lenses)
+            if (before.Views != settings.Current.Views)
             {
-                OnPropertyChanged(nameof(OwnLenses));
+                OnPropertyChanged(nameof(OwnViews));
             }
 
             if (before.ShowsOwnerKey != settings.Current.ShowsOwnerKey)
@@ -136,7 +136,7 @@ public sealed partial class MapViewModel : PanelViewModel
         {
             if (maps.PickedOwner is not null && IsActive && !Look.ShowsOwners)
             {
-                Look = Look with { Ground = GroundKind.Owner };
+                Look = Look with { Background = BackgroundKind.Owner };
             }
 
             Refresh();
@@ -146,7 +146,7 @@ public sealed partial class MapViewModel : PanelViewModel
         {
             if (show && IsActive && !Look.ShowsOwners)
             {
-                Look = Look with { Ground = GroundKind.Owner };
+                Look = Look with { Background = BackgroundKind.Owner };
             }
 
             Refresh();
@@ -269,52 +269,52 @@ public sealed partial class MapViewModel : PanelViewModel
         }
     }
 
-    public IReadOnlyList<Choice<LensKind>> LensChoices { get; }
+    public IReadOnlyList<Choice<ValueKind>> ValueChoices { get; }
 
-    public IReadOnlyList<Choice<GroundKind>> GroundChoices { get; } = Lenses.Grounds;
+    public IReadOnlyList<Choice<BackgroundKind>> BackgroundChoices { get; } = ValueCalculator.Backgrounds;
 
     /// <summary>The value shown on each system.</summary>
-    public Choice<LensKind> Lens
+    public Choice<ValueKind> Value
     {
-        get => LensChoices.FirstOrDefault(choice => choice.Value == Look.Lens) ?? LensChoices[0];
-        set => Look = value is null ? Look : Look with { Lens = value.Value };
+        get => ValueChoices.FirstOrDefault(choice => choice.Value == Look.Value) ?? ValueChoices[0];
+        set => Look = value is null ? Look : Look with { Value = value.Value };
     }
 
     /// <summary>The background behind the systems.</summary>
-    public Choice<GroundKind> Ground
+    public Choice<BackgroundKind> Background
     {
-        get => GroundChoices.FirstOrDefault(choice => choice.Value == Look.Ground) ?? GroundChoices[0];
-        set => Look = value is null ? Look : Look with { Ground = value.Value };
+        get => BackgroundChoices.FirstOrDefault(choice => choice.Value == Look.Background) ?? BackgroundChoices[0];
+        set => Look = value is null ? Look : Look with { Background = value.Value };
     }
 
     /// <summary>The player's saved views, shared by all maps.</summary>
-    public IReadOnlyList<OwnLens> OwnLenses =>
+    public IReadOnlyList<OwnView> OwnViews =>
     [
-        .. (_settings.Current.Lenses ?? []).Select(lens => new OwnLens(
-            lens.Name, new RelayCommand(() => Show(lens)), new RelayCommand(() => _settings.Change(s => s with { Lenses = [.. (s.Lenses ?? []).Where(other => other != lens)] })))),
+        .. (_settings.Current.Views ?? []).Select(view => new OwnView(
+            view.Name, new RelayCommand(() => Show(view)), new RelayCommand(() => _settings.Change(s => s with { Views = [.. (s.Views ?? []).Where(other => other != view)] })))),
     ];
 
     /// <summary>The name for the next view to be saved.</summary>
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SaveLensCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SaveViewCommand))]
     public partial string OwnName { get; set; } = "";
 
     private bool HasOwnName => !string.IsNullOrWhiteSpace(OwnName);
 
-    public void Show(SavedLens lens) => Look = new(lens.Lens, lens.Ground);
+    public void Show(SavedView view) => Look = new(view.Value, view.Background);
 
     /// <summary>Saves the value and background of this map as a view. Reusing a name replaces the earlier view.</summary>
     [RelayCommand(CanExecute = nameof(HasOwnName))]
-    private void SaveLens()
+    private void SaveView()
     {
-        _settings.Change(s => s.WithLenses([new(OwnName.Trim(), Look.Lens, Look.Ground)]));
+        _settings.Change(s => s.WithViews([new(OwnName.Trim(), Look.Value, Look.Background)]));
         OwnName = "";
     }
 
     /// <summary>Explains the values and the background colours.</summary>
-    public string LensHint => Lenses.HintOf(Look.Lens);
+    public string ValueHint => ValueCalculator.HintOf(Look.Value);
 
-    public string GroundHint => Lenses.HintOf(Look.Ground);
+    public string BackgroundHint => ValueCalculator.HintOf(Look.Background);
 
     /// <summary>The only owner whose systems the map colours, if the player picked one.</summary>
     public string? PickedOwner => Look.ShowsOwners && _maps.PickedOwner is { } owner
@@ -349,10 +349,10 @@ public sealed partial class MapViewModel : PanelViewModel
     private static readonly string[] InLegend = ["gate", "constellationGate", "regionGate", "hostile", "clear", "character", "fleet", "kill", "route", "bridge", "wormhole", "reach", "dangerZone"];
 
     /// <summary>The character whose standings the values or the background show. Null if neither shows standings, or if there is only one character.</summary>
-    public string? Whose => (Look.Lens == LensKind.Standings || Look.Ground == GroundKind.Standings) && Problem is null ? WorldText.Whose(_situation) : null;
+    public string? Whose => (Look.Value == ValueKind.Standings || Look.Background == BackgroundKind.Standings) && Problem is null ? WorldText.Whose(_situation) : null;
 
     /// <summary>Why something the player chose is missing. Null if nothing is.</summary>
-    public string? Problem => _lenses.Problem(Look);
+    public string? Problem => _calculator.Problem(Look);
 
     private MapLook Look
     {
@@ -371,7 +371,7 @@ public sealed partial class MapViewModel : PanelViewModel
     {
         RenewLease();
         Refresh();
-        foreach (string name in new[] { nameof(Lens), nameof(Ground), nameof(LensHint), nameof(GroundHint) })
+        foreach (string name in new[] { nameof(Value), nameof(Background), nameof(ValueHint), nameof(BackgroundHint) })
         {
             OnPropertyChanged(name);
         }
@@ -402,7 +402,7 @@ public sealed partial class MapViewModel : PanelViewModel
     [RelayCommand]
     private void ShowAll() => Navigator.ShowAll();
 
-    protected override IDisposable? Lease() => _world.Use(_lenses.Needs(Look) | Lenses.Adds(Look));
+    protected override IDisposable? Lease() => _world.Use(_calculator.Needs(Look) | ValueCalculator.Adds(Look));
 
     protected override void OnShown() => Refresh();
 
@@ -411,7 +411,7 @@ public sealed partial class MapViewModel : PanelViewModel
     private void Refresh()
     {
         _looked = _world.Now;
-        Navigator.Lens = _lenses.Make(Look, Navigator.Lens);
+        Navigator.MapValues = _calculator.Make(Look, Navigator.MapValues);
         OnPropertyChanged(nameof(Problem));
         OnPropertyChanged(nameof(Whose));
         OnPropertyChanged(nameof(PickedOwner));

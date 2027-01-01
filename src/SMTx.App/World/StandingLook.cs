@@ -20,7 +20,7 @@ public sealed record NameMark(string Name, StandingLevel Level, string Value)
     public string Shown => Value.Length > 0 ? $"{Name} [{Value}]" : Name;
 
     /// <summary>The standing in words, because colour alone is not enough.</summary>
-    public string Text => $"{Strings.GroundStandings}: {WorldText.Of(Level)}";
+    public string Text => $"{Strings.BackgroundStandings}: {WorldText.Of(Level)}";
 
     /// <summary>
     /// Null if there is nothing to show: no alliance, no name yet, no standings, a neutral standing, or the player turned it off.

@@ -15,18 +15,18 @@ public sealed class StormAndHubTests : IDisposable
     public void Dispose() => Directory.Delete(_folder, recursive: true);
 
     [Fact]
-    public void Storms_are_on_the_ground_in_the_list_and_in_the_details()
+    public void Storms_are_in_the_background_in_the_list_and_in_the_details()
     {
         _web.Put("/v2/public/observations", """[{"created_at":"2026-12-22T16:00:00.000Z","observation_type":"plasma_a","observation_category":"storm","system_id":30002813}]""");
         var app = new TestApp(web: _web);
         var map = app.Panel<MapViewModel>("map");
         map.Appear(true);
-        map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.Storms);
+        map.Background = map.BackgroundChoices.Single(choice => choice.Value == BackgroundKind.Storms);
         app.Time.Advance(2);
         Assert.Null(map.Problem);
-        var ground = map.Navigator.Lens.Ground;
-        Assert.True(ground.Length > 5);
-        Assert.Equal(ground.Max(mark => mark.Colour.Alpha), ground.Single(mark => mark.System == FakeNewEden.Tama).Colour.Alpha);
+        var background = map.Navigator.MapValues.Background;
+        Assert.True(background.Length > 5);
+        Assert.Equal(background.Max(mark => mark.Colour.Alpha), background.Single(mark => mark.System == FakeNewEden.Tama).Colour.Alpha);
 
         var list = app.Panel<ConflictsViewModel>("conflicts");
         list.Appear(true);
@@ -45,18 +45,18 @@ public sealed class StormAndHubTests : IDisposable
         var app = new TestApp(folder: _folder);
         var map = app.Panel<MapViewModel>("map");
         map.Appear(true);
-        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Upgrades);
-        Assert.Equal(Strings.LensNoUpgrades, map.Problem);
+        map.Value = map.ValueChoices.Single(choice => choice.Value == ValueKind.Upgrades);
+        Assert.Equal(Strings.ValueNoUpgrades, map.Problem);
 
         app.Services.Clipboard = "Sovereignty Hub 1DQ1-A\r\n1\tCynosural Suppression\tOnline\r\n2\tMinor Threat Detection Array 3\tOnline\r\n3\tCynosural Navigation\tOffline";
         app.Scans.PasteAsync();
-        var value = Assert.Single(map.Navigator.Lens.Values);
+        var value = Assert.Single(map.Navigator.MapValues.Values);
         Assert.Equal((FakeNewEden.Claimed, "2", "Cynosural Suppression +1", null), (value.System, value.Text, value.Extra, map.Problem));
 
         var panel = app.Panel<HubsViewModel>("hubs");
         Assert.Equal(("Upgrades saved, systems: 1", "1DQ1-A", "Delve"), (panel.News, Assert.Single(panel.Items).Title, panel.Items[0].Side));
         app.Navigation.Select(FakeNewEden.Claimed);
-        Assert.Contains(app.Panel<DetailsViewModel>("details").News.All, fact => fact.Label == Strings.LensUpgrades && fact.Value.EndsWith("Cynosural Navigation (offline)", StringComparison.Ordinal));
+        Assert.Contains(app.Panel<DetailsViewModel>("details").News.All, fact => fact.Label == Strings.ValueUpgrades && fact.Value.EndsWith("Cynosural Navigation (offline)", StringComparison.Ordinal));
         Assert.StartsWith("1\tCynosural Suppression\tOnline", panel.Text, StringComparison.Ordinal);
         panel.Text = "what is this";
         panel.SaveCommand.Execute(null);

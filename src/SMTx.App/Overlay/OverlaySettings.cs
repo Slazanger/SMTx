@@ -20,7 +20,7 @@ public sealed record SavedOverlay(int? X = null, int? Y = null, double Width = S
 }
 
 /// <summary>The appearance of overlays, shared by all of them, as in SMT.</summary>
-/// <param name="Ground">The opacity of the background, from 0 to 1.</param>
+/// <param name="Background">The opacity of the background, from 0 to 1.</param>
 /// <param name="Strength">The opacity of the map on it.</param>
 /// <param name="Jumps">The radius around the character that an overlay covers.</param>
 /// <param name="WholeRegion">Hunter mode shows the whole region instead of only the systems within the radius.</param>
@@ -29,10 +29,10 @@ public sealed record SavedOverlay(int? X = null, int? Y = null, double Width = S
 /// <param name="Strip">Show the route as a row of dots.</param>
 /// <param name="Windows">Overlays by character name. An empty name is the overlay of the active character.</param>
 public sealed record OverlaySettings(
-    double Ground = OverlaySettings.DefaultGround, double Strength = OverlaySettings.DefaultStrength, int Jumps = OverlaySettings.DefaultJumps, bool WholeRegion = true, bool NpcKills = true, bool NpcChange = true, bool Strip = true,
+    double Background = OverlaySettings.DefaultBackground, double Strength = OverlaySettings.DefaultStrength, int Jumps = OverlaySettings.DefaultJumps, bool WholeRegion = true, bool NpcKills = true, bool NpcChange = true, bool Strip = true,
     IReadOnlyDictionary<string, SavedOverlay>? Windows = null)
 {
-    public const double DefaultGround = 0.35, DefaultStrength = 0.9;
+    public const double DefaultBackground = 0.35, DefaultStrength = 0.9;
 
     /// <summary>Anything fainter would be impossible to find again.</summary>
     public const double Faintest = 0.05;
@@ -40,7 +40,7 @@ public sealed record OverlaySettings(
     public const int DefaultJumps = 5, MaxJumps = 10;
 
     /// <summary>The same settings with all numbers limited to sensible values, whatever was written into the file.</summary>
-    internal OverlaySettings Checked => this with { Ground = Part(Ground), Strength = Part(Strength), Jumps = Math.Clamp(Jumps, 1, MaxJumps) };
+    internal OverlaySettings Checked => this with { Background = Part(Background), Strength = Part(Strength), Jumps = Math.Clamp(Jumps, 1, MaxJumps) };
 
     public SavedOverlay Window(string key) => Windows?.GetValueOrDefault(key) ?? new();
 

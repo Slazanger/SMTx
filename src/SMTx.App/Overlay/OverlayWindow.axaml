@@ -19,9 +19,9 @@
     </Style>
   </Window.Styles>
   <Panel>
-    <Border Name="Ground" CornerRadius="4" Background="{Binding GroundColour, Converter={x:Static app:Converters.Brush}}" />
+    <Border Name="Backdrop" CornerRadius="4" Background="{Binding BackgroundColour, Converter={x:Static app:Converters.Brush}}" />
     <DockPanel>
-      <Border Name="Bar" DockPanel.Dock="Top" CornerRadius="4,4,0,0" Background="{Binding TextGround, Converter={x:Static app:Converters.Brush}}">
+      <Border Name="Bar" DockPanel.Dock="Top" CornerRadius="4,4,0,0" Background="{Binding TextBackground, Converter={x:Static app:Converters.Brush}}">
         <DockPanel>
           <StackPanel Name="Buttons" DockPanel.Dock="Right" Orientation="Horizontal" IsVisible="{Binding HasButtons}">
             <Button Name="ModeButton" Classes="bar" Content="{Binding ModeText}" Command="{Binding SwitchModeCommand}" ToolTip.Tip="{x:Static res:Strings.OverlayModeHint}" />
@@ -40,11 +40,11 @@
           </Border>
         </DockPanel>
       </Border>
-      <Border DockPanel.Dock="Top" Padding="8,2" Background="{Binding TextGround, Converter={x:Static app:Converters.Brush}}" BorderBrush="Orange" BorderThickness="0,0,0,2"
+      <Border DockPanel.Dock="Top" Padding="8,2" Background="{Binding TextBackground, Converter={x:Static app:Converters.Brush}}" BorderBrush="Orange" BorderThickness="0,0,0,2"
               IsVisible="{Binding Warning, Converter={x:Static ObjectConverters.IsNotNull}}">
         <TextBlock Name="WarningText" Text="{Binding Warning}" TextWrapping="Wrap" />
       </Border>
-      <Border DockPanel.Dock="Bottom" CornerRadius="0,0,4,4" Padding="8,3,20,4" Background="{Binding TextGround, Converter={x:Static app:Converters.Brush}}"
+      <Border DockPanel.Dock="Bottom" CornerRadius="0,0,4,4" Padding="8,3,20,4" Background="{Binding TextBackground, Converter={x:Static app:Converters.Brush}}"
               IsVisible="{Binding RouteLine, Converter={x:Static ObjectConverters.IsNotNull}}">
         <StackPanel Spacing="1">
           <overlay:RouteStrip Name="Strip" Dots="{Binding Dots}" MapTheme="{Binding Theme}" HorizontalAlignment="Stretch" ToolTip.ShowDelay="100" />
@@ -63,7 +63,7 @@
             </MenuFlyout>
           </maps:MapControl.ContextFlyout>
         </maps:MapControl>
-        <Border Padding="10,6" CornerRadius="4" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12" Background="{Binding TextGround, Converter={x:Static app:Converters.Brush}}"
+        <Border Padding="10,6" CornerRadius="4" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="12" Background="{Binding TextBackground, Converter={x:Static app:Converters.Brush}}"
                 IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}">
           <TextBlock Name="MessageText" Text="{Binding Message}" TextWrapping="Wrap" />
         </Border>

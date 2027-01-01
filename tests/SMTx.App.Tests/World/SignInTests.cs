@@ -87,14 +87,14 @@ public sealed class SignInTests
         Assert.Equal(0, _web.Count("/affiliation"));
         var map = app.Panel<MapViewModel>("map");
         map.Appear(true);
-        map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.Standings);
+        map.Background = map.BackgroundChoices.Single(choice => choice.Value == BackgroundKind.Standings);
         app.Time.Advance(2);
         Assert.Null(map.Problem);
-        Assert.Equal(FakeNewEden.Claimed, map.Navigator.Lens.Ground.MaxBy(mark => mark.Colour.Alpha).System);
+        Assert.Equal(FakeNewEden.Claimed, map.Navigator.MapValues.Background.MaxBy(mark => mark.Colour.Alpha).System);
 
         app.Live.Activate(Other);
         app.Time.Advance(2);
-        Assert.Equal(FakeNewEden.Next, map.Navigator.Lens.Ground.MaxBy(mark => mark.Colour.Alpha).System);
+        Assert.Equal(FakeNewEden.Next, map.Navigator.MapValues.Background.MaxBy(mark => mark.Colour.Alpha).System);
     }
 
     [Fact]
@@ -105,7 +105,7 @@ public sealed class SignInTests
         app.Navigation.Select(FakeNewEden.Next);
         var map = app.Panel<MapViewModel>("map");
         map.Appear(true);
-        map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.Standings);
+        map.Background = map.BackgroundChoices.Single(choice => choice.Value == BackgroundKind.Standings);
         var details = app.Panel<DetailsViewModel>("details");
         var regions = app.Panel<RegionsViewModel>("regions");
         details.Appear(true);
@@ -113,9 +113,9 @@ public sealed class SignInTests
         app.Time.Advance(4);
 
         Assert.All(new[] { map.Whose, regions.Whose }, whose => Assert.Equal($"Standings: {Pilot}", whose));
-        map.Ground = map.GroundChoices[0];
+        map.Background = map.BackgroundChoices[0];
         Assert.Null(map.Whose);
-        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Standings);
+        map.Value = map.ValueChoices.Single(choice => choice.Value == ValueKind.Standings);
         Assert.Equal($"Standings: {Pilot}", map.Whose);
         Assert.Equal($"{Pilot}: Terrible (−10)\n{Other}: Excellent (+10)", Standings());
         app.Maps.Map("map").Resize(new(800, 600));
@@ -132,7 +132,7 @@ public sealed class SignInTests
         app.Situation.Take(Pilot, [.. app.Situation.AllStandings.Where(opinion => opinion.Name == Pilot)], false);
         Assert.Equal(("Terrible (−10)", null), (Standings(), map.Whose));
 
-        string Standings() => details.News.All.Single(fact => fact.Label == Strings.GroundStandings).Value;
+        string Standings() => details.News.All.Single(fact => fact.Label == Strings.BackgroundStandings).Value;
     }
 
     [AvaloniaFact]
@@ -145,7 +145,7 @@ public sealed class SignInTests
         app.Time.Advance(4);
         var switcher = app.Shell.Switch;
         Assert.Equal((null, true, Strings.SwitchHint), (app.Live.Active, switcher.HasChoices, switcher.Hint));
-        Assert.Equal(Strings.LensNeedsSignIn, regions.Problem);
+        Assert.Equal(Strings.ValueNeedsSignIn, regions.Problem);
 
         var view = new RegionsView { DataContext = regions };
         var window = new Window { Width = 1000, Height = 700, Content = view };
@@ -188,14 +188,14 @@ public sealed class SignInTests
             app.Navigation.Select(FakeNewEden.Next);
             var map = app.Panel<MapViewModel>("map");
             map.Appear(true);
-            map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.Standings);
+            map.Background = map.BackgroundChoices.Single(choice => choice.Value == BackgroundKind.Standings);
             var details = app.Panel<DetailsViewModel>("details");
             details.Appear(true);
             app.Time.Advance(4);
             Assert.Equal(Pilot, app.Live.Active);
             Assert.Equal(($"{Pilot} is not signed in, so their standings are unknown", null), (map.Problem, map.Whose));
-            Assert.Empty(map.Navigator.Lens.Ground);
-            Assert.Equal($"{Other}: Excellent (+10)", details.News.All.Single(fact => fact.Label == Strings.GroundStandings).Value);
+            Assert.Empty(map.Navigator.MapValues.Background);
+            Assert.Equal($"{Other}: Excellent (+10)", details.News.All.Single(fact => fact.Label == Strings.BackgroundStandings).Value);
         }
     }
 

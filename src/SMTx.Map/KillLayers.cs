@@ -101,7 +101,7 @@ internal sealed class KillLayer : MapLayer
         }
     }
 
-    public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain)
+    public override void DrawBackground(SKCanvas canvas, SKPaint atlas, SKPaint plain)
     {
         _ways?.Draw(canvas, plain);
         _glows?.Draw(canvas, atlas);
@@ -112,12 +112,12 @@ internal sealed class KillLayer : MapLayer
     public override void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _badges?.Draw(canvas, atlas);
 
     protected override bool NeedsItems(MapFrame before, MapFrame now) =>
-        base.NeedsItems(before, now) || before.Live.Kills != now.Live.Kills || before.Live.Camps != now.Live.Camps || before.Live.Gangs != now.Live.Gangs || before.Lens.Kind != now.Lens.Kind
+        base.NeedsItems(before, now) || before.Live.Kills != now.Live.Kills || before.Live.Camps != now.Live.Camps || before.Live.Gangs != now.Live.Gangs || before.MapValues.Kind != now.MapValues.Kind
         || before.Travel.Gateways != now.Travel.Gateways;
 
     protected override void MakeItems(MapFrame frame, SpriteAtlas atlas)
     {
-        var (ways, glows, camps, badges) = Items(frame.Geometry, frame.Theme, atlas, frame.Live, frame.Travel, frame.Lens.Kind != LensKind.Intel);
+        var (ways, glows, camps, badges) = Items(frame.Geometry, frame.Theme, atlas, frame.Live, frame.Travel, frame.MapValues.Kind != ValueKind.Intel);
         (_ways, _glows, _camps, _badges) = (new LineMesh(ways), new SpriteMesh(glows), new SpriteMesh(camps), new SpriteMesh(badges));
     }
 

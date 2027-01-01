@@ -16,7 +16,7 @@ namespace SMTx.App.World;
 public static class WorldText
 {
     /// <summary>Why data from the internet is not available yet.</summary>
-    public static string WhyUnknown(WorldData world) => world.HasInternet ? Strings.LensWaiting : Strings.LensNoInternet;
+    public static string WhyUnknown(WorldData world) => world.HasInternet ? Strings.ValueWaiting : Strings.ValueNoInternet;
 
     private const string Clock = "HH:mm";
 

@@ -31,10 +31,10 @@ public sealed class OverlayOptionsViewModel : PanelViewModel
         PanelId, () => Strings.PanelOverlay, Icons.Overlay, id => new OverlayOptionsViewModel(id, settings), Capabilities.Overlays, SuitsSmallScreen: false);
 
     /// <summary>The opacity of the background, from 5 to 100.</summary>
-    public double Ground
+    public double Background
     {
-        get => Math.Round(Look.Ground * 100);
-        set => Change(Look with { Ground = value / 100 });
+        get => Math.Round(Look.Background * 100);
+        set => Change(Look with { Background = value / 100 });
     }
 
     public double Strength

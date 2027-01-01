@@ -63,35 +63,35 @@ public sealed class WorkspaceMap(
         }
     }
 
-    public string LensLabel => $"{name}: {Strings.LensName}";
+    public string ValueLabel => $"{name}: {Strings.ValueName}";
 
-    public string GroundLabel => $"{name}: {Strings.GroundName}";
+    public string BackgroundLabel => $"{name}: {Strings.BackgroundName}";
 
-    public IReadOnlyList<Choice<LensKind>> LensChoices { get; } = Lenses.Kinds;
+    public IReadOnlyList<Choice<ValueKind>> ValueChoices { get; } = ValueCalculator.Kinds;
 
-    public IReadOnlyList<Choice<GroundKind>> GroundChoices { get; } = Lenses.Grounds;
+    public IReadOnlyList<Choice<BackgroundKind>> BackgroundChoices { get; } = ValueCalculator.Backgrounds;
 
     // A drop-down sets null while its items change. That is not a choice by the player.
-    public Choice<LensKind> Lens
+    public Choice<ValueKind> Value
     {
-        get => LensChoices.FirstOrDefault(choice => choice.Value == get().Lens) ?? LensChoices[0];
+        get => ValueChoices.FirstOrDefault(choice => choice.Value == get().Value) ?? ValueChoices[0];
         set
         {
-            if (value is not null && value.Value != get().Lens)
+            if (value is not null && value.Value != get().Value)
             {
-                set(get() with { Lens = value.Value });
+                set(get() with { Value = value.Value });
             }
         }
     }
 
-    public Choice<GroundKind> Ground
+    public Choice<BackgroundKind> Background
     {
-        get => GroundChoices.FirstOrDefault(choice => choice.Value == get().Ground) ?? GroundChoices[0];
+        get => BackgroundChoices.FirstOrDefault(choice => choice.Value == get().Background) ?? BackgroundChoices[0];
         set
         {
-            if (value is not null && value.Value != get().Ground)
+            if (value is not null && value.Value != get().Background)
             {
-                set(get() with { Ground = value.Value });
+                set(get() with { Background = value.Value });
             }
         }
     }
@@ -99,8 +99,8 @@ public sealed class WorkspaceMap(
     public void Refresh()
     {
         OnPropertyChanged(nameof(Start));
-        OnPropertyChanged(nameof(Lens));
-        OnPropertyChanged(nameof(Ground));
+        OnPropertyChanged(nameof(Value));
+        OnPropertyChanged(nameof(Background));
     }
 }
 

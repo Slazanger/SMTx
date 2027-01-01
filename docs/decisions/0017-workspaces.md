@@ -5,12 +5,12 @@ Date: 2026-12-26
 
 ## Context
 
-What a player wants to see depends on what they are doing: hunting needs kills and targets, defending space needs timers. Until now that meant changing the lens, the ground, the layers
+What a player wants to see depends on what they are doing: hunting needs kills and targets, defending space needs timers. Until now that meant changing the value, the background, the layers
 and the panels one by one. A drop-down with Explore, Hunt, Intel, Sovereignty, Travel and Custom does it in one step. These must remain presets of one interface, without taking any choice away.
 
 ## Decision
 
-- A workspace holds the layout of the panels, the lens and ground of each map, and which layers are on: markers, constellation borders, names of characters, offline characters, fleet, jump
+- A workspace holds the layout of the panels, the value and background of each map, and which layers are on: markers, constellation borders, names of characters, offline characters, fleet, jump
   bridges, wormholes, beacons and the jump range.
 - **Everything else is shared**, such as colours, text size, alerts, route options, and what belongs to a character. So is the part of the map in view: switching workspace never moves the map.
 - **Presets never change.** As soon as the player changes something that belongs to a workspace, what is on the screen becomes Custom and replaces the previous Custom. Picking the preset

@@ -62,7 +62,7 @@ public sealed class GameRoutes : IDisposable
     public string? NewsOf(string character) => _news.GetValueOrDefault(character);
 
     /// <summary>Why a character's routes cannot be set in the game. Null if they can, or if that is not known yet.</summary>
-    public string? ObstacleFor(string character) => _autopilot is null ? Strings.LensNoInternet
+    public string? ObstacleFor(string character) => _autopilot is null ? Strings.ValueNoInternet
         : !_signIn.Works(character) ? Strings.ReasonNotSignedIn
         : _signIn.LacksPermission(character, Scopes.Waypoints) ? Strings.ReasonNotAllowed
         : !_routes.Settings.InGame ? Strings.ReasonTurnedOff

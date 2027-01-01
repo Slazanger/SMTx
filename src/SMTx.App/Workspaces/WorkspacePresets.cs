@@ -15,19 +15,19 @@ public static class WorkspacePresets
         // The map itself, and things to discover.
         WorkspaceIds.Explore => new(
             Beside(new(0.3882, ["details"]), new(0.3882, ["intel", "game-log", "signatures", "connections"]), new(0.2236, ["route", "bookmarks"], Front: "bookmarks")),
-            Look(LensKind.Security), new(
+            Look(ValueKind.Security), new(
                 SystemMarkers.PointsOfInterest | SystemMarkers.JoveObservatories | SystemMarkers.BlueStars | SystemMarkers.IceBelts, OfflineCharacters: false, Homes: true, Clones: true)),
 
         // Where players are dying, and who is hostile there.
         WorkspaceIds.Hunt => new(
             Beside(new(0.45, ["camps", "intel"]), new(0.55, ["kills", "route", "details"])),
-            Look(LensKind.Intel, GroundKind.Standings), new(
+            Look(ValueKind.Intel, BackgroundKind.Standings), new(
                 SystemMarkers.PointsOfInterest | SystemMarkers.JoveObservatories | SystemMarkers.IceBelts, OfflineCharacters: false, Beacons: false, Homes: true, Clones: true)),
 
         // All characters, wherever they are.
         WorkspaceIds.Intel => new(
             Beside(new(0.5549, ["intel", "game-log", "kills", "camps", "conflicts"]), new(0.2459, ["fleet", "details"]), new(0.1992, ["bookmarks"])),
-            Look(LensKind.Intel, GroundKind.Standings), new(Beacons: false, Homes: true, Clones: true)),
+            Look(ValueKind.Intel, BackgroundKind.Standings), new(Beacons: false, Homes: true, Clones: true)),
 
         // The regions and their owners are always visible, to the left of the map.
         WorkspaceIds.Strategic => new(
@@ -41,11 +41,11 @@ public static class WorkspacePresets
                 new SavedArea(AreaKind.Tabs, 0.4498, Panels: [MapWorkspace.PanelId], Front: MapWorkspace.PanelId, IsMain: true),
                 Column(0.2304, [new(0.6981, ["details", "conflicts"]), new(0.3019, ["bookmarks"])]),
             ])),
-            Look(LensKind.Sovereignty, GroundKind.Owner), new(SystemMarkers.None, OfflineCharacters: false, Holes: false, Beacons: false)),
+            Look(ValueKind.Sovereignty, BackgroundKind.Owner), new(SystemMarkers.None, OfflineCharacters: false, Holes: false, Beacons: false)),
 
         WorkspaceIds.Travel => new(
             Beside(new(0.4085, ["route", "intel", "kills", "camps", "signatures"]), new(0.4228, ["jumps", "details", "connections", "conflicts"]), new(0.1687, ["bookmarks"])),
-            Look(LensKind.Intel, GroundKind.Storms), new(OfflineCharacters: false, Homes: true, Clones: true)),
+            Look(ValueKind.Intel, BackgroundKind.Storms), new(OfflineCharacters: false, Homes: true, Clones: true)),
 
         // One map for each of the two warzones. Leaving a warzone for the universe keeps the same colours.
         WorkspaceIds.FactionWarfare => new(
@@ -76,5 +76,5 @@ public static class WorkspacePresets
     private static SavedArea Column(double share, Group[] groups) =>
         new(AreaKind.Column, share, Areas: [.. groups.Select(group => new SavedArea(AreaKind.Tabs, group.Share, Panels: group.Panels, Front: group.Front ?? group.Panels[0]))]);
 
-    private static Dictionary<string, MapLook> Look(LensKind lens, GroundKind ground = GroundKind.None) => new() { [MapWorkspace.PanelId] = new(lens, ground) };
+    private static Dictionary<string, MapLook> Look(ValueKind valueKind, BackgroundKind background = BackgroundKind.None) => new() { [MapWorkspace.PanelId] = new(valueKind, background) };
 }

@@ -87,7 +87,7 @@ internal static class SmtImport
         {
             Overlay = (overlay with
             {
-                Ground = Opacity("OverlayBackgroundOpacity") ?? overlay.Ground,
+                Background = Opacity("OverlayBackgroundOpacity") ?? overlay.Background,
                 Strength = Opacity("OverlayOpacity") ?? overlay.Strength,
                 Jumps = (int)Math.Clamp(smt.Number("OverlayRange") ?? overlay.Jumps, 1, OverlaySettings.MaxJumps),
                 WholeRegion = smt.Flag("OverlayHunterModeShowFullRegion") ?? overlay.WholeRegion,

@@ -55,7 +55,7 @@ public sealed partial class SharingViewModel : PanelViewModel
         PanelId, () => Strings.PanelSharing, Icons.Sharing, id => new SharingViewModel(id, app.Maps, app.Scans, app.World, app.Settings, app.System, app.Platform));
 
     [ObservableProperty]
-    public partial bool Lenses { get; set; } = true;
+    public partial bool Views { get; set; } = true;
 
     [ObservableProperty]
     public partial bool Rules { get; set; } = true;
@@ -88,7 +88,7 @@ public sealed partial class SharingViewModel : PanelViewModel
     [RelayCommand]
     private async Task Save()
     {
-        string text = SharedSetup.Of(_settings.Current, Lenses, Rules, Channels, Bookmarks).Write();
+        string text = SharedSetup.Of(_settings.Current, Views, Rules, Channels, Bookmarks).Write();
         try
         {
             if (await _services.SaveFileAsync(Strings.SharingSave, "smtx-setup.json", text))
@@ -174,9 +174,9 @@ public sealed partial class SharingViewModel : PanelViewModel
 
     private IEnumerable<ImportPart> PartsOf(SharedSetup setup)
     {
-        if (setup.Lenses is { Count: > 0 } lenses)
+        if (setup.Views is { Count: > 0 } views)
         {
-            yield return Part(Strings.OwnLenses, string.Join(", ", lenses.Select(lens => lens.Name)), s => s.WithLenses(lenses));
+            yield return Part(Strings.OwnViews, string.Join(", ", views.Select(view => view.Name)), s => s.WithViews(views));
         }
 
         if (setup.Rules is { Count: > 0 } rules)
@@ -231,7 +231,7 @@ public sealed partial class SharingViewModel : PanelViewModel
 
         if (!smt.Hubs.IsEmpty)
         {
-            yield return new ImportPart(Strings.LensUpgrades, Strings.Format(Strings.SharingCount, smt.Hubs.Count), () => _world.Hubs.Put(smt.Hubs));
+            yield return new ImportPart(Strings.ValueUpgrades, Strings.Format(Strings.SharingCount, smt.Hubs.Count), () => _world.Hubs.Put(smt.Hubs));
         }
 
         var oldest = _world.Now - OldestSignature;

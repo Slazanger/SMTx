@@ -57,10 +57,10 @@
               </DockPanel>
               <TextBlock Text="{x:Static res:Strings.MapStart}" TextWrapping="Wrap" />
               <ComboBox ItemsSource="{Binding StartChoices}" SelectedItem="{Binding Start}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding StartLabel}" />
-              <TextBlock Text="{x:Static res:Strings.LensName}" TextWrapping="Wrap" />
-              <ComboBox ItemsSource="{Binding LensChoices}" SelectedItem="{Binding Lens}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding LensLabel}" />
-              <TextBlock Text="{x:Static res:Strings.GroundName}" TextWrapping="Wrap" />
-              <ComboBox ItemsSource="{Binding GroundChoices}" SelectedItem="{Binding Ground}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding GroundLabel}" />
+              <TextBlock Text="{x:Static res:Strings.ValueName}" TextWrapping="Wrap" />
+              <ComboBox ItemsSource="{Binding ValueChoices}" SelectedItem="{Binding Value}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding ValueLabel}" />
+              <TextBlock Text="{x:Static res:Strings.BackgroundName}" TextWrapping="Wrap" />
+              <ComboBox ItemsSource="{Binding BackgroundChoices}" SelectedItem="{Binding Background}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding BackgroundLabel}" />
             </StackPanel>
           </DataTemplate>
         </ItemsControl.ItemTemplate>

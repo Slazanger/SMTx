@@ -10,7 +10,7 @@ public sealed record MapFrame(
 {
     public LiveMarks Live { get; init; } = LiveMarks.None;
 
-    public LensView Lens { get; init; } = LensView.Security;
+    public MapValues MapValues { get; init; } = MapValues.Security;
 
     public TravelMarks Travel { get; init; } = TravelMarks.None;
 
@@ -59,11 +59,11 @@ internal abstract class MapLayer : IDisposable
     }
 
     /// <summary>Draws whatever lies beneath all systems.</summary>
-    public virtual void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain)
+    public virtual void DrawBackground(SKCanvas canvas, SKPaint atlas, SKPaint plain)
     {
     }
 
-    /// <summary>Draws whatever moves from frame to frame, above the ground. Must not allocate any objects.</summary>
+    /// <summary>Draws whatever moves from frame to frame, above the background. Must not allocate any objects.</summary>
     public virtual void DrawMotion(SKCanvas canvas, MapFrame frame)
     {
     }
@@ -143,7 +143,7 @@ internal sealed class GateLayer : MapLayer
         return [.. lines];
     }
 
-    public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _mesh?.Draw(canvas, plain);
+    public override void DrawBackground(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _mesh?.Draw(canvas, plain);
 
     protected override void MakeItems(MapFrame frame, SpriteAtlas atlas) => _mesh = new LineMesh(Items(frame.Geometry, frame.Theme));
 
@@ -203,7 +203,7 @@ internal sealed class ConstellationLayer : MapLayer
         return [.. lines];
     }
 
-    public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain)
+    public override void DrawBackground(SKCanvas canvas, SKPaint atlas, SKPaint plain)
     {
         if (_bordersShown)
         {
@@ -243,7 +243,7 @@ internal sealed class ConstellationLayer : MapLayer
     private static int Chosen(MapFrame frame) => frame.Selected < 0 ? -1 : frame.Geometry.ConstellationOf[frame.Selected];
 }
 
-/// <summary>The parts of system cards that are the same for every lens: the card's background and the name. The value goes on top.</summary>
+/// <summary>The parts of system cards that are the same for every value: the card's background and the name. The value goes on top.</summary>
 internal sealed class CardLayer : MapLayer
 {
     private SpriteMesh? _cards;

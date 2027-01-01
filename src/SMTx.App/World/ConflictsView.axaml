@@ -45,8 +45,8 @@
           <RadioButton Name="StormsTab" Grid.Column="3" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsStorms}" ToolTip.Tip="{x:Static res:Strings.TabStorms}" AutomationProperties.Name="{x:Static res:Strings.TabStorms}">
             <TextBlock Text="{x:Static res:Strings.TabStorms}" TextTrimming="CharacterEllipsis" />
           </RadioButton>
-          <RadioButton Name="WarTab" Grid.Column="4" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsWar}" ToolTip.Tip="{x:Static res:Strings.LensWar}" AutomationProperties.Name="{x:Static res:Strings.LensWar}">
-            <TextBlock Text="{x:Static res:Strings.LensWar}" TextTrimming="CharacterEllipsis" />
+          <RadioButton Name="WarTab" Grid.Column="4" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsWar}" ToolTip.Tip="{x:Static res:Strings.ValueWar}" AutomationProperties.Name="{x:Static res:Strings.ValueWar}">
+            <TextBlock Text="{x:Static res:Strings.ValueWar}" TextTrimming="CharacterEllipsis" />
           </RadioButton>
         </Grid>
         <Panel Name="TabChoice" Margin="6,4,2,4" IsVisible="False">
@@ -159,7 +159,7 @@
               <ToggleButton Name="WarHighlight" DockPanel.Dock="Right" Classes="tool" IsChecked="{Binding IsHighlighted}" ToolTip.Tip="{x:Static res:Strings.HighlightOnMap}" AutomationProperties.Name="{x:Static res:Strings.HighlightOnMap}">
             <PathIcon Data="{Binding Source={x:Static panels:Icons.Highlight}, Converter={x:Static app:Converters.Icon}}" />
           </ToggleButton>
-              <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.LensWar}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Classes="secondary small" FontWeight="SemiBold" VerticalAlignment="Center" Text="{x:Static res:Strings.ValueWar}" TextTrimming="CharacterEllipsis" />
             </DockPanel>
           </Border>
           <TextBlock Classes="secondary" Margin="12" Text="{Binding War.None}" TextWrapping="Wrap" IsVisible="{Binding War.None, Converter={x:Static ObjectConverters.IsNotNull}}" />

@@ -269,26 +269,26 @@ public sealed class SovereigntyPanelTests
         var owner = panel.Owners.Shown[1];
 
         // Selecting an owner does not change what the map shows.
-        var ground = map.Ground;
+        var background = map.Background;
         panel.Owners.Selected = owner;
-        Assert.Equal((ground, 99000002L), (map.Ground, app.Maps.HighlightedOwner));
+        Assert.Equal((background, 99000002L), (map.Background, app.Maps.HighlightedOwner));
 
         owner.Highlight.Execute(null);
-        Assert.Equal((GroundKind.Owner, null), (map.Ground.Value, map.PickedOwner));
-        var marks = map.Navigator.Lens.Ground;
+        Assert.Equal((BackgroundKind.Owner, null), (map.Background.Value, map.PickedOwner));
+        var marks = map.Navigator.MapValues.Background;
         Assert.Equal(panel.Owners.All.Sum(other => other.Facts.Count), marks.Length);
         Assert.Equal(owner.Facts.Count, marks.Count(mark => mark.Colour.Alpha == marks.Max(other => other.Colour.Alpha)));
         Assert.Equal(2, marks.Select(mark => mark.Colour.Alpha).Distinct().Count());
 
         // The filter hides the other owners, and highlighting brings them back.
         owner.Pick.Execute(null);
-        Assert.Equal(owner.Facts.Count, map.Navigator.Lens.Ground.Length);
+        Assert.Equal(owner.Facts.Count, map.Navigator.MapValues.Background.Length);
         owner.Highlight.Execute(null);
-        Assert.Equal((null, marks.Length), (map.PickedOwner, map.Navigator.Lens.Ground.Length));
+        Assert.Equal((null, marks.Length), (map.PickedOwner, map.Navigator.MapValues.Background.Length));
 
         // The highlight disappears with the panel and comes back with it.
         panel.Appear(false);
-        Assert.Single(map.Navigator.Lens.Ground.Select(mark => mark.Colour.Alpha).Distinct());
+        Assert.Single(map.Navigator.MapValues.Background.Select(mark => mark.Colour.Alpha).Distinct());
         panel.Appear(true);
         Assert.Equal(99000002, app.Maps.HighlightedOwner);
         owner.Highlight.Execute(null);

@@ -25,19 +25,19 @@ public sealed class SharingTests : IDisposable
     {
         var app = new TestApp(web: FakeNewEden.Make());
         var map = app.Panel<MapViewModel>("map");
-        Assert.False(map.SaveLensCommand.CanExecute(null));
-        map.Show(new("", LensKind.Travel, GroundKind.Incursions));
+        Assert.False(map.SaveViewCommand.CanExecute(null));
+        map.Show(new("", ValueKind.Travel, BackgroundKind.Incursions));
         map.OwnName = " Roaming ";
-        map.SaveLensCommand.Execute(null);
-        Assert.Equal([new("Roaming", LensKind.Travel, GroundKind.Incursions)], app.Settings.Current.Lenses!);
+        map.SaveViewCommand.Execute(null);
+        Assert.Equal([new("Roaming", ValueKind.Travel, BackgroundKind.Incursions)], app.Settings.Current.Views!);
 
-        map.Show(new("", LensKind.Security));
+        map.Show(new("", ValueKind.Security));
         app.Shell.Find.Text = "On the map: Roaming";
         app.Shell.Find.Run();
-        Assert.Equal((LensKind.Travel, GroundKind.Incursions), (map.Lens.Value, map.Ground.Value));
+        Assert.Equal((ValueKind.Travel, BackgroundKind.Incursions), (map.Value.Value, map.Background.Value));
 
-        Assert.Single(map.OwnLenses).Remove.Execute(null);
-        Assert.Empty(map.OwnLenses);
+        Assert.Single(map.OwnViews).Remove.Execute(null);
+        Assert.Empty(map.OwnViews);
     }
 
     [Fact]
@@ -48,7 +48,7 @@ public sealed class SharingTests : IDisposable
         {
             SignIn = new SignInSettings("example-client", Characters: [new SavedSignIn(90000001, "Example Pilot", "example-client")]),
             Logs = new(@"C:\Example\Logs", Channels: ["Example Intel"]),
-            Lenses = [new("Roaming", LensKind.Travel)],
+            Views = [new("Roaming", ValueKind.Travel)],
             Alerts = new(Rules: [secret, new("mine", AlertTrigger.Report, Texts: ["Tama"])], Version: AlertSettings.CurrentVersion),
             Bookmarks = [new(FakeNewEden.Jita.Value, Note: "Home")],
         });
@@ -60,17 +60,17 @@ public sealed class SharingTests : IDisposable
         string file = from.Services.File!;
         Assert.All(new[] { "Example Pilot", "example-client", @"C:", "secret", "90000001" }, text => Assert.DoesNotContain(text, file, StringComparison.Ordinal));
 
-        var to = new TestApp(new AppSettings { Logs = new(Channels: ["Other"]), Lenses = [new("Roaming", LensKind.Intel), new("Mine", LensKind.War)], Bookmarks = [new(FakeNewEden.Tama.Value)] });
+        var to = new TestApp(new AppSettings { Logs = new(Channels: ["Other"]), Views = [new("Roaming", ValueKind.Intel), new("Mine", ValueKind.War)], Bookmarks = [new(FakeNewEden.Tama.Value)] });
         to.Services.File = file;
         var take = to.Options<SharingViewModel>("sharing");
         take.OpenCommand.Execute(null);
-        Assert.Equal([Strings.OwnLenses, Strings.SharingRules, Strings.SharingChannels, Strings.PanelBookmarks], take.Parts.Select(part => part.Name));
+        Assert.Equal([Strings.OwnViews, Strings.SharingRules, Strings.SharingChannels, Strings.PanelBookmarks], take.Parts.Select(part => part.Name));
         Assert.Equal(["Other"], to.Settings.Current.Logs.Channels!); // nothing changes until the player confirms
         take.Parts[3].IsOn = false;
         take.TakeCommand.Execute(null);
 
         var now = to.Settings.Current;
-        Assert.Equal([new("Roaming", LensKind.Travel), new SavedLens("Mine", LensKind.War)], now.Lenses!);
+        Assert.Equal([new("Roaming", ValueKind.Travel), new SavedView("Mine", ValueKind.War)], now.Views!);
         Assert.Equal(["Other", "Example Intel"], now.Logs.Channels!);
         Assert.Equal(["Tama"], now.Alerts.ActiveRules.Single(rule => rule.Id == "mine").Texts!);
         Assert.Contains(now.Alerts.ActiveRules, rule => rule.Id == "report"); // the player's own rules are kept
@@ -82,8 +82,9 @@ public sealed class SharingTests : IDisposable
     [InlineData("nothing")]
     [InlineData("{}")]
     [InlineData("""{"kind":"other","version":1}""")]
+    [InlineData("""{"kind":"smtx-setup","version":1}""")]
     [InlineData("""{"kind":"smtx-setup","version":99}""")]
-    [InlineData("""{"kind":"smtx-setup","version":1,"lenses":[{"name":"a","lens":"Nonsense"}]}""")]
+    [InlineData("""{"kind":"smtx-setup","version":2,"views":[{"name":"a","value":"Nonsense"}]}""")]
     public void Other_files_are_refused(string text)
     {
         var app = new TestApp();
@@ -98,11 +99,11 @@ public sealed class SharingTests : IDisposable
     public void Nonsense_in_a_shared_setup_is_left_out()
     {
         var setup = SharedSetup.Read("""
-            {"kind":"smtx-setup","version":1,"lenses":[null,{"lens":"War"},{"name":"b","lens":77},{"name":"good","lens":"War"}],
+            {"kind":"smtx-setup","version":2,"views":[null,{"value":"War"},{"name":"b","value":77},{"name":"good","value":"War"}],
              "rules":[{"id":"a","trigger":"Report","jumps":-5,"sound":"C:\\bad.wav","quietSeconds":999999},{"trigger":"Report"},{"id":"c","trigger":99}],
              "channels":["",null,"Intel"],"bookmarks":[{"system":1},{"system":30000142}]}
             """, new TestApp().Maps.Data);
-        Assert.Equal("good", Assert.Single(setup.Lenses!).Name);
+        Assert.Equal("good", Assert.Single(setup.Views!).Name);
         Assert.Equal((0, "woop", 3600), Assert.Single(setup.Rules!) is var rule ? (rule.Jumps, rule.Sound, rule.QuietSeconds) : default);
         Assert.Equal(["Intel"], setup.Channels!);
         Assert.Equal(30000142, Assert.Single(setup.Bookmarks!).System);
@@ -160,7 +161,7 @@ public sealed class SharingTests : IDisposable
         Assert.Equal((false, SystemMarkers.All & ~SystemMarkers.JoveObservatories), (now.TrueSecurity, now.Layers.Markers));
         Assert.Equal((45, 120, 3600, 60, 9), (now.Live.FreshSeconds, now.Live.StaleSeconds, now.Live.HistoricSeconds, now.World.KillMinutes, now.Fleet.Names));
         Assert.Equal((false, new()), (now.Travel.AnimateRoute, now.Travel.Jumps)); // SMT never sets the ship
-        Assert.Equal((0.7, 0.35, 8, OverlayMode.Gatherer), (now.Overlay.Strength, now.Overlay.Ground, now.Overlay.Jumps, now.Overlay.Window("").Mode));
+        Assert.Equal((0.7, 0.35, 8, OverlayMode.Gatherer), (now.Overlay.Strength, now.Overlay.Background, now.Overlay.Jumps, now.Overlay.Window("").Mode));
 
         var rules = now.Alerts.ActiveRules;
         Assert.Equal((0.25, AlertActions.Sound, AlertArea.DangerZone), (now.Alerts.Volume, rules.Single(rule => rule.Id == "report").Actions, rules.Single(rule => rule.Id == "report").Area));

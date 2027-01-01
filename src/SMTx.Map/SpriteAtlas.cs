@@ -185,7 +185,7 @@ internal sealed class SpriteAtlas : IDisposable
             canvas.DrawRoundRect(box, 2 * pixelScale, 2 * pixelScale, paint);
             canvas.Restore();
         });
-        AddShape(Shapes.Ground, 48, 32, (canvas, box, paint) => canvas.DrawRoundRect(box, 9 * pixelScale, 9 * pixelScale, paint));
+        AddShape(Shapes.Background, 48, 32, (canvas, box, paint) => canvas.DrawRoundRect(box, 9 * pixelScale, 9 * pixelScale, paint));
 
         void AddBadge(string name, SKColor fill, string? sign, float? round = null) => AddShape(name, geometry.BadgeSize.Width, geometry.BadgeSize.Height, (canvas, box, paint) =>
         {
@@ -451,7 +451,7 @@ internal sealed class SpriteAtlas : IDisposable
     {
         public const string Dot = "dot", SquareDot = "square dot", Pill = "pill", SquarePill = "square pill", Card = "card", SquareCard = "square card",
             CardBar = "card bar", SquareCardBar = "square card bar",
-            Badge = "badge", HollowBadge = "hollow badge", ClearBadge = "clear badge", Glow = "glow", Ground = "ground",
+            Badge = "badge", HollowBadge = "hollow badge", ClearBadge = "clear badge", Glow = "glow", Background = "background",
             KillBadge = "kill badge", HollowKillBadge = "hollow kill badge", Camp = "camp", Flag = "flag", Home = "home", Clone = "clone", Pin = "pin";
 
         public static string Icon(MarkerIcon icon) => $"icon {icon}";

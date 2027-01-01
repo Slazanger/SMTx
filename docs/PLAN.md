@@ -46,7 +46,7 @@ SMTx.Core       domain types, map data, routing, intel rules
   file shipped with the app. Sources and reasons: [decision 0002](decisions/0002-data-sources.md). The file itself: [decision 0007](decisions/0007-map-data-file.md).
 - **Layouts.** Desktop uses docking; tablets, browsers and phones use fixed layouts. All show the same panels, which do not know where they are placed:
   [decision 0003](decisions/0003-app-layouts.md).
-- **Map density.** The player picks a lens, detail follows zoom, and each kind of mark has a fixed place:
+- **Map density.** The player picks a value, detail follows zoom, and each kind of mark has a fixed place:
   [decision 0004](decisions/0004-map-information-density.md).
 - **Builds.** One build tool makes every package, both locally and in GitHub Actions: [decision 0005](decisions/0005-builds.md).
 - **Licence.** MIT, the same as SMT: [decision 0006](decisions/0006-mit-licence.md).

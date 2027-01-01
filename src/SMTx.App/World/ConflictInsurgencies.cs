@@ -36,9 +36,9 @@ public sealed partial class ConflictInsurgencies(WorldData world, MapWorkspace m
     public override ConflictSummary Summarise() => Summarise(Strings.TabInsurgencies, Icons.Insurgency, "conflict-insurgency", Items.Count, None,
         string.Join(" · ", Items.Select(insurgency => insurgency.Name).Distinct()));
 
-    public override MapLook Highlight(MapLook look) => look with { Lens = LensKind.Insurgency };
+    public override MapLook Highlight(MapLook look) => look with { Value = ValueKind.Insurgency };
 
-    public override MapLook EndHighlight(MapLook look, MapLook before) => look with { Lens = before.Lens };
+    public override MapLook EndHighlight(MapLook look, MapLook before) => look with { Value = before.Value };
 
     private InsurgencyItem Make(Insurgency insurgency) => new(
         insurgency, Maps.Name(insurgency.Origin), new(insurgency.Systems.Count(system => system.CorruptionStage >= LastStage), insurgency.CorruptionGoal),

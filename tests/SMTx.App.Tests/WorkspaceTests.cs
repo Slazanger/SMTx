@@ -34,8 +34,8 @@ public sealed class WorkspaceTests
 
         Pick(app, WorkspaceIds.Strategic);
 
-        Assert.Equal((LensKind.Sovereignty, GroundKind.Owner), (map.Lens.Value, map.Ground.Value));
-        Assert.Contains(nameof(MapViewModel.Lens), told);
+        Assert.Equal((ValueKind.Sovereignty, BackgroundKind.Owner), (map.Value.Value, map.Background.Value));
+        Assert.Contains(nameof(MapViewModel.Value), told);
         var now = app.Settings.Current;
         Assert.Equal((SystemMarkers.None, false, true), (now.Layers.Markers, now.Layers.Holes, now.Layers.Bridges));
         Assert.Contains("sovereignty", PanelsOf(now.Layout!.Main));
@@ -51,8 +51,8 @@ public sealed class WorkspaceTests
         {
             var mine = new SavedLayout(new SavedArea(AreaKind.Tabs, Panels: ["map"], Front: "map", IsMain: true));
             var app = new TestApp(new AppSettings(Layers: new(SystemMarkers.IceBelts), Layout: mine));
-            Choose(app, "map", LensKind.War);
-            Choose(app, "map-2", LensKind.Ratting);
+            Choose(app, "map", ValueKind.War);
+            Choose(app, "map-2", ValueKind.Ratting);
             Pick(app, WorkspaceIds.Hunt);
             Pick(app, WorkspaceIds.Explore);
 
@@ -65,11 +65,11 @@ public sealed class WorkspaceTests
             Assert.Null(read.LoadProblem);
             var again = new TestApp(read.Current);
             Assert.Equal(WorkspaceIds.Explore, again.Shell.Workspaces.Current.Id);
-            Assert.Equal(LensKind.Security, again.Panel<MapViewModel>("map").Lens.Value);
+            Assert.Equal(ValueKind.Security, again.Panel<MapViewModel>("map").Value.Value);
 
             Pick(again, WorkspaceIds.Custom);
-            Assert.Equal((SystemMarkers.IceBelts, LensKind.War), (again.Settings.Current.Layers.Markers, again.Panel<MapViewModel>("map").Lens.Value));
-            Assert.Equal(LensKind.Ratting, again.Panel<MapViewModel>("map-2").Lens.Value);
+            Assert.Equal((SystemMarkers.IceBelts, ValueKind.War), (again.Settings.Current.Layers.Markers, again.Panel<MapViewModel>("map").Value.Value));
+            Assert.Equal(ValueKind.Ratting, again.Panel<MapViewModel>("map-2").Value.Value);
             Assert.Equal(["map"], PanelsOf(again.Settings.Current.Layout!.Main));
         }
         finally
@@ -91,17 +91,17 @@ public sealed class WorkspaceTests
 
         Assert.True(told);
         Assert.Equal(WorkspaceIds.Custom, app.Shell.Workspaces.Current.Id);
-        Assert.Equal(LensKind.Intel, app.Panel<MapViewModel>("map").Lens.Value);
+        Assert.Equal(ValueKind.Intel, app.Panel<MapViewModel>("map").Value.Value);
 
         Pick(app, WorkspaceIds.Travel);
         Assert.True(app.Settings.Current.Layers.Bridges);
-        Choose(app, "map", LensKind.War);
+        Choose(app, "map", ValueKind.War);
         Assert.Equal(WorkspaceIds.Custom, app.Shell.Workspaces.Current.Id);
 
         Pick(app, WorkspaceIds.Travel);
-        Assert.Equal(LensKind.Intel, app.Panel<MapViewModel>("map").Lens.Value);
+        Assert.Equal(ValueKind.Intel, app.Panel<MapViewModel>("map").Value.Value);
         Pick(app, WorkspaceIds.Custom);
-        Assert.Equal((LensKind.War, SystemMarkers.All), (app.Panel<MapViewModel>("map").Lens.Value, app.Settings.Current.Layers.Markers));
+        Assert.Equal((ValueKind.War, SystemMarkers.All), (app.Panel<MapViewModel>("map").Value.Value, app.Settings.Current.Layers.Markers));
     }
 
     [Fact]
@@ -172,7 +172,7 @@ public sealed class WorkspaceTests
         app.Shell.LayoutLoadRequested += () => loaded++;
 
         page.Layers.Single(layer => layer.Name == Strings.MarkerBlueStars).IsOn = true;
-        page.Maps.Single().Lens = Lenses.Kinds.Single(kind => kind.Value == LensKind.War);
+        page.Maps.Single().Value = ValueCalculator.Kinds.Single(kind => kind.Value == ValueKind.War);
         Assert.Equal(0, loaded);
         page.Panels.Single(panel => panel.Id == "jumps").IsOn = true;
         page.Panels.Single(panel => panel.Id == "kills").IsOn = false;
@@ -181,17 +181,17 @@ public sealed class WorkspaceTests
         Assert.Equal(WorkspaceIds.Hunt, app.Shell.Workspaces.Current.Id);
         Assert.True(page.IsChanged);
         Assert.True(app.Settings.Current.Layers.Markers.HasFlag(SystemMarkers.BlueStars));
-        Assert.Equal(LensKind.War, app.Panel<MapViewModel>("map").Lens.Value);
+        Assert.Equal(ValueKind.War, app.Panel<MapViewModel>("map").Value.Value);
 
         Pick(app, WorkspaceIds.Travel);
         Pick(app, WorkspaceIds.Hunt);
-        Assert.Equal(LensKind.War, app.Panel<MapViewModel>("map").Lens.Value);
+        Assert.Equal(ValueKind.War, app.Panel<MapViewModel>("map").Value.Value);
         Assert.Contains("jumps", app.Settings.Current.Layout!.Panels);
         Assert.DoesNotContain("kills", app.Settings.Current.Layout.Panels);
 
         page.ResetCommand.Execute(null);
         Assert.False(page.IsChanged);
-        Assert.Equal(LensKind.Intel, app.Panel<MapViewModel>("map").Lens.Value);
+        Assert.Equal(ValueKind.Intel, app.Panel<MapViewModel>("map").Value.Value);
         Assert.False(app.Settings.Current.Layers.Markers.HasFlag(SystemMarkers.BlueStars));
         Assert.Contains("kills", app.Settings.Current.Layout!.Panels);
         Assert.Equal(WorkspaceIds.Hunt, app.Shell.Workspaces.Current.Id);
@@ -257,15 +257,15 @@ public sealed class WorkspaceTests
             Assert.Equal(SystemMarkers.IceBelts | SystemMarkers.BlueStars, again.Settings.Current.Layers.Markers);
 
             // A change on screen does not affect it.
-            Choose(again, "map", LensKind.War);
+            Choose(again, "map", ValueKind.War);
             Assert.Equal(WorkspaceIds.Custom, again.Shell.Workspaces.Current.Id);
             Pick(again, id);
-            Assert.Equal(LensKind.Security, again.Panel<MapViewModel>("map").Lens.Value);
+            Assert.Equal(ValueKind.Security, again.Panel<MapViewModel>("map").Value.Value);
 
             var other = Page(again);
             other.DeleteCommand.Execute(null);
             Assert.Equal(WorkspaceIds.Custom, again.Shell.Workspaces.Current.Id);
-            Assert.Equal(LensKind.War, again.Panel<MapViewModel>("map").Lens.Value);
+            Assert.Equal(ValueKind.War, again.Panel<MapViewModel>("map").Value.Value);
             Assert.DoesNotContain(again.Shell.Workspaces.Choices, choice => choice.Id == id);
             Assert.Equal(WorkspaceIds.Custom, other.Selected.Id);
         }
@@ -286,10 +286,10 @@ public sealed class WorkspaceTests
         page.AddMapCommand.Execute(null);
 
         Assert.Equal(["map", "map-2", "map-3"], page.Maps.Select(map => map.Id));
-        Assert.Equal((LensKind.Security, GroundKind.None), (page.Maps[1].Lens.Value, page.Maps[1].Ground.Value));
-        page.Maps[1].Lens = Lenses.Kinds.Single(kind => kind.Value == LensKind.War);
-        Assert.Equal(LensKind.War, app.Panel<MapViewModel>("map-2").Lens.Value);
-        Assert.Equal(LensKind.Intel, app.Panel<MapViewModel>("map").Lens.Value);
+        Assert.Equal((ValueKind.Security, BackgroundKind.None), (page.Maps[1].Value.Value, page.Maps[1].Background.Value));
+        page.Maps[1].Value = ValueCalculator.Kinds.Single(kind => kind.Value == ValueKind.War);
+        Assert.Equal(ValueKind.War, app.Panel<MapViewModel>("map-2").Value.Value);
+        Assert.Equal(ValueKind.Intel, app.Panel<MapViewModel>("map").Value.Value);
         Assert.Equal(WorkspaceIds.Hunt, app.Shell.Workspaces.Current.Id);
 
         Pick(app, WorkspaceIds.Travel);
@@ -301,7 +301,7 @@ public sealed class WorkspaceTests
         page.Maps[1].CloseCommand.Execute(null);
         Assert.Equal(["map", "map-3"], page.Maps.Select(map => map.Id));
         page.AddMapCommand.Execute(null);
-        Assert.Equal(LensKind.Security, page.Maps.Single(map => map.Id == "map-2").Lens.Value);
+        Assert.Equal(ValueKind.Security, page.Maps.Single(map => map.Id == "map-2").Value.Value);
 
         // Custom has nothing saved yet, and only gets a layout of its own once something is moved.
         var fresh = Page(new TestApp());
@@ -314,7 +314,7 @@ public sealed class WorkspaceTests
     {
         var app = new TestApp();
         Pick(app, WorkspaceIds.Travel);
-        Choose(app, "map", LensKind.Ratting);
+        Choose(app, "map", ValueKind.Ratting);
         var page = Page(app);
         Assert.False(page.CanSaveScreen);
         page.Selected = page.Choices.Single(choice => choice.Id == WorkspaceIds.Hunt);
@@ -325,12 +325,12 @@ public sealed class WorkspaceTests
         Assert.False(page.CanSaveScreen);
         Assert.Equal(WorkspaceIds.Hunt, app.Shell.Workspaces.Current.Id);
         Pick(app, WorkspaceIds.Travel);
-        Assert.Equal(LensKind.Intel, app.Panel<MapViewModel>("map").Lens.Value);
+        Assert.Equal(ValueKind.Intel, app.Panel<MapViewModel>("map").Value.Value);
         Pick(app, WorkspaceIds.Hunt);
-        Assert.Equal(LensKind.Ratting, app.Panel<MapViewModel>("map").Lens.Value);
+        Assert.Equal(ValueKind.Ratting, app.Panel<MapViewModel>("map").Value.Value);
         Assert.Contains("route", app.Settings.Current.Layout!.Panels);
         Pick(app, WorkspaceIds.Custom);
-        Assert.Equal(LensKind.Ratting, app.Panel<MapViewModel>("map").Lens.Value);
+        Assert.Equal(ValueKind.Ratting, app.Panel<MapViewModel>("map").Value.Value);
     }
 
     [Fact]
@@ -457,14 +457,14 @@ public sealed class WorkspaceTests
         Start(page.Maps[0], $"{Strings.Frontlines}: {Strings.WarzoneCaldari}");
         Start(page.Maps[1], "Domain");
         Assert.True(map.IsWhole);
-        Assert.Equal((LensKind.War, GroundKind.Occupier), (page.Maps[0].Lens.Value, page.Maps[0].Ground.Value));
-        page.Maps[0].Ground = Lenses.Grounds.Single(ground => ground.Value == GroundKind.Storms);
+        Assert.Equal((ValueKind.War, BackgroundKind.Occupier), (page.Maps[0].Value.Value, page.Maps[0].Background.Value));
+        page.Maps[0].Background = ValueCalculator.Backgrounds.Single(background => background.Value == BackgroundKind.Storms);
         Assert.Contains(page.Places.PanelsIn(["map"]), panel => panel.Name.EndsWith(Strings.WarzoneCaldari, StringComparison.Ordinal));
 
         Pick(app, WorkspaceIds.Travel);
         var second = app.Panel<MapViewModel>("map-2");
         Assert.Equal((true, "Domain", false), (map.IsCaldariWar, second.OnlyRegion.Name, map.IsFollowing));
-        Assert.Equal((LensKind.War, GroundKind.Storms), (map.Lens.Value, map.Ground.Value));
+        Assert.Equal((ValueKind.War, BackgroundKind.Storms), (map.Value.Value, map.Background.Value));
         Assert.Equal(WorkspaceIds.Travel, app.Shell.Workspaces.Current.Id);
 
         // Going elsewhere on screen does not change the workspace, even if something else turns it into Custom.
@@ -478,7 +478,7 @@ public sealed class WorkspaceTests
         var again = new TestApp(app.Settings.Current);
         Pick(again, WorkspaceIds.Hunt);
         var back = again.Panel<MapViewModel>("map");
-        Assert.Equal((true, camera, true, LensKind.Intel), (back.IsWhole, back.Navigator.Camera, back.IsFollowing, back.Lens.Value));
+        Assert.Equal((true, camera, true, ValueKind.Intel), (back.IsWhole, back.Navigator.Camera, back.IsFollowing, back.Value.Value));
         Assert.Null(again.Settings.Current.MapsBefore);
         Pick(again, WorkspaceIds.Travel);
         Assert.True(back.IsCaldariWar);
@@ -501,10 +501,10 @@ public sealed class WorkspaceTests
         Pick(app, WorkspaceIds.FactionWarfare);
         var (one, other) = (app.Panel<MapViewModel>("map"), app.Panel<MapViewModel>("map-2"));
         Assert.Equal((true, true), (one.IsMinmatarWar, other.IsCaldariWar));
-        Assert.Equal((LensKind.War, GroundKind.Occupier), (other.Lens.Value, other.Ground.Value));
+        Assert.Equal((ValueKind.War, BackgroundKind.Occupier), (other.Value.Value, other.Background.Value));
 
         Pick(app, WorkspaceIds.Hunt);
-        Assert.Equal((true, LensKind.Intel), (one.IsWhole, one.Lens.Value));
+        Assert.Equal((true, ValueKind.Intel), (one.IsWhole, one.Value.Value));
     }
 
     [Fact]
@@ -520,12 +520,12 @@ public sealed class WorkspaceTests
         Assert.Equal((false, true, WorkspaceIds.Custom), (bar.CanSave, bar.CanReset, bar.Others.Single().Choice.Id));
 
         // A change is saved back into the workspace it was made in.
-        Choose(app, "map", LensKind.War);
+        Choose(app, "map", ValueKind.War);
         Assert.Equal((WorkspaceIds.Custom, true, "Save changes in “Hunt”"), (app.Shell.Workspaces.Current.Id, bar.CanSave, bar.SaveText));
         bar.SaveCommand.Execute(null);
         Assert.Equal((WorkspaceIds.Hunt, true, false), (app.Shell.Workspaces.Current.Id, app.Shell.Workspaces.IsChanged(WorkspaceIds.Hunt), bar.CanSave));
         bar.ResetCommand.Execute(null);
-        Assert.Equal((LensKind.Intel, false), (app.Panel<MapViewModel>("map").Lens.Value, app.Shell.Workspaces.IsChanged(WorkspaceIds.Hunt)));
+        Assert.Equal((ValueKind.Intel, false), (app.Panel<MapViewModel>("map").Value.Value, app.Shell.Workspaces.IsChanged(WorkspaceIds.Hunt)));
 
         Assert.False(bar.SaveAsCommand.CanExecute(null));
         bar.Name = " Roams ";
@@ -575,7 +575,7 @@ public sealed class WorkspaceTests
 
     private static void Pick(TestApp app, string id) => app.Shell.Workspaces.Current = app.Shell.Workspaces.Choices.Single(choice => choice.Id == id);
 
-    private static void Choose(TestApp app, string map, LensKind lens) => app.Panel<MapViewModel>(map).Lens = Lenses.Kinds.Single(kind => kind.Value == lens);
+    private static void Choose(TestApp app, string map, ValueKind valueKind) => app.Panel<MapViewModel>(map).Value = ValueCalculator.Kinds.Single(kind => kind.Value == valueKind);
 
     private static IEnumerable<string> PanelsOf(SavedArea area) => [.. area.Panels ?? [], .. (area.Areas ?? []).SelectMany(PanelsOf)];
 }

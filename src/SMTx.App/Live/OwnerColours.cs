@@ -46,7 +46,7 @@ internal sealed class OwnerColours(Func<AllianceId, byte[]?> logoOf, Func<Factio
 
     /// <summary>The four empires have fixed colours, the same as in faction warfare.</summary>
     public SKColor Of(FactionId faction) =>
-        LensColours.OfEmpire(faction) ?? Of(faction.Value, () => factionLogoOf(faction) is { } logo ? (logo, true) : null);
+        ValueColours.OfEmpire(faction) ?? Of(faction.Value, () => factionLogoOf(faction) is { } logo ? (logo, true) : null);
 
     /// <param name="find">The logo, and whether it is the owner's own. Null while that is unknown.</param>
     private SKColor Of(long id, Func<(byte[] Logo, bool IsOwn)?> find)
@@ -59,10 +59,10 @@ internal sealed class OwnerColours(Func<AllianceId, byte[]?> logoOf, Func<Factio
 
         if (find() is not { } found)
         {
-            return known is null ? LensColours.OfOwner(id) : new SKColor(known.Colour);
+            return known is null ? ValueColours.OfOwner(id) : new SKColor(known.Colour);
         }
 
-        var colour = found.IsOwn && LogoColours.MainOf(found.Logo) is { } main ? Distinguish(main, id) : LensColours.OfOwner(id);
+        var colour = found.IsOwn && LogoColours.MainOf(found.Logo) is { } main ? Distinguish(main, id) : ValueColours.OfOwner(id);
         _known[id] = new SavedColour((uint)colour, time.GetUtcNow());
         return colour;
     }

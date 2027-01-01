@@ -110,7 +110,7 @@ public sealed class TravelLayerTests : IDisposable
     }
 
     [Fact]
-    public void The_route_is_seen_in_every_lens_and_its_dots_move()
+    public void The_route_is_seen_with_every_value_and_its_dots_move()
     {
         // Close enough to see the gate between the two boxes, whatever the font.
         _navigator.ZoomBy(2, new(View.Width / 2, View.Height / 2));
@@ -122,14 +122,14 @@ public sealed class TravelLayerTests : IDisposable
         Assert.NotEqual(empty, first);
         Assert.Equal(first, Draw(0.2f));
         Assert.NotEqual(first, Draw(0.7f));
-        foreach (var lens in Enum.GetValues<LensKind>())
+        foreach (var valueKind in Enum.GetValues<ValueKind>())
         {
-            _navigator.Lens = new LensView(lens, [], [], []);
+            _navigator.MapValues = new MapValues(valueKind, [], [], []);
             Assert.NotEqual(Draw(0.2f), Draw(0.7f));
         }
 
         _navigator.Travel = TravelMarks.None;
-        _navigator.Lens = LensView.Security;
+        _navigator.MapValues = MapValues.Security;
         Assert.Equal(empty, Draw());
     }
 

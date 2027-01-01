@@ -26,12 +26,12 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
     /// <summary>A standing closer to zero than this does not get a colour.</summary>
     private const double MinStanding = 0.55;
 
-    private readonly Lenses _lenses = new(maps, world, situation);
+    private readonly ValueCalculator _calculator = new(maps, world, situation);
     private Dictionary<RegionId, SystemActivity> _activity = [];
     private ActivitySnapshot? _counted;
 
     /// <summary>The data needed for a subject.</summary>
-    public WorldParts Needs(RegionOverlay overlay) => _lenses.Needs(LookOf(overlay));
+    public WorldParts Needs(RegionOverlay overlay) => _calculator.Needs(LookOf(overlay));
 
     /// <summary>Why the current subject has nothing to show. Null if it does.</summary>
     public string? Problem(RegionOverlay overlay) => overlay == RegionOverlay.Intel ? live.Status.State switch
@@ -40,7 +40,7 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
         SourceState.Unavailable => Strings.LogsUnavailable,
         _ => Reported().Any() ? null : live.Status.State == SourceState.Stale ? Strings.LogsStale : Strings.IntelNothingYet,
     }
-    : _lenses.Problem(LookOf(overlay)) ?? (overlay switch
+    : _calculator.Problem(LookOf(overlay)) ?? (overlay switch
     {
         RegionOverlay.Incursions => world.Incursions!.Incursions.IsEmpty,
         RegionOverlay.Insurgencies => world.Insurgencies!.Insurgencies.IsEmpty,
@@ -78,25 +78,25 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
     /// <param name="standings">From <see cref="Standings"/>.</param>
     public IReadOnlyDictionary<RegionId, RegionReading> Read(RegionOverlay overlay, IReadOnlyDictionary<RegionId, double> standings) => overlay switch
     {
-        RegionOverlay.Standings => standings.ToDictionary(region => region.Key, region => new RegionReading(TextOf(region.Value), null, LensColours.OfStanding(Core.Organisations.Standings.LevelOf(region.Value) - StandingLevel.Neutral))),
+        RegionOverlay.Standings => standings.ToDictionary(region => region.Key, region => new RegionReading(TextOf(region.Value), null, ValueColours.OfStanding(Core.Organisations.Standings.LevelOf(region.Value) - StandingLevel.Neutral))),
         RegionOverlay.Sovereignty => maps.Data.Regions.Where(region => owners.ClaimsIn(region.Id).Count > 0).ToDictionary(region => region.Id, region =>
         {
             var claims = owners.ClaimsIn(region.Id)[0];
             return new RegionReading(WorldText.Owner(claims[0], maps, world), ShareOf(region.Id), world.ColourOf(claims[0]), Mark: MarkOf(claims[0].Alliance));
         }),
-        RegionOverlay.NpcKills => Counts(LensKind.Ratting, activity => activity.NpcKills),
-        RegionOverlay.PlayerKills => Counts(LensKind.Intel, activity => activity.ShipKills + activity.PodKills),
-        RegionOverlay.Jumps => Counts(LensKind.Travel, activity => activity.Jumps),
+        RegionOverlay.NpcKills => Counts(ValueKind.Ratting, activity => activity.NpcKills),
+        RegionOverlay.PlayerKills => Counts(ValueKind.Intel, activity => activity.ShipKills + activity.PodKills),
+        RegionOverlay.Jumps => Counts(ValueKind.Travel, activity => activity.Jumps),
         RegionOverlay.Intel => ReadIntel(),
         RegionOverlay.Incursions => ByRegion((world.Incursions?.Incursions ?? []).OrderByDescending(incursion => incursion.Influence), incursion => incursion.Staging,
-            here => new(string.Join(" · ", here.Select(incursion => WorldText.Of(incursion.State)).Distinct()), WorldText.Percent(here[0].Influence), LensColours.Incursion)),
+            here => new(string.Join(" · ", here.Select(incursion => WorldText.Of(incursion.State)).Distinct()), WorldText.Percent(here[0].Influence), ValueColours.Incursion)),
         RegionOverlay.Insurgencies => ByRegion(
             (world.Insurgencies?.Insurgencies ?? []).SelectMany(insurgency => insurgency.Systems.Select(system => (insurgency.Pirates, Place: system))), place => place.Place.System,
-            here => new(string.Join(" · ", here.Select(place => maps.Name(place.Pirates)).Distinct()), Count(here.Select(place => place.Place.System)), LensColours.Of(LensKind.Insurgency, here.Max(place => place.Place.Corruption) / 100))),
+            here => new(string.Join(" · ", here.Select(place => maps.Name(place.Pirates)).Distinct()), Count(here.Select(place => place.Place.System)), ValueColours.Of(ValueKind.Insurgency, here.Max(place => place.Place.Corruption) / 100))),
         RegionOverlay.Storms => ByRegion(
             (world.Storms?.Effects ?? System.Collections.Frozen.FrozenDictionary<SystemId, System.Collections.Immutable.ImmutableArray<StormEffect>>.Empty).SelectMany(system => system.Value.Select(effect => (System: system.Key, Effect: effect))).OrderBy(place => place.Effect.Jumps),
             place => place.System,
-            here => new(string.Join(" · ", here.Select(place => WorldText.NameOf(place.Effect.Storm.Kind)).Distinct()), Count(here.Select(place => place.System)), LensColours.OfStorm(here[0].Effect.Storm.Kind))),
+            here => new(string.Join(" · ", here.Select(place => WorldText.NameOf(place.Effect.Storm.Kind)).Distinct()), Count(here.Select(place => place.System)), ValueColours.OfStorm(here[0].Effect.Storm.Kind))),
         _ => new Dictionary<RegionId, RegionReading>(),
     };
 
@@ -130,7 +130,7 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
 
         if (standing is { } known)
         {
-            yield return new(Strings.GroundStandings, TextOf(known));
+            yield return new(Strings.BackgroundStandings, TextOf(known));
         }
 
         if (LargestOwner(region, asks: false) is { } owner)
@@ -141,8 +141,8 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
         if (ActivityIn(region) is { } activity)
         {
             yield return new(Strings.PlayerKills, FormatNumber(activity.ShipKills + activity.PodKills));
-            yield return new(Strings.LensRatting, FormatNumber(activity.NpcKills));
-            yield return new(Strings.LensTravel, FormatNumber(activity.Jumps));
+            yield return new(Strings.ValueRatting, FormatNumber(activity.NpcKills));
+            yield return new(Strings.ValueTravel, FormatNumber(activity.Jumps));
         }
 
         if (Reported().Count(system => maps.Data.Find(system.System)?.Region == region) is > 0 and var reported)
@@ -174,15 +174,15 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
     /// <summary>What the maps show for the same subject. It decides which data to request and which problems can occur.</summary>
     private static MapLook LookOf(RegionOverlay overlay) => overlay switch
     {
-        RegionOverlay.Standings => new(LensKind.Standings),
-        RegionOverlay.Sovereignty => new(LensKind.Sovereignty),
-        RegionOverlay.NpcKills => new(LensKind.Ratting),
+        RegionOverlay.Standings => new(ValueKind.Standings),
+        RegionOverlay.Sovereignty => new(ValueKind.Sovereignty),
+        RegionOverlay.NpcKills => new(ValueKind.Ratting),
 
         // The same hourly count contains both.
-        RegionOverlay.PlayerKills or RegionOverlay.Jumps => new(LensKind.Travel),
-        RegionOverlay.Incursions => new(Ground: GroundKind.Incursions),
-        RegionOverlay.Insurgencies => new(LensKind.Insurgency),
-        RegionOverlay.Storms => new(Ground: GroundKind.Storms),
+        RegionOverlay.PlayerKills or RegionOverlay.Jumps => new(ValueKind.Travel),
+        RegionOverlay.Incursions => new(Background: BackgroundKind.Incursions),
+        RegionOverlay.Insurgencies => new(ValueKind.Insurgency),
+        RegionOverlay.Storms => new(Background: BackgroundKind.Storms),
         _ => new(),
     };
 
@@ -196,17 +196,17 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
     private Dictionary<RegionId, RegionReading> ReadIntel()
     {
         var reported = Reported().ToList();
-        return ByRegion(reported, system => system.System, here => new(Strings.Format(Strings.SystemsReported, here.Count), null, LensColours.Of(LensKind.Intel, here.Count / 5.0)));
+        return ByRegion(reported, system => system.System, here => new(Strings.Format(Strings.SystemsReported, here.Count), null, ValueColours.Of(ValueKind.Intel, here.Count / 5.0)));
     }
 
     /// <summary>One number for each region. The higher it is compared with the others, the stronger the colour.
     /// The bar's length is proportional, so twice as long means twice as much.</summary>
-    private Dictionary<RegionId, RegionReading> Counts(LensKind kind, Func<SystemActivity, int> count)
+    private Dictionary<RegionId, RegionReading> Counts(ValueKind kind, Func<SystemActivity, int> count)
     {
         var counts = maps.Data.Regions.Select(region => (region.Id, Activity: ActivityIn(region.Id))).Where(region => region.Activity is not null).ToDictionary(region => region.Id, region => count(region.Activity!.Value));
         int largest = Math.Max(counts.Values.DefaultIfEmpty().Max(), 1);
         double most = Math.Log(largest + 1);
-        return counts.ToDictionary(region => region.Key, region => new RegionReading(FormatNumber(region.Value), null, region.Value > 0 ? LensColours.Of(kind, Math.Log(region.Value + 1) / most) : null, (double)region.Value / largest));
+        return counts.ToDictionary(region => region.Key, region => new RegionReading(FormatNumber(region.Value), null, region.Value > 0 ? ValueColours.Of(kind, Math.Log(region.Value + 1) / most) : null, (double)region.Value / largest));
     }
 
     private Dictionary<RegionId, RegionReading> ByRegion<T>(IEnumerable<T> items, Func<T, SystemId> place, Func<IReadOnlyList<T>, RegionReading> read) =>

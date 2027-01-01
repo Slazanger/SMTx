@@ -32,7 +32,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     private readonly TravelService _travel;
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
-    private readonly Lenses _lenses;
+    private readonly ValueCalculator _calculator;
     private readonly JumpMap _jumps;
     private MapKey? _made;
     private IReadOnlyDictionary<SystemId, int> _near = new Dictionary<SystemId, int>();
@@ -48,7 +48,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     public OverlayViewModel(string key, OverlayService service, MapWorkspace maps, LiveData live, WorldData world, LiveSituation situation, TravelService travel, Navigation navigation, SettingsService settings)
     {
         (_key, _service, _maps, _live, _world, _situation, _travel, _navigation, _settings) = (key, service, maps, live, world, situation, travel, navigation, settings);
-        (_lenses, _jumps) = (new Lenses(maps, world, situation), new JumpMap(maps.Data));
+        (_calculator, _jumps) = (new ValueCalculator(maps, world, situation), new JumpMap(maps.Data));
         live.CharactersChanged += Refresh;
         live.StatusChanged += NotifyAllChanged;
         situation.MarksChanged += ShowMarks;
@@ -69,10 +69,10 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 
     public MapTheme Theme => _maps.Theme;
 
-    public SKColor GroundColour => Theme.Background.WithAlpha((byte)Math.Round(Look.Ground * 255));
+    public SKColor BackgroundColour => Theme.Background.WithAlpha((byte)Math.Round(Look.Background * 255));
 
     /// <summary>The background behind texts, which have to be readable on top of anything.</summary>
-    public SKColor TextGround => Theme.Background.WithAlpha(170);
+    public SKColor TextBackground => Theme.Background.WithAlpha(170);
 
     public SKColor TextColour => Theme.SystemName;
 
@@ -92,9 +92,9 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     /// <summary>Why the overlay shows less than it seems to, because a quiet map must never look the same as a broken one.</summary>
     public string? Warning => _situation.Past is { } past ? Strings.Format(Strings.RewindShows, WorldText.Eve(past), WorldText.Length(_live.Now - past))
         : _live.Status.State != SourceState.Live ? SourcesViewModel.TextOf(_live.Status)
-        : !_world.HasInternet ? Strings.LensNoInternet
-        : _situation.HasKills && _world.StatusOf(WorldSource.Kills).State == SourceState.Unavailable ? Strings.LensKillsMissing
-        : IsHunter ? _lenses.Problem(LookOfHunter with { Ground = GroundKind.None }) : null; // the change is unknown for the first hour, which would cause a warning every day
+        : !_world.HasInternet ? Strings.ValueNoInternet
+        : _situation.HasKills && _world.StatusOf(WorldSource.Kills).State == SourceState.Unavailable ? Strings.ValueKillsMissing
+        : IsHunter ? _calculator.Problem(LookOfHunter with { Background = BackgroundKind.None }) : null; // the change is unknown for the first hour, which would cause a warning every day
 
     public OverlayMode Mode => Saved.Mode;
 
@@ -126,7 +126,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 
     private OverlaySettings Look => _settings.Current.Overlay.Checked;
 
-    private MapLook LookOfHunter => new(Look.NpcKills ? LensKind.Ratting : LensKind.Security, Look.NpcChange ? GroundKind.NpcChange : GroundKind.None);
+    private MapLook LookOfHunter => new(Look.NpcKills ? ValueKind.Ratting : ValueKind.Security, Look.NpcChange ? BackgroundKind.NpcChange : BackgroundKind.None);
 
     private Character? Who => _key.Length == 0 ? _live.ActiveCharacter : _live.Characters.FirstOrDefault(character => character.Name == _key);
 
@@ -241,7 +241,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 
     private void Refresh()
     {
-        var needs = IsHunter ? _lenses.Needs(LookOfHunter) : WorldParts.None;
+        var needs = IsHunter ? _calculator.Needs(LookOfHunter) : WorldParts.None;
         if (_use is null || needs != _used)
         {
             var use = _world.Use(needs);
@@ -255,7 +255,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 
     private void ShowAll()
     {
-        ShowLens();
+        ShowValue();
         ShowMarks();
         ShowRoute();
         NotifyAllChanged();
@@ -334,23 +334,23 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void ShowLens()
+    private void ShowValue()
     {
         if (Navigator is not { } navigator)
         {
             return;
         }
 
-        var before = navigator.Lens;
-        var all = IsHunter ? _lenses.Make(LookOfHunter, LensView.Security)
-            : new LensView(LensKind.Distance, [.. _near.OrderBy(near => near.Key.Value).Select(near => new LensValue(
-                near.Key, near.Value.ToString(CultureInfo.InvariantCulture), LensColours.Of(LensKind.Distance, (double)near.Value / Look.Jumps), _maps.Place(near.Key)))], [], []);
+        var before = navigator.MapValues;
+        var all = IsHunter ? _calculator.Make(LookOfHunter, MapValues.Security)
+            : new MapValues(ValueKind.Distance, [.. _near.OrderBy(near => near.Key.Value).Select(near => new SystemValue(
+                near.Key, near.Value.ToString(CultureInfo.InvariantCulture), ValueColours.Of(ValueKind.Distance, (double)near.Value / Look.Jumps), _maps.Place(near.Key)))], [], []);
 
         // Keep only the values on this map. Otherwise a picture would be made for every value.
-        ImmutableArray<LensValue> values = [.. all.Values.Where(value => navigator.Scene.IndexOf(value.System) >= 0)];
-        ImmutableArray<GroundMark> ground = [.. all.Ground.Where(mark => navigator.Scene.IndexOf(mark.System) >= 0)];
-        var made = new LensView(all.Kind, before.Values.SequenceEqual(values) ? before.Values : values, [], before.Ground.SequenceEqual(ground) ? before.Ground : ground);
-        navigator.Lens = made == before ? before : made;
+        ImmutableArray<SystemValue> values = [.. all.Values.Where(value => navigator.Scene.IndexOf(value.System) >= 0)];
+        ImmutableArray<BackgroundMark> background = [.. all.Background.Where(mark => navigator.Scene.IndexOf(mark.System) >= 0)];
+        var made = new MapValues(all.Kind, before.Values.SequenceEqual(values) ? before.Values : values, [], before.Background.SequenceEqual(background) ? before.Background : background);
+        navigator.MapValues = made == before ? before : made;
     }
 
     private void ShowMarks()
@@ -412,7 +412,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     {
         if ((parts & _used) != 0)
         {
-            ShowLens();
+            ShowValue();
             NotifyAllChanged();
         }
     }

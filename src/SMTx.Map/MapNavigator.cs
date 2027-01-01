@@ -88,7 +88,7 @@ public sealed class MapNavigator
         = TravelMarks.None;
 
     /// <summary>What this map shows about its systems.</summary>
-    public LensView Lens
+    public MapValues MapValues
     {
         get;
         set
@@ -100,7 +100,7 @@ public sealed class MapNavigator
             }
         }
     }
-        = LensView.Security;
+        = MapValues.Security;
 
     /// <summary>Whether the map moves along with a character. This ends when the player looks somewhere else.</summary>
     public bool IsFollowing
@@ -377,7 +377,7 @@ public sealed class MapNavigator
 
     /// <param name="phase">How far the running dots are along their lines, from 0 to 1.</param>
     public MapFrame CreateFrame(MapTheme theme, float pixelScale, float phase = 0) =>
-        new(_geometries, LayoutKind, theme, Camera, pixelScale, Moving, SelectedIndex, HoveredIndex) { Live = Live, Lens = Lens, Travel = Travel, Phase = phase };
+        new(_geometries, LayoutKind, theme, Camera, pixelScale, Moving, SelectedIndex, HoveredIndex) { Live = Live, MapValues = MapValues, Travel = Travel, Phase = phase };
 
     /// <summary>Returns to an earlier view immediately.</summary>
     /// <param name="camera">Null to show everything.</param>

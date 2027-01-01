@@ -120,13 +120,13 @@ public sealed partial class ConflictWar : ConflictPart
     public override ConflictSummary Summarise()
     {
         var war = World.War?.Systems.Values ?? [];
-        return Summarise(Strings.LensWar, Icons.Conflicts, "conflict-war", Militias.Count, None,
+        return Summarise(Strings.ValueWar, Icons.Conflicts, "conflict-war", Militias.Count, None,
             Counts([(Strings.WarFrontline, war.Count(system => system.Position == WarPosition.Frontline)), (Strings.ColumnContested, _contested.Count)]));
     }
 
-    public override MapLook Highlight(MapLook look) => look with { Lens = LensKind.War };
+    public override MapLook Highlight(MapLook look) => look with { Value = ValueKind.War };
 
-    public override MapLook EndHighlight(MapLook look, MapLook before) => look with { Lens = before.Lens };
+    public override MapLook EndHighlight(MapLook look, MapLook before) => look with { Value = before.Value };
 
     private void MakeFactionChoices()
     {

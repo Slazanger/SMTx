@@ -306,11 +306,11 @@ public sealed class RegionsTests
         Assert.True(Math.Abs(now.X - at.X) < 2 && Math.Abs(now.Y - at.Y) < 2, $"{at} became {now}");
 
         // Dragging from a point that is not on a box
-        var ground = Enumerable.Range(0, 400).Select(i => new Point(120 + (i * 2 % 700), 150 + (i / 10 * 10))).First(point => window.InputHitTest(point) == view.FindControl<Panel>("Ground"));
+        var empty = Enumerable.Range(0, 400).Select(i => new Point(120 + (i * 2 % 700), 150 + (i / 10 * 10))).First(point => window.InputHitTest(point) == view.FindControl<Panel>("Backdrop"));
         var offset = scroller.Offset;
-        window.MouseDown(ground, MouseButton.Left);
-        window.MouseMove(ground + new Point(-60, -40));
-        window.MouseUp(ground + new Point(-60, -40), MouseButton.Left);
+        window.MouseDown(empty, MouseButton.Left);
+        window.MouseMove(empty + new Point(-60, -40));
+        window.MouseUp(empty + new Point(-60, -40), MouseButton.Left);
         Assert.Equal(offset + new Vector(60, 40), scroller.Offset);
         Assert.Null(panel.Selected);
 

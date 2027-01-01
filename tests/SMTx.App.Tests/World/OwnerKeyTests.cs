@@ -31,8 +31,8 @@ public sealed class OwnerKeyTests
         var map = Show(app);
 
         Assert.InRange(HueOf(ColourAt(map, FakeNewEden.Claimed)), 115, 125);
-        Assert.Equal(LensColours.OfOwner(99000002), ColourAt(map, FakeNewEden.Next));
-        Assert.Equal(LensColours.OfFaction(new(500001)), ColourAt(map, FakeNewEden.Jita));
+        Assert.Equal(ValueColours.OfOwner(99000002), ColourAt(map, FakeNewEden.Next));
+        Assert.Equal(ValueColours.OfFaction(new(500001)), ColourAt(map, FakeNewEden.Jita));
     }
 
     [Fact]
@@ -40,7 +40,7 @@ public sealed class OwnerKeyTests
     {
         PutLogo(99000001, Green); // there is no default logo to compare it with
         var app = new TestApp(web: _web);
-        Assert.Equal(LensColours.OfOwner(99000001), ColourAt(Show(app), FakeNewEden.Claimed));
+        Assert.Equal(ValueColours.OfOwner(99000001), ColourAt(Show(app), FakeNewEden.Claimed));
     }
 
     [Fact]
@@ -63,11 +63,11 @@ public sealed class OwnerKeyTests
         byte[]? logo = null;
         var colours = new OwnerColours(_ => null, _ => logo, TimeProvider.System);
         FactionId mordu = new(500018), caldari = new(500001);
-        Assert.Equal(LensColours.OfOwner(500018), colours.Of(mordu));
+        Assert.Equal(ValueColours.OfOwner(500018), colours.Of(mordu));
 
         logo = green;
         Assert.InRange(HueOf(colours.Of(mordu)), 115, 125);
-        Assert.Equal(LensColours.OfFaction(caldari), colours.Of(caldari));
+        Assert.Equal(ValueColours.OfFaction(caldari), colours.Of(caldari));
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public sealed class OwnerKeyTests
         app.Maps.PickOwner(null);
         Assert.Equal(3, map.Owners.Items.Count);
 
-        map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.Incursions);
+        map.Background = map.BackgroundChoices.Single(choice => choice.Value == BackgroundKind.Incursions);
         Assert.False(map.Owners.HasItems);
         map.Navigator.ZoomBy(2, new(400, 300));
         Assert.False(map.Owners.HasItems);
@@ -140,25 +140,25 @@ public sealed class OwnerKeyTests
     {
         var app = new TestApp(web: _web);
         var map = Show(app);
-        Assert.Contains(map.Navigator.Lens.Ground, mark => mark.System == FakeNewEden.Jita);
+        Assert.Contains(map.Navigator.MapValues.Background, mark => mark.System == FakeNewEden.Jita);
 
         var options = app.Options<SovereigntyOptionsViewModel>("sovereignty");
         options.HidesNpcOwners = true;
-        Assert.Equal(new[] { FakeNewEden.Claimed, FakeNewEden.Next }.ToHashSet(), map.Navigator.Lens.Ground.Select(mark => mark.System).ToHashSet());
+        Assert.Equal(new[] { FakeNewEden.Claimed, FakeNewEden.Next }.ToHashSet(), map.Navigator.MapValues.Background.Select(mark => mark.System).ToHashSet());
         Assert.Equal(["Example Alliance", "Other Alliance"], map.Owners.Items.Select(item => item.Name).Order(StringComparer.Ordinal));
 
         // The same applies when the systems have the owner's colour.
-        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Owner);
-        Assert.DoesNotContain(map.Navigator.Lens.Values, value => value.System == FakeNewEden.Jita);
+        map.Value = map.ValueChoices.Single(choice => choice.Value == ValueKind.Owner);
+        Assert.DoesNotContain(map.Navigator.MapValues.Values, value => value.System == FakeNewEden.Jita);
 
         // An owner that the player asks for is shown anyway.
         app.Maps.HighlightOwner(500001);
-        Assert.Contains(map.Navigator.Lens.Ground, mark => mark.System == FakeNewEden.Jita);
+        Assert.Contains(map.Navigator.MapValues.Background, mark => mark.System == FakeNewEden.Jita);
         app.Maps.HighlightOwner(null);
-        Assert.DoesNotContain(map.Navigator.Lens.Ground, mark => mark.System == FakeNewEden.Jita);
+        Assert.DoesNotContain(map.Navigator.MapValues.Background, mark => mark.System == FakeNewEden.Jita);
 
         options.HidesNpcOwners = false;
-        Assert.Contains(map.Navigator.Lens.Ground, mark => mark.System == FakeNewEden.Jita);
+        Assert.Contains(map.Navigator.MapValues.Background, mark => mark.System == FakeNewEden.Jita);
     }
 
     [Fact]
@@ -169,16 +169,16 @@ public sealed class OwnerKeyTests
         var app = new TestApp(web: _web);
         var map = Show(app);
         var (example, other) = (ColourAt(map, FakeNewEden.Claimed), ColourAt(map, FakeNewEden.Next));
-        map.Ground = map.GroundChoices[0];
+        map.Background = map.BackgroundChoices[0];
         Assert.False(map.Owners.HasItems);
 
-        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Owner);
+        map.Value = map.ValueChoices.Single(choice => choice.Value == ValueKind.Owner);
         app.Time.Advance(3); // to load the tickers
-        Assert.Empty(map.Navigator.Lens.Ground);
+        Assert.Empty(map.Navigator.MapValues.Background);
         Assert.Equal((example, "EXMPL"), (ValueAt(FakeNewEden.Claimed).Colour, ValueAt(FakeNewEden.Claimed).Extra));
         Assert.NotNull(ValueAt(FakeNewEden.Claimed).Logo);
         Assert.Null(ValueAt(FakeNewEden.Next).Logo); // it has no logo
-        Assert.Equal((LensColours.OfFaction(new(500001)), null), (ValueAt(FakeNewEden.Jita).Colour, ValueAt(FakeNewEden.Jita).Extra));
+        Assert.Equal((ValueColours.OfFaction(new(500001)), null), (ValueAt(FakeNewEden.Jita).Colour, ValueAt(FakeNewEden.Jita).Extra));
         Assert.Equal(["Caldari State [NPC]", "Example Alliance", "Other Alliance"], map.Owners.Items.Select(item => item.Name).Order(StringComparer.Ordinal));
         map.Navigator.ShowRegion(app.Maps.Data[FakeNewEden.Jita].Region, animate: false);
         Assert.Equal(["Caldari State [NPC]"], map.Owners.Items.Select(item => item.Name));
@@ -186,21 +186,21 @@ public sealed class OwnerKeyTests
 
         // A highlighted owner keeps their colour. The background stays as the player set it.
         app.Maps.HighlightOwner(99000001, show: true);
-        Assert.Equal((example, GroundKind.None), (ValueAt(FakeNewEden.Claimed).Colour, map.Ground.Value));
-        Assert.Equal(LensColours.Quiet(other), ValueAt(FakeNewEden.Next).Colour);
+        Assert.Equal((example, BackgroundKind.None), (ValueAt(FakeNewEden.Claimed).Colour, map.Background.Value));
+        Assert.Equal(ValueColours.Quiet(other), ValueAt(FakeNewEden.Next).Colour);
         app.Maps.HighlightOwner(null);
         Assert.Equal(other, ValueAt(FakeNewEden.Next).Colour);
 
         app.Maps.PickOwner(99000002);
-        Assert.Equal(("Only Other Alliance", GroundKind.None), (map.PickedOwner, map.Ground.Value));
-        Assert.All(map.Navigator.Lens.Values, value => Assert.Equal(other, value.Colour));
+        Assert.Equal(("Only Other Alliance", BackgroundKind.None), (map.PickedOwner, map.Background.Value));
+        Assert.All(map.Navigator.MapValues.Values, value => Assert.Equal(other, value.Colour));
         Assert.Equal([99000002L], map.Owners.Items.Select(item => item.Id));
         app.Maps.PickOwner(null);
 
-        map.Lens = map.LensChoices[0];
+        map.Value = map.ValueChoices[0];
         Assert.False(map.Owners.HasItems);
 
-        LensValue ValueAt(SystemId system) => map.Navigator.Lens.Values.Single(value => value.System == system);
+        SystemValue ValueAt(SystemId system) => map.Navigator.MapValues.Values.Single(value => value.System == system);
     }
 
     [AvaloniaFact]
@@ -219,7 +219,7 @@ public sealed class OwnerKeyTests
         var middle = row.TranslatePoint(new(row.Bounds.Width / 2, row.Bounds.Height / 2), window)!.Value;
         Click();
         Assert.Equal((99000001L, true, true), (app.Maps.HighlightedOwner, item.IsHighlighted, row.Classes.Contains("selected")));
-        Assert.Equal([FakeNewEden.Claimed], map.Navigator.Lens.Ground.Where(mark => mark.IsOutlined).Select(mark => mark.System));
+        Assert.Equal([FakeNewEden.Claimed], map.Navigator.MapValues.Background.Where(mark => mark.IsOutlined).Select(mark => mark.System));
 
         // A highlighted owner stays in the key when out of view. Otherwise the highlight could not be turned off.
         int all = map.Owners.InView;
@@ -231,7 +231,7 @@ public sealed class OwnerKeyTests
 
         item.Highlight.Execute(null);
         Assert.Equal((null, false), (app.Maps.HighlightedOwner, item.IsHighlighted));
-        Assert.DoesNotContain(map.Navigator.Lens.Ground, mark => mark.IsOutlined);
+        Assert.DoesNotContain(map.Navigator.MapValues.Background, mark => mark.IsOutlined);
         window.Close();
 
         void Click()
@@ -262,7 +262,7 @@ public sealed class OwnerKeyTests
         Assert.InRange(key.Bounds.Height, 1, open - 1);
         Assert.False(app.Panel<MapViewModel>("map-2").IsKeyOpen);
 
-        map.Ground = map.GroundChoices[0];
+        map.Background = map.BackgroundChoices[0];
         Dispatcher.UIThread.RunJobs();
         Assert.False(key.IsEffectivelyVisible);
         window.Close();
@@ -274,12 +274,12 @@ public sealed class OwnerKeyTests
         map.Navigator.Resize(new(800, 600));
         map.Navigator.ShowAll(animate: false);
         map.Appear(true);
-        map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.Owner);
+        map.Background = map.BackgroundChoices.Single(choice => choice.Value == BackgroundKind.Owner);
         app.Time.Advance(5);
         return map;
     }
 
-    private static SKColor ColourAt(MapViewModel map, SystemId system) => map.Navigator.Lens.Ground.Single(mark => mark.System == system).Colour.WithAlpha(255);
+    private static SKColor ColourAt(MapViewModel map, SystemId system) => map.Navigator.MapValues.Background.Single(mark => mark.System == system).Colour.WithAlpha(255);
 
     private static float HueOf(SKColor colour)
     {

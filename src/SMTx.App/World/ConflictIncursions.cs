@@ -35,9 +35,9 @@ public sealed partial class ConflictIncursions(WorldData world, MapWorkspace map
     public override ConflictSummary Summarise() => Summarise(Strings.TabIncursions, Icons.Incursion, "conflict-incursion", Items.Count, None,
         Counts((World.Incursions?.Incursions ?? []).CountBy(incursion => incursion.State).OrderBy(state => state.Key).Select(state => (WorldText.Of(state.Key), state.Value))));
 
-    public override MapLook Highlight(MapLook look) => look with { Ground = GroundKind.Incursions };
+    public override MapLook Highlight(MapLook look) => look with { Background = BackgroundKind.Incursions };
 
-    public override MapLook EndHighlight(MapLook look, MapLook before) => look with { Ground = before.Ground };
+    public override MapLook EndHighlight(MapLook look, MapLook before) => look with { Background = before.Background };
 
     private IncursionItem Make(Incursion incursion)
     {

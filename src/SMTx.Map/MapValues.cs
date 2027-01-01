@@ -7,7 +7,7 @@ using SMTx.Core.Universe;
 namespace SMTx.Map;
 
 /// <summary>What each system's value is about (decision 0004). Saved with each map, so never rename a member.</summary>
-public enum LensKind
+public enum ValueKind
 {
     Security,
 
@@ -42,8 +42,8 @@ public enum LensKind
     Owner,
 }
 
-/// <summary>What the ground under the systems shows. Only one at a time, in muted colours. Saved with each map, so never rename a member.</summary>
-public enum GroundKind
+/// <summary>What the background under the systems shows. Only one at a time, in muted colours. Saved with each map, so never rename a member.</summary>
+public enum BackgroundKind
 {
     None,
     Owner,
@@ -70,11 +70,11 @@ public readonly record struct TickerMark(string Text, StandingLevel Level);
 /// <param name="Extra">A second value, shown on the card. Null for the constellation's name.</param>
 /// <param name="Ticker">The start of <paramref name="Extra"/>, if it has its own colour.</param>
 /// <param name="Logo">An image file, shown on the card in place of the text. Only for values without text. The same picture must always be the same object.</param>
-public readonly record struct LensValue(SystemId System, string Text, SKColor Colour, string? Extra = null, TickerMark? Ticker = null, byte[]? Logo = null);
+public readonly record struct SystemValue(SystemId System, string Text, SKColor Colour, string? Extra = null, TickerMark? Ticker = null, byte[]? Logo = null);
 
 /// <param name="Colour">Its alpha is the strength.</param>
 /// <param name="IsOutlined">All outlined marks together are surrounded by a bright line.</param>
-public readonly record struct GroundMark(SystemId System, SKColor Colour, bool IsOutlined = false);
+public readonly record struct BackgroundMark(SystemId System, SKColor Colour, bool IsOutlined = false);
 
 /// <param name="Level">The standing towards the alliance named in the text. Neutral for anything else.</param>
 public readonly record struct ConstellationTotal(ConstellationId Constellation, string Text, StandingLevel Level = StandingLevel.Neutral);
@@ -82,34 +82,34 @@ public readonly record struct ConstellationTotal(ConstellationId Constellation, 
 /// <summary>
 /// What one map shows about its systems instead of their security. Immutable. Systems without a value are muted, because zero and normal values are left out.
 /// </summary>
-public sealed record LensView(LensKind Kind, ImmutableArray<LensValue> Values, ImmutableArray<ConstellationTotal> Totals, ImmutableArray<GroundMark> Ground)
+public sealed record MapValues(ValueKind Kind, ImmutableArray<SystemValue> Values, ImmutableArray<ConstellationTotal> Totals, ImmutableArray<BackgroundMark> Background)
 {
-    public static LensView Security { get; } = new(LensKind.Security, [], [], []);
+    public static MapValues Security { get; } = new(ValueKind.Security, [], [], []);
 }
 
 /// <summary>
-/// The colours of lens values. Like the security colours, they are not part of a colour scheme. The number is shown as well, so nobody has to tell colours
+/// The colours of values. Like the security colours, they are not part of a colour scheme. The number is shown as well, so nobody has to tell colours
 /// apart. Only standings and owners have no number.
 /// </summary>
-public static class LensColours
+public static class ValueColours
 {
     public static readonly SKColor Soon = new(0xFFFFA62B), Now = new(0xFFFF4B4B), Campaign = new(0xFFE04BD8), Incursion = new(0xFFE0B040), More = new(0xFF3E9BFF), Fewer = new(0xFFFF8A3D);
 
     /// <param name="level">From 0 to 1.</param>
-    public static SKColor Of(LensKind kind, double level)
+    public static SKColor Of(ValueKind kind, double level)
     {
         float part = (float)Math.Clamp(level, 0, 1);
         return kind switch
         {
-            LensKind.Intel => MapTheme.Mix(new(0xFFE8C547), new(0xFFE03131), part),
-            LensKind.Ratting => MapTheme.Mix(new(0xFF2B6B57), new(0xFF4BE8A0), part),
-            LensKind.Travel => MapTheme.Mix(new(0xFF34588C), new(0xFF8FD0FF), part),
+            ValueKind.Intel => MapTheme.Mix(new(0xFFE8C547), new(0xFFE03131), part),
+            ValueKind.Ratting => MapTheme.Mix(new(0xFF2B6B57), new(0xFF4BE8A0), part),
+            ValueKind.Travel => MapTheme.Mix(new(0xFF34588C), new(0xFF8FD0FF), part),
 
             // As in SMT: green is easy to attack.
-            LensKind.Sovereignty => part < 0.5f ? MapTheme.Mix(new(0xFF3FB05A), new(0xFFE3C93A), part * 2) : MapTheme.Mix(new(0xFFE3C93A), new(0xFFD23B3B), (part * 2) - 1),
-            LensKind.Distance => MapTheme.Mix(new(0xFFE6EDF5), new(0xFF55677D), part),
-            LensKind.Upgrades => MapTheme.Mix(new(0xFF4E7A2E), new(0xFFA6F04A), part),
-            LensKind.Insurgency => MapTheme.Mix(new(0xFF6E5A8A), new(0xFFE05CC0), part),
+            ValueKind.Sovereignty => part < 0.5f ? MapTheme.Mix(new(0xFF3FB05A), new(0xFFE3C93A), part * 2) : MapTheme.Mix(new(0xFFE3C93A), new(0xFFD23B3B), (part * 2) - 1),
+            ValueKind.Distance => MapTheme.Mix(new(0xFFE6EDF5), new(0xFF55677D), part),
+            ValueKind.Upgrades => MapTheme.Mix(new(0xFF4E7A2E), new(0xFFA6F04A), part),
+            ValueKind.Insurgency => MapTheme.Mix(new(0xFF6E5A8A), new(0xFFE05CC0), part),
             _ => new(0xFF7A8A9C),
         };
     }

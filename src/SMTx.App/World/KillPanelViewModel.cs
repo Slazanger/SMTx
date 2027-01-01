@@ -142,7 +142,7 @@ public abstract partial class KillPanelViewModel : PanelViewModel
 
     /// <summary>Null if there are any kills.</summary>
     protected string? WhyNoKills(KillPicture picture) =>
-        !World.HasInternet ? Strings.LensNoInternet
+        !World.HasInternet ? Strings.ValueNoInternet
         : !Settings.Kills ? Strings.KillsOff
         : picture.Kills.IsEmpty ? Strings.KillsNothingYet
         : null;

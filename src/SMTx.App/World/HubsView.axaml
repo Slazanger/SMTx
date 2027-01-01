@@ -17,7 +17,7 @@
       <TextBlock Name="NewsText" Text="{Binding News}" TextWrapping="Wrap" IsVisible="{Binding News, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <TextBlock Name="TitleText" Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
       <StackPanel Spacing="4" IsVisible="{Binding HasSystem}">
-        <TextBox Name="UpgradesBox" Text="{Binding Text}" AcceptsReturn="True" AcceptsTab="True" MinHeight="80" MaxHeight="240" PlaceholderText="{x:Static res:Strings.HubsExample}" AutomationProperties.Name="{x:Static res:Strings.LensUpgrades}" />
+        <TextBox Name="UpgradesBox" Text="{Binding Text}" AcceptsReturn="True" AcceptsTab="True" MinHeight="80" MaxHeight="240" PlaceholderText="{x:Static res:Strings.HubsExample}" AutomationProperties.Name="{x:Static res:Strings.ValueUpgrades}" />
         <Button Name="SaveButton" Content="{x:Static res:Strings.HubsSave}" Command="{Binding SaveCommand}" />
       </StackPanel>
       <world:RowList Name="HubList" Items="{Binding Items}" />

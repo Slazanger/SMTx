@@ -7,8 +7,8 @@
   <ScrollViewer>
     <StackPanel Margin="12" Spacing="10">
       <TextBlock Text="{x:Static res:Strings.OverlayLook}" FontWeight="SemiBold" TextWrapping="Wrap" />
-      <TextBlock Text="{x:Static res:Strings.OverlayGround}" TextWrapping="Wrap" />
-      <Slider Name="GroundSlider" Minimum="{x:Static local:OverlayOptionsViewModel.Faintest}" Maximum="100" Value="{Binding Ground}" SmallChange="5" LargeChange="10" AutomationProperties.Name="{x:Static res:Strings.OverlayGround}" />
+      <TextBlock Text="{x:Static res:Strings.OverlayBackground}" TextWrapping="Wrap" />
+      <Slider Name="BackgroundSlider" Minimum="{x:Static local:OverlayOptionsViewModel.Faintest}" Maximum="100" Value="{Binding Background}" SmallChange="5" LargeChange="10" AutomationProperties.Name="{x:Static res:Strings.OverlayBackground}" />
       <TextBlock Text="{x:Static res:Strings.OverlayStrength}" TextWrapping="Wrap" />
       <Slider Name="StrengthSlider" Minimum="{x:Static local:OverlayOptionsViewModel.Faintest}" Maximum="100" Value="{Binding Strength}" SmallChange="5" LargeChange="10" AutomationProperties.Name="{x:Static res:Strings.OverlayStrength}" />
       <TextBlock Text="{x:Static res:Strings.OverlayJumps}" TextWrapping="Wrap" />

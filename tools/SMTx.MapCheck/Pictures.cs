@@ -11,7 +11,7 @@ internal static class Pictures
 {
     private static readonly SKSize View = new(1280, 800);
 
-    public static int Draw(string[] names, bool live, bool ground = false)
+    public static int Draw(string[] names, bool live, bool background = false)
     {
         var start = Stopwatch.GetTimestamp();
         MapData data;
@@ -25,7 +25,7 @@ internal static class Pictures
         var navigator = new MapNavigator(new MapGeometrySet(new MapScene(data), new MapText(NameLanguage.English, 1), new MapOptions()));
         navigator.Live = live ? LiveSample.Around(data, LiveSample.Jita, 30) : LiveMarks.None;
         navigator.Travel = live ? LiveSample.Travel(data, LiveSample.Jita, 12) : TravelMarks.None;
-        navigator.Lens = live ? LiveSample.Lens(data, LensKind.Sovereignty) : ground ? LensView.Security with { Ground = LiveSample.Lens(data, LensKind.Security).Ground } : LensView.Security;
+        navigator.MapValues = live ? LiveSample.ValuesOf(data, ValueKind.Sovereignty) : background ? MapValues.Security with { Background = LiveSample.ValuesOf(data, ValueKind.Security).Background } : MapValues.Security;
         Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"Reading the map: {read:0} ms. Placing every mark in both layouts: {Stopwatch.GetElapsedTime(start).TotalMilliseconds:0} ms."));
 
@@ -43,14 +43,14 @@ internal static class Pictures
                 navigator.ShowRegion(region.Id, animate: false);
                 navigator.Live = live ? LiveSample.Around(data, data.Systems.First(system => system.Region == region.Id).Id, 12) : LiveMarks.None;
                 navigator.Travel = live ? LiveSample.Travel(data, data.Systems.First(system => system.Region == region.Id).Id, 12) : TravelMarks.None;
-                if (ground)
+                if (background)
                 {
                     // Once with background colours below it and once without.
                     navigator.Live = LiveMarks.None with { Danger = LiveSample.Around(data, data.Systems.First(system => system.Region == region.Id).Id, 0).Danger };
-                    var lens = navigator.Lens;
-                    navigator.Lens = LensView.Security;
+                    var mapValues = navigator.MapValues;
+                    navigator.MapValues = MapValues.Security;
                     Save(navigator, renderer, folder, $"{kind}-{region.Name.English}-danger");
-                    navigator.Lens = lens;
+                    navigator.MapValues = mapValues;
                 }
 
                 Save(navigator, renderer, folder, $"{kind}-{region.Name.English}");
@@ -123,12 +123,12 @@ internal static class Pictures
         {
             var system = data.Systems.First(system => system.Name.English == name);
             var near = jumps.Within(system.Id, 5);
-            var values = near.Select(other => new LensValue(other.Key, $"{other.Value}", LensColours.Of(LensKind.Distance, other.Value / 5.0), data[other.Key].Security.ToShortText())).ToArray();
-            foreach (var (what, make, lens) in new (string, Func<MapData>, LensView)[]
+            var values = near.Select(other => new SystemValue(other.Key, $"{other.Value}", ValueColours.Of(ValueKind.Distance, other.Value / 5.0), data[other.Key].Security.ToShortText())).ToArray();
+            foreach (var (what, make, mapValues) in new (string, Func<MapData>, MapValues)[]
             {
-                ("region", () => MapExtract.OfRegion(data, system.Region), LiveSample.Lens(data, LensKind.Ratting)),
-                ("near", () => MapExtract.Of(data, near.Keys.ToHashSet()), LiveSample.Lens(data, LensKind.Ratting)),
-                ("rows", () => MapExtract.InRows(data, near, 1), new LensView(LensKind.Distance, [.. values], [], [])),
+                ("region", () => MapExtract.OfRegion(data, system.Region), LiveSample.ValuesOf(data, ValueKind.Ratting)),
+                ("near", () => MapExtract.Of(data, near.Keys.ToHashSet()), LiveSample.ValuesOf(data, ValueKind.Ratting)),
+                ("rows", () => MapExtract.InRows(data, near, 1), new MapValues(ValueKind.Distance, [.. values], [], [])),
             })
             {
                 var start = Stopwatch.GetTimestamp();
@@ -137,7 +137,7 @@ internal static class Pictures
                 navigator.Resize(new SKSize(600, 560));
                 navigator.Live = LiveSample.Around(data, system.Id, 12);
                 navigator.Travel = LiveSample.Travel(data, system.Id, 12) with { Reach = [], Origins = [], Jumps = [] };
-                navigator.Lens = lens;
+                navigator.MapValues = mapValues;
                 if (what == "region")
                 {
                     navigator.ShowRegion(system.Region, animate: false);

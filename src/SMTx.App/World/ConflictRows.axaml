@@ -79,7 +79,7 @@
             <StackPanel Spacing="3">
               <DockPanel HorizontalSpacing="8">
                 <TextBlock DockPanel.Dock="Right" Classes="small" FontWeight="SemiBold" Text="{Binding Corruption.Text}" />
-                <TextBlock Classes="secondary small" Text="{x:Static res:Strings.LensInsurgency}" TextTrimming="CharacterEllipsis" />
+                <TextBlock Classes="secondary small" Text="{x:Static res:Strings.ValueInsurgency}" TextTrimming="CharacterEllipsis" />
               </DockPanel>
               <ProgressBar Classes="share" world:ConflictLook.Class="conflict-insurgency" VerticalAlignment="Center" Maximum="1" Value="{Binding Corruption.Part, Mode=OneWay}" AutomationProperties.Name="{Binding Corruption.Text}" IsVisible="{Binding Corruption.HasGoal}" />
             </StackPanel>

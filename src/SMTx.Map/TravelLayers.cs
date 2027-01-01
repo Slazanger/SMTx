@@ -88,7 +88,7 @@ internal sealed class RouteLayer : MapLayer
         }
     }
 
-    public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _lines?.Draw(canvas, plain);
+    public override void DrawBackground(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _lines?.Draw(canvas, plain);
 
     public override void DrawMotion(SKCanvas canvas, MapFrame frame)
     {
@@ -172,7 +172,7 @@ internal sealed class BridgeLayer : MapLayer
         return ([.. lines], [.. running], [.. signs]);
     }
 
-    public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _lines?.Draw(canvas, plain);
+    public override void DrawBackground(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _lines?.Draw(canvas, plain);
 
     public override void DrawMotion(SKCanvas canvas, MapFrame frame)
     {
@@ -275,7 +275,7 @@ internal sealed class ReachLayer : MapLayer
         }
     }
 
-    public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain)
+    public override void DrawBackground(SKCanvas canvas, SKPaint atlas, SKPaint plain)
     {
         _lines?.Draw(canvas, plain);
         _frames?.Draw(canvas, atlas);

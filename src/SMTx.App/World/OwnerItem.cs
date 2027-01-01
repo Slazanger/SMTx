@@ -65,12 +65,12 @@ public sealed partial class OwnerItem(OwnerFacts facts, SystemId system) : Obser
     /// <summary>Whether there is a colour for the standing, as on the map. An owner who is not a contact has none there either.</summary>
     public bool HasStandingColour => Facts is { Standing: not null, Level: not null };
 
-    public SKColor StandingColour => HasStandingColour ? LensColours.OfStanding(Facts.Level!.Value - StandingLevel.Neutral) : SKColors.Transparent;
+    public SKColor StandingColour => HasStandingColour ? ValueColours.OfStanding(Facts.Level!.Value - StandingLevel.Neutral) : SKColors.Transparent;
 
     public static string NameOf(string? ticker, string name) => ticker is null ? name : $"[{ticker}] {name}";
 
     public bool HasOpen => Open is not null;
 
     /// <summary>Everything as text.</summary>
-    public string Summary => string.Join('\n', new[] { Name, $"{Systems} ({Percent})", Standing is { } standing ? $"{Strings.GroundStandings}: {standing}" : null, Facts.Others }.OfType<string>());
+    public string Summary => string.Join('\n', new[] { Name, $"{Systems} ({Percent})", Standing is { } standing ? $"{Strings.BackgroundStandings}: {standing}" : null, Facts.Others }.OfType<string>());
 }

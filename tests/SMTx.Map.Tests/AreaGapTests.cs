@@ -60,21 +60,21 @@ public sealed class AreaGapTests
         int[] around = [.. gap.Sides.Select(side => side.System).Distinct()];
         var pieces = gap.Pieces.ToHashSet();
 
-        var (areas, edges) = GroundLayer.Filled(_geometry, Ground(around, _ => Colour));
+        var (areas, edges) = BackgroundLayer.Filled(_geometry, Background(around, _ => Colour));
         Assert.Equal(gap.Pieces.Length, areas.Count(area => pieces.Contains(area.Corners) && area.Colour == Colour));
         Assert.Empty(LinesIn(edges));
-        Assert.Empty(LinesIn(GroundLayer.Outline(_geometry, MapTheme.Dark, Ground(around, _ => Colour, true))));
+        Assert.Empty(LinesIn(BackgroundLayer.Outline(_geometry, MapTheme.Dark, Background(around, _ => Colour, true))));
 
         // With another owner on one side, or none, the gap stays blank.
-        foreach (var other in new[] { Ground(around, i => i == around[0] ? SKColors.Red : Colour), Ground(around[1..], _ => Colour) })
+        foreach (var other in new[] { Background(around, i => i == around[0] ? SKColors.Red : Colour), Background(around[1..], _ => Colour) })
         {
-            (areas, edges) = GroundLayer.Filled(_geometry, other);
+            (areas, edges) = BackgroundLayer.Filled(_geometry, other);
             Assert.DoesNotContain(areas, area => pieces.Contains(area.Corners));
             Assert.NotEmpty(LinesIn(edges));
         }
 
-        LensView Ground(int[] systems, Func<int, SKColor> colour, bool outlined = false) =>
-            LensView.Security with { Ground = [.. systems.Select(i => new GroundMark(Shared.Scene.Systems[i].Id, colour(i), outlined))] };
+        MapValues Background(int[] systems, Func<int, SKColor> colour, bool outlined = false) =>
+            MapValues.Security with { Background = [.. systems.Select(i => new BackgroundMark(Shared.Scene.Systems[i].Id, colour(i), outlined))] };
 
         IEnumerable<Line> LinesIn(Line[] lines)
         {

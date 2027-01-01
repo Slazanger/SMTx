@@ -126,9 +126,9 @@ public sealed partial class ConflictStorms : ConflictPart
     public override ConflictSummary Summarise() => Summarise(Strings.Storms, Icons.Storm, "conflict-storm", _all.Count, _all.Count > 0 ? null : Missing,
         Counts(_all.CountBy(storm => storm.Storm.Kind).OrderBy(kind => kind.Key).Select(kind => (WorldText.NameOf(kind.Key), kind.Value))));
 
-    public override MapLook Highlight(MapLook look) => look with { Ground = GroundKind.Storms };
+    public override MapLook Highlight(MapLook look) => look with { Background = BackgroundKind.Storms };
 
-    public override MapLook EndHighlight(MapLook look, MapLook before) => look with { Ground = before.Ground };
+    public override MapLook EndHighlight(MapLook look, MapLook before) => look with { Background = before.Background };
 
     [RelayCommand]
     private void ClearFilters()

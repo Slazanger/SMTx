@@ -52,8 +52,8 @@ public sealed record MapTheme
         Hover = new(0xFF5C6B7C),
     };
 
-    // As if the ground were painted this many times.
-    private const float DarkGround = 1.8f;
+    // As if the background of a system were painted this many times.
+    private const float DarkBackgroundRepeats = 1.8f;
 
     public SKColor Background { get; init; } = new(0xFF14181E);
 
@@ -119,8 +119,8 @@ public sealed record MapTheme
     /// <summary>The colour of a system body that represents a value. The value and the meaning of its colour stay the same.</summary>
     public SKColor Body(SKColor colour) => NodeBrightness >= 1 ? colour : Mix(Background, colour, NodeBrightness).WithAlpha(colour.Alpha);
 
-    /// <summary>The colour of the ground under a system. A dark background swallows much of a translucent colour, so the colour is stronger there.</summary>
-    public SKColor Ground(SKColor colour) => IsDark ? colour.WithAlpha((byte)MathF.Round(255 * (1 - MathF.Pow(1 - (colour.Alpha / 255f), DarkGround)))) : colour;
+    /// <summary>The colour of the background under a system. A dark map swallows much of a translucent colour, so the colour is stronger there.</summary>
+    public SKColor SystemBackground(SKColor colour) => IsDark ? colour.WithAlpha((byte)MathF.Round(255 * (1 - MathF.Pow(1 - (colour.Alpha / 255f), DarkBackgroundRepeats)))) : colour;
 
     /// <summary>The same colours with fainter systems and gates. Routes, bridges and whatever the player points at are unchanged.</summary>
     public MapTheme WithBrightness(float nodes, float connections) => connections >= 1 && nodes >= 1 ? this : this with

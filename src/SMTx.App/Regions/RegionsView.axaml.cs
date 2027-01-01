@@ -55,13 +55,13 @@ public sealed partial class RegionsView : EventPanelView
         Boxes.AddHandler(PointerPressedEvent, OnBoxPressed, RoutingStrategies.Tunnel);
         Boxes.AddHandler(KeyDownEvent, OnBoxKey, RoutingStrategies.Tunnel);
         Boxes.AddHandler(ContextRequestedEvent, OnMenu, RoutingStrategies.Tunnel);
-        Ground.PointerPressed += OnGroundPressed;
-        Ground.PointerMoved += OnGroundMoved;
-        Ground.PointerReleased += (_, _) => EndDrag();
-        Ground.PointerCaptureLost += (_, _) => EndDrag();
-        Ground.GestureRecognizers.Add(new PinchGestureRecognizer());
-        Ground.AddHandler(PinchEvent, OnPinch);
-        Ground.AddHandler(PinchEndedEvent, (_, _) => _pinchedFrom = 0);
+        Backdrop.PointerPressed += OnBackdropPressed;
+        Backdrop.PointerMoved += OnBackdropMoved;
+        Backdrop.PointerReleased += (_, _) => EndDrag();
+        Backdrop.PointerCaptureLost += (_, _) => EndDrag();
+        Backdrop.GestureRecognizers.Add(new PinchGestureRecognizer());
+        Backdrop.AddHandler(PinchEvent, OnPinch);
+        Backdrop.AddHandler(PinchEndedEvent, (_, _) => _pinchedFrom = 0);
         Splitter.DragCompleted += (_, _) => KeepWidth();
     }
 
@@ -340,22 +340,22 @@ public sealed partial class RegionsView : EventPanelView
             _pinchedFrom = _scale;
         }
 
-        Zoom(_pinchedFrom * e.Scale, Ground.TranslatePoint(e.ScaleOrigin, Scroller) ?? default);
+        Zoom(_pinchedFrom * e.Scale, Backdrop.TranslatePoint(e.ScaleOrigin, Scroller) ?? default);
         e.Handled = true;
     }
 
     // Touch scrolling is built in. Dragging with a mouse has to be handled here.
-    private void OnGroundPressed(object? sender, PointerPressedEventArgs e)
+    private void OnBackdropPressed(object? sender, PointerPressedEventArgs e)
     {
         if (e.Pointer.Type != PointerType.Touch && (e.Properties.IsLeftButtonPressed || e.Properties.IsMiddleButtonPressed))
         {
             _drag = (e.GetPosition(Scroller), Scroller.Offset);
-            e.Pointer.Capture(Ground);
-            Ground.Cursor = new Cursor(StandardCursorType.SizeAll);
+            e.Pointer.Capture(Backdrop);
+            Backdrop.Cursor = new Cursor(StandardCursorType.SizeAll);
         }
     }
 
-    private void OnGroundMoved(object? sender, PointerEventArgs e)
+    private void OnBackdropMoved(object? sender, PointerEventArgs e)
     {
         if (_drag is { } drag)
         {
@@ -368,7 +368,7 @@ public sealed partial class RegionsView : EventPanelView
     private void EndDrag()
     {
         _drag = null;
-        Ground.Cursor = null;
+        Backdrop.Cursor = null;
     }
 
     private void OnBoxPressed(object? sender, PointerPressedEventArgs e)

@@ -32,7 +32,7 @@ public sealed class SystemFacts(MapWorkspace maps, WorldData world, LiveSituatio
     private (SystemId System, MapOptions Options, IReadOnlyList<Neighbour> List)? _neighbours;
 
     /// <summary>The system's owner. Null while none is known.</summary>
-    public string? Owner => WorldText.Owner(Claim, Maps, world) is { } owner ? $"{Strings.GroundOwner}: {owner}" : null;
+    public string? Owner => WorldText.Owner(Claim, Maps, world) is { } owner ? $"{Strings.BackgroundOwner}: {owner}" : null;
 
     public NameMark? OwnerMark => NameMark.Of(situation, Claim?.Alliance, world.NameOf(Claim?.Alliance));
 
@@ -90,7 +90,7 @@ public sealed class SystemFacts(MapWorkspace maps, WorldData world, LiveSituatio
         yield return new(Strings.Security, Strings.Format(Strings.SecurityValue, system.Security.ToShortText(), system.Security.ToExactText(), WorldText.Of(system.Security.Class)));
         yield return new(Strings.Constellation, Text(Maps.Data[system.Constellation].Name));
         yield return new(Strings.Region, Text(Maps.Data[system.Region].Name));
-        yield return new(Strings.GroundOwner, OwnerText()) { Mark = OwnerMark };
+        yield return new(Strings.BackgroundOwner, OwnerText()) { Mark = OwnerMark };
         yield return new(Strings.Faction, Maps.Data[system.Region].Faction is { } faction ? Text(faction) : Strings.FactionNone);
         yield return new(Strings.Radius, Strings.Format(Strings.RadiusValue, system.RadiusAu));
     }

@@ -4,8 +4,8 @@ using SMTx.Core.Intel;
 namespace SMTx.Map;
 
 /// <summary>
-/// The danger zone. In the schematic layout it has an outline, which also shows up on a ground of any colour, and thin lines along gates that connect its
-/// separate parts. Elsewhere, and over a game, it is the ground under its systems and the gates between them. Muted, because a report inside it matters more.
+/// The danger zone. In the schematic layout it has an outline, which also shows up on a background of any colour, and thin lines along gates that connect its
+/// separate parts. Elsewhere, and over a game, it is the background under its systems and the gates between them. Muted, because a report inside it matters more.
 /// </summary>
 internal sealed class DangerLayer : MapLayer
 {
@@ -64,12 +64,12 @@ internal sealed class DangerLayer : MapLayer
             var box = body.Box;
             float reach = body.From > 0 ? Reach : ReachOfDot;
             box.Inflate(reach, reach);
-            return new Sprite(geometry.Layout.Points[i], box, atlas.Shape(SpriteAtlas.Shapes.Ground), colour, body.From, body.Until);
+            return new Sprite(geometry.Layout.Points[i], box, atlas.Shape(SpriteAtlas.Shapes.Background), colour, body.From, body.Until);
         }));
         return ([.. gates], [.. places]);
     }
 
-    public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain)
+    public override void DrawBackground(SKCanvas canvas, SKPaint atlas, SKPaint plain)
     {
         _areas?.Draw(canvas, plain, _scale);
         _outline?.Draw(canvas, plain);
@@ -171,7 +171,7 @@ internal sealed class IntelLayer : MapLayer
     /// <summary>The number of hostiles, "!" if nobody gave one, or "?" if the system itself is in doubt.</summary>
     public static string TextOf(HostileMark mark) => mark.IsGuess ? "?" : mark.Count is { } count ? count > MapGeometry.LargestCount ? $"{MapGeometry.LargestCount}+" : $"{count}" : "!";
 
-    public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _glows?.Draw(canvas, atlas);
+    public override void DrawBackground(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _glows?.Draw(canvas, atlas);
 
     public override void Draw(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _badges?.Draw(canvas, atlas);
 

@@ -33,7 +33,7 @@ internal static class Speed
     private static bool s_live, s_overlays;
 
     /// <param name="live">Adds 60 reports and as many kills, characters and a danger zone, a route and jump bridges, some of which change four times a second, and
-    /// every value of a lens, which change every second.</param>
+    /// every value on the map, which change every second.</param>
     /// <param name="overlays">Adds a region and the systems near Jita in separate windows, which show the same intel.</param>
     public static int Run(bool live, bool overlays = false)
     {
@@ -67,7 +67,7 @@ internal static class Speed
     private sealed class SpeedApp : Application
     {
         private LiveMarks[] _marks = [];
-        private LensView[] _lenses = [];
+        private MapValues[] _mapValues = [];
         private MapNavigator[] _overlays = [];
 
         public override void Initialize() => Styles.Add(new FluentTheme());
@@ -83,7 +83,7 @@ internal static class Speed
             if (s_live)
             {
                 var marks = LiveSample.Around(data, LiveSample.Jita, 60);
-                _lenses = [LiveSample.Lens(data, LensKind.Sovereignty), LiveSample.Lens(data, LensKind.Sovereignty, 1)];
+                _mapValues = [LiveSample.ValuesOf(data, ValueKind.Sovereignty), LiveSample.ValuesOf(data, ValueKind.Sovereignty, 1)];
                 _marks = [marks, marks with { Hostiles = [.. marks.Hostiles.Skip(1)] }];
             }
 
@@ -176,7 +176,7 @@ internal static class Speed
                 if (_marks.Length > 0)
                 {
                     navigator.Live = _marks[(int)(time * 4) % 2];
-                    navigator.Lens = _lenses[(int)time % 2];
+                    navigator.MapValues = _mapValues[(int)time % 2];
                     foreach (var overlay in _overlays)
                     {
                         overlay.Live = navigator.Live;

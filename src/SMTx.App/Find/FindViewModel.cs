@@ -13,7 +13,7 @@ public sealed record AppCommand(string Name, Action Run);
 public sealed record FindResult(string Name, string Detail, string Icon, Action Run);
 
 /// <summary>One box for finding a system, constellation or region, or for running a command.</summary>
-/// <param name="commands">The commands currently available. They change with the selected system and the player's own lenses.</param>
+/// <param name="commands">The commands currently available. They change with the selected system and the player's own views.</param>
 public sealed partial class FindViewModel(MapWorkspace maps, Navigation navigation, Func<IEnumerable<AppCommand>> commands) : ObservableObject
 {
     private const int MaxResults = 30;

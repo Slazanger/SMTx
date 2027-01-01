@@ -133,9 +133,9 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             .. PanelMenu.Select(panel => new AppCommand(panel.Name, () => panel.Show.Execute(null))),
             .. Options.Tabs.Select(tab => new AppCommand($"{Strings.Options}: {tab.Name}", () => navigation.ShowOptions(tab.Id))),
             new(Strings.ManageCharacters, OpenCharacters),
-            .. World.Lenses.Kinds.Select(kind => new AppCommand(Strings.Format(Strings.ShowLens, kind.Name), () => SwitchLens(kind.Value))),
-            .. (settings.Current.Lenses ?? []).Select(lens => new AppCommand(Strings.Format(Strings.ShowLens, lens.Name), () => SwitchOwnLens(lens))),
-            .. World.Lenses.Grounds.Select(ground => new AppCommand(Strings.Format(Strings.ShowGround, ground.Name), () => SwitchGround(ground.Value))),
+            .. World.ValueCalculator.Kinds.Select(kind => new AppCommand(Strings.Format(Strings.ShowValue, kind.Name), () => SwitchValue(kind.Value))),
+            .. (settings.Current.Views ?? []).Select(view => new AppCommand(Strings.Format(Strings.ShowValue, view.Name), () => SwitchView(view))),
+            .. World.ValueCalculator.Backgrounds.Select(background => new AppCommand(Strings.Format(Strings.ShowBackground, background.Name), () => SwitchBackground(background.Value))),
             .. navigation.Selected is null ? Array.Empty<AppCommand>() :
             [
                 new($"{actions.DestinationText}: {actions.Name}", () => actions.SetDestinationCommand.Execute(null)),
@@ -161,27 +161,27 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             overlays.Refused += OnRefused;
         }
 
-        void SwitchLens(LensKind kind)
+        void SwitchValue(ValueKind kind)
         {
             if (Panels.Find(maps.Active)?.Content is MapViewModel map)
             {
-                map.Lens = map.LensChoices.First(choice => choice.Value == kind);
+                map.Value = map.ValueChoices.First(choice => choice.Value == kind);
             }
         }
 
-        void SwitchGround(GroundKind kind)
+        void SwitchBackground(BackgroundKind kind)
         {
             if (Panels.Find(maps.Active)?.Content is MapViewModel map)
             {
-                map.Ground = map.GroundChoices.First(choice => choice.Value == kind);
+                map.Background = map.BackgroundChoices.First(choice => choice.Value == kind);
             }
         }
 
-        void SwitchOwnLens(SavedLens lens)
+        void SwitchView(SavedView view)
         {
             if (Panels.Find(maps.Active)?.Content is MapViewModel map)
             {
-                map.Show(lens);
+                map.Show(view);
             }
         }
 

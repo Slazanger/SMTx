@@ -58,12 +58,12 @@ internal static class LiveSample
 
     /// <summary>A value, an extra text and a background for every system, which is more than any real value has.</summary>
     /// <param name="turn">A different number gives different values.</param>
-    public static LensView Lens(MapData data, LensKind kind, int turn = 0) => new(
+    public static MapValues ValuesOf(MapData data, ValueKind kind, int turn = 0) => new(
         kind,
         [
-            .. data.Systems.Where(system => system.Id.Value % 7 != 0).Select(system => (system.Id, Number: ((system.Id.Value * 31) + turn) % 60)).Select(system => new LensValue(
-                system.Id, kind == LensKind.Sovereignty ? $"{1 + (system.Number / 10)}.{system.Number % 10}" : $"{system.Number * system.Number / 7}", LensColours.Of(kind, system.Number / 60.0), $"EXMPL · {system.Number % 24:00}:{system.Number:00}")),
+            .. data.Systems.Where(system => system.Id.Value % 7 != 0).Select(system => (system.Id, Number: ((system.Id.Value * 31) + turn) % 60)).Select(system => new SystemValue(
+                system.Id, kind == ValueKind.Sovereignty ? $"{1 + (system.Number / 10)}.{system.Number % 10}" : $"{system.Number * system.Number / 7}", ValueColours.Of(kind, system.Number / 60.0), $"EXMPL · {system.Number % 24:00}:{system.Number:00}")),
         ],
         [.. data.Constellations.Select(constellation => new ConstellationTotal(constellation.Id, $"{constellation.Id.Value % 900}"))],
-        [.. data.Systems.Select(system => new GroundMark(system.Id, LensColours.OfOwner(system.Constellation.Value / 3).WithAlpha(55)))]);
+        [.. data.Systems.Select(system => new BackgroundMark(system.Id, ValueColours.OfOwner(system.Constellation.Value / 3).WithAlpha(55)))]);
 }

@@ -10,7 +10,7 @@
   </Border>
   <ScrollViewer>
     <StackPanel Margin="12,10" Spacing="8" MaxWidth="600" HorizontalAlignment="Left">
-      <TextBlock Text="{x:Static res:Strings.LensNoInternet}" TextWrapping="Wrap" IsVisible="{Binding !HasInternet}" />
+      <TextBlock Text="{x:Static res:Strings.ValueNoInternet}" TextWrapping="Wrap" IsVisible="{Binding !HasInternet}" />
       <StackPanel Spacing="8" IsVisible="{Binding HasInternet}">
         <TextBlock Text="{x:Static res:Strings.SignInAbout}" TextWrapping="Wrap" Classes="secondary" />
         <CheckBox IsChecked="{Binding Contacts}"><TextBlock Text="{x:Static res:Strings.SignInContacts}" TextWrapping="Wrap" /></CheckBox>

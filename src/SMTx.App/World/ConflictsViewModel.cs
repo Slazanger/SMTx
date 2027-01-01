@@ -40,7 +40,7 @@ public sealed partial class ConflictsViewModel : PanelViewModel
         Tabs =
         [
             new(ConflictTab.Overview, Strings.TabOverview), new(ConflictTab.Incursions, Strings.TabIncursions), new(ConflictTab.Insurgencies, Strings.TabInsurgencies),
-            new(ConflictTab.Storms, Strings.TabStorms), new(ConflictTab.War, Strings.LensWar),
+            new(ConflictTab.Storms, Strings.TabStorms), new(ConflictTab.War, Strings.ValueWar),
         ];
         world.Changed += Refresh;
         live.CharactersChanged += OnCharactersChanged;

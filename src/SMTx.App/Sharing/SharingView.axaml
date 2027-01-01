@@ -29,7 +29,7 @@
 
       <TextBlock Text="{x:Static res:Strings.SharingGive}" FontWeight="SemiBold" TextWrapping="Wrap" />
       <TextBlock Text="{x:Static res:Strings.SharingHint}" TextWrapping="Wrap" Opacity="0.7" />
-      <CheckBox IsChecked="{Binding Lenses}"><TextBlock Text="{x:Static res:Strings.OwnLenses}" TextWrapping="Wrap" /></CheckBox>
+      <CheckBox IsChecked="{Binding Views}"><TextBlock Text="{x:Static res:Strings.OwnViews}" TextWrapping="Wrap" /></CheckBox>
       <CheckBox IsChecked="{Binding Rules}"><TextBlock Text="{x:Static res:Strings.SharingRules}" TextWrapping="Wrap" /></CheckBox>
       <CheckBox IsChecked="{Binding Channels}"><TextBlock Text="{x:Static res:Strings.SharingChannels}" TextWrapping="Wrap" /></CheckBox>
       <CheckBox IsChecked="{Binding Bookmarks}"><TextBlock Text="{x:Static res:Strings.SharingBookmarks}" TextWrapping="Wrap" /></CheckBox>

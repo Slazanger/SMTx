@@ -56,5 +56,5 @@ public sealed class SovereigntyOptionsViewModel : PanelViewModel
         }
     }
 
-    public string PlayerSovHint { get; } = Strings.Format(Strings.OnlyPlayerSovHint, Strings.GroundOwner);
+    public string PlayerSovHint { get; } = Strings.Format(Strings.OnlyPlayerSovHint, Strings.BackgroundOwner);
 }

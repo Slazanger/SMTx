@@ -4,7 +4,7 @@ using SMTx.Core.Organisations;
 
 namespace SMTx.Map.Tests;
 
-public sealed class LensLayerTests : IDisposable
+public sealed class ValueLayerTests : IDisposable
 {
     private static readonly SystemId Jita = new(30000142), Perimeter = new(30000144);
     private static readonly SKSize View = new(640, 480);
@@ -15,11 +15,11 @@ public sealed class LensLayerTests : IDisposable
     public void Dispose() => _atlas.Dispose();
 
     [Fact]
-    public void A_lens_colours_and_names_the_systems_it_knows_and_mutes_the_others()
+    public void A_value_colours_and_names_the_systems_it_knows_and_mutes_the_others()
     {
-        var lens = Lens(new LensValue(Jita, "1.2k", Colour, "extra"));
-        using var own = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, lens, 1);
-        var (dots, _, texts) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, lens, own);
+        var mapValues = ValuesOf(new SystemValue(Jita, "1.2k", Colour, "extra"));
+        using var own = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, mapValues, 1);
+        var (dots, _, texts) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, mapValues, own);
 
         int jita = Shared.Scene.IndexOf(Jita);
         Assert.Equal(Colour, dots[jita].Tint);
@@ -30,22 +30,22 @@ public sealed class LensLayerTests : IDisposable
     [Fact]
     public void The_ticker_of_an_owner_has_a_colour_of_its_own()
     {
-        var lens = Lens(new LensValue(Jita, "", Colour, "EXMPL · 18:20", new TickerMark("EXMPL", StandingLevel.Bad)));
-        using var own = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, lens, 1);
-        var (_, _, texts) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, lens, own);
+        var mapValues = ValuesOf(new SystemValue(Jita, "", Colour, "EXMPL · 18:20", new TickerMark("EXMPL", StandingLevel.Bad)));
+        using var own = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, mapValues, 1);
+        var (_, _, texts) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, mapValues, own);
         Assert.Equal(2, texts.Length); // the ticker, and the time after it
         Assert.Equal(texts[0].Box.Right - SpriteAtlas.Halo, texts[1].Box.Left + SpriteAtlas.Halo, 0.6);
     }
 
     [Fact]
-    public void Security_needs_no_texts_of_its_own() => Assert.Null(ValueLayer.AtlasFor(_geometry, MapTheme.Dark, LensView.Security, 1));
+    public void Security_needs_no_texts_of_its_own() => Assert.Null(ValueLayer.AtlasFor(_geometry, MapTheme.Dark, MapValues.Security, 1));
 
     [Fact]
     public void A_value_without_a_text_still_has_its_colour()
     {
-        var lens = Lens(new LensValue(Jita, "", Colour));
-        using var own = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, lens, 1);
-        var (dots, _, texts) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, lens, own);
+        var mapValues = ValuesOf(new SystemValue(Jita, "", Colour));
+        using var own = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, mapValues, 1);
+        var (dots, _, texts) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, mapValues, own);
         Assert.Equal(Colour, dots[Shared.Scene.IndexOf(Jita)].Tint);
         Assert.Empty(texts);
     }
@@ -54,9 +54,9 @@ public sealed class LensLayerTests : IDisposable
     public void A_logo_stands_on_the_bar_of_the_card_where_there_is_no_text()
     {
         byte[] logo = PictureOf(SKColors.Lime);
-        var lens = Lens(new LensValue(Jita, "", Colour, Logo: logo), new LensValue(Perimeter, "", Colour, Logo: [1, 2, 3]));
-        using var own = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, lens, 1);
-        var (_, _, texts) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, lens, own);
+        var mapValues = ValuesOf(new SystemValue(Jita, "", Colour, Logo: logo), new SystemValue(Perimeter, "", Colour, Logo: [1, 2, 3]));
+        using var own = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, mapValues, 1);
+        var (_, _, texts) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, mapValues, own);
 
         // Data that is not a picture is left out.
         var sprite = Assert.Single(texts);
@@ -65,7 +65,7 @@ public sealed class LensLayerTests : IDisposable
         Assert.True((card.Box with { Right = card.Box.Left + _geometry.CardBar }).Contains(sprite.Box));
 
         // A number takes priority over a logo.
-        var numbers = Lens(new LensValue(Jita, "5", Colour, Logo: logo));
+        var numbers = ValuesOf(new SystemValue(Jita, "5", Colour, Logo: logo));
         using var other = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, numbers, 1);
         Assert.Null(other!.Logo(logo));
 
@@ -82,9 +82,9 @@ public sealed class LensLayerTests : IDisposable
     public void A_total_stands_behind_the_name_of_its_constellation_and_covers_no_other()
     {
         var totals = Shared.Scene.Data.Constellations.Select(constellation => new ConstellationTotal(constellation.Id, "99.9k")).ToArray();
-        var lens = LensView.Security with { Kind = LensKind.Travel, Totals = [.. totals] };
-        using var own = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, lens, 1);
-        var (_, _, texts) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, lens, own);
+        var mapValues = MapValues.Security with { Kind = ValueKind.Travel, Totals = [.. totals] };
+        using var own = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, mapValues, 1);
+        var (_, _, texts) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, mapValues, own);
         Assert.Equal(_geometry.ConstellationNames.Length, texts.Length);
 
         float scale = DetailLevels.StartOf(DetailLevel.WideRegion, _geometry.Layout) * 1.5f;
@@ -99,35 +99,35 @@ public sealed class LensLayerTests : IDisposable
     }
 
     [Fact]
-    public void Neighbours_with_one_ground_join_and_others_do_not()
+    public void Neighbours_with_one_background_join_and_others_do_not()
     {
-        var (joined, places) = GroundLayer.Items(_geometry, _atlas, Ground(Colour, Colour));
+        var (joined, places) = BackgroundLayer.Items(_geometry, _atlas, Background(Colour, Colour));
         Assert.Single(joined);
         Assert.Equal(6, places.Length); // one for each of three zoom levels
-        Assert.Empty(GroundLayer.Items(_geometry, _atlas, Ground(Colour, SKColors.Red)).Gates);
-        Assert.Empty(GroundLayer.Items(_geometry, _atlas, LensView.Security).Places);
+        Assert.Empty(BackgroundLayer.Items(_geometry, _atlas, Background(Colour, SKColors.Red)).Gates);
+        Assert.Empty(BackgroundLayer.Items(_geometry, _atlas, MapValues.Security).Places);
 
-        static LensView Ground(SKColor a, SKColor b) => LensView.Security with { Ground = [new(Jita, a), new(Perimeter, b)] };
+        static MapValues Background(SKColor a, SKColor b) => MapValues.Security with { Background = [new(Jita, a), new(Perimeter, b)] };
     }
 
     [Fact]
-    public void The_ground_fills_the_area_of_each_system_with_a_line_only_where_the_colour_changes()
+    public void The_background_fills_the_area_of_each_system_with_a_line_only_where_the_colour_changes()
     {
-        var one = GroundLayer.Filled(_geometry, Ground(Colour));
+        var one = BackgroundLayer.Filled(_geometry, Background(Colour));
         int all = one.Edges.Length;
         Assert.Equal(_geometry.Areas[Shared.Scene.IndexOf(Jita)].Length, all);
 
         // Any neighbour in the layout will do. It does not matter whether there is a gate.
         var next = Shared.Scene.Systems[_geometry.Areas[Shared.Scene.IndexOf(Jita)].First(corner => corner.Beyond >= 0).Beyond].Id;
-        int others = GroundLayer.Filled(_geometry, Of((next, Colour))).Edges.Length;
-        var (areas, joined) = GroundLayer.Filled(_geometry, Of((Jita, Colour), (next, Colour)));
+        int others = BackgroundLayer.Filled(_geometry, Of((next, Colour))).Edges.Length;
+        var (areas, joined) = BackgroundLayer.Filled(_geometry, Of((Jita, Colour), (next, Colour)));
         Assert.Equal(2, areas.Length);
         Assert.Equal(all + others - 2, joined.Length);
-        Assert.Equal(joined.Length, GroundLayer.Filled(_geometry, Of((Jita, Colour), (next, Colour.WithAlpha(50)))).Edges.Length);
-        Assert.Equal(joined.Length + 1, GroundLayer.Filled(_geometry, Of((Jita, Colour), (next, SKColors.Red))).Edges.Length);
+        Assert.Equal(joined.Length, BackgroundLayer.Filled(_geometry, Of((Jita, Colour), (next, Colour.WithAlpha(50)))).Edges.Length);
+        Assert.Equal(joined.Length + 1, BackgroundLayer.Filled(_geometry, Of((Jita, Colour), (next, SKColors.Red))).Edges.Length);
 
-        static LensView Ground(SKColor colour) => Of((Jita, colour));
-        static LensView Of(params (SystemId System, SKColor Colour)[] marks) => LensView.Security with { Ground = [.. marks.Select(mark => new GroundMark(mark.System, mark.Colour))] };
+        static MapValues Background(SKColor colour) => Of((Jita, colour));
+        static MapValues Of(params (SystemId System, SKColor Colour)[] marks) => MapValues.Security with { Background = [.. marks.Select(mark => new BackgroundMark(mark.System, mark.Colour))] };
     }
 
     [Fact]
@@ -137,15 +137,15 @@ public sealed class LensLayerTests : IDisposable
         var next = Shared.Scene.Systems[_geometry.Areas[jita].First(corner => corner.Beyond >= 0).Beyond].Id;
         Assert.Empty(Around(new(Jita, Colour), new(next, Colour)));
 
-        int one = Around(new(Jita, Colour, true), new(next, Colour)).Length, other = Around(new GroundMark(next, Colour, true)).Length;
+        int one = Around(new(Jita, Colour, true), new(next, Colour)).Length, other = Around(new BackgroundMark(next, Colour, true)).Length;
         Assert.Equal(_geometry.Areas[jita].Length, one);
         Assert.Equal(one + other - 2, Around(new(Jita, Colour, true), new(next, Colour, true)).Length);
 
-        var (_, rims) = GroundLayer.Rims(_geometry, MapTheme.Dark, _atlas, LensView.Security with { Ground = [new(Jita, Colour, true), new(Perimeter, Colour)] });
+        var (_, rims) = BackgroundLayer.Rims(_geometry, MapTheme.Dark, _atlas, MapValues.Security with { Background = [new(Jita, Colour, true), new(Perimeter, Colour)] });
         Assert.All(rims, rim => Assert.Equal(_geometry.Layout.Points[jita], rim.Place));
         Assert.Equal(3, rims.Length);
 
-        Line[] Around(params GroundMark[] marks) => GroundLayer.Outline(_geometry, MapTheme.Dark, LensView.Security with { Ground = [.. marks] });
+        Line[] Around(params BackgroundMark[] marks) => BackgroundLayer.Outline(_geometry, MapTheme.Dark, MapValues.Security with { Background = [.. marks] });
     }
 
     [Theory]
@@ -167,7 +167,7 @@ public sealed class LensLayerTests : IDisposable
         float scale = Scale / _geometry.Layout.Spacing;
         corner = new(corner.X / 2, corner.Y / 2);
         var camera = new MapCamera(place + corner, scale);
-        var frame = new MapFrame(Shared.WithoutRegionNames, layout, MapTheme.Dark, camera, 1) { Lens = LensView.Security with { Ground = [new(Jita, SKColors.Red)] }, IsSeeThrough = seeThrough };
+        var frame = new MapFrame(Shared.WithoutRegionNames, layout, MapTheme.Dark, camera, 1) { MapValues = MapValues.Security with { Background = [new(Jita, SKColors.Red)] }, IsSeeThrough = seeThrough };
         renderer.Draw(canvas, null, frame, View);
         Assert.Equal(filled, bitmap.GetPixel(320, 240) == SKColors.Red);
     }
@@ -176,18 +176,18 @@ public sealed class LensLayerTests : IDisposable
     public void The_ground_is_stronger_on_dark_backgrounds_and_the_same_on_light_ones()
     {
         var weak = Colour.WithAlpha(55);
-        Assert.Equal(weak, MapTheme.Light.Ground(weak));
+        Assert.Equal(weak, MapTheme.Light.SystemBackground(weak));
         foreach (var theme in new[] { MapTheme.Dark, MapTheme.Classic })
         {
-            Assert.InRange(theme.Ground(weak).Alpha, 80, 110);
-            Assert.Equal(Colour, theme.Ground(weak).WithAlpha(255));
-            Assert.Equal(Colour, theme.Ground(Colour));
-            Assert.True(theme.Ground(Colour.WithAlpha(25)).Alpha < theme.Ground(weak).Alpha);
+            Assert.InRange(theme.SystemBackground(weak).Alpha, 80, 110);
+            Assert.Equal(Colour, theme.SystemBackground(weak).WithAlpha(255));
+            Assert.Equal(Colour, theme.SystemBackground(Colour));
+            Assert.True(theme.SystemBackground(Colour.WithAlpha(25)).Alpha < theme.SystemBackground(weak).Alpha);
         }
 
         // One renderer for all schemes, so that it has to recreate the background for each.
         using var renderer = new MapRenderer();
-        var expected = MapTheme.Mix(MapTheme.Dark.Background, SKColors.Red, MapTheme.Dark.Ground(SKColors.Red.WithAlpha(55)).Alpha / 255f);
+        var expected = MapTheme.Mix(MapTheme.Dark.Background, SKColors.Red, MapTheme.Dark.SystemBackground(SKColors.Red.WithAlpha(55)).Alpha / 255f);
         Assert.InRange(RedOf(MapTheme.Light), MapTheme.Light.Background.Red - 1, 255);
         Assert.InRange(RedOf(MapTheme.Dark), expected.Red - 2, expected.Red + 2);
 
@@ -198,7 +198,7 @@ public sealed class LensLayerTests : IDisposable
             int jita = Shared.Scene.IndexOf(Jita);
             var (place, corner) = (_geometry.Layout.Points[jita], _geometry.Areas[jita][0].Place);
             var camera = new MapCamera(new((place.X + corner.X) / 2, (place.Y + corner.Y) / 2), 1000 / _geometry.Layout.Spacing);
-            renderer.Draw(canvas, null, new MapFrame(Shared.WithoutRegionNames, LayoutKind.Schematic, theme, camera, 1) { Lens = LensView.Security with { Ground = [new(Jita, SKColors.Red.WithAlpha(55))] } }, View);
+            renderer.Draw(canvas, null, new MapFrame(Shared.WithoutRegionNames, LayoutKind.Schematic, theme, camera, 1) { MapValues = MapValues.Security with { Background = [new(Jita, SKColors.Red.WithAlpha(55))] } }, View);
             return bitmap.GetPixel(320, 240).Red;
         }
     }
@@ -207,7 +207,7 @@ public sealed class LensLayerTests : IDisposable
     public void Systems_with_stations_are_square_at_every_level_and_others_round()
     {
         var cards = CardLayer.Items(_geometry, MapTheme.Dark, _atlas);
-        var (dots, marks, _) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, LensView.Security, null);
+        var (dots, marks, _) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, MapValues.Security, null);
         var pictures = cards.Concat(dots).Concat(marks).ToLookup(sprite => sprite.Place, sprite => sprite.Picture);
         foreach (var (name, squareName) in new[]
         {
@@ -357,19 +357,19 @@ public sealed class LensLayerTests : IDisposable
     }
 
     [Fact]
-    public void Another_lens_rebuilds_only_what_depends_on_it()
+    public void Another_value_rebuilds_only_what_depends_on_it()
     {
         using var renderer = new MapRenderer();
         using var surface = SKSurface.Create(new SKImageInfo(640, 480));
         var navigator = new MapNavigator(Shared.Geometries);
         navigator.Resize(View);
         Draw();
-        navigator.Lens = Lens(new LensValue(Jita, "5", Colour));
+        navigator.MapValues = ValuesOf(new SystemValue(Jita, "5", Colour));
         Draw();
         Assert.Equal([nameof(ValueLayer), nameof(KillLayer)], Remade(2));
-        navigator.Lens = navigator.Lens with { Ground = [new(Jita, Colour)] };
+        navigator.MapValues = navigator.MapValues with { Background = [new(Jita, Colour)] };
         Draw();
-        Assert.Equal([nameof(GroundLayer), nameof(ValueLayer), nameof(KillLayer)], Remade(2));
+        Assert.Equal([nameof(BackgroundLayer), nameof(ValueLayer), nameof(KillLayer)], Remade(2));
         navigator.Live = navigator.Live with { Kills = [new(Jita, 1)] };
         Draw();
         Assert.Equal([nameof(KillLayer)], Remade(3));
@@ -378,7 +378,7 @@ public sealed class LensLayerTests : IDisposable
         IEnumerable<string> Remade(int times) => renderer.Layers.Where(layer => layer.ItemsMade == times).Select(layer => layer.GetType().Name);
     }
 
-    private static LensView Lens(params LensValue[] values) => LensView.Security with { Kind = LensKind.Ratting, Values = [.. values] };
+    private static MapValues ValuesOf(params SystemValue[] values) => MapValues.Security with { Kind = ValueKind.Ratting, Values = [.. values] };
 
     private static SKRect At(SKPoint place, SKRect box, float scale)
     {

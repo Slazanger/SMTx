@@ -50,10 +50,10 @@ public sealed partial class OwnerKeyItem(long id, IRelayCommand highlight) : Obs
 /// The legend for the owner colours on a map: everybody who holds a system in view, most systems first. A highlighted owner always stays listed,
 /// so that the highlight can be turned off.
 /// </summary>
-public sealed partial class OwnerKey(MapNavigator navigator, Lenses lenses, MapWorkspace maps, WorldData world, LiveSituation situation) : ObservableObject
+public sealed partial class OwnerKey(MapNavigator navigator, ValueCalculator calculator, MapWorkspace maps, WorldData world, LiveSituation situation) : ObservableObject
 {
     private readonly Dictionary<long, OwnerKeyItem> _made = [];
-    private (MapCamera Camera, SKSize View, MapGeometry Geometry, ImmutableArray<GroundMark> Ground, ImmutableArray<LensValue> Values)? _seen;
+    private (MapCamera Camera, SKSize View, MapGeometry Geometry, ImmutableArray<BackgroundMark> Background, ImmutableArray<SystemValue> Values)? _seen;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasItems))]
@@ -80,7 +80,7 @@ public sealed partial class OwnerKey(MapNavigator navigator, Lenses lenses, MapW
     {
         _seen = Now;
         var items = new List<OwnerKeyItem>();
-        foreach (var here in lenses.Owned().GroupBy(claim => claim.Owner!.Value))
+        foreach (var here in calculator.Owned().GroupBy(claim => claim.Owner!.Value))
         {
             int count = here.Count(claim => navigator.Shows(claim.System));
             bool isHighlighted = here.Key == maps.HighlightedOwner;
@@ -115,5 +115,5 @@ public sealed partial class OwnerKey(MapNavigator navigator, Lenses lenses, MapW
     /// <summary>Call this when the map does not show owners, or is not visible.</summary>
     public void Clear() => (_seen, Items, InView) = (null, [], 0);
 
-    private (MapCamera, SKSize, MapGeometry, ImmutableArray<GroundMark>, ImmutableArray<LensValue>) Now => (navigator.Camera, navigator.View, navigator.Geometry, navigator.Lens.Ground, navigator.Lens.Values);
+    private (MapCamera, SKSize, MapGeometry, ImmutableArray<BackgroundMark>, ImmutableArray<SystemValue>) Now => (navigator.Camera, navigator.View, navigator.Geometry, navigator.MapValues.Background, navigator.MapValues.Values);
 }

@@ -100,7 +100,7 @@ public sealed class SystemNews(MapWorkspace maps, LiveData live, WorldData world
 
         if (situation.Kills.Systems.TryGetValue(system.Id, out var kills))
         {
-            yield return (NewsKind.Recent, new(Strings.LensIntel, $"{Strings.Format(Strings.ShipsAndPods, kills.Ships, kills.Pods)} · {kills.Last.ToLocalTime().ToString("t", Strings.Culture)}"));
+            yield return (NewsKind.Recent, new(Strings.ValueIntel, $"{Strings.Format(Strings.ShipsAndPods, kills.Ships, kills.Pods)} · {kills.Last.ToLocalTime().ToString("t", Strings.Culture)}"));
         }
 
         foreach (var camp in situation.Kills.Camps.Where(camp => camp.System == system.Id))
@@ -113,7 +113,7 @@ public sealed class SystemNews(MapWorkspace maps, LiveData live, WorldData world
         {
             if (claim.Alliance is not null && StandingsOf(claim) is { Length: > 0 } standings)
             {
-                yield return (NewsKind.Other, new(Strings.GroundStandings, standings));
+                yield return (NewsKind.Other, new(Strings.BackgroundStandings, standings));
             }
 
             if (claim.Defence is { } defence)
@@ -134,7 +134,7 @@ public sealed class SystemNews(MapWorkspace maps, LiveData live, WorldData world
 
         if (world.War?.Systems.GetValueOrDefault(system.Id) is { } war)
         {
-            yield return (NewsKind.Event, new(Strings.LensWar, $"{Maps.Name(war.Occupier)} · {(war.Contest == Core.Factions.Contest.Vulnerable ? Strings.WarVulnerable : WorldText.Of(war.Position))}\n{Strings.Format(Strings.WarProgress, WorldText.Percent(war.Progress))}"));
+            yield return (NewsKind.Event, new(Strings.ValueWar, $"{Maps.Name(war.Occupier)} · {(war.Contest == Core.Factions.Contest.Vulnerable ? Strings.WarVulnerable : WorldText.Of(war.Position))}\n{Strings.Format(Strings.WarProgress, WorldText.Percent(war.Progress))}"));
         }
 
         foreach (var incursion in (world.Incursions?.Incursions ?? []).Where(incursion => incursion.Systems.Contains(system.Id)))
@@ -149,7 +149,7 @@ public sealed class SystemNews(MapWorkspace maps, LiveData live, WorldData world
 
         if (world.Hubs.Of(system.Id) is { IsEmpty: false } upgrades)
         {
-            yield return (NewsKind.Other, new(Strings.LensUpgrades, string.Join('\n', upgrades.Select(WorldText.Of))));
+            yield return (NewsKind.Other, new(Strings.ValueUpgrades, string.Join('\n', upgrades.Select(WorldText.Of))));
         }
 
         foreach (var insurgency in (world.Insurgencies?.Insurgencies ?? []).SelectMany(insurgency => insurgency.Systems.Where(place => place.System == system.Id).Select(place => (insurgency.Pirates, Place: place))))

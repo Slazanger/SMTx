@@ -117,8 +117,8 @@
   <DockPanel>
     <Border DockPanel.Dock="Top" Classes="section" Padding="12,2">
       <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" ColumnSpacing="10">
-        <TextBlock Classes="secondary small" VerticalAlignment="Center" Text="{x:Static res:Strings.GroundOwner}" TextTrimming="CharacterEllipsis" />
-        <TextBlock Grid.Column="1" Classes="secondary small standing-column" VerticalAlignment="Center" Text="{x:Static res:Strings.GroundStandings}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Classes="secondary small" VerticalAlignment="Center" Text="{x:Static res:Strings.BackgroundOwner}" TextTrimming="CharacterEllipsis" />
+        <TextBlock Grid.Column="1" Classes="secondary small standing-column" VerticalAlignment="Center" Text="{x:Static res:Strings.BackgroundStandings}" TextTrimming="CharacterEllipsis" />
         <TextBlock Grid.Column="2" Classes="secondary small systems-column" VerticalAlignment="Center" Text="{x:Static res:Strings.ColumnSystems}" />
         <TextBlock Grid.Column="3" Classes="secondary small share-column" VerticalAlignment="Center" Text="{x:Static res:Strings.ColumnShare}" TextTrimming="CharacterEllipsis" />
         <Panel Grid.Column="4" Classes="action-column" />

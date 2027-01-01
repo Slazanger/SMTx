@@ -1,4 +1,4 @@
-# 0004: Lenses, zoom levels and fixed places for map information
+# 0004: Values, zoom levels and fixed places for map information
 
 Status: Accepted
 Date: 2026-12-23
@@ -14,10 +14,10 @@ SMT can show more about a system than fits on it, and most of it competes for th
 
 ## Decision
 
-**1. Lenses.** The player picks a subject, which decides the colour and the one number on each system. One optional extra value can be added, as text or as
-the background colour around each system. Lenses are set per map panel, and players can save their own.
+**1. Values.** The player picks a value, such as "Ratting", which decides the colour and the one number on each system. One optional extra value can be added, as text or as
+the background colour around each system. Values are set per map panel, and players can save their own.
 
-| Lens | Main value | Also shown |
+| Value | Number | Also shown |
 |---|---|---|
 | Intel | Recent kills | Age of reports, danger zone |
 | Ratting | NPC kills | Change since last hour |
@@ -43,7 +43,7 @@ them would hold back the whole map. With larger text, values need more room, so 
 The names stay in place among the systems and grow with the zoom. Names that followed the view were tried first, but their movement relative to the systems was distracting. Labels at the edges pointing to
 neighbouring regions were also considered, but they cover systems and move a lot. The names are a layer that can be turned off. Overlays and maps of one region or warzone do not have them.
 
-**3. Each kind of mark has a fixed place.** Left bar: lens value. Top right: hostiles. Outline: the player's characters. Bottom edge: permanent features such
+**3. Each kind of mark has a fixed place.** Left bar: the value. Top right: hostiles. Outline: the player's characters. Bottom edge: permanent features such
 as Jove observatories. At most three small icons, then "+2".
 Next to a system with its name outside, marks make room for the name: kills, gangs, flags and signs use the other sides, and a camp
 moves along its gate line past the name once there is room. Their places depend only on where the name is, so nothing moves when a report comes in.
@@ -56,7 +56,7 @@ for systems without stations are rounder than before, and cards no longer say ho
 
 **4. Supporting rules.**
 
-- Hostiles, the player's characters and the active route show in every lens and at every level.
+- Hostiles, the player's characters and the active route show with every value and at every level.
 - Leave out zeros and normal values. Fade old intel.
 - The background shows one thing at a time, chosen by the player: sovereignty, standings, incursions, the extra value, or nothing. Its colours stay muted so
   that names and marks remain readable, and the exact number is one hover or tap away. Constellations use border lines, which work over any background.
@@ -86,8 +86,8 @@ separate parts. It has to be visible over any background.
 
 ## Consequences
 
-- A lens hides things. The extra value and a second map panel are the answers for players who want two subjects at once.
-- Zoom levels, fixed places and constellations shape the drawing code, so they come in phase 1. Each lens arrives with its data.
-- The four lenses are a first guess. Check them against the combinations SMT players really use.
+- Choosing one value hides others. The extra value and a second map panel are the answers for players who want two at once.
+- Zoom levels, fixed places and constellations shape the drawing code, so they come in phase 1. Each value arrives with its data.
+- The four values are a first guess. Check them against the combinations SMT players really use.
 - Showing the extra value as a background colour has not been tried with our layouts.
 - Only a sketch with made-up values exists. Test early on crowded regions such as Domain and Stain.

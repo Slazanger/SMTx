@@ -44,7 +44,7 @@ Nobody has signed in yet, because only the player can do that. To finish this ph
    `esi-characters.read_contacts.v1`, `esi-corporations.read_contacts.v1`, `esi-alliances.read_contacts.v1`.
 2. Build SMTx with the client ID ([decision 0011](decisions/0011-sign-in.md)). Otherwise the panel asks for it. In SMTx, open Characters and sign in two or more characters.
 3. Fly for an hour or more. Each character should stay in the right system, and "Signed-in characters" and "EVE data (ESI)" at the bottom should stay green.
-4. Choose the ground "Standings" and compare a region with SMT.
+4. Choose the background "Standings" and compare a region with SMT.
 5. Restart SMTx. The characters should still be signed in.
 
 ## Comparison with SMT
@@ -55,7 +55,7 @@ missing after turning it off and on, and one wrong number hid up to a thousand n
 Remaining differences:
 
 - One value at a time on each system. SMT draws several circles on top of each other.
-- The owner's ticker is shown when zoomed in, in the sovereignty lens. SMT writes it below every system.
+- The owner's ticker is shown when zoomed in, with the value "ADM". SMT writes it below every system.
 - Personal contacts also count for standings, and take priority over those of the corporation and the alliance.
 - Kills made only by NPCs are not shown.
 - A fight that starts later is pale on the map; SMT shows it like the others.

@@ -14,13 +14,13 @@ The map is the product. It must stay smooth with every layer on.
 - Two layouts, schematic and geographic, chosen per map panel. Layers refer to systems by ID and get positions from the active layout; they never store or
   assume coordinates. Calculate distance from 3D positions, never from screen or layout positions.
 - A warzone map has hand-drawn areas (decision 0025), which can have corners that point inwards: fill `AreaPieces`, never `Areas`.
-- Follow decision 0004 for what a system shows: one lens value plus at most one extra, four zoom levels, a fixed place per kind of mark. A new mark needs
+- Follow decision 0004 for what a system shows: one value plus at most one extra, four zoom levels, a fixed place per kind of mark. A new mark needs
   a place and a zoom level, and must not cover or replace another.
-- Hostiles, the player's characters and the active route show in every lens and at every zoom level.
+- Hostiles, the player's characters and the active route show with every value and at every zoom level.
 - Constellations are a layer of their own, between regions and systems. Schematic layout: borders and names. Geographic layout: name and highlight only,
   because over half of the outlines there would enclose other constellations' systems. Build borders from each system's own area, not one shape
   around the group. Borders are lines, not fills.
-- The background shows one thing at a time: sovereignty, standings, incursions or the lens's extra value. Keep it muted, and never the only way to read a value.
+- The background shows one thing at a time: sovereignty, standings, incursions or the extra value. Keep it muted, and never the only way to read a value.
 - A hostile badge sits at the top right of its system, or lower on the right side when the system's own name is above it. Names make room for neighbouring badges only
   where no name is lost by it.
 - Kills sit at the top left, a gang at the bottom left, and the player's flag at the bottom right, below the place for hostiles.

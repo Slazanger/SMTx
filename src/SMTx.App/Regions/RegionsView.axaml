@@ -219,7 +219,7 @@
         </WrapPanel>
         <Panel Name="Area" ClipToBounds="True">
           <ScrollViewer Name="Scroller" HorizontalScrollBarVisibility="Auto">
-            <Panel Name="Ground" Background="Transparent">
+            <Panel Name="Backdrop" Background="Transparent">
               <Viewbox Name="Picture" Margin="12" Stretch="Uniform">
                 <Panel Name="World" Width="{x:Static regions:RegionsLayout.Width}" Height="{x:Static regions:RegionsLayout.Height}">
                   <Canvas Name="Lines" IsHitTestVisible="False" />

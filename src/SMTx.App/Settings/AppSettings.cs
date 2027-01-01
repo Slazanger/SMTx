@@ -24,7 +24,7 @@ public sealed record SavedScheme(string Id, string Name, IReadOnlyDictionary<str
 /// <param name="Region">The ID of the region on a region map. 0 for the whole map.</param>
 /// <param name="Warzone">The warzone shown instead, if there is one.</param>
 /// <param name="WarLook">What it shows on warzones. Null if the player never changed that.</param>
-public sealed record SavedMap(LayoutKind Layout, float X = 0, float Y = 0, float Scale = 0, bool Follow = false, LensKind Lens = LensKind.Security, GroundKind Ground = GroundKind.None,
+public sealed record SavedMap(LayoutKind Layout, float X = 0, float Y = 0, float Scale = 0, bool Follow = false, ValueKind Value = ValueKind.Security, BackgroundKind Background = BackgroundKind.None,
     int Region = 0, Warzone? Warzone = null, MapLook? WarLook = null);
 
 /// <summary>What a map opens with whenever its workspace is chosen. If nothing is set, it opens with the whole map.</summary>
@@ -37,7 +37,7 @@ public sealed record MapStart(int Region = 0, Warzone? Warzone = null, MapLook? 
 }
 
 /// <summary>What a map shows, saved under a name given by the player.</summary>
-public sealed record SavedLens(string Name, LensKind Lens, GroundKind Ground = GroundKind.None);
+public sealed record SavedView(string Name, ValueKind Value, BackgroundKind Background = BackgroundKind.None);
 
 /// <summary>The size of the main window when it is not maximised.</summary>
 public sealed record SavedWindowSize(double Width, double Height, bool Maximised);
@@ -84,7 +84,7 @@ public sealed record AppSettings(
     OverlaySettings? Overlay = null,
     DesktopSettings? Desktop = null,
     FleetSettings? Fleet = null,
-    IReadOnlyList<SavedLens>? Lenses = null,
+    IReadOnlyList<SavedView>? Views = null,
     UpdateSettings? Updates = null,
     string Workspace = WorkspaceIds.Custom,
     SavedWorkspace? OwnWorkspace = null,
@@ -103,7 +103,7 @@ public sealed record AppSettings(
     IReadOnlyDictionary<string, SavedMap>? MapsBefore = null)
 {
     /// <summary>Increased when older files would no longer be read correctly. Files from any other version are not used.</summary>
-    public const int CurrentVersion = 6;
+    public const int CurrentVersion = 7;
 
     public const float SmallestText = 0.8f, LargestText = 2;
 

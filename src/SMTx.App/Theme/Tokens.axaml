@@ -50,7 +50,7 @@
       <SolidColorBrush x:Key="VividUpdating" Color="#7CC8FF" />
       <SolidColorBrush x:Key="VividAttention" Color="#FFC24D" />
       <SolidColorBrush x:Key="VividError" Color="#FF8087" />
-      <!-- Alliance names by standing: EVE's colours in shades that are readable as text. The map uses the same ones, see LensColours.OfStandingText -->
+      <!-- Alliance names by standing: EVE's colours in shades that are readable as text. The map uses the same ones, see ValueColours.OfStandingText -->
       <SolidColorBrush x:Key="StandingTerrible" Color="#FF7070" />
       <SolidColorBrush x:Key="StandingBad" Color="#FFA04D" />
       <SolidColorBrush x:Key="StandingGood" Color="#6EDCFF" />
@@ -175,7 +175,7 @@
       <SolidColorBrush x:Key="VividUpdating" Color="#0B5A94" />
       <SolidColorBrush x:Key="VividAttention" Color="#854D00" />
       <SolidColorBrush x:Key="VividError" Color="#B3111B" />
-      <!-- Alliance names by standing: EVE's colours in shades that are readable as text. The map uses the same ones, see LensColours.OfStandingText -->
+      <!-- Alliance names by standing: EVE's colours in shades that are readable as text. The map uses the same ones, see ValueColours.OfStandingText -->
       <SolidColorBrush x:Key="StandingTerrible" Color="#C01616" />
       <SolidColorBrush x:Key="StandingBad" Color="#9E4A00" />
       <SolidColorBrush x:Key="StandingGood" Color="#0A6CAD" />

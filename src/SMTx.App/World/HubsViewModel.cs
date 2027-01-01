@@ -100,7 +100,7 @@ public sealed partial class HubsViewModel : PanelViewModel
         [
             .. Known.Select(system => (Id: system.Key, Name: _maps.Name(system.Key), Region: _maps.Data[_maps.Data[system.Key].Region].Name.In(_maps.Language), Upgrades: system.Value))
                 .OrderBy(system => system.Region, StringComparer.CurrentCulture).ThenBy(system => system.Name, StringComparer.CurrentCulture)
-                .Select(system => new Row(system.Name, string.Join('\n', system.Upgrades.Select(WorldText.Of)), LensColours.Of(LensKind.Upgrades, 1), new RelayCommand(() => _navigation.ShowSystem(system.Id)), system.Region,
+                .Select(system => new Row(system.Name, string.Join('\n', system.Upgrades.Select(WorldText.Of)), ValueColours.Of(ValueKind.Upgrades, 1), new RelayCommand(() => _navigation.ShowSystem(system.Id)), system.Region,
                     Strings.Remove, new RelayCommand(() => _world.Hubs.Put([new(system.Id, [])])))),
         ];
         _shown = null;

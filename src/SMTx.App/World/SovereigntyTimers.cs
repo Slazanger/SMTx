@@ -303,8 +303,8 @@ public sealed partial class SovereigntyTimers : ObservableObject
     }
 
     private string? WhyNone(int count, bool hasOwnFilters) => count > 0 ? null
-        : !_world.HasInternet ? Strings.LensNoInternet
-        : _world.Campaigns is null ? Strings.LensWaiting
+        : !_world.HasInternet ? Strings.ValueNoInternet
+        : _world.Campaigns is null ? Strings.ValueWaiting
         : _all.Count == 0 ? Strings.NoCampaigns
         : hasOwnFilters ? Strings.TimersAllHidden
         : Strings.FightsElsewhere;

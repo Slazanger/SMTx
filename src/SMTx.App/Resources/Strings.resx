@@ -915,16 +915,16 @@
   <data name="Bubbles" xml:space="preserve">
     <value>warp bubbles</value>
   </data>
-  <data name="LensNoInternet" xml:space="preserve">
+  <data name="ValueNoInternet" xml:space="preserve">
     <value>Offline</value>
   </data>
-  <data name="LensWaiting" xml:space="preserve">
+  <data name="ValueWaiting" xml:space="preserve">
     <value>Waiting for data</value>
   </data>
-  <data name="LensNeedsSignIn" xml:space="preserve">
+  <data name="ValueNeedsSignIn" xml:space="preserve">
     <value>Sign in a character to see standings</value>
   </data>
-  <data name="LensNeedsHour" xml:space="preserve">
+  <data name="ValueNeedsHour" xml:space="preserve">
     <value>Not enough data to calculate hourly change</value>
   </data>
   <data name="ShipsAndPods" xml:space="preserve">
@@ -1029,94 +1029,94 @@
   <data name="InsurgencySuppression" xml:space="preserve">
     <value>Fully suppressed: {0} of {1} needed</value>
   </data>
-  <data name="LensName" xml:space="preserve">
+  <data name="ValueName" xml:space="preserve">
     <value>Value on each system</value>
   </data>
-  <data name="GroundName" xml:space="preserve">
+  <data name="BackgroundName" xml:space="preserve">
     <value>Background</value>
   </data>
-  <data name="LensSecurity" xml:space="preserve">
+  <data name="ValueSecurity" xml:space="preserve">
     <value>Security</value>
   </data>
-  <data name="LensIntel" xml:space="preserve">
+  <data name="ValueIntel" xml:space="preserve">
     <value>Recent kills</value>
   </data>
-  <data name="LensRatting" xml:space="preserve">
+  <data name="ValueRatting" xml:space="preserve">
     <value>NPC kills</value>
   </data>
-  <data name="LensTravel" xml:space="preserve">
+  <data name="ValueTravel" xml:space="preserve">
     <value>Jumps</value>
   </data>
-  <data name="LensSovereignty" xml:space="preserve">
+  <data name="ValueSovereignty" xml:space="preserve">
     <value>ADM</value>
   </data>
-  <data name="LensWar" xml:space="preserve">
+  <data name="ValueWar" xml:space="preserve">
     <value>Faction warfare</value>
   </data>
-  <data name="LensInsurgency" xml:space="preserve">
+  <data name="ValueInsurgency" xml:space="preserve">
     <value>Corruption</value>
   </data>
-  <data name="LensSecurityHint" xml:space="preserve">
+  <data name="ValueSecurityHint" xml:space="preserve">
     <value>The security status</value>
   </data>
-  <data name="LensIntelHint" xml:space="preserve">
+  <data name="ValueIntelHint" xml:space="preserve">
     <value>Ships and pods lost recently. Systems with no losses are grey.</value>
   </data>
-  <data name="LensRattingHint" xml:space="preserve">
+  <data name="ValueRattingHint" xml:space="preserve">
     <value>Pirates and other NPCs killed in the last hour reported by EVE</value>
   </data>
-  <data name="LensTravelHint" xml:space="preserve">
+  <data name="ValueTravelHint" xml:space="preserve">
     <value>Ships through the gates in the last hour reported by EVE</value>
   </data>
-  <data name="LensSovereigntyHint" xml:space="preserve">
+  <data name="ValueSovereigntyHint" xml:space="preserve">
     <value>ADM of each system, from 1 (green, easy to attack) to 6 (red)</value>
   </data>
-  <data name="LensWarHint" xml:space="preserve">
+  <data name="ValueWarHint" xml:space="preserve">
     <value>How contested a system is, in percent, in its owner's colour</value>
   </data>
-  <data name="LensInsurgencyHint" xml:space="preserve">
+  <data name="ValueInsurgencyHint" xml:space="preserve">
     <value>How far pirates have corrupted a system, in percent</value>
   </data>
-  <data name="GroundNone" xml:space="preserve">
+  <data name="BackgroundNone" xml:space="preserve">
     <value>Plain background</value>
   </data>
-  <data name="GroundOwner" xml:space="preserve">
+  <data name="BackgroundOwner" xml:space="preserve">
     <value>Sov owner</value>
   </data>
-  <data name="GroundStandings" xml:space="preserve">
+  <data name="BackgroundStandings" xml:space="preserve">
     <value>Standings</value>
   </data>
-  <data name="GroundTimers" xml:space="preserve">
+  <data name="BackgroundTimers" xml:space="preserve">
     <value>Timers and campaigns</value>
   </data>
-  <data name="GroundIncursions" xml:space="preserve">
+  <data name="BackgroundIncursions" xml:space="preserve">
     <value>Incursions</value>
   </data>
-  <data name="GroundNpcChange" xml:space="preserve">
+  <data name="BackgroundNpcChange" xml:space="preserve">
     <value>NPC kill delta</value>
   </data>
-  <data name="GroundOccupier" xml:space="preserve">
+  <data name="BackgroundOccupier" xml:space="preserve">
     <value>Faction warfare factions</value>
   </data>
-  <data name="GroundNoneHint" xml:space="preserve">
+  <data name="BackgroundNoneHint" xml:space="preserve">
     <value>Nothing behind the systems</value>
   </data>
-  <data name="GroundOwnerHint" xml:space="preserve">
+  <data name="BackgroundOwnerHint" xml:space="preserve">
     <value>One colour for each owner, based on the main colour of the alliance logo. See the key for more info.</value>
   </data>
-  <data name="GroundStandingsHint" xml:space="preserve">
+  <data name="BackgroundStandingsHint" xml:space="preserve">
     <value>Your standings towards the sov owner</value>
   </data>
-  <data name="GroundTimersHint" xml:space="preserve">
+  <data name="BackgroundTimersHint" xml:space="preserve">
     <value>Red: vulnerable now. Orange: vulnerable within 30 min. Purple: sov campaign running or about to start. Pale purple: sov campaign starting later.</value>
   </data>
-  <data name="GroundIncursionsHint" xml:space="preserve">
+  <data name="BackgroundIncursionsHint" xml:space="preserve">
     <value>Constellations with an incursion</value>
   </data>
-  <data name="GroundNpcChangeHint" xml:space="preserve">
+  <data name="BackgroundNpcChangeHint" xml:space="preserve">
     <value>Blue for an increase, orange for a decrease</value>
   </data>
-  <data name="GroundOccupierHint" xml:space="preserve">
+  <data name="BackgroundOccupierHint" xml:space="preserve">
     <value>Who holds each system in faction warfare</value>
   </data>
   <data name="JumpsCount" xml:space="preserve">
@@ -1299,7 +1299,7 @@
   <data name="RewindClose" xml:space="preserve">
     <value>Back to now</value>
   </data>
-  <data name="ShowLens" xml:space="preserve">
+  <data name="ShowValue" xml:space="preserve">
     <value>On the map: {0}</value>
   </data>
   <data name="SignInNeedsClient" xml:space="preserve">
@@ -1323,7 +1323,7 @@
   <data name="FightsElsewhere" xml:space="preserve">
     <value>There are sov campaigns, but none in this region</value>
   </data>
-  <data name="LensKillsMissing" xml:space="preserve">
+  <data name="ValueKillsMissing" xml:space="preserve">
     <value>zKillboard unavailable, recent kills are missing</value>
   </data>
   <data name="PanelRoute" xml:space="preserve">
@@ -1914,7 +1914,7 @@
   <data name="OverlayLook" xml:space="preserve">
     <value>Appearance of all overlays</value>
   </data>
-  <data name="OverlayGround" xml:space="preserve">
+  <data name="OverlayBackground" xml:space="preserve">
     <value>Background opacity, in percent</value>
   </data>
   <data name="OverlayStrength" xml:space="preserve">
@@ -2046,7 +2046,7 @@
   <data name="SourceStorms" xml:space="preserve">
     <value>Storms</value>
   </data>
-  <data name="GroundStormsHint" xml:space="preserve">
+  <data name="BackgroundStormsHint" xml:space="preserve">
     <value>Metaliminal storms, stronger near the centre: blue is Electrical, grey Exotic, orange Gamma, red Plasma</value>
   </data>
   <data name="StormElectric" xml:space="preserve">
@@ -2073,13 +2073,13 @@
   <data name="StormSince" xml:space="preserve">
     <value>there for {0}</value>
   </data>
-  <data name="LensUpgrades" xml:space="preserve">
+  <data name="ValueUpgrades" xml:space="preserve">
     <value>Hub upgrades</value>
   </data>
-  <data name="LensUpgradesHint" xml:space="preserve">
+  <data name="ValueUpgradesHint" xml:space="preserve">
     <value>How many Sovereignty Hub upgrades are online</value>
   </data>
-  <data name="LensNoUpgrades" xml:space="preserve">
+  <data name="ValueNoUpgrades" xml:space="preserve">
     <value>No upgrades are known yet. Paste them into the Sovereignty Hubs panel.</value>
   </data>
   <data name="PanelHubs" xml:space="preserve">
@@ -2148,19 +2148,19 @@
   <data name="FleetNames" xml:space="preserve">
     <value>Show only the number when a system has more members than</value>
   </data>
-  <data name="OwnLenses" xml:space="preserve">
+  <data name="OwnViews" xml:space="preserve">
     <value>Saved views</value>
   </data>
-  <data name="OwnLensHint" xml:space="preserve">
+  <data name="OwnViewHint" xml:space="preserve">
     <value>Save this map's value and background under a name</value>
   </data>
-  <data name="OwnLensName" xml:space="preserve">
+  <data name="OwnViewName" xml:space="preserve">
     <value>Name</value>
   </data>
-  <data name="OwnLensSave" xml:space="preserve">
+  <data name="OwnViewSave" xml:space="preserve">
     <value>Save</value>
   </data>
-  <data name="ShowGround" xml:space="preserve">
+  <data name="ShowBackground" xml:space="preserve">
     <value>Background: {0}</value>
   </data>
   <data name="Cancel" xml:space="preserve">
@@ -2172,8 +2172,8 @@
   <data name="SharedOtherFile" xml:space="preserve">
     <value>This is not a shared SMTx setup</value>
   </data>
-  <data name="SharedNewer" xml:space="preserve">
-    <value>It was made with a newer version of SMTx</value>
+  <data name="SharedOtherVersion" xml:space="preserve">
+    <value>It was made with a different version of SMTx</value>
   </data>
   <data name="PanelSharing" xml:space="preserve">
     <value>Share and import</value>

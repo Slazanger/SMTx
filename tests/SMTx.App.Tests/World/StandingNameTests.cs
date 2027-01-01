@@ -92,7 +92,7 @@ public sealed class StandingNameTests
             panel.Appear(true);
         }
 
-        map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.Owner);
+        map.Background = map.BackgroundChoices.Single(choice => choice.Value == BackgroundKind.Owner);
         regions.Overlay = regions.Overlays.Single(overlay => overlay.Value == RegionOverlay.Sovereignty);
         app.Navigation.Select(FakeNewEden.Claimed);
         app.Maps.Map("map").Resize(new(800, 600));
@@ -115,7 +115,7 @@ public sealed class StandingNameTests
         void Check(StandingLevel? example, StandingLevel? other)
         {
             Assert.Equal(example, details.Facts.OwnerMark?.Level);
-            Assert.Equal(example, details.Facts.Summary.Single(fact => fact.Label == Strings.GroundOwner).Mark?.Level);
+            Assert.Equal(example, details.Facts.Summary.Single(fact => fact.Label == Strings.BackgroundOwner).Mark?.Level);
             Assert.Equal(example, sovereignty.Owners.All.Single(owner => owner.Facts.Id == Example.Value).Mark?.Level);
             Assert.Equal(other, sovereignty.Owners.All.Single(owner => owner.Facts.Id == Other.Value).Mark?.Level);
             Assert.Equal(example, sovereignty.Timers.Defenders.Single(defender => defender.Value == Example).Mark?.Level);
@@ -160,11 +160,11 @@ public sealed class StandingNameTests
         map.Navigator.Resize(new(800, 600));
         map.Navigator.ShowAll(animate: false);
         map.Appear(true);
-        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Owner);
+        map.Value = map.ValueChoices.Single(choice => choice.Value == ValueKind.Owner);
         app.Time.Advance(3);
         Think(app, new Contact(Example.Value, -10));
         Assert.Equal("Example Alliance [−10.0]", map.Owners.Items.Single(item => item.Id == Example.Value).Mark?.Shown);
-        Assert.Equal(new TickerMark("EXMPL", StandingLevel.Terrible), map.Navigator.Lens.Values.Single(value => value.System == FakeNewEden.Claimed).Ticker);
+        Assert.Equal(new TickerMark("EXMPL", StandingLevel.Terrible), map.Navigator.MapValues.Values.Single(value => value.System == FakeNewEden.Claimed).Ticker);
     }
 
     [Fact]
@@ -181,7 +181,7 @@ public sealed class StandingNameTests
         app.Navigation.Select(FakeNewEden.Claimed);
         Assert.DoesNotContain("[NPC]", details.Facts.Owner, StringComparison.Ordinal);
 
-        map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.Owner);
+        map.Background = map.BackgroundChoices.Single(choice => choice.Value == BackgroundKind.Owner);
         app.Maps.PickOwner(500001);
         Assert.Equal("Only Caldari State [NPC]", map.PickedOwner);
         Assert.Null(map.PickedOwnerMark);
@@ -193,15 +193,15 @@ public sealed class StandingNameTests
         var app = new TestApp(web: _web);
         var map = app.Panel<MapViewModel>("map");
         map.Appear(true);
-        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Sovereignty);
+        map.Value = map.ValueChoices.Single(choice => choice.Value == ValueKind.Sovereignty);
         app.Time.Advance(5);
-        Assert.Null(map.Navigator.Lens.Values.Single(value => value.System == FakeNewEden.Claimed).Ticker);
+        Assert.Null(map.Navigator.MapValues.Values.Single(value => value.System == FakeNewEden.Claimed).Ticker);
         Think(app, new Contact(Example.Value, -5));
         app.Time.Advance(5);
-        var claimed = map.Navigator.Lens.Values.Single(value => value.System == FakeNewEden.Claimed);
+        var claimed = map.Navigator.MapValues.Values.Single(value => value.System == FakeNewEden.Claimed);
         Assert.Equal(new TickerMark("EXMPL", StandingLevel.Bad), claimed.Ticker);
         Assert.StartsWith("EXMPL", claimed.Extra, StringComparison.Ordinal);
-        Assert.Equal(StandingLevel.Bad, map.Navigator.Lens.Totals.Single(total => total.Text == "EXMPL").Level);
+        Assert.Equal(StandingLevel.Bad, map.Navigator.MapValues.Totals.Single(total => total.Text == "EXMPL").Level);
     }
 
     [Fact]
@@ -211,7 +211,7 @@ public sealed class StandingNameTests
         var map = app.Panel<MapViewModel>("map");
         map.Appear(true);
         Assert.False(app.World.IsUsed(WorldParts.Standings));
-        map.Ground = map.GroundChoices.Single(choice => choice.Value == GroundKind.Owner);
+        map.Background = map.BackgroundChoices.Single(choice => choice.Value == BackgroundKind.Owner);
         app.Time.Advance(5);
         Assert.True(app.World.IsUsed(WorldParts.Standings));
         Assert.Null(map.Problem);
@@ -228,12 +228,12 @@ public sealed class StandingNameTests
         var levels = Enum.GetValues<StandingLevel>().Where(level => level != StandingLevel.Neutral).ToList();
         var colours = levels.Select(level => BrushOf(StandingLook.BrushOf(level))).Select(colour => new SKColor(colour.R, colour.G, colour.B)).ToList();
         Assert.Equal(4, colours.Distinct().Count());
-        Assert.All(colours, colour => Assert.All([theme.Background, theme.Panel, theme.Elevated], ground => Assert.True(AppTheme.Contrast(colour, ground) >= (theme.IsLight ? 4.4 : 3.5), $"{colour} on {ground}")));
+        Assert.All(colours, colour => Assert.All([theme.Background, theme.Panel, theme.Elevated], background => Assert.True(AppTheme.Contrast(colour, background) >= (theme.IsLight ? 4.4 : 3.5), $"{colour} on {background}")));
 
         // The map follows the theme.
         var map = theme.MapColours;
-        Assert.All(levels, level => Assert.All([map.Background, map.CardFill], ground =>
-            Assert.True(AppTheme.Contrast(LensColours.OfStandingText(level, !theme.IsLight)!.Value, ground) >= 4.4, $"{level} on {ground}")));
+        Assert.All(levels, level => Assert.All([map.Background, map.CardFill], background =>
+            Assert.True(AppTheme.Contrast(ValueColours.OfStandingText(level, !theme.IsLight)!.Value, background) >= 4.4, $"{level} on {background}")));
         ((SmtxApplication)Application.Current).ApplyLook(new AppSettings());
     }
 

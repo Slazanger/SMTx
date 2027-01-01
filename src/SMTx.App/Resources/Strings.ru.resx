@@ -912,16 +912,16 @@
   <data name="Bubbles" xml:space="preserve">
     <value>варп-пузыри</value>
   </data>
-  <data name="LensNoInternet" xml:space="preserve">
+  <data name="ValueNoInternet" xml:space="preserve">
     <value>Нет доступа к интернету</value>
   </data>
-  <data name="LensWaiting" xml:space="preserve">
+  <data name="ValueWaiting" xml:space="preserve">
     <value>Ожидание данных</value>
   </data>
-  <data name="LensNeedsSignIn" xml:space="preserve">
+  <data name="ValueNeedsSignIn" xml:space="preserve">
     <value>Для отношений нужен персонаж, вошедший в систему</value>
   </data>
-  <data name="LensNeedsHour" xml:space="preserve">
+  <data name="ValueNeedsHour" xml:space="preserve">
     <value>EVE считает раз в час. Изменение известно после двух подсчётов.</value>
   </data>
   <data name="ShipsAndPods" xml:space="preserve">
@@ -1026,94 +1026,94 @@
   <data name="InsurgencySuppression" xml:space="preserve">
     <value>Полностью подавлены: {0} из {1} нужных</value>
   </data>
-  <data name="LensName" xml:space="preserve">
+  <data name="ValueName" xml:space="preserve">
     <value>Значение на системах</value>
   </data>
-  <data name="GroundName" xml:space="preserve">
+  <data name="BackgroundName" xml:space="preserve">
     <value>Фон</value>
   </data>
-  <data name="LensSecurity" xml:space="preserve">
+  <data name="ValueSecurity" xml:space="preserve">
     <value>Безопасность</value>
   </data>
-  <data name="LensIntel" xml:space="preserve">
+  <data name="ValueIntel" xml:space="preserve">
     <value>Недавние убийства</value>
   </data>
-  <data name="LensRatting" xml:space="preserve">
+  <data name="ValueRatting" xml:space="preserve">
     <value>Убийства NPC</value>
   </data>
-  <data name="LensTravel" xml:space="preserve">
+  <data name="ValueTravel" xml:space="preserve">
     <value>Прыжки</value>
   </data>
-  <data name="LensSovereignty" xml:space="preserve">
+  <data name="ValueSovereignty" xml:space="preserve">
     <value>ADM</value>
   </data>
-  <data name="LensWar" xml:space="preserve">
+  <data name="ValueWar" xml:space="preserve">
     <value>Война фракций</value>
   </data>
-  <data name="LensInsurgency" xml:space="preserve">
+  <data name="ValueInsurgency" xml:space="preserve">
     <value>Разложение</value>
   </data>
-  <data name="LensSecurityHint" xml:space="preserve">
+  <data name="ValueSecurityHint" xml:space="preserve">
     <value>Статус безопасности</value>
   </data>
-  <data name="LensIntelHint" xml:space="preserve">
+  <data name="ValueIntelHint" xml:space="preserve">
     <value>Недавно потерянные корабли и капсулы. Системы без потерь серые.</value>
   </data>
-  <data name="LensRattingHint" xml:space="preserve">
+  <data name="ValueRattingHint" xml:space="preserve">
     <value>Пираты и другие NPC, убитые за последний посчитанный час</value>
   </data>
-  <data name="LensTravelHint" xml:space="preserve">
+  <data name="ValueTravelHint" xml:space="preserve">
     <value>Корабли через врата за последний посчитанный час</value>
   </data>
-  <data name="LensSovereigntyHint" xml:space="preserve">
+  <data name="ValueSovereigntyHint" xml:space="preserve">
     <value>ADM каждой системы, от 1 (зелёный, легко атаковать) до 6 (красный)</value>
   </data>
-  <data name="LensWarHint" xml:space="preserve">
+  <data name="ValueWarHint" xml:space="preserve">
     <value>Насколько оспорена система, в процентах, цветом владельца</value>
   </data>
-  <data name="LensInsurgencyHint" xml:space="preserve">
+  <data name="ValueInsurgencyHint" xml:space="preserve">
     <value>Насколько пираты разложили систему, в процентах</value>
   </data>
-  <data name="GroundNone" xml:space="preserve">
+  <data name="BackgroundNone" xml:space="preserve">
     <value>Без фона</value>
   </data>
-  <data name="GroundOwner" xml:space="preserve">
+  <data name="BackgroundOwner" xml:space="preserve">
     <value>Владелец</value>
   </data>
-  <data name="GroundStandings" xml:space="preserve">
+  <data name="BackgroundStandings" xml:space="preserve">
     <value>Отношения</value>
   </data>
-  <data name="GroundTimers" xml:space="preserve">
+  <data name="BackgroundTimers" xml:space="preserve">
     <value>Таймеры и кампании</value>
   </data>
-  <data name="GroundIncursions" xml:space="preserve">
+  <data name="BackgroundIncursions" xml:space="preserve">
     <value>Вторжения</value>
   </data>
-  <data name="GroundNpcChange" xml:space="preserve">
+  <data name="BackgroundNpcChange" xml:space="preserve">
     <value>Изменение убийств NPC</value>
   </data>
-  <data name="GroundOccupier" xml:space="preserve">
+  <data name="BackgroundOccupier" xml:space="preserve">
     <value>Стороны войны фракций</value>
   </data>
-  <data name="GroundNoneHint" xml:space="preserve">
+  <data name="BackgroundNoneHint" xml:space="preserve">
     <value>За системами ничего нет</value>
   </data>
-  <data name="GroundOwnerHint" xml:space="preserve">
+  <data name="BackgroundOwnerHint" xml:space="preserve">
     <value>Свой цвет у каждого владельца: у альянса — основной цвет логотипа. Имена — в списке на карте.</value>
   </data>
-  <data name="GroundStandingsHint" xml:space="preserve">
+  <data name="BackgroundStandingsHint" xml:space="preserve">
     <value>Как активный персонаж относится к владельцу: красный и оранжевый — плохо, синий — хорошо, серый — нейтрально</value>
   </data>
-  <data name="GroundTimersHint" xml:space="preserve">
+  <data name="BackgroundTimersHint" xml:space="preserve">
     <value>Красный — уязвимо сейчас, оранжевый — в течение 30 минут. Фиолетовый — кампания за суверенитет идёт или скоро начнётся, бледно-фиолетовый — начнётся позже.</value>
   </data>
-  <data name="GroundIncursionsHint" xml:space="preserve">
+  <data name="BackgroundIncursionsHint" xml:space="preserve">
     <value>Созвездия со вторжением. Система-база ярче.</value>
   </data>
-  <data name="GroundNpcChangeHint" xml:space="preserve">
+  <data name="BackgroundNpcChangeHint" xml:space="preserve">
     <value>Синий — больше, чем часом раньше, оранжевый — меньше. Чем ярче, тем сильнее изменение.</value>
   </data>
-  <data name="GroundOccupierHint" xml:space="preserve">
+  <data name="BackgroundOccupierHint" xml:space="preserve">
     <value>Кто держит систему в войне фракций. Передовая ярче.</value>
   </data>
   <data name="JumpsCount" xml:space="preserve">
@@ -1296,7 +1296,7 @@
   <data name="RewindClose" xml:space="preserve">
     <value>Вернуться к настоящему</value>
   </data>
-  <data name="ShowLens" xml:space="preserve">
+  <data name="ShowValue" xml:space="preserve">
     <value>На карте: {0}</value>
   </data>
   <data name="SignInNeedsClient" xml:space="preserve">
@@ -1320,7 +1320,7 @@
   <data name="FightsElsewhere" xml:space="preserve">
     <value>Кампании за суверенитет есть, но не в этом регионе</value>
   </data>
-  <data name="LensKillsMissing" xml:space="preserve">
+  <data name="ValueKillsMissing" xml:space="preserve">
     <value>zKillboard не отвечает, поэтому последних убийств нет</value>
   </data>
   <data name="PanelRoute" xml:space="preserve">
@@ -1911,7 +1911,7 @@
   <data name="OverlayLook" xml:space="preserve">
     <value>Вид всех оверлеев</value>
   </data>
-  <data name="OverlayGround" xml:space="preserve">
+  <data name="OverlayBackground" xml:space="preserve">
     <value>Непрозрачность фона, в процентах</value>
   </data>
   <data name="OverlayStrength" xml:space="preserve">
@@ -2043,7 +2043,7 @@
   <data name="SourceStorms" xml:space="preserve">
     <value>Штормы</value>
   </data>
-  <data name="GroundStormsHint" xml:space="preserve">
+  <data name="BackgroundStormsHint" xml:space="preserve">
     <value>Metaliminal Storms, ярче у центра: синий — Electrical, серый — Exotic, оранжевый — Gamma, красный — Plasma</value>
   </data>
   <data name="StormElectric" xml:space="preserve">
@@ -2070,13 +2070,13 @@
   <data name="StormSince" xml:space="preserve">
     <value>там уже {0}</value>
   </data>
-  <data name="LensUpgrades" xml:space="preserve">
+  <data name="ValueUpgrades" xml:space="preserve">
     <value>Модернизации хабов</value>
   </data>
-  <data name="LensUpgradesHint" xml:space="preserve">
+  <data name="ValueUpgradesHint" xml:space="preserve">
     <value>Сколько модернизаций Sovereignty Hub включено</value>
   </data>
-  <data name="LensNoUpgrades" xml:space="preserve">
+  <data name="ValueNoUpgrades" xml:space="preserve">
     <value>Модернизации пока неизвестны. Добавьте их на панели Sovereignty Hub.</value>
   </data>
   <data name="PanelHubs" xml:space="preserve">
@@ -2145,19 +2145,19 @@
   <data name="FleetNames" xml:space="preserve">
     <value>Только число, если участников в системе больше</value>
   </data>
-  <data name="OwnLenses" xml:space="preserve">
+  <data name="OwnViews" xml:space="preserve">
     <value>Сохранённые виды</value>
   </data>
-  <data name="OwnLensHint" xml:space="preserve">
+  <data name="OwnViewHint" xml:space="preserve">
     <value>Сохранить тему и фон этой карты под именем</value>
   </data>
-  <data name="OwnLensName" xml:space="preserve">
+  <data name="OwnViewName" xml:space="preserve">
     <value>Название</value>
   </data>
-  <data name="OwnLensSave" xml:space="preserve">
+  <data name="OwnViewSave" xml:space="preserve">
     <value>Сохранить</value>
   </data>
-  <data name="ShowGround" xml:space="preserve">
+  <data name="ShowBackground" xml:space="preserve">
     <value>Фон: {0}</value>
   </data>
   <data name="Cancel" xml:space="preserve">
@@ -2169,8 +2169,8 @@
   <data name="SharedOtherFile" xml:space="preserve">
     <value>Это не файл настроек SMTx</value>
   </data>
-  <data name="SharedNewer" xml:space="preserve">
-    <value>Создано в более новой версии SMTx</value>
+  <data name="SharedOtherVersion" xml:space="preserve">
+    <value>Создано в другой версии SMTx</value>
   </data>
   <data name="PanelSharing" xml:space="preserve">
     <value>Обмен и импорт</value>

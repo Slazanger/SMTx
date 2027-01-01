@@ -132,13 +132,13 @@ public sealed class InsurgencyItem(Insurgency insurgency, string origin, Insurge
 
     public override string Look => "conflict-insurgency";
 
-    public override string Status => $"{Strings.LensInsurgency}: {Short(corruption)} · {Strings.Suppression}: {Short(suppression)}";
+    public override string Status => $"{Strings.ValueInsurgency}: {Short(corruption)} · {Strings.Suppression}: {Short(suppression)}";
 
     protected override string Heading => $"{Name} · {origin} · {Region}";
 
     protected override string Facts => corruption.HasGoal && suppression.HasGoal
         ? $"{Strings.Format(Strings.InsurgencyCorruption, corruption.Count, corruption.Goal)}\n{Strings.Format(Strings.InsurgencySuppression, suppression.Count, suppression.Goal)}"
-        : $"{Strings.LensInsurgency}: {corruption.Text}\n{Strings.Suppression}: {suppression.Text}";
+        : $"{Strings.ValueInsurgency}: {corruption.Text}\n{Strings.Suppression}: {suppression.Text}";
 
     private static string Short(InsurgencyProgress progress) => progress.HasGoal ? $"{progress.Count}/{progress.Goal}" : $"{progress.Count}";
 }
@@ -189,7 +189,7 @@ public sealed class ContestedItem(WarSystem system, string faction) : ConflictIt
 
     public string Faction => faction;
 
-    public SKColor Colour => LensColours.OfFaction(system.Occupier);
+    public SKColor Colour => ValueColours.OfFaction(system.Occupier);
 
     public string Position => WorldText.Of(system.Position);
 
@@ -199,7 +199,7 @@ public sealed class ContestedItem(WarSystem system, string faction) : ConflictIt
 
     public string Percent => WorldText.Percent(system.Progress);
 
-    public override string Category => Strings.LensWar;
+    public override string Category => Strings.ValueWar;
 
     public override string Icon => Icons.Conflicts;
 
@@ -227,7 +227,7 @@ public sealed partial class MilitiaItem(MilitiaFacts facts, ICommand show) : Obs
 
     public ICommand Show { get; } = show;
 
-    public SKColor Colour => LensColours.OfFaction(Facts.Faction);
+    public SKColor Colour => ValueColours.OfFaction(Facts.Faction);
 
     public string Systems => Strings.Format(Strings.SystemCount, Facts.Count);
 

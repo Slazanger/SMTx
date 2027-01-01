@@ -11,7 +11,7 @@ in the options, and to add and name their own.
 ## Decision
 
 - **A workspace can only be changed in the options.** A change on the screen still turns the current setup into Custom, as in 0017, so nobody changes "Hunt" by trying out a layer.
-- The "Workspaces" page in the options lists every workspace, with its panels, the value and ground of each open map, and its layers. If the workspace is in use, the screen follows at once.
+- The "Workspaces" page in the options lists every workspace, with its panels, the value and background of each open map, and its layers. If the workspace is in use, the screen follows at once.
 - **A workspace that comes with the app can be changed and reset** to its original state. It cannot be renamed or deleted, because its name is translated into every language.
 - **A new workspace starts as a copy** of the one selected in the options. A copy of the workspace in use becomes the one in use straight away, as it looks the same, and Custom is kept.
 - The options show a picture of the main window, in which panels can be dragged to other groups or edges, and resized (added 2027-01-01). Alternatively, the player moves them on the screen

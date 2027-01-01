@@ -912,16 +912,16 @@
   <data name="Bubbles" xml:space="preserve">
     <value>burbujas de warp</value>
   </data>
-  <data name="LensNoInternet" xml:space="preserve">
+  <data name="ValueNoInternet" xml:space="preserve">
     <value>No hay acceso a internet</value>
   </data>
-  <data name="LensWaiting" xml:space="preserve">
+  <data name="ValueWaiting" xml:space="preserve">
     <value>Esperando los datos</value>
   </data>
-  <data name="LensNeedsSignIn" xml:space="preserve">
+  <data name="ValueNeedsSignIn" xml:space="preserve">
     <value>La reputación necesita un personaje que haya iniciado sesión</value>
   </data>
-  <data name="LensNeedsHour" xml:space="preserve">
+  <data name="ValueNeedsHour" xml:space="preserve">
     <value>EVE cuenta una vez por hora. El cambio se conoce tras dos recuentos.</value>
   </data>
   <data name="ShipsAndPods" xml:space="preserve">
@@ -1026,94 +1026,94 @@
   <data name="InsurgencySuppression" xml:space="preserve">
     <value>Suprimidos por completo: {0} de {1} necesarios</value>
   </data>
-  <data name="LensName" xml:space="preserve">
+  <data name="ValueName" xml:space="preserve">
     <value>Valor en cada sistema</value>
   </data>
-  <data name="GroundName" xml:space="preserve">
+  <data name="BackgroundName" xml:space="preserve">
     <value>Fondo</value>
   </data>
-  <data name="LensSecurity" xml:space="preserve">
+  <data name="ValueSecurity" xml:space="preserve">
     <value>Seguridad</value>
   </data>
-  <data name="LensIntel" xml:space="preserve">
+  <data name="ValueIntel" xml:space="preserve">
     <value>Bajas recientes</value>
   </data>
-  <data name="LensRatting" xml:space="preserve">
+  <data name="ValueRatting" xml:space="preserve">
     <value>Bajas de PNJ</value>
   </data>
-  <data name="LensTravel" xml:space="preserve">
+  <data name="ValueTravel" xml:space="preserve">
     <value>Saltos</value>
   </data>
-  <data name="LensSovereignty" xml:space="preserve">
+  <data name="ValueSovereignty" xml:space="preserve">
     <value>ADM</value>
   </data>
-  <data name="LensWar" xml:space="preserve">
+  <data name="ValueWar" xml:space="preserve">
     <value>Guerra de facciones</value>
   </data>
-  <data name="LensInsurgency" xml:space="preserve">
+  <data name="ValueInsurgency" xml:space="preserve">
     <value>Corrupción</value>
   </data>
-  <data name="LensSecurityHint" xml:space="preserve">
+  <data name="ValueSecurityHint" xml:space="preserve">
     <value>El estado de seguridad</value>
   </data>
-  <data name="LensIntelHint" xml:space="preserve">
+  <data name="ValueIntelHint" xml:space="preserve">
     <value>Naves y cápsulas perdidas hace poco. Los sistemas sin bajas están en gris.</value>
   </data>
-  <data name="LensRattingHint" xml:space="preserve">
+  <data name="ValueRattingHint" xml:space="preserve">
     <value>Piratas y otros PNJ abatidos en la última hora contada por EVE</value>
   </data>
-  <data name="LensTravelHint" xml:space="preserve">
+  <data name="ValueTravelHint" xml:space="preserve">
     <value>Naves por las puertas en la última hora contada por EVE</value>
   </data>
-  <data name="LensSovereigntyHint" xml:space="preserve">
+  <data name="ValueSovereigntyHint" xml:space="preserve">
     <value>ADM de cada sistema, de 1 (verde, fácil de atacar) a 6 (rojo)</value>
   </data>
-  <data name="LensWarHint" xml:space="preserve">
+  <data name="ValueWarHint" xml:space="preserve">
     <value>Lo disputado que está un sistema, en porcentaje, con el color de quien lo ocupa</value>
   </data>
-  <data name="LensInsurgencyHint" xml:space="preserve">
+  <data name="ValueInsurgencyHint" xml:space="preserve">
     <value>Lo corrompido que está un sistema por los piratas, en porcentaje</value>
   </data>
-  <data name="GroundNone" xml:space="preserve">
+  <data name="BackgroundNone" xml:space="preserve">
     <value>Fondo liso</value>
   </data>
-  <data name="GroundOwner" xml:space="preserve">
+  <data name="BackgroundOwner" xml:space="preserve">
     <value>Propietario</value>
   </data>
-  <data name="GroundStandings" xml:space="preserve">
+  <data name="BackgroundStandings" xml:space="preserve">
     <value>Reputación</value>
   </data>
-  <data name="GroundTimers" xml:space="preserve">
+  <data name="BackgroundTimers" xml:space="preserve">
     <value>Temporizadores y campañas</value>
   </data>
-  <data name="GroundIncursions" xml:space="preserve">
+  <data name="BackgroundIncursions" xml:space="preserve">
     <value>Incursiones</value>
   </data>
-  <data name="GroundNpcChange" xml:space="preserve">
+  <data name="BackgroundNpcChange" xml:space="preserve">
     <value>Cambio en bajas de PNJ</value>
   </data>
-  <data name="GroundOccupier" xml:space="preserve">
+  <data name="BackgroundOccupier" xml:space="preserve">
     <value>Bandos de la guerra de facciones</value>
   </data>
-  <data name="GroundNoneHint" xml:space="preserve">
+  <data name="BackgroundNoneHint" xml:space="preserve">
     <value>Nada detrás de los sistemas</value>
   </data>
-  <data name="GroundOwnerHint" xml:space="preserve">
+  <data name="BackgroundOwnerHint" xml:space="preserve">
     <value>Un color por propietario: en las alianzas, el principal del logotipo. La lista del mapa tiene los nombres.</value>
   </data>
-  <data name="GroundStandingsHint" xml:space="preserve">
+  <data name="BackgroundStandingsHint" xml:space="preserve">
     <value>Lo que tu personaje activo opina del propietario: rojo y naranja, malo; azul, bueno; gris, neutral</value>
   </data>
-  <data name="GroundTimersHint" xml:space="preserve">
+  <data name="BackgroundTimersHint" xml:space="preserve">
     <value>Rojo es vulnerable ahora, naranja en 30 minutos. Morado es una campaña de soberanía en curso o a punto de empezar, morado pálido una que empieza más tarde.</value>
   </data>
-  <data name="GroundIncursionsHint" xml:space="preserve">
+  <data name="BackgroundIncursionsHint" xml:space="preserve">
     <value>Constelaciones con una incursión. El sistema base resalta más.</value>
   </data>
-  <data name="GroundNpcChangeHint" xml:space="preserve">
+  <data name="BackgroundNpcChangeHint" xml:space="preserve">
     <value>Azul si hay más que una hora antes, naranja si hay menos. Cuanto más intenso, mayor el cambio.</value>
   </data>
-  <data name="GroundOccupierHint" xml:space="preserve">
+  <data name="BackgroundOccupierHint" xml:space="preserve">
     <value>Quién ocupa cada sistema en la guerra de facciones. La primera línea resalta más.</value>
   </data>
   <data name="JumpsCount" xml:space="preserve">
@@ -1296,7 +1296,7 @@
   <data name="RewindClose" xml:space="preserve">
     <value>Volver al presente</value>
   </data>
-  <data name="ShowLens" xml:space="preserve">
+  <data name="ShowValue" xml:space="preserve">
     <value>En el mapa: {0}</value>
   </data>
   <data name="SignInNeedsClient" xml:space="preserve">
@@ -1320,7 +1320,7 @@
   <data name="FightsElsewhere" xml:space="preserve">
     <value>Hay campañas de soberanía, pero ninguna en esta región</value>
   </data>
-  <data name="LensKillsMissing" xml:space="preserve">
+  <data name="ValueKillsMissing" xml:space="preserve">
     <value>zKillboard no responde, así que faltan bajas recientes</value>
   </data>
   <data name="PanelRoute" xml:space="preserve">
@@ -1911,7 +1911,7 @@
   <data name="OverlayLook" xml:space="preserve">
     <value>Aspecto de todas las superposiciones</value>
   </data>
-  <data name="OverlayGround" xml:space="preserve">
+  <data name="OverlayBackground" xml:space="preserve">
     <value>Opacidad del fondo, en porcentaje</value>
   </data>
   <data name="OverlayStrength" xml:space="preserve">
@@ -2043,7 +2043,7 @@
   <data name="SourceStorms" xml:space="preserve">
     <value>Tormentas</value>
   </data>
-  <data name="GroundStormsHint" xml:space="preserve">
+  <data name="BackgroundStormsHint" xml:space="preserve">
     <value>Tormentas metaliminales, más fuertes cerca del centro: azul es eléctrica, gris exótica, naranja gamma, rojo de plasma</value>
   </data>
   <data name="StormElectric" xml:space="preserve">
@@ -2070,13 +2070,13 @@
   <data name="StormSince" xml:space="preserve">
     <value>allí desde hace {0}</value>
   </data>
-  <data name="LensUpgrades" xml:space="preserve">
+  <data name="ValueUpgrades" xml:space="preserve">
     <value>Mejoras de centros</value>
   </data>
-  <data name="LensUpgradesHint" xml:space="preserve">
+  <data name="ValueUpgradesHint" xml:space="preserve">
     <value>Cuántas mejoras del centro de soberanía están en línea</value>
   </data>
-  <data name="LensNoUpgrades" xml:space="preserve">
+  <data name="ValueNoUpgrades" xml:space="preserve">
     <value>Aún no se conoce ninguna mejora. Añádelas en el panel de centros de soberanía.</value>
   </data>
   <data name="PanelHubs" xml:space="preserve">
@@ -2145,19 +2145,19 @@
   <data name="FleetNames" xml:space="preserve">
     <value>Solo el número, si en un sistema hay más miembros que</value>
   </data>
-  <data name="OwnLenses" xml:space="preserve">
+  <data name="OwnViews" xml:space="preserve">
     <value>Vistas guardadas</value>
   </data>
-  <data name="OwnLensHint" xml:space="preserve">
+  <data name="OwnViewHint" xml:space="preserve">
     <value>Guardar el tema y el fondo de este mapa con un nombre</value>
   </data>
-  <data name="OwnLensName" xml:space="preserve">
+  <data name="OwnViewName" xml:space="preserve">
     <value>Nombre</value>
   </data>
-  <data name="OwnLensSave" xml:space="preserve">
+  <data name="OwnViewSave" xml:space="preserve">
     <value>Guardar</value>
   </data>
-  <data name="ShowGround" xml:space="preserve">
+  <data name="ShowBackground" xml:space="preserve">
     <value>Fondo: {0}</value>
   </data>
   <data name="Cancel" xml:space="preserve">
@@ -2169,8 +2169,8 @@
   <data name="SharedOtherFile" xml:space="preserve">
     <value>Esto no es una configuración de SMTx</value>
   </data>
-  <data name="SharedNewer" xml:space="preserve">
-    <value>Se creó con una versión más reciente de SMTx</value>
+  <data name="SharedOtherVersion" xml:space="preserve">
+    <value>Se creó con una versión diferente de SMTx</value>
   </data>
   <data name="PanelSharing" xml:space="preserve">
     <value>Compartir e importar</value>

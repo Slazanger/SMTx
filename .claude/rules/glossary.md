@@ -44,9 +44,9 @@ The names in code may differ; they are given where that helps.
 | Frontlines | the maps of the two warzones. A frontline, in lower case, is a system next to the enemy | warzone map |
 | schematic, geographic | the two layouts of the map | 2D, real |
 | connection | any link between systems: gate, jump bridge or wormhole | edge, line |
-| value | the number on each system (`LensKind`) | lens, subject |
-| background | the colour behind the systems (`GroundKind`) | ground |
-| view | a saved value and background | workspace |
+| value | the number on each system (`ValueKind`) | lens, subject |
+| background | the colour behind the systems (`BackgroundKind`) | ground |
+| view | a saved value and background (`SavedView`) | workspace |
 | layer | something on the map that can be turned on or off | |
 | marker | a sign on a system for a permanent fact, such as an ice belt | icon |
 | overlay | the small window above the game. Never something drawn on the map | |

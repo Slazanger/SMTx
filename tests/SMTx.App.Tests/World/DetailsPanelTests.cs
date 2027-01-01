@@ -59,8 +59,8 @@ public sealed class DetailsPanelTests
         var app = new TestApp();
         var panel = Open(app);
         Assert.Empty(panel.Hour.Metrics);
-        Assert.Equal((null, Strings.LensNoInternet, null), (panel.Hour.Time, panel.Hour.Missing, panel.Facts.Owner));
-        Assert.Equal(Strings.LensNoInternet, Value(panel.Facts.Summary, Strings.GroundOwner));
+        Assert.Equal((null, Strings.ValueNoInternet, null), (panel.Hour.Time, panel.Hour.Missing, panel.Facts.Owner));
+        Assert.Equal(Strings.ValueNoInternet, Value(panel.Facts.Summary, Strings.BackgroundOwner));
     }
 
     [Fact]
@@ -69,7 +69,7 @@ public sealed class DetailsPanelTests
         var app = new TestApp(web: _web);
         var panel = Open(app);
         app.Navigation.Select(FakeNewEden.Perimeter);
-        Assert.Equal((null, Strings.OwnerNotKnown), (panel.Facts.Owner, Value(panel.Facts.Summary, Strings.GroundOwner)));
+        Assert.Equal((null, Strings.OwnerNotKnown), (panel.Facts.Owner, Value(panel.Facts.Summary, Strings.BackgroundOwner)));
         app.Navigation.Select(FakeNewEden.Claimed);
         _ = panel.Facts.Owner; // requests the name
         app.Time.Advance(2);
@@ -157,7 +157,7 @@ public sealed class DetailsPanelTests
         Assert.Equal("Jita", Value(panel.Route.Facts, Strings.CurrentSystem));
 
         panel.Actions.SetDestinationCommand.Execute(null);
-        Assert.Equal(("Tama", app.Travel.Routes.Route.Jumps.ToString(CultureInfo.InvariantCulture)), (Value(panel.Route.Facts, Strings.CharacterDestination), Value(panel.Route.Facts, Strings.LensTravel)));
+        Assert.Equal(("Tama", app.Travel.Routes.Route.Jumps.ToString(CultureInfo.InvariantCulture)), (Value(panel.Route.Facts, Strings.CharacterDestination), Value(panel.Route.Facts, Strings.ValueTravel)));
 
         // Looking at another system does not change the character. Only the box changes who the commands are for.
         app.Navigation.Select(FakeNewEden.Claimed);

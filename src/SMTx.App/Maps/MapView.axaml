@@ -12,9 +12,9 @@
     <!-- Each opens from the toolbar, or from the toolbar's menu when there is no room -->
     <Flyout x:Key="OwnFlyout" FlyoutPresenterClasses="themed">
             <StackPanel Spacing="6" x:DataType="maps:MapViewModel" Width="280">
-              <ItemsControl Name="OwnList" ItemsSource="{Binding OwnLenses}">
+              <ItemsControl Name="OwnList" ItemsSource="{Binding OwnViews}">
                 <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="maps:OwnLens">
+                  <DataTemplate x:DataType="maps:OwnView">
                     <DockPanel Margin="0,1">
                       <Button Classes="action" DockPanel.Dock="Right" Content="{x:Static res:Strings.Remove}" Command="{Binding Remove}" Margin="6,0,0,0" />
                       <Button Classes="action" Command="{Binding Show}" HorizontalAlignment="Stretch"><TextBlock Text="{Binding Name}" TextWrapping="Wrap" /></Button>
@@ -22,18 +22,18 @@
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
-              <TextBlock Text="{x:Static res:Strings.OwnLensHint}" TextWrapping="Wrap" Classes="secondary small" />
-              <TextBox Name="OwnName" Classes="find" Text="{Binding OwnName}" MaxLength="60" PlaceholderText="{x:Static res:Strings.OwnLensName}" AutomationProperties.Name="{x:Static res:Strings.OwnLensName}" />
-              <Button Classes="action" Content="{x:Static res:Strings.OwnLensSave}" Command="{Binding SaveLensCommand}" />
+              <TextBlock Text="{x:Static res:Strings.OwnViewHint}" TextWrapping="Wrap" Classes="secondary small" />
+              <TextBox Name="OwnName" Classes="find" Text="{Binding OwnName}" MaxLength="60" PlaceholderText="{x:Static res:Strings.OwnViewName}" AutomationProperties.Name="{x:Static res:Strings.OwnViewName}" />
+              <Button Classes="action" Content="{x:Static res:Strings.OwnViewSave}" Command="{Binding SaveViewCommand}" />
             </StackPanel>
     </Flyout>
     <Flyout x:Key="LegendFlyout" FlyoutPresenterClasses="themed">
             <ScrollViewer MaxHeight="480" x:DataType="maps:MapViewModel">
               <StackPanel Spacing="6" MaxWidth="300">
-                <TextBlock Text="{Binding Lens}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                <TextBlock Classes="secondary small" Text="{Binding LensHint}" TextWrapping="Wrap" />
-                <TextBlock Text="{Binding Ground}" FontWeight="SemiBold" TextWrapping="Wrap" />
-                <TextBlock Classes="secondary small" Text="{Binding GroundHint}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Value}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Classes="secondary small" Text="{Binding ValueHint}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding Background}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <TextBlock Classes="secondary small" Text="{Binding BackgroundHint}" TextWrapping="Wrap" />
                 <ItemsControl ItemsSource="{Binding Legend}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="maps:LegendItem">
@@ -77,13 +77,13 @@
         <Panel><ToggleButton Name="FollowBox" Classes="tool" IsChecked="{Binding IsFollowing}" IsVisible="{Binding CanFollow}" ToolTip.Tip="{x:Static res:Strings.FollowHint}" AutomationProperties.Name="{x:Static res:Strings.Follow}"><PathIcon Data="{Binding Source={x:Static panels:Icons.Locate}, Converter={x:Static app:Converters.Icon}}" /></ToggleButton></Panel>
         <!-- What the map shows -->
         <Border Classes="divider" panels:OverflowRow.Rank="2" />
-        <ComboBox Name="LensBox" Classes="tool" panels:OverflowRow.Rank="2" ItemsSource="{Binding LensChoices}" SelectedItem="{Binding Lens}" ToolTip.Tip="{Binding LensHint}" AutomationProperties.Name="{x:Static res:Strings.LensName}" MaxWidth="220" />
-        <ComboBox Name="GroundBox" Classes="tool" panels:OverflowRow.Rank="3" ItemsSource="{Binding GroundChoices}" SelectedItem="{Binding Ground}" ToolTip.Tip="{Binding GroundHint}" AutomationProperties.Name="{x:Static res:Strings.GroundName}" MaxWidth="220" />
+        <ComboBox Name="ValueBox" Classes="tool" panels:OverflowRow.Rank="2" ItemsSource="{Binding ValueChoices}" SelectedItem="{Binding Value}" ToolTip.Tip="{Binding ValueHint}" AutomationProperties.Name="{x:Static res:Strings.ValueName}" MaxWidth="220" />
+        <ComboBox Name="BackgroundBox" Classes="tool" panels:OverflowRow.Rank="3" ItemsSource="{Binding BackgroundChoices}" SelectedItem="{Binding Background}" ToolTip.Tip="{Binding BackgroundHint}" AutomationProperties.Name="{x:Static res:Strings.BackgroundName}" MaxWidth="220" />
         <Button Name="LegendButton" Classes="tool text" panels:OverflowRow.Rank="5" Content="{x:Static res:Strings.Legend}" Flyout="{StaticResource LegendFlyout}" />
         <Button Classes="tool" Name="LayersButton" panels:OverflowRow.Rank="6" Command="{Binding OpenLayersCommand}" ToolTip.Tip="{x:Static res:Strings.LayerSettings}" AutomationProperties.Name="{x:Static res:Strings.LayerSettings}"><PathIcon Data="{Binding Source={x:Static panels:Icons.Layers}, Converter={x:Static app:Converters.Icon}}" /></Button>
         <!-- The player's own preferences -->
         <Border Classes="divider" panels:OverflowRow.Rank="5" />
-        <Button Name="OwnButton" Classes="tool text" panels:OverflowRow.Rank="5" Content="{x:Static res:Strings.OwnLenses}" Flyout="{StaticResource OwnFlyout}" />
+        <Button Name="OwnButton" Classes="tool text" panels:OverflowRow.Rank="5" Content="{x:Static res:Strings.OwnViews}" Flyout="{StaticResource OwnFlyout}" />
         <Button Classes="tool" Name="MapOptionsButton" panels:OverflowRow.Rank="6" Command="{Binding OpenOptionsCommand}" ToolTip.Tip="{x:Static res:Strings.MapPreferences}" AutomationProperties.Name="{x:Static res:Strings.MapPreferences}"><PathIcon Data="{Binding Source={x:Static panels:Icons.Preferences}, Converter={x:Static app:Converters.Icon}}" /></Button>
         <Button Name="ToolsButton" Classes="tool" panels:OverflowRow.InsteadOf="6" ToolTip.Tip="{x:Static res:Strings.MoreMapTools}" AutomationProperties.Name="{x:Static res:Strings.MoreMapTools}">
           <PathIcon Data="{Binding Source={x:Static panels:Icons.More}, Converter={x:Static app:Converters.Icon}}" />
@@ -98,12 +98,12 @@
             <RadioButton Classes="tool text" Theme="{StaticResource {x:Type ToggleButton}}" Content="{x:Static res:Strings.WarzoneMinmatar}" ToolTip.Tip="{x:Static res:Strings.FrontlinesHint}" IsChecked="{Binding IsMinmatarWar}" />
             <RadioButton Classes="tool text" Theme="{StaticResource {x:Type ToggleButton}}" Content="{x:Static res:Strings.WarzoneCaldari}" ToolTip.Tip="{x:Static res:Strings.FrontlinesHint}" IsChecked="{Binding IsCaldariWar}" />
                 </StackPanel>
-                <TextBlock Classes="secondary small" Text="{x:Static res:Strings.LensName}" TextWrapping="Wrap" />
-                <ComboBox Classes="tool" ItemsSource="{Binding LensChoices}" SelectedItem="{Binding Lens}" AutomationProperties.Name="{x:Static res:Strings.LensName}" />
-                <TextBlock Classes="secondary small" Text="{x:Static res:Strings.GroundName}" TextWrapping="Wrap" />
-                <ComboBox Classes="tool" ItemsSource="{Binding GroundChoices}" SelectedItem="{Binding Ground}" AutomationProperties.Name="{x:Static res:Strings.GroundName}" />
+                <TextBlock Classes="secondary small" Text="{x:Static res:Strings.ValueName}" TextWrapping="Wrap" />
+                <ComboBox Classes="tool" ItemsSource="{Binding ValueChoices}" SelectedItem="{Binding Value}" AutomationProperties.Name="{x:Static res:Strings.ValueName}" />
+                <TextBlock Classes="secondary small" Text="{x:Static res:Strings.BackgroundName}" TextWrapping="Wrap" />
+                <ComboBox Classes="tool" ItemsSource="{Binding BackgroundChoices}" SelectedItem="{Binding Background}" AutomationProperties.Name="{x:Static res:Strings.BackgroundName}" />
                 <Button Classes="action fill" Content="{x:Static res:Strings.Legend}" Flyout="{StaticResource LegendFlyout}" />
-                <Button Classes="action fill" Content="{x:Static res:Strings.OwnLenses}" Flyout="{StaticResource OwnFlyout}" />
+                <Button Classes="action fill" Content="{x:Static res:Strings.OwnViews}" Flyout="{StaticResource OwnFlyout}" />
                 <Button Classes="action fill" Command="{Binding OpenLayersCommand}"><TextBlock Text="{x:Static res:Strings.LayerSettings}" TextWrapping="Wrap" /></Button>
                 <Button Classes="action fill" Command="{Binding OpenOptionsCommand}"><TextBlock Text="{x:Static res:Strings.MapPreferences}" TextWrapping="Wrap" /></Button>
               </StackPanel>

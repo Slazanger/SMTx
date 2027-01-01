@@ -238,7 +238,7 @@ public sealed class MapGeometry
     public int[] ConstellationOf { get; }
 
     /// <summary>
-    /// The area around each system, for a ground without gaps. Empty in the geographic layout, where systems at other heights would cut the areas to pieces.
+    /// The area around each system, for a background without gaps. Empty in the geographic layout, where systems at other heights would cut the areas to pieces.
     /// </summary>
     public AreaCorner[][] Areas { get; }
 

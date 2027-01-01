@@ -40,7 +40,7 @@ public sealed class SystemRoute(MapWorkspace maps, LiveData live, TravelService 
         yield return new(Strings.CharacterDestination, Maps.Name(last));
         if (routes.Route.Jumps > 0)
         {
-            yield return new(Strings.LensTravel, routes.Route.Jumps.ToString(CultureInfo.CurrentCulture));
+            yield return new(Strings.ValueTravel, routes.Route.Jumps.ToString(CultureInfo.CurrentCulture));
         }
 
         string? state = routes.Start is null ? Strings.RouteNoStart
