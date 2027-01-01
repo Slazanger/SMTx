@@ -166,6 +166,10 @@ public sealed class KillFeed : IDisposable
         {
             // Nothing may end the feed for good. The player sees the message in the status.
             problem = error;
+            if (error is not SourceException)
+            {
+                Trace.TraceError($"Something unexpected while reading the kills: {error}");
+            }
         }
 
         lock (_lock)

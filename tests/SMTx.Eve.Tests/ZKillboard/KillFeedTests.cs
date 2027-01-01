@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using SMTx.Core.Characters;
 using SMTx.Core.Kills;
@@ -81,6 +82,31 @@ public sealed class KillFeedTests : IDisposable
         later.Want(true);
         _time.Advance(1);
         Assert.Equal(1, _web.Count("sequence"));
+    }
+
+    [Fact]
+    public void Logs_where_something_unexpected_happened_and_goes_on()
+    {
+        _web.Put("/1000.json", _ => throw new InvalidOperationException("A mistake in the app."));
+        using var log = new StringWriter();
+        using var listener = new TextWriterTraceListener(TextWriter.Synchronized(log));
+        Trace.Listeners.Add(listener);
+        try
+        {
+            _feed.Want(true);
+            _time.Advance(1);
+        }
+        finally
+        {
+            Trace.Listeners.Remove(listener);
+        }
+
+        Assert.Contains("A mistake in the app.", log.ToString(), StringComparison.Ordinal);
+        Assert.Contains("   at ", log.ToString(), StringComparison.Ordinal);
+
+        Kill(1000, minutesAgo: 0);
+        _time.Advance(600);
+        Assert.Equal([1000L], _kills.Select(kill => kill.Id));
     }
 
     [Fact]
