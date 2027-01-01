@@ -270,14 +270,7 @@ public sealed partial class MapViewModel : PanelViewModel
 
     public IReadOnlyList<Choice<LensKind>> LensChoices { get; }
 
-    public IReadOnlyList<Choice<GroundKind>> GroundChoices { get; } = Grounds;
-
-    /// <summary>Everything that can be under the systems, by its name in the player's language.</summary>
-    public static IReadOnlyList<Choice<GroundKind>> Grounds =>
-    [
-        new(GroundKind.None, Strings.GroundNone), new(GroundKind.Owner, Strings.GroundOwner), new(GroundKind.Standings, Strings.GroundStandings), new(GroundKind.Timers, Strings.GroundTimers),
-        new(GroundKind.Incursions, Strings.GroundIncursions), new(GroundKind.NpcChange, Strings.GroundNpcChange), new(GroundKind.Occupier, Strings.GroundOccupier), new(GroundKind.Storms, Strings.Storms),
-    ];
+    public IReadOnlyList<Choice<GroundKind>> GroundChoices { get; } = Lenses.Grounds;
 
     /// <summary>What the value on each system is about.</summary>
     public Choice<LensKind> Lens
@@ -318,31 +311,9 @@ public sealed partial class MapViewModel : PanelViewModel
     }
 
     /// <summary>What the values and the colours of the ground mean.</summary>
-    public string LensHint => Look.Lens switch
-    {
-        LensKind.Intel => Strings.LensIntelHint,
-        LensKind.Ratting => Strings.LensRattingHint,
-        LensKind.Travel => Strings.LensTravelHint,
-        LensKind.Sovereignty => Strings.LensSovereigntyHint,
-        LensKind.War => Strings.LensWarHint,
-        LensKind.Insurgency => Strings.LensInsurgencyHint,
-        LensKind.Upgrades => Strings.LensUpgradesHint,
-        LensKind.Standings => Strings.GroundStandingsHint,
-        LensKind.Owner => Strings.GroundOwnerHint,
-        _ => Strings.LensSecurityHint,
-    };
+    public string LensHint => Lenses.HintOf(Look.Lens);
 
-    public string GroundHint => Look.Ground switch
-    {
-        GroundKind.Owner => Strings.GroundOwnerHint,
-        GroundKind.Standings => Strings.GroundStandingsHint,
-        GroundKind.Timers => Strings.GroundTimersHint,
-        GroundKind.Incursions => Strings.GroundIncursionsHint,
-        GroundKind.NpcChange => Strings.GroundNpcChangeHint,
-        GroundKind.Occupier => Strings.GroundOccupierHint,
-        GroundKind.Storms => Strings.GroundStormsHint,
-        _ => Strings.GroundNoneHint,
-    };
+    public string GroundHint => Lenses.HintOf(Look.Ground);
 
     /// <summary>The one owner that the map is about, if the player picked one.</summary>
     public string? PickedOwner => Look.ShowsOwners && _maps.PickedOwner is { } owner

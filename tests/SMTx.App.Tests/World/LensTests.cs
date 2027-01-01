@@ -270,6 +270,31 @@ public sealed class LensTests
         Assert.InRange(text.Length, 1, 4);
     }
 
+    [Fact]
+    public void Everything_that_a_map_can_show_is_described_once()
+    {
+        _ = new TestApp();
+
+        // Distances are only for overlays, which do not offer them as a choice.
+        Assert.Equal(Enum.GetValues<LensKind>().Except([LensKind.Distance]).Order(), Lenses.Kinds.Select(kind => kind.Value).Order());
+        Assert.Equal(Enum.GetValues<GroundKind>().Order(), Lenses.Grounds.Select(ground => ground.Value).Order());
+        Assert.Equal((LensKind.Security, GroundKind.None), (Lenses.Kinds[0].Value, Lenses.Grounds[0].Value));
+        Assert.All(Lenses.Kinds, kind => Assert.False(string.IsNullOrEmpty(kind.Name) || string.IsNullOrEmpty(Lenses.HintOf(kind.Value))));
+        Assert.All(Lenses.Grounds, ground => Assert.False(string.IsNullOrEmpty(ground.Name) || string.IsNullOrEmpty(Lenses.HintOf(ground.Value))));
+    }
+
+    [Fact]
+    public void A_problem_with_the_values_is_told_before_one_with_the_ground()
+    {
+        var app = new TestApp(web: _web);
+        var map = Show(app, new MapLook(LensKind.Upgrades, GroundKind.NpcChange));
+        app.Time.Advance(1);
+        Assert.Equal(Strings.LensNoUpgrades, map.Problem);
+
+        map.Lens = map.LensChoices[0];
+        Assert.Equal(Strings.LensNeedsHour, map.Problem);
+    }
+
     private static MapViewModel Show(TestApp app, MapLook look)
     {
         var map = app.Panel<MapViewModel>("map");

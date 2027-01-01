@@ -135,7 +135,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
             new(Strings.ManageCharacters, OpenCharacters),
             .. World.Lenses.Kinds.Select(kind => new AppCommand(Strings.Format(Strings.ShowLens, kind.Name), () => SwitchLens(kind.Value))),
             .. (settings.Current.Lenses ?? []).Select(lens => new AppCommand(Strings.Format(Strings.ShowLens, lens.Name), () => SwitchOwnLens(lens))),
-            .. MapViewModel.Grounds.Select(ground => new AppCommand(Strings.Format(Strings.ShowGround, ground.Name), () => SwitchGround(ground.Value))),
+            .. World.Lenses.Grounds.Select(ground => new AppCommand(Strings.Format(Strings.ShowGround, ground.Name), () => SwitchGround(ground.Value))),
             .. navigation.Selected is null ? Array.Empty<AppCommand>() :
             [
                 new($"{actions.DestinationText}: {actions.Name}", () => actions.SetDestinationCommand.Execute(null)),

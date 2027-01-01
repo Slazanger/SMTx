@@ -458,7 +458,7 @@ public sealed class WorkspaceTests
         Start(page.Maps[1], "Domain");
         Assert.True(map.IsWhole);
         Assert.Equal((LensKind.War, GroundKind.Occupier), (page.Maps[0].Lens.Value, page.Maps[0].Ground.Value));
-        page.Maps[0].Ground = MapViewModel.Grounds.Single(ground => ground.Value == GroundKind.Storms);
+        page.Maps[0].Ground = Lenses.Grounds.Single(ground => ground.Value == GroundKind.Storms);
         Assert.Contains(page.Places.PanelsIn(["map"]), panel => panel.Name.EndsWith(Strings.WarzoneCaldari, StringComparison.Ordinal));
 
         Pick(app, WorkspaceIds.Travel);

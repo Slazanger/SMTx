@@ -69,7 +69,7 @@ public sealed class WorkspaceMap(
 
     public IReadOnlyList<Choice<LensKind>> LensChoices { get; } = Lenses.Kinds;
 
-    public IReadOnlyList<Choice<GroundKind>> GroundChoices { get; } = MapViewModel.Grounds;
+    public IReadOnlyList<Choice<GroundKind>> GroundChoices { get; } = Lenses.Grounds;
 
     // A box sets null while its items change. That is not a choice.
     public Choice<LensKind> Lens
