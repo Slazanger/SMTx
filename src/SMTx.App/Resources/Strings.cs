@@ -1201,6 +1201,30 @@ public static class Strings
 
     public static string JumpTileWaiting => Get();
 
+    public static string ShipAnshar => Get();
+
+    public static string ShipArk => Get();
+
+    public static string ShipNomad => Get();
+
+    public static string ShipRhea => Get();
+
+    public static string ShipRorqual => Get();
+
+    public static string JumpIndustrial => Get();
+
+    public static string JumpFuelSkill => Get();
+
+    public static string JumpFuelLevel => Get();
+
+    public static string JumpFreighterSkill => Get();
+
+    public static string JumpFreighterLevel => Get();
+
+    public static string JumpTileIsotopes => Get();
+
+    public static string JumpSummaryFuel => Get();
+
     public static string JumpWaitLabel => Get();
 
     public static string JumpFatigueLabel => Get();

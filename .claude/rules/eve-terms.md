@@ -34,6 +34,8 @@ How to write is in `language.md`. Words that could mean two things, and the app'
 | Cynosural field | cyno | cyno | |
 | Pharolux Cyno Beacon | cyno beacon | cyno beacon | jump beacon |
 | Jump Drive Calibration | JDC | in full, JDC where space is short | |
+| Jump Fuel Conservation, Jump Freighters | JFC, JF | in full, JFC and JF where space is short | |
+| Helium, Hydrogen, Nitrogen and Oxygen Isotopes | isotopes, topes | isotopes | jump fuel |
 | Jump fatigue | fatigue | jump fatigue | tiredness |
 | | midpoint, mid | midpoint | stop |
 | | polarised | polarised | emanation lock, locked |

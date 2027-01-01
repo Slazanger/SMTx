@@ -114,6 +114,11 @@
           <ComboBox Name="SkillBox" Classes="tool" ItemsSource="{Binding Levels}" SelectedItem="{Binding Level}" ToolTip.Tip="{x:Static res:Strings.JumpSkill}" AutomationProperties.Name="{x:Static res:Strings.JumpSkill}" />
           <TextBlock Name="RangeText" Text="{Binding RangeText}" TextWrapping="Wrap" VerticalAlignment="Center" />
         </WrapPanel>
+        <WrapPanel Name="FuelPart" ItemSpacing="6" LineSpacing="6" IsVisible="{Binding HasFuel}">
+          <ComboBox Name="IndustrialBox" Classes="tool" ItemsSource="{Binding Industrials}" SelectedItem="{Binding Industrial}" IsVisible="{Binding IsIndustrial}" ToolTip.Tip="{x:Static res:Strings.JumpIndustrial}" AutomationProperties.Name="{x:Static res:Strings.JumpIndustrial}" />
+          <ComboBox Name="ConservationBox" Classes="tool" ItemsSource="{Binding ConservationLevels}" SelectedItem="{Binding Conservation}" ToolTip.Tip="{x:Static res:Strings.JumpFuelSkill}" AutomationProperties.Name="{x:Static res:Strings.JumpFuelSkill}" />
+          <ComboBox Name="FreightersBox" Classes="tool" ItemsSource="{Binding FreighterLevels}" SelectedItem="{Binding Freighters}" IsVisible="{Binding IsFreighter}" ToolTip.Tip="{x:Static res:Strings.JumpFreighterSkill}" AutomationProperties.Name="{x:Static res:Strings.JumpFreighterSkill}" />
+        </WrapPanel>
         <CheckBox Name="OwnBox" IsChecked="{Binding HasOwn}" IsVisible="{Binding CanHaveOwn}"><TextBlock Text="{Binding OwnText}" TextWrapping="Wrap" /></CheckBox>
       </StackPanel>
     </ScrollViewer>

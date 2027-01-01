@@ -44,7 +44,8 @@ public sealed record TravelSettings(
 
 /// <param name="Skill">The level of Jump Drive Calibration.</param>
 /// <param name="ShowRange">Mark what the ship reaches from where the active character is.</param>
-public sealed record JumpSettings(JumpClass Ship = JumpClass.Capital, int Skill = JumpDrive.BestSkill, bool ShowRange = false);
+/// <param name="Fuel">Null for what nobody changed yet.</param>
+public sealed record JumpSettings(JumpClass Ship = JumpClass.Capital, int Skill = JumpDrive.BestSkill, bool ShowRange = false, JumpFuel? Fuel = null);
 
 /// <summary>Turns what is saved into what the rest of the app works with.</summary>
 internal static class SavedTravel

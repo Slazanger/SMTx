@@ -31,7 +31,7 @@ public sealed class JumpService : IDisposable
     public event Action? Changed;
 
     /// <summary>What is used now: the ship and the skill of the active character if they have their own, or else what everybody shares.</summary>
-    public JumpSettings Settings => Own is { } own ? Shared with { Ship = own.Ship, Skill = own.Skill } : Shared;
+    public JumpSettings Settings => Own is { } own ? Shared with { Ship = own.Ship, Skill = own.Skill, Fuel = own.Fuel } : Shared;
 
     /// <summary>The active character, who jumps. Null for nobody.</summary>
     public string? Pilot => _live.ActiveCharacter?.Name;
@@ -48,7 +48,7 @@ public sealed class JumpService : IDisposable
             if (value != HasOwn && Pilot is { } pilot)
             {
                 // At first it is what was used so far.
-                var used = new OwnJumps(Settings.Ship, Settings.Skill);
+                var used = new OwnJumps(Settings.Ship, Settings.Skill, Settings.Fuel);
                 _settings.ChangeCharacter(pilot, s => s.WithOwnJumps(value, used));
             }
         }
@@ -59,6 +59,11 @@ public sealed class JumpService : IDisposable
     private OwnJumps? Own => Pilot is { } pilot ? _live.SettingsOf(pilot).Jumps : null;
 
     public JumpDrive Drive => JumpDrive.Of(Settings.Ship, Settings.Skill);
+
+    public JumpFuel Fuel => Settings.Fuel ?? new();
+
+    /// <summary>How many isotopes <see cref="Route"/> takes. Null for jump bridges.</summary>
+    public long? Isotopes => Fuel.For(Route, Settings.Ship);
 
     /// <summary>Systems whose surroundings the player wants to see.</summary>
     public ImmutableArray<SystemId> Origins { get; private set; } = [];
@@ -110,9 +115,9 @@ public sealed class JumpService : IDisposable
                 _routes.ChangeSettings(s => s with { Jumps = Shared with { ShowRange = changed.ShowRange } });
             }
 
-            if ((changed.Ship, changed.Skill) != (Settings.Ship, Settings.Skill))
+            if ((changed.Ship, changed.Skill, changed.Fuel) != (Settings.Ship, Settings.Skill, Settings.Fuel))
             {
-                _settings.ChangeCharacter(Pilot!, s => s with { Jumps = new(changed.Ship, changed.Skill) });
+                _settings.ChangeCharacter(Pilot!, s => s with { Jumps = new(changed.Ship, changed.Skill, changed.Fuel) });
             }
         }
         else
@@ -346,7 +351,8 @@ public sealed class JumpService : IDisposable
             return false;
         }
 
-        bool isOther = now.Settings != _used.Settings;
+        // Fuel changes no way.
+        bool isOther = now.Settings with { Fuel = null } != _used.Settings with { Fuel = null };
         _used = now;
         FindReach();
         if (isOther)
@@ -356,7 +362,7 @@ public sealed class JumpService : IDisposable
         }
         else
         {
-            Changed?.Invoke(); // only the name
+            Changed?.Invoke(); // only the name or the fuel
         }
 
         return true;

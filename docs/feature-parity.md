@@ -48,7 +48,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Ansiblex network: find, import, export, disable | 4 | done: exports to the clipboard. Bridges that are off stay off after a restart. SMT's search letter by letter is left out. Unlike in SMT, each character only travels over the bridges of its own alliance ([decision 0014](decisions/0014-characters-by-their-own-facts.md)) |
 | Thera, Turnur and Zarzakh connections | 4 | done: with the size of the ship. Zarzakh is off by default, because its gates lock |
 | Jump range display by ship class, in both layouts | 4 | done: marks on the systems, no circles. A character can have a ship and a skill of their own (new) |
-| Capital jump planner: waypoints, avoid list, alternate mids | 4 | done: a start, an end and a ship give the way. Any stop between can be another one, again and again: the jumps before it stay, and the rest is planned again. The panel shows the way as a timeline with the wait before each jump and the fatigue after it, and the map numbers the stops. The other systems for the stop in question are marked on the map, and can be taken from its menu. Waypoints are gone to in the order of their list, and one from the map is added where the detour is shortest. The way can be copied as text to share, with the ship, the distances and the waits. One avoid list with gate routes |
+| Capital jump planner: waypoints, avoid list, alternate mids | 4 | done: a start, an end and a ship give the way. Any stop between can be another one, again and again: the jumps before it stay, and the rest is planned again. The panel shows the way as a timeline with the wait before each jump and the fatigue after it, and the map numbers the stops. The other systems for the stop in question are marked on the map, and can be taken from its menu. Waypoints are gone to in the order of their list, and one from the map is added where the detour is shortest. The way can be copied as text to share, with the ship, the distances, the waits and the isotopes. One avoid list with gate routes |
 | Cyno beacons | 4 | done |
 | **Overlay** | | |
 | Always-on-top overlay with opacity | 5 | done: not tried beside EVE, on macOS, or on a Linux desktop. Wayland decides itself what lies on top |
@@ -90,6 +90,7 @@ Taken from SMT 1.50. Phases are those in [PLAN.md](PLAN.md). Status: `-` not sta
 | Insurgencies: corruption and suppression per system | 3 | done: from an undocumented address of EVE's website, so it can stop working |
 | Danger on routes: camps, gangs and busy systems along the way, and a safer route beside the shortest | 4 | done |
 | Capital jump waits and fatigue on arrival | 4 | done |
+| Isotopes that a jump route takes | 4 | done: for the ship, Jump Fuel Conservation and Jump Freighters. Jump Drive Economizers are not counted |
 | Avoid whole regions and constellations, as well as systems | 4 | done |
 | Route strip on the overlay: the route as a row of dots, coloured by danger ahead | 5 | done |
 | Paste a local list (pilots by corporation and alliance) or a d-scan (ship summary) | 6 | dropped: it was built, and removed on 30 December 2026 because the maintainer no longer wants it |

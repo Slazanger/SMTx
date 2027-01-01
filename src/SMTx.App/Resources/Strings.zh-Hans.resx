@@ -1695,6 +1695,42 @@
   <data name="JumpTileWaiting" xml:space="preserve">
     <value>等待</value>
   </data>
+  <data name="ShipAnshar" xml:space="preserve">
+    <value>安莎尔级</value>
+  </data>
+  <data name="ShipArk" xml:space="preserve">
+    <value>方舟级</value>
+  </data>
+  <data name="ShipNomad" xml:space="preserve">
+    <value>游牧者级</value>
+  </data>
+  <data name="ShipRhea" xml:space="preserve">
+    <value>奥鸟级</value>
+  </data>
+  <data name="ShipRorqual" xml:space="preserve">
+    <value>长须鲸级</value>
+  </data>
+  <data name="JumpIndustrial" xml:space="preserve">
+    <value>跳跃货舰或长须鲸级</value>
+  </data>
+  <data name="JumpFuelSkill" xml:space="preserve">
+    <value>Jump Fuel Conservation技能等级</value>
+  </data>
+  <data name="JumpFuelLevel" xml:space="preserve">
+    <value>JFC {0}</value>
+  </data>
+  <data name="JumpFreighterSkill" xml:space="preserve">
+    <value>Jump Freighters技能等级</value>
+  </data>
+  <data name="JumpFreighterLevel" xml:space="preserve">
+    <value>JF {0}</value>
+  </data>
+  <data name="JumpTileIsotopes" xml:space="preserve">
+    <value>同位素</value>
+  </data>
+  <data name="JumpSummaryFuel" xml:space="preserve">
+    <value>跳跃：{0}，中途停靠：{1}，距离：{2}，等待：{3}，同位素：{4}</value>
+  </data>
   <data name="JumpWaitLabel" xml:space="preserve">
     <value>跳跃前等待</value>
   </data>

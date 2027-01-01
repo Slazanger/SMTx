@@ -86,7 +86,8 @@ public sealed record CharacterSettings(
 
 /// <summary>What one character jumps with.</summary>
 /// <param name="Skill">The level of Jump Drive Calibration.</param>
-public sealed record OwnJumps(JumpClass Ship, int Skill);
+/// <param name="Fuel">Null for what nobody changed yet.</param>
+public sealed record OwnJumps(JumpClass Ship, int Skill, JumpFuel? Fuel = null);
 
 /// <summary>How the routes of one character are found. Each part means the same as in <see cref="TravelSettings"/>.</summary>
 public sealed record OwnWay(RouteMode Mode, bool Bridges, bool Thera, bool Turnur, bool Zarzakh, HoleSize Ship, bool AroundDanger);

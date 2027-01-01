@@ -1695,6 +1695,42 @@
   <data name="JumpTileWaiting" xml:space="preserve">
     <value>대기</value>
   </data>
+  <data name="ShipAnshar" xml:space="preserve">
+    <value>안샤르</value>
+  </data>
+  <data name="ShipArk" xml:space="preserve">
+    <value>아크</value>
+  </data>
+  <data name="ShipNomad" xml:space="preserve">
+    <value>노마드</value>
+  </data>
+  <data name="ShipRhea" xml:space="preserve">
+    <value>리아</value>
+  </data>
+  <data name="ShipRorqual" xml:space="preserve">
+    <value>로퀄</value>
+  </data>
+  <data name="JumpIndustrial" xml:space="preserve">
+    <value>점프 프레이터 또는 로퀄</value>
+  </data>
+  <data name="JumpFuelSkill" xml:space="preserve">
+    <value>Jump Fuel Conservation 레벨</value>
+  </data>
+  <data name="JumpFuelLevel" xml:space="preserve">
+    <value>JFC {0}</value>
+  </data>
+  <data name="JumpFreighterSkill" xml:space="preserve">
+    <value>Jump Freighters 레벨</value>
+  </data>
+  <data name="JumpFreighterLevel" xml:space="preserve">
+    <value>JF {0}</value>
+  </data>
+  <data name="JumpTileIsotopes" xml:space="preserve">
+    <value>동위원소</value>
+  </data>
+  <data name="JumpSummaryFuel" xml:space="preserve">
+    <value>점프: {0}, 중간 정지: {1}, 거리: {2}, 대기: {3}, 동위원소: {4}</value>
+  </data>
   <data name="JumpWaitLabel" xml:space="preserve">
     <value>점프 전 대기</value>
   </data>

@@ -1695,6 +1695,42 @@
   <data name="JumpTileWaiting" xml:space="preserve">
     <value>Wartezeit</value>
   </data>
+  <data name="ShipAnshar" xml:space="preserve">
+    <value>Anshar</value>
+  </data>
+  <data name="ShipArk" xml:space="preserve">
+    <value>Ark</value>
+  </data>
+  <data name="ShipNomad" xml:space="preserve">
+    <value>Nomad</value>
+  </data>
+  <data name="ShipRhea" xml:space="preserve">
+    <value>Rhea</value>
+  </data>
+  <data name="ShipRorqual" xml:space="preserve">
+    <value>Rorqual</value>
+  </data>
+  <data name="JumpIndustrial" xml:space="preserve">
+    <value>Sprungfrachter oder Rorqual</value>
+  </data>
+  <data name="JumpFuelSkill" xml:space="preserve">
+    <value>Stufe von „Jump Fuel Conservation“</value>
+  </data>
+  <data name="JumpFuelLevel" xml:space="preserve">
+    <value>JFC {0}</value>
+  </data>
+  <data name="JumpFreighterSkill" xml:space="preserve">
+    <value>Stufe von „Jump Freighters“</value>
+  </data>
+  <data name="JumpFreighterLevel" xml:space="preserve">
+    <value>JF {0}</value>
+  </data>
+  <data name="JumpTileIsotopes" xml:space="preserve">
+    <value>Isotope</value>
+  </data>
+  <data name="JumpSummaryFuel" xml:space="preserve">
+    <value>Sprünge: {0}, Zwischenstopps: {1}, Entfernung: {2}, Wartezeit: {3}, Isotope: {4}</value>
+  </data>
   <data name="JumpWaitLabel" xml:space="preserve">
     <value>Warten vor dem Sprung</value>
   </data>

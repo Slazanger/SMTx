@@ -92,6 +92,30 @@ public sealed class JumpPlannerTests
         Assert.Equal(default, second.After(TimeSpan.FromHours(6)));
     }
 
+    /// <summary>The Rhea is the example of the EVE University wiki. The Jump Freighters skill counts for nothing else.</summary>
+    [Theory]
+    [InlineData(JumpClass.Industrial, IndustrialShip.Rhea, 0, 0, 10_000)]
+    [InlineData(JumpClass.Industrial, IndustrialShip.Rhea, 4, 4, 3600)]
+    [InlineData(JumpClass.Industrial, IndustrialShip.Rhea, 5, 5, 2500)]
+    [InlineData(JumpClass.Industrial, IndustrialShip.Anshar, 5, 5, 2350)]
+    [InlineData(JumpClass.Industrial, IndustrialShip.Ark, 5, 5, 2200)]
+    [InlineData(JumpClass.Industrial, IndustrialShip.Nomad, 5, 5, 2050)]
+    [InlineData(JumpClass.Industrial, IndustrialShip.Rorqual, 5, 5, 2000)]
+    [InlineData(JumpClass.Capital, IndustrialShip.Rhea, 5, 5, 1500)]
+    [InlineData(JumpClass.Supercapital, IndustrialShip.Rhea, 4, 5, 1800)]
+    [InlineData(JumpClass.BlackOps, IndustrialShip.Rhea, 5, 5, 350)]
+    public void Fuel_depends_on_the_ship_and_the_skills(JumpClass ship, IndustrialShip industrial, int conservation, int freighters, double amount) =>
+        Assert.Equal(amount, new JumpFuel(conservation, industrial, freighters).PerLightYear(ship)!.Value, 6);
+
+    [Fact]
+    public void Fuel_of_a_way_is_that_of_all_jumps_each_rounded_up()
+    {
+        var route = new JumpRoute([new(Id("Tama"), 0, false, default, default), new(Id("Amamake"), 5, false, default, default), new(Id("HED-GP"), 1.0001, true, default, default)]);
+        Assert.Equal(7500 + 1501, new JumpFuel().For(route, JumpClass.Capital));
+        Assert.Null(new JumpFuel().For(route, JumpClass.Ansiblex));
+        Assert.Equal(0, new JumpFuel().For(JumpRoute.None, JumpClass.Capital));
+    }
+
     [Fact]
     public void The_plan_waits_until_the_drive_is_ready()
     {

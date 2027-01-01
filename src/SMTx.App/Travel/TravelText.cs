@@ -30,6 +30,12 @@ internal static class TravelText
         new(JumpClass.Ansiblex, Strings.ShipAnsiblex),
     ];
 
+    public static IReadOnlyList<Choice<IndustrialShip>> Industrials =>
+    [
+        new(IndustrialShip.Anshar, Strings.ShipAnshar), new(IndustrialShip.Ark, Strings.ShipArk), new(IndustrialShip.Nomad, Strings.ShipNomad),
+        new(IndustrialShip.Rhea, Strings.ShipRhea), new(IndustrialShip.Rorqual, Strings.ShipRorqual),
+    ];
+
     public static string Of(HoleSize size) => size switch
     {
         HoleSize.Small => Strings.HoleSmall,
@@ -102,6 +108,8 @@ internal static class TravelText
     }
 
     public static string LightYears(double distance) => Strings.Format(Strings.LightYears, distance.ToString("N2", Strings.Culture));
+
+    public static string Amount(long count) => count.ToString("N0", Strings.Culture);
 
     /// <summary>A time on the way as hours and minutes, such as 28m or 1h 03m. A part of a minute counts as one.</summary>
     public static string Time(TimeSpan time)

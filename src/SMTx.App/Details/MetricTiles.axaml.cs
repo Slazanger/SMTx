@@ -30,9 +30,11 @@ public sealed partial class MetricTiles : UserControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if ((change.Property == BoundsProperty || change.Property == FontSizeProperty) && Bounds.Width > 0)
+        if ((change.Property == BoundsProperty || change.Property == FontSizeProperty || change.Property == ItemsProperty) && Bounds.Width > 0)
         {
-            Columns = Bounds.Width >= 4 * TileWidth * FontSize ? 4 : 2;
+            // Five would leave one alone in a second row of four.
+            int fit = (int)(Bounds.Width / (TileWidth * FontSize));
+            Columns = Items?.Count == 5 ? fit >= 5 ? 5 : fit >= 3 ? 3 : 2 : fit >= 4 ? 4 : 2;
         }
     }
 }

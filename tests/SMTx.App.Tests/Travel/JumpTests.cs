@@ -100,6 +100,42 @@ public sealed class JumpTests
     }
 
     [Fact]
+    public void Fuel_follows_the_ship_and_the_skills_without_another_way()
+    {
+        using var session = new LiveSession();
+        var (app, panel) = (session.App, session.App.Panel<JumpsViewModel>("jumps"));
+        var jumps = app.Travel.Jumps;
+        app.Live.Pin(FakeLogs.Pilot);
+        jumps.SetStart(Hed);
+        jumps.SetEnd(Delve);
+        var route = jumps.Route;
+        long best = jumps.Isotopes!.Value;
+        Assert.Equal((true, false, false), (panel.HasFuel, panel.IsIndustrial, panel.IsFreighter));
+        panel.Conservation = panel.ConservationLevels[0];
+        Assert.Same(route, jumps.Route);
+        Assert.InRange(jumps.Isotopes!.Value, (best * 2) - route.Jumps, best * 2);
+        Assert.Equal(TravelText.Amount(jumps.Isotopes.Value), panel.Metrics[^1].Value);
+        Assert.EndsWith($"isotopes: {panel.Metrics[^1].Value}", panel.Summary, StringComparison.Ordinal);
+
+        // A character of their own has skills of their own.
+        panel.HasOwn = true;
+        panel.Ship = panel.Ships.Single(ship => ship.Value == JumpClass.Industrial);
+        panel.Industrial = panel.Industrials.Single(ship => ship.Value == IndustrialShip.Nomad);
+        panel.Freighters = panel.FreighterLevels[2];
+        Assert.Equal((true, new JumpFuel(0, IndustrialShip.Nomad, 3)), (panel.IsFreighter, jumps.Fuel));
+        app.Live.Activate(FakeLogs.Other);
+        Assert.Equal(new JumpFuel(0), jumps.Fuel);
+        app.Live.Activate(FakeLogs.Pilot);
+        Assert.Equal(3, panel.Freighters!.Value);
+        panel.Industrial = panel.Industrials.Single(ship => ship.Value == IndustrialShip.Rorqual);
+        Assert.Equal((true, false), (panel.IsIndustrial, panel.IsFreighter));
+
+        panel.Ship = panel.Ships.Single(ship => ship.Value == JumpClass.Ansiblex);
+        Assert.Equal((false, 4), (panel.HasFuel, panel.Metrics.Count));
+        Assert.DoesNotContain("isotopes", panel.Summary, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_way_is_planned_between_two_typed_systems_with_waits()
     {
         var app = new TestApp();
@@ -112,7 +148,7 @@ public sealed class JumpTests
         Assert.StartsWith($"Jumps: {app.Travel.Jumps.Route.Jumps}, midpoints: {app.Travel.Jumps.Route.Jumps - 1}", panel.Summary, StringComparison.Ordinal);
         Assert.Equal(("HED-GP → 1DQ1-A", true, null), (panel.WayText, panel.HasWay, panel.Problem));
         var route = app.Travel.Jumps.Route;
-        Assert.Equal([$"{route.Jumps}", $"{route.Jumps - 1}", TravelText.LightYears(route.LightYears), TravelText.Time(route.Waits)], panel.Metrics.Select(metric => metric.Value));
+        Assert.Equal([$"{route.Jumps}", $"{route.Jumps - 1}", TravelText.LightYears(route.LightYears), TravelText.Time(route.Waits), TravelText.Amount(app.Travel.Jumps.Isotopes!.Value)], panel.Metrics.Select(metric => metric.Value));
 
         // The start has no jump before it, and nothing is to be waited for before the first jump.
         Assert.Equal(("START", null, null, null), (panel.Steps[0].Badge, panel.Steps[0].Distance, panel.Steps[0].Wait, panel.Steps[0].Fatigue));

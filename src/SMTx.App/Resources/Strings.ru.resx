@@ -1695,6 +1695,42 @@
   <data name="JumpTileWaiting" xml:space="preserve">
     <value>Ожидание</value>
   </data>
+  <data name="ShipAnshar" xml:space="preserve">
+    <value>Anshar</value>
+  </data>
+  <data name="ShipArk" xml:space="preserve">
+    <value>Ark</value>
+  </data>
+  <data name="ShipNomad" xml:space="preserve">
+    <value>Nomad</value>
+  </data>
+  <data name="ShipRhea" xml:space="preserve">
+    <value>Rhea</value>
+  </data>
+  <data name="ShipRorqual" xml:space="preserve">
+    <value>Rorqual</value>
+  </data>
+  <data name="JumpIndustrial" xml:space="preserve">
+    <value>Гипергрузовой корабль или Rorqual</value>
+  </data>
+  <data name="JumpFuelSkill" xml:space="preserve">
+    <value>Уровень навыка Jump Fuel Conservation</value>
+  </data>
+  <data name="JumpFuelLevel" xml:space="preserve">
+    <value>JFC {0}</value>
+  </data>
+  <data name="JumpFreighterSkill" xml:space="preserve">
+    <value>Уровень навыка Jump Freighters</value>
+  </data>
+  <data name="JumpFreighterLevel" xml:space="preserve">
+    <value>JF {0}</value>
+  </data>
+  <data name="JumpTileIsotopes" xml:space="preserve">
+    <value>Изотопы</value>
+  </data>
+  <data name="JumpSummaryFuel" xml:space="preserve">
+    <value>Прыжков: {0}, промежуточных: {1}, расстояние: {2}, ожидание: {3}, изотопов: {4}</value>
+  </data>
   <data name="JumpWaitLabel" xml:space="preserve">
     <value>Ожидание перед прыжком</value>
   </data>

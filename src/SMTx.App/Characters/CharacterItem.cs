@@ -268,7 +268,7 @@ public sealed partial class CharacterItem(
 
     private TravelSettings Shared => settings.Current.Travel ?? new();
 
-    private OwnJumps SharedJumps => Shared.Jumps is { } jumps ? new(jumps.Ship, jumps.Skill) : new(new JumpSettings().Ship, new JumpSettings().Skill);
+    private OwnJumps SharedJumps => Shared.Jumps is { } jumps ? new(jumps.Ship, jumps.Skill, jumps.Fuel) : new(new JumpSettings().Ship, new JumpSettings().Skill);
 
     private OwnJumps Jumps => Settings.Jumps ?? SharedJumps;
 

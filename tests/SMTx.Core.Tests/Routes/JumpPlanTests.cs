@@ -140,9 +140,13 @@ public sealed class JumpPlanTests
     {
         var plan = Plan.Add(Id("Tama"));
         var route = Find(plan);
-        string[] lines = RouteText.Capital(route, plan, ShippedMap.Load(), JumpClass.Capital, 5).TrimEnd().Split('\n');
-        Assert.Equal(["Capital Route", "=============", "HED-GP > Tama > 1DQ1-A", "Ship: Dreadnought, carrier or force auxiliary, JDC 5, range 7.00 LY"], lines[..4]);
+        string[] lines = RouteText.Capital(route, plan, ShippedMap.Load(), JumpClass.Capital, 5, new(4)).TrimEnd().Split('\n');
+        Assert.Equal(["Capital Route", "=============", "HED-GP > Tama > 1DQ1-A", "Ship: Dreadnought, carrier or force auxiliary, JDC 5, JFC 4, range 7.00 LY"], lines[..4]);
         Assert.StartsWith(FormattableString.Invariant($"Jumps: {route.Jumps}, distance: {route.LightYears:0.00} LY, waiting: "), lines[4], StringComparison.Ordinal);
+        Assert.EndsWith(FormattableString.Invariant($", isotopes: {new JumpFuel(4).For(route, JumpClass.Capital):N0}"), lines[4], StringComparison.Ordinal);
+        string freighter = RouteText.Capital(route, plan, ShippedMap.Load(), JumpClass.Industrial, 5, new(4, IndustrialShip.Ark, 3));
+        Assert.Contains("Ship: Ark, JDC 5, JFC 4, JF 3, range", freighter, StringComparison.Ordinal);
+        Assert.DoesNotContain("isotopes", RouteText.Capital(route, plan, ShippedMap.Load(), JumpClass.Ansiblex, 5, new()), StringComparison.Ordinal);
         Assert.Equal(route.Steps.Length, lines[6..].Length);
         Assert.Equal("0. HED-GP", lines[6]);
         Assert.DoesNotContain("wait", lines[7], StringComparison.Ordinal);

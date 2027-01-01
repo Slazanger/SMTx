@@ -121,7 +121,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
     private readonly Navigation _navigation;
     private readonly SystemActions _actions;
     private readonly SystemNames _names;
-    private JumpRoute? _shown;
+    private (JumpRoute Route, JumpFuel Fuel)? _shown;
 
     public JumpsViewModel(string id, TravelService travel, MapWorkspace maps, Navigation navigation, SystemActions actions)
         : base(id)
@@ -191,6 +191,57 @@ public sealed partial class JumpsViewModel : PanelViewModel
             if (value is { } skill)
             {
                 Change(Settings with { Skill = (int)Math.Clamp(skill, 0, JumpDrive.BestSkill) });
+            }
+        }
+    }
+
+    /// <summary>The ship burns isotopes. Jump bridges do not.</summary>
+    public bool HasFuel => Settings.Ship != JumpClass.Ansiblex;
+
+    public bool IsIndustrial => Settings.Ship == JumpClass.Industrial;
+
+    public bool IsFreighter => IsIndustrial && Fuel.Industrial != IndustrialShip.Rorqual;
+
+    public IReadOnlyList<Choice<IndustrialShip>> Industrials { get; } = TravelText.Industrials;
+
+    /// <summary>Which jump freighter it is, or the Rorqual. They burn different amounts.</summary>
+    public Choice<IndustrialShip>? Industrial
+    {
+        get => Industrials.First(choice => choice.Value == Fuel.Industrial);
+        set
+        {
+            if (value is not null)
+            {
+                Change(Settings with { Fuel = Fuel with { Industrial = value.Value } });
+            }
+        }
+    }
+
+    public IReadOnlyList<Choice<int>> ConservationLevels { get; } = [.. Enumerable.Range(0, JumpDrive.BestSkill + 1).Select(level => new Choice<int>(level, Strings.Format(Strings.JumpFuelLevel, level)))];
+
+    public Choice<int>? Conservation
+    {
+        get => ConservationLevels[Math.Clamp(Fuel.Conservation, 0, JumpDrive.BestSkill)];
+        set
+        {
+            if (value is not null)
+            {
+                Change(Settings with { Fuel = Fuel with { Conservation = value.Value } });
+            }
+        }
+    }
+
+    /// <summary>Nobody can fly a jump freighter without the first level.</summary>
+    public IReadOnlyList<Choice<int>> FreighterLevels { get; } = [.. Enumerable.Range(1, JumpDrive.BestSkill).Select(level => new Choice<int>(level, Strings.Format(Strings.JumpFreighterLevel, level)))];
+
+    public Choice<int>? Freighters
+    {
+        get => FreighterLevels[Math.Clamp(Fuel.Freighters, 1, JumpDrive.BestSkill) - 1];
+        set
+        {
+            if (value is not null)
+            {
+                Change(Settings with { Fuel = Fuel with { Freighters = value.Value } });
             }
         }
     }
@@ -293,7 +344,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
     /// <summary>There is a way, and it leads to the destination.</summary>
     public bool HasWay => _jumps.Route is { Unreachable: null, Jumps: > 0 };
 
-    /// <summary>The way in four numbers.</summary>
+    /// <summary>The way in a few numbers.</summary>
     public IReadOnlyList<Metric> Metrics { get; private set; } = [];
 
     /// <summary>Why there is no way. Null if there is one, or nothing to plan.</summary>
@@ -305,6 +356,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
 
     /// <summary>The same in one sentence, for where there is less room. Null without a way.</summary>
     public string? Summary => !HasWay ? null
+        : _jumps.Isotopes is { } isotopes ? Strings.Format(Strings.JumpSummaryFuel, _jumps.Route.Jumps, _jumps.Route.Jumps - 1, TravelText.LightYears(_jumps.Route.LightYears), TravelText.Time(_jumps.Route.Waits), TravelText.Amount(isotopes))
         : Strings.Format(Strings.JumpSummary, _jumps.Route.Jumps, _jumps.Route.Jumps - 1, TravelText.LightYears(_jumps.Route.LightYears), TravelText.Time(_jumps.Route.Waits));
 
     /// <summary>One name on each line.</summary>
@@ -315,6 +367,8 @@ public sealed partial class JumpsViewModel : PanelViewModel
     public string? BeaconProblem { get; private set; }
 
     private JumpSettings Settings => _jumps.Settings;
+
+    private JumpFuel Fuel => _jumps.Fuel;
 
     private SolarSystem? Selected => _navigation.Selected is { } id ? _maps.Data.Find(id) : null;
 
@@ -356,9 +410,9 @@ public sealed partial class JumpsViewModel : PanelViewModel
     [RelayCommand(CanExecute = nameof(CanCopy))]
     private async Task Copy()
     {
-        var route = _jumps.Route;
-        bool copied = await _actions.CopyAsync(RouteText.Capital(route, _jumps.Plan!, _maps.Data, Settings.Ship, Settings.Skill), Strings.JumpPlanTitle);
-        IsCopied = copied && route == _jumps.Route;
+        var (route, fuel) = (_jumps.Route, Fuel);
+        bool copied = await _actions.CopyAsync(RouteText.Capital(route, _jumps.Plan!, _maps.Data, Settings.Ship, Settings.Skill, fuel), Strings.JumpPlanTitle);
+        IsCopied = copied && route == _jumps.Route && fuel == Fuel;
     }
 
     private void Change(JumpSettings changed)
@@ -404,9 +458,9 @@ public sealed partial class JumpsViewModel : PanelViewModel
         Waypoints = StopList.Make(_jumps.Waypoints, system => _maps.Name(system), system => _maps.Place(system), _navigation.ShowSystem, _jumps.MoveWaypoint, i => _jumps.RemoveWaypoint(_jumps.Waypoints[i]));
         From.Refresh();
         To.Refresh();
-        if (_shown != _jumps.Route)
+        if (_shown != (_jumps.Route, Fuel))
         {
-            _shown = _jumps.Route;
+            _shown = (_jumps.Route, Fuel);
             IsCopied = false;
             Steps = [.. _jumps.Route.Steps.Select(Make)];
             Metrics = !HasWay ? [] :
@@ -415,6 +469,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
                 new(Strings.JumpTileStops, (_jumps.Route.Jumps - 1).ToString(Strings.Culture)),
                 new(Strings.JumpTileDistance, TravelText.LightYears(_jumps.Route.LightYears)),
                 new(Strings.JumpTileWaiting, TravelText.Time(_jumps.Route.Waits)),
+                .. _jumps.Isotopes is { } isotopes ? new[] { new Metric(Strings.JumpTileIsotopes, TravelText.Amount(isotopes)) } : [],
             ];
         }
         else

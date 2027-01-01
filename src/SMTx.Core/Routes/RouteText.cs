@@ -42,13 +42,13 @@ public static class RouteText
 
     /// <summary>A way with a jump drive as plain text to share anywhere: the ship, the whole way in numbers, and every stop. English, for the same reason.</summary>
     /// <param name="skill">The level of Jump Drive Calibration.</param>
-    public static string Capital(JumpRoute route, JumpPlan plan, MapData data, JumpClass ship, int skill)
+    public static string Capital(JumpRoute route, JumpPlan plan, MapData data, JumpClass ship, int skill, JumpFuel fuel)
     {
-        string level = ship == JumpClass.Ansiblex ? "" : string.Create(CultureInfo.InvariantCulture, $", JDC {skill}");
+        string level = ship == JumpClass.Ansiblex ? "" : string.Create(CultureInfo.InvariantCulture, $", JDC {skill}, JFC {fuel.Conservation}{(ship == JumpClass.Industrial && fuel.Industrial != IndustrialShip.Rorqual ? $", JF {fuel.Freighters}" : "")}");
         var text = new StringBuilder("Capital Route\n=============\n");
         text.Append(CultureInfo.InvariantCulture, $"{string.Join(" > ", plan.Waypoints.Prepend(plan.Start).Append(plan.End).Select(system => Name(data, system)))}\n");
-        text.Append(CultureInfo.InvariantCulture, $"Ship: {Name(ship)}{level}, range {JumpDrive.Of(ship, skill).Range:0.00} LY\n");
-        text.Append(CultureInfo.InvariantCulture, $"Jumps: {route.Jumps}, distance: {route.LightYears:0.00} LY, waiting: {Time(route.Waits)}\n\n");
+        text.Append(CultureInfo.InvariantCulture, $"Ship: {(ship == JumpClass.Industrial ? fuel.Industrial.ToString() : Name(ship))}{level}, range {JumpDrive.Of(ship, skill).Range:0.00} LY\n");
+        text.Append(CultureInfo.InvariantCulture, $"Jumps: {route.Jumps}, distance: {route.LightYears:0.00} LY, waiting: {Time(route.Waits)}{(fuel.For(route, ship) is { } isotopes ? string.Create(CultureInfo.InvariantCulture, $", isotopes: {isotopes:N0}") : "")}\n\n");
         for (int i = 0; i < route.Steps.Length; i++)
         {
             var step = route.Steps[i];
@@ -116,8 +116,7 @@ public static class RouteText
         JumpClass.CommandCarrier => "Command carrier",
         JumpClass.LancerDreadnought => "Lancer dreadnought",
         JumpClass.BlackOps => "Black ops",
-        JumpClass.Ansiblex => "Ansiblex jump bridge",
-        _ => "Jump freighter or Rorqual",
+        _ => "Ansiblex jump bridge",
     };
 
     // A part of a minute counts as one, as in the app.
