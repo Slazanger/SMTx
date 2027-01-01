@@ -54,7 +54,7 @@ public sealed class SharingTests : IDisposable
         });
         var give = from.Options<SharingViewModel>("sharing");
         give.SaveCommand.Execute(null);
-        Assert.DoesNotContain("Home", from.Services.File, StringComparison.Ordinal); // only when asked
+        Assert.DoesNotContain("Home", from.Services.File, StringComparison.Ordinal); // only when requested
         give.Bookmarks = true;
         give.SaveCommand.Execute(null);
         string file = from.Services.File!;
@@ -65,7 +65,7 @@ public sealed class SharingTests : IDisposable
         var take = to.Options<SharingViewModel>("sharing");
         take.OpenCommand.Execute(null);
         Assert.Equal([Strings.OwnLenses, Strings.SharingRules, Strings.SharingChannels, Strings.PanelBookmarks], take.Parts.Select(part => part.Name));
-        Assert.Equal(["Other"], to.Settings.Current.Logs.Channels!); // nothing before the player says so
+        Assert.Equal(["Other"], to.Settings.Current.Logs.Channels!); // nothing changes until the player confirms
         take.Parts[3].IsOn = false;
         take.TakeCommand.Execute(null);
 
@@ -73,7 +73,7 @@ public sealed class SharingTests : IDisposable
         Assert.Equal([new("Roaming", LensKind.Travel), new SavedLens("Mine", LensKind.War)], now.Lenses!);
         Assert.Equal(["Other", "Example Intel"], now.Logs.Channels!);
         Assert.Equal(["Tama"], now.Alerts.ActiveRules.Single(rule => rule.Id == "mine").Texts!);
-        Assert.Contains(now.Alerts.ActiveRules, rule => rule.Id == "report"); // the player's own stay
+        Assert.Contains(now.Alerts.ActiveRules, rule => rule.Id == "report"); // the player's own rules are kept
         Assert.Equal(FakeNewEden.Tama.Value, Assert.Single(now.Bookmarks!).System);
         Assert.False(take.HasParts);
     }
@@ -141,7 +141,7 @@ public sealed class SharingTests : IDisposable
             </Anoms></AnomData></value></item></Systems></AnomManager>
             """);
 
-        // Whoever opens this fails, because nobody else may.
+        // Opening this file fails, because it is locked.
         Write("Characters_03.dat", "<ESIRefreshToken>not-a-real-token</ESIRefreshToken>");
         using var locked = new FileStream(Path.Combine(_folder, "Characters_03.dat"), FileMode.Open, FileAccess.ReadWrite, FileShare.None);
 
@@ -177,7 +177,7 @@ public sealed class SharingTests : IDisposable
         Assert.Equal("ABC-123", Assert.Single(app.Scans.Signatures.Of(FakeNewEden.Jita).Signatures).Id);
         Assert.Equal(new(), now.SignIn);
 
-        // Once more, after a change in SMT.
+        // Again, after a change in SMT.
         Write("MapConfig_05.dat", "<MapConfig><PlayIntelSound>true</PlayIntelSound></MapConfig>");
         await panel.LookAtSmtCommand.ExecuteAsync(null);
         panel.TakeCommand.Execute(null);

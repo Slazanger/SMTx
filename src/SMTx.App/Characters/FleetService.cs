@@ -9,7 +9,7 @@ using SMTx.Map;
 
 namespace SMTx.App.Characters;
 
-/// <summary>Puts the members of the fleet on the maps. It outlives the shell. Use it on the UI thread.</summary>
+/// <summary>Shows the fleet's members on the maps. It outlives the shell. Use it on the UI thread.</summary>
 public sealed class FleetService : IDisposable
 {
     private readonly MapWorkspace _maps;
@@ -29,7 +29,7 @@ public sealed class FleetService : IDisposable
         Refresh();
     }
 
-    /// <summary>The members, their names or the look of the marks are others.</summary>
+    /// <summary>Raised when the members, their names or the appearance of their marks change.</summary>
     public event Action? Changed;
 
     /// <summary>Null while nothing is known.</summary>
@@ -68,7 +68,7 @@ public sealed class FleetService : IDisposable
 
     private void Refresh()
     {
-        // The player's own characters have marks of their own.
+        // The player's own characters already have their own marks.
         var own = _live.Characters.Select(character => character.Id).OfType<CharacterId>().ToHashSet();
         ImmutableArray<FleetMark> marks = !_settings.Current.Layers.Fleet ? [] :
         [

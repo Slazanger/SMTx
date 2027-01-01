@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SMTx.Eve.Esi;
 
-// ESI's own form of its answers, as of EsiClient.CompatibilityDate. What the app does not need is left out.
+// The format of ESI's answers, as of EsiClient.CompatibilityDate. Anything the app does not need is left out.
 internal sealed record ErrorRecord(string? Error);
 
 internal sealed record StatusRecord([property: JsonRequired] int Players, string? ServerVersion, DateTimeOffset StartTime, bool Vip);
@@ -15,7 +15,7 @@ internal sealed record SovereigntyRecord([property: JsonRequired] SovereigntySys
 
 internal sealed record SovereigntySystemRecord([property: JsonRequired] int SolarSystemId, ClaimRecord? Claim);
 
-/// <summary>One of the two, or neither if nobody holds the system.</summary>
+/// <summary>Has one of the two, or neither if nobody holds the system.</summary>
 internal sealed record ClaimRecord(FactionClaimRecord? Faction, AllianceClaimRecord? Alliance);
 
 internal sealed record FactionClaimRecord(int FactionId);

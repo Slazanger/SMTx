@@ -15,7 +15,7 @@ using SMTx.Map;
 
 namespace SMTx.App.Tests;
 
-/// <summary>Themes, sizes and what a map takes over from them.</summary>
+/// <summary>Themes, sizes and how they affect the map.</summary>
 public sealed class ThemeTests
 {
     private static readonly string[] Meanings = ["StatusGood", "StatusUpdating", "StatusAttention", "StatusError"];
@@ -62,7 +62,7 @@ public sealed class ThemeTests
             Assert.True(AppTheme.Contrast(Of(key), ground) >= (theme.IsLight ? 4.4 : 3.5), $"{key} on {ground}")));
         Assert.Equal(Meanings.Length, Meanings.Select(Of).Distinct().Count());
 
-        // The vivid ones stand out more than the usual ones.
+        // The vivid colours stand out more than the usual ones.
         Assert.All(Meanings.Zip(Vivid), pair => Assert.True(AppTheme.Contrast(Of(pair.Second), theme.Panel) > AppTheme.Contrast(Of(pair.First), theme.Panel), pair.Second));
         Use(new AppSettings());
     }
@@ -70,7 +70,7 @@ public sealed class ThemeTests
     [AvaloniaFact]
     public async Task Another_theme_changes_what_is_open_and_makes_nothing_new()
     {
-        // Without motion, so that the map is where it should be.
+        // Animations are off, so that the map is already where it should be.
         var app = new TestApp(new AppSettings { Appearance = new(Still: true) });
         Use(app.Settings.Current);
         app.Settings.Changed += _ => Use(app.Settings.Current);
@@ -109,7 +109,7 @@ public sealed class ThemeTests
             Assert.Equal(before, (now, now.Navigator, now.Navigator!.Camera, now.Navigator.Selected, app.Shell.Workspaces.Current.Id));
         }
 
-        // Going through the others leaves nothing behind.
+        // Switching through the other themes leaves nothing behind.
         Assert.Equal(error, Of("StatusError"));
         window.Close();
     }
@@ -154,7 +154,7 @@ public sealed class ThemeTests
             Assert.Equal((id, id), (app.Settings.Current.Scheme, (box.SelectedItem as ColourScheme)?.Id));
         }
 
-        // The colours of the scheme that follows are others now, but it is still the one picked.
+        // The scheme that follows the theme now has other colours, but it is still the selected one.
         foreach (var choice in options.Themes.Reverse())
         {
             choice.PickCommand.Execute(null);
@@ -202,7 +202,7 @@ public sealed class ThemeTests
         Assert.True(AppTheme.Contrast(theme.Body(SKColors.Lime), theme.Background) < AppTheme.Contrast(SKColors.Lime, theme.Background));
         Assert.Equal(usual with { Gate = theme.Gate, ConstellationGate = theme.ConstellationGate, RegionGate = theme.RegionGate, NodeBrightness = 0.6f }, theme);
 
-        // Whatever a file says, systems can still be found.
+        // Whatever the settings file says, systems stay visible.
         var none = ColourSchemes.ForMaps(new AppSettings { Appearance = new(Nodes: 0, Connections: -1) });
         Assert.Equal(AppearanceSettings.LeastNodes, none.NodeBrightness);
         Assert.NotEqual(none.Background, none.Gate);
@@ -230,7 +230,7 @@ public sealed class ThemeTests
     private static SKColor Of(string key) =>
         Application.Current!.TryGetResource(key, Application.Current.ActualThemeVariant, out object? value) && value is ISolidColorBrush brush ? Of(brush.Color) : throw new KeyNotFoundException(key);
 
-    /// <summary>The ground of an owner in a middling grey is the hardest one for the lines.</summary>
+    /// <summary>An owner whose background is a medium grey is the hardest case for the lines.</summary>
     [Fact]
     public void Gates_stand_out_from_the_ground_of_owners_on_dark_maps()
     {

@@ -2,18 +2,20 @@ using SkiaSharp;
 
 namespace SMTx.Map;
 
-/// <summary>A corner of a system's own area. <see cref="Beyond"/> is the system behind the side from here to the next corner, or -1 for open space.</summary>
+/// <summary>
+/// A corner of a system's own area. <see cref="Beyond"/> is the system on the other side of the edge from here to the next corner, or -1 for open space.
+/// </summary>
 public readonly record struct AreaCorner(SKPoint Place, int Beyond);
 
-/// <summary>Each system's own area: everything nearer to it than to any other system, up to a limit. Areas are convex, and those of neighbours share a side.</summary>
+/// <summary>Each system's own area: everything nearer to it than to any other system, up to a limit. Areas are convex, and neighbouring areas share a side.</summary>
 public static class SystemAreas
 {
     private const int Sides = 12;
 
-    // In usual distances between neighbours. Large enough for the areas of neighbours to join up.
+    // In multiples of the usual distance between neighbours. Large enough for neighbouring areas to join up.
     private const float Reach = 1.6f;
 
-    /// <summary>The corners of the area of each system.</summary>
+    /// <summary>The corners of each system's area.</summary>
     public static AreaCorner[][] Find(MapLayout layout)
     {
         float radius = layout.Spacing * Reach;
@@ -48,15 +50,16 @@ public static class SystemAreas
         return areas;
     }
 
-    /// <summary>Removes the part of an area that is nearer to another system. Each corner carries what lies beyond the side after it.</summary>
+    /// <summary>Removes the part of an area that is nearer to another system. Each corner records what lies beyond the side that follows it.</summary>
     private static void CutOff(List<AreaCorner> area, List<AreaCorner> result, SKPoint own, SKPoint other, int otherIndex)
     {
         result.Clear();
         var direction = other - own;
 
-        // From half way between them. Squares of whole places lose so much that two neighbours would not agree on the side they share, and the background would show there.
+        // Measured from halfway between them. Squaring full coordinates loses so much precision that two neighbours would not agree on their shared side, and the
+        // background would show through.
         var half = new SKPoint((own.X + other.X) / 2, (own.Y + other.Y) / 2);
-        float Side(SKPoint p) => ((p.X - half.X) * direction.X) + ((p.Y - half.Y) * direction.Y); // above zero is the other's
+        float Side(SKPoint p) => ((p.X - half.X) * direction.X) + ((p.Y - half.Y) * direction.Y); // above zero is nearer to the other system
         for (int k = 0; k < area.Count; k++)
         {
             var (a, beyond) = area[k];
@@ -72,7 +75,7 @@ public static class SystemAreas
                 float part = sideA / (sideA - sideB);
                 var crossing = new SKPoint(a.X + ((b.X - a.X) * part), a.Y + ((b.Y - a.Y) * part));
 
-                // Going out, the new side follows. Coming back in, the old side goes on.
+                // On the way out, the new side follows. On the way back in, the old side continues.
                 result.Add(new(crossing, sideA <= 0 ? otherIndex : beyond));
             }
         }

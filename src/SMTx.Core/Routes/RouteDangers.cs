@@ -11,30 +11,30 @@ public enum DangerKinds
 {
     None = 0,
 
-    /// <summary>Somebody probably waits at the gate that the route uses.</summary>
+    /// <summary>Somebody is probably waiting at the gate that the route uses.</summary>
     Camp = 1,
 
-    /// <summary>Somebody probably waits at another gate of the system.</summary>
+    /// <summary>Somebody is probably waiting at another gate in the system.</summary>
     CampNearby = 2,
 
-    /// <summary>A gang was there last.</summary>
+    /// <summary>A gang was last seen there.</summary>
     Gang = 4,
 
-    /// <summary>An intel channel says that hostiles are there.</summary>
+    /// <summary>Hostiles were reported there in an intel channel.</summary>
     Hostiles = 8,
 
-    /// <summary>Many ships were destroyed there lately.</summary>
+    /// <summary>Many ships were destroyed there recently.</summary>
     Kills = 16,
 }
 
-/// <param name="Weight">How many jumps a detour around it may cost.</param>
-/// <param name="Kills">Ships and pods destroyed there lately.</param>
+/// <param name="Weight">How many jumps a detour around this danger may cost.</param>
+/// <param name="Kills">Ships and pods destroyed there recently.</param>
 public readonly record struct Danger(DangerKinds Kinds, int Weight, int Kills);
 
-/// <summary>What is known to be dangerous right now, worked out from kills and intel. All of it is a guess.</summary>
+/// <summary>Current known dangers, worked out from kills and intel. All of it is a guess.</summary>
 public sealed class RouteDangers
 {
-    /// <summary>From this many kills on, a system is a danger.</summary>
+    /// <summary>A system with at least this many kills is a danger.</summary>
     public const int ManyKills = 5;
 
     private const int CampWeight = 30, CampNearbyWeight = 5, GangWeight = 15, HostilesWeight = 15, MostKillsWeight = 15;
@@ -46,8 +46,8 @@ public sealed class RouteDangers
 
     public static RouteDangers None { get; } = new(FrozenDictionary<SystemId, Danger>.Empty, []);
 
-    /// <param name="hostiles">Systems that somebody reported hostiles in, and nobody said are clear.</param>
-    /// <param name="activity">EVE's own count of the last hour, for when the kills themselves are not known. Null if they are.</param>
+    /// <param name="hostiles">Systems where hostiles were reported and that nobody has reported clear.</param>
+    /// <param name="activity">EVE's own count for the last hour, used when the kills themselves are not known. Null if they are.</param>
     public static RouteDangers Create(KillPicture kills, IEnumerable<SystemId> hostiles, ActivitySnapshot? activity = null)
     {
         var found = new Dictionary<SystemId, Danger>();
@@ -88,7 +88,7 @@ public sealed class RouteDangers
         }
     }
 
-    /// <summary>What waits in the system that a link leads to, and at the gates on both of its ends.</summary>
+    /// <summary>The danger in the system that a link leads to, and at the gates on both of its ends.</summary>
     public Danger Of(TravelLink link)
     {
         var danger = _systems.GetValueOrDefault(link.To);
@@ -97,7 +97,7 @@ public sealed class RouteDangers
             : danger;
     }
 
-    /// <summary>What is known about a system, whichever way a ship gets there.</summary>
+    /// <summary>The known danger in a system, however a ship gets there.</summary>
     public Danger Of(SystemId system) => _systems.GetValueOrDefault(system);
 
     public int WeightOf(Route route) => route.Steps.Sum(step => step.By is { } link ? Of(link).Weight : 0);

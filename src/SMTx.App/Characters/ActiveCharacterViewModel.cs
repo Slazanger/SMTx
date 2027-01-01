@@ -4,7 +4,7 @@ using SMTx.App.Live;
 
 namespace SMTx.App.Characters;
 
-/// <summary>Who is active, always in view, with what is done most often for them. It knows nothing itself: it shows an item of the window of the characters.</summary>
+/// <summary>The active character, always in view, with the most common actions for them. It holds no data itself: it shows an item from the characters window.</summary>
 public sealed partial class ActiveCharacterViewModel : ObservableObject, IDisposable
 {
     private readonly CharacterList _characters;
@@ -18,12 +18,12 @@ public sealed partial class ActiveCharacterViewModel : ObservableObject, IDispos
         live.Ticked += OnTicked;
     }
 
-    /// <summary>Null while there is nobody.</summary>
+    /// <summary>Null while there is no active character.</summary>
     public CharacterItem? Active => _characters.Active;
 
     public bool HasActive => Active is not null;
 
-    /// <summary>Everybody who can be active, and who stays it.</summary>
+    /// <summary>All characters that can be active, and which one is pinned.</summary>
     public CharacterSwitchViewModel Switch { get; }
 
     public void Dispose()
@@ -41,6 +41,6 @@ public sealed partial class ActiveCharacterViewModel : ObservableObject, IDispos
         OnPropertyChanged(nameof(HasActive));
     }
 
-    // Nobody tells when the player moves the map away, or when a minute has passed.
+    // There is no event for the player moving the map away, or for a minute passing.
     private void OnTicked() => Active?.Look();
 }

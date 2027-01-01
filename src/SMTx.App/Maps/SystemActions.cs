@@ -13,8 +13,8 @@ using SMTx.Map;
 namespace SMTx.App.Maps;
 
 /// <summary>
-/// What a player can do with the selected system. The right-click menu and the details panel offer the same list, so that
-/// nothing needs a right button.
+/// What a player can do with the selected system. The right-click menu and the details panel offer the same actions, so that
+/// nothing requires a right mouse button.
 /// </summary>
 public sealed partial class SystemActions : ObservableObject, IDisposable
 {
@@ -35,7 +35,7 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
         live.CharactersChanged += TellWho;
     }
 
-    /// <summary>The name of the selected system, or an empty text.</summary>
+    /// <summary>The name of the selected system. Empty if there is none.</summary>
     public string Name => System?.Name.In(_maps.Language) ?? "";
 
     public string Security => System?.Security.ToShortText() ?? "";
@@ -44,10 +44,12 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
 
     public SKColor SecurityTextColour => MapTheme.TextOn(SecurityColour);
 
-    /// <summary>The kind of security, the constellation and the region.</summary>
+    /// <summary>The system's security class, constellation and region.</summary>
     public string Place => System is { } system ? $"{WorldText.Of(system.Security.Class)} · {_maps.Data[system.Constellation].Name.In(_maps.Language)} · {_maps.Data[system.Region].Name.In(_maps.Language)}" : "";
 
-    /// <summary>Who the commands for one character are for, if there are several, and how many jumps they are away, if that is known. Null if neither is there to say.</summary>
+    /// <summary>
+    /// The character that single-character commands apply to, if there are several, and their distance in jumps, if known. Null if there is neither.
+    /// </summary>
     public string? Traveller
     {
         get
@@ -61,12 +63,12 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
     /// <summary>What <see cref="ToggleBookmarkCommand"/> would do.</summary>
     public string BookmarkText => System is { } system && _settings.Find(system.Id) is not null ? Strings.RemoveBookmark : Strings.AddBookmark;
 
-    /// <summary>What <see cref="SetDestinationCommand"/> would do. With several characters it says for whom.</summary>
+    /// <summary>What <see cref="SetDestinationCommand"/> would do. If there are several characters, it names the one it applies to.</summary>
     public string DestinationText => For(Strings.SetDestination, Strings.SetDestinationFor);
 
     public string WaypointText => For(Strings.AddWaypoint, Strings.AddWaypointFor);
 
-    /// <summary>There are several characters to choose from.</summary>
+    /// <summary>Whether there are several characters to choose from.</summary>
     public bool HasSeveral => _live.Characters.Length > 1;
 
     public string ClearText => For(Strings.ClearRoute, Strings.ClearRouteFor);
@@ -81,7 +83,7 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
     /// <summary>What <see cref="ToggleReachCommand"/> would do.</summary>
     public string ReachText => ShowsReach ? Strings.JumpHideFrom : Strings.JumpShowFrom;
 
-    // Whether what these commands turn on is on now. It stays on until the player turns it off.
+    // Whether the effects of these commands are currently on. They stay on until the player turns them off.
     public bool AvoidsSystem => IsAvoided(System?.Id.Value);
 
     public bool AvoidsConstellation => IsAvoided(System?.Constellation.Value);
@@ -90,7 +92,7 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
 
     public bool ShowsReach => System is { } system && _travel.Jumps.Origins.Contains(system.Id);
 
-    // The ship can start anywhere, but it can only jump into systems without the protection of high security.
+    // The ship can start anywhere, but it can only jump into systems outside high security.
     private bool CanJumpTo => System is { } system && _travel.Jumps.CanJumpInto(system.Id);
 
     private bool CanJumpThrough => CanJumpTo && _travel.Jumps.Plan is { } plan && System!.Id != plan.Start && System.Id != plan.End;
@@ -124,7 +126,7 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(HasSystem))]
     private void ShowRegion() => _navigation.ShowRegion(System!.Region);
 
-    /// <summary>Brings the panel about the selected system to the front.</summary>
+    /// <summary>Brings the details panel for the selected system to the front.</summary>
     [RelayCommand(CanExecute = nameof(HasSystem))]
     private void ShowDetails() => _navigation.ShowPanel(DetailsViewModel.PanelId);
 
@@ -153,7 +155,7 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(HasSystem))]
     private void AddWaypointAll() => _travel.Routes.AddStop(System!.Id, all: true);
 
-    /// <summary>Shows the list of characters in the route panel, to send the selected system to some of them.</summary>
+    /// <summary>Shows the list of characters in the route panel, so that the selected system can be sent to some of them.</summary>
     [RelayCommand(CanExecute = nameof(HasSystem))]
     private void ChooseCharacters()
     {
@@ -196,7 +198,7 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
         _navigation.ShowPanel(JumpsViewModel.PanelId);
     }
 
-    /// <summary>Takes the system for the stop that the player looks for another for, or adds it to the way.</summary>
+    /// <summary>Uses the system as the replacement for the midpoint that the player is changing, or adds it to the jump route.</summary>
     [RelayCommand(CanExecute = nameof(CanJumpThrough))]
     private void JumpThroughHere()
     {
@@ -204,7 +206,7 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
         _navigation.ShowPanel(JumpsViewModel.PanelId);
     }
 
-    /// <param name="name">What to call it if it cannot be copied. Null for the text itself.</param>
+    /// <param name="name">What to call the text if it cannot be copied. Null to show the text itself.</param>
     public async Task<bool> CopyAsync(string text, string? name = null)
     {
         bool copied = await _services.CopyAsync(text);
@@ -289,7 +291,7 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
 
     private string TextOf(int? id, string name) => Strings.Format(IsAvoided(id) ? Strings.AvoidNoLonger : Strings.AvoidNamed, name);
 
-    /// <summary>Opens a page in the browser, or tells the player its address if that fails.</summary>
+    /// <summary>Opens a page in the browser, or shows the player its address if that fails.</summary>
     internal async Task OpenAsync(Uri page)
     {
         if (!await _services.OpenAsync(page))

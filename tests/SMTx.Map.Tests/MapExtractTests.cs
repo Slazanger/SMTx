@@ -21,7 +21,7 @@ public sealed class MapExtractTests
             Assert.Contains(Map.Gates, gate => (gate.A == beyond.Id && Map[gate.B].Region == TheForge) || (gate.B == beyond.Id && Map[gate.A].Region == TheForge));
         }
 
-        // Where they are on the whole map, with their real names.
+        // The systems are where they are on the whole map, with their real names.
         Assert.Equal(Map[Jita], part[Jita]);
     }
 
@@ -43,7 +43,7 @@ public sealed class MapExtractTests
         double top = part[Jita].Schematic.Y;
         foreach (var system in part.Systems)
         {
-            // Every other one is a bit lower, but never as low as the next row.
+            // Every other system is a bit lower, but never as low as the next row.
             Assert.InRange(system.Schematic.Y - top, jumps[system.Id] * 100, (jumps[system.Id] * 100) + 50);
         }
 

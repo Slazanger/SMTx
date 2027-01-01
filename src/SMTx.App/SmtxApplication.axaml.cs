@@ -20,13 +20,13 @@ using SMTx.Eve.Web;
 namespace SMTx.App;
 
 /// <param name="settingsFolder">Where to keep the player's settings. Null keeps nothing.</param>
-/// <param name="platform">What this device can do.</param>
-/// <param name="refusal">Why the app cannot run now, to show in place of everything else. Null if it can.</param>
+/// <param name="platform">The capabilities of this device.</param>
+/// <param name="refusal">Why the app cannot run at the moment, shown in place of everything else. Null if it can.</param>
 public sealed partial class SmtxApplication(string? settingsFolder, Platform platform, Func<string>? refusal = null) : Application
 {
     private LookOfApp? _look;
 
-    // For the previewer and for tests, which make their own windows.
+    // For the previewer and for tests, which create their own windows.
     public SmtxApplication()
         : this(null, Platform.Nothing)
     {
@@ -37,7 +37,7 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
         AvaloniaXamlLoader.Load(this);
         DataTemplates.Add(DockingLayout.PanelTemplate);
 
-        // Not in XAML: those templates keep a view for the next view model of the same type, with its texts in the old language.
+        // Not in XAML: templates there reuse a view for the next view model of the same type, with its texts still in the old language.
         DataTemplates.Add(new FuncDataTemplate<ShellViewModel>((shell, _) => shell?.IsCompanion == true ? new CompanionView() : new ShellView()));
         DataTemplates.Add(new FuncDataTemplate<OptionsViewModel>((_, _) => new OptionsView()));
         ApplyLook(new AppSettings());
@@ -59,7 +59,7 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
             var window = new MainWindow(main, settings, platform.Tray);
             if (platform.IsCompanion && settings.Current.Window is null)
             {
-                (window.Width, window.Height) = (400, 800); // about as large as a phone
+                (window.Width, window.Height) = (400, 800); // about the size of a phone
             }
 
             services.Window = window;
@@ -76,7 +76,7 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
 
             platform.OnlyCopy?.WhenCalled(() => Dispatcher.UIThread.Post(window.ComeBack));
 
-            // A click on the app in the dock of a Mac.
+            // The app's icon was clicked in the Dock on a Mac.
             if (this.TryGetFeature<IActivatableLifetime>() is { } activation)
             {
                 activation.Activated += (_, e) =>
@@ -88,7 +88,7 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
                 };
             }
 
-            // Only once: a window that comes back from the tray opens again.
+            // Only once: a window restored from the tray raises Opened again.
             async void Load(object? sender, EventArgs e)
             {
                 window.Opened -= Load;
@@ -123,7 +123,7 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
         return settings;
     }
 
-    /// <summary>On a phone or in a browser there are no windows, and nobody says when the app ends. So it saves whenever the player leaves it.</summary>
+    /// <summary>Phones and browsers have no windows, and do not announce when the app ends. So it saves whenever the player leaves it.</summary>
     private async void ShowOnDevice()
     {
         var settings = OpenSettings();
@@ -140,7 +140,7 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
         };
         if (ApplicationLifetime is IActivityApplicationLifetime activity)
         {
-            activity.MainViewFactory = MakeView; // Android can throw the view away and ask for another one
+            activity.MainViewFactory = MakeView; // Android can discard the view and ask for a new one
         }
         else if (ApplicationLifetime is ISingleViewApplicationLifetime single)
         {
@@ -175,7 +175,7 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
             {
                 services.Window = TopLevel.GetTopLevel(view);
 
-                // The colour of the app reaches behind the bars of the system and the camera. Avalonia keeps what is in the view out of there.
+                // The app's background extends behind the system bars and the camera. Avalonia keeps the view's contents out of that area.
                 services.Window?.InsetsManager?.DisplayEdgeToEdgePreference = true;
             };
             return view;

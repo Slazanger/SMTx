@@ -51,7 +51,7 @@ public sealed class ScanTests
         Assert.Equal((Now, "Wormhole"), (second.Signatures[1].Found, second.Signatures[1].Type));
         Assert.Equal(["BBB-222", "CCC-333"], second.WithoutGone().Signatures.Select(signature => signature.Id));
 
-        // Without probes the game no longer says the type. It is corrected if it says another.
+        // Without probes, the game no longer gives the type, so the known one is kept. It is corrected if the game gives another.
         var third = second.With([new("AAA-111", "", ""), new("BBB-222", "Data Site", ""), new("CCC-333", "", "")], Now.AddHours(1));
         Assert.Equal(["Gas Site", "Data Site", ""], third.Signatures.Select(signature => signature.Type));
         Assert.DoesNotContain(third.Signatures, third.IsGone);

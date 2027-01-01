@@ -59,7 +59,7 @@ public sealed class OwnAffiliationsTests : IDisposable
         Assert.Equal((asked + 1, "[90000001,90000002]"), (_web.Requests.Count, _web.Requests[^1].Body));
     }
 
-    /// <summary>Like ESI: one wrong character spoils the whole answer.</summary>
+    /// <summary>Like ESI, where one wrong character ID makes the whole request fail.</summary>
     private static HttpResponseMessage Answer(string body)
     {
         long[] ids = JsonSerializer.Deserialize<long[]>(body)!;

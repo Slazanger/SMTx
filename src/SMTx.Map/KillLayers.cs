@@ -3,8 +3,8 @@ using SkiaSharp;
 namespace SMTx.Map;
 
 /// <summary>
-/// Kills at the left of a system, away from its name, as a square next to the round badge of the hostiles. A sight on a gate for a camp. A line along the way of a gang, stronger
-/// where it was last, and its size at the left of that system.
+/// Kills on the left of a system, away from its name, in a square badge to contrast with the round one for hostiles. A crosshair on a gate for a gatecamp. A
+/// line along a gang's path, stronger where it was last seen, with the gang's size on the left of that system.
 /// </summary>
 internal sealed class KillLayer : MapLayer
 {
@@ -12,7 +12,7 @@ internal sealed class KillLayer : MapLayer
     private SpriteMesh? _glows, _camps, _badges;
     private LineMesh? _ways;
 
-    /// <param name="showCounts">Off where the value of each system already is the number of kills.</param>
+    /// <param name="showCounts">Off when each system's value is already the number of kills.</param>
     public static (Line[] Ways, Sprite[] Glows, Sprite[] Camps, Sprite[] Badges) Items(
         MapGeometry geometry, MapTheme theme, SpriteAtlas atlas, LiveMarks live, TravelMarks travel, bool showCounts)
     {
@@ -28,7 +28,7 @@ internal sealed class KillLayer : MapLayer
                 continue;
             }
 
-            // Far away there is no room for numbers, but a glow still says where something happens.
+            // When zoomed out there is no room for numbers, but a glow still shows where something is happening.
             var dot = geometry.Dots[system];
             var glow = dot.Box;
             glow.Inflate(GlowReachOfDot, GlowReachOfDot);
@@ -140,7 +140,10 @@ internal sealed class KillLayer : MapLayer
     private static string CountText(int count) => count > MapGeometry.LargestCount ? $"{MapGeometry.LargestCount}+" : $"{Math.Max(count, 1)}";
 }
 
-/// <summary>What belongs to the player: a flag in their colour at the right of a system, clear of its name, at every level. Beside it a house and a clone for their characters.</summary>
+/// <summary>
+/// The player's own marks: a flag in their chosen colour on the right of a system, clear of its name, at every level. Next to it, a house and a clone for
+/// their characters.
+/// </summary>
 internal sealed class BookmarkLayer : MapLayer
 {
     private SpriteMesh? _flags;

@@ -60,7 +60,7 @@ public sealed class CharacterWindowTests
         var page = (CharacterItem)app.Shell.Characters.Selected;
         Assert.Equal((false, false, $"Default for all: {Strings.RouteShortest}", $"Default for all: {Strings.ShipCapital}, skill level 5"), (page.HasOwnWay, page.HasOwnShip, page.SharedWayText, page.SharedShipText));
 
-        // What everybody shares cannot be changed from here.
+        // The shared options cannot be changed from here.
         page.Bridges = false;
         page.Skill = 1;
         Assert.Equal(new(), app.Settings.Current.Travel);
@@ -82,7 +82,7 @@ public sealed class CharacterWindowTests
         saved = app.Settings.Current.Characters[FakeLogs.Other];
         Assert.Equal((null, null), (saved.Way, saved.Jumps));
 
-        // What they had comes back, from here and from the panels.
+        // Their own options come back, whether turned on here or in the panels.
         (page.HasOwnWay, page.HasOwnShip) = (true, true);
         Assert.Equal((RouteMode.Safest, false, JumpClass.BlackOps), (page.Mode!.Value, page.Bridges, page.Ship!.Value));
         app.Live.Activate(FakeLogs.Other);
@@ -101,7 +101,7 @@ public sealed class CharacterWindowTests
         session.App.Navigation.ShowCharacters(FakeLogs.Pilot);
         window.Search = "sECOND";
         Assert.Equal([FakeLogs.Other], window.Others.Items.Select(item => item.Name));
-        Assert.Equal(FakeLogs.Pilot, window.SelectedId); // the page stays
+        Assert.Equal(FakeLogs.Pilot, window.SelectedId); // the page stays open
         window.Search = " jit ";
         Assert.Equal([FakeLogs.Pilot], window.Others.Items.Select(item => item.Name));
         window.Search = "nobody";
@@ -128,7 +128,7 @@ public sealed class CharacterWindowTests
         using var session = new LiveSession();
         var window = session.App.Shell.Characters;
 
-        // What EVE writes before a character is chosen.
+        // What EVE writes before a character is selected.
         string line = new('-', 60);
         File.WriteAllText(Path.Combine(session.Logs.Game, $"{session.App.Time.GetUtcNow():yyyyMMdd_HHmmss}.txt"), $"{line}\r\n  Gamelog\r\n  Session Started: 2026.12.23 18:00:00\r\n{line}\r\n");
         session.App.Time.Advance(15);
@@ -147,7 +147,7 @@ public sealed class CharacterWindowTests
         page.IsFollowed = true;
         Assert.Equal((true, FakeLogs.Other, Strings.TrackingFollowed), (app.Maps.Map(app.Maps.Active).IsFollowing, app.Live.Active, page.TrackingStatus.Text));
 
-        // The player moves the map away. No EVE window is in front.
+        // The player moves the map away while no EVE window is in front.
         session.Windows.Now = session.Windows.Now with { Focused = null };
         bool told = false;
         page.PropertyChanged += (_, e) => told |= e.PropertyName == nameof(page.IsFollowed);
@@ -157,7 +157,7 @@ public sealed class CharacterWindowTests
 
         Assert.True(page.IsOverview);
         page.ShowPermissionsCommand.Execute(null);
-        page.IsPermissions = false; // the button that goes up
+        page.IsPermissions = false; // sent by the button that is deselected
         Assert.True(app.Shell.Characters.Characters[0].IsPermissions);
         Assert.Equal(CharacterTab.Permissions, app.Settings.Current.CharacterWindow.Tab);
 
@@ -198,7 +198,7 @@ public sealed class CharacterWindowTests
 
         Assert.Same(saved, session.App.Settings.Current.Characters);
 
-        // Both have their own, and not the same.
+        // Both have their own options, and they differ.
         (second.HasOwnWay, second.HasOwnShip, second.Bridges, second.DangerJumps, second.Skill) = (true, true, false, 7, 2);
         second.Size = second.Sizes[^1];
         saved = session.App.Settings.Current.Characters;
@@ -264,7 +264,7 @@ public sealed class CharacterWindowTests
 
         Assert.DoesNotContain(page.Facts, fact => fact.Label == Strings.CharacterDestination);
         var facts = page.Facts;
-        Assert.True(facts == page.Facts); // the same list, so that the view does not make it again
+        Assert.True(facts == page.Facts); // the same list, so the view does not recreate it
         bool told = false;
         page.PropertyChanged += (_, e) => told |= e.PropertyName == nameof(page.Facts);
         app.Live.Pin(FakeLogs.Pilot);
@@ -305,7 +305,7 @@ public sealed class CharacterWindowTests
         Dispatcher.UIThread.RunJobs();
         Fits<SignInView>();
 
-        // Somebody new does not take the player to another page.
+        // A new character does not take the player to another page.
         model.Selected = page;
         using var third = session.Logs.Join("Local", "Third Example", 90000003);
         third.Arrive("Tama");

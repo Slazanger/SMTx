@@ -7,7 +7,7 @@
              x:Class="SMTx.App.World.OwnerTable"
              Name="Root">
   <UserControl.Resources>
-    <!-- Beside the name, which says it all, so it has no text of its own. A flag keeps the place until the logo is there. -->
+    <!-- Sits beside the name, so it needs no text of its own. A flag is the placeholder until the logo has loaded. -->
     <DataTemplate x:Key="Logo" x:DataType="world:OwnerItem">
       <Panel Width="22" Height="22">
         <PathIcon Width="12" Height="12" Foreground="{DynamicResource MutedText}" Data="{Binding Source={x:Static panels:Icons.Sovereignty}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding Logo, Converter={x:Static ObjectConverters.IsNull}}" />
@@ -84,7 +84,7 @@
   </UserControl.Resources>
 
   <UserControl.Styles>
-    <!-- The columns of a wide table. The code sets the widths, by the size of the text. -->
+    <!-- The columns of a wide table. The code sets the widths to suit the text size. -->
     <Style Selector=":is(Control).standing-column"><Setter Property="Width" Value="{DynamicResource StandingColumn}" /></Style>
     <Style Selector="TextBlock.systems-column">
       <Setter Property="Width" Value="{DynamicResource SystemsColumn}" />

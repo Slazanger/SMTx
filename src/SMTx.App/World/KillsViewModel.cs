@@ -14,7 +14,7 @@ using SMTx.Map;
 
 namespace SMTx.App.World;
 
-/// <summary>The kills of the last while.</summary>
+/// <summary>The recent kills.</summary>
 public sealed partial class KillsViewModel : KillPanelViewModel
 {
     public const string PanelId = "kills";
@@ -44,7 +44,7 @@ public sealed partial class KillsViewModel : KillPanelViewModel
 
     public EventRows List { get; }
 
-    /// <summary>Whose standings these are. Null if there is only one character, or nothing to see.</summary>
+    /// <summary>Whose standings are shown. Null if there is only one character, or if the list is empty.</summary>
     [ObservableProperty]
     public partial string? Whose { get; private set; }
 
@@ -68,7 +68,7 @@ public sealed partial class KillsViewModel : KillPanelViewModel
 
     private EventItem Make(Kill kill)
     {
-        // Names and standings can become known later.
+        // Names and standings may only become known later.
         var level = Standings.LevelOf(_situation.Standings?.Of(kill.Victim.Alliance, kill.Victim.Corporation));
         var near = Near(kill.System);
         string victim = WorldText.Of(kill.Victim, Maps, World) + (level == StandingLevel.Neutral ? "" : $" · {Strings.GroundStandings}: {WorldText.Of(level)}");

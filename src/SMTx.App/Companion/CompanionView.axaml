@@ -37,7 +37,7 @@
       <Setter Property="BorderThickness" Value="0,0,0,3" />
       <Setter Property="BorderBrush" Value="Transparent" />
     </Style>
-    <!-- A line and heavier text as well, because colour alone is not enough -->
+    <!-- Also a line and bolder text, because colour alone is not enough -->
     <Style Selector="Button.place.active"><Setter Property="BorderBrush" Value="{DynamicResource AccentPrimary}" /></Style>
     <Style Selector="Button.place.active TextBlock"><Setter Property="FontWeight" Value="SemiBold" /></Style>
   </UserControl.Styles>
@@ -54,7 +54,7 @@
               <ContentControl Width="30" Height="30" Content="{Binding Active}" ContentTemplate="{StaticResource Portrait}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" IsVisible="{Binding HasActive}" />
             </Panel>
           </Button>
-          <!-- How the sources are doing, always in view: a quiet map must not look like a broken one -->
+          <!-- The state of the data sources, always in view: a quiet map must not look like a broken one -->
           <Button Name="SourcesButton" DockPanel.Dock="Right" Classes="tool" MinWidth="44" MinHeight="44" DataContext="{Binding Sources}" AutomationProperties.Name="{Binding Summary.Text}">
             <PathIcon Classes="status" chars:StatusLook.Tone="{Binding Summary.Tone}" Data="{Binding Summary.Icon, Converter={x:Static app:Converters.Icon}}" />
             <Button.Flyout>
@@ -87,7 +87,7 @@
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         </ItemsControl>
       </Border>
-      <!-- Always in view while it is open, so that it is clear that the map is not of now -->
+      <!-- Always in view while it is open, to make clear that the map is not showing the present -->
       <Border Name="RewindBar" DockPanel.Dock="Bottom" Padding="8,4" Classes="toolbar" BorderThickness="0,1,0,0" DataContext="{Binding Rewind}" IsVisible="{Binding IsOpen}">
         <StackPanel>
           <DockPanel HorizontalSpacing="8">
@@ -100,7 +100,7 @@
       </Border>
       <Grid Name="Body" ColumnDefinitions="*,Auto" ClipToBounds="True">
         <ContentControl Name="MapHost" />
-        <!-- The one page. The code puts it beside the map, over its lower part or in its place. -->
+        <!-- The single page. The code puts it beside the map, over the lower part of the map or in place of it. -->
         <Border Name="PageFrame" Background="{DynamicResource WindowBackground}" BorderBrush="{DynamicResource DefaultBorder}">
           <DockPanel DataContext="{Binding Companion}">
             <Border Name="PageHead" DockPanel.Dock="Top" Classes="toolbar" Padding="4,0">

@@ -21,7 +21,7 @@ public sealed class OverflowRowTests
         Assert.Equal((true, false, false, true), At(200));
         Assert.Equal((true, true, true, false), At(320));
 
-        // Too little even for what has to be there, so it goes on below.
+        // Too narrow even for the items that must stay, so the row wraps.
         Assert.Equal((true, false, false, true), At(110));
         Assert.Equal(20 + 4 + 20, row.DesiredSize.Height);
         Assert.Equal(new Point(0, 24), more.Bounds.Position);

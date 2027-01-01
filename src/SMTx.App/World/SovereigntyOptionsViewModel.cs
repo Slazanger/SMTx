@@ -4,7 +4,7 @@ using SMTx.App.Settings;
 
 namespace SMTx.App.World;
 
-/// <summary>Which fights over sovereignty are listed, and how maps show owners.</summary>
+/// <summary>Which sov campaigns are listed, and how maps show owners.</summary>
 public sealed class SovereigntyOptionsViewModel : PanelViewModel
 {
     public const string PanelId = "sovereignty";
@@ -30,7 +30,7 @@ public sealed class SovereigntyOptionsViewModel : PanelViewModel
     public static PanelInfo Info(SettingsService settings) => new(
         PanelId, () => Strings.PanelSovereignty, Icons.Sovereignty, id => new SovereigntyOptionsViewModel(id, settings));
 
-    /// <summary>Lists the fights of the region on the map only.</summary>
+    /// <summary>Lists only the campaigns in the region on the map.</summary>
     public bool IsRegionOnly
     {
         get => _settings.Current.World.FightsInRegion;
@@ -43,7 +43,7 @@ public sealed class SovereigntyOptionsViewModel : PanelViewModel
         }
     }
 
-    /// <summary>Maps show only the systems of alliances where they show owners.</summary>
+    /// <summary>Where maps show owners, they show only systems held by alliances.</summary>
     public bool HidesNpcOwners
     {
         get => _settings.Current.Sovereignty.HidesNpcOwners;

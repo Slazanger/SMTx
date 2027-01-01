@@ -13,13 +13,13 @@ using SMTx.Map;
 
 namespace SMTx.App.World;
 
-/// <summary>The storms of nullsec, with filters and an order.</summary>
+/// <summary>The nullsec storms, with filters and a sort order.</summary>
 public sealed partial class ConflictStorms : ConflictPart
 {
     private readonly SettingsService _settings;
     private IReadOnlyList<StormItem> _all = [];
 
-    // Filters last until the app ends.
+    // Filters last until the app is closed.
     private RegionId? _onlyRegion;
     private StormKind? _onlyKind;
 
@@ -36,7 +36,7 @@ public sealed partial class ConflictStorms : ConflictPart
         MakeChoices();
     }
 
-    /// <summary>The storms that the filters let through, in the chosen order.</summary>
+    /// <summary>The storms that match the filters, in the chosen order.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Selected))]
     public partial IReadOnlyList<StormItem> Items { get; private set; } = [];
@@ -44,7 +44,7 @@ public sealed partial class ConflictStorms : ConflictPart
     [ObservableProperty]
     public partial string? None { get; private set; }
 
-    /// <summary>The first storm on show in the selected system. Null if there is none.</summary>
+    /// <summary>The first listed storm in the selected system. Null if there is none.</summary>
     public StormItem? Selected => Items.FirstOrDefault(storm => storm.System == Navigation.Selected);
 
     public IReadOnlyList<Choice<StormOrder>> Orders { get; }
@@ -63,7 +63,7 @@ public sealed partial class ConflictStorms : ConflictPart
         }
     }
 
-    // A list says null for a moment when its choices change.
+    // A drop-down briefly sets null when its choices change.
     [ObservableProperty]
     public partial IReadOnlyList<Choice<RegionId?>> Regions { get; private set; } = [];
 
@@ -120,7 +120,7 @@ public sealed partial class ConflictStorms : ConflictPart
         }
     }
 
-    /// <summary>Another system is selected.</summary>
+    /// <summary>Called when another system is selected.</summary>
     public void TellSelected() => OnPropertyChanged(nameof(Selected));
 
     public override ConflictSummary Summarise() => Summarise(Strings.Storms, Icons.Storm, "conflict-storm", _all.Count, _all.Count > 0 ? null : Missing,
@@ -145,7 +145,7 @@ public sealed partial class ConflictStorms : ConflictPart
         Filter();
     }
 
-    /// <summary>What the filter offers: where there are storms, and what is chosen.</summary>
+    /// <summary>The choices in the filter: regions that have storms, and the one currently chosen.</summary>
     private void MakeChoices()
     {
         var regions = Lists.Keep(Regions,

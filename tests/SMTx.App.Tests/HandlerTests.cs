@@ -11,7 +11,7 @@ using SMTx.App.Tests.World;
 namespace SMTx.App.Tests;
 
 /// <summary>
-/// The services outlive the shell, which is made again for another language. Whoever forgets to take a handler of an event away stays in memory and goes on working unseen.
+/// The services outlive the shell, which is recreated for another language. Anything that does not unsubscribe from an event stays in memory and keeps working unseen.
 /// </summary>
 public sealed class HandlerTests
 {
@@ -52,7 +52,7 @@ public sealed class HandlerTests
 
     private static void Check(TestApp app)
     {
-        // The first one makes what the services keep, such as the second map.
+        // The first shell creates the objects that the services keep, such as the second map.
         app.Shell.Dispose();
         var used = Used();
         Use(app);
@@ -63,11 +63,11 @@ public sealed class HandlerTests
         Assert.Equal(before, HandlersOf(app));
         Assert.Equal(used, Used());
 
-        // What is asked for on the internet. The services want some of it themselves.
+        // The data requested from the internet. The services need some of it themselves.
         List<WorldParts> Used() => [.. Enum.GetValues<WorldParts>().Where(app.World.IsUsed)];
     }
 
-    /// <summary>Makes a shell, opens everything there is in it, and ends it.</summary>
+    /// <summary>Creates a shell, opens everything in it, and disposes of it.</summary>
     private static void Use(TestApp app)
     {
         int without = HandlersOf(app).Count;
@@ -86,7 +86,7 @@ public sealed class HandlerTests
         shell.Dispose();
     }
 
-    /// <summary>Every handler of every event of the services, as the event and whoever listens.</summary>
+    /// <summary>Every handler of every event of the services, listed as the event and its subscriber.</summary>
     private static List<string> HandlersOf(TestApp app)
     {
         var seen = new HashSet<object>(ReferenceEqualityComparer.Instance);
@@ -141,7 +141,7 @@ public sealed class HandlerTests
             }
         }
 
-        // What the app is made of, and not the data in it or what the tests put in its place.
+        // Parts of the app itself, not the data in it or the test doubles.
         static bool IsService(object? value) => value?.GetType() is { IsClass: true, Namespace: { } name }
             && !name.StartsWith("SMTx.App.Tests", StringComparison.Ordinal) && (name.StartsWith("SMTx.App", StringComparison.Ordinal) || name.StartsWith("SMTx.Eve", StringComparison.Ordinal) || name == "SMTx.Map");
     }

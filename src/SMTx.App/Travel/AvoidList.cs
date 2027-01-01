@@ -5,7 +5,7 @@ using SMTx.Core.Maps;
 
 namespace SMTx.App.Travel;
 
-/// <summary>The systems, constellations and regions that routes and jumps go around, for the panels that show them.</summary>
+/// <summary>The systems, constellations and regions that routes and jumps avoid, for the panels that show them.</summary>
 internal static class AvoidList
 {
     public static IReadOnlyList<StopItem> Make(RouteService routes, MapWorkspace maps, Navigation navigation)

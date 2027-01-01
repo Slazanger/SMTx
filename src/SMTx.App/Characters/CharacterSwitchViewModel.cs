@@ -9,7 +9,7 @@ using SMTx.Core.Characters;
 
 namespace SMTx.App.Characters;
 
-/// <summary>A character that can become the active one.</summary>
+/// <summary>A character that can be made active.</summary>
 public sealed partial class CharacterChoice(Character character, LiveData live, MapWorkspace maps) : ObservableObject
 {
     private Character _now = character;
@@ -30,14 +30,14 @@ public sealed partial class CharacterChoice(Character character, LiveData live, 
         OnPropertyChanged(string.Empty);
     }
 
-    /// <summary>What a screen reader says.</summary>
+    /// <summary>The text read by a screen reader.</summary>
     public override string ToString() => Name;
 
     [RelayCommand]
     private void Pick() => live.Activate(Name);
 }
 
-/// <summary>Shows in the main window who the active character is, changes it and pins it.</summary>
+/// <summary>Shows the active character in the main window, and lets the player change or pin them.</summary>
 public sealed partial class CharacterSwitchViewModel : ObservableObject, IDisposable
 {
     private readonly LiveData _live;
@@ -61,7 +61,7 @@ public sealed partial class CharacterSwitchViewModel : ObservableObject, IDispos
         get => Choices.FirstOrDefault(choice => choice.IsActive);
         set
         {
-            // A box sets null while its items change. That is not a choice.
+            // A box sets null while its items change. That is not a choice by the player.
             if (value is { IsActive: false })
             {
                 value.PickCommand.Execute(null);
@@ -69,13 +69,13 @@ public sealed partial class CharacterSwitchViewModel : ObservableObject, IDispos
         }
     }
 
-    /// <summary>There is somebody to show.</summary>
+    /// <summary>Whether there is a character to show.</summary>
     public bool HasActive => _live.ActiveCharacter is not null;
 
-    /// <summary>There is somebody to choose, also if nobody is in the game.</summary>
+    /// <summary>Whether there are characters to choose from, even if none of them is in the game.</summary>
     public bool HasChoices => !Choices.IsEmpty;
 
-    /// <summary>More than one, so it matters for whom a command is.</summary>
+    /// <summary>Whether there is more than one character, so that it matters which one a command is for.</summary>
     public bool HasSeveral => Choices.Length > 1;
 
     public string? Name => _live.ActiveCharacter?.Name;
@@ -84,10 +84,10 @@ public sealed partial class CharacterSwitchViewModel : ObservableObject, IDispos
 
     public string Hint => !HasChoices ? Strings.NoCharacters : !HasActive ? Strings.SwitchHint : $"{Strings.ActiveCharacter}: {Name} · {Place}\n{(IsPinned ? Strings.Format(Strings.PinnedHint, _live.Pinned) : Strings.SwitchHint)}";
 
-    /// <summary>The character on show is the pinned one.</summary>
+    /// <summary>Whether the character shown is the pinned one.</summary>
     public bool IsPinned => _live.Pinned is { } pinned && pinned == _live.Active;
 
-    /// <summary>What <see cref="HasPin"/> means. It names the pinned character even while nobody has seen them yet.</summary>
+    /// <summary>Describes <see cref="HasPin"/>. Names the pinned character even if they have not been seen yet.</summary>
     public string PinText => Strings.Format(Strings.PinCharacter, _live.Pinned ?? Name);
 
     public bool HasPin
@@ -108,7 +108,7 @@ public sealed partial class CharacterSwitchViewModel : ObservableObject, IDispos
         _settings.Changed -= OnSettingsChanged;
     }
 
-    /// <summary>Opens everything about the active character.</summary>
+    /// <summary>Opens the active character's page.</summary>
     [RelayCommand]
     private void Manage() => _navigation.ShowCharacters(Name);
 
@@ -122,7 +122,7 @@ public sealed partial class CharacterSwitchViewModel : ObservableObject, IDispos
 
     private void Refresh()
     {
-        // The same ones stay, so that the keyboard does not lose its place in an open list.
+        // The items are reused, so that the keyboard does not lose its place in an open list.
         var characters = _live.Characters;
         if (!Choices.Select(choice => choice.Name).SequenceEqual(characters.Select(character => character.Name)))
         {
@@ -135,16 +135,16 @@ public sealed partial class CharacterSwitchViewModel : ObservableObject, IDispos
         }
 
         OnPropertyChanged(string.Empty);
-        OnPropertyChanged(nameof(Selected)); // the box forgot it with its old items
+        OnPropertyChanged(nameof(Selected)); // the box lost its selection along with its old items
     }
 }
 
 internal static class CharacterText
 {
-    /// <summary>Where a character is, and whether their client runs.</summary>
+    /// <summary>A character's location, and whether their client is running.</summary>
     public static string PlaceIn(this Character character, MapWorkspace maps) =>
         $"{character.SystemIn(maps)} · {(character.IsOnline ? Strings.Online : Strings.Offline)}";
 
-    /// <summary>Only where a character is.</summary>
+    /// <summary>Only a character's location.</summary>
     public static string SystemIn(this Character character, MapWorkspace maps) => character.System is { } system ? maps.Data[system].Name.In(maps.Language) : character.Place ?? Strings.PlaceUnknown;
 }

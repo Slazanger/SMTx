@@ -5,7 +5,7 @@ using SMTx.App;
 
 namespace SMTx.Desktop;
 
-/// <summary>Plays sounds with a program that comes with macOS or most Linux desktops.</summary>
+/// <summary>Plays sounds with a program that is included in macOS or most Linux desktops.</summary>
 internal sealed class CommandSoundPlayer : ISoundPlayer
 {
     private readonly string _program;
@@ -18,7 +18,7 @@ internal sealed class CommandSoundPlayer : ISoundPlayer
         AppDomain.CurrentDomain.ProcessExit += (_, _) => File.Delete(_file);
     }
 
-    /// <summary>With the first of these programs that is installed, or null if none is.</summary>
+    /// <summary>Uses the first of these programs that is installed. Null if none is.</summary>
     public static CommandSoundPlayer? Find(params string[] programs) => Commands.Find(programs) is { } program ? new(program) : null;
 
     public void Play(byte[] wav)

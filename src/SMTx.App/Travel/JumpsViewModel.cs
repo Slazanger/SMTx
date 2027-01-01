@@ -11,48 +11,48 @@ using SMTx.Core.Routes;
 
 namespace SMTx.App.Travel;
 
-/// <summary>A stop on the way: where it starts, a system in between, or where it goes.</summary>
-/// <param name="end">Whether the way ends there. The last step of a way that leads nowhere is no end.</param>
-/// <param name="others">Systems to stop in instead.</param>
+/// <summary>A step on the jump route: the start, a system in between, or the destination.</summary>
+/// <param name="end">Whether the route ends there. The last step of an incomplete route is not its end.</param>
+/// <param name="others">Alternative systems for this step.</param>
 public sealed class JumpItem(JumpService jumps, Navigation navigation, int number, bool end, JumpStep step, SystemLook look, IRelayCommand show, IRelayCommand copy, IReadOnlyList<SystemId> others, Func<SystemId, OtherMid> make)
     : ObservableObject
 {
     public SystemLook Look => look;
 
-    /// <summary>How many jumps lead there.</summary>
+    /// <summary>The number of jumps to get there.</summary>
     public string Number { get; } = number.ToString(Strings.Culture);
 
     public bool IsStart => number == 0;
 
     public bool IsEnd => end;
 
-    /// <summary>Neither end, so it has a number.</summary>
+    /// <summary>Neither the start nor the destination, so it has a number.</summary>
     public bool IsMid => !IsStart && !end;
 
     public bool IsLast { get; } = number == jumps.Route.Steps.Length - 1;
 
-    /// <summary>The player chose this system instead of another.</summary>
+    /// <summary>The player chose this system over the alternatives.</summary>
     public bool IsPicked { get; } = jumps.IsPicked(number);
 
-    /// <summary>The player wants to go here.</summary>
+    /// <summary>The player added this system as a waypoint.</summary>
     public bool IsWaypoint { get; } = jumps.IsWaypoint(number);
 
-    /// <summary>It is there because of the player.</summary>
+    /// <summary>The player chose this system in some way.</summary>
     public bool IsChosen => IsPicked || IsWaypoint;
 
-    /// <summary>What is special about it. Null for a stop that the planner chose.</summary>
+    /// <summary>What is special about this step. Null for a system chosen by the planner.</summary>
     public string? Badge => Kind?.ToUpper(Strings.Culture);
 
-    /// <summary>Of the jump that leads there.</summary>
+    /// <summary>The distance of the jump to this system.</summary>
     public string? Distance { get; } = number == 0 ? null : TravelText.LightYears(step.LightYears);
 
     /// <summary>How long the drive needs before that jump. Null for the start.</summary>
     public string? Wait { get; } = number == 0 ? null : TravelText.Time(step.Wait);
 
-    /// <summary>How tired the pilot is right after it. Null for the start.</summary>
+    /// <summary>The pilot's fatigue right after the jump. Null for the start.</summary>
     public string? Fatigue { get; } = number == 0 ? null : TravelText.Time(step.Tired.Fatigue);
 
-    /// <summary>What a screen reader says.</summary>
+    /// <summary>The text for screen readers.</summary>
     public string Text => string.Join(", ", new[]
     {
         IsStart ? null : Number, look.ToString(), Kind, Distance,
@@ -80,7 +80,7 @@ public sealed class JumpItem(JumpService jumps, Navigation navigation, int numbe
 
     public string OthersText => Strings.Format(Strings.JumpAlternatives, others.Count);
 
-    /// <summary>The player looks at the other systems. Only one step at a time, because a map shows them too.</summary>
+    /// <summary>The player is looking at the alternatives. Only one step at a time, because a map shows them too.</summary>
     public bool IsOpen
     {
         get => jumps.Open == number;
@@ -93,7 +93,7 @@ public sealed class JumpItem(JumpService jumps, Navigation navigation, int numbe
         }
     }
 
-    /// <summary>Made only once somebody looks: there can be hundreds for every step.</summary>
+    /// <summary>Only created when the player looks at them: there can be hundreds for every step.</summary>
     public IReadOnlyList<OtherMid> Others => IsOpen ? field ??= [.. others.Select(make)] : [];
 
     private string? Kind => IsStart ? Strings.JumpStart : end ? Strings.JumpDestination : IsWaypoint ? Strings.Waypoint : IsPicked ? Strings.JumpManual : null;
@@ -103,14 +103,14 @@ public sealed class JumpItem(JumpService jumps, Navigation navigation, int numbe
     internal void TellSelected() => OnPropertyChanged(nameof(IsSelected));
 }
 
-/// <param name="Distance">Of the jump to it and the one after it.</param>
+/// <param name="Distance">The distance of the jump to it and the next one.</param>
 public sealed record OtherMid(SystemLook Look, string Distance, IRelayCommand Use)
 {
-    /// <summary>What a screen reader says.</summary>
+    /// <summary>The text for screen readers.</summary>
     public override string ToString() => $"{Look}, {Distance}";
 }
 
-/// <summary>What a ship with a jump drive reaches, the way it takes to somewhere further away, and the beacons it can jump to.</summary>
+/// <summary>A ship's jump range, its jump route to a more distant system, and the beacons it can jump to.</summary>
 public sealed partial class JumpsViewModel : PanelViewModel
 {
     public const string PanelId = "jumps";
@@ -195,7 +195,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
         }
     }
 
-    /// <summary>The ship burns isotopes. Jump bridges do not.</summary>
+    /// <summary>The ship uses isotopes. Jump bridges do not.</summary>
     public bool HasFuel => Settings.Ship != JumpClass.Ansiblex;
 
     public bool IsIndustrial => Settings.Ship == JumpClass.Industrial;
@@ -204,7 +204,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
 
     public IReadOnlyList<Choice<IndustrialShip>> Industrials { get; } = TravelText.Industrials;
 
-    /// <summary>Which jump freighter it is, or the Rorqual. They burn different amounts.</summary>
+    /// <summary>Which jump freighter it is, or the Rorqual. They use different amounts of fuel.</summary>
     public Choice<IndustrialShip>? Industrial
     {
         get => Industrials.First(choice => choice.Value == Fuel.Industrial);
@@ -231,7 +231,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
         }
     }
 
-    /// <summary>Nobody can fly a jump freighter without the first level.</summary>
+    /// <summary>Nobody can fly a jump freighter without the first level of the skill.</summary>
     public IReadOnlyList<Choice<int>> FreighterLevels { get; } = [.. Enumerable.Range(1, JumpDrive.BestSkill).Select(level => new Choice<int>(level, Strings.Format(Strings.JumpFreighterLevel, level)))];
 
     public Choice<int>? Freighters
@@ -248,7 +248,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
 
     public static decimal MostTired => 300;
 
-    /// <summary>The fatigue of the pilot before the first jump, in minutes. A number box gives null while it is empty.</summary>
+    /// <summary>The pilot's fatigue before the first jump, in minutes. A number box gives null while it is empty.</summary>
     public decimal? Tired
     {
         get => (decimal)_jumps.Tired.TotalMinutes;
@@ -261,14 +261,14 @@ public sealed partial class JumpsViewModel : PanelViewModel
         }
     }
 
-    /// <summary>Whether the active character has a ship and a skill of their own. Then the boxes are about those.</summary>
+    /// <summary>Whether the active character has their own ship and skill. If so, the boxes apply to those.</summary>
     public bool HasOwn
     {
         get => _jumps.HasOwn;
         set => _jumps.HasOwn = value;
     }
 
-    /// <summary>With one character there is no difference, unless they had their own before.</summary>
+    /// <summary>With only one character it makes no difference, unless they already had their own.</summary>
     public bool CanHaveOwn => _jumps.Pilot is not null && (_jumps.HasSeveral || _jumps.HasOwn);
 
     public string OwnText => Strings.Format(Strings.OwnShipFor, _jumps.Pilot);
@@ -293,77 +293,77 @@ public sealed partial class JumpsViewModel : PanelViewModel
 
     public IReadOnlyList<StopItem> Origins { get; private set; } = [];
 
-    /// <summary>How many systems are in reach. Null without a place to count from.</summary>
+    /// <summary>How many systems are in range. Null if there is no system to measure from.</summary>
     public string? ReachText => _jumps.AllOrigins.IsEmpty ? null : Strings.Format(Strings.JumpReach, _jumps.Reach.Length);
 
     public string ShowFromText => Selected is { } system ? Strings.Format(Strings.JumpShowFromNamed, _maps.Name(system.Id)) : Strings.JumpShowFromNothing;
 
-    /// <summary>Where the ship is.</summary>
+    /// <summary>The starting system.</summary>
     public SystemEntry From { get; }
 
-    /// <summary>Where it goes.</summary>
+    /// <summary>The destination.</summary>
     public SystemEntry To { get; }
 
-    /// <summary>Adds a waypoint and is empty again, for the next one.</summary>
+    /// <summary>Adds a waypoint, then clears itself for the next one.</summary>
     public SystemEntry Next { get; }
 
     public IReadOnlyList<StopItem> Waypoints { get; private set; } = [];
 
     public bool HasWaypoints => Waypoints.Count > 0;
 
-    /// <summary>What <see cref="FromPlaceCommand"/> would do. Null if nobody knows where the active character is, or if the ship starts there already.</summary>
+    /// <summary>Describes what <see cref="FromPlaceCommand"/> would do. Null if the active character's location is unknown, or if the ship already starts there.</summary>
     public string? FromPlaceText => _jumps.Place is { } place && place != _jumps.Start && _maps.Data.Find(place) is not null ? Strings.Format(Strings.JumpUsePlace, _maps.Name(place), _jumps.Pilot) : null;
 
     public bool HasPlan => _jumps.Plan is not null;
 
-    /// <summary>There is something to clear or to swap.</summary>
+    /// <summary>There is something to clear or swap.</summary>
     public bool HasEnds => _jumps.Start is not null || _jumps.End is not null || HasWaypoints;
 
-    /// <summary>The player chose where to stop, other than with waypoints.</summary>
+    /// <summary>The player has chosen midpoints, not just waypoints.</summary>
     public bool HasPicks => _jumps.Plan?.Picks.Any(pick => !pick.IsWaypoint) == true;
 
     public IReadOnlyList<JumpItem> Steps { get; private set; } = [];
 
-    /// <summary>The boxes for the ends and the ship are open. Without them the timeline has more room.</summary>
+    /// <summary>The boxes for the start, the destination and the ship are open. Closing them leaves more room for the timeline.</summary>
     [ObservableProperty]
     public partial bool ShowsSetup { get; set; } = true;
 
     [ObservableProperty]
     public partial bool ShowsOptions { get; set; }
 
-    /// <summary>The ends and the waypoints in one line, or what the panel is for.</summary>
+    /// <summary>The start, waypoints and destination in one line, or what the panel is for.</summary>
     public string WayText => _jumps is { Start: { } start, End: { } end } ? string.Join(" → ", _jumps.Waypoints.Prepend(start).Append(end).Select(system => _maps.Name(system))) : Strings.JumpPlanTitle;
 
-    /// <summary>This way was copied. Another one was not yet.</summary>
+    /// <summary>This route has been copied. Reset when the route changes.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CopyText))]
     public partial bool IsCopied { get; private set; }
 
     public string CopyText => IsCopied ? Strings.Copied : Strings.RouteCopy;
 
-    /// <summary>There is a way, and it leads to the destination.</summary>
+    /// <summary>There is a route, and it reaches the destination.</summary>
     public bool HasWay => _jumps.Route is { Unreachable: null, Jumps: > 0 };
 
-    /// <summary>The way in a few numbers.</summary>
+    /// <summary>The key figures of the route.</summary>
     public IReadOnlyList<Metric> Metrics { get; private set; } = [];
 
-    /// <summary>Why there is no way. Null if there is one, or nothing to plan.</summary>
+    /// <summary>Why there is no route. Null if there is one, or nothing to plan.</summary>
     public string? Problem => _jumps.Route.Unreachable is { } stop ? Strings.Format(Strings.RouteNoWay, _maps.Name(stop)) : null;
 
     public IReadOnlyList<StopItem> Avoided { get; private set; } = [];
 
     public bool HasAvoided => Avoided.Count > 0;
 
-    /// <summary>The same in one sentence, for where there is less room. Null without a way.</summary>
+    /// <summary>The same in one sentence, for places with less room. Null without a route.</summary>
     public string? Summary => !HasWay ? null
         : _jumps.Isotopes is { } isotopes ? Strings.Format(Strings.JumpSummaryFuel, _jumps.Route.Jumps, _jumps.Route.Jumps - 1, TravelText.LightYears(_jumps.Route.LightYears), TravelText.Time(_jumps.Route.Waits), TravelText.Amount(isotopes))
         : Strings.Format(Strings.JumpSummary, _jumps.Route.Jumps, _jumps.Route.Jumps - 1, TravelText.LightYears(_jumps.Route.LightYears), TravelText.Time(_jumps.Route.Waits));
 
-    /// <summary>One name on each line.</summary>
+    /// <summary>One name per line.</summary>
     [ObservableProperty]
     public partial string BeaconText { get; set; }
 
-    /// <summary>Lines that are no system. Null if all are.</summary>
+    /// <summary>Lines that are not a system. Null if all are.</summary>
     public string? BeaconProblem { get; private set; }
 
     private JumpSettings Settings => _jumps.Settings;
@@ -372,7 +372,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
 
     private SolarSystem? Selected => _navigation.Selected is { } id ? _maps.Data.Find(id) : null;
 
-    // Half a way is no use to anybody who is not told so.
+    // An incomplete route is no use to anybody who does not know that it is incomplete.
     private bool CanShare => HasWay;
 
     private bool HasSelected => Selected is not null;
@@ -429,7 +429,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
 
     private void OnRoutesChanged()
     {
-        // The beacons are saved there. While the player types here, their text stays as it is.
+        // The beacons are saved there. While the player is typing here, their text is left as it is.
         OnPropertyChanged(nameof(ShowRange));
         OnPropertyChanged(nameof(ShowBeacons));
     }
@@ -447,7 +447,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
         }
     }
 
-    // Names or the colours of security are other ones now.
+    // The names or the security colours have changed.
     private void OnReplaced()
     {
         _shown = null;
@@ -477,7 +477,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
         }
         else
         {
-            // The list stays while the player only opens a part of it, so that it does not lose its place.
+            // The list is kept while the player only opens part of it, so that it does not lose its place.
             foreach (var step in Steps)
             {
                 step.Tell();
@@ -496,7 +496,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
         var copy = new AsyncRelayCommand(() => _actions.CopyAsync(_maps.Data[step.System].Name.English));
         return new JumpItem(_jumps, _navigation, number, isEnd, step, _maps.LookOf(step.System), new RelayCommand(Show), copy, others, MakeOther);
 
-        // As in SMT, a look at a stop also shows what there is instead.
+        // As in SMT, looking at a midpoint also shows its alternatives.
         void Show()
         {
             _navigation.ShowSystem(step.System);

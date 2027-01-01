@@ -16,7 +16,7 @@ using SMTx.App.Updates;
 
 namespace SMTx.App.Tests;
 
-/// <summary>A tray that can go away.</summary>
+/// <summary>A tray that can disappear.</summary>
 internal sealed class FakeTray : ITray
 {
     public bool IsThere { get; set; } = true;
@@ -80,7 +80,7 @@ public sealed class TrayTests : IDisposable
         window.Close();
 
         Assert.Equal((false, true, 1), (window.IsVisible, _tray.HasPicture, _overlays.Windows.Count(open => !open.IsClosed)));
-        Assert.True(_settings.Current.Window!.Maximised); // remembered, in case the app never gets to end properly
+        Assert.True(_settings.Current.Window!.Maximised); // saved now, in case the app never gets to exit properly
 
         _tray.Open!();
         Assert.Equal((true, WindowState.Maximized, false), (window.IsVisible, window.WindowState, _tray.HasPicture));
@@ -92,7 +92,7 @@ public sealed class TrayTests : IDisposable
         Assert.True(closed);
         Assert.False(_tray.HasPicture);
         Assert.All(_overlays.Windows, open => Assert.True(open.IsClosed));
-        Assert.True(_settings.Current.Overlay.Window(OverlayService.Active).IsOpen); // it opens with the next start
+        Assert.True(_settings.Current.Overlay.Window(OverlayService.Active).IsOpen); // it opens again at the next start
     }
 
     [AvaloniaFact]
@@ -170,7 +170,7 @@ public sealed class TrayTests : IDisposable
         Assert.True(panel.IsVisible);
         Assert.Contains("details", layout.OpenPanels);
 
-        // "Quit" in the menu of the tray, while all of them are hidden.
+        // "Quit" in the tray menu, while all windows are hidden.
         bool closed = false;
         panel.Closed += (_, _) => closed = true;
         window.Close();

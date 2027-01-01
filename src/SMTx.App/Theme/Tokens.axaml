@@ -1,7 +1,7 @@
 <!--
-  Every colour of the app, by what it is for. Views use these with DynamicResource and never a colour of their own. LookOfApp gives the first ones the colours of the theme in use
-  (Settings/AppThemes.cs), so what is here is only Graphite, for the previewer. The others have a meaning, which no theme changes: they are only made lighter or darker where they would be
-  hard to see. The colours of EVE's own facts, such as security, are not here but with the map.
+  Every colour in the app, named by purpose. Views use these with DynamicResource and never define a colour of their own. LookOfApp gives the first ones the colours of the current theme
+  (Settings/AppThemes.cs), so the values here are only Graphite, for the previewer. The others carry a meaning that no theme changes: they are only made lighter or darker where they would
+  be hard to see. The colours of EVE's own facts, such as security, are kept with the map, not here.
 -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <ResourceDictionary.ThemeDictionaries>
@@ -45,17 +45,17 @@
       <SolidColorBrush x:Key="StatusAttention" Color="#D6A65F" />
       <SolidColorBrush x:Key="StatusError" Color="#D16B70" />
       <SolidColorBrush x:Key="StatusIdle" Color="#89939D" />
-      <!-- The same, where it has to stand out: see "vivid" in Controls.axaml -->
+      <!-- The same, for places where it has to stand out: see "vivid" in Controls.axaml -->
       <SolidColorBrush x:Key="VividGood" Color="#5CF2A5" />
       <SolidColorBrush x:Key="VividUpdating" Color="#7CC8FF" />
       <SolidColorBrush x:Key="VividAttention" Color="#FFC24D" />
       <SolidColorBrush x:Key="VividError" Color="#FF8087" />
-      <!-- Names of alliances, by standing: EVE's colours in shades that can be read as text. The map has the same ones, see LensColours.OfStandingText -->
+      <!-- Alliance names by standing: EVE's colours in shades that are readable as text. The map uses the same ones, see LensColours.OfStandingText -->
       <SolidColorBrush x:Key="StandingTerrible" Color="#FF7070" />
       <SolidColorBrush x:Key="StandingBad" Color="#FFA04D" />
       <SolidColorBrush x:Key="StandingGood" Color="#6EDCFF" />
       <SolidColorBrush x:Key="StandingExcellent" Color="#8CA8FF" />
-      <!-- Avalonia's own controls ask for these -->
+      <!-- Used by Avalonia's own controls -->
       <StaticResource x:Key="ToolTipBackground" ResourceKey="ElevatedSurface" />
       <StaticResource x:Key="ToolTipForeground" ResourceKey="PrimaryText" />
       <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="DefaultBorder" />
@@ -99,7 +99,7 @@
       <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="ControlSelected" />
       <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="ControlSelected" />
       <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="ControlSelected" />
-      <!-- The docking library asks for its colours by these names. Its own ones point at each other, so each has to be here. -->
+      <!-- The docking library looks up its colours by these names. Its own definitions refer to each other, so every one has to be here. -->
       <StaticResource x:Key="DockSurfaceWorkbenchBrush" ResourceKey="WindowBackground" />
       <StaticResource x:Key="DockSurfaceSidebarBrush" ResourceKey="WindowBackground" />
       <StaticResource x:Key="DockSurfaceEditorBrush" ResourceKey="WindowBackground" />
@@ -170,17 +170,17 @@
       <SolidColorBrush x:Key="StatusAttention" Color="#8A5A0F" />
       <SolidColorBrush x:Key="StatusError" Color="#B0383E" />
       <SolidColorBrush x:Key="StatusIdle" Color="#5B6670" />
-      <!-- The same, where it has to stand out: see "vivid" in Controls.axaml -->
+      <!-- The same, for places where it has to stand out: see "vivid" in Controls.axaml -->
       <SolidColorBrush x:Key="VividGood" Color="#006B42" />
       <SolidColorBrush x:Key="VividUpdating" Color="#0B5A94" />
       <SolidColorBrush x:Key="VividAttention" Color="#854D00" />
       <SolidColorBrush x:Key="VividError" Color="#B3111B" />
-      <!-- Names of alliances, by standing: EVE's colours in shades that can be read as text. The map has the same ones, see LensColours.OfStandingText -->
+      <!-- Alliance names by standing: EVE's colours in shades that are readable as text. The map uses the same ones, see LensColours.OfStandingText -->
       <SolidColorBrush x:Key="StandingTerrible" Color="#C01616" />
       <SolidColorBrush x:Key="StandingBad" Color="#9E4A00" />
       <SolidColorBrush x:Key="StandingGood" Color="#0A6CAD" />
       <SolidColorBrush x:Key="StandingExcellent" Color="#1D3FBF" />
-      <!-- Avalonia's own controls ask for these -->
+      <!-- Used by Avalonia's own controls -->
       <StaticResource x:Key="ToolTipBackground" ResourceKey="ElevatedSurface" />
       <StaticResource x:Key="ToolTipForeground" ResourceKey="PrimaryText" />
       <StaticResource x:Key="ToolTipBorderBrush" ResourceKey="DefaultBorder" />
@@ -224,7 +224,7 @@
       <StaticResource x:Key="ComboBoxItemBackgroundSelected" ResourceKey="ControlSelected" />
       <StaticResource x:Key="ComboBoxItemBackgroundSelectedPointerOver" ResourceKey="ControlSelected" />
       <StaticResource x:Key="ComboBoxItemBackgroundSelectedPressed" ResourceKey="ControlSelected" />
-      <!-- The docking library asks for its colours by these names. Its own ones point at each other, so each has to be here. -->
+      <!-- The docking library looks up its colours by these names. Its own definitions refer to each other, so every one has to be here. -->
       <StaticResource x:Key="DockSurfaceWorkbenchBrush" ResourceKey="WindowBackground" />
       <StaticResource x:Key="DockSurfaceSidebarBrush" ResourceKey="WindowBackground" />
       <StaticResource x:Key="DockSurfaceEditorBrush" ResourceKey="WindowBackground" />

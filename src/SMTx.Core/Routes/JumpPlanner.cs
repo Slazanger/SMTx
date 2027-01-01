@@ -3,17 +3,17 @@ using SMTx.Core.Maps;
 
 namespace SMTx.Core.Routes;
 
-/// <summary>Plans ways for ships with jump drives. Distances are the real ones in space, whatever a map looks like. Safe for several threads.</summary>
+/// <summary>Plans routes for ships with jump drives. Uses real distances in space, whatever a map looks like. Thread-safe.</summary>
 public sealed class JumpPlanner
 {
-    // Few jumps count for more than few light years, as in SMT.
+    // Fewer jumps matter more than fewer light years, as in SMT.
     private const double CostOfJump = 5, CostOfAvoided = 10_000;
 
     private readonly MapData _map;
     private readonly ImmutableArray<SolarSystem> _targets;
     private readonly Dictionary<SystemId, int> _indexes;
 
-    // In light years, side by side in memory: planning compares millions of distances.
+    // In light years, stored contiguously in memory: planning compares millions of distances.
     private readonly double[] _x, _y, _z;
 
     public JumpPlanner(MapData map)
@@ -28,15 +28,15 @@ public sealed class JumpPlanner
     public bool CanJumpInto(SolarSystem system) =>
         system.Security.Class != SecurityClass.High && system.Id != RouteFinder.Zarzakh && !_map[system.Region].Hidden && _map[system.Region].Name.English != "Pochven";
 
-    /// <summary>Every system that a ship can jump into from somewhere, the nearest first.</summary>
+    /// <summary>Every system within range that a ship can jump into, nearest first.</summary>
     public ImmutableArray<(SystemId System, double LightYears)> Within(SystemId from, double range) => _map.Find(from) is not { } start ? [] :
     [
         .. _targets.Select(system => (system.Id, LightYears: start.Position.LightYearsTo(system.Position))).Where(system => system.LightYears <= range && system.Id != from).OrderBy(system => system.LightYears),
     ];
 
-    /// <param name="stops">Where to jump to, in this order.</param>
-    /// <param name="avoided">Only entered if there is no other way, or if one of them is a stop.</param>
-    /// <param name="tired">How tired the pilot is at the start.</param>
+    /// <param name="stops">The systems to jump to, in this order.</param>
+    /// <param name="avoided">Only entered if there is no other route, or if one of them is a stop.</param>
+    /// <param name="tired">The pilot's fatigue and cooldown at the start.</param>
     public JumpRoute Plan(SystemId start, IEnumerable<SystemId> stops, JumpDrive drive, IReadOnlySet<SystemId> avoided, JumpFatigue tired = default)
     {
         if (_map.Find(start) is null)
@@ -73,8 +73,8 @@ public sealed class JumpPlanner
 
     public JumpRoute Plan(JumpPlan plan, JumpDrive drive, IReadOnlySet<SystemId> avoided, JumpFatigue tired = default) => Plan(plan.Start, plan.Stops, drive, avoided, tired);
 
-    /// <summary>Other systems that could take the place of one between two jumps, those that make the way longest last.</summary>
-    /// <param name="taken">Systems that are no help, such as the one there now and those to avoid.</param>
+    /// <summary>Other systems that could replace the one between two jumps. Those that make the route longest come last.</summary>
+    /// <param name="taken">Systems to leave out, such as the current one and those to avoid.</param>
     public ImmutableArray<(SystemId System, double LightYears)> Between(SystemId before, SystemId after, double range, IReadOnlySet<SystemId> taken)
     {
         var second = Within(after, range).ToDictionary(system => system.System, system => system.LightYears);
@@ -96,7 +96,7 @@ public sealed class JumpPlanner
             return null;
         }
 
-        // The start can be a system that nobody can jump into, so it has the place after the others.
+        // The start can be a system that nobody can jump into, so it gets the index after all the others.
         int start = _targets.Length;
         var (costs, before, done) = (new double[start + 1], new int[start + 1], new bool[start + 1]);
         Array.Fill(costs, double.MaxValue);

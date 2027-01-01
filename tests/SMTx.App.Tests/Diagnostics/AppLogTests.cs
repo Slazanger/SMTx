@@ -193,7 +193,7 @@ public sealed class AppLogTests : IDisposable
         panel.OnlyProblems = true;
         Assert.Single(panel.Items);
 
-        // Later lines come once a second, while somebody looks.
+        // New lines are added once a second while the panel is visible.
         panel.Appear(true);
         log.Write(LogLevel.Error, "Worse.");
         app.Time.Advance(1);

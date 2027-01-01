@@ -8,7 +8,7 @@ using SMTx.App.Settings;
 
 namespace SMTx.App.World;
 
-/// <summary>Every system the player marked, by name. They are changed in the system panel, which a click opens.</summary>
+/// <summary>Every system that the player bookmarked, by name. Bookmarks are edited in the system panel, which opens with a click.</summary>
 public sealed partial class BookmarksViewModel : PanelViewModel
 {
     public const string PanelId = "bookmarks";

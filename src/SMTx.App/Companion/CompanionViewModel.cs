@@ -11,23 +11,23 @@ using SMTx.Core.Maps;
 
 namespace SMTx.App.Companion;
 
-/// <summary>Where the open page is, beside the map or instead of it.</summary>
+/// <summary>Where the open page is shown: beside the map or in place of it.</summary>
 public enum PagePlace
 {
-    /// <summary>Only the map.</summary>
+    /// <summary>Only the map is shown.</summary>
     Nowhere,
 
-    /// <summary>At the side of the map, on a wide screen.</summary>
+    /// <summary>Beside the map, on a wide screen.</summary>
     Beside,
 
-    /// <summary>All of a narrow screen, in place of the map.</summary>
+    /// <summary>Fills a narrow screen, in place of the map.</summary>
     Everything,
 
-    /// <summary>Drawn up from the bottom, over the map.</summary>
+    /// <summary>Slides up from the bottom, over the map.</summary>
     Sheet,
 }
 
-/// <summary>One of the places that are always a tap away.</summary>
+/// <summary>One of the pages that are always a tap away.</summary>
 public sealed partial class CompanionTab(string name, string icon, Action open) : ObservableObject
 {
     public string Name => name;
@@ -41,11 +41,12 @@ public sealed partial class CompanionTab(string name, string icon, Action open) 
     private void Open() => open();
 }
 
-/// <summary>The list of everything that has no tab.</summary>
+/// <summary>The list of everything that does not have a tab.</summary>
 public sealed record MorePage(IReadOnlyList<PanelMenuItem> Items);
 
 /// <summary>
-/// What is where on phones, tablets and in browsers (decision 0003). There is one map and at most one page. Wide screens show both, narrow ones one of them, except for the details of a system,
+/// Decides what is shown where on phones, tablets and in browsers (decision 0003). There is one map and at most one page. Wide screens show both, narrow ones
+/// only one of them, except for a system's details,
 /// which are a sheet over the map. Knows nothing about sizes: the view says whether there is room for two.
 /// </summary>
 public sealed partial class CompanionViewModel : ObservableObject, IDisposable
@@ -60,7 +61,7 @@ public sealed partial class CompanionViewModel : ObservableObject, IDisposable
     {
         _shell = shell;
         Map = shell.Panels.Find(MapWorkspace.PanelId)!.Content;
-        ((MapViewModel)Map).Activate(); // the only one, also if another was the last one in use elsewhere
+        ((MapViewModel)Map).Activate(); // the only map, even if another was last in use elsewhere
         string[] withTab = [MapWorkspace.PanelId, DetailsViewModel.PanelId, RouteViewModel.PanelId, KillsViewModel.PanelId];
         _more = new MorePage(
         [
@@ -87,19 +88,19 @@ public sealed partial class CompanionViewModel : ObservableObject, IDisposable
         shell.Characters.Requested += OnCharactersRequested;
         Look();
 
-        // A second tap on the tab of the page at the side makes room for the map.
+        // Tapping the tab of the page beside the map a second time closes the page to make room for the map.
         CompanionTab Tab(string id, string name, string icon) => new(name, icon, () => Show(IsWide && TabOf(PageId) == id ? null : id));
     }
 
-    /// <summary>The page is another one, or somewhere else.</summary>
+    /// <summary>Raised when a different page is shown, or when the page moves.</summary>
     public event Action? Changed;
 
     public PanelViewModel Map { get; }
 
-    /// <summary>The ID of a panel, or one of the constants here. Null for only the map.</summary>
+    /// <summary>The ID of a panel, or one of the constants here. Null if only the map is shown.</summary>
     public string? PageId { get; private set; }
 
-    /// <summary>What to show as the page. Null for only the map.</summary>
+    /// <summary>The content of the page. Null if only the map is shown.</summary>
     public object? Page => PageId switch
     {
         null => null,
@@ -122,10 +123,10 @@ public sealed partial class CompanionViewModel : ObservableObject, IDisposable
 
     public bool IsMapShown => Place != PagePlace.Everything;
 
-    /// <summary>The list of everything else leads here, so there is a way back to it.</summary>
+    /// <summary>Whether the page was reached from the list of everything else, and so has a way back to it.</summary>
     public bool CanGoBack => PageId is not null && TabOf(PageId) == MoreId && PageId != MoreId;
 
-    /// <summary>There is room for the map and a page beside each other.</summary>
+    /// <summary>Whether there is room for the map and a page side by side.</summary>
     public bool IsWide
     {
         get;
@@ -139,10 +140,10 @@ public sealed partial class CompanionViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>A wide screen always shows the map, and a narrow one opens the details from it.</summary>
+    /// <summary>A wide screen always shows the map, and on a narrow one the details are opened from the map, so neither needs a tab there.</summary>
     public IReadOnlyList<CompanionTab> Tabs => [.. _tabs.Where(tab => tab.Key != (IsWide ? MapWorkspace.PanelId : DetailsViewModel.PanelId)).Select(tab => tab.Value)];
 
-    /// <param name="id">See <see cref="PageId"/>. Nothing happens for a panel that this device does not have.</param>
+    /// <param name="id">See <see cref="PageId"/>. Does nothing for a panel that this device does not have.</param>
     public void Show(string? id)
     {
         if (id is not (null or MoreId or OptionsId or CharactersId) && _shell.Panels.Describe(id) is null)
@@ -169,7 +170,7 @@ public sealed partial class CompanionViewModel : ObservableObject, IDisposable
         Look();
     }
 
-    /// <summary>The player tapped the map, and what is selected is up to date.</summary>
+    /// <summary>Called when the player has tapped the map and the selection is up to date.</summary>
     public void OnMapTapped()
     {
         if (_shell.Navigation.Selected is not null)
@@ -178,7 +179,7 @@ public sealed partial class CompanionViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>One step back, as with the button of a phone.</summary>
+    /// <summary>Goes back one step, as with a phone's back button.</summary>
     /// <returns>False if there is nothing to go back from, so that the system can leave the app.</returns>
     public bool GoBack()
     {
@@ -222,14 +223,14 @@ public sealed partial class CompanionViewModel : ObservableObject, IDisposable
         _ => MoreId,
     };
 
-    // What is played back is on the map.
+    // Playback is shown on the map.
     private void ToggleRewind()
     {
         ShowMap();
         _shell.Rewind.ToggleCommand.Execute(null);
     }
 
-    /// <summary>Makes sure that the map can be seen. A page beside it may stay.</summary>
+    /// <summary>Makes sure that the map is visible. A page beside it may stay.</summary>
     private void ShowMap()
     {
         if (!IsMapShown)

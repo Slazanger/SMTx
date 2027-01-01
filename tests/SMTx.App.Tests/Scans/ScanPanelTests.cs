@@ -36,7 +36,7 @@ public sealed class ScanPanelTests : IDisposable
         panel.CopyCommand.Execute(null);
         Assert.StartsWith("AAA-111\tCosmic Signature\tWormhole\t", app.Services.Copied, StringComparison.Ordinal);
 
-        // Anomalies alone are no new list, and other text changes nothing.
+        // Anomalies alone do not count as a new list, and any other text changes nothing.
         Paste(app, "CCC-333\tCosmic Anomaly\tCombat Site\tDrone Cluster\t100.0%\t1.00 AU");
         Assert.Equal((Strings.PasteOnlyAnomalies, 2), (panel.News, panel.Items.Count));
         Paste(app, "something else");

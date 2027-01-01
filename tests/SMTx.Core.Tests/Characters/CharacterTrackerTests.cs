@@ -67,11 +67,11 @@ public sealed class CharacterTrackerTests
         Assert.False(_tracker.Located(new(1), jita, "Jita", Start.AddMinutes(10).AddSeconds(5))); // ESI lags
         Assert.Equal(perimeter, _tracker.Find(Pilot)!.System);
 
-        Assert.True(_tracker.Located(new(1), jita, "Jita", Start.AddMinutes(15))); // played somewhere else
+        Assert.True(_tracker.Located(new(1), jita, "Jita", Start.AddMinutes(15))); // playing on another computer
         Assert.True(_tracker.Arrived(At("Perimeter", 30000144, 16)));
 
         Assert.True(_tracker.Located(new(1), null, null, Start.AddMinutes(20)));
-        _tracker.Located(new(1), null, "J123456", Start.AddMinutes(20)); // the name comes later
+        _tracker.Located(new(1), null, "J123456", Start.AddMinutes(20)); // the name arrives later
         Assert.Equal((null, "J123456"), (_tracker.Find(Pilot)!.System, _tracker.Find(Pilot)!.Place));
     }
 
@@ -85,10 +85,10 @@ public sealed class CharacterTrackerTests
         _tracker.Present(new(1), true, Start);
         _tracker.Refresh(Start.AddMinutes(1), new HashSet<string>());
         Assert.True(_tracker.Find(Pilot)!.IsOnline);
-        _tracker.Refresh(Start.AddMinutes(4), new HashSet<string>()); // ESI has been silent since
+        _tracker.Refresh(Start.AddMinutes(4), new HashSet<string>()); // ESI has been silent since then
         Assert.False(_tracker.Find(Pilot)!.IsOnline);
 
-        // Without windows ESI knows better than a quiet log.
+        // When the open windows are not known, ESI is more reliable than a quiet log.
         _tracker.Seen(Pilot, new(1), Start);
         _tracker.Present(new(1), false, Start.AddMinutes(5));
         _tracker.Refresh(Start.AddMinutes(5), null);

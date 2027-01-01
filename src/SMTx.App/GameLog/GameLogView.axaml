@@ -9,7 +9,7 @@
              x:Class="SMTx.App.GameLog.GameLogView"
              x:DataType="log:GameLogViewModel">
   <UserControl.Resources>
-    <!-- How often a message came, under it. A click on the row opens the group. -->
+    <!-- How often a message was repeated, shown below it. Clicking the row opens the group. -->
     <DataTemplate x:Key="Repeats" x:DataType="log:GameLogRow">
       <DockPanel HorizontalSpacing="6">
         <Panel DockPanel.Dock="Left" VerticalAlignment="Center">
@@ -20,7 +20,7 @@
       </DockPanel>
     </DataTemplate>
 
-    <!-- When, who and what kind, and the message below -->
+    <!-- Time, character and category, with the message below -->
     <DataTemplate x:Key="CompactRow" x:DataType="log:GameLogRow">
       <DockPanel Classes="event-row" Classes.part="{Binding IsPart}" HorizontalSpacing="8">
         <PathIcon DockPanel.Dock="Left" Classes="event" log:GameLogLook.Category="{Binding Newest.Category}" VerticalAlignment="Top" Margin="0,2,0,0" AutomationProperties.Name="{Binding Newest.CategoryName}" />
@@ -36,7 +36,7 @@
       </DockPanel>
     </DataTemplate>
 
-    <!-- The same in columns. The code gives them their width, so that they are in line without measuring every row. -->
+    <!-- The same in columns. The code sets their widths, so that they line up without measuring every row. -->
     <DataTemplate x:Key="ColumnRow" x:DataType="log:GameLogRow">
       <Grid Classes="event-row" Classes.part="{Binding IsPart}" ColumnDefinitions="Auto,Auto,Auto,Auto,*" ColumnSpacing="8">
         <PathIcon Classes="event" log:GameLogLook.Category="{Binding Newest.Category}" VerticalAlignment="Top" Margin="0,2,0,0" AutomationProperties.Name="{Binding Newest.CategoryName}" />
@@ -52,7 +52,7 @@
       </Grid>
     </DataTemplate>
 
-    <!-- Everything about it -->
+    <!-- All the details -->
     <DataTemplate x:Key="DetailedRow" x:DataType="log:GameLogRow">
       <Border Classes="edge" Classes.part="{Binding IsPart}" log:GameLogLook.Category="{Binding Newest.Category}">
         <StackPanel Spacing="4">
@@ -69,7 +69,7 @@
       </Border>
     </DataTemplate>
 
-    <!-- The selected one. Its text can be selected too, and is never cut off. -->
+    <!-- The selected event. Its text can also be selected, and is never cut off. -->
     <DataTemplate x:Key="Selected" x:DataType="log:GameLogRow">
       <StackPanel Spacing="4">
         <WrapPanel ItemSpacing="8" LineSpacing="3">
@@ -102,7 +102,7 @@
       <Setter Property="Height" Value="10" />
       <Setter Property="Foreground" Value="{DynamicResource SecondaryText}" />
     </Style>
-    <!-- It is styled as the TextBlock that it is -->
+    <!-- Styled as a TextBlock, which is what it is -->
     <Style Selector="TextBlock.important"><Setter Property="FontWeight" Value="Bold" /></Style>
     <Style Selector="ListBox.events"><Setter Property="ItemTemplate" Value="{StaticResource CompactRow}" /></Style>
     <Style Selector="log|GameLogView.wide ListBox.events"><Setter Property="ItemTemplate" Value="{StaticResource ColumnRow}" /></Style>
@@ -204,7 +204,7 @@
       </DockPanel>
     </Border>
 
-    <!-- Not in the row, because then others would move under a double click. The buttons do what the menu does, for those who cannot right-click. -->
+    <!-- Not in the row, because other rows would then move during a double click. The buttons do the same as the menu, for players who cannot right-click. -->
     <Border Name="SelectedEvent" DockPanel.Dock="Bottom" Classes="toolbar" BorderThickness="0,1,0,0" Padding="12,6,6,6" IsVisible="{Binding HasSelection}">
       <DockPanel HorizontalSpacing="6">
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">

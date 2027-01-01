@@ -4,8 +4,8 @@ using SMTx.Core.Intel;
 namespace SMTx.Map;
 
 /// <summary>
-/// The danger zone. In the schematic layout a line around it, which also shows on a ground of any colour, and thin ones along gates that join its separate parts. Elsewhere, and over a game, the ground under its systems
-/// and the gates between them. Muted, because a report in it matters more.
+/// The danger zone. In the schematic layout it has an outline, which also shows up on a ground of any colour, and thin lines along gates that connect its
+/// separate parts. Elsewhere, and over a game, it is the ground under its systems and the gates between them. Muted, because a report inside it matters more.
 /// </summary>
 internal sealed class DangerLayer : MapLayer
 {
@@ -16,7 +16,7 @@ internal sealed class DangerLayer : MapLayer
     private SpriteMesh? _places;
     private float _scale;
 
-    /// <summary>The zone as one area. Only for layouts that have them.</summary>
+    /// <summary>The zone as one area. Only for layouts that have areas.</summary>
     public static ((AreaCorner[] Corners, SKColor Colour)[] Areas, Line[] Outline, Line[] Links) Filled(MapGeometry geometry, MapTheme theme, LiveMarks live)
     {
         var inside = live.Danger.Select(geometry.Scene.IndexOf).Where(i => i >= 0).ToHashSet();
@@ -34,7 +34,7 @@ internal sealed class DangerLayer : MapLayer
             }
         }
 
-        // Neighbours by gate are often far apart in this layout. Without these the zone would fall to pieces.
+        // Systems connected by a gate are often far apart in this layout. Without these lines the zone would fall to pieces.
         var points = geometry.Layout.Points;
         var links = new List<Line>();
         foreach (var gate in geometry.Scene.Gates)
@@ -111,8 +111,9 @@ internal sealed class DangerLayer : MapLayer
 }
 
 /// <summary>
-/// Hostiles at the right of a system, at its top where there is room, with a glow behind it while the report is young. The badge is filled, then hollow once the report is
-/// old, so that age does not depend on colour. A tick says that somebody called the system clear.
+/// Hostiles on the right of a system, at the top where there is room, with a glow behind the badge while the report is recent. The badge is filled at first
+/// and hollow once the report is
+/// old, so that age does not depend on colour. A tick means that somebody reported the system clear.
 /// </summary>
 internal sealed class IntelLayer : MapLayer
 {
@@ -124,7 +125,7 @@ internal sealed class IntelLayer : MapLayer
         var glows = new List<Sprite>();
         var badges = new List<Sprite>();
 
-        // The youngest are drawn last, over the others.
+        // The most recent are drawn last, on top of the others.
         foreach (var mark in live.Hostiles.OrderByDescending(mark => mark.Age).ThenByDescending(mark => mark.IsClear))
         {
             int system = geometry.Scene.IndexOf(mark.System);
@@ -167,7 +168,7 @@ internal sealed class IntelLayer : MapLayer
         return ([.. glows], [.. badges]);
     }
 
-    /// <summary>How many, or "!" if nobody said, or "?" if the system itself is in doubt.</summary>
+    /// <summary>The number of hostiles, "!" if nobody gave one, or "?" if the system itself is in doubt.</summary>
     public static string TextOf(HostileMark mark) => mark.IsGuess ? "?" : mark.Count is { } count ? count > MapGeometry.LargestCount ? $"{MapGeometry.LargestCount}+" : $"{count}" : "!";
 
     public override void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain) => _glows?.Draw(canvas, atlas);
@@ -196,8 +197,8 @@ internal sealed class IntelLayer : MapLayer
 }
 
 /// <summary>
-/// The player's characters: an outline around the system and their names beside it. There are only a few, and their names are not known when the
-/// atlas is made, so these are drawn one by one.
+/// The player's characters: an outline around the system, with their names beside it. There are only a few, and their names are not known when the
+/// atlas is created, so they are drawn one by one.
 /// </summary>
 internal sealed class CharacterLayer : MapLayer
 {
@@ -250,7 +251,7 @@ internal sealed class CharacterLayer : MapLayer
         var fleet = frame.Live.Fleet.Select(mark => (System: frame.Geometry.Scene.IndexOf(mark.System), Mark: mark)).Where(mark => mark.System >= 0).ToDictionary(mark => mark.System, mark => mark.Mark);
         foreach (var here in frame.Live.Characters.GroupBy(character => frame.Geometry.Scene.IndexOf(character.System)).Where(group => group.Key >= 0))
         {
-            // The active one and those in trouble first, because not all may fit.
+            // The active character and those with a warning come first, because not all of them may fit.
             var all = here.OrderByDescending(c => c.IsActive).ThenByDescending(c => c.HasWarning).ThenByDescending(c => c.IsOnline).ThenBy(c => c.Name, StringComparer.Ordinal).ToList();
             int shown = all.Count > MostNames ? MostNames - 1 : all.Count;
             var labels = all.Take(shown).Select(c => MakeLabel(frame, c.Name, c, close, float.PositiveInfinity)).ToList();
@@ -259,7 +260,7 @@ internal sealed class CharacterLayer : MapLayer
                 labels.Add(MakeLabel(frame, $"+{all.Count - shown}", new CharacterMark(all[0].System, "", all.Skip(shown).Any(c => c.IsOnline)), close, float.PositiveInfinity));
             }
 
-            // Until there is room, one line for all of them.
+            // One line for all of them until there is enough room.
             var first = all[0] with { HasWarning = all.Any(c => c.HasWarning) };
             float from = first.IsActive || first.HasWarning ? 0 : wide;
             labels.Add(MakeLabel(frame, all.Count > 1 ? $"{first.Name} +{all.Count - 1}".Trim() : first.Name, first, from, close));
@@ -306,7 +307,7 @@ internal sealed class CharacterLayer : MapLayer
                 }
             }
 
-            // Another side while zooming would make the names jump.
+            // Switching sides while zooming would make the names jump.
             if (snap)
             {
                 group.Side = 0;
@@ -341,7 +342,7 @@ internal sealed class CharacterLayer : MapLayer
         }
     }
 
-    /// <summary>The room for the names above, below, right or left of a system, clear of its own marks.</summary>
+    /// <summary>The space for names above, below, right or left of a system, clear of its own marks.</summary>
     private static SKRect SideBox(MapGeometry geometry, int system, float scale, SKRect ring, int side, float width, float height)
     {
         var body = geometry.BodyAt(system, scale);
@@ -367,10 +368,10 @@ internal sealed class CharacterLayer : MapLayer
         };
     }
 
-    /// <summary>How much a box at a system would hide of others. Hiding a system counts more than hiding a name.</summary>
+    /// <summary>How much a box at a system would hide of other systems. Hiding a system counts for more than hiding a name.</summary>
     private float Covered(MapGeometry geometry, int system, float scale, SKRect box)
     {
-        // On the whole map everything is covered, and looking through it all would take time.
+        // On the whole map everything is covered, and checking it all would take time.
         if (scale < DetailLevels.StartOf(DetailLevel.WideRegion, geometry.Layout))
         {
             return 0;
@@ -416,7 +417,7 @@ internal sealed class CharacterLayer : MapLayer
 
     private static Label MakeLabel(MapFrame frame, string text, CharacterMark character, float from, float until, bool isFleet = false)
     {
-        // Names can be turned off. A warning still needs its place.
+        // Names can be turned off, but a warning still needs its space.
         bool nothing = text.Length == 0 && !character.HasWarning;
         text = text.Length == 0 ? " " : text;
         var size = frame.Geometry.Text.Measure(text, TextStyle.CardDetail);
@@ -437,7 +438,7 @@ internal sealed class CharacterLayer : MapLayer
         _line.StrokeWidth = _pixel;
         if (label.IsFleet)
         {
-            // A bar instead of a frame, so that colour is not all that tells them from the player's own.
+            // A bar instead of a frame, so that colour is not the only difference from the player's own characters.
             _fill.Color = colour;
             canvas.DrawRect(box.Left, box.Top, 2 * _pixel, box.Height, _fill);
         }
@@ -474,7 +475,7 @@ internal sealed class CharacterLayer : MapLayer
 
         public bool IsOnline => online;
 
-        /// <summary>Nobody here is the player's own.</summary>
+        /// <summary>None of these are the player's own characters.</summary>
         public bool IsFleet { get; init; }
 
         public Label[] Labels => labels;

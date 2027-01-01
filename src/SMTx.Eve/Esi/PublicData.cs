@@ -9,7 +9,7 @@ using SMTx.Eve.Web;
 
 namespace SMTx.Eve.Esi;
 
-/// <summary>What ESI tells everybody about New Eden. Each kind is asked for only while something wants it.</summary>
+/// <summary>ESI's public data about New Eden. Each kind is only requested while something needs it.</summary>
 public sealed class PublicData : IDisposable
 {
     private static readonly TimeSpan BetweenCampaigns = TimeSpan.FromSeconds(30);
@@ -63,7 +63,7 @@ public sealed class PublicData : IDisposable
         var kills = await _esi.GetAsync("/universe/system_kills", EsiJson.Default.SystemKillsRecordArray, cancel).ConfigureAwait(false);
         var jumps = await _esi.GetAsync("/universe/system_jumps", EsiJson.Default.SystemJumpsRecordArray, cancel).ConfigureAwait(false);
 
-        // Made from the answers alone: a system that is no longer in them is quiet again.
+        // Built from the answers alone: a system that is no longer in them is quiet again.
         var all = new Dictionary<SystemId, SystemActivity>();
         foreach (var system in kills.Value)
         {
@@ -111,7 +111,7 @@ public sealed class PublicData : IDisposable
                 campaign.DefenderId is { } defender ? new(defender) : null, campaign.DefenderScore, campaign.AttackersScore)),
         ];
 
-        // It may be asked every five seconds, but nobody can read that fast.
+        // ESI allows a request every five seconds, but nobody can read that fast.
         var next = _time.GetUtcNow() + BetweenCampaigns;
         return new(new CampaignList(answer.Time, campaigns), answer.Time, next > answer.Expires ? next : answer.Expires);
     }

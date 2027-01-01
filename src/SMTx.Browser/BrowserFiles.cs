@@ -6,8 +6,8 @@ using System.Text.Json.Serialization;
 namespace SMTx.Browser;
 
 /// <summary>
-/// Lets the files of the app outlast the page. In a browser, .NET has a folder that is only in memory. This fills it from the browser's own database at the start, and copies there
-/// what changed since. So the rest of the app can use files as everywhere else.
+/// Keeps the app's files after the page is closed. In a browser, .NET has a folder that exists only in memory. This class fills it from the browser's own database
+/// at startup, and copies later changes back to the database. That way, the rest of the app can use files as it does everywhere else.
 /// </summary>
 #pragma warning disable CA1001 // Lives as long as the page.
 internal sealed class BrowserFiles(string folder)
@@ -19,7 +19,7 @@ internal sealed class BrowserFiles(string folder)
     private Timer? _timer;
     private bool _isBusy, _isWanted, _hasFailed;
 
-    /// <summary>Call it before anything looks for a file.</summary>
+    /// <summary>Call this before anything looks for a file.</summary>
     public async Task RestoreAsync()
     {
         Directory.CreateDirectory(folder);
@@ -35,14 +35,14 @@ internal sealed class BrowserFiles(string folder)
         }
         catch (Exception error) when (error is JSException or JsonException)
         {
-            // Such as in a private window. The app works, but forgets.
+            // In a private window, for example. The app works, but remembers nothing.
             Trace.TraceWarning($"The browser does not give back what it kept: {error.Message}");
         }
 
         _timer = new Timer(_ => Keep(), null, Between, Between);
     }
 
-    /// <summary>Loads the page again as soon as everything is kept.</summary>
+    /// <summary>Reloads the page as soon as everything is saved.</summary>
     public async void Restart()
     {
         Keep();
@@ -54,7 +54,7 @@ internal sealed class BrowserFiles(string folder)
         Page.Reload();
     }
 
-    /// <summary>Copies what changed. A browser finishes that also when the page is about to close, if it was asked in time.</summary>
+    /// <summary>Copies any changes to the database. A browser finishes this even when the page is about to close, if it was asked in time.</summary>
     public async void Keep()
     {
         if (_isBusy)
@@ -102,7 +102,7 @@ internal sealed class BrowserFiles(string folder)
         if (_isWanted)
         {
             _isWanted = false;
-            Keep(); // something may have changed after it was read
+            Keep(); // a file may have changed after it was read
         }
     }
 }

@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 
 namespace SMTx.Build;
 
-/// <summary>Makes the package for browsers: the files of a website, in one archive.</summary>
+/// <summary>Builds the browser package: the files of a website, in one archive.</summary>
 internal static class BrowserPackage
 {
     public const string Project = "src/SMTx.Browser/SMTx.Browser.csproj", Rid = "browser";
@@ -22,7 +22,7 @@ internal static class BrowserPackage
         ZipFile.CreateFromDirectory(site, file);
     }
 
-    /// <summary>Makes sure that a downloaded archive is the one that the release was made with.</summary>
+    /// <summary>Checks that a downloaded archive is the one that belongs to the release.</summary>
     /// <param name="sums">The text of SHA256SUMS.txt.</param>
     public static void CheckSum(string file, string sums)
     {

@@ -13,7 +13,7 @@ using SMTx.Map;
 
 namespace SMTx.App.Travel;
 
-/// <summary>The route of the active character: its stops, every system on the way, what is dangerous there, and how to find it.</summary>
+/// <summary>The active character's route: its waypoints, every system along the way, the dangers there, and the options for finding it.</summary>
 public sealed partial class RouteViewModel : PanelViewModel
 {
     public const string PanelId = "route";
@@ -51,19 +51,19 @@ public sealed partial class RouteViewModel : PanelViewModel
     /// <summary>Sends a destination to some characters.</summary>
     public RecipientsViewModel Recipients { get; }
 
-    /// <summary>Whether the active character has route options of their own. Then the boxes are about those.</summary>
+    /// <summary>Whether the active character has their own route options. If so, the boxes apply to those.</summary>
     public bool HasOwn
     {
         get => _routes.HasOwnWay;
         set => _routes.HasOwnWay = value;
     }
 
-    /// <summary>With one character there is no difference, unless they had their own before.</summary>
+    /// <summary>With only one character it makes no difference, unless they already had their own.</summary>
     public bool CanHaveOwn => _routes.Traveller is not null && (_routes.HasSeveral || HasOwn);
 
     public string OwnText => Strings.Format(Strings.OwnWayFor, _routes.Traveller);
 
-    /// <summary>Says whose options these are, also while they are closed.</summary>
+    /// <summary>Shows whose options these are, even while they are collapsed.</summary>
     public string OptionsText => HasOwn ? $"{Strings.RouteOptions} · {_routes.Traveller}" : Strings.RouteOptions;
 
     public IReadOnlyList<Choice<RouteMode>> Modes { get; } = TravelText.Modes;
@@ -73,7 +73,7 @@ public sealed partial class RouteViewModel : PanelViewModel
         get => Modes.First(choice => choice.Value == Settings.Mode);
         set
         {
-            // A box sets null while its list changes. That is not a choice.
+            // A box sets null while its list is changing. That is not a choice.
             if (value is not null)
             {
                 _routes.ChangeWay(s => s with { Mode = value.Value });
@@ -129,7 +129,7 @@ public sealed partial class RouteViewModel : PanelViewModel
         set => _routes.ChangeSettings(s => s with { AnimateRoute = value });
     }
 
-    /// <summary>Where the route starts and whose it is.</summary>
+    /// <summary>Where the route starts, and whose it is.</summary>
     public string StartText => _routes.Start is not { } start ? Strings.RouteNoStart
         : _routes.Traveller is { } traveller && !_routes.HasOwnStart ? Strings.Format(Strings.RouteFromCharacter, _maps.Name(start), traveller)
         : Strings.Format(Strings.RouteFrom, _maps.Name(start));
@@ -140,7 +140,7 @@ public sealed partial class RouteViewModel : PanelViewModel
 
     public IReadOnlyList<StopItem> Stops { get; private set; } = [];
 
-    /// <summary>How long the way is, or why there is none. Null without a destination.</summary>
+    /// <summary>The length of the route, or why there is none. Null without a destination.</summary>
     public string? Summary => !HasStops || _routes.Start is null ? null
         : _routes.Route.Unreachable is { } stop ? Strings.Format(Strings.RouteNoWay, _maps.Name(stop))
         : Strings.Format(Strings.JumpsCount, _routes.Route.Jumps);
@@ -161,7 +161,7 @@ public sealed partial class RouteViewModel : PanelViewModel
         }
     }
 
-    /// <summary>Another way, and what it is better at.</summary>
+    /// <summary>An alternative route, and its advantage.</summary>
     public string? OtherText => _routes.Other is not { } other ? null
         : Strings.Format(Settings.AroundDanger ? Strings.RouteShorterWay : Strings.RouteSaferWay, other.Jumps, DangersOn(other), DangersOn(_routes.Route));
 
@@ -177,10 +177,10 @@ public sealed partial class RouteViewModel : PanelViewModel
 
     public bool CannotSetInGame => !_travel.Game.CanSet;
 
-    /// <summary>What came of the last change in the game. Null while the list of characters says it.</summary>
+    /// <summary>The result of the last change in the game. Null while the character list shows it.</summary>
     public string? News => Recipients is { IsOpen: true, HasSeveral: true } ? null : _travel.Game.RouteNews;
 
-    /// <summary>What <see cref="AddSelectedCommand"/> would do.</summary>
+    /// <summary>Describes what <see cref="AddSelectedCommand"/> would do.</summary>
     public string AddText => Selected is { } system ? Strings.Format(Strings.AddStopNamed, _maps.Name(system.Id)) : Strings.AddStopNothing;
 
     private TravelSettings Settings => _routes.Settings;

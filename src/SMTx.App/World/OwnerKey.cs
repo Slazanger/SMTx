@@ -9,19 +9,19 @@ using SMTx.Map;
 
 namespace SMTx.App.World;
 
-/// <summary>One owner in the key of a map. It stays the same while the map moves, so that its row is not made again.</summary>
+/// <summary>One owner in a map's legend. The item is kept while the map moves, so that its row is not recreated.</summary>
 public sealed partial class OwnerKeyItem(long id, IRelayCommand highlight) : ObservableObject
 {
-    /// <summary>Lets them stand out on the map, or ends that.</summary>
+    /// <summary>Highlights the owner on the map, or turns the highlight off.</summary>
     public IRelayCommand Highlight { get; } = highlight;
 
-    /// <summary>The alliance or faction.</summary>
+    /// <summary>The ID of the alliance or faction.</summary>
     public long Id { get; } = id;
 
     [ObservableProperty]
     public partial SKColor Colour { get; set; }
 
-    /// <summary>An image file, or null while there is none.</summary>
+    /// <summary>An image file. Null while there is none.</summary>
     [ObservableProperty]
     public partial byte[]? Logo { get; set; }
 
@@ -34,19 +34,22 @@ public sealed partial class OwnerKeyItem(long id, IRelayCommand highlight) : Obs
     [NotifyPropertyChangedFor(nameof(Summary))]
     public partial NameMark? Mark { get; set; }
 
-    /// <summary>How many of their systems are in view.</summary>
+    /// <summary>The number of their systems in view.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Summary))]
     public partial int Count { get; set; }
 
-    /// <summary>They stand out on the map.</summary>
+    /// <summary>The owner is highlighted on the map.</summary>
     [ObservableProperty]
     public partial bool IsHighlighted { get; set; }
 
     public string Summary => $"{Name}\n{Strings.Format(Strings.SystemCount, Count)}{(Mark is { } mark ? $"\n{mark.Text}" : "")}";
 }
 
-/// <summary>Says whose the colours on a map are: everybody who holds a system that is in view, those with the most first. Whoever stands out stays in it, so that this can be ended.</summary>
+/// <summary>
+/// The legend for the owner colours on a map: everybody who holds a system in view, most systems first. A highlighted owner always stays listed,
+/// so that the highlight can be turned off.
+/// </summary>
 public sealed partial class OwnerKey(MapNavigator navigator, Lenses lenses, MapWorkspace maps, WorldData world, Situation situation) : ObservableObject
 {
     private readonly Dictionary<long, OwnerKeyItem> _made = [];
@@ -58,21 +61,21 @@ public sealed partial class OwnerKey(MapNavigator navigator, Lenses lenses, MapW
 
     public bool HasItems => Items.Count > 0;
 
-    /// <summary>How many owners have a system in view.</summary>
+    /// <summary>The number of owners with a system in view.</summary>
     [ObservableProperty]
     public partial int InView { get; private set; }
 
-    /// <summary>The map may look at another place. Costs next to nothing if it does not.</summary>
+    /// <summary>Call this when the map may have moved. Costs next to nothing if it has not.</summary>
     public void Follow()
     {
-        // While it moves by itself it is only on the way.
+        // Not during an animated move, which is only passing through.
         if (!navigator.Moving && _seen is { } seen && seen != Now)
         {
             Refresh();
         }
     }
 
-    /// <summary>The owners, their names or their logos may be others.</summary>
+    /// <summary>Call this when the owners, their names or their logos may have changed.</summary>
     public void Refresh()
     {
         _seen = Now;
@@ -109,7 +112,7 @@ public sealed partial class OwnerKey(MapNavigator navigator, Lenses lenses, MapW
         }
     }
 
-    /// <summary>The map says nothing about owners, or nobody sees it.</summary>
+    /// <summary>Call this when the map does not show owners, or is not visible.</summary>
     public void Clear() => (_seen, Items, InView) = (null, [], 0);
 
     private (MapCamera, SKSize, MapGeometry, ImmutableArray<GroundMark>, ImmutableArray<LensValue>) Now => (navigator.Camera, navigator.View, navigator.Geometry, navigator.Lens.Ground, navigator.Lens.Values);

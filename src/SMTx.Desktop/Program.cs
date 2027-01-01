@@ -15,13 +15,14 @@ namespace SMTx.Desktop;
 internal static class Program
 {
     /// <summary>
-    /// <c>--settings folder</c> keeps settings somewhere else, for a second setup or for testing. <c>--companion</c> shows what phones, tablets and browsers get, with settings of its own.
+    /// <c>--settings folder</c> keeps settings somewhere else, for a second setup or for testing. <c>--companion</c> shows the app as on phones, tablets and
+    /// browsers, with settings of its own.
     /// </summary>
     // Avalonia needs a single-threaded apartment on Windows.
     [STAThread]
     public static int Main(string[] args)
     {
-        // First of all: the installer starts the app for a moment to tell it things, and this ends it again. A new version that was fetched
+        // This has to come first: the installer briefly starts the app to notify it of events, and this call then ends it. A downloaded update
         // waits until the player wants it, instead of being installed at the next start.
         VelopackApp.Build().SetAutoApplyOnStartup(false).Run();
 
@@ -44,12 +45,15 @@ internal static class Program
                 ? new SmtxApplication(null, Platform.Nothing, () => Strings.OtherCopySilent)
                 : isCompanion ? new SmtxApplication(folder, AsCompanion(MakePlatform()) with { Log = log, OnlyCopy = copy })
                 : new SmtxApplication(folder, MakePlatform() with { Log = log, OnlyCopy = copy, Updater = VelopackUpdater.Find(ReadMetadata("UpdateFeed"), MainWindowViewModel.ReadVersion(), args) }))).StartWithClassicDesktopLifetime(args);
-            log.End(); // not after a crash, so that the next start can tell
+            log.End(); // not reached after a crash, so that the next start can tell
             return code;
         }
     }
 
-    /// <summary>Keeps everything that is written with Trace, and what ends the app or is lost in the background. It has no file yet, because that can belong to another copy.</summary>
+    /// <summary>
+    /// Keeps everything written with Trace, along with errors that end the app or are lost in the background. It has no file yet, because the file may belong
+    /// to another copy.
+    /// </summary>
     private static AppLog StartLog()
     {
         var log = new AppLog(TimeProvider.System, LogPrivacy.ForThisComputer());
@@ -59,21 +63,21 @@ internal static class Program
         return log;
     }
 
-    /// <summary>The version and the system, for the log. The desktop decides what overlays can do on Linux.</summary>
+    /// <summary>The app's version and the operating system, for the log. On Linux, the desktop determines what overlays can do.</summary>
     private static string Describe()
     {
         string about = $"SMTx {MainWindowViewModel.ReadVersion()}, {RuntimeInformation.OSDescription.Trim()} ({RuntimeInformation.RuntimeIdentifier}), {RuntimeInformation.FrameworkDescription}, {CultureInfo.CurrentUICulture.Name}";
         return OperatingSystem.IsLinux() ? $"{about}, {Environment.GetEnvironmentVariable("XDG_CURRENT_DESKTOP")} {Environment.GetEnvironmentVariable("XDG_SESSION_TYPE")}" : about;
     }
 
-    /// <summary>Compiled in by the project file, if whoever built this had one. Never write it to a log.</summary>
+    /// <summary>Compiled in by the project file, if whoever built this copy had one. Never write it to a log.</summary>
     private static string? EveClientId => ReadMetadata("EveClientId");
 
     private static string? ReadMetadata(string key) => typeof(Program).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(data => data.Key == key)?.Value;
 
     private static Platform MakePlatform() => MakeSystemPlatform() with { EveClientId = EveClientId };
 
-    /// <summary>Only what a phone or a browser has too.</summary>
+    /// <summary>Only the features that a phone or a browser also has.</summary>
     private static Platform AsCompanion(Platform desktop) => new(Sounds: desktop.Sounds, Speaker: desktop.Speaker, Tokens: desktop.Tokens, EveClientId: desktop.EveClientId, IsCompanion: true);
 
     private static Platform MakeSystemPlatform()
@@ -95,7 +99,7 @@ internal static class Program
         return OperatingSystem.IsLinux() ? linux with { Overlays = LinuxOverlays.Find(), Tray = LinuxTray.Find() } : linux;
     }
 
-    /// <summary>SMT runs on Windows only.</summary>
+    /// <summary>SMT only runs on Windows.</summary>
     private static string? FindSmt() =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "SMT") is var folder && File.Exists(Path.Combine(folder, "MapConfig_05.dat")) ? folder : null;
 

@@ -10,7 +10,7 @@
   <UserControl.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries><MergeResourceInclude Source="avares://SMTx.App/Characters/CharacterParts.axaml" /></ResourceDictionary.MergedDictionaries>
-      <!-- Close together, as there can be many. The icons say in a tooltip what they mean, and the page says it in words. -->
+      <!-- Closely spaced, because there can be many. Tooltips explain the icons, and the page says the same in words. -->
       <DataTemplate x:Key="Row" x:DataType="chars:CharacterItem">
         <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,4" AutomationProperties.Name="{Binding Summary}">
           <ContentControl Width="32" Height="32" Content="{Binding}" ContentTemplate="{StaticResource Portrait}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" VerticalAlignment="Center" />
@@ -29,7 +29,7 @@
     </ResourceDictionary>
   </UserControl.Resources>
   <UserControl.Styles>
-    <!-- Where the list has no room beside the page, a box above it has the characters. The code sets the class. -->
+    <!-- If there is no room for the list beside the page, a box above the page lists the characters. The code sets the class. -->
     <Style Selector="chars|CharacterWindowView.portrait Border#Sidebar"><Setter Property="IsVisible" Value="False" /></Style>
     <Style Selector="chars|CharacterWindowView:not(.portrait) :is(Control).only-portrait"><Setter Property="IsVisible" Value="False" /></Style>
   </UserControl.Styles>
@@ -93,7 +93,7 @@
         </ComboBox>
       </DockPanel>
     </Border>
-    <!-- Above every page: signing out can fail too, and then the page of the character is gone. -->
+    <!-- Above every page, because signing out can also fail, and by then the character's page is gone. -->
     <Border DockPanel.Dock="Top" Classes="section" Padding="12,6" IsVisible="{Binding SignIn.Problem, Converter={x:Static ObjectConverters.IsNotNull}}">
       <SelectableTextBlock Name="SignInProblem" Text="{Binding SignIn.Problem}" TextWrapping="Wrap" FontWeight="SemiBold" />
     </Border>

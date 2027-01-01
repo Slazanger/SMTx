@@ -6,7 +6,7 @@ using SMTx.App.World;
 
 namespace SMTx.App.Details;
 
-/// <summary>The player's bookmark of the system. Without one there is nothing to change.</summary>
+/// <summary>The player's bookmark for the system. Without one, there is nothing to edit.</summary>
 public sealed class SystemBookmark(MapWorkspace maps, Navigation navigation, SettingsService settings) : DetailsPart(maps, navigation)
 {
     public bool Exists => Bookmark is not null;

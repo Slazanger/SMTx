@@ -5,7 +5,7 @@ using SMTx.App.Settings;
 
 namespace SMTx.App.Characters;
 
-/// <summary>How the active character is chosen. What belongs to one character is in the window of the characters.</summary>
+/// <summary>How the active character is chosen. Settings for a single character are in the characters window.</summary>
 public sealed class CharacterOptionsViewModel : PanelViewModel
 {
     public const string PanelId = "characters";
@@ -35,10 +35,10 @@ public sealed class CharacterOptionsViewModel : PanelViewModel
     /// <summary>The active character, and whether they are pinned.</summary>
     public CharacterSwitchViewModel Switch { get; }
 
-    /// <summary>The app can tell which EVE window is used. Not on every system.</summary>
+    /// <summary>Whether the app can tell which EVE window is in use. Not possible on every system.</summary>
     public bool CanFollowWindow { get; }
 
-    /// <summary>The character whose EVE window is used becomes the active one.</summary>
+    /// <summary>Makes the character whose EVE window is in use the active one.</summary>
     public bool FollowWindow
     {
         get => _settings.Current.Live.FollowWindow;

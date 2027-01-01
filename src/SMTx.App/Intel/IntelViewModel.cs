@@ -14,22 +14,22 @@ using SMTx.Core.Maps;
 
 namespace SMTx.App.Intel;
 
-/// <param name="Jumps">Only reports within this many jumps. Null for all.</param>
-/// <param name="Short">For a narrow panel.</param>
+/// <param name="Jumps">Only show reports within this many jumps. Null for all.</param>
+/// <param name="Short">A shorter name for narrow panels.</param>
 public sealed record DistanceChoice(int? Jumps, string Name, string Short);
 
-/// <param name="Kind">Only events of this kind. Null for all.</param>
+/// <param name="Kind">Only show events of this kind. Null for all.</param>
 public sealed record KindChoice(EventKind? Kind, string Name);
 
-/// <param name="Minutes">Only events of the last minutes. Null for all.</param>
+/// <param name="Minutes">How far back to show events, in minutes. Null for all.</param>
 public sealed record TimeChoice(int? Minutes, string Name);
 
-/// <summary>What the intel channels said and what was killed nearby, with the newest or the nearest first.</summary>
+/// <summary>Reports from the intel channels and kills nearby, sorted by newest or nearest first.</summary>
 public sealed partial class IntelViewModel : PanelViewModel
 {
     public const string PanelId = "intel";
 
-    /// <summary>With no distance chosen, kills are only of interest this near.</summary>
+    /// <summary>When no distance is chosen, only kills within this many jumps are of interest.</summary>
     private const int KillJumps = 5;
 
     private const int Most = 250;
@@ -83,7 +83,7 @@ public sealed partial class IntelViewModel : PanelViewModel
             }
         }
 
-        // Only a time range lets events leave without anything else happening.
+        // Events only drop out of the list by themselves when a time range is set.
         void OnTicked()
         {
             if (Feed.Minutes is not null && Items.Any(item => !IsInTime(item.When, item.IsKill)))
@@ -99,12 +99,12 @@ public sealed partial class IntelViewModel : PanelViewModel
     /// <summary>The events as rows.</summary>
     public EventRows List { get; }
 
-    /// <summary>The events that the filters let through, in order. How they are shown makes no difference to them.</summary>
+    /// <summary>The events that pass the filters, in order, regardless of how they are displayed.</summary>
     public IReadOnlyList<EventItem> Items { get; private set; } = [];
 
     public override string? TabName => Counted(Strings.PanelIntel, Items.Count, Most);
 
-    /// <summary>Why there is nothing to see. Null if there is something.</summary>
+    /// <summary>Why the list is empty. Null if it is not.</summary>
     [ObservableProperty]
     public partial string? Empty { get; private set; }
 
@@ -162,19 +162,19 @@ public sealed partial class IntelViewModel : PanelViewModel
         set => Change(Feed with { HideQuiet = value });
     }
 
-    /// <summary>Kills near a character, between the reports.</summary>
+    /// <summary>Whether to show kills near a character among the reports.</summary>
     public bool ShowKills
     {
         get => Feed.Kills;
         set => Change(Feed with { Kills = value });
     }
 
-    /// <summary>One of the filters behind the button leaves something out.</summary>
+    /// <summary>Whether any of the filters behind the button hides something.</summary>
     public bool HasFilters => Feed is not { HideQuiet: false, Kills: true, Kind: null, Minutes: null };
 
     private FeedSettings Feed => _settings.Current.Feed;
 
-    /// <summary>What to say about a report in a word or two.</summary>
+    /// <summary>A report's state in a word or two.</summary>
     public static string StateOf(IntelReport report) =>
         report.IsQuestion ? Strings.IntelQuestion
         : report.IsClear ? Strings.IntelClear
@@ -221,7 +221,7 @@ public sealed partial class IntelViewModel : PanelViewModel
             .Where(entry => (Feed.Kind is not { } kind || entry.Kind == kind) && IsInTime(entry.Time, entry.Source is Kill))
             .OrderByDescending(entry => entry.Time);
 
-        // Within the same distance the newest stays first. What nobody can place comes last.
+        // Events at the same distance stay sorted by newest first. Events without a known location come last.
         _made.Start();
         Items = [.. (Feed.NearestFirst ? shown.OrderBy(entry => entry.Near?.Jumps ?? int.MaxValue) : shown).Take(Most).Select(entry => ItemOf(entry))];
         Empty = Items.Count > 0 ? null
@@ -232,7 +232,7 @@ public sealed partial class IntelViewModel : PanelViewModel
         OnPropertyChanged(nameof(TabName));
     }
 
-    /// <summary>Kills are those of the moment that the player looks back to. Reports are always those of now.</summary>
+    /// <summary>Kills are filtered relative to the moment the player is looking back to. Reports are always relative to now.</summary>
     private bool IsInTime(DateTimeOffset time, bool isKill) => Feed.Minutes is not { } minutes || (isKill ? _situation.Moment : _live.Now) - time <= TimeSpan.FromMinutes(minutes);
 
     private IEnumerable<Entry> NearKills()
@@ -296,7 +296,7 @@ public sealed partial class IntelViewModel : PanelViewModel
             links.Count == 0 ? null : new AsyncRelayCommand(() => OpenAsync(links)));
     }
 
-    /// <summary>A message without the system it starts with, for rows that name it anyway. All of it if there is nothing else.</summary>
+    /// <summary>A message without the system it starts with, for rows that already name the system. The whole message if nothing else would be left.</summary>
     private static ImmutableArray<IntelWord> WithoutPlace(ImmutableArray<IntelWord> line)
     {
         int start = 0;
@@ -328,9 +328,9 @@ public sealed partial class IntelViewModel : PanelViewModel
 
     private string NameOf(SystemId system) => _maps.Data[system].Name.In(_maps.Language);
 
-    /// <summary>What an event is made from.</summary>
+    /// <summary>The data that an event is made from.</summary>
     /// <param name="Source">A report or a kill.</param>
-    /// <param name="Mark">The standing towards their alliance.</param>
-    /// <param name="Who">Who lost the ship. Their name can become known later.</param>
+    /// <param name="Mark">The standing towards the victim's alliance.</param>
+    /// <param name="Who">Who lost the ship. Their name may only become known later.</param>
     private readonly record struct Entry(object Source, DateTimeOffset Time, EventKind Kind, (string Name, int Jumps)? Near, string? Who = null, NameMark? Mark = null);
 }

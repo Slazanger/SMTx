@@ -9,11 +9,12 @@ using SMTx.Core.Maps;
 
 namespace SMTx.App.Characters;
 
-/// <summary>A home station or a jump clone in a system of the map.</summary>
-/// <param name="Name">What the player called the clone. Null for a home station, or without a name.</param>
+/// <summary>A home station or jump clone in a system on the map.</summary>
+/// <param name="Name">The player's name for the clone. Null for a home station, or if it has no name.</param>
 public sealed record CloneHere(SystemId System, bool IsHome, string Character, ClonePlace Place, string? Name = null);
 
-/// <summary>Puts the home stations and jump clones of the player's characters on the maps, if they want that. It outlives the shell. Use it on the UI thread.</summary>
+/// <summary>Shows the home stations and jump clones of the player's characters on the maps, if the player wants that. It outlives the shell. Use it on the UI
+/// thread.</summary>
 public sealed class CloneService : IDisposable
 {
     private readonly MapWorkspace _maps;
@@ -78,7 +79,7 @@ public sealed class CloneService : IDisposable
 
 internal static class ClonePlaces
 {
-    /// <summary>Null if it is not known, or not on the map.</summary>
+    /// <summary>Null if it is unknown or not on the map.</summary>
     public static SystemId? SystemOf(this MapWorkspace maps, ClonePlace place) =>
         (maps.Data.FindStation(place.Id)?.System ?? place.System) is { } system && maps.Data.Find(system) is not null ? system : null;
 

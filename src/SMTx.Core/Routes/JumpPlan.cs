@@ -3,23 +3,28 @@ using SMTx.Core.Maps;
 
 namespace SMTx.Core.Routes;
 
-/// <summary>A system to stop in that the player chose.</summary>
-/// <param name="Before">The stops between the choice before and this one, as they were when it was made. They stay, so that a choice only changes what comes after it.</param>
+/// <summary>A system that the player chose to stop in.</summary>
+/// <param name="Before">
+/// The stops between the previous choice and this one, as they were when this choice was made. They are kept, so that a choice only changes what comes
+/// after it.
+/// </param>
 /// <param name="IsWaypoint">The player wants to go there. Otherwise it is only where they prefer to stop on the way.</param>
 public readonly record struct JumpPick(SystemId System, ImmutableArray<SystemId> Before, bool IsWaypoint = false);
 
-/// <summary>What the player wants from a way with a jump drive: its ends, and the stops they chose. <see cref="JumpPlanner"/> finds the rest. It never changes once made.</summary>
+/// <summary>
+/// What the player wants from a jump route: its ends, and the stops they chose. <see cref="JumpPlanner"/> finds the rest. Immutable.
+/// </summary>
 public sealed record JumpPlan(SystemId Start, SystemId End)
 {
     public ImmutableArray<JumpPick> Picks { get; private init; } = [];
 
-    /// <summary>Everything after the start that the way has to go through, in order.</summary>
+    /// <summary>Everything after the start that the route has to go through, in order.</summary>
     public IEnumerable<SystemId> Stops => Picks.SelectMany(pick => pick.Before.Add(pick.System)).Append(End);
 
-    /// <summary>Where the player wants to go on the way to the end, in order.</summary>
+    /// <summary>The systems that the player wants to visit before the end, in order.</summary>
     public IEnumerable<SystemId> Waypoints => Picks.Where(pick => pick.IsWaypoint).Select(pick => pick.System);
 
-    /// <summary>The number of the choice that a jump leads to. Null if the planner found that system, or if it is one of the ends.</summary>
+    /// <summary>The index of the choice that a jump leads to. Null if the planner found that system, or if it is the start or end.</summary>
     public int? PickAt(JumpStep step)
     {
         int last = -1;
@@ -35,9 +40,11 @@ public sealed record JumpPlan(SystemId Start, SystemId End)
         return null;
     }
 
-    /// <summary>Stops in another system. The jumps before it stay as they are, and so do later choices, but the way to those is found again.</summary>
-    /// <param name="route">The way that was found for this plan.</param>
-    /// <param name="step">Which of its steps to replace. The system can also be the one that is there, to keep it.</param>
+    /// <summary>
+    /// Stops in another system. The jumps before it stay as they are, and so do later choices, but the route to those is worked out again.
+    /// </summary>
+    /// <param name="route">The route that was found for this plan.</param>
+    /// <param name="step">The index of the step to replace. The new system can also be the same as the current one, to keep it.</param>
     public JumpPlan Use(JumpRoute route, int step, SystemId system)
     {
         if (step <= 0 || step >= route.Steps.Length || (step == route.Steps.Length - 1 && route.Unreachable is null))
@@ -51,7 +58,7 @@ public sealed record JumpPlan(SystemId Start, SystemId End)
         return With(before.Count, pick, replaces: PickAt(route.Steps[step]) is not null);
     }
 
-    /// <summary>Also goes to a system, after all others and before the end.</summary>
+    /// <summary>Adds a system to visit, after all others and before the end.</summary>
     public JumpPlan Add(SystemId waypoint)
     {
         if (waypoint == Start || waypoint == End || Waypoints.Contains(waypoint))
@@ -64,7 +71,10 @@ public sealed record JumpPlan(SystemId Start, SystemId End)
         return plan.With(plan.Picks.Length, new JumpPick(waypoint, [], true), replaces: false);
     }
 
-    /// <summary>Goes to these systems in this order. Other choices stay between two that still follow each other, because elsewhere they are out of the way.</summary>
+    /// <summary>
+    /// Visits these systems in this order. Other choices are kept between two systems that still follow each other, because anywhere else they would be out
+    /// of the way.
+    /// </summary>
     public JumpPlan Via(IEnumerable<SystemId> waypoints)
     {
         var between = new Dictionary<(SystemId From, SystemId To), List<JumpPick>>();
@@ -93,7 +103,7 @@ public sealed record JumpPlan(SystemId Start, SystemId End)
         return this with { Picks = now.ToImmutable() };
     }
 
-    /// <summary>Also goes to a system, wherever on the way that is the shortest detour.</summary>
+    /// <summary>Adds a system to visit, at the point of the route where the detour is shortest.</summary>
     public JumpPlan Through(JumpRoute route, SystemId system, JumpPlanner planner)
     {
         for (int i = 1; i < route.Steps.Length - 1; i++)
@@ -116,13 +126,13 @@ public sealed record JumpPlan(SystemId Start, SystemId End)
         return With(best, new JumpPick(system, [], true), replaces: false);
     }
 
-    /// <summary>Leaves it to the planner again how to get from the choice before to the one after.</summary>
+    /// <summary>Removes a choice, so that the planner again decides how to get from the one before it to the one after.</summary>
     public JumpPlan Without(int pick) => this with { Picks = Loosen(Picks.RemoveAt(pick), pick) };
 
-    /// <summary>Leaves every stop to the planner again that is no waypoint.</summary>
+    /// <summary>Leaves every stop that is not a waypoint to the planner again.</summary>
     public JumpPlan OnlyWaypoints() => new JumpPlan(Start, End).Via(Waypoints);
 
-    /// <summary>Keeps only what the player chose, for another ship or when other systems are avoided.</summary>
+    /// <summary>Keeps only the player's own choices, for when the ship or the avoided systems change.</summary>
     public JumpPlan Loose() => this with { Picks = [.. Picks.Select(pick => pick with { Before = [] })] };
 
     private JumpPlan With(int at, JumpPick pick, bool replaces) => this with { Picks = Loosen(replaces ? Picks.SetItem(at, pick) : Picks.Insert(at, pick), at + 1) };

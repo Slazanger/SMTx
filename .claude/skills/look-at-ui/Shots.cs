@@ -8,7 +8,7 @@ using SMTx.App.Settings;
 
 namespace SMTx.App.Tests;
 
-/// <summary>Draws parts of the app to PNG files. Only for a copy of the project, never to be committed.</summary>
+/// <summary>Draws parts of the app to PNG files. Only for use in a copy of the project; never commit it.</summary>
 public sealed class Shots
 {
     [AvaloniaTheory]
@@ -16,7 +16,7 @@ public sealed class Shots
     [InlineData("light-grey")]
     public void Take(string theme)
     {
-        // Change from here: the state to show, then one Shot for each view and size.
+        // Edit from here: the state to show, then one Shot for each view and size.
         var app = new TestApp(new AppSettings { Appearance = new(theme) });
         ((SmtxApplication)Application.Current!).ApplyLook(app.Settings.Current);
         app.Navigation.Select(TestApp.Jita);

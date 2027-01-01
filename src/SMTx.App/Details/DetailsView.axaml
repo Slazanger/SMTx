@@ -10,7 +10,7 @@
              x:Class="SMTx.App.Details.DetailsView"
              x:DataType="details:DetailsViewModel">
   <events:EventPanelView.Resources>
-    <!-- The value goes below its label where there is no room beside it. -->
+    <!-- The value goes below its label when there is no room beside it. -->
     <DataTemplate x:Key="FactRow" x:DataType="details:Fact">
       <DockPanel Margin="12,3" HorizontalSpacing="6">
         <Button DockPanel.Dock="Right" Classes="tool in-row" VerticalAlignment="Top" IsVisible="{Binding Copy, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -27,7 +27,7 @@
   </events:EventPanelView.Resources>
 
   <events:EventPanelView.Styles>
-    <!-- Commands: two beside each other, one where that is too narrow, and more where there is room -->
+    <!-- Commands: two side by side, one if that is too narrow, and more if there is room -->
     <Style Selector="UniformGrid.commands">
       <Setter Property="Columns" Value="2" />
       <Setter Property="ColumnSpacing" Value="6" />
@@ -37,7 +37,7 @@
     <Style Selector=":is(events|EventPanelView).narrow UniformGrid.commands.long, :is(events|EventPanelView).tiny UniformGrid.commands"><Setter Property="Columns" Value="1" /></Style>
     <Style Selector=":is(events|EventPanelView).wide UniformGrid.commands"><Setter Property="Columns" Value="4" /></Style>
     <Style Selector=":is(events|EventPanelView).wide UniformGrid.commands.long"><Setter Property="Columns" Value="3" /></Style>
-    <!-- The two halves of the overview, below or beside each other -->
+    <!-- The two halves of the overview, stacked or side by side -->
     <Style Selector="StackPanel.half"><Setter Property="Grid.ColumnSpan" Value="2" /></Style>
     <Style Selector="StackPanel.half.second"><Setter Property="Grid.Row" Value="1" /></Style>
     <Style Selector=":is(events|EventPanelView).wide StackPanel.half"><Setter Property="Grid.ColumnSpan" Value="1" /></Style>
@@ -222,7 +222,7 @@
               <Button Classes="link" Command="{Binding Actions.CopyNameCommand}" Content="{x:Static res:Strings.CopyName}" />
               <Button ToolTip.Tip="{x:Static res:Strings.CopyInGameLinkHint}" Classes="link" Command="{Binding Actions.CopyInGameLinkCommand}" Content="{x:Static res:Strings.CopyInGameLink}" />
             </WrapPanel>
-            <!-- Last, because a trade hub has twenty. -->
+            <!-- Last, because a trade hub has twenty of them. -->
             <StackPanel Name="StationPart" IsVisible="{Binding !!Facts.Stations.Count}">
               <Border Classes="section">
                 <DockPanel HorizontalSpacing="8">

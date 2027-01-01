@@ -11,8 +11,8 @@ namespace SMTx.App.Live;
 
 public sealed record SavedNpcKills(DateTimeOffset Time, IReadOnlyDictionary<int, int> Kills);
 
-/// <summary>What was asked from the internet and is worth keeping over a restart. Losing it costs a few requests and nothing else.</summary>
-/// <param name="OwnerColours">Up to beta 5 there were "Colours", which had another way to choose greys. They are not read.</param>
+/// <summary>Data from the internet that is worth keeping across restarts. Losing it only costs a few requests.</summary>
+/// <param name="OwnerColours">Up to beta 5 this was called "Colours", and greys were chosen differently. Those are not read.</param>
 public sealed record WorldCache(int Version, Dictionary<long, KnownName>? Names, IReadOnlyList<SavedNpcKills>? NpcKills, FeedPosition? Feed, ImmutableArray<Kill>? Kills,
     Dictionary<long, SavedColour>? OwnerColours = null)
 {
@@ -60,7 +60,7 @@ internal sealed class WorldCacheFile(string? folder)
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
-                // The settings tell the player when the folder cannot be written to.
+                // The settings already tell the player when the folder cannot be written to.
                 Trace.TraceWarning($"The cache cannot be saved: {error.Message}");
             }
         }

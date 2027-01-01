@@ -32,7 +32,7 @@ public sealed class TravelLayerTests : IDisposable
         var travel = new TravelMarks { Route = [new(Jita, Perimeter, true), new(Perimeter, Tama, false), new(Hidden, Jita, true)], Stops = [Perimeter, Tama, Perimeter, Hidden] };
         var (lines, jumps, pins) = RouteLayer.Items(_geometry, MapTheme.Dark, _atlas, travel);
         Assert.Equal(2, jumps.Length);
-        Assert.True(lines.Length > 3); // the one that is no gate is dashed
+        Assert.True(lines.Length > 3); // the connection that is not a gate is dashed
         foreach (float scale in Scales())
         {
             Assert.Equal(4, pins.Count(sprite => scale >= sprite.From && scale < sprite.Until)); // a pin and its number for each of two systems
@@ -88,7 +88,7 @@ public sealed class TravelLayerTests : IDisposable
     {
         var travel = new TravelMarks { Jumps = [Tama, Jita], Others = [Perimeter], Reach = [new(Perimeter, true)] };
         var frames = ReachLayer.Items(_geometry, MapTheme.Dark, _atlas, travel);
-        Assert.Equal(9, frames.Length); // the range does not draw over it
+        Assert.Equal(9, frames.Length); // the jump range is not drawn over it
         Assert.Equal((MapTheme.Dark.Route, MapTheme.Dark.Reach), (frames[0].Tint, frames[^1].Tint));
         Assert.NotEqual(frames[0].Picture, frames[^3].Picture);
         _navigator.Travel = travel with { Others = [] };
@@ -112,7 +112,7 @@ public sealed class TravelLayerTests : IDisposable
     [Fact]
     public void The_route_is_seen_in_every_lens_and_its_dots_move()
     {
-        // Close enough to see the gate between the two boxes with any font.
+        // Close enough to see the gate between the two boxes, whatever the font.
         _navigator.ZoomBy(2, new(View.Width / 2, View.Height / 2));
         _navigator.Advance(TimeSpan.Zero);
         _navigator.Advance(TimeSpan.FromSeconds(1));

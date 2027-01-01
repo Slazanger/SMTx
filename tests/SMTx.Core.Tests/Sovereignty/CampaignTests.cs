@@ -8,7 +8,7 @@ public class CampaignTests
 {
     [Theory]
     [InlineData(0.6, 0.4, 9, 6)]
-    [InlineData(0.49, 0.51, 7, 8)] // exactly seven, although 0.49 / 0.07 is a little more
+    [InlineData(0.49, 0.51, 7, 8)] // exactly seven, although 0.49 / 0.07 comes out slightly higher
     [InlineData(1.0, 0.0, 15, 0)]
     [InlineData(0.6, null, 9, 6)]
     [InlineData(null, null, null, null)]

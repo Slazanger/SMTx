@@ -5,7 +5,7 @@ using SMTx.App.Resources;
 
 namespace SMTx.App.Updates;
 
-/// <summary>What the player sees of an update: a bar under the menu, and a part of the preferences.</summary>
+/// <summary>The update as the player sees it: a bar under the menu, and a section in the options.</summary>
 public sealed partial class UpdateViewModel : ObservableObject, IDisposable
 {
     private readonly UpdateService _updates;
@@ -19,7 +19,7 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
 
     public bool CanUpdate => _updates.CanUpdate;
 
-    /// <summary>The bar is there.</summary>
+    /// <summary>Whether the bar is shown.</summary>
     public bool IsOffered => _updates.IsOffered;
 
     public bool ChecksByItself
@@ -49,7 +49,7 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
 
     public bool HasNews => _updates.NewVersion is not null;
 
-    /// <summary>It can be fetched, or fetched again after that went wrong.</summary>
+    /// <summary>The update can be downloaded, or downloaded again after a failure.</summary>
     public bool CanDownload => HasNews && _updates.State is (UpdateState.Available or UpdateState.Failed);
 
     public bool IsDownloading => _updates.State == UpdateState.Downloading;
@@ -81,9 +81,9 @@ public sealed partial class UpdateViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void Skip() => _updates.Skip();
 
-    /// <summary>What is new in it, or all versions if there is no newer one.</summary>
+    /// <summary>Opens the release notes of the new version, or the list of all versions if there is no newer one.</summary>
     [RelayCommand]
     private Task OpenPageAsync() => _services.OpenAsync(new Uri(_updates.NewVersion is { } version ? $"{PublicSite.Releases}/tag/v{version}" : PublicSite.Releases));
 
-    private void Refresh() => OnPropertyChanged(""); // all of them
+    private void Refresh() => OnPropertyChanged(""); // all properties
 }

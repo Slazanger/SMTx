@@ -119,13 +119,13 @@ public sealed class IntelPanelTests
         Assert.Same(amarr, rows[1]);
         Assert.Same(rows[2], list.SelectedItem);
 
-        // It is still the same report when more is said, and moves up.
+        // More details update the same report and move it up.
         session.Say("loki");
         Dispatcher.UIThread.RunJobs();
         Assert.Equal((0, "Perimeter"), (list.SelectedIndex, ((EventItem)list.SelectedItem!).Place));
         Assert.Same(list.SelectedItem, intel.List.SelectedRow);
 
-        // Nor does another mode lose it, and nothing of this selects anything on the map.
+        // Changing the mode does not lose the selection either, and none of this selects anything on the map.
         intel.List.Mode = EventMode.Feed;
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(0, list.SelectedIndex);

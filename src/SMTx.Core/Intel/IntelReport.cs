@@ -5,8 +5,8 @@ namespace SMTx.Core.Intel;
 
 /// <summary>What one player said about one place, in one or more messages.</summary>
 /// <param name="Id">Stays the same when a later message adds to the report.</param>
-/// <param name="Messages">Never empty. The newest is last.</param>
-/// <param name="IsOld">From before SMTx was started. It is shown, but does not alert.</param>
+/// <param name="Messages">Never empty. Newest last.</param>
+/// <param name="IsOld">From before SMTx was started. Shown, but does not trigger alerts.</param>
 public sealed record IntelReport(long Id, string Channel, ImmutableArray<IntelMessage> Messages, bool IsOld)
 {
     public IntelMessage Latest => Messages[^1];
@@ -15,23 +15,23 @@ public sealed record IntelReport(long Id, string Channel, ImmutableArray<IntelMe
 
     public DateTimeOffset Time => Latest.Time;
 
-    /// <summary>The systems it is about. Gates only count if no system is named.</summary>
+    /// <summary>The systems the report is about. Gates only count if no system is named.</summary>
     public ImmutableArray<IntelPart> Places { get; } = FindPlaces(Messages);
 
-    /// <summary>Only asks. It is shown, but does not mark a system.</summary>
+    /// <summary>The report only asks something. Shown, but does not mark a system.</summary>
     public bool IsQuestion => Messages.All(message => message.IsQuestion);
 
-    /// <summary>Says that nobody is there, about every system it names.</summary>
+    /// <summary>The report says that nobody is there, for every system it names.</summary>
     public bool IsClear { get; } = AllClear(Messages);
 
-    /// <summary>How many hostiles it speaks of, as far as it says. Null if it does not.</summary>
+    /// <summary>The number of hostiles reported, as far as the report says. Null if it does not.</summary>
     public int? Hostiles { get; } = Count(Messages);
 
     public bool HasNoVisual => Messages.Any(message => message.Has(IntelPartKind.NoVisual));
 
     private static ImmutableArray<IntelPart> FindPlaces(ImmutableArray<IntelMessage> messages)
     {
-        // A later "clear" without a system is about the systems named before.
+        // A later "clear" without a system refers to the systems named before.
         bool cleared = IsClearAlone(messages[^1]);
         var parts = messages.SelectMany(message => message.Parts).ToList();
         var named = parts.Where(part => part.Kind == IntelPartKind.System).ToList();
@@ -77,20 +77,20 @@ public sealed record IntelReport(long Id, string Channel, ImmutableArray<IntelMe
     }
 }
 
-/// <summary>What is known about one system: the newest word on it.</summary>
-/// <param name="Time">When it was last mentioned.</param>
-/// <param name="IsClear">Somebody said that nobody is there, after anything else that was said.</param>
+/// <summary>What is known about one system: the latest report on it.</summary>
+/// <param name="Time">When the system was last mentioned.</param>
+/// <param name="IsClear">Somebody reported that nobody is there, after any other reports.</param>
 /// <param name="Hostiles">Null if nobody said how many.</param>
-/// <param name="IsGuess">The system was only named in short.</param>
+/// <param name="IsGuess">The system was only named by a short form.</param>
 public sealed record SystemIntel(SystemId System, DateTimeOffset Time, bool IsClear, int? Hostiles, bool IsGuess, long Report);
 
-/// <summary>Everything the intel channels said in the last hour. Never changes once made.</summary>
-/// <param name="Reports">The newest is last.</param>
+/// <summary>Everything said in the intel channels in the last hour. Immutable.</summary>
+/// <param name="Reports">Newest last.</param>
 public sealed record IntelState(ImmutableArray<IntelReport> Reports)
 {
     public static IntelState Empty { get; } = new([]);
 
-    /// <summary>The newest word on each system. Something clear replaces what was reported before it.</summary>
+    /// <summary>The latest report on each system. A clear report replaces anything reported before it.</summary>
     public ImmutableArray<SystemIntel> Systems { get; } = Summarise(Reports);
 
     /// <summary>What was known at an earlier moment.</summary>

@@ -10,16 +10,17 @@ using SMTx.Core.Characters;
 namespace SMTx.Android;
 
 /// <summary>
-/// Android has no store for passwords of apps, only one for keys. So each sign-in is a file that only this app can read, locked with a key that never leaves the Android Keystore.
-/// Without that key, the file is worth nothing.
+/// Android has no password store for apps, only a key store. Each sign-in is therefore a file that only this app can read, encrypted with a key that never
+/// leaves the Android Keystore.
+/// Without that key, the file is useless.
 /// </summary>
-/// <param name="folder">Must not be part of a backup.</param>
+/// <param name="folder">Must not be included in backups.</param>
 internal sealed class AndroidTokenStore(string folder) : ITokenStore
 {
     private const string Store = "AndroidKeyStore", KeyName = "SMTx EVE sign-in", Lock = "AES/GCM/NoPadding";
     private const int TagBits = 128;
 
-    // The key is made once, and a file is not written and read at the same time.
+    // Ensures that the key is only created once, and that a file is never read while it is being written.
     private readonly System.Threading.Lock _lock = new();
 
     public Task<string?> LoadAsync(CharacterId character, CancellationToken cancel) => RunAsync(() => Load(PathOf(character)), cancel);
@@ -47,7 +48,7 @@ internal sealed class AndroidTokenStore(string folder) : ITokenStore
 
     private static string? Load(string path)
     {
-        // First how long the part made by chance is, then that part, then the token.
+        // The length of the random part comes first, then the random part itself, then the token.
         if (!File.Exists(path) || File.ReadAllBytes(path) is not [byte length and > 0, .. { } rest] || rest.Length <= length || Key(make: false) is not { } key)
         {
             return null;

@@ -4,7 +4,7 @@ using SMTx.Tests.Shared;
 
 namespace SMTx.Build.Tests;
 
-/// <summary>Holds the licence notices to what the app is really made of.</summary>
+/// <summary>Checks the licence notices against what the app really contains.</summary>
 public sealed class NoticesTests
 {
     private static readonly string Folder = Path.Combine(ProjectFile.FindRoot(), "licences");
@@ -65,6 +65,6 @@ public sealed class NoticesTests
         }
     }
 
-    /// <summary>Everything in the lock files of the apps, for every system.</summary>
+    /// <summary>Everything in the apps' lock files, for every system.</summary>
     private static string[] Locked() => [.. new[] { "SMTx.Desktop", "SMTx.Android", "SMTx.Browser" }.SelectMany(app => NoticeFiles.PackagesIn(Path.Combine(ProjectFile.FindRoot(), "src", app, "packages.lock.json"))).Distinct()];
 }

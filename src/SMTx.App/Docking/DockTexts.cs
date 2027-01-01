@@ -3,7 +3,7 @@ using SMTx.App.Resources;
 
 namespace SMTx.App.Docking;
 
-/// <summary>Replaces the docking library's own English menu texts with ours.</summary>
+/// <summary>Replaces the docking library's own English menu texts with the app's.</summary>
 internal static class DockTexts
 {
     public static void Apply(IResourceDictionary resources)

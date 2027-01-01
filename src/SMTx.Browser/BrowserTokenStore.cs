@@ -5,7 +5,9 @@ using SMTx.Core.Characters;
 
 namespace SMTx.Browser;
 
-/// <summary>Keeps sign-ins in the browser's database, locked with a key that the browser made and never gives away. A copy of the database is worth nothing without this browser.</summary>
+/// <summary>
+/// Stores sign-ins in the browser's database, encrypted with a key that the browser created and never reveals. A copy of the database is useless without this browser.
+/// </summary>
 internal sealed class BrowserTokenStore : ITokenStore
 {
     public Task<string?> LoadAsync(CharacterId character, CancellationToken cancel) => TryAsync(() => Page.LoadSecretAsync(NameOf(character)));

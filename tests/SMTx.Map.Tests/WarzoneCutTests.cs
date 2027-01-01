@@ -24,7 +24,7 @@ public sealed class WarzoneCutTests
         {
             Assert.True(geometry.AreaPieces[system].Any(piece => Holds(piece, geometry.Layout.Points[system])), $"{scene.Systems[system].Name} is not in its area");
 
-            // The pieces fill the area: nothing twice and nothing left out, but for corners too small to see.
+            // The pieces fill the area with no overlaps or gaps, apart from corners too small to see.
             double area = Math.Abs(Size(geometry.Areas[system]));
             Assert.InRange(geometry.AreaPieces[system].Sum(piece => Math.Abs(Size(piece))), area * 0.97, area * 1.001);
         }

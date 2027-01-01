@@ -3,7 +3,7 @@ using System.Text;
 
 namespace SMTx.Tests.Shared;
 
-/// <summary>A made-up EVE log folder, written the way the client does. All names in it are invented.</summary>
+/// <summary>A made-up EVE log folder, written the way the client does it. All names in it are invented.</summary>
 internal sealed class FakeLogs : IDisposable
 {
     public const string Pilot = "Example Capsuleer", Other = "Second Example";
@@ -64,7 +64,7 @@ internal sealed class FakeLogs : IDisposable
     }
 
     /// <summary>
-    /// The reader looks for files when the time of their folder changed. The clock of the tests runs ahead of the real one, so two files that are seconds
+    /// The reader looks for files when the modification time of their folder has changed. The test clock runs ahead of the real one, so two files that are seconds
     /// apart for the reader can get the same time from the computer.
     /// </summary>
     private FakeLog Add(string folder, string name, Encoding encoding)
@@ -73,7 +73,7 @@ internal sealed class FakeLogs : IDisposable
         var log = new FakeLog(Path.Combine(folder, name), encoding, _time);
         if (Directory.GetLastWriteTimeUtc(folder) <= before)
         {
-            Directory.SetLastWriteTimeUtc(folder, before.AddSeconds(2)); // some file systems only keep every other second
+            Directory.SetLastWriteTimeUtc(folder, before.AddSeconds(2)); // some file systems only store times to the nearest two seconds
         }
 
         return log;

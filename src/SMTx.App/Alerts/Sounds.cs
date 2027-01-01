@@ -3,10 +3,10 @@ using SMTx.App.Resources;
 
 namespace SMTx.App.Alerts;
 
-/// <summary>A sound of the app. The ID is saved in alert rules, so it must never change.</summary>
+/// <summary>One of the app's sounds. The ID is saved in alert rules, so it must never change.</summary>
 public sealed record AlertSound(string Id, Func<string> Name);
 
-/// <summary>The app's sounds. They are worked out here, so there are no files to ship.</summary>
+/// <summary>The app's sounds. They are generated here, so there are no files to ship.</summary>
 public static class Sounds
 {
     private const int Rate = 44100;
@@ -18,7 +18,7 @@ public static class Sounds
         new("alarm", () => Strings.SoundAlarm),
     ];
 
-    /// <summary>A sound as a WAV file with one channel. An unknown ID gives the first sound.</summary>
+    /// <summary>A sound as a mono WAV file. An unknown ID gives the first sound.</summary>
     /// <param name="volume">From 0 to 1.</param>
     public static byte[] Make(string id, double volume)
     {
@@ -30,11 +30,11 @@ public static class Sounds
             // Two tones, three times.
             "alarm" => Tones([.. Enumerable.Repeat(new[] { (988.0, 988.0, 0.11, false), (740.0, 740.0, 0.11, false) }, 3).SelectMany(pair => pair)]),
 
-            // Rises twice.
+            // Two rising tones.
             _ => Tones((380, 1150, 0.2, false), (380, 1150, 0.26, false)),
         };
 
-        // The ear hears loudness roughly as a square.
+        // Perceived loudness is roughly a square.
         double loudness = Math.Clamp(volume, 0, 1) * Math.Clamp(volume, 0, 1) * 0.8;
         byte[] file = new byte[44 + (samples.Length * 2)];
         "RIFF"u8.CopyTo(file);
@@ -69,7 +69,7 @@ public static class Sounds
                 double part = (double)i / count;
                 phase += Math.Tau * (from + ((to - from) * part)) / Rate;
 
-                // Short slopes at both ends, or it would click.
+                // Fade in and out briefly, otherwise the sound would click.
                 double edge = Math.Min(1, Math.Min(i, count - i) / (0.006 * Rate));
                 samples.Add(edge * (fades ? Math.Pow(1 - part, 2) : 1) * ((0.8 * Math.Sin(phase)) + (0.2 * Math.Sin(2 * phase))));
             }

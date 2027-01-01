@@ -6,7 +6,7 @@ using SMTx.App.Resources;
 
 namespace SMTx.App.About;
 
-/// <summary>Which version this is, and how to report a problem.</summary>
+/// <summary>The app's version, and how to report a problem.</summary>
 public sealed partial class AboutViewModel : PanelViewModel
 {
     public const string PanelId = "about";
@@ -16,7 +16,7 @@ public sealed partial class AboutViewModel : PanelViewModel
     private readonly ISystemServices _services;
     private readonly Action? _showLog;
 
-    /// <param name="showLog">Opens the log of the app. Null if there is none.</param>
+    /// <param name="showLog">Opens the app log. Null if there is none.</param>
     public AboutViewModel(string id, string version, ISystemServices services, Action? showLog = null)
         : base(id)
     {
@@ -34,10 +34,10 @@ public sealed partial class AboutViewModel : PanelViewModel
 
     public string Details => Describe(Version);
 
-    /// <summary>What a report of a problem should say. Nothing in it is about the player.</summary>
+    /// <summary>The details to include in a problem report. Contains nothing about the player.</summary>
     internal static string Describe(string version) => $"SMTx {version}\n{RuntimeInformation.OSDescription.Trim()} ({RuntimeInformation.RuntimeIdentifier})\n{RuntimeInformation.FrameworkDescription}\n{Strings.Culture.Name}";
 
-    /// <summary>What came of the last click. Null if there is nothing to say.</summary>
+    /// <summary>The result of the last click. Null if there is nothing to say.</summary>
     [ObservableProperty]
     public partial string? Message { get; private set; }
 

@@ -12,7 +12,7 @@
   <ScrollViewer>
     <StackPanel Margin="12" Spacing="10">
       <TextBlock Text="{x:Static res:Strings.AppearanceTheme}" FontWeight="SemiBold" TextWrapping="Wrap" />
-      <!-- As many beside each other as there is room for -->
+      <!-- As many side by side as there is room for -->
       <ItemsControl Name="ThemeList" ItemsSource="{Binding Themes}" AutomationProperties.Name="{x:Static res:Strings.AppearanceTheme}">
         <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
@@ -38,7 +38,7 @@
       </ItemsControl>
 
       <TextBlock Text="{x:Static res:Strings.AppearancePreview}" TextWrapping="Wrap" />
-      <!-- The same controls and the same map as everywhere, so it shows what the choice really does. Nothing in it can be used. -->
+      <!-- The same controls and map as everywhere else, so it shows what the choice really does. Nothing in it is interactive. -->
       <Border Name="Preview" IsHitTestVisible="False" KeyboardNavigation.TabNavigation="None" Background="{DynamicResource WindowBackground}" BorderBrush="{DynamicResource DefaultBorder}" BorderThickness="1" CornerRadius="4" ClipToBounds="True">
         <DockPanel>
           <Border DockPanel.Dock="Top" Classes="toolbar tabs">

@@ -6,7 +6,7 @@ using SMTx.Eve.SignIn;
 
 namespace SMTx.App.Characters;
 
-/// <summary>Signs characters in at EVE, and what they are asked to allow.</summary>
+/// <summary>Signs characters in at EVE, and sets which permissions they are asked for.</summary>
 public sealed partial class SignInViewModel : ObservableObject, IDisposable
 {
     private readonly SignInService _signIn;
@@ -23,19 +23,19 @@ public sealed partial class SignInViewModel : ObservableObject, IDisposable
 
     public bool HasClient => _signIn.HasClient;
 
-    /// <summary>Whether the player has to bring a client ID, because this build came without one.</summary>
+    /// <summary>Whether the player has to supply a client ID, because this build does not include one.</summary>
     public bool AsksForClient => !_signIn.HasBuiltInClient;
 
     public bool NeedsClient => HasInternet && !HasClient;
 
     public bool CanSignIn => HasInternet && HasClient && !IsWaiting;
 
-    /// <summary>The player is in the browser now.</summary>
+    /// <summary>Whether the player is currently signing in in the browser.</summary>
     public bool IsWaiting => _signIn.IsWaiting;
 
     public string? Problem => _signIn.Problem;
 
-    /// <summary>What EVE has to know about the player's application.</summary>
+    /// <summary>What the player's application needs to have registered at EVE.</summary>
     public string ClientHint => Strings.Format(Strings.ClientHint, _signIn.Callback);
 
     public string Client

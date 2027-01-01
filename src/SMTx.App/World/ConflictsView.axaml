@@ -31,7 +31,7 @@
   <DockPanel>
     <Border DockPanel.Dock="Top" Classes="toolbar tabs">
       <Panel>
-        <!-- One of these two. The code knows whether there is room for all names. -->
+        <!-- Only one of these two is shown. The code knows whether there is room for all the names. -->
         <Grid Name="Tabs" ColumnDefinitions="*,*,*,*,*">
           <RadioButton Name="OverviewTab" Classes="tab" Theme="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding IsOverview}" ToolTip.Tip="{x:Static res:Strings.TabOverview}" AutomationProperties.Name="{x:Static res:Strings.TabOverview}">
             <TextBlock Text="{x:Static res:Strings.TabOverview}" TextTrimming="CharacterEllipsis" />
@@ -145,7 +145,7 @@
           </Grid>
         </DockPanel>
         <TextBlock DockPanel.Dock="Top" Classes="secondary" Margin="12" Text="{Binding Storms.None}" TextWrapping="Wrap" IsVisible="{Binding Storms.None, Converter={x:Static ObjectConverters.IsNotNull}}" />
-        <!-- What the selected one does: there are no tooltips on a touch screen. Not in its row, because then others would move under a double click. -->
+        <!-- What the selected storm does, because there are no tooltips on a touch screen. Not in its row, because other rows would then move during a double click. -->
         <Border DockPanel.Dock="Bottom" Classes="section" Padding="12,6" IsVisible="{Binding Storms.Selected, Converter={x:Static ObjectConverters.IsNotNull}}">
           <TextBlock Name="EffectText" Classes="small" Text="{Binding Storms.Selected.Effect}" TextWrapping="Wrap" />
         </Border>
@@ -171,7 +171,7 @@
                   <Border Classes="edge" Padding="9,5,8,5" BorderBrush="{Binding Colour, Converter={x:Static app:Converters.Brush}}">
                     <StackPanel Spacing="2">
                       <DockPanel HorizontalSpacing="8">
-                        <!-- Beside the name, which says it all, so it has no text of its own. The icon keeps the place until the logo is there. -->
+                        <!-- Sits beside the name, so it needs no text of its own. The icon is a placeholder until the logo has loaded. -->
                         <Panel DockPanel.Dock="Left" Width="32" Height="32" VerticalAlignment="Center">
                           <PathIcon Width="16" Height="16" Foreground="{DynamicResource MutedText}" Data="{Binding Source={x:Static panels:Icons.Conflicts}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding Logo, Converter={x:Static ObjectConverters.IsNull}}" />
                           <Image Source="{Binding Logo, Converter={x:Static app:Converters.Image}}" RenderOptions.BitmapInterpolationMode="HighQuality" />

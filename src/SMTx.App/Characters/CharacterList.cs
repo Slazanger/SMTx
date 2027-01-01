@@ -7,7 +7,8 @@ using SMTx.App.Travel;
 
 namespace SMTx.App.Characters;
 
-/// <summary>Every character whose client was seen or that signed in, for the window. Each item stays the same one while the character is there.</summary>
+/// <summary>Every character whose client has been seen or who has signed in, for the window. Each character keeps the same item for as long as they are
+/// listed.</summary>
 public sealed class CharacterList : IDisposable
 {
     private readonly LiveData _live;
@@ -36,7 +37,7 @@ public sealed class CharacterList : IDisposable
         Refresh();
     }
 
-    /// <summary>Somebody came or went, or something about them changed.</summary>
+    /// <summary>Raised when a character is added or removed, or something about one changes.</summary>
     public event Action? Changed;
 
     public ImmutableArray<CharacterItem> Items { get; private set; } = [];
@@ -58,7 +59,7 @@ public sealed class CharacterList : IDisposable
 
     private void OnSettingsChanged(AppSettings before)
     {
-        // Other panels give them a ship or options too, and what everybody shares is shown for those without.
+        // Other panels can also change a character's ship or options, and characters without their own show the shared ones.
         var now = _settings.Current;
         if (before.Characters != now.Characters || before.Travel != now.Travel || before.Live != now.Live)
         {
@@ -68,7 +69,7 @@ public sealed class CharacterList : IDisposable
 
     private void OnWorldChanged(WorldParts parts)
     {
-        // Portraits come with the names.
+        // Portraits arrive together with the names.
         if ((parts & (WorldParts.Names | WorldParts.Affiliations)) != 0)
         {
             Refresh();
@@ -77,7 +78,7 @@ public sealed class CharacterList : IDisposable
 
     private void Refresh()
     {
-        // The items stay the same, so that a box the player is typing in does not go away.
+        // The items are reused, so that a box the player is typing in does not disappear.
         var characters = _live.Characters;
         if (!Items.Select(item => item.Name).SequenceEqual(characters.Select(character => character.Name)))
         {

@@ -3,7 +3,7 @@ using SMTx.Core.Maps;
 namespace SMTx.App;
 
 /// <summary>
-/// The one way for panels to move the player somewhere. A panel asks for "show this system"; the maps and the layout do it.
+/// The only way for panels to take the player somewhere. A panel asks to "show this system", and the maps and the layout do it.
 /// The selected system is shared by every panel.
 /// </summary>
 public sealed class Navigation
@@ -16,16 +16,16 @@ public sealed class Navigation
 
     public event Action<RegionId>? RegionRequested;
 
-    /// <summary>Show this system from far away, with a good part of the map around it.</summary>
+    /// <summary>Raised to show a system from far away, with a good part of the map around it.</summary>
     public event Action<SystemId>? UniverseRequested;
 
-    /// <summary>Bring a panel to the front, and open it if it is not open.</summary>
+    /// <summary>Raised to bring a panel to the front, opening it if necessary.</summary>
     public event Action<string>? PanelRequested;
 
-    /// <summary>Open the options at this tab, or where they were last.</summary>
+    /// <summary>Raised to open the options at the given tab. Null for the last one shown.</summary>
     public event Action<string?>? OptionsRequested;
 
-    /// <summary>Open the window of the characters at the page of this one, or where it was last. An empty name is the page for signing in.</summary>
+    /// <summary>Raised to open the characters window at the given character's page. Null for the last one shown, and an empty name for the sign-in page.</summary>
     public event Action<string?>? CharactersRequested;
 
     public SystemId? Selected { get; private set; }

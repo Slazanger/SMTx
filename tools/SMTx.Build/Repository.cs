@@ -26,11 +26,11 @@ internal sealed partial class Repository(string root)
         throw new BuildException("SMTx.slnx was not found. Run this from inside the SMTx repository.");
     }
 
-    /// <summary>Runs dotnet, showing its output, and fails if it does.</summary>
+    /// <summary>Runs dotnet and shows its output. Fails if dotnet fails.</summary>
     public void DotNet(params string[] arguments) => Run("dotnet", arguments);
 
-    /// <summary>Runs a program, showing its output, and fails if it does.</summary>
-    /// <param name="secrets">Environment variables for it. They are not shown.</param>
+    /// <summary>Runs a program and shows its output. Fails if the program fails.</summary>
+    /// <param name="secrets">Environment variables for the program. They are not shown.</param>
     public void Run(string program, string[] arguments, IReadOnlyDictionary<string, string>? secrets = null)
     {
         Console.WriteLine($"> {program} {string.Join(' ', arguments)}");
@@ -42,7 +42,7 @@ internal sealed partial class Repository(string root)
         }
     }
 
-    /// <summary>Runs a program and returns what it wrote, without spaces and line ends around it. Fails if the program does.</summary>
+    /// <summary>Runs a program and returns its output, without surrounding spaces and line breaks. Fails if the program fails.</summary>
     public string Read(string program, params string[] arguments)
     {
         Console.WriteLine($"> {program} {string.Join(' ', arguments)}");
@@ -52,7 +52,7 @@ internal sealed partial class Repository(string root)
         return process.ExitCode == 0 ? output : throw new BuildException($"{program} {arguments[0]} returned {process.ExitCode}");
     }
 
-    /// <summary>The same as <see cref="Run"/>, but shows only the first word of what it was told, because the rest may be a password.</summary>
+    /// <summary>The same as <see cref="Run"/>, but shows only the first argument, because the rest may include a password.</summary>
     public void RunQuietly(string program, params string[] arguments)
     {
         Console.WriteLine($"> {program} {arguments[0]} ...");
@@ -89,7 +89,7 @@ internal sealed partial class Repository(string root)
             : $"{Packages.DevelopmentVersion}.g{commit}{(dirty ? ".modified" : "")}";
     }
 
-    /// <summary>Whether a text is the name of a tag that makes a release, such as v1.2.3 or v1.0.0-beta.1.</summary>
+    /// <summary>Whether a text is the name of a release tag, such as v1.2.3 or v1.0.0-beta.1.</summary>
     public static bool IsReleaseTag(string tag) => ReleaseTag().IsMatch(tag);
 
     private string? Git(params string[] arguments)

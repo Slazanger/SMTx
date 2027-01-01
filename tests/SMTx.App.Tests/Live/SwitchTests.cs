@@ -26,7 +26,7 @@ public sealed class SwitchTests
         Use(session, FakeLogs.Other);
         Assert.Equal((FakeLogs.Pilot, true), (session.Live.Active, switcher.IsPinned));
 
-        // Whoever is picked by hand is the pinned one then.
+        // Picking a character by hand pins that character instead.
         Choice(switcher, FakeLogs.Other).PickCommand.Execute(null);
         Use(session, FakeLogs.Pilot);
         Assert.Equal((FakeLogs.Other, FakeLogs.Other, true), (session.Live.Active, session.Live.Pinned, switcher.IsPinned));
@@ -110,7 +110,7 @@ public sealed class SwitchTests
         Use(session, FakeLogs.Pilot);
         Assert.Equal(FakeLogs.Pilot, (box.SelectedItem as CharacterChoice)?.Name);
 
-        // Somebody new changes the list, but not who is active.
+        // A new character changes the list, but not who is active.
         using var third = session.Logs.Join("Local", "Third Example", 90000003);
         third.Arrive("Tama");
         Use(session, null);

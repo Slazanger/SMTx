@@ -9,7 +9,7 @@ using SMTx.Core.Kills;
 
 namespace SMTx.App.World;
 
-/// <summary>The gate camps and gangs that kills give away. They are guesses, so they are kept apart from the kills, which are known.</summary>
+/// <summary>Possible gatecamps and gangs, based on kills. They are guesses, so they are kept apart from the kills themselves, which are facts.</summary>
 public sealed partial class CampsViewModel : KillPanelViewModel
 {
     public const string PanelId = "camps";
@@ -28,7 +28,7 @@ public sealed partial class CampsViewModel : KillPanelViewModel
     public static PanelInfo Info(AppServices app, SystemActions actions) => new(
         PanelId, () => Strings.PanelCamps, Icons.Camps, id => new CampsViewModel(id, app.Live, app.World, app.Situation, app.Maps, app.Navigation, app.Settings, actions));
 
-    /// <summary>Camps first, and then gangs.</summary>
+    /// <summary>Gatecamps first, then gangs.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasItems), nameof(TabName))]
     public partial IReadOnlyList<EventItem> Items { get; private set; } = [];
@@ -65,7 +65,7 @@ public sealed partial class CampsViewModel : KillPanelViewModel
 
     private EventItem Make(Gang gang, HashSet<long> used)
     {
-        // The first place says best which gang it is, because the others change while it moves.
+        // The first system identifies a gang best, because the others change as it moves.
         long id = -(gang.Path[0].Time.ToUnixTimeSeconds() << 27 | (uint)(gang.Path[0].System.Value & 0x7FFFFFF));
         while (!used.Add(id))
         {

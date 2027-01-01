@@ -5,15 +5,15 @@ using SMTx.Core.Maps;
 
 namespace SMTx.Core.Routes;
 
-/// <summary>A route in the forms that the game understands.</summary>
+/// <summary>A route in the formats that the game understands.</summary>
 public static class RouteText
 {
-    /// <summary>The game's type of an Ansiblex Jump Bridge.</summary>
+    /// <summary>The game's type ID for an Ansiblex Jump Bridge.</summary>
     public const int AnsiblexType = 35841;
 
     /// <summary>
-    /// For the game's chat, notes or a fleet's message of the day: every stop, and every jump that is not through a stargate, as links. English, because pilots of
-    /// every language read it.
+    /// For the game's chat, notes or a fleet's message of the day: every stop, and every jump that is not through a stargate, as links. In English, because
+    /// pilots of every language read it.
     /// </summary>
     public static string InGame(Route route, MapData data)
     {
@@ -40,7 +40,9 @@ public static class RouteText
         return text.ToString();
     }
 
-    /// <summary>A way with a jump drive as plain text to share anywhere: the ship, the whole way in numbers, and every stop. English, for the same reason.</summary>
+    /// <summary>
+    /// A jump route as plain text to share anywhere: the ship, the totals for the whole route, and every stop. In English, for the same reason.
+    /// </summary>
     /// <param name="skill">The level of Jump Drive Calibration.</param>
     public static string Capital(JumpRoute route, JumpPlan plan, MapData data, JumpClass ship, int skill, JumpFuel fuel)
     {
@@ -65,10 +67,10 @@ public static class RouteText
     }
 
     /// <summary>
-    /// What to set as waypoints in the game: every stop, and every place where the game's own autopilot would not know the way: jump bridges, and systems with a
+    /// The waypoints to set in the game: every stop, and every place where the game's own autopilot would not know the route: jump bridges, and systems with a
     /// wormhole or with Zarzakh behind them.
     /// </summary>
-    /// <param name="everySystem">Every system on the way, so that the game cannot take another one.</param>
+    /// <param name="everySystem">Include every system on the route, so that the game cannot take a different one.</param>
     public static ImmutableArray<long> GameWaypoints(Route route, bool everySystem = false)
     {
         var waypoints = ImmutableArray.CreateBuilder<long>();
@@ -77,7 +79,7 @@ public static class RouteText
             var step = route.Steps[i];
             var next = i + 1 < route.Steps.Length ? route.Steps[i + 1].By : null;
 
-            // The game cannot fly to Thera, and it does not need to be told where the ship is.
+            // The game cannot fly to Thera, and it does not need to be told the ship's location.
             bool isWanted = step.IsStop || everySystem || next is { Kind: LinkKind.Thera or LinkKind.Turnur } || step.System == RouteFinder.Zarzakh;
             if (i > 0 && isWanted && step.System != RouteFinder.Thera)
             {
@@ -86,7 +88,7 @@ public static class RouteText
 
             if (next is { Kind: LinkKind.Ansiblex } bridge)
             {
-                // Without its ID, at least the system that it is in.
+                // If the jump bridge's ID is unknown, at least add the system that it is in.
                 if (bridge.Structure is { } structure)
                 {
                     Add(structure);
@@ -119,7 +121,7 @@ public static class RouteText
         _ => "Ansiblex jump bridge",
     };
 
-    // A part of a minute counts as one, as in the app.
+    // Part of a minute counts as a whole one, as in the app.
     private static string Time(TimeSpan time)
     {
         int minutes = (int)Math.Ceiling(Math.Round(time.TotalMinutes, 3));

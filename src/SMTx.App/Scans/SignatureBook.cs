@@ -5,15 +5,15 @@ using SMTx.Core.Scans;
 
 namespace SMTx.App.Scans;
 
-/// <summary>The file with the signatures. Systems by ID.</summary>
+/// <summary>The file that stores the signatures, with systems by ID.</summary>
 internal sealed record SignatureFile(int Version, Dictionary<int, SystemSignatures>? Systems)
 {
     public const int CurrentVersion = 1;
 }
 
 /// <summary>
-/// The signatures that the player pasted, for each system. They are saved at once, in a file of their own next to the settings. Use it on the UI thread. It never forgets
-/// one by itself, because only the player can know what is gone.
+/// The signatures that the player pasted, for each system. They are saved immediately, in their own file next to the settings. Use it on the UI thread. It never removes
+/// a signature by itself, because only the player can know which ones are gone.
 /// </summary>
 public sealed class SignatureBook
 {
@@ -39,7 +39,7 @@ public sealed class SignatureBook
 
     public void Put(SystemId system, SystemSignatures signatures) => Put([new(system, signatures)]);
 
-    /// <summary>Puts several at once, such as from SMT.</summary>
+    /// <summary>Adds the signatures of several systems at once, for example from SMT.</summary>
     public void Put(IEnumerable<KeyValuePair<SystemId, SystemSignatures>> systems)
     {
         foreach (var (system, signatures) in systems)

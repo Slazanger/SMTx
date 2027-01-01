@@ -23,7 +23,7 @@ public sealed class KillPictureTests
     [Fact]
     public void Two_victims_at_one_gate_within_half_an_hour_are_a_camp()
     {
-        Assert.Empty(Create(Make(5, A, B, victim: 1), Make(9, A, C, victim: 2)).Camps); // at two gates
+        Assert.Empty(Create(Make(5, A, B, victim: 1), Make(9, A, C, victim: 2)).Camps); // at two different gates
         Assert.Empty(Create(Make(5, A, B, victim: 1), Make(31, A, B, victim: 2)).Camps); // too long ago
         Assert.Empty(Create(Make(5, A, B, victim: 1), Make(6, A, B, victim: 1, traits: KillTraits.Pod)).Camps); // one pilot, twice
         Assert.Empty(Create(Make(5, A, null, victim: 1), Make(6, A, null, victim: 2)).Camps); // not at a gate
@@ -54,8 +54,8 @@ public sealed class KillPictureTests
     {
         Assert.Empty(Create(Make(9, A, pilots: [1, 2]), Make(5, B, pilots: [3, 4])).Gangs);
         Assert.Empty(Create(Make(9, A, pilots: [1, 2]), Make(5, A, pilots: [1, 2])).Gangs);
-        Assert.Empty(Create(Make(9, A, pilots: [1, 2]), Make(5, B, pilots: [1])).Gangs); // one alone can be anybody
-        Assert.Empty(Create(Make(9, A, pilots: [1, 2, 3, 4, 5, 6]), Make(5, B, pilots: [1, 2, 7, 8, 9])).Gangs); // two of five
+        Assert.Empty(Create(Make(9, A, pilots: [1, 2]), Make(5, B, pilots: [1])).Gangs); // a single pilot could be anybody
+        Assert.Empty(Create(Make(9, A, pilots: [1, 2, 3, 4, 5, 6]), Make(5, B, pilots: [1, 2, 7, 8, 9])).Gangs); // only two of five
         Assert.Empty(Create(Make(40, A, pilots: [1, 2]), Make(21, B, pilots: [1, 2])).Gangs);
     }
 

@@ -5,12 +5,12 @@ using SMTx.Eve.Web;
 namespace SMTx.Eve.Esi;
 
 /// <summary>
-/// Knows how much may still be asked. ESI counts tokens for each group of routes, and separately for each character that is signed in. Routes without a group share
-/// an older limit: too many errors there block everything. Safe for several threads.
+/// Keeps track of how many more requests are allowed. ESI counts tokens for each group of routes, and separately for each signed-in character. Routes
+/// without a group share an older limit: too many errors there block everything. Thread-safe.
 /// </summary>
 internal sealed class EsiLimits(TimeProvider time)
 {
-    /// <summary>Below this part of a group's tokens the app holds back, so that it never finds out what happens at zero.</summary>
+    /// <summary>When less than this share of a group's tokens is left, the app holds back, so that it never finds out what happens at zero.</summary>
     private const double Reserve = 0.2;
 
     private const int ReserveOfErrors = 30;
@@ -23,7 +23,7 @@ internal sealed class EsiLimits(TimeProvider time)
     private readonly Dictionary<(string Group, string Who), (int Remaining, int Limit)> _left = [];
     private DateTimeOffset _allPaused, _groupless;
 
-    /// <summary>What each group had left, for tests and for measuring.</summary>
+    /// <summary>What each group had left, for tests and measurements.</summary>
     public IReadOnlyDictionary<(string Group, string Who), (int Remaining, int Limit)> Left
     {
         get
@@ -35,9 +35,9 @@ internal sealed class EsiLimits(TimeProvider time)
         }
     }
 
-    /// <summary>Throws if this is not the moment to ask.</summary>
+    /// <summary>Throws if no request may be made right now.</summary>
     /// <param name="route">The path without the IDs in it.</param>
-    /// <param name="who">The character that is asking, or an empty text.</param>
+    /// <param name="who">The character making the request, or an empty string.</param>
     public void Check(string route, string who)
     {
         DateTimeOffset until;

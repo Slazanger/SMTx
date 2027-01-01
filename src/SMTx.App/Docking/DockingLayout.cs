@@ -35,17 +35,17 @@ public sealed class DockingLayout : UserControl
         _save = new DispatcherTimer(TimeSpan.FromMilliseconds(500), DispatcherPriority.Background, (_, _) => Save()) { IsEnabled = false };
     }
 
-    /// <summary>The IDs of the open panels.</summary>
+    /// <summary>The IDs of all open panels.</summary>
     public IReadOnlySet<string> OpenPanels => _root is null ? new HashSet<string>() : DockTree.Panels(_root).Select(panel => panel.Panel.Id).ToHashSet();
 
-    /// <summary>The windows with panels that were pulled out of the main one.</summary>
+    /// <summary>The windows with panels that were dragged out of the main window.</summary>
     public IReadOnlyList<Window> PanelWindows => [.. (_root?.Windows ?? []).Select(window => window.Host).OfType<Window>().Where(window => window.IsVisible)];
 
-    /// <summary>What the player sees inside a dock. For the application's templates.</summary>
+    /// <summary>The visible content of a dock. For the application's templates.</summary>
     public static IDataTemplate PanelTemplate { get; } =
         new FuncDataTemplate<IPanelDockable>((dockable, _) => dockable is null ? null : PanelHost.Of(dockable.Panel.Content));
 
-    /// <summary>Remembers where everything is. Splitters say nothing when they move, so call this before closing.</summary>
+    /// <summary>Saves the position of everything. Splitters do not raise an event when they move, so call this before closing.</summary>
     public void Save()
     {
         _save.Stop();
@@ -111,7 +111,7 @@ public sealed class DockingLayout : UserControl
         _factory.DockableRemoved += (_, _) => SaveSoon();
         _factory.DockableClosed += (_, e) =>
         {
-            // "Show this system" goes to a map that is open.
+            // "Show this system" uses a map that is open.
             if (e.Dockable is IPanelDockable { Panel.Content: MapViewModel { IsActive: true } } && _root is not null)
             {
                 DockTree.Panels(_root).Where(open => open != e.Dockable).Select(open => open.Panel.Content).OfType<MapViewModel>().FirstOrDefault()?.Activate();
@@ -144,7 +144,7 @@ public sealed class DockingLayout : UserControl
 
         _arrangement = DockTree.Capture(_root).Arrangement;
 
-        // "Show this system" goes to a map that is open.
+        // "Show this system" uses a map that is open.
         var maps = DockTree.Panels(_root).Select(open => open.Panel.Content).OfType<MapViewModel>().ToList();
         if (!maps.Any(map => map.IsActive))
         {
@@ -153,12 +153,12 @@ public sealed class DockingLayout : UserControl
 
         if (_root.Windows is { Count: > 0 })
         {
-            // Each window that opens takes the keyboard.
+            // Each window takes the keyboard focus when it opens.
             (TopLevel.GetTopLevel(this) as Window)?.Activate();
         }
     }
 
-    /// <summary>Moves windows back that were on a screen which is no longer there.</summary>
+    /// <summary>Moves windows back if they were on a screen that is no longer there.</summary>
     private SavedLayout OnScreens(SavedLayout layout)
     {
         if (TopLevel.GetTopLevel(this)?.Screens is not { } screens || layout.Windows is null)
@@ -170,7 +170,7 @@ public sealed class DockingLayout : UserControl
         return layout with { Windows = [.. layout.Windows.Select(window => Reachable(window, areas))] };
     }
 
-    /// <summary>A window can be reached if enough of its title bar is on a screen to drag it.</summary>
+    /// <summary>A window is reachable if enough of its title bar is on a screen to drag it.</summary>
     internal static SavedPanelWindow Reachable(SavedPanelWindow window, IReadOnlyList<PixelRect> screens)
     {
         if (screens.Count == 0 || (double.IsFinite(window.X) && double.IsFinite(window.Y) && screens.Any(OnIt)))
@@ -260,7 +260,7 @@ public sealed class DockingLayout : UserControl
     {
         var window = new HostWindow();
 
-        // Shortcuts work in every window of the app.
+        // Shortcuts work in all of the app's windows.
         window.AddHandler(KeyDownEvent, (_, e) => (TopLevel.GetTopLevel(this) as MainWindow)?.HandleShortcut(e), RoutingStrategies.Tunnel);
         return window;
     }

@@ -8,13 +8,14 @@ using SMTx.Core.Maps;
 
 namespace SMTx.Core.Characters;
 
-/// <param name="Slot">Where it goes. Players know those from 1 to <see cref="ImplantData.Slots"/>. A few special ones have a higher number that the game does not show.</param>
+/// <param name="Slot">The implant's slot. Players know slots 1 to <see cref="ImplantData.Slots"/>.
+/// A few special implants have a higher number that the game does not show.</param>
 public sealed record Implant(ImplantId Id, LocalizedName Name, int Slot);
 
-/// <summary>Every implant by its number. Shipped as <c>data/implants.json</c>, made like the map data.</summary>
+/// <summary>Every implant by its ID. Shipped as <c>data/implants.json</c>, which is generated like the map data.</summary>
 public sealed class ImplantData(MapDataSource source, IEnumerable<Implant> implants)
 {
-    /// <summary>Goes up when an older app could no longer read the file correctly.</summary>
+    /// <summary>Increased when older versions of the app would no longer read the file correctly.</summary>
     public const int FormatVersion = 1;
 
     public const int Slots = 10;
@@ -35,7 +36,7 @@ public sealed class ImplantData(MapDataSource source, IEnumerable<Implant> impla
             : throw new InvalidDataException($"The implant data has format {file.Format}, but this version of SMTx reads format {FormatVersion}.");
     }
 
-    /// <summary>One implant on each line, so that git shows which changed.</summary>
+    /// <summary>Writes one implant per line, so that git shows which ones changed.</summary>
     public void Write(Stream stream)
     {
         using var writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), leaveOpen: true) { NewLine = "\n" };

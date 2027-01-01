@@ -6,13 +6,14 @@ using SMTx.Eve.Web;
 namespace SMTx.Eve.Insurgencies;
 
 /// <summary>
-/// Insurgencies, from the page of EVE's website that shows them. ESI does not have them. CCP does not document this, so it can change or go away at any time.
+/// Insurgencies, from the page on EVE's website that shows them. ESI does not provide them. CCP does not document this source, so it can change or disappear
+/// at any time.
 /// </summary>
 public sealed class InsurgencySource(WebSender web, TimeProvider time)
 {
     private const string Address = "https://www.eveonline.com/api/warzone/insurgency";
 
-    // The website itself keeps its answer for ten minutes.
+    // The website itself caches its answer for ten minutes.
     private static readonly TimeSpan Between = TimeSpan.FromMinutes(15);
 
     public Poll<InsurgencyList> CreatePoll() => new(LoadAsync, time, TimeSpan.FromHours(2));
@@ -48,7 +49,7 @@ public sealed class InsurgencySource(WebSender web, TimeProvider time)
     }
 }
 
-// The website's own form. "ThresHold" is how it spells it.
+// The website's own format. "ThresHold" is its spelling.
 internal sealed record InsurgencyCampaignRecord(
     [property: JsonRequired] int CampaignId, int PirateFactionId, int CorruptionThresHold, int SuppressionThresHold, DateTimeOffset? StartDateTime, DateTimeOffset? EndDateTime,
     [property: JsonRequired] InsurgencyPlaceRecord OriginSolarSystem, InsurgencySystemRecord[]? Insurgencies);

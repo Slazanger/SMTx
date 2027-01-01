@@ -8,7 +8,7 @@ using SMTx.App.Resources;
 
 namespace SMTx.App.GameLog;
 
-/// <summary>The list of the game log: what clicks and keys do, how wide its columns are, and its place while events come in.</summary>
+/// <summary>The game log's list: how it responds to clicks and keys, the width of its columns, and its scroll position as events arrive.</summary>
 public sealed partial class GameLogView : EventPanelView
 {
     public static readonly StyledProperty<double> TimeWidthProperty = AvaloniaProperty.Register<GameLogView, double>(nameof(TimeWidth));
@@ -17,7 +17,7 @@ public sealed partial class GameLogView : EventPanelView
 
     public static readonly StyledProperty<double> CategoryWidthProperty = AvaloniaProperty.Register<GameLogView, double>(nameof(CategoryWidth));
 
-    // For text of the usual size.
+    // For normal-sized text.
     private const double UsualText = 14, ShortTime = 54, LongTime = 76, CharacterRoom = 120, CategoryRoom = 92;
 
     private GameLogViewModel? _model;
@@ -28,7 +28,7 @@ public sealed partial class GameLogView : EventPanelView
         var place = new ListPlace(List, row => row is GameLogItem item ? item.Id : row, keepsTop: () => _model?.Follow == false);
         List.Items.CollectionChanged += (_, e) =>
         {
-            // A group that gets another event goes to the top. Who reads further down stays there.
+            // A group that gets another event moves to the top. A player reading further down stays there.
             foreach (var row in e.Action == System.Collections.Specialized.NotifyCollectionChangedAction.Move ? e.NewItems!.OfType<object>() : [])
             {
                 place.LetGo(row);
@@ -72,7 +72,7 @@ public sealed partial class GameLogView : EventPanelView
         Listen(DataContext as GameLogViewModel);
     }
 
-    // The view model lives longer than its views.
+    // The view model outlives its views.
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -115,7 +115,7 @@ public sealed partial class GameLogView : EventPanelView
         }
     }
 
-    /// <summary>After every layout, so also after the player scrolled and after the rows were put back in their place.</summary>
+    /// <summary>Runs after every layout, and so also after the player has scrolled and after the rows have been moved back into place.</summary>
     private void TellPlace()
     {
         if (_model is not null && List.Scroll is { } scroll)
@@ -134,7 +134,7 @@ public sealed partial class GameLogView : EventPanelView
 
     private void OnDoubleTapped(object? sender, TappedEventArgs e)
     {
-        // The second click is no tap of its own, so a group that the first one opened has to close again here.
+        // The second click does not raise a tap of its own, so a group that was opened by the first one has to be closed again here.
         OnTapped(sender, e);
         if (RowAt(e.Source) is not null)
         {
@@ -170,7 +170,7 @@ public sealed partial class GameLogView : EventPanelView
         }
     }
 
-    /// <summary>Ctrl+F, or Cmd+F on a Mac, goes to the search box. Escape empties it.</summary>
+    /// <summary>Ctrl+F, or Cmd+F on a Mac, moves the focus to the search box. Escape clears it.</summary>
     private void OnKey(object? sender, KeyEventArgs e)
     {
         if (e.Key == Key.F && e.KeyModifiers == (this.GetPlatformSettings()?.HotkeyConfiguration.CommandModifiers ?? KeyModifiers.Control))
@@ -186,7 +186,7 @@ public sealed partial class GameLogView : EventPanelView
         }
     }
 
-    /// <summary>The menu is about the row under the pointer, or the selected one when it is opened with the keyboard.</summary>
+    /// <summary>The menu applies to the row under the pointer, or to the selected row when opened with the keyboard.</summary>
     private void OnContextRequested(object? sender, ContextRequestedEventArgs e)
     {
         var row = e.TryGetPosition(List, out _) ? RowAt(e.Source) : _model?.SelectedRow;

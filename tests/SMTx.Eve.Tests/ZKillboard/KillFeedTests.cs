@@ -167,7 +167,7 @@ public sealed class KillFeedTests : IDisposable
 
         _web.Put("sequence.json", """{"sequence":1130}""");
         _web.IsDown = false;
-        _time.Advance(600); // the pause after so many failures, and then the reading
+        _time.Advance(600); // the pause after so many failures, followed by the reading
         Assert.Equal(Enumerable.Range(1000, 131).Select(i => (long)i), _kills.Select(kill => kill.Id).Order());
         Assert.Equal((SourceState.Live, 1130), (_feed.Status.State, _feed.Position!.Sequence));
     }

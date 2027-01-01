@@ -4,32 +4,32 @@ using SMTx.Core.Maps;
 
 namespace SMTx.Core.Characters;
 
-/// <summary>One of the player's characters, as far as the logs and EVE's web service tell.</summary>
-/// <param name="System">Null while it is not known, or not on the map.</param>
-/// <param name="Place">What the client calls the place, which can be a wormhole.</param>
+/// <summary>One of the player's characters, as far as is known from the logs and ESI.</summary>
+/// <param name="System">Null while it is unknown or not on the map.</param>
+/// <param name="Place">The client's name for the location, which can be a wormhole.</param>
 /// <param name="Since">When they arrived there.</param>
 /// <param name="LastSeen">When their client last wrote something.</param>
 /// <param name="IsSignedIn">ESI may be asked about them.</param>
 public sealed record Character(string Name, CharacterId? Id, SystemId? System, string? Place, DateTimeOffset? Since, DateTimeOffset LastSeen, bool IsOnline, bool IsSignedIn = false);
 
-/// <summary>Knows where the player's characters are. Not safe for several threads; the lists it gives out are.</summary>
+/// <summary>Tracks where the player's characters are. Not thread-safe, but the lists it returns are.</summary>
 public sealed class CharacterTracker
 {
-    /// <summary>Without a list of windows, a client that wrote nothing for this long has probably been closed.</summary>
+    /// <summary>If the open windows are not known, a client that has written nothing for this long has probably been closed.</summary>
     public static readonly TimeSpan Quiet = TimeSpan.FromHours(1);
 
-    /// <summary>A client that wrote something this recently is running, whatever its window is called.</summary>
+    /// <summary>A client that wrote something this recently is running, whatever the title of its window.</summary>
     public static readonly TimeSpan Recent = TimeSpan.FromMinutes(2);
 
-    /// <summary>How long the logs are ahead of ESI after a jump.</summary>
+    /// <summary>How far the logs are ahead of ESI after a jump.</summary>
     public static readonly TimeSpan Ahead = TimeSpan.FromSeconds(10);
 
-    /// <summary>ESI says every minute whether somebody is online. After this it no longer counts.</summary>
+    /// <summary>ESI reports every minute whether a character is online. After this long, a report no longer counts.</summary>
     public static readonly TimeSpan PresenceHolds = TimeSpan.FromMinutes(3);
 
     private readonly Dictionary<CharacterId, (bool IsOnline, DateTimeOffset Time)> _presence = [];
 
-    /// <summary>The last word on where they are came from ESI, so no log is ahead of it.</summary>
+    /// <summary>Characters whose latest location came from ESI, so the logs are not ahead of it.</summary>
     private readonly HashSet<string> _byEsi = [];
 
     /// <summary>In the order in which they were first seen.</summary>
@@ -37,10 +37,10 @@ public sealed class CharacterTracker
 
     public Character? Find(string? name) => All.FirstOrDefault(character => character.Name == name);
 
-    /// <summary>Their client wrote something.</summary>
+    /// <summary>Called when a character's client wrote something.</summary>
     public void Seen(string name, CharacterId? id, DateTimeOffset time) => Change(name, id, time, character => character);
 
-    /// <summary>They arrived somewhere. Returns true if that is somewhere else than before.</summary>
+    /// <summary>Called when a character arrived somewhere. Returns true if their location changed.</summary>
     public bool Arrived(ArrivedLine line)
     {
         bool moved = false;
@@ -58,7 +58,7 @@ public sealed class CharacterTracker
         return moved;
     }
 
-    /// <summary>The player signed them in, or out.</summary>
+    /// <summary>Called when the player signed a character in or out.</summary>
     public void SignedIn(string name, CharacterId id, bool isSignedIn)
     {
         if (!isSignedIn)
@@ -68,7 +68,7 @@ public sealed class CharacterTracker
 
         if (All.FirstOrDefault(character => character.Id == id)?.Name is { } known)
         {
-            // Nothing else is known of somebody who never wrote a log.
+            // Nothing else is known about a character who never wrote a log.
             All = !isSignedIn && Find(known)!.LastSeen == default ? All.Remove(Find(known)!) : All.Replace(Find(known)!, Find(known)! with { IsSignedIn = isSignedIn });
         }
         else if (isSignedIn)
@@ -78,9 +78,11 @@ public sealed class CharacterTracker
         }
     }
 
-    /// <summary>ESI says where they are. The logs are faster, so what ESI knew before the last arrival does not count. Returns true if they moved.</summary>
+    /// <summary>
+    /// Called when ESI reports a character's location. The logs are faster, so what ESI knew before the last arrival is ignored. Returns true if the character moved.
+    /// </summary>
     /// <param name="system">Null if it is not on the map.</param>
-    /// <param name="place">Its name, if that is known.</param>
+    /// <param name="place">The name of the location, if known.</param>
     public bool Located(CharacterId id, SystemId? system, string? place, DateTimeOffset time)
     {
         if (All.FirstOrDefault(character => character.Id == id) is not { } character
@@ -94,11 +96,11 @@ public sealed class CharacterTracker
         return character.System != system || character.System is null;
     }
 
-    /// <summary>ESI says whether they are online.</summary>
+    /// <summary>Called when ESI reports whether a character is online.</summary>
     public void Present(CharacterId id, bool isOnline, DateTimeOffset now) => _presence[id] = (isOnline, now);
 
-    /// <summary>Works out who is online. Call it now and then, because nothing is written when a client closes.</summary>
-    /// <param name="windows">The characters that have an open EVE window. Null if that cannot be known here, and then the logs have to do.</param>
+    /// <summary>Works out who is online. Call this from time to time, because nothing is written when a client closes.</summary>
+    /// <param name="windows">The characters with an open EVE window. Null if that cannot be determined here, in which case only the logs are used.</param>
     public void Refresh(DateTimeOffset now, IReadOnlySet<string>? windows)
     {
         var refreshed = All.Select(character =>
@@ -113,7 +115,7 @@ public sealed class CharacterTracker
         }
     }
 
-    /// <summary>Forgets what the logs said. Characters that are signed in stay.</summary>
+    /// <summary>Forgets everything from the logs. Signed-in characters stay.</summary>
     public void Clear() => All = [.. All.Where(character => character.IsSignedIn).Select(character => character with { LastSeen = default, IsOnline = false })];
 
     private void Change(string name, CharacterId? id, DateTimeOffset time, Func<Character, Character> change)

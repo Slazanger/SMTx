@@ -20,7 +20,7 @@ namespace SMTx.App.Regions;
 
 public sealed partial class RegionsView : EventPanelView
 {
-    /// <summary>Smaller than the place that the layout keeps free, so that lines show between neighbours. The middles stay where they are.</summary>
+    /// <summary>Smaller than the space reserved by the layout, so that lines are visible between neighbours. The centres stay where they are.</summary>
     public const double NodeWidth = 176, NodeHeight = 45;
 
     private const double NameSize = 16, DetailSize = 12, NormalTextSize = 14, SmallestNameSize = 11;
@@ -30,16 +30,16 @@ public sealed partial class RegionsView : EventPanelView
 
     private static readonly FuncValueConverter<double?, double> BarLength = new(share => (share ?? 0) * BarRoom);
 
-    // The bar takes its place from the text.
+    // The bar takes its space from the text.
     private static readonly FuncValueConverter<double?, Thickness> TextMargin = new(share => new Thickness(11, 0, 8, share is null ? 0 : BarHeight));
 
     private RegionsViewModel? _model;
     private RegionItem? _byKeyboard;
 
-    // How large the player made the picture. Null for as large as names need to be, or as fits.
+    // The zoom level chosen by the player. Null for the size that keeps names readable, or that fits.
     private double? _chosen;
 
-    // Everything shows, however small the names get.
+    // Everything is visible, however small the names become.
     private bool _isWhole;
     private double _scale = 1, _pinchedFrom;
     private (Point Pointer, Vector Offset)? _drag;
@@ -80,7 +80,7 @@ public sealed partial class RegionsView : EventPanelView
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
-        // The panel can outlive its view, such as when it moves to another window.
+        // The panel can outlive its view, for example when it moves to another window.
         Listen(null);
         base.OnDetachedFromVisualTree(e);
     }
@@ -165,7 +165,7 @@ public sealed partial class RegionsView : EventPanelView
 
     private void TakeRouteColour() => Resources["RouteBrush"] = Converters.Brush.Convert(_model!.RouteColour, typeof(IBrush), null, System.Globalization.CultureInfo.InvariantCulture);
 
-    /// <summary>Makes every box and line once. After that only their classes change.</summary>
+    /// <summary>Creates all boxes and lines once. After that only their classes change.</summary>
     private void Draw()
     {
         Lines.Children.Clear();
@@ -203,7 +203,7 @@ public sealed partial class RegionsView : EventPanelView
             box.Click += (_, _) => model.Activate(item);
             box.PointerEntered += (_, e) =>
             {
-                // A finger does not hover. It gets the same from selecting.
+                // A finger cannot hover. Selecting a region shows the same things.
                 if (e.Pointer.Type != PointerType.Touch)
                 {
                     model.PointTo(item);
@@ -251,11 +251,11 @@ public sealed partial class RegionsView : EventPanelView
         var detail = Small(CompiledBinding.Create((RegionItem i) => i.Detail, item));
         detail.Bind(StandingLook.MarkProperty, CompiledBinding.Create((RegionItem i) => i.Mark, item));
         var second = new DockPanel { Children = { empire, value, detail } };
-        // Without it, the name has the box for itself.
+        // Without the second line, the name has the whole box to itself.
         second.Bind(IsVisibleProperty, CompiledBinding.Create((RegionItem i) => i.Detail, item, converter: Avalonia.Data.Converters.ObjectConverters.IsNotNull));
         var texts = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { name, second } };
 
-        // It compares the counts of all regions. The number is above it.
+        // It compares the counts of all regions. The number itself is above it.
         var bar = new Border { Height = BarHeight, HorizontalAlignment = HorizontalAlignment.Left };
         bar.Bind(Border.BackgroundProperty, CompiledBinding.Create((RegionItem i) => i.Edge, item, converter: Converters.Brush));
         bar.Bind(WidthProperty, CompiledBinding.Create((RegionItem i) => i.Share, item, converter: BarLength));
@@ -276,7 +276,7 @@ public sealed partial class RegionsView : EventPanelView
         return block;
     }
 
-    /// <summary>Shows everything at once, but never with names too small for the chosen text size. Then it scrolls. The player can choose another size.</summary>
+    /// <summary>Shows everything at once, unless that would make names too small for the chosen text size. In that case the map scrolls. The player can choose another size.</summary>
     private void Fit()
     {
         double wide = Scroller.Bounds.Width - Picture.Margin.Left - Picture.Margin.Right, high = Scroller.Bounds.Height - Picture.Margin.Top - Picture.Margin.Bottom;
@@ -291,7 +291,7 @@ public sealed partial class RegionsView : EventPanelView
         (Picture.Width, Picture.Height) = (RegionsLayout.Width * _scale, RegionsLayout.Height * _scale);
         if (!_hasStarted && _model is { } model)
         {
-            // The corner of a map that is larger than the panel says little.
+            // If the map is larger than the panel, its corner is not a useful place to start.
             _hasStarted = true;
             Dispatcher.UIThread.Post(() => Center(model.Selected ?? model.Items.FirstOrDefault(item => item.IsCurrent)), DispatcherPriority.Loaded);
         }
@@ -300,7 +300,7 @@ public sealed partial class RegionsView : EventPanelView
         PlacePreview();
     }
 
-    /// <summary>Changes the size, and keeps what is at a point of the map there.</summary>
+    /// <summary>Changes the zoom level while keeping the given point of the map in place.</summary>
     /// <param name="at">In <see cref="Scroller"/>.</param>
     private void Zoom(double scale, Point at)
     {
@@ -323,7 +323,7 @@ public sealed partial class RegionsView : EventPanelView
 
     private void OnWheel(object? sender, PointerWheelEventArgs e)
     {
-        // With Shift, and sideways, it scrolls as everywhere else.
+        // With Shift, or when the wheel moves sideways, it scrolls as it does everywhere else.
         if (e.KeyModifiers == KeyModifiers.Shift || e.Delta.Y == 0)
         {
             return;
@@ -344,7 +344,7 @@ public sealed partial class RegionsView : EventPanelView
         e.Handled = true;
     }
 
-    // Fingers scroll by themselves. A mouse has to be told.
+    // Touch scrolling is built in. Dragging with a mouse has to be handled here.
     private void OnGroundPressed(object? sender, PointerPressedEventArgs e)
     {
         if (e.Pointer.Type != PointerType.Touch && (e.Properties.IsLeftButtonPressed || e.Properties.IsMiddleButtonPressed))
@@ -373,7 +373,7 @@ public sealed partial class RegionsView : EventPanelView
 
     private void OnBoxPressed(object? sender, PointerPressedEventArgs e)
     {
-        // The first click selected it, or opened it already.
+        // The first click has already selected or opened it.
         if (e.ClickCount == 2 && e.Properties.IsLeftButtonPressed && _model is { ClickOpens: false } model && ItemAt(e.Source) is { } item && item == model.Selected)
         {
             model.Open(item);
@@ -412,7 +412,7 @@ public sealed partial class RegionsView : EventPanelView
         Boxes.Children.FirstOrDefault(box => box.Tag == item)?.Focus();
     }
 
-    /// <summary>Scrolls until a region is in the middle, or as near to it as the picture reaches. Null for the middle of the map.</summary>
+    /// <summary>Scrolls until a region is in the middle, or as close to it as possible. Null for the middle of the map.</summary>
     private void Center(RegionItem? item)
     {
         Scroller.UpdateLayout();
@@ -425,7 +425,7 @@ public sealed partial class RegionsView : EventPanelView
         PlaceCard();
     }
 
-    /// <summary>The inspector takes room from the map. What it is about should not be what goes.</summary>
+    /// <summary>The inspector takes space from the map. The region it describes should not be pushed out of view.</summary>
     private void KeepInView()
     {
         UpdateLayout();
@@ -448,7 +448,7 @@ public sealed partial class RegionsView : EventPanelView
         PlacePreview();
     }
 
-    /// <summary>Beside the region where there is room, and never on top of it unless there is none anywhere.</summary>
+    /// <summary>Places the preview beside the region where there is room, and only covers the region if there is no room anywhere.</summary>
     private void PlacePreview()
     {
         if (_model?.Preview is not { } preview || PlaceOf(preview.Region) is not { } box)
@@ -467,7 +467,7 @@ public sealed partial class RegionsView : EventPanelView
         static double Within(double at, double size, double room) => Math.Max(0, Math.Min(at, room - size));
     }
 
-    /// <summary>Into the corner that is farthest from the selected region.</summary>
+    /// <summary>Places the card in the corner farthest from the selected region.</summary>
     private void PlaceCard()
     {
         if (_model?.Card is { } card && PlaceOf(card.Region) is { } box)
@@ -477,7 +477,7 @@ public sealed partial class RegionsView : EventPanelView
         }
     }
 
-    /// <summary>Puts the inspector beside the map, or below it where that is too narrow.</summary>
+    /// <summary>Places the inspector beside the map, or below it if the panel is too narrow.</summary>
     private void Arrange(bool again)
     {
         if (_model is not { } model || Bounds.Width <= 0)
@@ -509,7 +509,7 @@ public sealed partial class RegionsView : EventPanelView
 
         (Body.ColumnDefinitions, Body.RowDefinitions) = (columns, rows);
 
-        // A grid only looks again where its children are when one of them moves, so they go back while the inspector is closed.
+        // A grid only updates the positions of its children when one of them moves, so they are moved back while the inspector is closed.
         foreach (var (side, index) in new (Control, int)[] { (Splitter, 1), (InspectorSide, 2) })
         {
             Grid.SetColumn(side, shows && beside ? index : 0);

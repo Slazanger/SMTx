@@ -42,7 +42,7 @@ public sealed class SsoTests : IDisposable
         Assert.Equal("grant_type=refresh_token&refresh_token=refresh-1&client_id=example-client", _web.Requests.Single(request => request.Method == "POST").Body);
         Assert.DoesNotContain("refresh-2", tokens.ToString(), StringComparison.Ordinal);
 
-        _eve.Answer(_eve.Token(scopes: "\"esi-location.read_location.v1\"", issuer: "login.eveonline.com")); // one alone is no list
+        _eve.Answer(_eve.Token(scopes: "\"esi-location.read_location.v1\"", issuer: "login.eveonline.com")); // a single scope is not a list
         Assert.Equal([Scopes.Location], (await Refresh()).Scopes);
     }
 
@@ -154,7 +154,7 @@ public sealed class SsoTests : IDisposable
         {
             page = uri;
             var asked = Query(uri);
-            shown = VisitAsync($"/callback/?code=the-code&state={asked["state"]}"); // the listener answers only once somebody waits for it
+            shown = VisitAsync($"/callback/?code=the-code&state={asked["state"]}"); // the listener only answers once somebody is waiting for it
             return Task.CompletedTask;
         }, Pages, TestContext.Current.CancellationToken);
         var tokens = await signIn.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
@@ -190,7 +190,7 @@ public sealed class SsoTests : IDisposable
         Assert.Contains("code=the-code", _web.Requests.Single(request => request.Method == "POST").Body, StringComparison.Ordinal);
         Assert.Equal("Example Pilot", tokens.Name);
 
-        // Once more, when nobody waits: nothing happens.
+        // Again, with nobody waiting: nothing happens.
         callback.Arrive(new($"eveauth-smtx://callback/?code=the-code&state={Query(page!)["state"]}"));
     }
 
@@ -222,7 +222,7 @@ public sealed class SsoTests : IDisposable
 
     private static Dictionary<string, string> Query(Uri page) => page.Query.TrimStart('?').Split('&').Select(pair => pair.Split('=')).ToDictionary(pair => pair[0], pair => Uri.UnescapeDataString(pair[1]));
 
-    /// <summary>Like a browser on this computer.</summary>
+    /// <summary>Acts like a browser on this computer.</summary>
     private static async Task<string> VisitAsync(string path)
     {
         using var client = new TcpClient();

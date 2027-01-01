@@ -12,7 +12,7 @@ using SMTx.Core.Sources;
 
 namespace SMTx.App.Travel;
 
-/// <summary>One jump bridge, both ends together.</summary>
+/// <summary>One jump bridge, including both ends.</summary>
 public sealed partial class BridgeItem(JumpBridge bridge, string name, string note, RouteService routes, Action show)
 {
     public string Name => name;
@@ -38,7 +38,7 @@ public sealed partial class BridgeItem(JumpBridge bridge, string name, string no
     private void Remove() => routes.Forget(bridge);
 }
 
-/// <summary>Everything between systems that is not a stargate: the jump bridges of the player's alliance, and the wormholes of Thera and Turnur.</summary>
+/// <summary>All connections other than stargates: the jump bridges of the player's alliance, and the wormholes of Thera and Turnur.</summary>
 public sealed partial class ConnectionsViewModel : PanelViewModel
 {
     public const string PanelId = "connections";
@@ -78,15 +78,15 @@ public sealed partial class ConnectionsViewModel : PanelViewModel
 
     public bool HasBridges => Bridges.Count > 0;
 
-    /// <summary>How many there are, how many lack an ID, and how many are not to be used.</summary>
+    /// <summary>How many there are, how many lack an ID, and how many are turned off.</summary>
     public string BridgeSummary => Strings.Format(Strings.BridgeSummary, _routes.Bridges.Length, _routes.Bridges.Count(bridge => !bridge.IsComplete), _routes.Bridges.Count(bridge => bridge.IsOff));
 
-    /// <summary>What the player pasted.</summary>
+    /// <summary>The text that the player pasted.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ImportCommand))]
     public partial string Pasted { get; set; } = "";
 
-    /// <summary>What came of the last list that was read.</summary>
+    /// <summary>The result of reading the last list.</summary>
     [ObservableProperty]
     public partial string? ImportNews { get; private set; }
 
@@ -110,7 +110,7 @@ public sealed partial class ConnectionsViewModel : PanelViewModel
         }
     }
 
-    /// <summary>Whose ship this is. Null while it is everybody's.</summary>
+    /// <summary>The character whose ship this is. Null while the ship is shared by all characters.</summary>
     public string? SizeNote => _routes.HasOwnWay ? Strings.Format(Strings.OwnWayOnly, _routes.Traveller) : null;
 
     public IReadOnlyList<Row> Holes { get; private set; } = [];
@@ -150,7 +150,7 @@ public sealed partial class ConnectionsViewModel : PanelViewModel
 
     private void OnTicked()
     {
-        // The time that is left of a wormhole is shown in minutes.
+        // The time left on a wormhole is shown in minutes.
         if (IsShown && _live.Now.Minute != _minute)
         {
             Refresh();

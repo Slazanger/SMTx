@@ -9,13 +9,13 @@ using SkiaSharp;
 
 namespace SMTx.App.Events;
 
-/// <summary>The icons that ships and structures have in the game's overview.</summary>
+/// <summary>The icons of ships and structures in the game's overview.</summary>
 public static class OverviewIcons
 {
-    /// <summary>The name of the icon to show in place of the one for the kind of event. See <see cref="Core.Ships.Ship.Icon"/>.</summary>
+    /// <summary>The name of the icon to show instead of the one for the kind of event. See <see cref="Core.Ships.Ship.Icon"/>.</summary>
     public static readonly AttachedProperty<string?> NameProperty = AvaloniaProperty.RegisterAttached<PathIcon, string?>("Name", typeof(OverviewIcons));
 
-    /// <summary>What <see cref="NameProperty"/> looks like in the theme in use. The style in Theme/Controls.axaml draws it.</summary>
+    /// <summary>The picture for <see cref="NameProperty"/> in the current theme. The style in Theme/Controls.axaml draws it.</summary>
     public static readonly AttachedProperty<IImage?> PictureProperty = AvaloniaProperty.RegisterAttached<PathIcon, IImage?>("Picture", typeof(OverviewIcons));
 
     private static readonly ConcurrentDictionary<(string Name, bool IsLight), Bitmap?> Pictures = new();
@@ -50,7 +50,7 @@ public static class OverviewIcons
         icon.Classes.Set("overview", picture is not null);
     }
 
-    /// <summary>EVE's icons are white with a black shadow, for its dark windows. On a light theme they are the other way round.</summary>
+    /// <summary>EVE's icons are white with a black shadow, for its dark windows. In a light theme, the colours are reversed.</summary>
     private static Bitmap? Load(string name, bool isLight)
     {
         var address = new Uri($"avares://SMTx.App/Assets/Overview/{name}.png");

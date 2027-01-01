@@ -14,8 +14,8 @@ using SMTx.Core.Scans;
 
 namespace SMTx.App.Sharing;
 
-/// <summary>One thing that a file or SMT has, which the player can leave out.</summary>
-/// <param name="take">Takes it over.</param>
+/// <summary>One item from a file or from SMT, which the player can choose not to import.</summary>
+/// <param name="take">Imports it.</param>
 public sealed partial class ImportPart(string name, string detail, Action take) : ObservableObject
 {
     public string Name => name;
@@ -28,12 +28,12 @@ public sealed partial class ImportPart(string name, string detail, Action take) 
     public void Take() => take();
 }
 
-/// <summary>Gives a setup to others, and takes one over from them or from SMT. Nothing changes before the player has seen what there is.</summary>
+/// <summary>Shares a setup with others, and imports one from them or from SMT. Nothing changes until the player has seen what there is.</summary>
 public sealed partial class SharingViewModel : PanelViewModel
 {
     public const string PanelId = "sharing";
 
-    // The game itself forgets a signature after some days.
+    // The game itself removes signatures after a few days.
     private static readonly TimeSpan OldestSignature = TimeSpan.FromDays(5);
 
     private readonly MapWorkspace _maps;
@@ -63,15 +63,15 @@ public sealed partial class SharingViewModel : PanelViewModel
     [ObservableProperty]
     public partial bool Channels { get; set; } = true;
 
-    /// <summary>Off at first: they can say where the player lives.</summary>
+    /// <summary>Off at first: they can reveal where the player lives.</summary>
     [ObservableProperty]
     public partial bool Bookmarks { get; set; }
 
-    /// <summary>What happened last.</summary>
+    /// <summary>The result of the last action.</summary>
     [ObservableProperty]
     public partial string? News { get; private set; }
 
-    /// <summary>What was found. Empty until the player opened something.</summary>
+    /// <summary>What was found. Empty until the player opens something.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasParts))]
     public partial ImmutableArray<ImportPart> Parts { get; private set; } = [];
@@ -147,7 +147,7 @@ public sealed partial class SharingViewModel : PanelViewModel
         }
         catch (OperationCanceledException)
         {
-            // The panel is gone.
+            // The panel has been closed.
         }
     }
 
@@ -240,7 +240,7 @@ public sealed partial class SharingViewModel : PanelViewModel
         {
             yield return new ImportPart(Strings.PanelSignatures, Strings.Format(Strings.SharingCount, signatures.Sum(system => system.Lines.Count)), () => _scans.Signatures.Put(signatures.Select(system =>
             {
-                // What the player pasted here is newer.
+                // Anything the player pasted here is newer.
                 var here = _scans.Signatures.Of(system.Key);
                 var all = here.Signatures.Concat(system.Lines).DistinctBy(signature => signature.Id).OrderBy(signature => signature.Id, StringComparer.Ordinal).ToImmutableArray();
                 return KeyValuePair.Create(system.Key, new SystemSignatures(here.Signatures.IsEmpty ? system.Lines.Min(signature => signature.Seen) : here.Pasted, all));

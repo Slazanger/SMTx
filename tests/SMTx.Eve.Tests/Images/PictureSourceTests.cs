@@ -31,7 +31,7 @@ public sealed class PictureSourceTests
         Assert.All(alliances, alliance => Assert.NotNull(pictures.FindLogo(alliance)));
     }
 
-    /// <summary>Answers nothing until it is open.</summary>
+    /// <summary>Does not answer until it is opened.</summary>
     private sealed class SlowServer : HttpMessageHandler
     {
         public TaskCompletionSource Open { get; } = new();

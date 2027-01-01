@@ -21,7 +21,7 @@ public sealed class GameLogTests
     [Theory]
     [InlineData("hint", Joining, GameLogCategory.System)]
     [InlineData("question", Quitting, GameLogCategory.System)]
-    [InlineData("warning", Price, GameLogCategory.Market)] // the kind that EVE gives it
+    [InlineData("warning", Price, GameLogCategory.Market)] // the category that EVE gives it
     [InlineData("combat", "57 from Example Hostile - Hits", GameLogCategory.Combat)]
     [InlineData("None", "Jumping from Jita to Perimeter", GameLogCategory.Navigation)]
     [InlineData("None", "Undocking from Jita IV to Jita solar system.", GameLogCategory.Navigation)]
@@ -58,14 +58,14 @@ public sealed class GameLogTests
         var group = Assert.IsType<GameLogGroup>(feed.Rows[2]);
         Assert.Equal([3, 1], group.Items.Select(item => item.Id));
 
-        // Ten seconds after the last one, not after the first. It goes to the top with what is open in it.
+        // The ten seconds count from the last message, not the first. The group moves to the top and stays expanded.
         feed.Toggle(group);
         Add(feed, 6, Joining, 19);
         Assert.Equal([group, group.Items[0], group.Items[1], first], feed.Rows.Take(4));
         Add(feed, 7, Joining, 30);
         Assert.Equal(7, Assert.IsType<GameLogItem>(feed.Rows[0]).Id);
 
-        // The oldest leave one by one, until there is only one.
+        // The oldest are removed one by one until only one is left.
         feed.Remove(first);
         feed.Remove(group.Items[^1]);
         Assert.Equal([7, 6, 5, 4, 2], feed.Rows.Select(row => row.Newest.Id));
@@ -109,7 +109,7 @@ public sealed class GameLogTests
             Assert.Equal(feed.Rows.Where(row => !row.IsPart).Select(row => row.Newest.Id).OrderDescending(), feed.Rows.Where(row => !row.IsPart).Select(row => row.Newest.Id));
         }
 
-        // A filter that goes and comes back leaves what was open open.
+        // Applying a filter and removing it again keeps expanded groups expanded.
         var before = feed.Rows.Select(row => (row.Newest.Id, row.IsGroup)).ToList();
         feed.Reset(all.Where(item => item.Character == "A").ToList(), new());
         feed.Reset(all, new());
@@ -153,7 +153,7 @@ public sealed class GameLogTests
         Assert.Equal([Joining], log.Items.Select(item => item.Text));
         log.ClearFiltersCommand.Execute(null);
 
-        // What comes in later has to pass too.
+        // The filter also applies to lines that arrive later.
         log.SelectedRow = log.Rows.Single(row => row.Newest.Text == Price);
         log.HideSimilarCommand.Execute(null);
         Assert.Null(log.SelectedRow);
@@ -210,7 +210,7 @@ public sealed class GameLogTests
         var kept = log.Items[0];
         Burst(session, 100);
         Assert.Equal(200, log.Items.Count);
-        Assert.Same(kept, log.Items[100]); // nothing is made again
+        Assert.Same(kept, log.Items[100]); // nothing is recreated
         Assert.Equal(session.Live.GameLines.Reverse(), log.Items.Select(item => item.Line));
         Burst(session, 300);
         Assert.Equal(session.Live.GameLines.Reverse(), log.Items.Select(item => item.Line));
@@ -242,7 +242,7 @@ public sealed class GameLogTests
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(("Three", 0), (Top().Text, log.NewCount));
 
-        // Without following, the list stays even at its top.
+        // With following turned off, the list does not move, even when it is at the top.
         log.Follow = false;
         Dispatcher.UIThread.RunJobs();
         Happen("Four");
@@ -398,7 +398,7 @@ public sealed class GameLogTests
                 var scroll = list.FindDescendantOfType<ScrollViewer>()!;
                 Assert.True(scroll.Extent.Width <= scroll.Viewport.Width, $"scrolls sideways at {width}");
                 foreach (var control in window.GetVisualDescendants().OfType<Control>().Where(control => control.IsEffectivelyVisible && control is Button or ComboBox or TextBox or TextBlock || control.Classes.Contains("badge"))
-                    .Where(control => control is TextBox || control.FindAncestorOfType<TextBox>() is null)) // it cuts off its own text
+                    .Where(control => control is TextBox || control.FindAncestorOfType<TextBox>() is null)) // a text box clips its own text
                 {
                     double right = control.TranslatePoint(new(control.Bounds.Width, 0), window)!.Value.X;
                     Assert.True(right <= width + 1, $"{control} {(control as TextBlock)?.Text} {string.Join('.', control.Classes)} ends at {right} of {width}");

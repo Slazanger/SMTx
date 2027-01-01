@@ -8,9 +8,9 @@ using SMTx.App.World;
 
 namespace SMTx.App.Events;
 
-/// <summary>Shows events as rows in one of three ways, and knows which row is selected. Which events there are is up to the panel.</summary>
-/// <param name="actions">What can be done with the system of the selected row.</param>
-/// <param name="save">Remembers the mode that the player chose.</param>
+/// <summary>Shows events as rows in one of three ways, and keeps track of the selected row. The panel decides which events there are.</summary>
+/// <param name="actions">The actions available for the selected row's system.</param>
+/// <param name="save">Saves the mode chosen by the player.</param>
 public sealed partial class EventRows(LiveData live, MapWorkspace maps, Navigation navigation, SystemActions actions, EventMode mode, Action<EventMode>? save = null) : ObservableObject
 {
     private readonly Dictionary<int, EventGroup> _groups = [];
@@ -22,8 +22,8 @@ public sealed partial class EventRows(LiveData live, MapWorkspace maps, Navigati
     public SystemActions Actions { get; } = actions;
 
     /// <summary>
-    /// What the list shows: the events, or in the grouped mode the systems with the events of those that are open. Only what is different changes, so that the list
-    /// keeps its place and draws only new rows. It is another collection when everything moves.
+    /// The contents of the list: the events, or in grouped mode the systems with the events of those that are expanded. Only the differences are applied, so that the list
+    /// keeps its place and only draws new rows. Replaced with a new collection when everything moves.
     /// </summary>
     [ObservableProperty]
     public partial ObservableCollection<IEventRow> Rows { get; private set; } = [];
@@ -34,7 +34,7 @@ public sealed partial class EventRows(LiveData live, MapWorkspace maps, Navigati
         get => _selected;
         set
         {
-            // The list loses its selection for a moment when the row is replaced or moved.
+            // The list briefly loses its selection when the row is replaced or moved.
             if (!_changing && _selected != value)
             {
                 _selected = value;
@@ -62,7 +62,7 @@ public sealed partial class EventRows(LiveData live, MapWorkspace maps, Navigati
         }
     }
 
-    // For the three buttons. One that goes up says nothing: the one that goes down does.
+    // For the three buttons. A button being released is ignored: only the one being pressed counts.
     public bool IsCompact
     {
         get => Mode == EventMode.Compact;
@@ -81,16 +81,16 @@ public sealed partial class EventRows(LiveData live, MapWorkspace maps, Navigati
         set => Mode = value ? EventMode.Grouped : Mode;
     }
 
-    /// <param name="items">In their order.</param>
-    /// <param name="nearestFirst">Groups are in the order of their distance, and not of their newest event.</param>
-    /// <param name="anew">The order is another, so that there is no place to keep.</param>
+    /// <param name="items">In display order.</param>
+    /// <param name="nearestFirst">Sorts groups by distance instead of by their newest event.</param>
+    /// <param name="anew">The order has changed, so there is no scroll position to keep.</param>
     public void Show(IReadOnlyList<EventItem> items, bool nearestFirst = false, bool anew = false)
     {
         (_items, _nearestFirst) = (items, nearestFirst);
         MakeRows(anew);
     }
 
-    /// <summary>Selects the system of the selected row on the map, also if another one was selected there since.</summary>
+    /// <summary>Selects the selected row's system on the map, even if another one has been selected there since.</summary>
     public void SelectOnMap()
     {
         if (_selected?.System is { } system)
@@ -127,12 +127,12 @@ public sealed partial class EventRows(LiveData live, MapWorkspace maps, Navigati
             _changing = false;
         }
 
-        // A report that somebody added to is another row, but still the one the player selected.
+        // A report that somebody has added to is a new row, but it is still the one the player selected.
         _selected = selected is EventItem item ? wanted.FirstOrDefault(row => row is EventItem other && other.Id == item.Id) : selected is not null && wanted.Contains(selected) ? selected : null;
         OnPropertyChanged(nameof(SelectedRow));
     }
 
-    /// <summary>Changes a list into another with as few steps as it takes when most of it stays.</summary>
+    /// <summary>Changes one list into another in as few steps as possible when most of it stays the same.</summary>
     private static void Update(ObservableCollection<IEventRow> rows, List<IEventRow> wanted)
     {
         var keys = wanted.Select(KeyOf).ToHashSet();
@@ -179,7 +179,7 @@ public sealed partial class EventRows(LiveData live, MapWorkspace maps, Navigati
         var groups = new List<(EventGroup Group, int Jumps, DateTimeOffset Last, List<EventItem> Items)>();
         foreach (var events in _items.GroupBy(item => item.System))
         {
-            // One that comes back is open if it was before.
+            // A group that comes back is open if it was open before.
             int key = events.Key?.Value ?? 0;
             if (!_groups.TryGetValue(key, out var group))
             {

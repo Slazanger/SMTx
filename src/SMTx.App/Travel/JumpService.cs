@@ -6,7 +6,7 @@ using SMTx.Core.Routes;
 
 namespace SMTx.App.Travel;
 
-/// <summary>What the player's ship with a jump drive reaches, and the way it takes. It outlives the shell. Use it on the UI thread.</summary>
+/// <summary>The jump range of the player's ship, and its jump route. It outlives the shell. Use it on the UI thread.</summary>
 public sealed class JumpService : IDisposable
 {
     private readonly MapData _map;
@@ -30,16 +30,16 @@ public sealed class JumpService : IDisposable
 
     public event Action? Changed;
 
-    /// <summary>What is used now: the ship and the skill of the active character if they have their own, or else what everybody shares.</summary>
+    /// <summary>The settings in use: the active character's own ship and skill if they have them, or otherwise the shared ones.</summary>
     public JumpSettings Settings => Own is { } own ? Shared with { Ship = own.Ship, Skill = own.Skill, Fuel = own.Fuel } : Shared;
 
-    /// <summary>The active character, who jumps. Null for nobody.</summary>
+    /// <summary>The active character, who is making the jump. Null if there is none.</summary>
     public string? Pilot => _live.ActiveCharacter?.Name;
 
-    /// <summary>There are several characters, so it matters who jumps.</summary>
+    /// <summary>There are several characters, so it matters who is jumping.</summary>
     public bool HasSeveral => _live.Characters.Length > 1;
 
-    /// <summary>The active character has a ship and a skill of their own.</summary>
+    /// <summary>The active character has their own ship and skill.</summary>
     public bool HasOwn
     {
         get => Own is not null;
@@ -47,7 +47,7 @@ public sealed class JumpService : IDisposable
         {
             if (value != HasOwn && Pilot is { } pilot)
             {
-                // At first it is what was used so far.
+                // Start with the settings used so far.
                 var used = new OwnJumps(Settings.Ship, Settings.Skill, Settings.Fuel);
                 _settings.ChangeCharacter(pilot, s => s.WithOwnJumps(value, used));
             }
@@ -56,7 +56,7 @@ public sealed class JumpService : IDisposable
 
     private JumpSettings Shared => _settings.Current.Travel.Jumps;
 
-    /// <summary>The maps show what the ship reaches from where the active character is.</summary>
+    /// <summary>The maps show the ship's jump range from the active character's location.</summary>
     public bool ShowsRange => _settings.Current.Layers.Range;
 
     private OwnJumps? Own => Pilot is { } pilot ? _live.SettingsOf(pilot).Jumps : null;
@@ -65,39 +65,39 @@ public sealed class JumpService : IDisposable
 
     public JumpFuel Fuel => Settings.Fuel ?? new();
 
-    /// <summary>How many isotopes <see cref="Route"/> takes. Null for jump bridges.</summary>
+    /// <summary>How many isotopes <see cref="Route"/> needs. Null for jump bridges.</summary>
     public long? Isotopes => Fuel.For(Route, Settings.Ship);
 
-    /// <summary>Systems whose surroundings the player wants to see.</summary>
+    /// <summary>Systems that the player wants to see the jump range from.</summary>
     public ImmutableArray<SystemId> Origins { get; private set; } = [];
 
-    /// <summary>Those and the place of the active character, if that is shown.</summary>
+    /// <summary>The same systems plus the active character's location, if that is shown.</summary>
     public ImmutableArray<SystemId> AllOrigins { get; private set; } = [];
 
-    /// <summary>Everything in reach of any of <see cref="AllOrigins"/>, with the number of them that reach it.</summary>
+    /// <summary>Every system within range of any of <see cref="AllOrigins"/>, with the number of origins it can be reached from.</summary>
     public ImmutableArray<(SystemId System, int Count)> Reach { get; private set; } = [];
 
-    /// <summary>Where the ship is. Another one starts a new plan, which keeps the waypoints.</summary>
+    /// <summary>The ship's starting system. Changing it starts a new plan, which keeps the waypoints.</summary>
     public SystemId? Start { get; private set; }
 
-    /// <summary>Where it goes. Another one starts a new plan, which keeps the waypoints.</summary>
+    /// <summary>The destination. Changing it starts a new plan, which keeps the waypoints.</summary>
     public SystemId? End { get; private set; }
 
-    /// <summary>The ends and the stops that the player chose. Null until both ends are known.</summary>
+    /// <summary>The start and destination, and the systems chosen by the player in between. Null until both ends are known.</summary>
     public JumpPlan? Plan { get; private set; }
 
-    /// <summary>Where else the player wants to go before <see cref="End"/>, in order. They can be there before the ends are.</summary>
+    /// <summary>The waypoints before <see cref="End"/>, in order. They can be added before the start and destination are known.</summary>
     public ImmutableArray<SystemId> Waypoints => Plan is null ? _waiting : [.. Plan.Waypoints];
 
     public JumpRoute Route { get; private set; } = JumpRoute.None;
 
-    /// <summary>The step of <see cref="Route"/> that the player looks for another system for. Null for none.</summary>
+    /// <summary>The step of <see cref="Route"/> that the player is looking for an alternative to. Null for none.</summary>
     public int? Open { get; private set; }
 
-    /// <summary>What there is for that step, the shortest way first.</summary>
+    /// <summary>The alternatives for that step, shortest route first.</summary>
     public ImmutableArray<SystemId> Others { get; private set; } = [];
 
-    /// <summary>How tired the pilot is before the first jump.</summary>
+    /// <summary>The pilot's fatigue before the first jump.</summary>
     public TimeSpan Tired
     {
         get;
@@ -108,7 +108,7 @@ public sealed class JumpService : IDisposable
         }
     }
 
-    /// <summary>Changes the ship and the skill of whoever they belong to now.</summary>
+    /// <summary>Changes the ship and skill in use, whether they are the character's own or shared.</summary>
     public void Change(JumpSettings changed)
     {
         if (HasOwn)
@@ -124,7 +124,7 @@ public sealed class JumpService : IDisposable
         }
     }
 
-    /// <summary>Where the active character is, if that is known.</summary>
+    /// <summary>The active character's location, if known.</summary>
     public SystemId? Place => _place;
 
     public bool CanJumpInto(SystemId system) => _map.Find(system) is { } found && _planner.CanJumpInto(found);
@@ -145,7 +145,7 @@ public sealed class JumpService : IDisposable
         Changed?.Invoke();
     }
 
-    /// <summary>Starts in a system, which can be one that no ship can jump into.</summary>
+    /// <summary>Sets the starting system, which can be one that no ship can jump into.</summary>
     public void SetStart(SystemId? system)
     {
         if (system != Start)
@@ -154,7 +154,7 @@ public sealed class JumpService : IDisposable
         }
     }
 
-    /// <summary>Goes to a system, from where the active character is if nothing else was chosen.</summary>
+    /// <summary>Sets the destination. The route starts at the active character's location if no other start was chosen.</summary>
     public void SetEnd(SystemId? system)
     {
         if (system != End)
@@ -163,12 +163,12 @@ public sealed class JumpService : IDisposable
         }
     }
 
-    /// <summary>The way back, with the waypoints in the other order.</summary>
+    /// <summary>Reverses the route, including the order of the waypoints.</summary>
     public void Swap() => SetEnds(End, Start, [.. Waypoints.Reverse()]);
 
     public void Clear() => SetEnds(null, null, []);
 
-    /// <summary>Also goes to a system, after the other waypoints.</summary>
+    /// <summary>Adds a system after the other waypoints.</summary>
     public void AddWaypoint(SystemId system)
     {
         if (Plan is not null)
@@ -182,8 +182,8 @@ public sealed class JumpService : IDisposable
         }
     }
 
-    /// <param name="index">Which of <see cref="Waypoints"/>.</param>
-    /// <param name="by">-1 for one place earlier, 1 for one later.</param>
+    /// <param name="index">The position in <see cref="Waypoints"/>.</param>
+    /// <param name="by">-1 to move it one place earlier, 1 for one place later.</param>
     public void MoveWaypoint(int index, int by)
     {
         var moved = Waypoints.RemoveAt(index).Insert(index + by, Waypoints[index]);
@@ -211,19 +211,19 @@ public sealed class JumpService : IDisposable
         }
     }
 
-    /// <summary>Finds everything again except for what the player chose.</summary>
+    /// <summary>Plans everything again except for the player's own choices.</summary>
     public void Again()
     {
         Plan = Plan?.Loose();
         FindWay();
     }
 
-    /// <summary>Systems to stop in on the way instead of one that is there now, those with the shortest way first. None for a waypoint.</summary>
-    /// <param name="step">Its place in <see cref="Route"/>.</param>
+    /// <summary>Alternatives to a midpoint on the route, shortest route first. None for a waypoint.</summary>
+    /// <param name="step">Its position in <see cref="Route"/>.</param>
     public ImmutableArray<SystemId> Instead(int step) => step <= 0 || step >= Route.Steps.Length - 1 || IsWaypoint(step) ? []
         : [.. _planner.Between(Route.Steps[step - 1].System, Route.Steps[step + 1].System, Drive.Range, _routes.Avoided.Union(Route.Steps.Select(other => other.System))).Select(other => other.System)];
 
-    /// <summary>Shows the other systems for a step on the map, or for none.</summary>
+    /// <summary>Shows the alternatives for a step on the map. Null shows none.</summary>
     public void Look(int? step)
     {
         if (step != Open)
@@ -234,22 +234,22 @@ public sealed class JumpService : IDisposable
         }
     }
 
-    /// <summary>The player chose to stop here on the way, so the planner keeps it.</summary>
+    /// <summary>The player chose this midpoint, so the planner keeps it.</summary>
     public bool IsPicked(int step) => Plan?.PickAt(Route.Steps[step]) is { } pick && !Plan.Picks[pick].IsWaypoint;
 
-    /// <summary>The player wants to go here.</summary>
+    /// <summary>The player added this system as a waypoint.</summary>
     public bool IsWaypoint(int step) => Plan?.PickAt(Route.Steps[step]) is { } pick && Plan.Picks[pick].IsWaypoint;
 
-    /// <summary>Stops in another system than the one that is there now, and plans the way from there on again.</summary>
+    /// <summary>Replaces a step with another system, and plans the route again from there.</summary>
     public void Use(SystemId system, int step) => Change(plan => plan.Use(Route, step, system));
 
-    /// <summary>Leaves the system of a step to the planner again.</summary>
+    /// <summary>Lets the planner choose the system for a step again.</summary>
     public void Release(int step) => Change(plan => plan.PickAt(Route.Steps[step]) is { } pick ? plan.Without(pick) : plan);
 
-    /// <summary>Leaves all of them to the planner again, except for the waypoints.</summary>
+    /// <summary>Lets the planner choose all systems again, except for the waypoints.</summary>
     public void ReleaseAll() => Change(plan => plan.OnlyWaypoints());
 
-    /// <summary>Goes through a system: instead of the one the player looks for another for if it can take its place, or else as a waypoint where that is the shortest detour.</summary>
+    /// <summary>Routes through a system: in place of the step the player is looking for an alternative to, if it fits there, or otherwise as a waypoint where the detour is shortest.</summary>
     public void Through(SystemId system)
     {
         if (Open is { } step && Others.Contains(system))
@@ -276,7 +276,7 @@ public sealed class JumpService : IDisposable
         FindWay();
     }
 
-    // Every step can have another number afterwards, so nobody looks at one any more.
+    // Every step may have a different number afterwards, so the open step is closed.
     private void ChangeWaypoints(Func<JumpPlan, JumpPlan> change)
     {
         Change(plan =>
@@ -340,7 +340,7 @@ public sealed class JumpService : IDisposable
         }
     }
 
-    /// <summary>Works everything out again if somebody else jumps now, or with something else.</summary>
+    /// <summary>Works everything out again if the character or the ship has changed.</summary>
     private bool Renew()
     {
         var now = (Pilot, HasSeveral, Settings, ShowsRange);
@@ -349,7 +349,7 @@ public sealed class JumpService : IDisposable
             return false;
         }
 
-        // Fuel changes no way.
+        // Fuel does not affect the route.
         bool isOther = now.Settings with { Fuel = null } != _used.Settings with { Fuel = null };
         _used = now;
         FindReach();
@@ -360,7 +360,7 @@ public sealed class JumpService : IDisposable
         }
         else
         {
-            Changed?.Invoke(); // only the name, the fuel or what is shown
+            Changed?.Invoke(); // only the name, the fuel or what is shown has changed
         }
 
         return true;

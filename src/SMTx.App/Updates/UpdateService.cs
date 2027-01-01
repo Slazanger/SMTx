@@ -5,26 +5,26 @@ namespace SMTx.App.Updates;
 
 public enum UpdateState
 {
-    /// <summary>Not looked yet.</summary>
+    /// <summary>Not checked yet.</summary>
     Unknown,
     Checking,
 
-    /// <summary>There is nothing newer.</summary>
+    /// <summary>There is no newer version.</summary>
     Newest,
 
-    /// <summary>There is something newer.</summary>
+    /// <summary>There is a newer version.</summary>
     Available,
     Downloading,
 
-    /// <summary>It is here and can be installed.</summary>
+    /// <summary>The update has been downloaded and can be installed.</summary>
     Ready,
 
-    /// <summary>It will be installed when the app ends.</summary>
+    /// <summary>The update will be installed when the app ends.</summary>
     Waiting,
     Failed,
 }
 
-/// <summary>Looks for new versions at the start and once a day, and does the rest only when the player says so. Use it on the UI thread.</summary>
+/// <summary>Checks for new versions at the start and once a day. Everything else only happens when the player asks for it. Use it on the UI thread.</summary>
 public sealed class UpdateService : IDisposable
 {
     internal static readonly TimeSpan Interval = TimeSpan.FromDays(1);
@@ -39,7 +39,7 @@ public sealed class UpdateService : IDisposable
     private bool _installAtEnd, _restart, _isDisposed;
 
     /// <param name="updater">Null if this copy cannot update itself.</param>
-    /// <param name="version">Of the running app.</param>
+    /// <param name="version">The version of the running app.</param>
     public UpdateService(IUpdater? updater, string version, SettingsService settings, TimeProvider time, Action<Action> onUiThread)
     {
         (_updater, Version, _settings, _onUiThread) = (updater, version, settings, onUiThread);
@@ -48,7 +48,7 @@ public sealed class UpdateService : IDisposable
 
     public event Action? Changed;
 
-    /// <summary>The app should end now, because the player wants the new version at once.</summary>
+    /// <summary>The app should quit now, because the player wants the new version immediately.</summary>
     public event Action? QuitRequested;
 
     public string Version { get; }
@@ -57,7 +57,7 @@ public sealed class UpdateService : IDisposable
 
     public UpdateState State { get; private set; }
 
-    /// <summary>From 0 to 100, while it arrives.</summary>
+    /// <summary>The download progress, from 0 to 100.</summary>
     public int Progress { get; private set; }
 
     /// <summary>What went wrong, if anything did.</summary>
@@ -66,7 +66,7 @@ public sealed class UpdateService : IDisposable
     /// <summary>The newer version, if there is one.</summary>
     public string? NewVersion => _update?.Version;
 
-    /// <summary>The player should hear of the new version now.</summary>
+    /// <summary>The player should be told about the new version now.</summary>
     public bool IsOffered { get; private set; }
 
     public bool ChecksByItself
@@ -84,14 +84,14 @@ public sealed class UpdateService : IDisposable
 
     public bool TestVersions
     {
-        // A version for testing has a "-" in its number, such as 1.0.0-beta.1.
+        // A test version has a "-" in its number, such as 1.0.0-beta.1.
         get => Choices.TestVersions ?? Version.Contains('-', StringComparison.Ordinal);
         set => _settings.Change(s => s with { Updates = Choices with { TestVersions = value } });
     }
 
     private UpdateSettings Choices => _settings.Current.Updates;
 
-    /// <summary>Starts to look now and then.</summary>
+    /// <summary>Starts checking regularly.</summary>
     public void Start()
     {
         if (CanUpdate && !_isDisposed)
@@ -101,7 +101,7 @@ public sealed class UpdateService : IDisposable
         }
     }
 
-    /// <summary>Looks because the player asked. Offers a version that was skipped, too.</summary>
+    /// <summary>Checks because the player asked. Also offers a version that was skipped.</summary>
     public Task CheckAsync() => CheckAsync(isAsked: true);
 
     public async Task DownloadAsync()
@@ -135,7 +135,7 @@ public sealed class UpdateService : IDisposable
 
     public void CancelDownload() => _download?.Cancel();
 
-    /// <param name="now">End the app now and start the new version. Otherwise it is installed whenever the player quits.</param>
+    /// <param name="now">Quit the app now and start the new version. Otherwise it is installed when the player next quits.</param>
     public void Install(bool now)
     {
         if (_updater is null || _update is null || State != UpdateState.Ready)
@@ -151,21 +151,22 @@ public sealed class UpdateService : IDisposable
         }
     }
 
-    /// <summary>Says no more about it until the next start.</summary>
+    /// <summary>Does not mention the update again until the next start.</summary>
     public void Later()
     {
         IsOffered = false;
         Changed?.Invoke();
     }
 
-    /// <summary>Says no more about this version, ever.</summary>
+    /// <summary>Never mentions this version again.</summary>
     public void Skip()
     {
         _settings.Change(s => s with { Updates = Choices with { Skipped = NewVersion } });
         Later();
     }
 
-    /// <summary>Starts the installation, if the player wanted one. Call it when everything else has ended: the installer may not wait for this app, and ends it if it still runs.</summary>
+    /// <summary>Starts the installation, if the player wanted one. Call it when everything else has ended:
+    /// the installer may not wait for this app, and ends it if it is still running.</summary>
     public void Dispose()
     {
         if (_isDisposed)
@@ -185,7 +186,7 @@ public sealed class UpdateService : IDisposable
             }
             catch (UpdateException error)
             {
-                Trace.TraceWarning($"The update was not installed: {error.Message}"); // it is offered again at the next start
+                Trace.TraceWarning($"The update was not installed: {error.Message}"); // it will be offered again at the next start
             }
         }
     }
@@ -200,7 +201,7 @@ public sealed class UpdateService : IDisposable
 
     private async Task CheckAsync(bool isAsked)
     {
-        // Not in the middle of something, and not when an update is here already.
+        // Not while something is in progress, and not when an update has already been downloaded.
         if (_updater is null || State is UpdateState.Checking or UpdateState.Downloading or UpdateState.Ready or UpdateState.Waiting)
         {
             return;
@@ -212,7 +213,7 @@ public sealed class UpdateService : IDisposable
             var before = _update;
             _update = await _updater.CheckAsync(TestVersions, _closing.Token);
 
-            // Once a day it finds the same one again. That is no news to somebody who said "Later".
+            // The daily check finds the same version again. That is not news to somebody who chose "Later".
             bool isNews = isAsked || _update != before;
             IsOffered = _update is not null && (isNews ? isAsked || _update.Version != Choices.Skipped : IsOffered);
             Go(_update is null ? UpdateState.Newest : UpdateState.Available);

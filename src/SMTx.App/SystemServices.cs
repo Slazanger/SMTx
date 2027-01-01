@@ -73,7 +73,7 @@ public sealed class SystemServices : ISystemServices
             byte[] part = new byte[81920];
             for (int read; (read = await stream.ReadAsync(part)) > 0;)
             {
-                // Not every file says beforehand how big it is.
+                // Not every file reports its size in advance.
                 kept.Write(part, 0, read);
                 if (kept.Length > most)
                 {

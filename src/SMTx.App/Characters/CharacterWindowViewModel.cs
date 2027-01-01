@@ -9,13 +9,13 @@ using SMTx.App.Travel;
 
 namespace SMTx.App.Characters;
 
-/// <summary>The page with all characters below each other.</summary>
+/// <summary>The page that lists all characters one below the other.</summary>
 public sealed class EveryoneViewModel(CharacterWindowViewModel window) : ObservableObject
 {
     public CharacterWindowViewModel Window => window;
 }
 
-/// <summary>Some of the characters, below a heading.</summary>
+/// <summary>A group of characters under a heading.</summary>
 public sealed class CharacterGroup(string name, Func<ObservableObject> selected, Action<CharacterItem> select) : ObservableObject
 {
     public string Name => name;
@@ -26,13 +26,13 @@ public sealed class CharacterGroup(string name, Func<ObservableObject> selected,
 
     public bool HasItems => Count > 0;
 
-    /// <summary>Null while the page on show is not of somebody in here.</summary>
+    /// <summary>Null while the page shown does not belong to a character in this group.</summary>
     public CharacterItem? Selected
     {
         get => selected() is CharacterItem item && Items.Contains(item) ? item : null;
         set
         {
-            // A list box sets null while its items change. That is not a choice.
+            // A list box sets null while its items change. That is not a choice by the player.
             if (value is not null)
             {
                 select(value);
@@ -46,17 +46,18 @@ public sealed class CharacterGroup(string name, Func<ObservableObject> selected,
         {
             Items = items;
             OnPropertyChanged(string.Empty);
-            LookAtSelection(); // the list box forgot it with its old items
+            LookAtSelection(); // the list box lost its selection along with its old items
         }
     }
 
     internal void LookAtSelection() => OnPropertyChanged(nameof(Selected));
 }
 
-/// <summary>Everything about the characters: a page for each, with what is known and what the player chose for them, one with all of them, and one for signing in.</summary>
+/// <summary>Everything about the characters: a page for each, with what is known and the player's settings for them, one page for all of them, and one for
+/// signing in.</summary>
 public sealed partial class CharacterWindowViewModel : ObservableObject, ISideWindow, IDisposable
 {
-    /// <summary>Asks for the page where characters sign in, or for the one with everybody. No character has these names.</summary>
+    /// <summary>Requests the sign-in page, or the page with all characters. No character can have these names.</summary>
     public const string SignInPage = "", EveryonePage = "*";
 
     private readonly CharacterList _list;
@@ -99,15 +100,15 @@ public sealed partial class CharacterWindowViewModel : ObservableObject, ISideWi
 
     public EveryoneViewModel Everyone { get; }
 
-    /// <summary>Everybody who has a page, whatever the search and the filter leave out.</summary>
+    /// <summary>Every character with a page, regardless of the search and the filter.</summary>
     public ImmutableArray<CharacterItem> Characters { get; private set; } = [];
 
-    // What the list shows. The names of the groups say what is in them.
+    // The contents of the list. The group names say what is in them.
     public CharacterGroup SignedIn { get; }
 
     public CharacterGroup Others { get; }
 
-    /// <summary>A part of a name, or of the system where somebody is.</summary>
+    /// <summary>Part of a character's name, or of the name of the system they are in.</summary>
     public string Search
     {
         get;
@@ -142,7 +143,7 @@ public sealed partial class CharacterWindowViewModel : ObservableObject, ISideWi
         get;
         set
         {
-            // A list box sets null while its items change. That is not a choice.
+            // A list box sets null while its items change. That is not a choice by the player.
             if (value is not null && value != field)
             {
                 field = value;
@@ -151,7 +152,7 @@ public sealed partial class CharacterWindowViewModel : ObservableObject, ISideWi
         }
     }
 
-    /// <summary>The character on show. Null for the other pages.</summary>
+    /// <summary>The character shown. Null for the other pages.</summary>
     public CharacterItem? SelectedCharacter
     {
         get => Selected as CharacterItem;
@@ -162,12 +163,13 @@ public sealed partial class CharacterWindowViewModel : ObservableObject, ISideWi
 
     public bool IsSignIn => Selected == SignIn;
 
-    /// <summary>What to ask <see cref="Open"/> for to come back to this page.</summary>
+    /// <summary>The value to pass to <see cref="Open"/> to return to this page.</summary>
     public string SelectedId => IsEveryone ? EveryonePage : SelectedCharacter?.Name ?? SignInPage;
 
     public bool IsOpen { get; private set; }
 
-    /// <param name="page">The name of a character, <see cref="SignInPage"/> or <see cref="EveryonePage"/>. Null for the one that was shown last, and at first for the active character.</param>
+    /// <param name="page">The name of a character, <see cref="SignInPage"/> or <see cref="EveryonePage"/>. Null for the page that was shown last, or the active
+    /// character the first time.</param>
     public void Open(string? page)
     {
         Selected = page switch
@@ -225,11 +227,11 @@ public sealed partial class CharacterWindowViewModel : ObservableObject, ISideWi
         }
         else if (changed)
         {
-            TellSelected(); // the box forgot it with its old items
+            TellSelected(); // the box lost its selection along with its old items
         }
     }
 
-    /// <summary>Puts those who fit the search and the filter into their groups. Asks nobody for anything.</summary>
+    /// <summary>Sorts the characters that match the search and the filter into their groups. Does not request any data.</summary>
     private void Sift()
     {
         string search = Search.Trim();

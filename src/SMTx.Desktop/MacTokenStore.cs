@@ -8,8 +8,8 @@ using SMTx.Core.Characters;
 namespace SMTx.Desktop;
 
 /// <summary>
-/// The login keychain of macOS. Uses the older functions of the Security framework, which need no signed app. The "security" program would do too, but it takes
-/// the password on its command line, where other programs can read it.
+/// The macOS login keychain. Uses the older functions of the Security framework, which do not need a signed app. The "security" program would also work,
+/// but it takes the password on its command line, where other programs can read it.
 /// </summary>
 [SupportedOSPlatform("macos")]
 internal sealed unsafe partial class MacTokenStore : ITokenStore

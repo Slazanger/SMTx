@@ -3,15 +3,15 @@ using Avalonia.Controls;
 
 namespace SMTx.App.World;
 
-/// <summary>Fights over sovereignty, with how long it takes until each starts.</summary>
+/// <summary>Sov campaigns, with the time until each one starts.</summary>
 public sealed partial class TimerList : UserControl
 {
     public static readonly StyledProperty<IReadOnlyList<TimerItem>?> ItemsProperty = AvaloniaProperty.Register<TimerList, IReadOnlyList<TimerItem>?>(nameof(Items));
 
-    /// <summary>Leaves out how a running fight stands in words.</summary>
+    /// <summary>Leaves out the text about the state of an active campaign.</summary>
     public static readonly StyledProperty<bool> IsBriefProperty = AvaloniaProperty.Register<TimerList, bool>(nameof(IsBrief));
 
-    /// <summary>With less room than this the countdown is above the system. For text of the usual size.</summary>
+    /// <summary>Below this width, the countdown goes above the system. At the default text size.</summary>
     private const double Narrow = 300, UsualText = 14;
 
     public TimerList() => InitializeComponent();
@@ -39,6 +39,6 @@ public sealed partial class TimerList : UserControl
         }
     }
 
-    /// <summary>About how high a row is, to know how many fit. Running fights take a little more.</summary>
+    /// <summary>The approximate height of a row, to work out how many fit. Active campaigns are slightly taller.</summary>
     public static double RowHeight(double width, double textSize) => (width < Narrow * textSize / UsualText ? 104 : 74) * textSize / UsualText;
 }

@@ -3,7 +3,8 @@ using Avalonia.Controls;
 
 namespace SMTx.App.Events;
 
-/// <summary>The view of a panel with a toolbar and events. It says how much room it has with the classes "tiny", "narrow" and "wide", which the theme uses to leave out buttons.</summary>
+/// <summary>The view of a panel with a toolbar and events. Indicates its available width with the classes "tiny", "narrow" and "wide", which the theme uses
+/// to leave out buttons.</summary>
 public class EventPanelView : UserControl
 {
     private const double Tiny = 300, Narrow = 400, Wide = 640;

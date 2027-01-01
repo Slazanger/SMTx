@@ -5,7 +5,7 @@ using SMTx.Tests.Shared;
 
 namespace SMTx.App.Tests.World;
 
-/// <summary>A small New Eden on a made-up internet: something of everything, in the form that the real servers use.</summary>
+/// <summary>A small New Eden on a made-up internet, with a bit of everything, in the format that the real servers use.</summary>
 internal static class FakeNewEden
 {
     public static readonly SystemId Jita = new(30000142), Perimeter = new(30000144), Tama = new(30002813), Claimed = new(30004759), Next = new(30004760);
@@ -60,7 +60,7 @@ internal static class FakeNewEden
     }
 
     /// <summary>A kill as zKillboard sends it.</summary>
-    /// <param name="gate">Where the gate leads to that it happened at.</param>
+    /// <param name="gate">The destination of the gate where it happened.</param>
     public static void Kill(this FakeWeb web, TestApp app, long number, SystemId system, double minutesAgo = 1, int ship = 587, int pilots = 1, SystemId? gate = null, long victim = 90000001, long alliance = 99000001)
     {
         var time = app.Time.GetUtcNow().AddMinutes(-minutesAgo);

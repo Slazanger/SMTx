@@ -9,7 +9,7 @@ using SMTx.Core.Sovereignty;
 namespace SMTx.App.Scans;
 
 /// <summary>
-/// Reads what the player copied in the game: signatures, or upgrades of sovereignty hubs. It looks at the clipboard only when the player asks. Use it on the UI thread.
+/// Reads signatures or Sovereignty Hub upgrades that the player copied in the game. It only looks at the clipboard when the player asks. Use it on the UI thread.
 /// </summary>
 public sealed class ScanService
 {
@@ -33,13 +33,13 @@ public sealed class ScanService
 
     public SystemNames Names { get; }
 
-    /// <summary>What the last thing the player did came to, if there is something to say.</summary>
+    /// <summary>The result of the player's last action, if there is something to report.</summary>
     public string? News { get; private set; }
 
-    /// <summary>The system that signatures belong to: the selected one, or else where the active character is.</summary>
+    /// <summary>The system that signatures belong to: the selected one, or otherwise the active character's location.</summary>
     public SystemId? System => _navigation.Selected ?? _live.ActiveCharacter?.System;
 
-    /// <summary>Reads the clipboard and shows the panel for what is in it.</summary>
+    /// <summary>Reads the clipboard and shows the panel for its contents.</summary>
     public async Task PasteAsync()
     {
         string? text = await _services.ReadClipboardAsync();
@@ -69,7 +69,7 @@ public sealed class ScanService
         _navigation.ShowPanel(SignaturesViewModel.PanelId);
         if (lines.IsEmpty)
         {
-            // Not a new list: everything the player has would seem to be gone.
+            // Do not treat this as a new list: everything the player has would appear to be gone.
             Say(Strings.PasteOnlyAnomalies);
         }
         else if (System is not { } system)

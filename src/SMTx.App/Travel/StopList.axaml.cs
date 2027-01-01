@@ -14,7 +14,7 @@ public sealed record StopItem(string Name, string Place, IRelayCommand Show, IRe
     public bool HasDown => Down is not null;
 }
 
-/// <summary>Systems in an order, each with buttons to move and to remove it, because nothing here can need dragging.</summary>
+/// <summary>An ordered list of systems, each with buttons to move and remove it, because nothing in the app may depend on dragging.</summary>
 public sealed partial class StopList : UserControl
 {
     public static readonly StyledProperty<IReadOnlyList<StopItem>?> ItemsProperty = AvaloniaProperty.Register<StopList, IReadOnlyList<StopItem>?>(nameof(Items));

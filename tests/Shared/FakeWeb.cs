@@ -3,7 +3,7 @@ using System.Text;
 
 namespace SMTx.Tests.Shared;
 
-/// <summary>Stands in for the internet: answers at once, in the same thread, with what a test put there.</summary>
+/// <summary>Stands in for the internet: answers immediately, on the same thread, with whatever a test put there.</summary>
 internal sealed class FakeWeb : HttpMessageHandler
 {
     private readonly Dictionary<string, Func<HttpRequestMessage, HttpResponseMessage>> _pages = [];
@@ -15,7 +15,7 @@ internal sealed class FakeWeb : HttpMessageHandler
     /// <summary>The computer has no connection.</summary>
     public bool IsDown { get; set; }
 
-    /// <summary>Until when an answer from an address holds, for servers that say so. Null for one that does not.</summary>
+    /// <summary>When an answer from an address expires, for servers that say so. Null for an address that does not.</summary>
     public Func<string, DateTimeOffset?>? Expires { get; set; }
 
     public int Count(string part) => Requests.Count(request => request.Address.Contains(part, StringComparison.Ordinal));

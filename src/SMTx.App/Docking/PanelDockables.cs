@@ -10,7 +10,7 @@ internal interface IPanelDockable : IDockable
     Panel Panel { get; }
 }
 
-/// <summary>A panel that can go anywhere, and fold away at an edge.</summary>
+/// <summary>A panel that can go anywhere, and can be folded away at an edge.</summary>
 internal sealed class PanelTool : Tool, IPanelDockable
 {
     public PanelTool(Panel panel) => (Panel, Id, Title) = (panel, panel.Id, panel.Title);
@@ -18,7 +18,7 @@ internal sealed class PanelTool : Tool, IPanelDockable
     public Panel Panel { get; }
 }
 
-/// <summary>A panel that wants the largest place.</summary>
+/// <summary>A panel that belongs in the largest area.</summary>
 internal sealed class PanelDocument : Document, IPanelDockable
 {
     public PanelDocument(Panel panel) => (Panel, Id, Title) = (panel, panel.Id, panel.Title);

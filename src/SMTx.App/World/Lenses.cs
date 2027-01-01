@@ -19,19 +19,19 @@ namespace SMTx.App.World;
 /// <summary>What the player chose to see on one map.</summary>
 public readonly record struct MapLook(LensKind Lens = LensKind.Security, GroundKind Ground = GroundKind.None)
 {
-    /// <summary>Owners have their own colours on it, on the systems or behind them.</summary>
+    /// <summary>Owners are shown in their own colours, either on the systems or behind them.</summary>
     [JsonIgnore]
     public bool ShowsOwners => Lens == LensKind.Owner || Ground == GroundKind.Owner;
 }
 
-/// <summary>Works out what a map shows for a subject, from what is known now.</summary>
-/// <param name="settings">Says whether NPC factions count as owners. They do without it.</param>
+/// <summary>Works out what a map shows for a value or background, from the data available now.</summary>
+/// <param name="settings">Says whether NPC factions count as owners. Without it, they do.</param>
 public sealed partial class Lenses(MapWorkspace maps, WorldData world, Situation situation, SettingsService? settings = null)
 {
-    /// <summary>Muted, so that names and marks stay readable on it.</summary>
+    /// <summary>Muted, so that names and markers on top stay readable.</summary>
     private const byte Weak = 55, Strong = 100;
 
-    /// <summary>For the owner that is highlighted, and for the others then.</summary>
+    /// <summary>For the highlighted owner, and for all others while one is highlighted.</summary>
     private const byte Highlighted = 150, Faint = 25;
 
     private const double ManyUpgrades = 6;
@@ -44,13 +44,13 @@ public sealed partial class Lenses(MapWorkspace maps, WorldData world, Situation
 
     private IEnumerable<SystemClaim> Claims => world.Sovereignty?.Claims.Values ?? [];
 
-    /// <summary>What has to be known for a look.</summary>
+    /// <summary>The data that a look requires.</summary>
     public WorldParts Needs(MapLook look) => InfoOf(look.Lens).Needs(this) | InfoOf(look.Ground).Needs;
 
-    /// <summary>What makes a map better but is not missed: the colours of the owners it names.</summary>
+    /// <summary>Data that improves a map but is not essential: the colours of the owners it names.</summary>
     public static WorldParts Adds(MapLook look) => look.Lens == LensKind.Sovereignty || look.ShowsOwners ? WorldParts.Standings : WorldParts.None;
 
-    /// <summary>Why something that was chosen is not there. Null if everything is. The values come before the ground, because they say more.</summary>
+    /// <summary>Why part of the chosen look is missing. Null if nothing is. Values are checked before the background, because they say more.</summary>
     public string? Problem(MapLook look)
     {
         var needs = Needs(look);
@@ -68,7 +68,7 @@ public sealed partial class Lenses(MapWorkspace maps, WorldData world, Situation
         ImmutableArray<ConstellationTotal> totals = [.. (InfoOf(look.Lens).Totals?.Invoke(this) ?? []).OrderBy(total => total.Constellation.Value)];
         ImmutableArray<GroundMark> ground = [.. InfoOf(look.Ground).Marks(this).DistinctBy(mark => mark.System).OrderBy(mark => mark.System.Value)];
 
-        // What is still the same is not drawn again.
+        // Anything that has not changed is not redrawn.
         var made = new LensView(look.Lens, before.Values.SequenceEqual(values) ? before.Values : values, before.Totals.SequenceEqual(totals) ? before.Totals : totals,
             before.Ground.SequenceEqual(ground) ? before.Ground : ground);
         return made == before ? before : made;
@@ -104,7 +104,7 @@ public sealed partial class Lenses(MapWorkspace maps, WorldData world, Situation
             system.Key, system.Online.Count.ToString(CultureInfo.InvariantCulture), LensColours.Of(LensKind.Upgrades, system.Online.Count / ManyUpgrades),
             system.Online[0].FullName + (system.Online.Count > 1 ? $" +{system.Online.Count - 1}" : "")));
 
-    /// <summary>A colour and the logo. The key of the map has the names.</summary>
+    /// <summary>A colour and the logo. The names are in the map's legend.</summary>
     private IEnumerable<LensValue> OwnerValues() => Owned().Select(claim => new LensValue(
         claim.System, "", maps.PickedOwner is null && maps.HighlightedOwner is { } highlighted && claim.Owner != highlighted ? LensColours.Quiet(world.ColourOf(claim)) : world.ColourOf(claim),
         claim.Alliance is { } alliance ? world.TickerOf(alliance) : null, TickerOf(claim.Alliance),
@@ -115,7 +115,10 @@ public sealed partial class Lenses(MapWorkspace maps, WorldData world, Situation
         judged.Claim.System, "", LensColours.OfStanding(Standings.LevelOf(judged.Standing) - StandingLevel.Neutral),
         world.TickerOf(judged.Claim.Alliance!.Value), TickerOf(judged.Claim.Alliance)));
 
-    /// <summary>What the active character thinks of the alliances that hold systems. An owner who is no contact is left out. One who is set to neutral is not.</summary>
+    /// <summary>
+    /// The active character's standings towards the alliances that hold systems. Owners who are not contacts are left out.
+    /// Contacts set to neutral are not.
+    /// </summary>
     private IEnumerable<(SystemClaim Claim, double Standing)> Judged()
     {
         if (situation.Standings is not { } standings)
@@ -139,10 +142,10 @@ public sealed partial class Lenses(MapWorkspace maps, WorldData world, Situation
 
     private string? Losses(SystemId system) => world.Activity?[system] is { } activity && activity.ShipKills + activity.PodKills > 0 ? KillsOf(activity.ShipKills + activity.PodKills) : null;
 
-    /// <summary>Ships and pods together, because a card on the map has no room for both. The details tell them apart.</summary>
+    /// <summary>Ships and pods together, because a card on the map has no room for both. The details show them separately.</summary>
     private static string KillsOf(int count) => Strings.Format(Strings.KillsShort, WorldText.Short(count));
 
-    /// <summary>With the standing of the active character, which gives it its colour. Null without a ticker or a standing.</summary>
+    /// <summary>The ticker, coloured by the active character's standing. Null without a ticker or a standing.</summary>
     private TickerMark? TickerOf(AllianceId? alliance) => alliance is { } id && NameMark.Of(situation, id, world.TickerOf(id)) is { } mark ? new(mark.Name, mark.Level) : null;
 
     private string? OwnerAndTimer(SystemClaim claim)
@@ -156,7 +159,7 @@ public sealed partial class Lenses(MapWorkspace maps, WorldData world, Situation
     private IEnumerable<ConstellationTotal> KillTotals() =>
         Sum(situation.HasKills ? situation.Kills.Systems.Select(system => (system.Key, system.Value.All)) : Active(system => system.ShipKills + system.PodKills));
 
-    /// <summary>The alliance that holds most of each constellation.</summary>
+    /// <summary>The alliance that holds the most systems in each constellation.</summary>
     private IEnumerable<ConstellationTotal> LargestOwners(IEnumerable<SystemClaim> claims) => claims
         .Where(claim => claim.Alliance is not null).GroupBy(claim => maps.Data.Find(claim.System)?.Constellation).Where(group => group.Key is not null)
         .Select(group => (Constellation: group.Key!.Value, Owner: group.GroupBy(claim => claim.Alliance!.Value).OrderByDescending(claims => claims.Count()).ThenBy(claims => claims.Key.Value).First().Key))
@@ -172,7 +175,7 @@ public sealed partial class Lenses(MapWorkspace maps, WorldData world, Situation
     private IEnumerable<GroundMark> StandingGround() => Judged().Select(judged => (judged.Claim.System, Level: Standings.LevelOf(judged.Standing)))
         .Select(claim => new GroundMark(claim.System, LensColours.OfStanding(claim.Level - StandingLevel.Neutral).WithAlpha(claim.Level is StandingLevel.Terrible or StandingLevel.Excellent ? Strong : Weak)));
 
-    /// <summary>A fight comes first, then a timer, then the constellation of a fight, and those of later days last.</summary>
+    /// <summary>A sov campaign takes priority, then a timer, then the constellation around a campaign, and finally the campaigns of later days.</summary>
     private IEnumerable<GroundMark> TimerGround()
     {
         var now = situation.Moment;
@@ -194,11 +197,11 @@ public sealed partial class Lenses(MapWorkspace maps, WorldData world, Situation
     private IEnumerable<GroundMark> StormGround() => (world.Storms?.Effects ?? System.Collections.Frozen.FrozenDictionary<SystemId, ImmutableArray<Core.Universe.StormEffect>>.Empty).Select(system =>
         new GroundMark(system.Key, LensColours.OfStorm(system.Value[0].Storm.Kind).WithAlpha(system.Value[0].Jumps == 0 ? (byte)160 : system.Value[0].IsStrong ? Strong : Weak)));
 
-    /// <summary>Every system that has a colour where the map is about owners. A faction that the player asked to see is there even if factions are hidden.</summary>
+    /// <summary>Every system that is coloured when the map shows owners. A faction that the player asked to see is included even if factions are hidden.</summary>
     public IEnumerable<SystemClaim> Owned() => Claims.Where(claim => claim.Owner is { } owner && (maps.PickedOwner is null || owner == maps.PickedOwner)
         && (claim.Alliance is not null || settings?.Current.Sovereignty?.HidesNpcOwners != true || owner == maps.PickedOwner || owner == maps.HighlightedOwner));
 
-    /// <summary>The filter comes first: with only one owner on the map there is nobody to stand out from.</summary>
+    /// <summary>The filter takes priority: with only one owner on the map, there is nobody to stand out from.</summary>
     private byte OwnerAlpha(long owner) => maps.PickedOwner is not null ? Strong : maps.HighlightedOwner is not { } highlighted ? Weak : owner == highlighted ? Highlighted : Faint;
 
     private IEnumerable<GroundMark> Fights(DateTimeOffset now) => (world.Campaigns?.Campaigns ?? []).Where(campaign => campaign.Start - now <= SystemClaim.SoonIs)
@@ -207,7 +210,7 @@ public sealed partial class Lenses(MapWorkspace maps, WorldData world, Situation
     private IEnumerable<GroundMark> LaterFights(DateTimeOffset now) => (world.Campaigns?.Campaigns ?? []).Where(campaign => campaign.Start - now > SystemClaim.SoonIs)
         .Select(campaign => new GroundMark(campaign.System, LensColours.Campaign.WithAlpha(Weak)));
 
-    /// <summary>The nodes of a fight can be anywhere in its constellation.</summary>
+    /// <summary>The nodes of a sov campaign can be anywhere in its constellation.</summary>
     private IEnumerable<GroundMark> AroundFights(DateTimeOffset now)
     {
         var constellations = (world.Campaigns?.Campaigns ?? []).Where(campaign => campaign.HasStarted(now)).Select(campaign => campaign.Constellation).ToHashSet();

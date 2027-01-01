@@ -11,7 +11,7 @@
              x:Class="SMTx.App.Regions.RegionsView"
              x:DataType="regions:RegionsViewModel">
   <events:EventPanelView.Resources>
-    <!-- The colour that the maps have for a route. The code keeps it the same. -->
+    <!-- The colour the maps use for a route. The code keeps the two the same. -->
     <SolidColorBrush x:Key="RouteBrush" />
 
     <!-- A region at a glance: under the pointer, or selected -->
@@ -40,7 +40,7 @@
       </StackPanel>
     </DataTemplate>
 
-    <!-- One menu for all regions: the one that it opens on gets selected first. -->
+    <!-- One menu for all regions: the region it is opened on is selected first. -->
     <MenuFlyout x:Key="RegionMenu" Placement="Pointer" FlyoutPresenterClasses="themed">
       <MenuItem Classes="heading" IsEnabled="False" Header="{Binding Selected.Name, FallbackValue=''}" />
       <MenuItem Header="{x:Static res:Strings.OpenRegionMap}" Icon="{x:Static panels:Icons.Locate}" Command="{Binding OpenSelectedCommand}" />
@@ -68,7 +68,7 @@
       <Setter Property="Template">
         <ControlTemplate>
           <Panel>
-            <!-- So that lines end at the box, also while it is dimmed -->
+            <!-- So that lines end at the box, even while it is dimmed -->
             <Border Background="{DynamicResource WindowBackground}" CornerRadius="{TemplateBinding CornerRadius}" />
             <Border Name="Body" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" ClipToBounds="True">
               <ContentPresenter Name="PART_ContentPresenter" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
@@ -105,7 +105,7 @@
       <Setter Property="StrokeThickness" Value="2" />
       <Setter Property="Opacity" Value="0.7" />
     </Style>
-    <!-- Dashed, so that nobody needs the colour to tell it from a highlighted line -->
+    <!-- Dashed, so that it can be told from a highlighted line without relying on colour -->
     <Style Selector="Line.link.route">
       <Setter Property="Stroke" Value="{DynamicResource RouteBrush}" />
       <Setter Property="StrokeThickness" Value="3.5" />

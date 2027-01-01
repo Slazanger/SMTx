@@ -3,7 +3,7 @@ using SMTx.App.About;
 
 namespace SMTx.Build;
 
-/// <summary>Puts the licences into a published app, and refuses one that holds a library without a notice.</summary>
+/// <summary>Puts the licences into a published app, and refuses an app that contains a library without a notice.</summary>
 internal static class NoticeFiles
 {
     public static Notices Read(string root) =>
@@ -12,7 +12,7 @@ internal static class NoticeFiles
     /// <param name="app">The folder with the published app.</param>
     public static void Add(string root, string app)
     {
-        // What .NET itself loads from, so nothing can be in the app without being in here.
+        // .NET itself loads libraries from this list, so nothing can be in the app without being listed here.
         using var list = JsonDocument.Parse(File.ReadAllText(Path.Combine(app, "SMTx.Desktop.deps.json")));
         var shipped = list.RootElement.GetProperty("libraries").EnumerateObject()
             .Where(library => library.Value.GetProperty("type").GetString() != "project")
@@ -24,11 +24,11 @@ internal static class NoticeFiles
         File.Copy(Path.Combine(root, "LICENSE"), Path.Combine(app, "LICENSE.txt"), overwrite: true);
     }
 
-    /// <summary>The same for Android and the browser, where everything is packed together. The player reads the notices in the app.</summary>
+    /// <summary>The same for Android and the browser, where everything is packed together. Players read the notices in the app.</summary>
     /// <param name="project">The name of the project.</param>
     public static void CheckLocked(string root, string project) => Check(Read(root), PackagesIn(Path.Combine(root, "src", project, "packages.lock.json")));
 
-    /// <summary>Every package in a lock file that can be in the app.</summary>
+    /// <summary>Every package in a lock file that could be in the app.</summary>
     internal static IEnumerable<string> PackagesIn(string lockFile)
     {
         using var file = JsonDocument.Parse(File.ReadAllText(lockFile));

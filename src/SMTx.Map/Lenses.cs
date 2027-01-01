@@ -6,15 +6,15 @@ using SMTx.Core.Universe;
 
 namespace SMTx.Map;
 
-/// <summary>What the value on each system is about (decision 0004). Saved with each map, so never rename one.</summary>
+/// <summary>What each system's value is about (decision 0004). Saved with each map, so never rename a member.</summary>
 public enum LensKind
 {
     Security,
 
-    /// <summary>Kills of the last while.</summary>
+    /// <summary>Recent kills.</summary>
     Intel,
 
-    /// <summary>Killed computer players.</summary>
+    /// <summary>NPC kills.</summary>
     Ratting,
 
     /// <summary>The activity defence multiplier.</summary>
@@ -23,64 +23,64 @@ public enum LensKind
     /// <summary>Jumps.</summary>
     Travel,
 
-    /// <summary>Faction warfare: how far the attackers are.</summary>
+    /// <summary>Faction warfare: how far the attackers have got.</summary>
     War,
 
     /// <summary>How corrupted a system is.</summary>
     Insurgency,
 
-    /// <summary>How many jumps away a system is. Only for overlays, which always have somebody to count from.</summary>
+    /// <summary>How many jumps away a system is. Only for overlays, which always have a character to count from.</summary>
     Distance,
 
-    /// <summary>How many upgrades of a sovereignty hub are online.</summary>
+    /// <summary>How many of a Sovereignty Hub's upgrades are online.</summary>
     Upgrades,
 
-    /// <summary>What the active character thinks of the owner.</summary>
+    /// <summary>The active character's standing towards the owner.</summary>
     Standings,
 
-    /// <summary>Who holds a system, in the colour of that owner.</summary>
+    /// <summary>Who holds a system, in the owner's colour.</summary>
     Owner,
 }
 
-/// <summary>What the ground under the systems says. One at a time, and muted. Saved with each map, so never rename one.</summary>
+/// <summary>What the ground under the systems shows. Only one at a time, in muted colours. Saved with each map, so never rename a member.</summary>
 public enum GroundKind
 {
     None,
     Owner,
     Standings,
 
-    /// <summary>Hubs that can be attacked now or soon, and fights over them.</summary>
+    /// <summary>Hubs that are vulnerable now or soon, and fights over them.</summary>
     Timers,
     Incursions,
 
-    /// <summary>More or fewer killed computer players than an hour ago.</summary>
+    /// <summary>Whether there were more or fewer NPC kills than an hour ago.</summary>
     NpcChange,
 
     /// <summary>Who holds a system in faction warfare, stronger at the front.</summary>
     Occupier,
 
-    /// <summary>Metaliminal storms, stronger near their center.</summary>
+    /// <summary>Metaliminal storms, stronger near their centre.</summary>
     Storms,
 }
 
-/// <summary>The ticker of an alliance, with the standing that gives it its colour.</summary>
+/// <summary>An alliance's ticker, with the standing that determines its colour.</summary>
 public readonly record struct TickerMark(string Text, StandingLevel Level);
 
-/// <param name="Text">Short enough for a pill: four characters. Empty for only a colour.</param>
-/// <param name="Extra">One more value, shown on the card. Null for the name of the constellation.</param>
-/// <param name="Ticker">What <paramref name="Extra"/> starts with, if it has a colour of its own.</param>
-/// <param name="Logo">An image file, shown on the card where the text would be. Only for values without a text. The same picture has to be the same object.</param>
+/// <param name="Text">Short enough for a pill: four characters. Empty to show only a colour.</param>
+/// <param name="Extra">A second value, shown on the card. Null for the constellation's name.</param>
+/// <param name="Ticker">The start of <paramref name="Extra"/>, if it has its own colour.</param>
+/// <param name="Logo">An image file, shown on the card in place of the text. Only for values without text. The same picture must always be the same object.</param>
 public readonly record struct LensValue(SystemId System, string Text, SKColor Colour, string? Extra = null, TickerMark? Ticker = null, byte[]? Logo = null);
 
-/// <param name="Colour">With its strength in the alpha.</param>
-/// <param name="IsOutlined">A bright line goes around all of these together.</param>
+/// <param name="Colour">Its alpha is the strength.</param>
+/// <param name="IsOutlined">All outlined marks together are surrounded by a bright line.</param>
 public readonly record struct GroundMark(SystemId System, SKColor Colour, bool IsOutlined = false);
 
-/// <param name="Level">The standing towards the alliance that the text names. Neutral for anything else.</param>
+/// <param name="Level">The standing towards the alliance named in the text. Neutral for anything else.</param>
 public readonly record struct ConstellationTotal(ConstellationId Constellation, string Text, StandingLevel Level = StandingLevel.Neutral);
 
 /// <summary>
-/// What one map shows about its systems instead of their security. Never changes once made. Systems without a value are muted, because zero and normal are left out.
+/// What one map shows about its systems instead of their security. Immutable. Systems without a value are muted, because zero and normal values are left out.
 /// </summary>
 public sealed record LensView(LensKind Kind, ImmutableArray<LensValue> Values, ImmutableArray<ConstellationTotal> Totals, ImmutableArray<GroundMark> Ground)
 {
@@ -88,7 +88,8 @@ public sealed record LensView(LensKind Kind, ImmutableArray<LensValue> Values, I
 }
 
 /// <summary>
-/// The colours of lens values. Like those of security they are not part of a scheme. The number is there as well, so no colour has to be told from another. Only standings and owners go without.
+/// The colours of lens values. Like the security colours, they are not part of a colour scheme. The number is shown as well, so nobody has to tell colours
+/// apart. Only standings and owners have no number.
 /// </summary>
 public static class LensColours
 {
@@ -113,21 +114,21 @@ public static class LensColours
         };
     }
 
-    /// <summary>A colour for an owner. Always the same one, and those of neighbours are usually far apart.</summary>
+    /// <summary>A colour for an owner. Always the same for that owner, and usually very different from its neighbours' colours.</summary>
     public static SKColor OfOwner(long id)
     {
-        // Steps of the golden angle spread any row of numbers over the circle.
+        // Steps of the golden angle spread any series of numbers around the colour wheel.
         double turn = (id * 0.6180339887498949) % 1;
         return SKColor.FromHsl((float)(turn * 360), 62 + (id % 3 * 12), 52 + (id % 5 * 3));
     }
 
-    /// <summary>The colour of an owner while another one stands out: still there, but quiet.</summary>
+    /// <summary>An owner's colour while another owner is highlighted: still visible, but subdued.</summary>
     public static SKColor Quiet(SKColor owner) => MapTheme.Mix(owner, new(0xFF5A646E), 0.8f);
 
-    /// <summary>One that is made up for any faction but the four empires.</summary>
+    /// <summary>A generated colour for any faction other than the four empires.</summary>
     public static SKColor OfFaction(FactionId faction) => OfEmpire(faction) ?? OfOwner(faction.Value);
 
-    /// <summary>The four empires of faction warfare, near the colours of their own pages. Null for other factions.</summary>
+    /// <summary>The four empires of faction warfare, in colours close to those of their own pages. Null for other factions.</summary>
     public static SKColor? OfEmpire(FactionId faction) => faction.Value switch
     {
         500001 => new(0xFF4A9BD9),
@@ -137,7 +138,7 @@ public static class LensColours
         _ => null,
     };
 
-    /// <summary>The colours of the damage that each storm makes worse, as in the game.</summary>
+    /// <summary>The colour of the damage type that each storm makes worse, as in the game.</summary>
     public static SKColor OfStorm(StormKind kind) => kind switch
     {
         StormKind.Electric => new(0xFF3D8BFF),
@@ -146,7 +147,7 @@ public static class LensColours
         _ => new(0xFFE0483C),
     };
 
-    /// <summary>From the worst enemy to the best friend: the colours that EVE uses.</summary>
+    /// <summary>From worst enemy to best friend, in the colours that EVE uses.</summary>
     /// <param name="level">From -2 to 2.</param>
     public static SKColor OfStanding(int level) => level switch
     {
@@ -157,8 +158,10 @@ public static class LensColours
         _ => new(0xFF1D3FBF),
     };
 
-    /// <summary>The same colours in shades that can be read as text. The app has them too, in Theme/Tokens.axaml. Null for neutral, which keeps the usual colour.</summary>
-    /// <param name="isDark">What the text stands on.</param>
+    /// <summary>
+    /// The same colours in shades that are readable as text. The app also has them, in Theme/Tokens.axaml. Null for neutral, which keeps the usual colour.
+    /// </summary>
+    /// <param name="isDark">Whether the background behind the text is dark.</param>
     public static SKColor? OfStandingText(StandingLevel level, bool isDark) => level switch
     {
         StandingLevel.Terrible => new(isDark ? 0xFFFF7070 : 0xFFC01616),

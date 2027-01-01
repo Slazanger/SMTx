@@ -10,11 +10,11 @@ using SMTx.Core.Sovereignty;
 namespace SMTx.App.Sharing;
 
 /// <summary>
-/// What SMT keeps in its folder. Its file with the characters is never opened, because it holds the sign-ins: the player signs in here again.
+/// The contents of SMT's folder. Its character file is never opened, because it holds the sign-ins: the player signs in again here.
 /// </summary>
-/// <param name="Config">The preferences, by the names SMT gives them. Only what is in the file.</param>
+/// <param name="Config">The preferences, under SMT's own names. Only those that are in the file.</param>
 /// <param name="Colours">The same for the colours, as "#RRGGBB".</param>
-/// <param name="AlertTexts">Reports with one of these make a sound.</param>
+/// <param name="AlertTexts">Reports containing one of these make a sound.</param>
 /// <param name="Unknown">Names of systems that do not exist.</param>
 /// <param name="Problems">Files that could not be read, and why.</param>
 public sealed record SmtFolder(
@@ -34,14 +34,14 @@ public sealed record SmtFolder(
     // Far more than SMT ever writes.
     private const long MostBytes = 20_000_000;
 
-    // SMT ignores this unless the player takes it out. Here it is known as a question.
+    // SMT ignores this unless the player removes it from the list. Here it is recognised as a question.
     private const string NotIgnored = "Status";
 
     public bool? Flag(string name) => Config.GetValueOrDefault(name) is { } text && bool.TryParse(text, out bool value) ? value : null;
 
     public double? Number(string name) => Config.GetValueOrDefault(name) is { } text && double.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out double value) && double.IsFinite(value) ? value : null;
 
-    /// <summary>Reads everything. Slow enough to do it away from the UI thread. A file that is missing or broken does not stop the others.</summary>
+    /// <summary>Reads everything. Slow enough that it should not run on the UI thread. A missing or corrupt file does not stop the others from being read.</summary>
     public static SmtFolder Read(string folder, SystemNames names, CancellationToken cancel)
     {
         var unknown = new SortedSet<string>(StringComparer.Ordinal);
@@ -88,7 +88,7 @@ public sealed record SmtFolder(
 
         ImmutableArray<string>? Lines(string name) => Text(name)?.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries).ToImmutableArray();
 
-        // SMT keeps them in a folder for each of its versions. The newest one counts.
+        // SMT keeps them in a separate folder for each of its versions. The newest one is used.
         ImmutableDictionary<SystemId, ImmutableArray<Signature>> Signatures()
         {
             string? newest = null;
@@ -127,7 +127,7 @@ public sealed record SmtFolder(
             return reader.ReadToEnd();
         });
 
-        // SMT writes a copy first, in case it is stopped in the middle.
+        // SMT writes a copy first, in case it is interrupted.
         T? Load<T>(string name, Func<Stream, T?> read)
             where T : class
         {

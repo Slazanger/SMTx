@@ -12,15 +12,15 @@ using SMTx.Map;
 
 namespace SMTx.App.World;
 
-/// <summary>Where the listed fights are.</summary>
-/// <param name="IsOnMap">In the region on the map, whichever that is.</param>
-/// <param name="Id">In this region. Null for all.</param>
+/// <summary>The area whose sov campaigns are listed.</summary>
+/// <param name="IsOnMap">The region on the map, whichever that is.</param>
+/// <param name="Id">A specific region. Null for all.</param>
 public readonly record struct TimerRegion(bool IsOnMap, RegionId? Id);
 
-/// <summary>The fights over sovereignty.</summary>
+/// <summary>The sov campaigns.</summary>
 public sealed partial class SovereigntyTimers : ObservableObject
 {
-    /// <summary>How many timers the overview has, whatever the room, and before the view knows it.</summary>
+    /// <summary>The number of timers in the overview: the least and the most, whatever the room, and the default until the view has measured it.</summary>
     private const int FewestNext = 3, MostNext = 12, UsualNext = 5;
 
     private readonly WorldData _world;
@@ -30,10 +30,10 @@ public sealed partial class SovereigntyTimers : ObservableObject
     private readonly SettingsService _settings;
     private RegionId? _region;
 
-    // Every fight there is, whatever the filters leave out.
+    // All campaigns, regardless of the filters.
     private IReadOnlyList<TimerItem> _all = [];
 
-    // Filters last until the app ends. Only the one for the region on the map is saved, as an option.
+    // Filters last until the app is closed. Only the one for the region on the map is saved, as an option.
     private RegionId? _onlyRegion;
     private CampaignKind? _onlyStructure;
     private AllianceId? _onlyDefender;
@@ -53,15 +53,15 @@ public sealed partial class SovereigntyTimers : ObservableObject
         MakeChoices();
     }
 
-    /// <summary>The fights that the filters let through, in the chosen order.</summary>
+    /// <summary>The campaigns that match the filters, in the chosen order.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<TimerItem> Items { get; private set; } = [];
 
-    /// <summary>Why there are no fights to see. Null if there are.</summary>
+    /// <summary>Why no campaigns are listed. Null if any are.</summary>
     [ObservableProperty]
     public partial string? Empty { get; private set; }
 
-    /// <summary>The first few fights, for the overview. Of the filters only the option for the region on the map counts.</summary>
+    /// <summary>The first few campaigns, for the overview. The only filter that applies here is the option for the region on the map.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<TimerItem> Next { get; private set; } = [];
 
@@ -71,7 +71,7 @@ public sealed partial class SovereigntyTimers : ObservableObject
     [ObservableProperty]
     public partial string AllText { get; private set; } = "";
 
-    /// <summary>How many timers there is room for in the overview. The view knows.</summary>
+    /// <summary>The number of timers that fit in the overview. Set by the view.</summary>
     public int NextCount
     {
         get => _nextCount;
@@ -102,7 +102,7 @@ public sealed partial class SovereigntyTimers : ObservableObject
         }
     }
 
-    // What there is to choose from comes from the fights. A list says null for a moment when its choices change.
+    // The choices are based on the campaigns. A drop-down briefly sets null when its choices change.
     [ObservableProperty]
     public partial IReadOnlyList<Choice<TimerRegion>> Regions { get; private set; } = [];
 
@@ -154,7 +154,7 @@ public sealed partial class SovereigntyTimers : ObservableObject
         }
     }
 
-    /// <summary>Fights that start soon enough. Those that run always are.</summary>
+    /// <summary>Limits the list to campaigns that start soon enough. Active ones always match.</summary>
     public Choice<int?> Time
     {
         get => Times.FirstOrDefault(choice => choice.Value == _onlyHours) ?? Times[0];
@@ -176,7 +176,7 @@ public sealed partial class SovereigntyTimers : ObservableObject
 
     private bool IsRegionOnly => _settings.Current.World.FightsInRegion;
 
-    /// <param name="region">The one on the map. Null while it shows several.</param>
+    /// <param name="region">The region on the map. Null while the map shows several.</param>
     internal void Refresh(RegionId? region)
     {
         _region = region;
@@ -191,14 +191,14 @@ public sealed partial class SovereigntyTimers : ObservableObject
         Filter();
     }
 
-    /// <summary>The option for the region on the map was changed.</summary>
+    /// <summary>Called when the option for the region on the map has changed.</summary>
     internal void TellRegion()
     {
         OnPropertyChanged(nameof(Region));
         OnPropertyChanged(nameof(HasFilters));
     }
 
-    /// <summary>Ends the player's own filters, and leaves the option as it is.</summary>
+    /// <summary>Clears the player's own filters, but leaves the option as it is.</summary>
     internal void ForgetFilters()
     {
         (_onlyRegion, _onlyStructure, _onlyDefender, _onlyHours) = (null, null, null, null);
@@ -248,7 +248,7 @@ public sealed partial class SovereigntyTimers : ObservableObject
 
     private string NameOf(RegionId region) => _maps.Data[region].Name.In(_maps.Language);
 
-    /// <summary>What the filters offer: what there are fights about, and what is chosen.</summary>
+    /// <summary>The choices in the filters: values that occur in the campaigns, and the ones currently chosen.</summary>
     private void MakeChoices()
     {
         var fights = _all.Select(timer => timer.Facts.Campaign).ToList();
@@ -282,7 +282,7 @@ public sealed partial class SovereigntyTimers : ObservableObject
         AllText = Strings.Format(Strings.ShowAllCount, here.Count);
         NoNext = WhyNone(here.Count, hasOwnFilters: false);
 
-        // Sorting keeps the order of those that are equal, and they come with the soonest first.
+        // The sort is stable, and the campaigns arrive sorted by soonest first.
         var shown = here.Where(timer => timer.Facts.Campaign is var fight
             && (IsRegionOnly || _onlyRegion is null || RegionOf(fight) == _onlyRegion)
             && (_onlyStructure is null || fight.Kind == _onlyStructure)

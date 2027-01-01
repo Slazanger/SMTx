@@ -10,12 +10,12 @@ using SMTx.Map;
 namespace SMTx.App;
 
 /// <summary>
-/// Gives the app its theme, sizes and density. The brushes of Theme/Tokens.axaml stay the same ones and only get other colours, so everything that is drawn with them changes at once and
-/// no view, panel or window is made again.
+/// Applies the theme, sizes and density to the app. The brushes in Theme/Tokens.axaml stay the same objects and only change colour, so everything drawn with them
+/// updates at once and no view, panel or window has to be recreated.
 /// </summary>
 internal sealed class LookOfApp(Application app)
 {
-    // As Tokens.axaml has them. Each theme starts from these.
+    // The colours from Tokens.axaml, which each theme starts from.
     private readonly Dictionary<SolidColorBrush, Color> _original = [];
     private (string? Theme, float Text, InterfaceDensity Density, bool StrongFocus)? _applied;
 
@@ -25,7 +25,7 @@ internal sealed class LookOfApp(Application app)
         var theme = AppThemes.Current(settings);
         var wanted = (theme.Id, settings.TextSize, look.Density, look.StrongFocus);
 
-        // Settings change all the time, and every resource that is set asks all controls to look again.
+        // Settings change all the time, and every resource that is set makes all controls look it up again.
         if (_applied == wanted)
         {
             return;
@@ -94,7 +94,7 @@ internal sealed class LookOfApp(Application app)
                 }
             }
 
-            // Those with a meaning. An alias is one of the brushes above.
+            // Brushes named for their meaning. An alias is one of the brushes above.
             foreach (string key in brushes.Keys.OfType<string>().ToList())
             {
                 if (!named.ContainsKey(key) && brushes.TryGetResource(key, variant, out object? value) && value is SolidColorBrush brush && _original.GetValueOrDefault(brush, brush.Color) is { A: > 0 } usual)
@@ -109,8 +109,8 @@ internal sealed class LookOfApp(Application app)
     }
 
     /// <summary>
-    /// Avalonia's own controls. Its palette works out the shades of the accent and passes them on, but its other brushes take their colours only once. They are named after the part of
-    /// the palette that they show, so each gets the colour of that part.
+    /// Colours Avalonia's own controls. Its palette works out the shades of the accent and passes them on, but its other brushes read their colours only once. Those
+    /// brushes are named after the part of the palette they show, so each gets that part's colour.
     /// </summary>
     private void ColourOwnControls(FluentTheme fluent, AppTheme theme, ThemeVariant variant)
     {
@@ -142,7 +142,7 @@ internal sealed class LookOfApp(Application app)
             app.Resources[$"System{part}Color"] = Of(colour);
         }
 
-        // Light is what it calls its default.
+        // Avalonia treats light as its default variant.
         var themes = fluent.Resources.ThemeDictionaries;
         if (!themes.TryGetValue(variant, out var found) && !themes.TryGetValue(ThemeVariant.Default, out found))
         {
@@ -169,7 +169,7 @@ internal sealed class LookOfApp(Application app)
         _ => null,
     };
 
-    /// <summary>The sizes that Theme/Controls.axaml, the docking library and Avalonia's own controls use.</summary>
+    /// <summary>Sets the sizes used by Theme/Controls.axaml, the docking library and Avalonia's own controls.</summary>
     private void Size(float text, InterfaceDensity density)
     {
         var resources = app.Resources;

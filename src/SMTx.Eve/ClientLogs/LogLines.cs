@@ -8,13 +8,13 @@ namespace SMTx.Eve.ClientLogs;
 
 /// <summary>The first lines of a log file, between two rows of dashes.</summary>
 /// <param name="Channel">The full name of the channel. Empty for game logs.</param>
-/// <param name="IsLocal">The Local channel, whatever the client's language calls it.</param>
+/// <param name="IsLocal">This is the Local channel, whatever it is called in the client's language.</param>
 internal sealed record LogHeader(string Channel, string Listener, bool IsLocal)
 {
     /// <summary>
-    /// Reads the header. Clients in other languages translate the labels, so where there is no "Listener:" their order counts: the ID and
-    /// name of the channel, then the listener, or the listener first in a game log. Null if it names nobody: EVE also writes a game log before a character is chosen.
-    /// Its first field is the time the client started, which a colon tells from a name.
+    /// Reads the header. Clients in other languages translate the labels, so if there is no "Listener:", the order of the fields is used: the channel's ID and
+    /// name, then the listener, or the listener first in a game log. Null if it names nobody: EVE also writes a game log before a character is chosen.
+    /// The first field of such a log is the time the client started, which can be told from a name by its colon.
     /// </summary>
     public static LogHeader? Read(IEnumerable<string> lines, bool chat)
     {
@@ -40,10 +40,10 @@ internal sealed record LogHeader(string Channel, string Listener, bool IsLocal)
     }
 }
 
-/// <summary>Takes single log lines apart.</summary>
+/// <summary>Parses single log lines.</summary>
 internal static partial class LogLines
 {
-    // What the client calls itself in chat. English is certain. The others are not confirmed with a real log.
+    // What the client calls itself in chat. The English name is certain. The others have not been confirmed with a real log.
     private static readonly FrozenSet<string> Client =
         new[] { "EVE System", "EVE-System", "Système EVE", "Sistema EVE", "EVEシステム", "EVE システム", "EVE 시스템", "Система EVE", "EVE系统" }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
@@ -52,11 +52,11 @@ internal static partial class LogLines
     public static (DateTimeOffset Time, string Sender, string Text)? Chat(string line) =>
         ChatPattern().Match(line) is { Success: true } match && Time(match) is { } time ? (time, match.Groups["sender"].Value, match.Groups["text"].Value.Trim()) : null;
 
-    /// <summary>True for what the client itself says, such as the message of the day. Players cannot have these names.</summary>
+    /// <summary>True for messages from the client itself, such as the message of the day. Players cannot have these names.</summary>
     public static bool IsClient(string sender) => Client.Contains(sender);
 
     /// <summary>
-    /// The system in "Channel changed to Local : Jita". In other languages only the end is checked: it must be the name of a system.
+    /// The system in "Channel changed to Local : Jita". In other languages, only the end is checked: it must be the name of a system.
     /// </summary>
     public static (string Name, SystemId? System)? Arrival(string sender, string text, SystemNames names)
     {
@@ -83,7 +83,7 @@ internal static partial class LogLines
         return (time, kind, WithoutMarkup(marked), incoming);
     }
 
-    /// <summary>EVE's tags are short and start with a letter or a slash, so that "a &lt; b" in a chat stays.</summary>
+    /// <summary>EVE's tags are short and start with a letter or a slash, so "a &lt; b" in a chat message is kept.</summary>
     private static string WithoutMarkup(string text) => WebUtility.HtmlDecode(Markup().Replace(text, "")).Trim();
 
     private static DateTimeOffset? Time(Match match) =>

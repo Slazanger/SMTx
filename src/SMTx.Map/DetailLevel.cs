@@ -3,7 +3,7 @@ namespace SMTx.Map;
 /// <summary>How much is shown, depending on the zoom (decision 0004).</summary>
 public enum DetailLevel
 {
-    /// <summary>Region names, systems as dots.</summary>
+    /// <summary>Region names, with systems as dots.</summary>
     Universe,
 
     /// <summary>Constellation names.</summary>

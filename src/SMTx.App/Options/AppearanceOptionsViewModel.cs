@@ -11,7 +11,7 @@ using SMTx.Map;
 
 namespace SMTx.App.Options;
 
-/// <summary>One colour of the chosen scheme.</summary>
+/// <summary>One colour in the chosen colour scheme.</summary>
 public sealed class ColourChoice(ThemeColour colour, Func<MapTheme> theme, Action<ThemeColour, SKColor> change) : ObservableObject
 {
     public string Name => colour.Name();
@@ -42,7 +42,7 @@ public sealed record TextSizeChoice(float Size)
     public string Name => Size.ToString("P0", CultureInfo.CurrentCulture);
 }
 
-/// <summary>A theme as a tile to pick, with its most important colours.</summary>
+/// <summary>A theme shown as a selectable tile with its most important colours.</summary>
 public sealed partial class ThemeChoice(AppTheme theme, Action<AppTheme> pick) : ObservableObject
 {
     public AppTheme Theme { get; } = theme;
@@ -60,7 +60,7 @@ public sealed partial class ThemeChoice(AppTheme theme, Action<AppTheme> pick) :
 
 public sealed record DensityChoice(InterfaceDensity Value, string Name, string Hint);
 
-/// <summary>What the app and its maps look like. Each choice works at once and is saved by itself.</summary>
+/// <summary>The appearance of the app and its maps. Each choice takes effect immediately and is saved automatically.</summary>
 public sealed partial class AppearanceOptionsViewModel : PanelViewModel
 {
     public const string PanelId = "colours";
@@ -91,7 +91,7 @@ public sealed partial class AppearanceOptionsViewModel : PanelViewModel
 
     public IReadOnlyList<ThemeChoice> Themes { get; }
 
-    /// <summary>A small map in the colours that maps have now.</summary>
+    /// <summary>A small map that previews the current map colours.</summary>
     public MapNavigator Sample { get; }
 
     public MapTheme MapColours => _maps.Theme;
@@ -103,7 +103,7 @@ public sealed partial class AppearanceOptionsViewModel : PanelViewModel
         get => TextSizes.MinBy(choice => Math.Abs(choice.Size - _settings.Current.TextSize))!;
         set
         {
-            // A list box sets null while its items change. That is not a choice.
+            // A list box sets null while its items change. That is not a choice by the player.
             if (value is not null)
             {
                 _settings.Change(s => s with { TextSize = value.Size });
@@ -134,7 +134,7 @@ public sealed partial class AppearanceOptionsViewModel : PanelViewModel
 
     public static double LeastConnections => Math.Round(AppearanceSettings.LeastConnections * 100);
 
-    /// <summary>In percent.</summary>
+    /// <summary>As a percentage.</summary>
     public double Nodes
     {
         get => Math.Round(Look.Nodes * 100);
@@ -143,7 +143,7 @@ public sealed partial class AppearanceOptionsViewModel : PanelViewModel
 
     public string NodesText => Strings.Format(Strings.NodeBrightness, Look.Nodes.ToString("P0", CultureInfo.CurrentCulture));
 
-    /// <summary>In percent.</summary>
+    /// <summary>As a percentage.</summary>
     public double Connections
     {
         get => Math.Round(Look.Connections * 100);
@@ -177,7 +177,7 @@ public sealed partial class AppearanceOptionsViewModel : PanelViewModel
         get => ColourSchemes.Current(_settings.Current);
         set
         {
-            // A list box sets null or what was picked before while its items change. That is not a choice.
+            // While its items change, a list box sets null or the previous choice. That is not a choice by the player.
             if (value is not null && !_showingSchemes)
             {
                 _settings.Change(s => s with { Scheme = value.Id });
@@ -185,7 +185,7 @@ public sealed partial class AppearanceOptionsViewModel : PanelViewModel
         }
     }
 
-    /// <summary>The colours that come with the app cannot be changed, so there is always a way back.</summary>
+    /// <summary>Whether the colours can be edited. The built-in schemes cannot be changed, so there is always a way back.</summary>
     public bool IsOwnScheme => !Scheme.IsBuiltIn;
 
     public string SchemeName

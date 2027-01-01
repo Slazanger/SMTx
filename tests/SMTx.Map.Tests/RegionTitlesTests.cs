@@ -74,14 +74,14 @@ public sealed class RegionTitlesTests
         Assert.Equal(MapTheme.Dark.Background, picture.GetPixel(letter.X, letter.Y));
     }
 
-    /// <summary>Looks at the upright of the D in "Delve", far enough in that no system is on it.</summary>
+    /// <summary>Looks at the vertical stroke of the D in "Delve", zoomed in far enough that no system is on it.</summary>
     private static (MapCamera Camera, SKPointI Letter) OnLetter()
     {
         var geometry = Shared.Geometries.Schematic;
         var box = RegionTitles.Find(geometry).Single(title => title.Text == "Delve").Box;
         var camera = new MapCamera(new(box.Left + (box.Height * 0.15f), box.MidY), 400 / geometry.Layout.Spacing);
 
-        // Whatever the font, some pixel that only the name can colour.
+        // Finds a pixel that only the name can have coloured, whatever the font.
         using var with = Draw(Shared.Geometries, camera);
         using var without = Draw(new MapGeometrySet(Shared.Scene, Shared.Text, new MapOptions(RegionNames: false)), camera);
         for (int y = 100; y < View.Height - 100; y += 4)

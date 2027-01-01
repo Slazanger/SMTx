@@ -3,13 +3,13 @@ using SMTx.Core.Sources;
 
 namespace SMTx.Eve.ClientLogs;
 
-/// <summary>Follows a log folder in the background and tells what is new. Its events come from other threads, one at a time and in order.</summary>
+/// <summary>Follows a log folder in the background and reports anything new. Its events are raised on other threads, one at a time and in order.</summary>
 public sealed class ClientLogService : IDisposable
 {
-    /// <summary>EVE writes a line as soon as it is said, so this is most of the delay until the player hears of it.</summary>
+    /// <summary>EVE writes a line as soon as it is said, so this accounts for most of the delay before the player hears about it.</summary>
     private static readonly TimeSpan BetweenLooks = TimeSpan.FromMilliseconds(250);
 
-    /// <summary>When no client has written for this long, none is likely to be running.</summary>
+    /// <summary>If no client has written anything for this long, probably none is running.</summary>
     private static readonly TimeSpan Quiet = TimeSpan.FromHours(1);
 
     private readonly SystemNames _names;
@@ -26,14 +26,14 @@ public sealed class ClientLogService : IDisposable
         _timer = time.CreateTimer(_ => Look(), null, BetweenLooks, BetweenLooks);
     }
 
-    /// <summary>Raised only when there is something to tell.</summary>
+    /// <summary>Only raised when there is something to report.</summary>
     public event Action<LogNews>? Arrived;
 
     public event Action<SourceStatus>? StatusChanged;
 
     public SourceStatus Status { get; private set; } = new(SourceState.Off);
 
-    /// <summary>Starts to follow a folder instead of the one before. What the logs already hold arrives first, marked as old.</summary>
+    /// <summary>Starts following a folder instead of the previous one. Anything already in the logs arrives first, marked as old.</summary>
     /// <param name="folder">Null to follow nothing.</param>
     /// <param name="wantsChannel">Called from other threads.</param>
     public void Follow(string? folder, Func<string, bool> wantsChannel)
@@ -50,7 +50,7 @@ public sealed class ClientLogService : IDisposable
         }
     }
 
-    /// <summary>Reads other channels of the same folder.</summary>
+    /// <summary>Changes which channels of the same folder are read.</summary>
     public void Want(Func<string, bool> channel)
     {
         lock (_lock)
@@ -72,7 +72,7 @@ public sealed class ClientLogService : IDisposable
 
     private void Look()
     {
-        // A slow disk can take longer than the time between two looks.
+        // A slow disk can take longer than the time between two checks.
         if (!_lock.TryEnter())
         {
             return;

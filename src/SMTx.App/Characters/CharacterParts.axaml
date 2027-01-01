@@ -1,10 +1,10 @@
-<!-- What the views of the characters share. -->
+<!-- Shared by the character views. -->
 <ResourceDictionary xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:app="using:SMTx.App"
              xmlns:chars="using:SMTx.App.Characters"
              xmlns:panels="using:SMTx.App.Panels">
-  <!-- Beside the name, which says it all, so it has no text of its own. The icon keeps the place until the picture is there. -->
+  <!-- Sits beside the name, so it needs no text of its own. The icon is a placeholder until the picture has loaded. -->
   <DataTemplate x:Key="Portrait" x:DataType="chars:CharacterItem">
     <Border CornerRadius="4" ClipToBounds="True" Background="{DynamicResource ElevatedSurface}">
       <Panel>

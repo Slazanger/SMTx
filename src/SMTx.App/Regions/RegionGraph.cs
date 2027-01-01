@@ -4,7 +4,7 @@ using SMTx.Core.Maps;
 
 namespace SMTx.App.Regions;
 
-/// <summary>Which regions gates join. Worked out once, because gates do not change.</summary>
+/// <summary>Which regions are connected by gates. Worked out once, because gates do not change.</summary>
 public sealed class RegionGraph
 {
     private readonly FrozenDictionary<RegionId, ImmutableArray<RegionId>> _neighbours;
@@ -17,7 +17,7 @@ public sealed class RegionGraph
         _gates = data.Gates.Select(gate => Pair(data[gate.A].Region, data[gate.B].Region)).Where(pair => pair.Item1 != pair.Item2).CountBy(pair => pair).ToFrozenDictionary();
     }
 
-    /// <summary>Pairs of regions that a gate joins, each once.</summary>
+    /// <summary>Pairs of regions connected by a gate, each listed once.</summary>
     public IReadOnlyList<(RegionId A, RegionId B)> Links { get; }
 
     public ImmutableArray<RegionId> NeighboursOf(RegionId region) => _neighbours.GetValueOrDefault(region, []);
@@ -25,7 +25,7 @@ public sealed class RegionGraph
     /// <summary>How many gates lead from one region to the other.</summary>
     public int GatesBetween(RegionId one, RegionId other) => _gates.GetValueOrDefault(Pair(one, other));
 
-    /// <summary>The regions around one, itself included, with how many connections away they are.</summary>
+    /// <summary>The regions around a region, including itself, with how many connections away they are.</summary>
     public IReadOnlyDictionary<RegionId, int> Within(RegionId start, int most)
     {
         var found = new Dictionary<RegionId, int> { [start] = 0 };

@@ -12,30 +12,30 @@ using SMTx.Core.Universe;
 
 namespace SMTx.App.World;
 
-/// <summary>Says things about New Eden in the player's language.</summary>
+/// <summary>Describes things in New Eden in the player's language.</summary>
 public static class WorldText
 {
-    /// <summary>Why there is nothing to say yet about what comes from the internet.</summary>
+    /// <summary>Why data from the internet is not available yet.</summary>
     public static string WhyUnknown(WorldData world) => world.HasInternet ? Strings.LensWaiting : Strings.LensNoInternet;
 
     private const string Clock = "HH:mm";
 
-    /// <summary>Short enough for the symbol of a system: at most four characters.</summary>
+    /// <summary>Short enough for a system's symbol on the map: at most four characters.</summary>
     public static string Short(int number) => number < 1000 ? number.ToString(CultureInfo.InvariantCulture)
         : number < 9950 ? (number / 1000.0).ToString("0.0", CultureInfo.InvariantCulture) + "k"
         : number < 999_500 ? Math.Round(number / 1000.0).ToString(CultureInfo.InvariantCulture) + "k"
         : Math.Round(number / 1_000_000.0).ToString(CultureInfo.InvariantCulture) + "M";
 
-    /// <summary>With a sign, so that more and less are told apart without a colour.</summary>
+    /// <summary>With a sign, so that increases and decreases can be told apart without colour.</summary>
     public static string Signed(int number) => number.ToString("+#,0;−#,0;0", Strings.Culture);
 
     public static string Isk(double value) => value >= 1e9 ? Strings.Format(Strings.IskBillions, (value / 1e9).ToString("N1", Strings.Culture))
         : Strings.Format(Strings.IskMillions, (value / 1e6).ToString(value >= 1e7 ? "N0" : "N1", Strings.Culture));
 
-    /// <summary>A time in EVE, which players agree on across the world.</summary>
+    /// <summary>A time in EVE time, which players all over the world share.</summary>
     public static string Eve(DateTimeOffset time) => time.UtcDateTime.ToString(Clock, CultureInfo.InvariantCulture);
 
-    /// <summary>How long it is, as hours and minutes.</summary>
+    /// <summary>A duration, in hours and minutes.</summary>
     public static string Length(TimeSpan time) => time.TotalHours >= 24 ? Strings.Format(Strings.DaysHours, (int)time.TotalDays, time.Hours)
         : time.TotalHours >= 1 ? Strings.Format(Strings.HoursMinutes, (int)time.TotalHours, time.Minutes)
         : Strings.Format(Strings.Minutes, (int)Math.Ceiling(time.TotalMinutes));
@@ -46,7 +46,7 @@ public static class WorldText
 
     public static string Name(this MapWorkspace maps, FactionId faction) => maps.Data.Find(faction)?.Name.In(maps.Language) ?? Strings.UnknownName;
 
-    /// <summary>A faction where an alliance of players could be: as the owner of a system, or in a kill. It says that these are NPCs.</summary>
+    /// <summary>The name of a faction where a player alliance could also appear: as the owner of a system, or in a kill. It says that these are NPCs.</summary>
     public static string NpcName(this MapWorkspace maps, FactionId faction) => Strings.Format(Strings.NpcOwner, maps.Name(faction));
 
     /// <summary>Who holds a system. Null if nobody does.</summary>
@@ -93,7 +93,7 @@ public static class WorldText
         _ => Strings.WarRearguard,
     };
 
-    /// <summary>The kind, and what it does.</summary>
+    /// <summary>The kind of storm, and its effect.</summary>
     public static string Of(StormKind kind) => kind switch
     {
         StormKind.Electric => Strings.StormElectric,
@@ -126,15 +126,15 @@ public static class WorldText
         _ => Strings.StandingNeutral,
     };
 
-    /// <summary>Whose view the standings on show are. Null if there is only one character, or if nobody is active.</summary>
+    /// <summary>Whose standings are shown. Null if there is only one character, or if none is active.</summary>
     public static string? Whose(Situation situation) => situation.Judge is not { } judge || !situation.HasSeveral ? null
         : Strings.Format(situation.OpinionOf(judge) is null ? Strings.StandingsUnknown : Strings.StandingsOf, judge);
 
-    /// <summary>What each character who disagrees with the active one thinks of somebody. Empty if nobody does.</summary>
+    /// <summary>The standings of each character who disagrees with the active one about somebody. Empty if nobody does.</summary>
     public static string Disagreeing(Situation situation, AllianceId? alliance, CorporationId? corporation) =>
         string.Join(" · ", situation.Disagreeing(alliance, corporation).Select(other => $"{other.Name}: {Of(Standings.LevelOf(other.Standing))}"));
 
-    /// <summary>Who somebody in a kill is: the pilot and their alliance or corporation, as far as that is known.</summary>
+    /// <summary>Describes somebody in a kill: the pilot and their alliance or corporation, as far as they are known.</summary>
     public static string Of(KillParty? party, MapWorkspace maps, WorldData world)
     {
         string? pilot = party?.Character is { } character ? world.NameOf(character.Value) ?? Strings.UnknownName : null;
@@ -148,10 +148,10 @@ public static class WorldText
 
     public static string Ship(Kill kill, MapWorkspace maps, WorldData world) => ShipOf(kill.Victim, maps, world) ?? (kill.IsPod ? Strings.Pod : Strings.UnknownShip);
 
-    /// <summary>The icon of what was lost in the game's overview. Null if the app does not know it.</summary>
+    /// <summary>The icon of the lost ship in the game's overview. Null if the app does not know it.</summary>
     public static string? OverviewOf(Kill kill, WorldData world) => kill.Victim.Ship is { } id ? world.Ships.Find(id)?.Icon : null;
 
-    /// <summary>What makes a camp worse, in words. Empty if nothing does.</summary>
+    /// <summary>What makes a gatecamp more dangerous, in words. Empty if nothing does.</summary>
     public static string Dangers(GateCamp camp) =>
         string.Join(", ", new[] { camp.HasSmartbombs ? Strings.Smartbombs : null, camp.HasBubbles ? Strings.Bubbles : null }.OfType<string>());
 

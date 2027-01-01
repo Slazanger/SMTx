@@ -16,7 +16,7 @@ using SMTx.Map;
 
 namespace SMTx.App.Details;
 
-/// <summary>Everything about the selected system: a summary, and a tab each for getting there, for what happened there and for all that is known.</summary>
+/// <summary>Everything about the selected system: a summary, and tabs for getting there, for recent activity and for everything else that is known.</summary>
 public sealed partial class DetailsViewModel : PanelViewModel
 {
     public const string PanelId = "details";
@@ -118,13 +118,13 @@ public sealed partial class DetailsViewModel : PanelViewModel
 
     public string Name => System is { } system ? Text(system.Name) : "";
 
-    /// <summary>The English name as well when the app shows another language, because chat and other tools use it.</summary>
+    /// <summary>The English name as well, if the app shows another language, because chat and other tools use it.</summary>
     public string? OtherName => System is { } system && Name != system.Name.English ? system.Name.English : null;
 
-    /// <summary>Who gets the commands for routes: the active character of the whole app.</summary>
+    /// <summary>The character that route commands apply to: the active character of the whole app.</summary>
     public CharacterSwitchViewModel Characters { get; }
 
-    /// <summary>The part on show. All parts read the same data, so another one asks for nothing.</summary>
+    /// <summary>The visible tab. All tabs read the same data, so switching requests nothing.</summary>
     public DetailsTab Tab
     {
         get => Saved.Tab;
@@ -138,7 +138,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
         }
     }
 
-    // For the four buttons. One that goes up says nothing: the one that goes down does.
+    // For the four buttons. A button being released is ignored: only the one being pressed counts.
     public bool IsOverview
     {
         get => Tab == DetailsTab.Overview;

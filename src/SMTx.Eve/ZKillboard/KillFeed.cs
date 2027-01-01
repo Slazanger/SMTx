@@ -11,12 +11,12 @@ using SMTx.Eve.Web;
 namespace SMTx.Eve.ZKillboard;
 
 /// <param name="Sequence">The last file that was read.</param>
-/// <param name="Time">When that was.</param>
+/// <param name="Time">When it was read.</param>
 public sealed record FeedPosition(long Sequence, DateTimeOffset Time);
 
 /// <summary>
-/// Every kill in New Eden, a few seconds after zKillboard gets it. zKillboard puts each into a numbered file; the feed reads one after the other and waits at the
-/// end, as its documentation asks (R2Z2). One request at a time. Its events come from any thread.
+/// Every kill in New Eden, a few seconds after zKillboard receives it. zKillboard puts each kill into a numbered file; the feed reads the files in order and waits at
+/// the end, as the documentation asks (R2Z2). One request at a time. Its events can come from any thread.
 /// </summary>
 public sealed class KillFeed : IDisposable
 {
@@ -29,10 +29,10 @@ public sealed class KillFeed : IDisposable
     private static readonly TimeSpan FirstWait = TimeSpan.FromSeconds(6), LastWait = TimeSpan.FromSeconds(30), FirstRetry = TimeSpan.FromSeconds(10), LastRetry = TimeSpan.FromMinutes(10),
         FirstBlock = TimeSpan.FromMinutes(10), LastBlock = TimeSpan.FromHours(1);
 
-    /// <summary>There are several kills a minute at any time of the day, so this long without one means that the place in the sequence is lost.</summary>
+    /// <summary>There are several kills a minute at any time of day, so this long without one means that the position in the sequence has been lost.</summary>
     private static readonly TimeSpan Lost = TimeSpan.FromMinutes(10);
 
-    /// <summary>How far back to read at the start.</summary>
+    /// <summary>How far back to read when starting.</summary>
     private static readonly TimeSpan Before = KillPicture.CampWindow;
 
     private readonly WebSender _web;
@@ -53,23 +53,23 @@ public sealed class KillFeed : IDisposable
         _timer = time.CreateTimer(_ => Start(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
 
-    /// <summary>New kills. Those of computer players too, and some can be old.</summary>
+    /// <summary>New kills. They include NPC kills, and some can be old.</summary>
     public event Action<IReadOnlyList<Kill>>? Arrived;
 
     public event Action? StatusChanged;
 
     public SourceStatus Status { get; private set; } = new(SourceState.Off);
 
-    /// <summary>Where the feed is, to go on from there after a restart. Null before the first kill.</summary>
+    /// <summary>The feed's current position, used to continue from there after a restart. Null before the first kill.</summary>
     public FeedPosition? Position { get; private set; }
 
-    /// <summary>What to save. Null while older kills are still read, because a restart has to read those again.</summary>
+    /// <summary>The position to save. Null while older kills are still being read, because they have to be read again after a restart.</summary>
     public FeedPosition? Safe => _back is null ? Position : null;
 
-    /// <summary>How many requests were sent.</summary>
+    /// <summary>How many requests have been sent.</summary>
     public long Requests { get; private set; }
 
-    /// <summary>Goes on where an earlier run ended, if that is not long ago. Call it before the feed starts.</summary>
+    /// <summary>Continues where an earlier run ended, if that was not long ago. Call this before the feed starts.</summary>
     public void Resume(FeedPosition position)
     {
         if (_time.GetUtcNow() - position.Time < Before)
@@ -78,7 +78,7 @@ public sealed class KillFeed : IDisposable
         }
     }
 
-    /// <summary>What was read is not kept, so the next start reads the last half hour again. Call it while the feed is off.</summary>
+    /// <summary>What has been read is not kept, so the next start reads the last half hour again. Call this while the feed is off.</summary>
     public void Forget()
     {
         lock (_lock)
@@ -199,7 +199,7 @@ public sealed class KillFeed : IDisposable
         }
     }
 
-    /// <summary>Makes one request: the next file, or an older one while there is none.</summary>
+    /// <summary>Makes one request: for the next file, or for an older one if there is no next file yet.</summary>
     private async Task<Kill?> StepAsync(CancellationToken cancel)
     {
         var now = _time.GetUtcNow();
@@ -213,7 +213,8 @@ public sealed class KillFeed : IDisposable
             }
             else if (newest > _next)
             {
-                // After an outage or a sleeping computer: the newest first, then back to where it stopped. An unfinished way back goes on to its own end.
+                // After an outage, or when the computer has been asleep: read the newest first, then back to where the feed stopped. If it was still reading back, that
+                // continues to its own end.
                 _floor = _back is null ? _next.Value : 0;
                 (_next, _back, _backRead, _started) = (newest, newest - 1, 0, now);
             }
@@ -254,7 +255,7 @@ public sealed class KillFeed : IDisposable
         }
         catch (SourceException error)
         {
-            // One strange file must not stop the ones after it.
+            // One malformed file must not stop the ones after it.
             Trace.TraceWarning(error.Message);
             return null;
         }
@@ -301,7 +302,7 @@ public sealed class KillFeed : IDisposable
         var source = problem as SourceException;
         if (source?.IsRefusal == true)
         {
-            // Too much was asked, or this computer is not welcome. Asking on would only make it longer.
+            // Too many requests were sent, or this computer is blocked. Asking again would only make the block longer.
             _allAt = now + Longer(FirstBlock, _blocks++, LastBlock);
         }
         else

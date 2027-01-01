@@ -5,7 +5,7 @@ using SMTx.Core.Sources;
 
 namespace SMTx.App.Diagnostics;
 
-/// <summary>Writes down when a source of data starts, stops, fails or works again. Use it on the UI thread.</summary>
+/// <summary>Logs when a data source starts, stops, fails or recovers. Use it on the UI thread.</summary>
 internal sealed class SourceLog : IDisposable
 {
     private readonly LiveData _live;
@@ -15,7 +15,7 @@ internal sealed class SourceLog : IDisposable
     private readonly Dictionary<string, (SourceState State, string? Problem)> _before = [];
     private string? _folder;
 
-    /// <param name="privacy">Learns the names of the player's characters, which some problems mention.</param>
+    /// <param name="privacy">Given the names of the player's characters, which some problems mention.</param>
     public SourceLog(LiveData live, WorldData world, SignInService signIn, LogPrivacy? privacy)
     {
         (_live, _world, _signIn, _privacy) = (live, world, signIn, privacy);

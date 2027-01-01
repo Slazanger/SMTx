@@ -9,14 +9,14 @@ using SMTx.Map;
 
 namespace SMTx.App.Travel;
 
-/// <summary>Everything about getting from one place to another, and what maps show of it. It outlives the shell. Use it on the UI thread.</summary>
+/// <summary>Everything about travelling from one system to another, and how the maps show it. It outlives the shell. Use it on the UI thread.</summary>
 public sealed class TravelService : IDisposable
 {
     private readonly MapWorkspace _maps;
     private readonly SettingsService _settings;
     private TravelMarks _marks = TravelMarks.None;
 
-    /// <param name="onUiThread">Runs something on the UI thread, soon.</param>
+    /// <param name="onUiThread">Queues an action to run on the UI thread.</param>
     public TravelService(MapWorkspace maps, LiveData live, WorldData world, Situation situation, SignInService signIn, SettingsService settings, TimeProvider time, Action<Action> onUiThread)
     {
         (_maps, _settings) = (maps, settings);
@@ -28,7 +28,7 @@ public sealed class TravelService : IDisposable
         Show();
     }
 
-    /// <summary>A route or anything else about travelling is another.</summary>
+    /// <summary>A route or something else related to travel has changed.</summary>
     public event Action? Changed;
 
     public RouteService Routes { get; }
@@ -42,9 +42,9 @@ public sealed class TravelService : IDisposable
     /// <summary>Systems with a beacon that the player's ships can jump to.</summary>
     public ImmutableArray<SystemId> Beacons => [.. (_settings.Current.Travel.Beacons ?? []).Select(id => new SystemId(id)).Where(id => _maps.Data.Find(id) is not null)];
 
-    /// <summary>What a map shows that belongs to one character: their route, and what is there for everybody. Nothing runs along it, so that the map can rest.</summary>
-    /// <param name="character">Null for whoever is active.</param>
-    /// <param name="before">What was shown so far. Parts that are still the same are taken from it.</param>
+    /// <summary>What a map for one character shows: their route, and the things shown for everybody. Nothing on it is animated, so that the map can rest.</summary>
+    /// <param name="character">Null for the active character.</param>
+    /// <param name="before">What was shown before. Parts that have not changed are reused.</param>
     public TravelMarks MarksOf(string? character, TravelMarks before)
     {
         var route = RouteOf(character);
@@ -62,7 +62,7 @@ public sealed class TravelService : IDisposable
         };
     }
 
-    /// <summary>The way of a character, or of whoever is active.</summary>
+    /// <summary>The route of a character. Null for the active character.</summary>
     public Route RouteOf(string? character) => character is null || character == Routes.Traveller ? Routes.Route : Routes.Find(character);
 
     public void SetBeacons(IEnumerable<SystemId> systems)
@@ -116,7 +116,7 @@ public sealed class TravelService : IDisposable
 
     private static ImmutableArray<SystemId> StopsOf(Route route) => [.. route.Steps.Skip(1).Where(step => step.IsStop).Select(step => step.System)];
 
-    /// <summary>The route as lines on the map. Thera is not there, so its two wormholes are one line.</summary>
+    /// <summary>The route as lines on the map. Thera is not on the map, so its two wormholes are drawn as one line.</summary>
     private ImmutableArray<RouteLine> Lines(Route route)
     {
         var lines = ImmutableArray.CreateBuilder<RouteLine>();
@@ -139,6 +139,6 @@ public sealed class TravelService : IDisposable
         return lines.ToImmutable();
     }
 
-    // The map makes a layer again only when its array is another.
+    // The map only rebuilds a layer when it gets a different array.
     private static ImmutableArray<T> Keep<T>(ImmutableArray<T> before, ImmutableArray<T> now) => before.SequenceEqual(now) ? before : now;
 }

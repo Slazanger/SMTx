@@ -13,27 +13,27 @@ using SMTx.Map;
 
 namespace SMTx.App.Regions;
 
-/// <summary>What the box of a region says about the subject on show.</summary>
+/// <summary>What a region's box shows for the current subject.</summary>
 /// <param name="Text">The line under the name. Null for none.</param>
 /// <param name="Value">A number at the end of that line.</param>
-/// <param name="Edge">The colour at the left. The text says the same.</param>
-/// <param name="Share">How much a count is of the largest one of all regions, from 0 to 1. Null for anything that is no count.</param>
+/// <param name="Edge">The colour on the left edge. The text gives the same information.</param>
+/// <param name="Share">A count as a share of the largest one of all regions, from 0 to 1. Null for anything that is not a count.</param>
 public readonly record struct RegionReading(string? Text = null, string? Value = null, SKColor? Edge = null, double? Share = null, NameMark? Mark = null);
 
-/// <summary>Sums up what is known about the systems of each region. It asks for nothing: whoever shows something asks for the data.</summary>
+/// <summary>Sums up what is known about the systems in each region. It does not request any data: whoever displays something requests the data for it.</summary>
 public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData world, Situation situation, RegionOwners owners)
 {
-    /// <summary>A standing closer to zero than this is not worth a colour.</summary>
+    /// <summary>A standing closer to zero than this does not get a colour.</summary>
     private const double Least = 0.55;
 
     private readonly Lenses _lenses = new(maps, world, situation);
     private Dictionary<RegionId, SystemActivity> _activity = [];
     private ActivitySnapshot? _counted;
 
-    /// <summary>What has to be known for a subject.</summary>
+    /// <summary>The data needed for a subject.</summary>
     public WorldParts Needs(RegionOverlay overlay) => _lenses.Needs(LookOf(overlay));
 
-    /// <summary>Why the subject on show says nothing. Null if it does.</summary>
+    /// <summary>Why the current subject has nothing to show. Null if it does.</summary>
     public string? Problem(RegionOverlay overlay) => overlay == RegionOverlay.Intel ? live.Status.State switch
     {
         SourceState.Off => Strings.LogsOff,
@@ -48,13 +48,13 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
         _ => false,
     } ? Strings.NothingNow : null);
 
-    /// <summary>When the numbers of the subject on show were counted. Null for anything that is about now.</summary>
+    /// <summary>When the numbers for the current subject were counted. Null for anything that describes the present.</summary>
     public string? TimeOf(RegionOverlay overlay) => overlay is RegionOverlay.NpcKills or RegionOverlay.PlayerKills or RegionOverlay.Jumps ? ActivityTime : null;
 
-    /// <summary>Which hour EVE counted last. Null while nothing is known.</summary>
+    /// <summary>The last hour reported by EVE. Null while nothing is known.</summary>
     public string? ActivityTime => world.Activity is { } activity ? Strings.Format(Strings.CountedAt, WorldText.Eve(activity.Time)) : null;
 
-    /// <summary>What the active character thinks of those who hold each region, on average. Systems of strangers count as neutral. Regions without an opinion are left out.</summary>
+    /// <summary>The active character's average standing towards the owners in each region. Systems held by strangers count as neutral. Regions without a clear standing are left out.</summary>
     public IReadOnlyDictionary<RegionId, double> Standings()
     {
         var sums = new Dictionary<RegionId, double>();
@@ -74,7 +74,7 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
 
     public static string TextOf(double standing) => $"{WorldText.Of(Core.Organisations.Standings.LevelOf(standing))} ({standing.ToString("+0.#;−0.#", Strings.Culture)})";
 
-    /// <summary>What a subject says about each region. Regions that it says nothing about are left out.</summary>
+    /// <summary>What a subject shows for each region. Regions it has nothing to show for are left out.</summary>
     /// <param name="standings">From <see cref="Standings"/>.</param>
     public IReadOnlyDictionary<RegionId, RegionReading> Read(RegionOverlay overlay, IReadOnlyDictionary<RegionId, double> standings) => overlay switch
     {
@@ -100,7 +100,7 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
         _ => new Dictionary<RegionId, RegionReading>(),
     };
 
-    /// <summary>All systems of a region together, in the hour that EVE counted last. Null while that is not known.</summary>
+    /// <summary>The combined activity of all systems in a region in the last hour reported by EVE. Null while unknown.</summary>
     public SystemActivity? ActivityIn(RegionId region)
     {
         if (world.Activity is not { } activity)
@@ -119,7 +119,7 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
         return _activity.GetValueOrDefault(region);
     }
 
-    /// <summary>The few things to know about a region at a glance. Only what is known already.</summary>
+    /// <summary>The key facts about a region at a glance. Only uses data that is already known.</summary>
     public IEnumerable<Fact> Glance(RegionId region, double? standing)
     {
         yield return new(Strings.ColumnSystems, Say(owners.SystemsIn(region)));
@@ -151,8 +151,8 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
         }
     }
 
-    /// <summary>Who holds most of a region, and how much. Null if nobody is known to.</summary>
-    /// <param name="asks">Asks for a name that is not known. Otherwise an owner without a name is left out.</param>
+    /// <summary>The owner that holds most of a region, and its share. Null if no owner is known.</summary>
+    /// <param name="asks">Requests the name if it is not known. Otherwise an owner without a known name is left out.</param>
     public string? LargestOwner(RegionId region, bool asks)
     {
         if (owners.ClaimsIn(region) is not [[var first, ..], ..])
@@ -164,21 +164,21 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
         return name is null ? null : $"{name} ({ShareOf(region)})";
     }
 
-    /// <summary>What the active character thinks of that owner.</summary>
+    /// <summary>The active character's standing towards that owner.</summary>
     public NameMark? LargestOwnerMark(RegionId region) => owners.ClaimsIn(region) is [[var first, ..], ..] ? MarkOf(first.Alliance) : null;
 
     private NameMark? MarkOf(AllianceId? alliance) => alliance is { } id ? NameMark.Of(situation, id, world.KnownNameOf(id)) : null;
 
     public static string Say(int number) => number.ToString("N0", Strings.Culture);
 
-    /// <summary>What the maps show for the same subject. It decides what to ask for and what can be wrong.</summary>
+    /// <summary>What the maps show for the same subject. It decides which data to request and which problems can occur.</summary>
     private static MapLook LookOf(RegionOverlay overlay) => overlay switch
     {
         RegionOverlay.Standings => new(LensKind.Standings),
         RegionOverlay.Sovereignty => new(LensKind.Sovereignty),
         RegionOverlay.NpcKills => new(LensKind.Ratting),
 
-        // The same hourly count has both.
+        // The same hourly count contains both.
         RegionOverlay.PlayerKills or RegionOverlay.Jumps => new(LensKind.Travel),
         RegionOverlay.Incursions => new(Ground: GroundKind.Incursions),
         RegionOverlay.Insurgencies => new(LensKind.Insurgency),
@@ -190,7 +190,7 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
 
     private string ShareOf(RegionId region) => WorldText.Percent((double)owners.ClaimsIn(region)[0].Count / owners.SystemsIn(region));
 
-    /// <summary>Systems that somebody warned about and nobody called clear since, at the moment that the player looks at.</summary>
+    /// <summary>Systems that have been reported and not called clear since, at the moment the player is looking at.</summary>
     private IEnumerable<SystemIntel> Reported() => (situation.Past is { } past ? live.Intel.At(past) : live.Intel).Systems.Where(system => !system.IsClear);
 
     private Dictionary<RegionId, RegionReading> ReadIntel()
@@ -199,7 +199,8 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
         return ByRegion(reported, system => system.System, here => new(Strings.Format(Strings.SystemsReported, here.Count), null, LensColours.Of(LensKind.Intel, here.Count / 5.0)));
     }
 
-    /// <summary>One number for each region. The more it is, compared with the others, the stronger the colour. The length of the bar is in proportion, so that twice as long is twice as much.</summary>
+    /// <summary>One number for each region. The higher it is compared with the others, the stronger the colour.
+    /// The bar's length is proportional, so twice as long means twice as much.</summary>
     private Dictionary<RegionId, RegionReading> Counts(LensKind kind, Func<SystemActivity, int> count)
     {
         var counts = maps.Data.Regions.Select(region => (region.Id, Activity: ActivityIn(region.Id))).Where(region => region.Activity is not null).ToDictionary(region => region.Id, region => count(region.Activity!.Value));

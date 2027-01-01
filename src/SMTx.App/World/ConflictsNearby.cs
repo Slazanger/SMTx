@@ -29,14 +29,14 @@ public sealed partial class ConflictsNearby : ObservableObject
         ];
     }
 
-    /// <summary>The nearest first.</summary>
+    /// <summary>The conflicts, nearest first.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<ConflictItem> Items { get; private set; } = [];
 
     [ObservableProperty]
     public partial string? None { get; private set; }
 
-    /// <summary>Somebody knows where the active character is, so there is something to filter by.</summary>
+    /// <summary>The active character's location is known, so there is something to filter by.</summary>
     [ObservableProperty]
     public partial bool HasPlace { get; private set; }
 
@@ -56,7 +56,7 @@ public sealed partial class ConflictsNearby : ObservableObject
         }
     }
 
-    /// <summary>The active character moved, or is another one, since the distances were counted.</summary>
+    /// <summary>The active character has moved or been switched since the distances were calculated.</summary>
     public bool IsOutdated => _live.ActiveCharacter?.System != _place;
 
     private ConflictSettings Saved => _settings.Current.Conflicts;
@@ -85,7 +85,7 @@ public sealed partial class ConflictsNearby : ObservableObject
             _ => true,
         });
 
-        // Sorting keeps the order of those that are equally far.
+        // The sort is stable, so conflicts at the same distance keep their order.
         Items = Lists.Keep(Items, [.. near.OrderBy(item => item.Jumps ?? int.MaxValue)]);
         None = Items.Count > 0 ? null : all.Count > 0 ? Strings.NearbyNone : ConflictPart.WhyNone(_world, _kinds.All(kind => kind.IsUnknown));
     }

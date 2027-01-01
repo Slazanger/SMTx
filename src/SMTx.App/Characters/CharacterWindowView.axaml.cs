@@ -5,7 +5,7 @@ namespace SMTx.App.Characters;
 
 public sealed partial class CharacterWindowView : UserControl
 {
-    // For text of the usual size.
+    // For normal-sized text.
     private const double SidebarFrom = 640, NarrowestSidebar = 200, WidestSidebar = 280, UsualText = 14;
 
     public CharacterWindowView() => InitializeComponent();

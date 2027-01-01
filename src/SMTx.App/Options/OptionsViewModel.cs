@@ -4,11 +4,11 @@ using SMTx.App.Resources;
 
 namespace SMTx.App.Options;
 
-/// <summary>One subject of the options.</summary>
-/// <param name="Icon">SVG path data in a box of 24 by 24.</param>
+/// <summary>One tab of the options.</summary>
+/// <param name="Icon">SVG path data in a 24 by 24 box.</param>
 public sealed record OptionsTab(string Id, string Name, string Icon);
 
-/// <summary>All options, with a tab for each subject. Like panels, a page is made when it is first needed.</summary>
+/// <summary>All options, with a tab for each subject. Like panels, pages are created when first needed.</summary>
 public sealed class OptionsViewModel : ObservableObject, ISideWindow, IDisposable
 {
     private readonly PanelSet _pages;
@@ -22,7 +22,7 @@ public sealed class OptionsViewModel : ObservableObject, ISideWindow, IDisposabl
         navigation.OptionsRequested += Open;
     }
 
-    /// <summary>The options should come into view, also if they already are somewhere.</summary>
+    /// <summary>Raised when the options should come into view, even if they are already open.</summary>
     public event Action? Requested;
 
     public string Title { get; } = $"{Strings.Options} - {Strings.AppName}";
@@ -34,7 +34,7 @@ public sealed class OptionsViewModel : ObservableObject, ISideWindow, IDisposabl
         get;
         set
         {
-            // A list box sets null while its items change. That is not a choice.
+            // A list box sets null while its items change. That is not a choice by the player.
             if (value is not null && value != field)
             {
                 field = value;
@@ -46,13 +46,13 @@ public sealed class OptionsViewModel : ObservableObject, ISideWindow, IDisposabl
 
     public PanelViewModel Page => Find(Selected.Id)!;
 
-    /// <summary>The player has them open.</summary>
+    /// <summary>Whether the player has the options open.</summary>
     public bool IsOpen { get; private set; }
 
-    /// <summary>The options of one subject, or null if this device does not have them.</summary>
+    /// <summary>The options for one subject. Null if this device does not have them.</summary>
     public PanelViewModel? Find(string id) => _pages.Find(id)?.Content;
 
-    /// <param name="id">The tab to show. Null for the one that was shown last.</param>
+    /// <param name="id">The tab to show. Null for the last one shown.</param>
     public void Open(string? id)
     {
         Selected = Tabs.FirstOrDefault(tab => tab.Id == id) ?? Selected;

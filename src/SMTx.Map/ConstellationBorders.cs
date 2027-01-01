@@ -5,11 +5,11 @@ namespace SMTx.Map;
 /// <summary>A piece of a constellation's border. <see cref="Other"/> is the constellation beyond it, or -1 for open space.</summary>
 public readonly record struct BorderPiece(SKPoint A, SKPoint B, int Own, int Other);
 
-/// <summary>Where two areas of different constellations meet, or an area ends, there is a border (decision 0004).</summary>
+/// <summary>There is a border wherever areas of different constellations meet, or an area ends (decision 0004).</summary>
 public static class ConstellationBorders
 {
     /// <param name="areas">From <see cref="SystemAreas"/>.</param>
-    /// <param name="constellations">A number for the constellation of each system.</param>
+    /// <param name="constellations">Each system's constellation, as a number.</param>
     public static BorderPiece[] Find(AreaCorner[][] areas, int[] constellations)
     {
         var pieces = new List<BorderPiece>();

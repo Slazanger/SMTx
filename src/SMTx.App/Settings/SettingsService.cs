@@ -15,7 +15,7 @@ public sealed class SettingsService : IDisposable
     private AppSettings _current;
     private AppSettings _saved;
 
-    /// <param name="folder">Where settings.json is. Null keeps everything in memory.</param>
+    /// <param name="folder">The folder that contains settings.json. Null keeps everything in memory.</param>
     public SettingsService(string? folder, TimeProvider time)
     {
         Folder = folder;
@@ -24,18 +24,18 @@ public sealed class SettingsService : IDisposable
         _timer = time.CreateTimer(_ => Save(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
 
-    /// <summary>Where the app keeps its files. Null if it keeps nothing.</summary>
+    /// <summary>Where the app keeps its files. Null if it does not keep any.</summary>
     public string? Folder { get; }
 
-    /// <summary>Raised after a change, with the settings before it.</summary>
+    /// <summary>Raised after a change, with the previous settings.</summary>
     public event Action<AppSettings>? Changed;
 
-    /// <summary>Raised on any thread when something the player should know went wrong.</summary>
+    /// <summary>Raised on any thread when something goes wrong that the player should know about.</summary>
     public event Action<string>? Failed;
 
     public AppSettings Current => _current;
 
-    /// <summary>What went wrong while reading, to show once there is a window. Null if nothing did.</summary>
+    /// <summary>What went wrong while reading, to show once there is a window. Null if nothing went wrong.</summary>
     public string? LoadProblem { get; private set; }
 
     public void Change(Func<AppSettings, AppSettings> change)
@@ -50,10 +50,10 @@ public sealed class SettingsService : IDisposable
         }
     }
 
-    /// <summary>Changes what is on the maps.</summary>
+    /// <summary>Changes what the maps show.</summary>
     public void ChangeLayers(Func<MapLayers, MapLayers> change) => Change(s => s with { Layers = change(s.Layers) });
 
-    /// <summary>Writes the settings now, if they changed.</summary>
+    /// <summary>Writes the settings now, if they have changed.</summary>
     public void Save()
     {
         lock (_saving)
@@ -121,8 +121,8 @@ public sealed class SettingsService : IDisposable
     }
 
     /// <summary>
-    /// Puts a file that cannot be read aside, because the next save would overwrite it. If that fails too, nothing is saved until
-    /// the app starts again.
+    /// Moves an unreadable file aside, because the next save would overwrite it. If that fails too, nothing is saved until
+    /// the app is restarted.
     /// </summary>
     private string KeepUnreadable()
     {

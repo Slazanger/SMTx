@@ -3,7 +3,7 @@ using Avalonia.Controls;
 
 namespace SMTx.App.Events;
 
-/// <summary>What a row in columns can show.</summary>
+/// <summary>The parts that a row can show in columns.</summary>
 public enum RowPart
 {
     Time,
@@ -13,13 +13,13 @@ public enum RowPart
     /// <summary>The kind of event in words.</summary>
     State,
 
-    /// <summary>The ship or the message. It takes the room that is left.</summary>
+    /// <summary>The ship or the message. Takes up the remaining room.</summary>
     Detail,
 
-    /// <summary>The ticker of the alliance that lost it, in lists of kills.</summary>
+    /// <summary>The ticker of the alliance that took the loss, in lists of kills.</summary>
     Ticker,
 
-    /// <summary>What was lost, in ISK. The detail gets its room if there is nothing in it.</summary>
+    /// <summary>The value of the loss, in ISK. If it is empty, the detail gets its room.</summary>
     Worth,
     Who,
     Distance,
@@ -27,23 +27,23 @@ public enum RowPart
 }
 
 /// <summary>
-/// Which columns there is room for, and how wide they are. The least important go first, and the system never does. It is worked out once for the whole list, so that
-/// the columns of all rows are in line and nothing has to be measured for it.
+/// Which columns there is room for, and how wide they are. The least important are dropped first, and the system never is. Calculated once for the whole list, so that
+/// the columns of all rows line up and nothing has to be measured.
 /// </summary>
-/// <param name="Unit">How large text is. 1 is normal.</param>
-/// <param name="Button">How wide each of the two buttons at the end is.</param>
-/// <param name="Grouped">Events are under the name of their system, and need not repeat it.</param>
+/// <param name="Unit">The text size. 1 is normal.</param>
+/// <param name="Button">The width of each of the two buttons at the end.</param>
+/// <param name="Grouped">Events are listed under their system's name, and do not need to repeat it.</param>
 public readonly record struct EventColumns(double Unit, bool HasDistance, bool HasDetail, bool HasTime, bool HasState, bool HasWorth, bool HasWho, bool Grouped, bool HasLongTime, double Button = EventColumns.UsualButton, bool HasTicker = false)
 {
     public const double Gap = 8, UsualButton = 26;
 
-    /// <param name="width">What a row has, without its padding.</param>
-    /// <param name="longTime">The time has "AM" or "PM" in it.</param>
-    /// <param name="state">The kind of event is written out. If not, others get its room.</param>
-    /// <param name="ticker">The list has a column for tickers. The ISK and the victim then need more room.</param>
+    /// <param name="width">The width of a row, without its padding.</param>
+    /// <param name="longTime">Whether the time includes "AM" or "PM".</param>
+    /// <param name="state">Whether the kind of event is written out. If not, other columns get its room.</param>
+    /// <param name="ticker">Whether the list has a column for tickers. The ISK and the victim then need more room.</param>
     public static EventColumns For(double width, double unit, bool grouped, bool longTime, bool state = true, double button = UsualButton, bool ticker = false)
     {
-        // What is left after the icon, the buttons and the name of the system, in units.
+        // The width left after the icon, the buttons and the system's name, in units.
         double rest = (width - IconWidth - 2 * button - 2 * Gap) / unit - NameWidth;
         double time = (longTime ? LongTime : ShortTime) + Gap;
         const double Distance = DistanceWidth + Gap, Detail = 70 + Gap;
@@ -56,7 +56,7 @@ public readonly record struct EventColumns(double Unit, bool HasDistance, bool H
 
     private const double IconWidth = 16, NameWidth = 100, StateWidth = 112, DistanceWidth = 46, TickerWidth = 52, ShortTime = 34, LongTime = 56;
 
-    /// <param name="hasPlace">Without a system the message takes its place, unless it has room of its own.</param>
+    /// <param name="hasPlace">If there is no system, the message takes its place, unless it has its own room.</param>
     public bool Shows(RowPart part, bool isHeader, bool hasPlace = true) => part switch
     {
         RowPart.Time => HasTime,
@@ -85,19 +85,19 @@ public readonly record struct EventColumns(double Unit, bool HasDistance, bool H
     };
 }
 
-/// <summary>Puts the parts of a row in the columns of its list. What there is no room for is hidden, and is in the tooltip of the row.</summary>
+/// <summary>Arranges the parts of a row in its list's columns. Parts that do not fit are hidden, and are in the row's tooltip.</summary>
 public sealed class EventRowPanel : Panel
 {
-    /// <summary>Set on the list, for all of its rows.</summary>
+    /// <summary>Set on the list, for all its rows.</summary>
     public static readonly AttachedProperty<EventColumns> ColumnsProperty =
         AvaloniaProperty.RegisterAttached<EventRowPanel, Control, EventColumns>("Columns", EventColumns.For(400, 1, false, false), inherits: true);
 
     public static readonly AttachedProperty<RowPart> PartProperty = AvaloniaProperty.RegisterAttached<EventRowPanel, Control, RowPart>("Part");
 
-    /// <summary>It is the name of a group, and starts with its icon.</summary>
+    /// <summary>Whether the row is a group's heading, which starts with its icon.</summary>
     public static readonly StyledProperty<bool> IsHeaderProperty = AvaloniaProperty.Register<EventRowPanel, bool>(nameof(IsHeader));
 
-    /// <summary>The event is in a known system.</summary>
+    /// <summary>Whether the event is in a known system.</summary>
     public static readonly StyledProperty<bool> HasPlaceProperty = AvaloniaProperty.Register<EventRowPanel, bool>(nameof(HasPlace), true);
 
     static EventRowPanel() => AffectsMeasure<EventRowPanel>(ColumnsProperty, IsHeaderProperty, HasPlaceProperty);
@@ -163,7 +163,7 @@ public sealed class EventRowPanel : Panel
         }
     }
 
-    /// <summary>Goes through what is shown from left to right. The children have to be in the order of <see cref="RowPart"/>, or the icon first in a header.</summary>
+    /// <summary>Goes through the visible parts from left to right. The children must be in the order of <see cref="RowPart"/>, or with the icon first in a header.</summary>
     private void Place(double width, Action<Control, double, double> place)
     {
         var columns = GetColumns(this);

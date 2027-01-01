@@ -7,17 +7,17 @@ using Avalonia.VisualTree;
 
 namespace SMTx.App.World;
 
-/// <summary>One bar for all systems of a region, with a part for each owner in their colour. What stays empty has no known owner.</summary>
+/// <summary>A bar representing all systems of a region, with a segment for each owner in their colour. The empty part has no known owner.</summary>
 public sealed class OwnershipBar : Control
 {
     public static readonly StyledProperty<IReadOnlyList<OwnerItem>?> ItemsProperty = AvaloniaProperty.Register<OwnershipBar, IReadOnlyList<OwnerItem>?>(nameof(Items));
 
     public static readonly StyledProperty<IBrush?> BackgroundProperty = Border.BackgroundProperty.AddOwner<OwnershipBar>();
 
-    /// <summary>Between two owners, unless a part is too small for it.</summary>
+    /// <summary>The gap between two owners, left out if a segment is too small for it.</summary>
     private const double Gap = 1;
 
-    // The items whose colours are watched. None while nobody sees the bar.
+    // The items being watched for colour changes. Empty while the bar is not visible.
     private IReadOnlyList<OwnerItem> _watched = [];
 
     static OwnershipBar() => AffectsRender<OwnershipBar>(ItemsProperty, BackgroundProperty);
@@ -69,7 +69,7 @@ public sealed class OwnershipBar : Control
         }
     }
 
-    // It comes from the logo, which can arrive later.
+    // The colour comes from the logo, which may arrive later.
     private void OnItemChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(OwnerItem.Colour))

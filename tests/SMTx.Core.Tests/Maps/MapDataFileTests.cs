@@ -48,7 +48,7 @@ public sealed class MapDataFileTests
         Assert.Equal(before.Warzones[0].Places[0].Area.AsEnumerable(), place.Area);
         Assert.False(after.Find(Warzone.AmarrMinmatar)!.Places[1].IsInside);
 
-        // A name that is the same in every language is stored once, and reads the same.
+        // A name that is the same in every language is stored once and still reads the same.
         Assert.Null(after.Constellations[0].Name.Others);
         Assert.Equal("Cradle", after.Constellations[0].Name.In(NameLanguage.Chinese));
     }

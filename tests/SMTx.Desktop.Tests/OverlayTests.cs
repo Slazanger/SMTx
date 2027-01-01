@@ -5,7 +5,7 @@ namespace SMTx.Desktop.Tests;
 
 public sealed partial class OverlayTests
 {
-    private const uint KeyF24 = 0x87; // no keyboard has it, so nobody else uses it
+    private const uint KeyF24 = 0x87; // no keyboard has this key, so nobody else uses it
 
     [Fact]
     [SupportedOSPlatform("windows")]
@@ -80,10 +80,10 @@ public sealed partial class OverlayTests
         Assert.True(overlays.LetClicksThrough(window, false));
         XDestroyWindow(display, window);
         XSync(display, 0);
-        Assert.False(overlays.LetClicksThrough(window, true)); // and the program goes on
+        Assert.False(overlays.LetClicksThrough(window, true)); // and the program keeps running
         XCloseDisplay(display);
 
-        // Wayland has no such keys, and the app has to know.
+        // Wayland does not support such hotkeys, and the app has to know that.
         Assert.Equal((false, false), (overlays.Support.Hotkey, overlays.Support.StaysOnTop));
         Assert.Null(overlays.TakeHotkey(() => { }));
     }

@@ -2,13 +2,13 @@ using SkiaSharp;
 
 namespace SMTx.Map;
 
-/// <summary>Shapes and texts in one image, so that a whole layer is a single draw call.</summary>
+/// <summary>Shapes and texts in one image, so that a whole layer takes a single draw call.</summary>
 internal sealed class SpriteAtlas : IDisposable
 {
-    /// <summary>Room around each text for its dark edge, in device-independent pixels.</summary>
+    /// <summary>Space around each text for its dark edge, in device-independent pixels.</summary>
     public const float Halo = 2;
 
-    /// <summary>Every graphics card that can run the app has textures of this size. Larger ones may be refused.</summary>
+    /// <summary>Every graphics card that can run the app supports textures of this size. Larger ones may be refused.</summary>
     public const int MostWidth = 8192, MostHeight = 6144;
     private const int UsualWidth = 4096, OwnWidth = 2048;
     private const float IconPixels = 12;
@@ -56,7 +56,7 @@ internal sealed class SpriteAtlas : IDisposable
             AddPicture(Shapes.Icon(icon), IconPixels * text.Size, MarkerShapes.PathOf(icon));
         }
 
-        // White with a dark edge, to be coloured when drawn.
+        // White with a dark edge, to be tinted when drawn.
         void AddPicture(string name, float size, string outline)
         {
             AddShape(name, size, size, (canvas, box, paint) =>
@@ -106,7 +106,7 @@ internal sealed class SpriteAtlas : IDisposable
             canvas.DrawRoundRect(box, corner - pixelScale, corner - pixelScale, paint);
         });
 
-        // Like pills: round usually, square with stations.
+        // Like pills: normally round, square for systems with stations.
         AddCard(Shapes.Card, geometry.CardCorner);
         AddCard(Shapes.SquareCard, MapGeometry.SquareCorner);
         AddCardBar(Shapes.CardBar, geometry.CardCorner);
@@ -123,7 +123,7 @@ internal sealed class SpriteAtlas : IDisposable
         });
         void AddCardBar(string name, float round) => AddShape(name, geometry.CardBar, geometry.CardSize.Height, (canvas, box, paint) =>
         {
-            // The corners of the card on the left, straight on the right.
+            // The card's corners on the left, straight on the right.
             float corner = round * pixelScale;
             canvas.Save();
             canvas.ClipRect(box);
@@ -138,7 +138,7 @@ internal sealed class SpriteAtlas : IDisposable
         AddBadge(Shapes.HollowKillBadge, new SKColor(0xFF202020), null, 3);
         AddBadge(Shapes.ClearBadge, SKColors.White, "M7 12.5 L10.5 16 L17 8.5");
 
-        // Softer towards the edge, so that it is seen as light and not as another mark.
+        // Softer towards the edge, so that it looks like light and not like another mark.
         AddShape(Shapes.Glow, 48, 40, (canvas, box, paint) =>
         {
             canvas.Save();
@@ -218,7 +218,7 @@ internal sealed class SpriteAtlas : IDisposable
             }
         });
 
-        // Coloured when drawn, because the same number is needed on filled and on hollow badges.
+        // Tinted when drawn, because the same number is needed on both filled and hollow badges.
         foreach (string count in Enumerable.Range(1, MapGeometry.LargestCount).Select(n => $"{n}").Concat(["!", "?", $"{MapGeometry.LargestCount}+"]))
         {
             AddText(text, count, TextStyle.Value, SKColors.White, null);
@@ -262,7 +262,7 @@ internal sealed class SpriteAtlas : IDisposable
 
     }
 
-    /// <summary>Makes the image. With very large text on a very sharp screen it has fewer pixels than the screen, to stay within bounds.</summary>
+    /// <summary>Creates the image. With very large text on a very sharp screen, it has fewer pixels than the screen, to stay within the size limit.</summary>
     public static SpriteAtlas Create(MapGeometrySet geometries, MapTheme theme, float pixelScale)
     {
         var atlas = new SpriteAtlas(geometries, theme, pixelScale, UsualWidth);
@@ -275,10 +275,10 @@ internal sealed class SpriteAtlas : IDisposable
         return atlas;
     }
 
-    /// <summary>Only some texts and logos, for what is not known when the map is made.</summary>
-    /// <param name="texts">With the colour of the text and of its edge.</param>
-    /// <param name="logos">Image files. Those that cannot be read are left out.</param>
-    /// <param name="logoSize">In device-independent pixels, with the plate behind it.</param>
+    /// <summary>Contains only a few texts and logos, for content that is not known when the map is created.</summary>
+    /// <param name="texts">With the colours of the text and its edge.</param>
+    /// <param name="logos">Image files. Files that cannot be read are left out.</param>
+    /// <param name="logoSize">In device-independent pixels, including the plate behind it.</param>
     public static SpriteAtlas OfTexts(MapText fonts, float pixelScale, IReadOnlyList<(string Text, TextStyle Style, SKColor Colour, SKColor? Halo)> texts, IEnumerable<byte[]> logos, float logoSize)
     {
         List<(byte[] File, SKImage Picture)> pictures = [];
@@ -317,24 +317,25 @@ internal sealed class SpriteAtlas : IDisposable
 
     public int Height => (int)(_y + _row);
 
-    /// <summary>Where the picture was uploaded to. Null if the processor draws.</summary>
+    /// <summary>The context that the picture was uploaded to. Null if the processor does the drawing.</summary>
     public GRContext? Gpu { get; private set; }
 
-    /// <summary>Pixels of the image for each device-independent pixel.</summary>
+    /// <summary>Image pixels per device-independent pixel.</summary>
     public float PixelScale { get; }
 
-    /// <summary>Where a text is in the image. The place includes the halo on every side.</summary>
+    /// <summary>A text's position in the image, including the halo on every side.</summary>
     public SKRect Text(string text, TextStyle style, SKColor colour) => _texts[(text, style, (uint)colour)];
 
     public SKRect Shape(string shape) => _shapes[shape];
 
-    /// <summary>Where a logo is in the image. Null if its file could not be read.</summary>
+    /// <summary>A logo's position in the image. Null if its file could not be read.</summary>
     public SKRect? Logo(byte[] file) => _logos.TryGetValue(file, out var place) ? place : null;
 
     /// <summary>
-    /// A shader over the image, which goes with the atlas: do not dispose it. Uploads the image, because a plain one would be copied to the GPU on every frame.
-    /// A paint does not keep the shader's object alive. If nothing else did, the garbage collector could be the last to let go of the texture, at a time when no graphics
-    /// context is there. That ends the app in a browser.
+    /// A shader over the image, owned by the atlas: do not dispose of it. Uploads the image, because a plain one would be copied to the GPU on every frame.
+    /// A paint does not keep the shader's object alive. If nothing else did, the garbage collector could be the last to release the texture, at a time when there
+    /// is no graphics
+    /// context. That crashes the app in a browser.
     /// </summary>
     public SKShader CreateShader(GRContext? gpu)
     {
@@ -372,7 +373,7 @@ internal sealed class SpriteAtlas : IDisposable
         });
     }
 
-    /// <summary>On a dark plate, as in the game: many logos are light, and what is behind has the main colour of the logo itself.</summary>
+    /// <summary>On a dark plate, as in the game: many logos are light, and the background behind them has the logo's own main colour.</summary>
     private void AddLogo(byte[] file, SKImage picture, float size) => _logos[file] = Reserve(size * PixelScale, size * PixelScale, (canvas, box) =>
     {
         using var paint = new SKPaint { IsAntialias = true, Color = LogoPlate };

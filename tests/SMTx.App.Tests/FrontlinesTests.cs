@@ -28,7 +28,7 @@ public sealed class FrontlinesTests
         Assert.Equal((Strings.Frontlines, Strings.WarzoneCaldari, false, true), (map.OnlyRegion.Name, map.TabName, map.IsMinmatarWar, map.IsCaldariWar));
         Assert.True(map.Navigator.Scene.IndexOf(FakeNewEden.Tama) >= 0);
 
-        // What the box and the buttons say while they change means nothing.
+        // Values sent by the box and the buttons while they are being updated are ignored.
         map.IsMinmatarWar = false;
         map.OnlyRegion = map.RegionChoices.Single(choice => choice.Name == Strings.Frontlines);
         Assert.True(map.IsCaldariWar);

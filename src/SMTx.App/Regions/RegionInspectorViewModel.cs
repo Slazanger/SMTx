@@ -12,7 +12,7 @@ using SMTx.Core.Maps;
 
 namespace SMTx.App.Regions;
 
-/// <summary>A region that a gate joins to the selected one.</summary>
+/// <summary>A region connected to the selected one by a gate.</summary>
 /// <param name="Select">Makes it the selected region.</param>
 /// <param name="Show">Opens its map.</param>
 public sealed record RegionNeighbour(string Name, string Gates, IRelayCommand Select, IRelayCommand Show)
@@ -20,7 +20,7 @@ public sealed record RegionNeighbour(string Name, string Gates, IRelayCommand Se
     public string Summary => $"{Name} · {Gates}";
 }
 
-/// <summary>Everything about the selected region, in four tabs. It stands beside the overview, and only works out the tab on show.</summary>
+/// <summary>Everything about the selected region, in four tabs. It sits beside the overview, and only works out the visible tab.</summary>
 public sealed partial class RegionInspectorViewModel : ObservableObject, IDisposable
 {
     public const WorldParts Parts = WorldParts.Activity | WorldParts.Sovereignty | WorldParts.Standings | WorldParts.Incursions | WorldParts.Insurgencies | WorldParts.Storms;
@@ -39,7 +39,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
 
-    // Whom the inspector lets stand out on the maps.
+    // The owner that the inspector has highlighted on the maps.
     private long? _highlighted;
     private RegionItem? _neighboursOf;
 
@@ -75,7 +75,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
         }
     }
 
-    // For the four buttons. One that goes up says nothing: the one that goes down does.
+    // For the four buttons. The one being released does nothing: the one being pressed sets the tab.
     public bool IsOverview
     {
         get => Tab == RegionTab.Overview;
@@ -103,14 +103,14 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
     [ObservableProperty]
     public partial IReadOnlyList<Fact> Summary { get; private set; } = [];
 
-    /// <summary>How many systems there are of each kind of security.</summary>
+    /// <summary>The number of systems of each security type.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<Fact> Security { get; private set; } = [];
 
     [ObservableProperty]
     public partial IReadOnlyList<RegionNeighbour> Neighbours { get; private set; } = [];
 
-    /// <summary>What EVE counted in one hour. Empty while that is not known.</summary>
+    /// <summary>The activity EVE counted in one hour. Empty while unknown.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<Metric> Metrics { get; private set; } = [];
 
@@ -120,15 +120,15 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
     [ObservableProperty]
     public partial string? NoMetrics { get; private set; }
 
-    /// <summary>What goes on there for a while, and kills that came in one by one.</summary>
+    /// <summary>Longer-lasting events in the region, and kills as they came in.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<Fact> Events { get; private set; } = [];
 
-    /// <summary>What intel channels said about systems of the region in the last hour, the newest first.</summary>
+    /// <summary>Intel reports about systems in the region from the last hour, newest first.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<Fact> Reports { get; private set; } = [];
 
-    /// <summary>Everybody who holds something, those with the most first.</summary>
+    /// <summary>Everybody who holds something, largest owners first.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<OwnerItem> Owners { get; private set; } = [];
 
@@ -138,14 +138,14 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
     [ObservableProperty]
     public partial string? Unclaimed { get; private set; }
 
-    /// <summary>Why nobody is listed. Null if somebody is, or if nobody holds anything.</summary>
+    /// <summary>Why no owners are listed. Null if some are, or if nobody holds anything.</summary>
     [ObservableProperty]
     public partial string? NoOwners { get; private set; }
 
     [ObservableProperty]
     public partial string? Whose { get; private set; }
 
-    /// <summary>Where the active character is and goes, seen from this region.</summary>
+    /// <summary>The active character's location and destination, relative to this region.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<Fact> RouteFacts { get; private set; } = [];
 
@@ -155,7 +155,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
 
     private string WhyUnknown => _world.HasInternet ? Strings.LensWaiting : Strings.LensNoInternet;
 
-    /// <summary>Works out the tab on show again. Lists that say the same stay the same.</summary>
+    /// <summary>Works out the visible tab again. Lists whose content is unchanged are kept.</summary>
     internal void Refresh(RegionItem? region)
     {
         Region = region;
@@ -191,7 +191,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
     [RelayCommand]
     private void OpenRoute() => _navigation.ShowPanel(RouteViewModel.PanelId);
 
-    /// <summary>Lets somebody stand out on the map in use, and goes there. Again, it ends that.</summary>
+    /// <summary>Highlights an owner on the map in use and goes there. Calling it again removes the highlight.</summary>
     private void ToggleHighlight(long owner)
     {
         if (_highlighted == owner && _maps.HighlightedOwner == owner)
@@ -207,7 +207,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
 
     private void EndHighlight()
     {
-        // Another panel can have chosen somebody else since.
+        // Another panel may have highlighted a different owner since.
         if (_highlighted is not null && _maps.HighlightedOwner == _highlighted)
         {
             _maps.HighlightOwner(null);
@@ -228,7 +228,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
         }
     }
 
-    /// <summary>What never changes about a region.</summary>
+    /// <summary>The facts about a region that never change.</summary>
     private void RefreshPlaces(RegionItem region)
     {
         if (region == _neighboursOf)

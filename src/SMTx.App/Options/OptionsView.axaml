@@ -6,7 +6,7 @@
              x:Class="SMTx.App.Options.OptionsView"
              x:DataType="local:OptionsViewModel">
   <UserControl.Styles>
-    <!-- Where the list has no room beside the page, a box above it has the same. The code sets the class. -->
+    <!-- If there is no room for the list beside the page, a box above the page offers the same choices. The code sets the class. -->
     <Style Selector="local|OptionsView.portrait ListBox#TabList"><Setter Property="IsVisible" Value="False" /></Style>
     <Style Selector="local|OptionsView:not(.portrait) Border#TabBar"><Setter Property="IsVisible" Value="False" /></Style>
   </UserControl.Styles>
@@ -20,7 +20,7 @@
       <ColumnDefinition Width="*" MaxWidth="640" />
     </Grid.ColumnDefinitions>
 
-    <!-- A list instead of a TabControl: that one cannot scroll its tabs. -->
+    <!-- A list instead of a TabControl, which cannot scroll its tabs. -->
     <ListBox Name="TabList" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Selected}" MaxWidth="280" AutomationProperties.Name="{x:Static res:Strings.Options}">
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="local:OptionsTab">

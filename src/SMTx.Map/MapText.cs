@@ -13,17 +13,17 @@ public enum TextStyle
     RegionName,
 }
 
-/// <summary>The fonts to write a map with, where the system has none to give, such as in a browser.</summary>
+/// <summary>The fonts for the map's text where the system cannot provide any, such as in a browser.</summary>
 /// <param name="EastAsian">For names in Japanese, Korean and Chinese.</param>
 public sealed record MapFonts(SKTypeface Regular, SKTypeface Bold, (SKTypeface Regular, SKTypeface Bold)? EastAsian = null);
 
-/// <summary>The fonts of the map at one text size, and the size of each text in device-independent pixels.</summary>
+/// <summary>The map's fonts at one text size, and the size of each text in device-independent pixels.</summary>
 public sealed class MapText
 {
     private static readonly SKTypeface Regular = SKTypeface.Default;
     private static readonly SKTypeface Bold = SKTypeface.FromFamilyName(SKTypeface.Default.FamilyName, SKFontStyle.Bold) ?? Regular;
 
-    // Japanese and Chinese write some shared characters differently, so the language decides, not only the character.
+    // Some shared characters are written differently in Japanese and Chinese, so the language matters, not only the character.
     private static readonly FrozenDictionary<NameLanguage, (SKTypeface Regular, SKTypeface Bold)> EastAsian = new[]
     {
         (Language: NameLanguage.Japanese, Code: "ja", Sample: 'あ'),
@@ -34,7 +34,7 @@ public sealed class MapText
     private readonly FrozenDictionary<(TextStyle Style, bool EastAsian), SKFont> _fonts;
 
     /// <param name="size">1 is the normal text size.</param>
-    /// <param name="own">Null for the fonts of the system.</param>
+    /// <param name="own">Null to use the system's fonts.</param>
     public MapText(NameLanguage language, float size, MapFonts? own = null)
     {
         Own = own;
@@ -59,7 +59,7 @@ public sealed class MapText
 
     public float LineHeight(TextStyle style) => MathF.Ceiling(Points(style) * Size * 1.25f);
 
-    /// <summary>The font to draw with. It belongs to the caller, because fonts cannot be shared between threads.</summary>
+    /// <summary>The font to draw with. The caller owns it, because fonts cannot be shared between threads.</summary>
     public SKFont CreateFont(TextStyle style, string text, float pixelScale) => CreateFont(style, IsEastAsian(text), pixelScale);
 
     private SKFont CreateFont(TextStyle style, bool eastAsian, float pixelScale)

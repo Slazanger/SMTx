@@ -70,11 +70,11 @@ public sealed class AlertEngineTests
         var near = AlertRule.Defaults[0] with { Area = AlertArea.Jumps, Jumps = 1 };
         Assert.NotNull(Hear("Perimeter +3", near));
         Assert.Null(Hear("Amarr +3", near));
-        Assert.NotNull(Hear("Amarr, Jita +3", near)); // one of them is
+        Assert.NotNull(Hear("Amarr, Jita +3", near)); // one of them is near
         Assert.NotNull(Hear("lots of sabres", near));
         Assert.Null(Hear("lots of lokis", near with { AlsoUnknown = false }));
         _online = [];
-        Assert.NotNull(Hear("Amarr +4", near)); // nobody can tell, so better too often than not at all
+        Assert.NotNull(Hear("Amarr +4", near)); // the distance is unknown, so an unnecessary alert is better than none
     }
 
     [Fact]
@@ -138,14 +138,14 @@ public sealed class AlertEngineTests
     public void A_danger_zone_alert_names_whose_zone_it_is()
     {
         var zone = AlertRule.Defaults[0] with { Id = "zone", Area = AlertArea.DangerZone };
-        _online = [At(Other, Jita), At(Pilot, Perimeter, danger: 5)]; // the nearer one has no zone
+        _online = [At(Other, Jita), At(Pilot, Perimeter, danger: 5)]; // the nearer character has no danger zone
         Assert.Equal((Pilot, 1), Hear("Jita +3", zone) is { } one ? (one.Character, one.Jumps!.Value) : default);
 
-        // Also together with a rule that does not ask for a zone.
+        // Also when combined with a rule that does not need a danger zone.
         Assert.Equal(Pilot, Hear("Jita +4", AlertRule.Defaults[0], zone with { Id = "second" })?.Character);
         Assert.Equal(Other, Hear("Jita +5", AlertRule.Defaults[0] with { Id = "any" })?.Character);
 
-        // Of two zones, the nearer one that reaches it. One that is too small does not count.
+        // Of two danger zones, the nearer one that includes the system wins. A zone that is too small does not count.
         _online = [At(Other, Perimeter, danger: 0), At(Pilot, Amarr, danger: 100)];
         Assert.Equal(Pilot, Hear("Jita +6", zone with { Id = "third" })?.Character);
         _online = [At(Other, Perimeter, danger: 1), At(Pilot, Amarr, danger: 100)];
@@ -159,9 +159,9 @@ public sealed class AlertEngineTests
         _online = [At(Pilot, Jita) with { IsMuted = true }, At(Other, Amarr)];
         Assert.Null(Hear("Perimeter +3", near));
         Assert.Equal(Other, Hear("Amarr +3", near)?.Character);
-        Assert.Equal(Other, Hear("Perimeter +2")?.Character); // at any distance, but not from the muted one
+        Assert.Equal(Other, Hear("Perimeter +2")?.Character); // at any distance, but not for the muted character
 
-        // Nobody is left, which is not the same as an unknown distance.
+        // No character is left, which is not the same as an unknown distance.
         _online = [At(Pilot, Jita, danger: 5) with { IsMuted = true }];
         Assert.Null(Hear("Jita +3", near with { AlsoUnknown = true }));
         Assert.Null(Hear("Jita +4", near with { Area = AlertArea.DangerZone, AlsoUnknown = true }));

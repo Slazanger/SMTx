@@ -9,7 +9,7 @@
              x:Class="SMTx.App.Maps.MapView"
              x:DataType="maps:MapViewModel">
   <UserControl.Resources>
-    <!-- Each opens from the toolbar, or from its menu when there is no room -->
+    <!-- Each opens from the toolbar, or from the toolbar's menu when there is no room -->
     <Flyout x:Key="OwnFlyout" FlyoutPresenterClasses="themed">
             <StackPanel Spacing="6" x:DataType="maps:MapViewModel" Width="280">
               <ItemsControl Name="OwnList" ItemsSource="{Binding OwnLenses}">
@@ -59,7 +59,7 @@
   <DockPanel>
     <Border DockPanel.Dock="Top" Classes="toolbar">
       <panels:OverflowRow Name="Tools">
-        <!-- Finding one's way: always there -->
+        <!-- Getting around the map: always shown -->
         <ComboBox Name="RegionBox" Classes="tool" ItemsSource="{Binding RegionChoices}" SelectedItem="{Binding OnlyRegion}" ToolTip.Tip="{x:Static res:Strings.OnlyRegionHint}" AutomationProperties.Name="{x:Static res:Strings.KindRegion}" MaxWidth="190" />
         <Panel panels:OverflowRow.Rank="4">
           <StackPanel Orientation="Horizontal" IsVisible="{Binding IsWhole}">
@@ -81,7 +81,7 @@
         <ComboBox Name="GroundBox" Classes="tool" panels:OverflowRow.Rank="3" ItemsSource="{Binding GroundChoices}" SelectedItem="{Binding Ground}" ToolTip.Tip="{Binding GroundHint}" AutomationProperties.Name="{x:Static res:Strings.GroundName}" MaxWidth="220" />
         <Button Name="LegendButton" Classes="tool text" panels:OverflowRow.Rank="5" Content="{x:Static res:Strings.Legend}" Flyout="{StaticResource LegendFlyout}" />
         <Button Classes="tool" Name="LayersButton" panels:OverflowRow.Rank="6" Command="{Binding OpenLayersCommand}" ToolTip.Tip="{x:Static res:Strings.LayerSettings}" AutomationProperties.Name="{x:Static res:Strings.LayerSettings}"><PathIcon Data="{Binding Source={x:Static panels:Icons.Layers}, Converter={x:Static app:Converters.Icon}}" /></Button>
-        <!-- What belongs to the player's own way of working -->
+        <!-- The player's own preferences -->
         <Border Classes="divider" panels:OverflowRow.Rank="5" />
         <Button Name="OwnButton" Classes="tool text" panels:OverflowRow.Rank="5" Content="{x:Static res:Strings.OwnLenses}" Flyout="{StaticResource OwnFlyout}" />
         <Button Classes="tool" Name="MapOptionsButton" panels:OverflowRow.Rank="6" Command="{Binding OpenOptionsCommand}" ToolTip.Tip="{x:Static res:Strings.MapPreferences}" AutomationProperties.Name="{x:Static res:Strings.MapPreferences}"><PathIcon Data="{Binding Source={x:Static panels:Icons.Preferences}, Converter={x:Static app:Converters.Icon}}" /></Button>
@@ -113,7 +113,7 @@
         <TextBlock Name="RegionText" Classes="secondary small" panels:OverflowRow.Fills="True" Text="{Binding #Map.RegionName}" Margin="6,0" TextAlignment="Right" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
       </panels:OverflowRow>
     </Border>
-    <!-- What the player should know about what they see -->
+    <!-- What the player should know about what the map shows -->
     <WrapPanel DockPanel.Dock="Top" ItemSpacing="8">
       <Button Name="OwnerButton" Classes="action" Margin="8,4" Command="{Binding ShowAllOwnersCommand}" ToolTip.Tip="{x:Static res:Strings.AllOwners}" IsVisible="{Binding PickedOwner, Converter={x:Static ObjectConverters.IsNotNull}}">
         <TextBlock Text="{Binding PickedOwner}" world:StandingLook.Mark="{Binding PickedOwnerMark}" ToolTip.Tip="{Binding PickedOwnerMark.Text}" TextWrapping="Wrap" />
@@ -154,7 +154,7 @@
               <MenuItem Header="{Binding Actions.AvoidConstellationText}" Icon="{x:Static panels:Icons.Avoid}" Command="{Binding Actions.AvoidConstellationCommand}" />
               <MenuItem Header="{Binding Actions.AvoidRegionText}" Icon="{x:Static panels:Icons.Avoid}" Command="{Binding Actions.AvoidRegionCommand}" />
               <Separator IsVisible="{Binding Actions.HasSeveral}" />
-              <!-- With one character these would do the same as the others. -->
+              <!-- With only one character, these would do the same as the others. -->
               <MenuItem Name="SeveralItem" Header="{x:Static res:Strings.SeveralCharacters}" Icon="{x:Static panels:Icons.Characters}" IsVisible="{Binding Actions.HasSeveral}">
                 <MenuItem Header="{x:Static res:Strings.ChooseCharacters}" Icon="{x:Static panels:Icons.Local}" Command="{Binding Actions.ChooseCharactersCommand}" />
                 <MenuItem Header="{x:Static res:Strings.SetDestinationAll}" Icon="{x:Static panels:Icons.Destination}" Command="{Binding Actions.SetDestinationAllCommand}" />
@@ -185,7 +185,7 @@
           </MenuFlyout>
         </maps:MapControl.ContextFlyout>
       </maps:MapControl>
-      <!-- Whose the colours under the systems are -->
+      <!-- Who the colours under the systems belong to -->
       <Border Name="OwnerKey" IsVisible="{Binding Owners.HasItems}" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="8" Width="240" MaxHeight="320" CornerRadius="4" ClipToBounds="True"
               Background="{DynamicResource PanelBackground}" BorderBrush="{DynamicResource DefaultBorder}" BorderThickness="1">
         <DockPanel>

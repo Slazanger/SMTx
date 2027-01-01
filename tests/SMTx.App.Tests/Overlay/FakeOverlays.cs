@@ -2,15 +2,15 @@ using SMTx.App.Overlay;
 
 namespace SMTx.App.Tests.Overlay;
 
-/// <summary>Windows that are not there.</summary>
+/// <summary>Stands in for real overlay windows.</summary>
 public sealed class FakeOverlayHost : IOverlayHost
 {
     public List<FakeOverlayWindow> Windows { get; } = [];
 
-    /// <summary>What the system answers when clicks shall go through.</summary>
+    /// <summary>What the system answers when asked to let clicks through.</summary>
     public bool CanLetThrough { get; set; } = true;
 
-    /// <summary>Windows that are open now do not take clicks any more, whatever they are asked.</summary>
+    /// <summary>Windows that are already open no longer take clicks, whatever they are told.</summary>
     public bool IsStuck { get; set; }
 
     public FakeOverlayWindow Only => Windows.Single(window => !window.IsClosed);
@@ -52,7 +52,7 @@ public sealed class FakeOverlayPlatform : IOverlayPlatform
 
     public OverlaySupport Support { get; set; } = new(ClickThrough: true, Hotkey: true, StaysOnTop: true);
 
-    /// <summary>Another program has the keys.</summary>
+    /// <summary>Another program is using the hotkey.</summary>
     public bool IsTaken { get; set; }
 
     public bool IsHeld => _pressed is not null;

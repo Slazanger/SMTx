@@ -58,7 +58,7 @@ public sealed class KillTests
         _web.Kill(app, 1000, FakeNewEden.Perimeter);
         _web.Kill(app, 1001, FakeNewEden.Claimed, victim: 90000009);
         app.Time.Advance(10);
-        Assert.Equal(2, kills.Items.Count); // the map shows everything
+        Assert.Equal(2, kills.Items.Count); // the map shows all kills
 
         app.Maps.Map("map").Resize(new(800, 600));
         app.Maps.Map("map").ShowRegion(app.Maps.Data[FakeNewEden.Claimed].Region, animate: false);
@@ -112,14 +112,14 @@ public sealed class KillTests
         Assert.Equal([EventKind.Camp, EventKind.Gang], camps.Items.Select(guess => guess.Kind));
         Assert.Null(camps.Empty);
 
-        // A selected one stays selected when another comes in above it.
+        // The selected item stays selected when another arrives above it.
         camps.List.SelectedRow = camps.List.Rows[1];
         _web.Kill(app, 1002, FakeNewEden.Perimeter, minutesAgo: 0, pilots: 5, victim: 90000010, gate: FakeNewEden.Jita);
         app.Time.Advance(10);
         Assert.True(camps.Items.Count > 2);
         Assert.Equal(EventKind.Gang, Assert.IsType<EventItem>(camps.List.SelectedRow).Kind);
 
-        // The place is the same choice as for the kills, but the mode is its own.
+        // The filter by location is shared with the kills, but the mode is separate.
         camps.List.IsFeed = true;
         Assert.Equal((EventMode.Feed, EventMode.Compact), (app.Settings.Current.Feed.CampMode, app.Settings.Current.Feed.KillMode));
     }
@@ -187,7 +187,7 @@ public sealed class KillTests
         Assert.Equal(LensColours.OfStanding(-2), kills.Items[0].Standing);
         Assert.Contains($"(Example Alliance) · Standings: {Strings.StandingTerrible}", kills.Items[0].Summary, StringComparison.Ordinal);
 
-        // The whole row has a little of that colour, and one without a standing has none.
+        // The whole row is lightly tinted in that colour. A row without a standing is not.
         _web.Kill(app, 1001, FakeNewEden.Perimeter, victim: 90000009, alliance: 99000002);
         app.Time.Advance(10);
         var window = new Window { Width = 600, Height = 400, Content = new KillsView { DataContext = kills } };
@@ -220,7 +220,7 @@ public sealed class KillTests
         owner.Open!.Execute(null);
         Assert.Equal("https://zkillboard.com/alliance/99000001/", app.Services.Opened?.ToString());
 
-        // The maps can be about this one alone.
+        // The maps can show this owner alone.
         var map = app.Panel<MapViewModel>("map");
         map.Appear(true);
         owner.Pick!.Execute(null);
@@ -262,7 +262,7 @@ public sealed class KillTests
         Assert.Equal((null, false), (app.Situation.Past, app.Situation.IsPlaying));
         Assert.Empty(map.Live.Hostiles);
 
-        // A moment that is left alone does not go further back than an hour.
+        // When left alone, the chosen moment does not go further back than an hour.
         app.Situation.LookBack(TimeSpan.FromMinutes(59));
         app.Time.Advance(180);
         Assert.Equal(60, (app.Time.GetUtcNow() - app.Situation.Moment).TotalMinutes, 1);
@@ -390,7 +390,7 @@ public sealed class KillTests
         Dispatcher.UIThread.RunJobs();
         var light = shown.FindDescendantOfType<Image>()!.Source;
         window.Close();
-        Assert.NotNull(dark); // the wreck, if the app does not know it
+        Assert.NotNull(dark); // a wreck icon if the app does not know the ship
         Assert.NotNull(light);
         Assert.NotSame(dark, light);
         Assert.Equal(icon is null ? null : OverviewIcons.Find(icon, isLight: true), OverviewIcons.GetPicture(shown));

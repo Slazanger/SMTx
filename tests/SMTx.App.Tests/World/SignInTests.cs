@@ -70,7 +70,7 @@ public sealed class SignInTests
             session!.Local.Arrive("Tama");
             app.Time.Advance(1);
             Assert.Equal(FakeNewEden.Tama, app.Live.Characters[0].System);
-            app.Time.Advance(5); // the server still says Jita
+            app.Time.Advance(5); // the server still reports Jita
             Assert.Equal(FakeNewEden.Tama, app.Live.Characters[0].System);
             Assert.Equal(2, app.Live.Characters.Length);
             Assert.All(app.Live.Characters, character => Assert.True(character.IsSignedIn));
@@ -128,7 +128,7 @@ public sealed class SignInTests
         Assert.Equal($"{Other}: Excellent (+10)\n{Pilot}: Terrible (−10)", Standings());
         Assert.All(new[] { map.Whose, regions.Whose }, whose => Assert.Equal($"Standings: {Other}", whose));
 
-        // They agree about nobody they know.
+        // The characters do not disagree about anyone they know.
         app.Situation.Take(Pilot, [.. app.Situation.Opinions.Where(opinion => opinion.Name == Pilot)], false);
         Assert.Equal(("Terrible (−10)", null), (Standings(), map.Whose));
 
@@ -199,7 +199,7 @@ public sealed class SignInTests
         }
     }
 
-    /// <summary>The first character is in the alliance that holds one system and an enemy of the one that holds the next, where the second character is.</summary>
+    /// <summary>The first character's alliance holds one system, and the second character is in the next one, held by an enemy alliance of the first.</summary>
     private void Affiliate()
     {
         _web.Put("/characters/affiliation", _ => FakeWeb.Answer(_web.Requests[^1].Body.Contains("90000001", StringComparison.Ordinal)
@@ -224,7 +224,7 @@ public sealed class SignInTests
         Assert.Contains(panel.Items, row => row is { Title: "Example Wing", Side: "Rifter" });
         var map = app.Maps.Map("map");
         Assert.Equal([new(FakeNewEden.Jita, "Fleet (1)", "Example Wing"), new FleetMark(FakeNewEden.Tama, "Fleet (1)", "Example Scout")], map.Live.Fleet);
-        Assert.Equal(0, _web.Count("/characters/90000002/fleet")); // not in the game
+        Assert.Equal(0, _web.Count("/characters/90000002/fleet")); // not in the game at the moment
 
         app.Options<FleetOptionsViewModel>("fleet").Ships = true;
         Assert.Equal("Example Wing (Rifter)", map.Live.Fleet[0].Lines);
@@ -232,13 +232,13 @@ public sealed class SignInTests
         Assert.Empty(map.Live.Fleet);
         app.Situation.LookBack(TimeSpan.Zero);
 
-        // Too many for their names.
+        // Too many members to show their names.
         app.Options<FleetOptionsViewModel>("fleet").Names = 1;
         _web.Put("/fleets/77/members", $$"""[{{members}},{"character_id":90000013,"solar_system_id":30000142,"ship_type_id":587}]""");
         app.Time.Advance(12);
         Assert.Equal("Fleet (2)", map.Live.Fleet[0].Lines);
 
-        // Somebody else has the command now.
+        // Somebody else is now in command.
         _web.Put("/fleets/77/members", """{"error":"The fleet does not exist or you don't have access to it!"}""", System.Net.HttpStatusCode.NotFound);
         app.Time.Advance(12);
         Assert.Equal((Strings.FleetNotBoss, 0, 0), (panel.News, panel.Items.Count, map.Live.Fleet.Length));
@@ -273,7 +273,7 @@ public sealed class SignInTests
 
     private const string AllClones = "esi-clones.read_clones.v1\",\"esi-clones.read_implants.v1\",\"esi-universe.read_structures.v1";
 
-    /// <summary>One clone in Jita with a name, one in a structure in Tama, and one in a structure that is closed to the character.</summary>
+    /// <summary>One named clone in Jita, one in a structure in Tama, and one in a structure that the character has no access to.</summary>
     private void Clone()
     {
         _web.Put("/characters/90000001/clones", """
@@ -305,16 +305,16 @@ public sealed class SignInTests
         Assert.Contains(page.Facts, fact => fact.Label == Strings.HomeStation && fact.Value == Station);
         Assert.Equal(["Slot 1: Ocular Filter - Basic", "Slot 2: Memory Augmentation - Basic"], page.ImplantsNow!.Items.Select(implant => implant.Text));
         Assert.Equal([1, 2, 3], page.ImplantsNow.Items[0].Picture);
-        Assert.Null(page.ImplantsNow.Items[1].Picture); // the server has none
+        Assert.Null(page.ImplantsNow.Items[1].Picture); // the server has no picture
         Assert.Equal([Strings.StructureUnnamed, "Tama - Example Fortizar", "Travel"], page.JumpClones.Select(clone => clone.Title));
         Assert.Equal([null, FakeNewEden.Tama, FakeNewEden.Jita], page.JumpClones.Select(clone => clone.System));
         Assert.Equal((Station, true), (page.JumpClones[2].Place, page.JumpClones[2].Implants!.IsEmpty));
-        Assert.EndsWith($"\n{Strings.UnknownName}", page.JumpClones[1].Implants!.Names, StringComparison.Ordinal); // newer than the app
+        Assert.EndsWith($"\n{Strings.UnknownName}", page.JumpClones[1].Implants!.Names, StringComparison.Ordinal); // an implant newer than the app
         Assert.NotNull(page.LastCloneJump);
         page.ShowSystemCommand.Execute(FakeNewEden.Tama);
         Assert.Equal(FakeNewEden.Tama, app.Navigation.Selected);
 
-        // The same list while nothing changed. Structures are not asked for each time, also not those that refuse.
+        // The list stays the same while nothing has changed. Structures are not requested each time, not even those that refuse access.
         var (before, implants) = (page.JumpClones, page.ImplantsNow);
         app.Time.Advance(400);
         Assert.True(_web.Count("/characters/90000001/clones") >= 3);
@@ -344,7 +344,7 @@ public sealed class SignInTests
         Assert.Equal([new CloneMark(FakeNewEden.Jita, true)], map.Live.Clones);
         Assert.Contains(app.Panel<MapViewModel>("map").Legend, item => item.Name == Strings.HomesOnMap);
 
-        // The one in a structure that nobody may see is nowhere.
+        // The clone in a structure without access is not shown anywhere.
         options[1].IsOn = true;
         Assert.Equal([new CloneMark(FakeNewEden.Jita, true), new(FakeNewEden.Jita, false), new(FakeNewEden.Tama, false)], map.Live.Clones);
         app.Navigation.Select(FakeNewEden.Tama);
@@ -353,7 +353,7 @@ public sealed class SignInTests
         app.Navigation.Select(FakeNewEden.Jita);
         Assert.Contains(details.News.All, fact => fact.Label == Strings.JumpClones && fact.Value.StartsWith($"{Pilot} · Travel · Jita IV", StringComparison.Ordinal));
 
-        // Nothing is drawn again while nothing changed.
+        // Nothing is redrawn while nothing has changed.
         var before = map.Live.Clones;
         app.Time.Advance(400);
         Assert.True(_web.Count("/characters/90000001/clones") >= 3);
@@ -389,7 +389,7 @@ public sealed class SignInTests
         Assert.Equal(2, page.JumpClones.Count(clone => clone.Title == Strings.StructureUnnamed));
         Assert.Equal(0, _web.Count("/universe/structures/"));
 
-        // The other one has no answer at all.
+        // There is no answer at all for the other character.
         app.Navigation.ShowCharacters(Other);
         app.Time.Advance(60);
         Assert.Equal(Strings.SignInNoAnswer, app.Shell.Characters.SelectedCharacter!.ClonesMissing);
@@ -410,11 +410,11 @@ public sealed class SignInTests
         Assert.True(view.FindControl<ScrollViewer>("ClonesPage")!.IsEffectivelyVisible);
         Assert.Equal(3, view.FindControl<ItemsControl>("CloneList")!.GetRealizedContainers().Count());
 
-        // One for the home station and two for clones: the third is somewhere unknown.
+        // One for the home station and two for clones. The third clone's location is unknown.
         var places = view.GetVisualDescendants().OfType<Button>().Where(button => button.Command == app.Shell.Characters.SelectedCharacter!.ShowSystemCommand && button.IsEffectivelyVisible).ToList();
         Assert.Equal([FakeNewEden.Jita, FakeNewEden.Tama, FakeNewEden.Jita], places.Select(button => button.CommandParameter));
 
-        // The icons say their names, and the arrow shows them all, for whoever has no mouse.
+        // The icons show their names as tooltips, and the arrow shows all names, for anyone without a mouse.
         var part = view.FindControl<ContentControl>("ImplantPart")!;
         Assert.Equal(["Slot 1: Ocular Filter - Basic", "Slot 2: Memory Augmentation - Basic"], part.GetVisualDescendants().OfType<Border>().Select(ToolTip.GetTip).OfType<string>());
         var names = part.GetVisualDescendants().OfType<SelectableTextBlock>().Single();
@@ -436,7 +436,7 @@ public sealed class SignInTests
         Assert.Equal([FakeLogs.OtherId], _store.Tokens.Keys.Select(id => id.Value));
         Assert.Equal([FakeLogs.OtherId], app.Settings.Current.SignIn.Characters!.Select(saved => saved.Id));
         Assert.Contains("token=refresh-1&", Assert.Single(_web.Requests, request => request.Address.EndsWith("/revoke", StringComparison.Ordinal)).Body, StringComparison.Ordinal);
-        Assert.StartsWith("Signed out here, but EVE could not be notified", app.SignIn.Problem, StringComparison.Ordinal); // this one has no such page
+        Assert.StartsWith("Signed out here, but EVE could not be notified", app.SignIn.Problem, StringComparison.Ordinal); // this service has no page for that
         int asked = _web.Count("/characters/90000001/");
         app.Time.Advance(600);
         Assert.Equal(asked, _web.Count("/characters/90000001/"));
@@ -475,12 +475,12 @@ public sealed class SignInTests
         _web.Put("/universe/names", """[{"id":98000009,"name":"Example Corporation","category":"corporation"},{"id":99000001,"name":"Example Alliance","category":"alliance"}]""");
         var app = Start(allowed: "esi-ui.write_waypoint.v1");
         app.Time.Advance(2);
-        Assert.Equal(0, _web.Count("/characters/affiliation")); // nobody looks yet
+        Assert.Equal(0, _web.Count("/characters/affiliation")); // nobody is looking yet
         app.Navigation.ShowCharacters();
         app.Time.Advance(4);
 
         var page = Assert.IsType<CharacterItem>(app.Shell.Characters.Selected);
-        Assert.Equal(Strings.UnknownName, Of(Strings.OrderCorporation)); // names are asked for once somebody wants them
+        Assert.Equal(Strings.UnknownName, Of(Strings.OrderCorporation)); // names are only requested once they are needed
         app.Time.Advance(2);
         Assert.Equal((Pilot, "Example Corporation", "Example Alliance", Strings.SignedIn), (page.Name, Of(Strings.OrderCorporation), Of(Strings.OrderAlliance), Of(Strings.CharacterSignIn)));
         Assert.Equal(
@@ -504,14 +504,14 @@ public sealed class SignInTests
         Assert.Equal((SignInState.SignedIn, ClientState.Running), (pilot.SignIn, pilot.Client));
         Assert.Contains(pilot.Facts, fact => fact.Label == Strings.LastUpdate);
 
-        // Nothing is known of the other one: EVE may not be asked, and there are no logs.
+        // Nothing is known about the other character: EVE cannot be asked, and there are no logs.
         Assert.Equal((SignInState.Expired, ClientState.Unknown, true, true), (other.SignIn, other.Client, other.NeedsAttention, other.CanSignInAgain));
         Assert.All(other.Permissions, permission => Assert.Equal(PermissionState.Unknown, permission.State));
         Assert.Equal((2, 0), (window.SignedIn.Count, window.Others.Count));
         window.Filter = window.Filters.Single(filter => filter.Value == CharacterFilter.Attention);
         Assert.Equal([Other], window.SignedIn.Items.Select(item => item.Name));
 
-        // A sign-in that ends while the app runs. What was never allowed did not run out.
+        // A sign-in expires while the app is running. Permissions that were never given do not count as expired.
         Assert.Equal((PermissionState.Allowed, PermissionState.Missing), (pilot.Permissions[0].State, pilot.Permissions[^1].State));
         _eve!.Know();
         app.Time.Advance(1300);
@@ -527,7 +527,7 @@ public sealed class SignInTests
         app.Navigation.ShowCharacters(Other);
         await ((CharacterItem)window.Selected).SignOutCommand.ExecuteAsync(null);
         Assert.Equal((Pilot, 1), (window.SelectedId, window.Characters.Length));
-        Assert.NotNull(window.SignIn.Problem); // the window still says that EVE was not told
+        Assert.NotNull(window.SignIn.Problem); // the window still says that EVE could not be notified
     }
 
     [Fact]
@@ -584,7 +584,7 @@ public sealed class SignInTests
         string query = (await UntilAsync(() => app.Services.Opened)).Query;
         Assert.DoesNotContain("contacts", query, StringComparison.Ordinal);
         Assert.Contains("esi-clones.read_clones.v1", query, StringComparison.Ordinal);
-        Assert.Equal(2, query.Split("read_structures").Length); // once, though two choices want it
+        Assert.Equal(2, query.Split("read_structures").Length); // only once, although two choices need it
         app.SignIn.Cancel();
         await signIn.WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
         Assert.Equal((false, null, 0), (app.SignIn.IsWaiting, app.SignIn.Problem, app.Live.Characters.Length));
@@ -635,7 +635,7 @@ public sealed class SignInTests
             _store.Tokens[new(saved.Id)] = $"refresh-{i + 1}";
         }
 
-        // The tokens are checked against the clock, which every fake starts at the same moment.
+        // The tokens are checked against the clock, and every fake clock starts at the same moment.
         _eve = new FakeSso(_web, new ManualTime());
         var settings = new AppSettings { SignIn = characters.Length > 0 ? new SignInSettings(FakeSso.Client, true, characters) : new() };
         _eve.Allowed = allowed is null ? _eve.Allowed : $"""["{FakeSso.Location}","{FakeSso.Online}","{allowed}"]""";

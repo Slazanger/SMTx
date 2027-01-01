@@ -6,7 +6,7 @@ using Avalonia.Media;
 
 namespace SMTx.App.GameLog;
 
-/// <summary>Shows a message with the value in it bold and in a colour. The words themselves are never changed.</summary>
+/// <summary>Shows a message with its value in bold and in colour. The text itself is never changed.</summary>
 public sealed class GameLogText : TextBlock
 {
     public static readonly StyledProperty<ImmutableArray<GameLogWord>> WordsProperty = AvaloniaProperty.Register<GameLogText, ImmutableArray<GameLogWord>>(nameof(Words));
@@ -35,7 +35,7 @@ public sealed class GameLogText : TextBlock
             return;
         }
 
-        // Nearly all messages are a plain text, which takes less to draw.
+        // Nearly all messages are plain text, which is cheaper to draw.
         if (Words is { IsDefault: false } words && words.Any(word => word.IsValue))
         {
             var inlines = new InlineCollection();

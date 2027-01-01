@@ -4,14 +4,14 @@ using SMTx.Eve.Web;
 
 namespace SMTx.Eve.Esi;
 
-/// <summary>An alliance, corporation or character by name.</summary>
-/// <param name="Ticker">The short form, only for alliances and only once it was asked for.</param>
-/// <param name="Asked">When ESI said so.</param>
+/// <summary>The name of an alliance, corporation or character.</summary>
+/// <param name="Ticker">The short form, only for alliances and only once it has been requested.</param>
+/// <param name="Asked">When ESI provided the name.</param>
 public sealed record KnownName(string Name, string? Ticker, DateTimeOffset Asked);
 
 /// <summary>
-/// Finds the names of alliances, corporations and characters. Asks for many at once, a moment after they are first needed, and remembers them. Safe for several
-/// threads; its event comes from any.
+/// Finds the names of alliances, corporations and characters. Asks for many at once, a moment after they are first needed, and remembers them. Thread-safe;
+/// its event can be raised on any thread.
 /// </summary>
 public sealed class NameService : IDisposable
 {
@@ -34,10 +34,10 @@ public sealed class NameService : IDisposable
         _timer = time.CreateTimer(_ => Start(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
 
-    /// <summary>More names are known.</summary>
+    /// <summary>Raised when more names are known.</summary>
     public event Action? Changed;
 
-    /// <summary>What to save, so that a restart does not ask for everything again.</summary>
+    /// <summary>The names to save, so that a restart does not ask for everything again.</summary>
     public IReadOnlyDictionary<long, KnownName> Known =>
         _known.Where(name => _time.GetUtcNow() - name.Value.Asked < KeptFor).OrderByDescending(name => name.Value.Asked).Take(MostKept).ToDictionary();
 
@@ -49,7 +49,7 @@ public sealed class NameService : IDisposable
         }
     }
 
-    /// <summary>The name, or null while it is not known. It is asked for then, and <see cref="Changed"/> tells when to look again.</summary>
+    /// <summary>The name, or null if it is not known yet. In that case it is requested, and <see cref="Changed"/> tells when to look again.</summary>
     public string? Find(long id)
     {
         if (_known.TryGetValue(id, out var known))
@@ -61,10 +61,10 @@ public sealed class NameService : IDisposable
         return null;
     }
 
-    /// <summary>The name, or null while it is not known. Asks for nothing.</summary>
+    /// <summary>The name, or null if it is not known yet. Does not request anything.</summary>
     public string? Peek(long id) => _known.GetValueOrDefault(id)?.Name;
 
-    /// <summary>The ticker of an alliance, or null while it is not known. Each needs a request of its own, so ask only for those that are shown.</summary>
+    /// <summary>An alliance's ticker, or null if it is not known yet. Each ticker needs its own request, so only ask for those that are shown.</summary>
     public string? FindTicker(long alliance)
     {
         if (_known.TryGetValue(alliance, out var known) && known.Ticker is { } ticker)
@@ -140,7 +140,7 @@ public sealed class NameService : IDisposable
         }
         catch (SourceException error) when (error.Status is HttpStatusCode.NotFound or HttpStatusCode.BadRequest && ids.Length > 1)
         {
-            // ESI refuses all of them if one is wrong. Smaller and smaller parts find that one.
+            // ESI rejects the whole batch if one ID is wrong. Smaller and smaller batches find that ID.
             _most = ids.Length / 2;
             ids = [];
             tickers = [];
@@ -175,7 +175,7 @@ public sealed class NameService : IDisposable
             }
         }
 
-        // Tickers come one by one. Tell now and then, not for each.
+        // Tickers arrive one by one. Raise the event occasionally, not for each of them.
         if (found && (ids.Length > 0 || _tickers.Count % 10 == 0))
         {
             Changed?.Invoke();

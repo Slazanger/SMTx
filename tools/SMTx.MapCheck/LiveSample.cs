@@ -5,12 +5,12 @@ using SMTx.Map;
 
 namespace SMTx.MapCheck;
 
-/// <summary>Made-up reports and characters, to look at and time a busy map. The app itself never shows any of this.</summary>
+/// <summary>Made-up reports and characters, for looking at and timing a busy map. The app itself never shows any of this.</summary>
 internal static class LiveSample
 {
     public static readonly SystemId Jita = new(30000142);
 
-    /// <param name="reports">How many systems have a report.</param>
+    /// <param name="reports">The number of systems with a report.</param>
     public static LiveMarks Around(MapData data, SystemId middle, int reports)
     {
         var jumps = new JumpMap(data);
@@ -35,7 +35,7 @@ internal static class LiveSample
         };
     }
 
-    /// <summary>A route to a system 30 jumps away, a network of jump bridges, wormholes, beacons and the range of a ship.</summary>
+    /// <summary>A route to a system 30 jumps away, a network of jump bridges, wormholes, beacons and a ship's jump range.</summary>
     public static TravelMarks Travel(MapData data, SystemId middle, int bridges)
     {
         var near = new JumpMap(data).Within(middle, 30).OrderBy(pair => pair.Value).ThenBy(pair => pair.Key.Value).Select(pair => pair.Key).ToArray();
@@ -56,8 +56,8 @@ internal static class LiveSample
         };
     }
 
-    /// <summary>A value, one more text and a ground for every system, which is more than any subject has.</summary>
-    /// <param name="turn">Another one gives other values.</param>
+    /// <summary>A value, an extra text and a background for every system, which is more than any real value has.</summary>
+    /// <param name="turn">A different number gives different values.</param>
     public static LensView Lens(MapData data, LensKind kind, int turn = 0) => new(
         kind,
         [

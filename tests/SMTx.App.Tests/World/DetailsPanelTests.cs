@@ -13,7 +13,7 @@ using SMTx.Tests.Shared;
 
 namespace SMTx.App.Tests.World;
 
-/// <summary>The panel about the selected system.</summary>
+/// <summary>The details panel for the selected system.</summary>
 public sealed class DetailsPanelTests
 {
     private readonly FakeWeb _web = FakeNewEden.Make();
@@ -34,10 +34,10 @@ public sealed class DetailsPanelTests
         }
 
         panel.IsActivity = true;
-        panel.IsDetails = false; // what the button that goes up says
+        panel.IsDetails = false; // sent by the button that is deselected
         (panel.ShowsAdvanced, panel.ShowsSeveral) = (true, true);
         Assert.Equal(asked, _web.Count(""));
-        Assert.Equal((facts, metrics, neighbours), (panel.Facts.All, panel.Hour.Metrics, panel.Facts.Neighbours)); // the same lists, not equal ones
+        Assert.Equal((facts, metrics, neighbours), (panel.Facts.All, panel.Hour.Metrics, panel.Facts.Neighbours)); // the same list instances, not just equal ones
 
         var again = new TestApp(app.Settings.Current).Panel<DetailsViewModel>("details");
         Assert.Equal((true, true, true), (again.IsActivity, again.ShowsAdvanced, again.ShowsSeveral));
@@ -71,7 +71,7 @@ public sealed class DetailsPanelTests
         app.Navigation.Select(FakeNewEden.Perimeter);
         Assert.Equal((null, Strings.OwnerNotKnown), (panel.Facts.Owner, Value(panel.Facts.Summary, Strings.GroundOwner)));
         app.Navigation.Select(FakeNewEden.Claimed);
-        _ = panel.Facts.Owner; // asks for the name
+        _ = panel.Facts.Owner; // requests the name
         app.Time.Advance(2);
         Assert.Equal("Sov owner: Example Alliance", panel.Facts.Owner);
         app.Navigation.Select(app.Maps.Data.Systems.First(system => app.Maps.Data[system.Region].Faction is null).Id);
@@ -108,7 +108,7 @@ public sealed class DetailsPanelTests
         panel.Appear(false);
         app.Services.Clipboard = "AAA-111\tCosmic Signature\tWormhole\tUnstable Wormhole\t100.0%\t4.21 AU";
         await app.Scans.PasteAsync();
-        Assert.Equal(0, told); // nobody sees it
+        Assert.Equal(0, told); // the panel is not visible
         Assert.Contains(news.All, fact => fact.Label == Strings.PanelSignatures);
         panel.Appear(true);
         Assert.Equal(1, told);
@@ -159,7 +159,7 @@ public sealed class DetailsPanelTests
         panel.Actions.SetDestinationCommand.Execute(null);
         Assert.Equal(("Tama", app.Travel.Routes.Route.Jumps.ToString(CultureInfo.InvariantCulture)), (Value(panel.Route.Facts, Strings.CharacterDestination), Value(panel.Route.Facts, Strings.LensTravel)));
 
-        // To look at another system changes nobody, and only the box changes who gets the commands.
+        // Looking at another system does not change the character. Only the box changes who the commands are for.
         app.Navigation.Select(FakeNewEden.Claimed);
         Assert.Equal(FakeLogs.Pilot, session.Live.ActiveCharacter!.Name);
         panel.Characters.Selected = panel.Characters.Choices.Single(choice => choice.Name == FakeLogs.Other);
@@ -331,7 +331,7 @@ public sealed class DetailsPanelTests
         panel.Appear(true);
         app.Navigation.Select(FakeNewEden.Jita);
         app.Time.Advance(2);
-        _ = (panel.News.All, panel.Facts.Summary); // asks for the names
+        _ = (panel.News.All, panel.Facts.Summary); // requests the names
         app.Time.Advance(2);
         return panel;
     }

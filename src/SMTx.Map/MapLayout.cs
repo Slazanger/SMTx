@@ -8,11 +8,11 @@ public enum LayoutKind
     /// <summary>CCP's 2D map. Easy to follow, but distances mean nothing.</summary>
     Schematic,
 
-    /// <summary>The real positions seen from above. Height is lost.</summary>
+    /// <summary>The real positions, seen from above. Height is lost.</summary>
     Geographic,
 }
 
-/// <summary>Two systems joined by gates, as places in <see cref="MapScene.Systems"/>.</summary>
+/// <summary>Two systems connected by gates, as indexes into <see cref="MapScene.Systems"/>.</summary>
 public readonly record struct SceneGate(int A, int B, GateKind Kind);
 
 public enum GateKind
@@ -25,7 +25,7 @@ public enum GateKind
     Jove,
 }
 
-/// <summary>What a map is about: all of New Eden, or only one region or warzone, with the systems next to it.</summary>
+/// <summary>What a map is about: all of New Eden, or a single region or warzone with the systems next to it.</summary>
 public readonly record struct MapPart(RegionId? Region = null, Warzone? Warzone = null)
 {
     public bool IsWhole => Region is null && Warzone is null;
@@ -35,7 +35,7 @@ public readonly record struct MapPart(RegionId? Region = null, Warzone? Warzone 
     public static implicit operator MapPart(Warzone warzone) => new(Warzone: warzone);
 }
 
-/// <summary>The systems and gates that are drawn. Layers use a system's place in this list and never store coordinates.</summary>
+/// <summary>The systems and gates that are drawn. Layers use a system's index in this list and never store coordinates.</summary>
 public sealed class MapScene
 {
     private static readonly SystemId Zarzakh = new(30100000);
@@ -44,7 +44,7 @@ public sealed class MapScene
 
     private readonly HashSet<SystemId> _fought;
 
-    /// <param name="part">The region or warzone that the scene is about, if it is about one. The data has to have the map of the warzone.</param>
+    /// <param name="part">The region or warzone that the scene is about, if any. For a warzone, the data must include its map.</param>
     public MapScene(MapData data, MapPart part = default)
     {
         (Data, Part) = (data, part);
@@ -68,7 +68,10 @@ public sealed class MapScene
 
     public MapPart Part { get; }
 
-    /// <summary>The one region that the scene is about. Systems of others are only there because a gate or bridge leads to them. Null for the whole map and other parts of it.</summary>
+    /// <summary>
+    /// The single region that the scene is about. Systems in other regions are only included because a gate or bridge leads to them. Null for the whole map and
+    /// other parts of it.
+    /// </summary>
     public RegionId? Region => Part.Region;
 
     /// <summary>The warzone that the scene is about. Null for all other scenes.</summary>
@@ -86,10 +89,10 @@ public sealed class MapScene
 
     public MapLayout this[LayoutKind kind] => kind == LayoutKind.Schematic ? Schematic : Geographic;
 
-    /// <summary>The place of a system in <see cref="Systems"/>, or -1 if it is not on the map.</summary>
+    /// <summary>A system's index in <see cref="Systems"/>, or -1 if it is not on the map.</summary>
     public int IndexOf(SystemId id) => _indexes.GetValueOrDefault(id, -1);
 
-    /// <summary>A system that is only next to the region or warzone that the scene is about.</summary>
+    /// <summary>Whether a system is only next to the region or warzone that the scene is about.</summary>
     public bool IsBeyond(int system) => Region is { } region ? Systems[system].Region != region : Warzone is not null && !_fought.Contains(Systems[system].Id);
 
     private SceneGate ToScene(Gate gate)
@@ -103,7 +106,7 @@ public sealed class MapScene
     }
 }
 
-/// <summary>Where each system is in one layout, with an index for finding the systems near a place.</summary>
+/// <summary>Each system's position in one layout, with an index for finding the systems near a point.</summary>
 public sealed class MapLayout
 {
     private readonly SKPoint[] _points;
@@ -124,7 +127,7 @@ public sealed class MapLayout
 
     public SKRect Bounds { get; }
 
-    /// <summary>The usual distance between neighbouring systems. Zoom levels are measured with it, so they mean the same in both layouts.</summary>
+    /// <summary>The usual distance between neighbouring systems. Zoom levels are measured in it, so they mean the same in both layouts.</summary>
     public float Spacing { get; }
 
     public static SKRect BoundsOf(IEnumerable<SKPoint> points)

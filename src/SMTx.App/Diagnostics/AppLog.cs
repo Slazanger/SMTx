@@ -11,14 +11,15 @@ public enum LogLevel
     Error,
 }
 
-/// <param name="Times">How often it was said in a row.</param>
+/// <param name="Times">How many times in a row it was logged.</param>
 public sealed record LogEntry(DateTimeOffset Time, LogLevel Level, string Text, int Times = 1);
 
 /// <summary>
-/// What the app did and what went wrong, for the player and for whoever helps them. Everything that is written with <see cref="Trace"/> ends up here, so no other part of the app
-/// has to know it. It stays on this computer, in at most two files, and every line goes through <see cref="LogPrivacy"/>. Safe for several threads.
+/// A record of what the app did and what went wrong, for the player and for whoever helps them. Everything written with <see cref="Trace"/> ends up here, so
+/// no other part of the app
+/// has to know about it. It stays on this computer, in at most two files, and every line goes through <see cref="LogPrivacy"/>. Thread-safe.
 /// </summary>
-/// <param name="most">How many bytes a file may have before the next one is begun.</param>
+/// <param name="most">The maximum size of a file in bytes before the next one is started.</param>
 public sealed class AppLog(TimeProvider time, LogPrivacy privacy, long most = 1024 * 1024) : TraceListener
 {
     public const string FileName = "smtx.log", OldFileName = "smtx.old.log";
@@ -39,16 +40,16 @@ public sealed class AppLog(TimeProvider time, LogPrivacy privacy, long most = 10
 
     public LogPrivacy Privacy => privacy;
 
-    /// <summary>Where the files are. Null before <see cref="Open"/>.</summary>
+    /// <summary>The folder with the log files. Null before <see cref="Open"/>.</summary>
     public string? Folder { get; private set; }
 
-    /// <summary>Why nothing is written to a file. Null if all is well.</summary>
+    /// <summary>Why nothing is being written to a file. Null if all is well.</summary>
     public string? Problem { get; private set; }
 
-    /// <summary>Another number after every change, for those who look now and then.</summary>
+    /// <summary>A number that is different after every change, for code that checks from time to time.</summary>
     public long Changes { get; private set; }
 
-    /// <summary>Since the start of the app, the newest last.</summary>
+    /// <summary>All entries since the app started, newest last.</summary>
     public IReadOnlyList<LogEntry> Entries
     {
         get
@@ -60,11 +61,11 @@ public sealed class AppLog(TimeProvider time, LogPrivacy privacy, long most = 10
         }
     }
 
-    /// <summary>Begins to write to a file, with what was said until now.</summary>
-    /// <param name="folder">Made if it is not there.</param>
-    /// <param name="about">Which version this is, and on what.</param>
-    /// <param name="isFirst">False if another copy of the app uses the folder too. Then the files stay where they are.</param>
-    /// <param name="canTellEnd">False where the system ends apps without telling them, as phones do. Then a missing end means nothing.</param>
+    /// <summary>Starts writing to a file, beginning with everything logged so far.</summary>
+    /// <param name="folder">Created if it does not exist.</param>
+    /// <param name="about">The app's version, and the system it runs on.</param>
+    /// <param name="isFirst">False if another copy of the app is also using the folder. The files are then left where they are.</param>
+    /// <param name="canTellEnd">False where the system ends apps without notifying them, as phones do. A missing end then means nothing.</param>
     public void Open(string folder, string about, bool isFirst = true, bool canTellEnd = true)
     {
         lock (_lock)
@@ -98,7 +99,7 @@ public sealed class AppLog(TimeProvider time, LogPrivacy privacy, long most = 10
         }
     }
 
-    /// <summary>The app ends as it should. Without this, the next start says that something went wrong.</summary>
+    /// <summary>Records that the app ended normally. Without this, the next start reports that something went wrong.</summary>
     public void End()
     {
         lock (_lock)
@@ -126,14 +127,14 @@ public sealed class AppLog(TimeProvider time, LogPrivacy privacy, long most = 10
         Add(new LogEntry(time.GetUtcNow(), level, text.Length > LongestText ? $"{text[..LongestText]}…" : text));
     }
 
-    /// <summary>The end of what is in the files, also from starts before this one, or in memory if there are none. Begins with a whole line.</summary>
-    /// <param name="characters">At most this many.</param>
+    /// <summary>The end of the log files, including earlier sessions, or of the entries in memory if there are no files. Starts with a whole line.</summary>
+    /// <param name="characters">The maximum length.</param>
     public string Tail(int characters)
     {
         lock (_lock)
         {
             string text;
-            int wanted = characters + 1; // one more tells whether something is cut off
+            int wanted = characters + 1; // one extra, to tell whether something is cut off
             try
             {
                 string folder = Problem is null && Folder is { } known ? known : throw new FileNotFoundException();
@@ -176,8 +177,9 @@ public sealed class AppLog(TimeProvider time, LogPrivacy privacy, long most = 10
         }
     }
 
-    /// <summary>From Avalonia, which only speaks up when something is wrong. Not about bindings: the docking library causes some at every start, they mean nothing to players, and
-    /// they can quote what is on the screen. A debugger still shows them.</summary>
+    /// <summary>Called by Avalonia, which only logs when something is wrong. Binding messages are left out: the docking library causes some at every start, they
+    /// mean nothing to players, and
+    /// they can quote text from the screen. A debugger still shows them.</summary>
     public override void WriteLine(string? message)
     {
         string text;
@@ -218,14 +220,14 @@ public sealed class AppLog(TimeProvider time, LogPrivacy privacy, long most = 10
         return string.Create(CultureInfo.InvariantCulture, $"{entry.Time.UtcDateTime:yyyy-MM-dd HH:mm:ss.fff}Z {level} {text}\n");
     }
 
-    /// <summary>The app wrote a file before, and the last thing in it is that it ended.</summary>
+    /// <summary>Whether the app has written a file before, and its last entry says that the app ended.</summary>
     private static bool HasEnded(string path) => !File.Exists(path) || ReadEnd(path, 1000).TrimEnd() is var end && (end.Length == 0 || end.EndsWith(EndMark, StringComparison.Ordinal));
 
     private static string ReadEnd(string path, int characters)
     {
         using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
 
-        // A character has at most three bytes for each char of a string. If this begins in the middle of one, it is in a line that is cut off anyway.
+        // Each char of a string takes at most three bytes. If this starts in the middle of a character, it is in a line that is cut off anyway.
         file.Seek(-Math.Min(file.Length, characters * 3L), SeekOrigin.End);
         using var reader = new StreamReader(file, Encoding.UTF8);
         string text = reader.ReadToEnd();
@@ -241,7 +243,7 @@ public sealed class AppLog(TimeProvider time, LogPrivacy privacy, long most = 10
             Changes++;
             if (_entries is [.., var last] && last.Level == entry.Level && last.Text == entry.Text)
             {
-                // Such as a source that stays away for hours. It must not push everything else out.
+                // For example, a data source that is unavailable for hours. It must not push everything else out.
                 _entries[^1] = last with { Times = last.Times + entry.Times };
                 _repeats += entry.Times;
                 return;
@@ -273,7 +275,7 @@ public sealed class AppLog(TimeProvider time, LogPrivacy privacy, long most = 10
 
     private string Repeats() => string.Create(CultureInfo.InvariantCulture, $"    (and {_repeats} more times)\n");
 
-    /// <summary>At once, because a crash can come next.</summary>
+    /// <summary>Saves immediately, because a crash may come next.</summary>
     private void Save(string text)
     {
         if (_file is null)
@@ -288,13 +290,13 @@ public sealed class AppLog(TimeProvider time, LogPrivacy privacy, long most = 10
                 BeginNext();
             }
 
-            // A copy that could not start may have written here too.
+            // A copy of the app that could not start may have written here too.
             _file.Seek(0, SeekOrigin.End);
             _file.Write(Encoding.UTF8.GetBytes(text));
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            // Such as a full disk. This cannot be logged, so the panel says it.
+            // For example, a full disk. This cannot be logged, so the panel reports it.
             Problem = privacy.Clean(error.Message);
             _file?.Dispose();
             _file = null;
@@ -312,7 +314,7 @@ public sealed class AppLog(TimeProvider time, LogPrivacy privacy, long most = 10
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            _extra += most; // somebody is reading it, so try again later
+            _extra += most; // another program is reading it, so try again later
         }
 
         _file = OpenFile();

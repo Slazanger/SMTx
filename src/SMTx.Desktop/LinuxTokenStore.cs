@@ -6,12 +6,12 @@ using SMTx.Core.Characters;
 namespace SMTx.Desktop;
 
 /// <summary>
-/// The Secret Service of Linux desktops (GNOME Keyring, KWallet, KeePassXC), through "secret-tool" from libsecret. The token goes through its input, never its
-/// command line, which other programs can read.
+/// The Secret Service on Linux desktops (GNOME Keyring, KWallet, KeePassXC), through "secret-tool" from libsecret. The token is passed through standard
+/// input, never on the command line, which other programs can read.
 /// </summary>
 internal sealed class LinuxTokenStore : ITokenStore
 {
-    private static readonly TimeSpan Patience = TimeSpan.FromMinutes(2); // the player may have to unlock it
+    private static readonly TimeSpan Patience = TimeSpan.FromMinutes(2); // the player may have to unlock the keyring
 
     private readonly string _program;
 
@@ -24,7 +24,7 @@ internal sealed class LinuxTokenStore : ITokenStore
     {
         var (code, output, problem) = await RunAsync(null, ["lookup", .. Keys(character)], cancel).ConfigureAwait(false);
 
-        // It says nothing at all if there is no such secret.
+        // "secret-tool" prints nothing at all if the secret does not exist.
         return code == 0 && output.Length > 0 ? output : problem.Length == 0 ? null : throw new TokenStoreException(problem);
     }
 

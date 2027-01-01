@@ -1,9 +1,9 @@
 namespace SMTx.Core.Maps;
 
-/// <summary>A real position in New Eden, in metres. The only thing distances may be calculated from.</summary>
+/// <summary>A real position in New Eden, in metres. Distances may only be calculated from this.</summary>
 public readonly record struct SpacePosition(double X, double Y, double Z)
 {
-    /// <summary>The length CCP uses for jump ranges.</summary>
+    /// <summary>The length of a light year that CCP uses for jump ranges.</summary>
     public const double MetresPerLightYear = 9_460_000_000_000_000;
 
     public double LightYearsTo(SpacePosition other)

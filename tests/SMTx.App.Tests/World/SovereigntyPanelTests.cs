@@ -46,7 +46,7 @@ public sealed class SovereigntyPanelTests
         app.World.Changed += parts.Add;
 
         panel.IsTimers = true;
-        panel.IsOverview = false; // what the button that goes up says
+        panel.IsOverview = false; // sent by the button that is deselected
         Assert.Equal((SovereigntyTab.Timers, SovereigntyTab.Timers), (panel.Tab, app.Settings.Current.Sovereignty.Tab));
         Assert.Equal((asked, 0), (_web.Count(""), parts.Count));
 
@@ -77,7 +77,7 @@ public sealed class SovereigntyPanelTests
 
         Assert.Equal($"Systems held: {all - 2} of {all}", panel.Owners.HeldText);
 
-        // Rows that say the same stay, so that the list is not made again.
+        // Rows that have not changed are kept, so that the list is not recreated.
         var before = panel.Owners.All;
         app.Time.Advance(20);
         Assert.Same(before, panel.Owners.All);
@@ -136,9 +136,9 @@ public sealed class SovereigntyPanelTests
         Assert.True(panel.Timers.HasFilters);
         panel.Timers.Structure = panel.Timers.Structures.Single(choice => choice.Value == CampaignKind.TerritorialClaimUnit);
         Assert.Equal((0, Strings.TimersAllHidden), (panel.Timers.Items.Count, panel.Timers.Empty));
-        Assert.Equal(4, panel.Timers.Next.Count); // the overview has filters of its own
+        Assert.Equal(4, panel.Timers.Next.Count); // the filters do not apply to the overview
 
-        // A chosen thing stays a choice when its fights are over.
+        // A selected filter stays available when its fights are over.
         _web.Put("/sovereignty/campaigns", "[]");
         app.Time.Advance(31);
         Assert.Equal(("Delve", Strings.NoCampaigns), (panel.Timers.Region.Name, panel.Timers.Empty));
@@ -215,7 +215,7 @@ public sealed class SovereigntyPanelTests
         Dispatcher.UIThread.RunJobs();
         Assert.Equal((SovereigntyTab.Timers, false, true), (panel.Tab, view.FindControl<Control>("OverviewPage")!.IsVisible, view.FindControl<Control>("TimersPage")!.IsVisible));
 
-        // The choices come and go with the fights, and the box keeps what is chosen.
+        // The choices come and go with the fights, and the box keeps its selection.
         panel.Timers.Region = panel.Timers.Regions.Single(choice => choice.Name == "Delve");
         view.FindControl<Button>("FilterButton")!.Flyout!.ShowAt(view.FindControl<Button>("FilterButton")!);
         Dispatcher.UIThread.RunJobs();
@@ -235,10 +235,10 @@ public sealed class SovereigntyPanelTests
         var panel = OpenDelve(app);
         Assert.Equal([99000001, 99000002, 99000003], Shown());
         Assert.Equal([99000003, 99000002, 99000001], In(OwnerOrder.FewestSystems));
-        Assert.Equal([99000001, 99000002, 99000003], In(OwnerOrder.Name)); // the last one is "unknown"
+        Assert.Equal([99000001, 99000002, 99000003], In(OwnerOrder.Name)); // the name of the last one is "unknown"
         Assert.Equal([99000002, 99000003, 99000001], In(OwnerOrder.Standings)); // good, no contact, terrible
         Assert.Equal(OwnerOrder.Standings, app.Settings.Current.Sovereignty.Owners);
-        Assert.Equal([99000001, 99000002, 99000003], panel.Owners.Top.Select(owner => owner.Facts.Id)); // the overview has an order of its own
+        Assert.Equal([99000001, 99000002, 99000003], panel.Owners.Top.Select(owner => owner.Facts.Id)); // the overview has its own order
         Assert.Equal([true, false, true], panel.Owners.Shown.Select(owner => owner.HasStandingColour));
 
         panel.Owners.OnlyStanding = panel.Owners.StandingChoices.Single(choice => choice.Value == StandingLevel.Terrible);
@@ -268,7 +268,7 @@ public sealed class SovereigntyPanelTests
         var panel = OpenDelve(app);
         var owner = panel.Owners.Shown[1];
 
-        // To select somebody does not change what the map is about.
+        // Selecting an owner does not change what the map shows.
         var ground = map.Ground;
         panel.Owners.Selected = owner;
         Assert.Equal((ground, 99000002L), (map.Ground, app.Maps.HighlightedOwner));
@@ -280,13 +280,13 @@ public sealed class SovereigntyPanelTests
         Assert.Equal(owner.Facts.Count, marks.Count(mark => mark.Colour.Alpha == marks.Max(other => other.Colour.Alpha)));
         Assert.Equal(2, marks.Select(mark => mark.Colour.Alpha).Distinct().Count());
 
-        // The filter leaves out the others, and highlighting brings them back.
+        // The filter hides the other owners, and highlighting brings them back.
         owner.Pick.Execute(null);
         Assert.Equal(owner.Facts.Count, map.Navigator.Lens.Ground.Length);
         owner.Highlight.Execute(null);
         Assert.Equal((null, marks.Length), (map.PickedOwner, map.Navigator.Lens.Ground.Length));
 
-        // It goes with the panel, and comes back with it.
+        // The highlight disappears with the panel and comes back with it.
         panel.Appear(false);
         Assert.Single(map.Navigator.Lens.Ground.Select(mark => mark.Colour.Alpha).Distinct());
         panel.Appear(true);
@@ -294,7 +294,7 @@ public sealed class SovereigntyPanelTests
         owner.Highlight.Execute(null);
         Assert.Equal((null, null), (panel.Owners.Selected, app.Maps.HighlightedOwner));
 
-        // Somebody who was chosen in the key of a map stays when the panel closes.
+        // An owner selected in a map's key stays selected when the panel closes.
         panel.Owners.Selected = owner;
         app.Maps.HighlightOwner(99000001);
         Assert.Null(panel.Owners.Selected);
@@ -317,7 +317,7 @@ public sealed class SovereigntyPanelTests
         Assert.All(panel.Owners.All, owner => Assert.Null(owner.Logo));
         Assert.Equal(1, _web.Count("/alliances/99000001/logo"));
 
-        // One that failed is asked again after a while, and only while the panel is on show.
+        // A failed request is repeated after a while, but only while the panel is visible.
         var before = panel.Owners.All;
         _web.Put("/alliances/99000001/logo?size=64", _ => new(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(flag) });
         app.Time.Advance(11 * 60);
@@ -345,14 +345,14 @@ public sealed class SovereigntyPanelTests
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
-        // More room, more timers. They are the same ones as in the list.
+        // More space shows more timers. They are the same items as in the list.
         int few = panel.Timers.Next.Count;
         window.Height = 1000;
         Dispatcher.UIThread.RunJobs();
         Assert.InRange(panel.Timers.Next.Count, few + 1, 12);
         Assert.All(panel.Timers.Next.Zip(panel.Timers.Items), pair => Assert.Same(pair.First, pair.Second));
 
-        // The overview and the tab select the same owner, also if one of them does not list everybody.
+        // The overview and the tab select the same owner, even if one of them does not list every owner.
         var top = view.FindControl<OwnerTable>("TopOwnerTable")!.FindControl<ListBox>("List")!;
         top.SelectedIndex = 0;
         Assert.Equal((99000001L, panel.Owners.All[0]), (app.Maps.HighlightedOwner, panel.Owners.Selected));
@@ -377,7 +377,7 @@ public sealed class SovereigntyPanelTests
         window.Close();
     }
 
-    /// <summary>Delve with three owners. One is a friend, one an enemy, and one no contact.</summary>
+    /// <summary>Delve with three owners: a friend, an enemy and one that is not a contact.</summary>
     private SovereigntyViewModel OpenDelve(TestApp app)
     {
         var delve = app.Maps.Data.Find(FakeNewEden.Claimed)!.Region;

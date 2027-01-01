@@ -174,7 +174,7 @@ public sealed class SystemMenuTests
 
     private static SystemActions Actions(TestApp app) => app.Panel<MapViewModel>("map").Actions;
 
-    /// <summary>Opens the menu for Jita.</summary>
+    /// <summary>Opens the right-click menu for Jita.</summary>
     private static (Window Window, MapControl Map, IReadOnlyList<MenuItem> Items) Open(TestApp app)
     {
         var window = new Window { Width = 900, Height = 700, Content = new MapView { DataContext = app.Panel<MapViewModel>("map") } };

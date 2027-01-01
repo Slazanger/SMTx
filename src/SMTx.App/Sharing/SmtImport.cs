@@ -13,12 +13,12 @@ using SMTx.Map;
 
 namespace SMTx.App.Sharing;
 
-/// <summary>Turns the settings of SMT into those of this app. What SMT never saved stays as it is here.</summary>
+/// <summary>Converts SMT's settings to this app's. Anything SMT never saved stays as it is here.</summary>
 internal static class SmtImport
 {
     private const string OwnScheme = "smt", TextRule = "smt-texts", FlashRule = "smt-flash";
 
-    /// <summary>What SMT starts with. Only colours that the player changed are taken, because the classic scheme here is easier to read than SMT's own.</summary>
+    /// <summary>SMT's default colours. Only colours that the player changed are imported, because the classic scheme here is easier to read than SMT's own.</summary>
     private static readonly (string Smt, string Here, string Usual)[] ColourNames =
     [
         ("MapBackgroundColour", "background", "#2B2B30"), ("InRegionSystemTextColour", "systemName", "#FFEBCD"), ("OutRegionSystemTextColour", "exit", "#7E8184"),
@@ -61,7 +61,7 @@ internal static class SmtImport
             Fleet = new(smt.Flag("FleetShowShipType") ?? fleet.Ships, Whole("FleetMaxMembersPerSystem", FleetSettings.FewestNames, FleetSettings.MostNames) ?? fleet.Names),
             Travel = travel with
             {
-                // SMT saves what is off.
+                // SMT saves whether it is off.
                 AnimateRoute = !smt.Flag("DisableRoutePathAnimation") ?? travel.AnimateRoute,
                 AnimateBridges = !smt.Flag("DisableJumpBridgesPathAnimation") ?? travel.AnimateBridges,
             },
@@ -97,11 +97,11 @@ internal static class SmtImport
             }).Checked.With("", window with { Mode = smt.Flag("OverlayGathererMode") switch { true => OverlayMode.Gatherer, false => OverlayMode.Hunter, _ => window.Mode } }),
         };
 
-        // SMT takes 0 as not set, and shows it as 1.
+        // SMT treats 0 as not set, and shows it as 1.
         double? Opacity(string name) => smt.Number(name) is { } number ? number > 0 ? number : 1 : null;
     }
 
-    /// <summary>SMT has a sound and a flashing window for reports, each with its own area, and texts that always make a sound.</summary>
+    /// <summary>SMT has a sound and a flashing window for reports, each with its own area, and texts that always trigger a sound.</summary>
     public static AppSettings WithAlerts(this AppSettings settings, SmtFolder smt)
     {
         bool sound = smt.Flag("PlayIntelSound") == true, flash = smt.Flag("FlashWindow") == true;
@@ -122,7 +122,7 @@ internal static class SmtImport
             rules.Add(new(TextRule, AlertTrigger.Report, Texts: texts));
         }
 
-        // From the last time, if SMT was changed since.
+        // Remove the rules from the last import, in case SMT has changed since.
         var alerts = settings.Alerts;
         var merged = (settings with { Alerts = alerts with { Rules = [.. alerts.ActiveRules.Where(rule => rule.Id is not (TextRule or FlashRule))], Version = AlertSettings.CurrentVersion } }).WithRules(rules);
         return smt.Number("IntelSoundVolume") is { } volume ? merged with { Alerts = merged.Alerts! with { Volume = Math.Clamp(volume, 0, 1) } } : merged;
@@ -130,11 +130,11 @@ internal static class SmtImport
         AlertArea AreaOf(string name) => smt.Flag(name) == true ? AlertArea.DangerZone : AlertArea.Anywhere;
     }
 
-    /// <summary>Alerts for the danger zone need a zone, which SMT keeps with the characters.</summary>
+    /// <summary>Danger zone alerts need a zone, which SMT stores with the characters.</summary>
     public static bool NeedsZones(SmtFolder smt) =>
         (smt.Flag("PlayIntelSound") == true && smt.Flag("PlaySoundOnlyInDangerZone") == true) || (smt.Flag("FlashWindow") == true && smt.Flag("FlashWindowOnlyInDangerZone") == true);
 
-    /// <summary>The player's own colours on top of the classic scheme. Just that one if SMT's colours were never changed.</summary>
+    /// <summary>The player's own colours on top of the classic scheme. Just the classic scheme if SMT's colours were never changed.</summary>
     public static AppSettings WithColours(this AppSettings settings, SmtFolder smt)
     {
         var changed = ColourNames.Where(name => smt.Colours.TryGetValue(name.Smt, out string? colour) && colour != name.Usual).ToList();

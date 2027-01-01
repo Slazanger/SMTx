@@ -7,17 +7,17 @@ using SMTx.App.World;
 
 namespace SMTx.App.Details;
 
-/// <summary>Where the active character is and goes.</summary>
+/// <summary>The active character's location and route.</summary>
 public sealed class SystemRoute(MapWorkspace maps, LiveData live, TravelService travel, Navigation navigation) : DetailsPart(maps, navigation)
 {
-    /// <summary>Who gets a destination. Null if there is only one character, or none.</summary>
+    /// <summary>The character that a destination is set for. Null if there is only one character, or none.</summary>
     public string? ForWhom => live.Characters.Length > 1 && live.ActiveCharacter is { } character ? $"{Strings.ForCharacter}: {character.Name}" : null;
 
     public string Title => travel.Routes.Traveller is { } traveller ? $"{Strings.CurrentRoute} · {traveller}" : Strings.CurrentRoute;
 
     public bool HasRoute => !travel.Routes.Stops.IsEmpty;
 
-    /// <summary>Where the active character is and goes, as far as it is known.</summary>
+    /// <summary>The active character's location and route, as far as they are known.</summary>
     public IReadOnlyList<Fact> Facts => Keep(FactsOf(travel.Routes));
 
     private IEnumerable<Fact> FactsOf(RouteService routes)

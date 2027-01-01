@@ -4,7 +4,7 @@ using SMTx.App.Settings;
 
 namespace SMTx.App.Characters;
 
-/// <summary>How the fleet looks on the map.</summary>
+/// <summary>How the fleet is shown on the map.</summary>
 public sealed class FleetOptionsViewModel : PanelViewModel
 {
     public const string PanelId = "fleet";
@@ -42,7 +42,7 @@ public sealed class FleetOptionsViewModel : PanelViewModel
         set => Change(Look with { Ships = value });
     }
 
-    // A number box gives null while it is empty.
+    // A number box gives null when it is empty.
     public decimal? Names
     {
         get => Look.Names;

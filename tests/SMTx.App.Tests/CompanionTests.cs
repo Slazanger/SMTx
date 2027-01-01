@@ -51,7 +51,7 @@ public sealed class CompanionTests : IDisposable
         Assert.True(shell.Panels.Find("kills")!.Content.IsShown);
         Assert.Equal([Strings.PanelKills], model.Tabs.Where(tab => tab.IsCurrent).Select(tab => tab.Name));
 
-        // Whatever wants to show something on the map brings it back.
+        // Any request to show something on the map brings the map back.
         shell.Navigation.ShowSystem(TestApp.Jita);
         Dispatcher.UIThread.RunJobs();
         Assert.Null(model.PageId);
@@ -85,7 +85,7 @@ public sealed class CompanionTests : IDisposable
         Dispatcher.UIThread.RunJobs();
         Assert.NotNull(window.FindDescendantOfType<MapControl>());
 
-        // Android threw the screen away and made another.
+        // Android has discarded the screen and created a new one.
         window.Content = new MainView { DataContext = main };
         Dispatcher.UIThread.RunJobs();
         Assert.NotNull(window.FindDescendantOfType<MapControl>());
@@ -111,7 +111,7 @@ public sealed class CompanionTests : IDisposable
         double body = view.FindControl<Grid>("Body")!.Bounds.Height;
         Assert.Equal(body * CompanionView.SmallSheet, frame.Bounds.Height, 1.0);
 
-        // It is not hidden by what it opened.
+        // The system is not hidden by the sheet it opened.
         var pixel = map.Navigator!.Camera.ToView(map.Navigator.Geometry.Layout.Points[map.Navigator.SelectedIndex], map.Navigator.View);
         Assert.True(map.TranslatePoint(new(pixel.X, pixel.Y), view)!.Value.Y < frame.TranslatePoint(default, view)!.Value.Y);
 
@@ -159,7 +159,7 @@ public sealed class CompanionTests : IDisposable
         Assert.Equal(PagePlace.Nowhere, model.Place);
         Assert.Equal(whole, view.FindDescendantOfType<MapControl>()!.Bounds.Width);
 
-        // Turned to portrait, the details become a sheet, and other pages take the whole screen.
+        // After turning to portrait, the details become a sheet, and other pages take up the whole screen.
         shell.Navigation.Select(TestApp.Jita);
         shell.Navigation.ShowPanel("details");
         window.Width = 500;
@@ -181,7 +181,7 @@ public sealed class CompanionTests : IDisposable
         var model = shell.Companion!;
         var other = shell.Panels.Available.Select(panel => panel.Id).ToList();
 
-        // Nothing that needs EVE's logs, windows or a large screen.
+        // Nothing that needs EVE's logs, separate windows or a large screen.
         Assert.Equal(["bookmarks", "camps", "conflicts", "connections", "details", "fleet", "hubs", "jumps", "kills", "map", "route", "signatures", "sovereignty"], other.Order());
         Assert.DoesNotContain(shell.Options.Tabs, tab => tab.Id is "workspaces" or "overlay" or "setup" or "game-log");
 
@@ -226,7 +226,7 @@ public sealed class CompanionTests : IDisposable
         shell.Companion!.GoBack();
         Assert.False(shell.Characters.IsOpen);
 
-        // The view is made again in another language, with the same page.
+        // A change of language recreates the view, on the same page.
         shell.Navigation.ShowOptions("general");
         var main = (MainWindowViewModel)window.DataContext!;
         _settings.Change(s => s with { Language = "de" });
@@ -263,11 +263,11 @@ public sealed class CompanionTests : IDisposable
         window.TouchMove(two, At(60, 0));
         Assert.Equal(scale * 1.5f, navigator.Camera.Scale, scale * 0.01f);
 
-        // What was in the middle is still there.
+        // Whatever was in the middle is still there.
         var jita = navigator.Camera.ToView(navigator.Geometry.Layout.Points[navigator.Scene.IndexOf(TestApp.Jita)], navigator.View);
         Assert.Equal(navigator.View.Width / 2, jita.X, 1f);
 
-        // One finger goes on without a jump.
+        // Lifting one finger and continuing with the other does not make the map jump.
         window.TouchEnd(two, At(60, 0));
         var before = navigator.Camera.Centre;
         window.TouchMove(one, At(-50, 0));
@@ -324,7 +324,7 @@ public sealed class CompanionTests : IDisposable
 
     private static Border Frame(CompanionView view) => view.FindControl<Border>("PageFrame")!;
 
-    /// <summary>A place on the head of the sheet that is no button.</summary>
+    /// <summary>A point on the sheet's header that is not on a button.</summary>
     private static Point Head(CompanionView view) => view.FindControl<Border>("Grip")!.TranslatePoint(new(20, 2), view)!.Value;
 
     private static Button TabButton(CompanionView view, string name) =>

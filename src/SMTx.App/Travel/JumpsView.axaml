@@ -9,7 +9,7 @@
              x:Class="SMTx.App.Travel.JumpsView"
              x:DataType="travel:JumpsViewModel">
   <events:EventPanelView.Styles>
-    <!-- The ends of the way: the destination below the start, or beside it where there is room -->
+    <!-- The ends of the route: the destination below the start, or beside it if there is room -->
     <Style Selector="StackPanel.start, travel|SystemEntryView.goal"><Setter Property="Grid.ColumnSpan" Value="3" /></Style>
     <Style Selector="travel|SystemEntryView.goal"><Setter Property="Grid.Row" Value="1" /></Style>
     <Style Selector=":is(events|EventPanelView).wide StackPanel.start, :is(events|EventPanelView).wide travel|SystemEntryView.goal"><Setter Property="Grid.ColumnSpan" Value="1" /></Style>
@@ -18,7 +18,7 @@
       <Setter Property="Grid.Column" Value="2" />
     </Style>
 
-    <!-- The timeline: a thin line with a mark for every stop. The ends are filled, and what the player chose has the outline of a selection. -->
+    <!-- The timeline: a thin line with a mark for every stop. The ends are filled, and stops that the player chose have a selection outline. -->
     <Style Selector="Border.line">
       <Setter Property="Width" Value="2" />
       <Setter Property="HorizontalAlignment" Value="Center" />
@@ -126,7 +126,7 @@
       </StackPanel>
     </ScrollViewer>
 
-    <!-- It stays in view while the timeline scrolls. -->
+    <!-- Stays in view while the timeline scrolls. -->
     <Border DockPanel.Dock="Top" Padding="12,6" BorderBrush="{DynamicResource DefaultBorder}" BorderThickness="0,1" IsVisible="{Binding HasPlan}">
       <Panel>
         <Panel IsVisible="{Binding HasWay}">
@@ -207,7 +207,7 @@
                     <Button Classes="action" Command="{Binding Release}" IsVisible="{Binding IsPicked}"><TextBlock Text="{x:Static res:Strings.JumpRelease}" TextWrapping="Wrap" /></Button>
                     <TextBlock Classes="secondary small" FontWeight="SemiBold" Text="{Binding OthersText}" TextWrapping="Wrap" />
                     <TextBlock Classes="muted" Text="{x:Static res:Strings.JumpAlternativesHint}" TextWrapping="Wrap" />
-                    <!-- A list box, because it makes only the rows in view and there can be hundreds. -->
+                    <!-- A list box, because it only creates the rows in view and there can be hundreds. -->
                     <ListBox Name="OtherList" Classes="events" ItemsSource="{Binding Others}" MaxHeight="240" Focusable="False">
                       <ListBox.Styles>
                         <Style Selector="ListBoxItem"><Setter Property="Padding" Value="0" /><Setter Property="Focusable" Value="False" /></Style>
@@ -233,7 +233,7 @@
           </ItemsControl.ItemTemplate>
         </ItemsControl>
         <StackPanel Margin="12,8" Spacing="4" IsVisible="{Binding HasPlan}">
-          <!-- What the pictures mean. Where there is room, every stop says it. -->
+          <!-- What the icons mean. If there is room, every stop says it in words. -->
           <WrapPanel Classes="not-wide" ItemSpacing="12" LineSpacing="4">
             <StackPanel Orientation="Horizontal" Spacing="4"><PathIcon Classes="waiting" Data="{Binding Source={x:Static panels:Icons.Clock}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Classes="muted" Text="{x:Static res:Strings.JumpWaitLabel}" /></StackPanel>
             <StackPanel Orientation="Horizontal" Spacing="4"><PathIcon Classes="tired" Data="{Binding Source={x:Static panels:Icons.Tired}, Converter={x:Static app:Converters.Icon}}" /><TextBlock Classes="muted" Text="{x:Static res:Strings.JumpFatigueLabel}" /></StackPanel>

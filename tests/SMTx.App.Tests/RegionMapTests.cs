@@ -109,7 +109,7 @@ public sealed class RegionMapTests
         var again = new TestApp(_app.Settings.Current).Panel<MapViewModel>("map");
         Assert.Equal((TheForge, map.Navigator.Camera), (again.OnlyRegion.Value.Region, again.Navigator.Camera));
 
-        // Such as from a newer version, or a region that nobody can visit.
+        // For example from a newer version, or a region that nobody can visit.
         Assert.True(new TestApp(new AppSettings().WithMap("map", new SavedMap(LayoutKind.Schematic, Region: 5))).Panel<MapViewModel>("map").IsWhole);
     }
 

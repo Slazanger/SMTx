@@ -36,7 +36,7 @@ var fonts = await BrowserFonts.LoadAsync(AppLanguage.Choose(chosen, CultureInfo.
 await AppBuilder.Configure(() => isOnly ? new SmtxApplication(Folder, MakePlatform()) : new SmtxApplication(null, Platform.Nothing, () => Strings.OtherTab))
     .WithInterFont().With(fonts.Options).ConfigureFonts(fonts.AddTo).LogToTrace().StartBrowserAppAsync("out");
 
-// Only called once Avalonia runs, because the fonts are among its files.
+// Only called once Avalonia is running, because the fonts are among its files.
 Platform MakePlatform()
 {
     var callback = new AppCallback(Page.CallbackAddress());

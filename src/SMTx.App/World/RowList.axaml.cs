@@ -5,11 +5,11 @@ using SkiaSharp;
 
 namespace SMTx.App.World;
 
-/// <summary>One thing in a list of news: where and what, with a coloured edge that repeats what the text says.</summary>
-/// <param name="Show">What a click on it does.</param>
-/// <param name="Open">A button of its own. Null for none.</param>
-/// <param name="Pick">Another button. Null for none.</param>
-/// <param name="Progress">From 0 to 1. Null for none.</param>
+/// <summary>One item in a list of news: where and what, with a coloured edge that repeats what the text says.</summary>
+/// <param name="Show">The action when the row is clicked.</param>
+/// <param name="Open">The action of a separate button. Null for no button.</param>
+/// <param name="Pick">The action of a second button. Null for no button.</param>
+/// <param name="Progress">From 0 to 1. Null for no progress bar.</param>
 public sealed record Row(string Title, string Text, SKColor Colour, ICommand Show, string? Side = null, string? OpenName = null, ICommand? Open = null, double? Progress = null, string? PickName = null, ICommand? Pick = null)
 {
     public bool HasOpen => Open is not null;

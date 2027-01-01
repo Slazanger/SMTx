@@ -67,7 +67,7 @@ public sealed class WorldTests
         Assert.Equal(Strings.ServerUnknown, app.Shell.Sources.Server);
         Assert.Contains("Down for maintenance", app.Shell.Sources.Items[0].Hint, StringComparison.Ordinal);
 
-        app.Shell.Sources.Items[0].Open.Execute(null); // for touch, where nothing hovers
+        app.Shell.Sources.Items[0].Open.Execute(null); // for touch, where hovering is not possible
         Assert.Contains("Down for maintenance", app.Shell.Notice, StringComparison.Ordinal);
 
         web.Put("/status", Status);
@@ -101,7 +101,7 @@ public sealed class WorldTests
         app.Time.Advance(1);
         Assert.Equal(1, web.Count("/incursions"));
         one.Dispose();
-        one.Dispose(); // twice does no harm
+        one.Dispose(); // disposing twice does no harm
         app.Time.Advance(600);
         int asked = web.Count("/incursions");
         Assert.True(asked > 1);

@@ -5,19 +5,19 @@ using SMTx.Core.Routes;
 
 namespace SMTx.App.Travel;
 
-/// <summary>A jump bridge as it is saved.</summary>
+/// <summary>A jump bridge in its saved form.</summary>
 public sealed record SavedBridge(int A, int B, long? AtA = null, long? AtB = null, bool Off = false);
 
-/// <summary>How the player travels.</summary>
+/// <summary>The player's travel settings.</summary>
 /// <param name="Bridges">Routes use the jump bridges.</param>
-/// <param name="Thera">Routes use the wormholes of Thera.</param>
+/// <param name="Thera">Routes use Thera's wormholes.</param>
 /// <param name="Turnur">The same for Turnur.</param>
-/// <param name="Zarzakh">Routes go through Zarzakh, although its gates then stay locked for hours.</param>
-/// <param name="Ship">What has to fit through a wormhole.</param>
-/// <param name="AroundDanger">Go around what is known to be dangerous.</param>
-/// <param name="Avoided">IDs of systems, constellations and regions. EVE gives each kind numbers of its own.</param>
-/// <param name="InGame">Set each change of the route in the game too, for characters that allowed it.</param>
-/// <param name="EverySystem">Set every system on the way in the game, and not only the stops.</param>
+/// <param name="Zarzakh">Routes go through Zarzakh, even though its gates then stay locked for hours.</param>
+/// <param name="Ship">The ship size that has to fit through a wormhole.</param>
+/// <param name="AroundDanger">Avoid known dangers.</param>
+/// <param name="Avoided">IDs of systems, constellations and regions. EVE uses separate number ranges for each.</param>
+/// <param name="InGame">Also set every route change in the game, for characters that gave permission.</param>
+/// <param name="EverySystem">Set every system on the route in the game, not just the waypoints.</param>
 /// <param name="AnimateBridges">Off, because bridges are always in view and the map could then never rest.</param>
 public sealed record TravelSettings(
     RouteMode Mode = RouteMode.Shortest, bool Bridges = true, bool Thera = false, bool Turnur = false, bool Zarzakh = false, HoleSize Ship = HoleSize.Medium, bool AroundDanger = false,
@@ -26,7 +26,7 @@ public sealed record TravelSettings(
 {
     public JumpSettings Jumps { get; init; } = Jumps ?? new();
 
-    /// <summary>The part that a character can have for themselves.</summary>
+    /// <summary>The settings that a character can have for themselves.</summary>
     internal OwnWay Own => new(Mode, Bridges, Thera, Turnur, Zarzakh, Ship, AroundDanger);
 
     internal TravelSettings With(OwnWay? own) => own is null ? this : this with
@@ -40,15 +40,15 @@ public sealed record TravelSettings(
         AroundDanger = own.AroundDanger,
     };
 
-    /// <summary>The same without what only changes the look, so that two can be compared for the way they give.</summary>
+    /// <summary>The same without settings that only affect appearance, so that two can be compared by the routes they produce.</summary>
     internal TravelSettings Way => this with { InGame = true, AnimateRoute = true, AnimateBridges = false, Beacons = null, Jumps = new() };
 }
 
 /// <param name="Skill">The level of Jump Drive Calibration.</param>
-/// <param name="Fuel">Null for what nobody changed yet.</param>
+/// <param name="Fuel">Null if it was never changed.</param>
 public sealed record JumpSettings(JumpClass Ship = JumpClass.Capital, int Skill = JumpDrive.BestSkill, JumpFuel? Fuel = null);
 
-/// <summary>Turns what is saved into what the rest of the app works with.</summary>
+/// <summary>Converts saved settings into the types used by the rest of the app.</summary>
 internal static class SavedTravel
 {
     public static ImmutableArray<JumpBridge> Read(this IReadOnlyList<SavedBridge>? saved, MapData map) =>

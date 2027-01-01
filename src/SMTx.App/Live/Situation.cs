@@ -8,20 +8,20 @@ using SMTx.Map;
 
 namespace SMTx.App.Live;
 
-/// <summary>What one signed-in character thinks of others.</summary>
+/// <summary>A signed-in character's standings towards others.</summary>
 /// <param name="Standings">Null until EVE has answered.</param>
-/// <param name="KnowsContacts">They allowed the app to read contacts. Otherwise only their own alliance and corporation are known.</param>
+/// <param name="KnowsContacts">Whether they allowed the app to read contacts. Otherwise only their own alliance and corporation are known.</param>
 public sealed record Opinion(string Name, Standings? Standings, bool KnowsContacts = true);
 
 /// <summary>
-/// Puts the logs and the internet together: what goes on right now, or what went on at a moment of the last hour that the player looks back to. It outlives the
+/// Combines the logs and the internet data: the situation now, or at a moment in the last hour that the player is looking back to. It outlives the
 /// shell. Use it on the UI thread.
 /// </summary>
 public sealed class Situation : IDisposable
 {
     public static readonly TimeSpan Furthest = TimeSpan.FromHours(1);
 
-    /// <summary>How much time passes in each second while the last hour is played.</summary>
+    /// <summary>How much time passes each second while the last hour is played back.</summary>
     public static readonly TimeSpan PlayStep = TimeSpan.FromMinutes(1);
 
     private const int SecondsBetweenLooks = 10;
@@ -44,18 +44,18 @@ public sealed class Situation : IDisposable
         MakeMarks();
     }
 
-    /// <summary>The kills of the last while are others, or the moment is.</summary>
+    /// <summary>Raised when the recent kills change, or the moment being shown does.</summary>
     public event Action? KillsChanged;
 
     public event Action? MarksChanged;
 
-    /// <summary>Other home stations or jump clones are on the map.</summary>
+    /// <summary>Raised when the home stations or jump clones on the map change.</summary>
     public event Action? ClonesChanged;
 
-    /// <summary>The player looks at another moment, or stopped doing so.</summary>
+    /// <summary>Raised when the player looks at another moment or stops looking back.</summary>
     public event Action? RewindChanged;
 
-    /// <summary>A character thinks differently of others, or another one is active, or the player wants standings shown in another way.</summary>
+    /// <summary>Raised when a character's standings change, another character becomes active, or the player changes how standings are shown.</summary>
     public event Action? StandingsChanged;
 
     public KillPicture Kills { get; private set; } = KillPicture.Empty;
@@ -63,27 +63,27 @@ public sealed class Situation : IDisposable
     /// <summary>Everything that maps show on top of their systems.</summary>
     public LiveMarks Marks { get; private set; } = LiveMarks.None;
 
-    /// <summary>The moment the player looks back to. Null for now.</summary>
+    /// <summary>The moment the player is looking back to. Null for now.</summary>
     public DateTimeOffset? Past { get; private set; }
 
-    /// <summary>The last hour goes by, faster than it did.</summary>
+    /// <summary>Whether the last hour is being played back, faster than real time.</summary>
     public bool IsPlaying { get; private set; }
 
     public DateTimeOffset Moment => Past ?? _live.Now;
 
-    /// <summary>The character whose view counts, which is the active one. It can be one that is not signed in.</summary>
+    /// <summary>The character whose standings are used, which is the active one. They may not be signed in.</summary>
     public string? Judge { get; private set; }
 
-    /// <summary>What every signed-in character thinks of others.</summary>
+    /// <summary>The standings of every signed-in character.</summary>
     public ImmutableArray<Opinion> Opinions { get; private set; } = [];
 
-    /// <summary>There are several characters, so it matters whose view something is.</summary>
+    /// <summary>Whether there are several characters, so that it matters whose standings are shown.</summary>
     public bool HasSeveral { get; private set; }
 
-    /// <summary>What the active character thinks of others. Null if that is not known.</summary>
+    /// <summary>The active character's standings towards others. Null if unknown.</summary>
     public Standings? Standings => OpinionOf(Judge)?.Standings;
 
-    /// <summary>The player wants the names of alliances in the colour of their standing, with its number.</summary>
+    /// <summary>Whether the player wants alliance names in the colour of their standing, along with its number.</summary>
     public bool ColoursAlliances => _settings.Current.Look.ColoursAlliances;
 
     /// <summary>The members of the fleet.</summary>
@@ -100,7 +100,7 @@ public sealed class Situation : IDisposable
         }
     } = [];
 
-    /// <summary>The home stations and jump clones of the player's characters, as far as they want them on the map.</summary>
+    /// <summary>The home stations and jump clones of the player's characters, if the player wants them on the map.</summary>
     public ImmutableArray<CloneHere> Clones
     {
         get;
@@ -117,13 +117,15 @@ public sealed class Situation : IDisposable
 
     public Opinion? OpinionOf(string? name) => Opinions.FirstOrDefault(opinion => opinion.Name == name);
 
-    /// <summary>Those who think differently of somebody than the active character does. Everybody who knows, if the active one does not.</summary>
+    /// <summary>
+    /// The characters whose standing towards somebody differs from the active character's. If the active character's is unknown, everyone whose standing is known.
+    /// </summary>
     public IEnumerable<(string Name, double? Standing)> Disagreeing(AllianceId? alliance, CorporationId? corporation)
     {
         var level = Standings is { } own ? Standings.LevelOf(own.Of(alliance, corporation)) : (StandingLevel?)null;
         foreach (var opinion in Opinions.Where(opinion => opinion.Name != Judge && opinion.Standings is not null))
         {
-            // Nobody is neutral for somebody whose contacts are not known.
+            // If a character's contacts are unknown, a missing standing does not mean neutral.
             double? standing = opinion.Standings!.Of(alliance, corporation);
             if ((standing is not null || opinion.KnowsContacts) && Standings.LevelOf(standing) != level)
             {
@@ -132,7 +134,7 @@ public sealed class Situation : IDisposable
         }
     }
 
-    /// <summary>Takes everything at once, so that nobody sees the view of one character under the name of another.</summary>
+    /// <summary>Updates everything at once, so that one character's standings never appear under another's name.</summary>
     public void Take(string? judge, ImmutableArray<Opinion> opinions, bool hasSeveral)
     {
         if (judge != Judge || hasSeveral != HasSeveral || !opinions.SequenceEqual(Opinions))
@@ -142,19 +144,19 @@ public sealed class Situation : IDisposable
         }
     }
 
-    /// <summary>Kills come from zKillboard. Otherwise only the counts of EVE itself are known.</summary>
+    /// <summary>Whether there are kills from zKillboard. Otherwise only EVE's own counts are known.</summary>
     public bool HasKills => World.Kills && _world.HasInternet;
 
     private WorldSettings World => _settings.Current.World;
 
-    /// <summary>Shows how it was some time ago. Zero or less goes back to now.</summary>
+    /// <summary>Shows the situation as it was some time ago. Zero or less returns to now.</summary>
     public void LookBack(TimeSpan ago)
     {
         IsPlaying = false;
         GoTo(ago <= TimeSpan.Zero ? null : _live.Now - (ago < Furthest ? ago : Furthest));
     }
 
-    /// <summary>Plays from the moment the player looks at, or the whole hour, until now.</summary>
+    /// <summary>Plays from the moment the player is looking at until now, or the whole hour if they are not looking back.</summary>
     public void Play()
     {
         IsPlaying = true;
@@ -194,7 +196,7 @@ public sealed class Situation : IDisposable
     {
         if (Past is { } past)
         {
-            // A moment that is left alone gets older, and at some time nothing is known about it any more.
+            // A moment that is left alone keeps getting older, until nothing is known about it any more.
             var next = IsPlaying ? past + PlayStep : past;
             GoTo(_live.Now - next > Furthest ? _live.Now - Furthest : next);
         }
@@ -218,7 +220,7 @@ public sealed class Situation : IDisposable
         {
             LookAtKills();
 
-            // The maps use other data then, even if the list was empty before and after.
+            // The maps then use different data, even if the list was empty both before and after.
             if (before.World.Kills != World.Kills)
             {
                 KillsChanged?.Invoke();
@@ -249,7 +251,7 @@ public sealed class Situation : IDisposable
         }
     }
 
-    /// <summary>Keeps every part that is still the same, so that it is not drawn again.</summary>
+    /// <summary>Keeps every part that has not changed, so that it is not redrawn.</summary>
     private void MakeMarks()
     {
         ImmutableArray<KillMark> kills = [.. Kills.Systems.Select(system => new KillMark(system.Key, system.Value.All)).OrderBy(mark => mark.System.Value)];
@@ -262,7 +264,7 @@ public sealed class Situation : IDisposable
             Kills = Marks.Kills.SequenceEqual(kills) ? Marks.Kills : kills,
             Camps = Marks.Camps.SequenceEqual(camps) ? Marks.Camps : camps,
             Gangs = Marks.Gangs.Length == gangs.Length && Marks.Gangs.Zip(gangs).All(pair => pair.First.Pilots == pair.Second.Pilots && pair.First.Path.SequenceEqual(pair.Second.Path)) ? Marks.Gangs : gangs,
-            Fleet = Past is null ? Fleet : [], // nobody knows where they were
+            Fleet = Past is null ? Fleet : [], // their past locations are unknown
             Bookmarks = Marks.Bookmarks.SequenceEqual(bookmarks) ? Marks.Bookmarks : bookmarks,
             Clones = Marks.Clones.SequenceEqual(clones) ? Marks.Clones : clones,
         };

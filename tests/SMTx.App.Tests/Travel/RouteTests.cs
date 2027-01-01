@@ -14,7 +14,7 @@ namespace SMTx.App.Tests.Travel;
 
 public sealed class RouteTests
 {
-    private static readonly SystemId Jita = FakeNewEden.Jita, Perimeter = FakeNewEden.Perimeter, Tama = FakeNewEden.Tama, Amarr = new(30002187), Before = new(30001376), Dodixie = new(30002659); // the shortest way from Jita to Dodixie is through Tama
+    private static readonly SystemId Jita = FakeNewEden.Jita, Perimeter = FakeNewEden.Perimeter, Tama = FakeNewEden.Tama, Amarr = new(30002187), Before = new(30001376), Dodixie = new(30002659); // the shortest route from Jita to Dodixie goes through Tama
     private readonly FakeWeb _web = FakeNewEden.Make();
 
     [Fact]
@@ -34,7 +34,7 @@ public sealed class RouteTests
         Assert.Equal(Strings.Format(Strings.JumpsCount, routes.Route.Jumps), panel.Summary);
         Assert.Equal(routes.Route.Jumps + 1, panel.Steps.Count);
 
-        // On the map, with a pin for each stop, in every map there is.
+        // The route is shown on every map, with a pin for each waypoint.
         var marks = app.Maps.Map("map").Travel;
         Assert.Equal((routes.Route.Jumps, true), (marks.Route.Length, marks.Moves));
         Assert.Equal([Tama, Amarr], marks.Stops);
@@ -43,7 +43,7 @@ public sealed class RouteTests
         app.Time.Advance(1);
         Assert.Equal([Amarr], routes.Stops);
 
-        // The other one is in Amarr already, so it has nowhere to go.
+        // The other character is already in Amarr, so there is nowhere to go.
         app.Live.Activate(FakeLogs.Other);
         Assert.Equal((0, Strings.RouteNoStart != panel.StartText, false), (routes.Stops.Length, true, panel.HasStops));
         Assert.Empty(app.Maps.Map("map").Travel.Route);
@@ -102,7 +102,7 @@ public sealed class RouteTests
         routes.WayChanged += who => changed.AddRange(who);
 
         panel.HasOwn = true;
-        Assert.Empty(changed); // it starts as what it was
+        Assert.Empty(changed); // it starts with the shared options
         Assert.Equal(($"{Strings.RouteOptions} · {FakeLogs.Pilot}", $"Applies only to {FakeLogs.Pilot}, who has their own route options"), (panel.OptionsText, sizes.SizeNote));
         panel.Mode = panel.Modes.Single(mode => mode.Value == RouteMode.Safest);
         Assert.Equal([FakeLogs.Pilot], changed);
@@ -111,7 +111,7 @@ public sealed class RouteTests
         Assert.Equal((true, RouteMode.Safest), (pilot.HasOwnWay, pilot.Mode!.Value));
         sizes.Size = sizes.Sizes.Single(size => size.Value == HoleSize.Large);
 
-        // The other one still has what everybody shares. A change there is no news for who has their own.
+        // The other character still uses the shared options. Changing those does not affect a character with their own.
         app.Live.Activate(FakeLogs.Other);
         Assert.Equal((false, RouteMode.Shortest, HoleSize.Medium, null), (panel.HasOwn, panel.Mode!.Value, sizes.Size!.Value, sizes.SizeNote));
         changed.Clear();
@@ -121,7 +121,7 @@ public sealed class RouteTests
         app.Live.Activate(FakeLogs.Pilot);
         Assert.Equal((true, RouteMode.Safest, true, true, HoleSize.Large), (panel.HasOwn, panel.Mode!.Value, panel.Bridges, panel.EverySystem, sizes.Size!.Value));
 
-        // What is avoided counts for all, and all of it is still so after a start.
+        // The avoid list applies to all characters, and everything is kept after a restart.
         changed.Clear();
         routes.Avoid(Tama.Value, true);
         Assert.Equal([FakeLogs.Pilot, FakeLogs.Other], changed.Order(StringComparer.Ordinal));
@@ -148,7 +148,7 @@ public sealed class RouteTests
         app.Travel.Routes.SetDestination(FakeNewEden.Claimed, FakeLogs.Pilot);
         app.Time.Advance(700);
         int asked = _web.Count("eve-scout");
-        app.Travel.Routes.SetDestination(FakeNewEden.Claimed, FakeLogs.Other); // not the active one
+        app.Travel.Routes.SetDestination(FakeNewEden.Claimed, FakeLogs.Other); // not the active character
         app.Time.Advance(31);
         Assert.Equal(asked + 1, _web.Count("eve-scout"));
     }
@@ -233,7 +233,7 @@ public sealed class RouteTests
         Assert.DoesNotContain(app.Travel.Routes.Route.Steps, step => app.Maps.Data[step.System].Region == app.Maps.Data[Tama].Region);
         Assert.Equal(("The Citadel", Strings.Region), (panel.Avoided[1].Name, panel.Avoided[1].Place));
 
-        // It is still so after a start.
+        // The avoid list is kept after a restart.
         Assert.Equal(app.Travel.Routes.Avoided, new TestApp(app.Settings.Current).Travel.Routes.Avoided);
         foreach (int _ in Enumerable.Range(0, 3))
         {

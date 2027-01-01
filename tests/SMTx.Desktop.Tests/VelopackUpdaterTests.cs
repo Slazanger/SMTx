@@ -124,7 +124,7 @@ public sealed class VelopackUpdaterTests : IDisposable
         File.WriteAllText(Path.Combine(Feed, $"releases.{Channel}.json"), List(version));
     }
 
-#pragma warning disable CA5350 // Velopack's lists have it.
+#pragma warning disable CA5350 // Velopack's lists include it.
     private string List(string version) => $$"""
         {"Assets":[{"PackageId":"{{Id}}","Version":"{{version}}","Type":"Full","FileName":"{{NameOf(version)}}","Size":{{_package.Length}},
         "SHA1":"{{Convert.ToHexString(SHA1.HashData(_package))}}","SHA256":"{{Convert.ToHexString(SHA256.HashData(_package))}}"}]}

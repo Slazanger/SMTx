@@ -1,9 +1,9 @@
 namespace SMTx.Map;
 
-/// <summary>The outline of each marker as SVG path data in a box of 24 by 24, so that menus can show the same pictures as the map.</summary>
+/// <summary>The outline of each marker as SVG path data in a 24 by 24 box, so that menus can show the same pictures as the map.</summary>
 public static class MarkerShapes
 {
-    /// <summary>A ribbon with a notch, for what the player marked.</summary>
+    /// <summary>A ribbon with a notch, for systems that the player has bookmarked.</summary>
     public const string Bookmark = "M4 1 H20 V23 L12 16.5 L4 23 Z";
 
     /// <summary>A house, for a home station.</summary>
@@ -17,7 +17,7 @@ public static class MarkerShapes
 
     public static string PathOf(GatewayKind kind) => kind switch
     {
-        // A spiral of two arms, a ring with a dot, and a star with four points.
+        // A spiral with two arms, a ring with a dot, and a four-pointed star.
         GatewayKind.Thera => "M12 1 C19 1 23 6 23 12 C23 15 21 18 18 18 C19 11 17 8 12 7 C9 7 7 9 7 12 C7 15 9 17 12 17 C13 17 14 16.5 15 16 C16 21 13 23 12 23 C5 23 1 18 1 12 C1 6 5 1 12 1 Z",
         GatewayKind.Turnur => "M12 1 A11 11 0 1 1 11.99 1 Z M12 5 A7 7 0 1 0 12.01 5 Z M12 9 A3 3 0 1 1 11.99 9 Z",
         _ => "M12 0.5 L15 9 L23.5 12 L15 15 L12 23.5 L9 15 L0.5 12 L9 9 Z",

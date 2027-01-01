@@ -9,25 +9,26 @@ using SMTx.Eve.Web;
 
 namespace SMTx.Eve.Esi;
 
-/// <summary>What ESI said, or had said before if that still holds.</summary>
-/// <param name="Time">When the data was made.</param>
-/// <param name="Expires">There is nothing new before this.</param>
-/// <param name="Pages">How many parts there are. This is one of them.</param>
+/// <summary>An answer from ESI, or an earlier one if it is still valid.</summary>
+/// <param name="Time">When the data was created.</param>
+/// <param name="Expires">There is no new data before this time.</param>
+/// <param name="Pages">The total number of pages. This is one of them.</param>
 internal sealed record EsiAnswer<T>(T Value, DateTimeOffset Time, DateTimeOffset Expires, int Pages);
 
 /// <summary>
-/// The one way to CCP's web service. Keeps every answer until it expires, asks only for changes after that, and stays inside the limits for all callers together.
+/// The only connection to CCP's web service. Keeps every answer until it expires, then only asks for changes, and keeps all callers together within the
+/// limits.
 /// </summary>
-#pragma warning disable CA1001 // A semaphore that nobody asks for its wait handle holds nothing to let go of.
+#pragma warning disable CA1001 // A semaphore whose wait handle is never used holds nothing that needs to be released.
 public sealed partial class EsiClient(WebSender web, TimeProvider time)
 #pragma warning restore CA1001
 {
     public const string Server = "https://esi.evetech.net";
 
-    /// <summary>The version of ESI this code was written for. Read its changes before moving on: fields and whole routes can be gone.</summary>
+    /// <summary>The version of ESI this code was written for. Read the list of changes before updating it: fields and whole routes can be gone.</summary>
     public const string CompatibilityDate = "2026-11-19";
 
-    /// <summary>For routes that do not say when they expire.</summary>
+    /// <summary>For routes that do not say when their answers expire.</summary>
     private static readonly TimeSpan ShortestLife = TimeSpan.FromSeconds(5);
 
     private readonly ConcurrentDictionary<(string Path, string Who), Kept> _kept = [];
@@ -36,10 +37,10 @@ public sealed partial class EsiClient(WebSender web, TimeProvider time)
 
     internal EsiLimits Limits { get; } = new(time);
 
-    /// <summary>How many requests were really sent.</summary>
+    /// <summary>The number of requests actually sent.</summary>
     public long Requests => Interlocked.Read(ref _requests);
 
-    /// <summary>What is left of each limit: the group, the character it counts for, the tokens left and all tokens.</summary>
+    /// <summary>What is left of each limit: the group, the character it applies to, the tokens left and the total number of tokens.</summary>
     public IEnumerable<(string Group, string Character, int Remaining, int Limit)> LimitsLeft => Limits.Left.Select(left => (left.Key.Group, left.Key.Who, left.Value.Remaining, left.Value.Limit));
 
     /// <param name="path">Such as "/incursions".</param>
@@ -77,10 +78,10 @@ public sealed partial class EsiClient(WebSender web, TimeProvider time)
         return Read(answer.Body, type, path);
     }
 
-    /// <summary>Tells ESI to do something as a character. There is no answer but that it is done.</summary>
+    /// <summary>Tells ESI to do something as a character. Returns nothing except that it is done.</summary>
     internal Task PostAsync(string path, EsiSession session, CancellationToken cancel) => SendAsync(HttpMethod.Post, path, null, session, null, cancel);
 
-    /// <summary>Forgets what was asked as a character that is signed out.</summary>
+    /// <summary>Forgets the answers received for a character that has signed out.</summary>
     internal void Forget(EsiSession session)
     {
         string who = session.Character.ToString();
@@ -136,7 +137,7 @@ public sealed partial class EsiClient(WebSender web, TimeProvider time)
 
             if (answer.Status is HttpStatusCode.TooManyRequests || (int)answer.Status == 420)
             {
-                // Says until when, in the words for a pause.
+                // Reports when the pause ends, in the wording used for pauses.
                 Limits.Check(route, who);
             }
 
@@ -147,7 +148,7 @@ public sealed partial class EsiClient(WebSender web, TimeProvider time)
 
             if (answer.Status != HttpStatusCode.NotFound)
             {
-                // "Not found" is a usual answer, such as for the fleet of somebody who is in none. The route is without the ID of the character.
+                // "Not found" is a normal answer, such as for the fleet of somebody who is not in one. The route does not contain the character's ID.
                 Trace.TraceWarning($"ESI {route}: {(int)answer.Status} {Problem(answer)}");
             }
 
@@ -159,7 +160,7 @@ public sealed partial class EsiClient(WebSender web, TimeProvider time)
         }
     }
 
-    // ESI says {"error": "..."}. A proxy in front of it may answer with a whole page instead.
+    // ESI returns {"error": "..."}. A proxy in front of it may return a whole page instead.
     private static string Problem(WebAnswer answer)
     {
         try

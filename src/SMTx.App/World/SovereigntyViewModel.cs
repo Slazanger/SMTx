@@ -9,7 +9,7 @@ using SMTx.Map;
 
 namespace SMTx.App.World;
 
-/// <summary>Who holds the region on the map, and the fights over sovereignty: a summary, and a tab for each.</summary>
+/// <summary>Who holds the region on the map, and the sov campaigns: a summary, and a tab for each.</summary>
 public sealed partial class SovereigntyViewModel : PanelViewModel
 {
     public const string PanelId = "sovereignty";
@@ -89,7 +89,7 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
 
     public SovereigntyTimers Timers { get; }
 
-    /// <summary>The part on show. All parts are always up to date, so another one asks for nothing.</summary>
+    /// <summary>The visible tab. All tabs are always kept up to date, so switching requests nothing.</summary>
     public SovereigntyTab Tab
     {
         get => Saved.Tab;
@@ -106,7 +106,7 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
         }
     }
 
-    // For the three buttons. One that goes up says nothing: the one that goes down does.
+    // For the three tab buttons. A button that is released changes nothing: the one that is pressed does.
     public bool IsOverview
     {
         get => Tab == SovereigntyTab.Overview;
@@ -135,7 +135,7 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
         Owners.Show();
     }
 
-    // Nobody could tell then why somebody stands out, or change it.
+    // With the panel hidden, nobody could tell why an owner is highlighted, or change it.
     protected override void OnHidden() => Owners.EndHighlight();
 
     protected override IDisposable? Lease() => _world.Use(WorldParts.Campaigns | WorldParts.Sovereignty | WorldParts.Standings);
@@ -146,7 +146,7 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
     [RelayCommand]
     private void ShowOwnership() => Tab = SovereigntyTab.Ownership;
 
-    /// <summary>All of them, so without filters that the player may have forgotten.</summary>
+    /// <summary>Shows all timers, so it clears any filters that the player may have forgotten.</summary>
     [RelayCommand]
     private void ShowTimers()
     {

@@ -8,8 +8,8 @@ using SMTx.App;
 namespace SMTx.Desktop;
 
 /// <summary>
-/// Makes sure that only one copy of the app uses a settings folder. A lock on a file there says who is first, and the system lets go of it even after a crash.
-/// Later copies call the first one through a pipe and end.
+/// Makes sure that only one copy of the app uses a settings folder. A lock on a file there shows which copy is first, and the system releases it even
+/// after a crash. Later copies contact the first one through a pipe and then exit.
 /// </summary>
 internal sealed partial class OnlyCopy : IOnlyCopy, IDisposable
 {
@@ -31,20 +31,20 @@ internal sealed partial class OnlyCopy : IOnlyCopy, IDisposable
         }
     }
 
-    /// <summary>What became of a start.</summary>
+    /// <summary>The result of starting a copy.</summary>
     public enum Outcome
     {
         /// <summary>This copy may run.</summary>
         First,
 
-        /// <summary>Another copy runs, and shows its window now.</summary>
+        /// <summary>Another copy is running, and now shows its window.</summary>
         OtherCalled,
 
-        /// <summary>Another copy runs, but does not answer.</summary>
+        /// <summary>Another copy is running, but does not answer.</summary>
         OtherSilent,
     }
 
-    /// <param name="patience">How long to wait for a copy that is just starting, or just ending, such as for an update.</param>
+    /// <param name="patience">How long to wait for a copy that is just starting, or just exiting, such as for an update.</param>
     /// <returns>The copy is null unless it is the first.</returns>
     public static (Outcome Outcome, OnlyCopy? Copy) Start(string folder, TimeSpan patience)
     {
@@ -56,12 +56,12 @@ internal sealed partial class OnlyCopy : IOnlyCopy, IDisposable
             {
                 Directory.CreateDirectory(folder);
 
-                // The file stays when the app ends. Deleting it could take it away from a copy that is just starting.
+                // The file stays when the app exits. Deleting it could take it away from a copy that is just starting.
                 return (Outcome.First, new(new FileStream(Path.Combine(folder, "running.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None), pipe));
             }
             catch (Exception error) when (error is UnauthorizedAccessException or DirectoryNotFoundException or PathTooLongException)
             {
-                // Nothing can be saved there either, so nothing can go wrong with two copies.
+                // Nothing can be saved there either, so two copies cannot do any harm.
                 Trace.TraceWarning($"Cannot tell whether another copy is running: {error.Message}");
                 return (Outcome.First, new(null, pipe));
             }
@@ -103,7 +103,9 @@ internal sealed partial class OnlyCopy : IOnlyCopy, IDisposable
         _lock?.Dispose();
     }
 
-    /// <summary>Short, because a Mac allows only about 100 characters for the whole path of a pipe. One for each folder, whichever way it is written.</summary>
+    /// <summary>
+    /// Short, because macOS only allows about 100 characters for the whole path of a pipe. Each folder has one name, however its path is written.
+    /// </summary>
     internal static string PipeName(string folder)
     {
         string path = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
@@ -122,7 +124,7 @@ internal sealed partial class OnlyCopy : IOnlyCopy, IDisposable
             using var stream = new NamedPipeClientStream(".", pipe, PipeDirection.InOut, PipeOptions.CurrentUserOnly | PipeOptions.Asynchronous);
             stream.Connect(200);
 
-            // Windows lets only the program that the player just used bring a window forward. That is this one, so it passes the right on.
+            // Windows only lets the program that the player just used bring a window to the front. That is this one, so it passes the right on.
             if (OperatingSystem.IsWindows() && GetNamedPipeServerProcessId(stream.SafePipeHandle.DangerousGetHandle(), out uint process))
             {
                 AllowSetForegroundWindow(process);
@@ -153,7 +155,7 @@ internal sealed partial class OnlyCopy : IOnlyCopy, IDisposable
                 await using var stream = new NamedPipeServerStream(pipe, PipeDirection.InOut, 1, PipeTransmissionMode.Byte, PipeOptions.CurrentUserOnly | PipeOptions.Asynchronous);
                 await stream.WaitForConnectionAsync(cancel).ConfigureAwait(false);
 
-                // Somebody who connects and says nothing must not keep others out.
+                // A client that connects and says nothing must not block others.
                 using var patience = CancellationTokenSource.CreateLinkedTokenSource(cancel);
                 patience.CancelAfter(TimeSpan.FromSeconds(2));
                 byte[] word = new byte[1];
@@ -163,7 +165,7 @@ internal sealed partial class OnlyCopy : IOnlyCopy, IDisposable
                     word[0] = Coming;
                     await stream.WriteAsync(word, patience.Token).ConfigureAwait(false);
 
-                    // Wait until the other side has read it and hangs up.
+                    // Wait until the other side has read the reply and disconnects.
                     _ = await stream.ReadAsync(word, patience.Token).ConfigureAwait(false);
                 }
             }
@@ -184,7 +186,7 @@ internal sealed partial class OnlyCopy : IOnlyCopy, IDisposable
         lock (_gate)
         {
             show = _show;
-            _wasCalled = show is null; // the window is still being made
+            _wasCalled = show is null; // the window is still being created
         }
 
         show?.Invoke();

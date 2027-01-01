@@ -25,9 +25,9 @@ public sealed class OverlayPlaceTests
     }
 
     [Theory]
-    [InlineData(-2000, 100)] // the left screen is gone
+    [InlineData(-2000, 100)] // the left screen is no longer there
     [InlineData(5000, 9000)]
-    [InlineData(1900, 100)] // too little of it to drag
+    [InlineData(1900, 100)] // too little of it is visible to drag
     [InlineData(300, -500)] // its bar is above the screen
     [InlineData(int.MinValue, int.MaxValue)]
     public void It_comes_to_the_nearest_screen_if_its_own_is_gone(int x, int y)

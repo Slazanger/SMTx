@@ -3,9 +3,9 @@ using SkiaSharp;
 namespace SMTx.Map;
 
 /// <summary>
-/// The ground under systems, in the colour of whoever holds them or of what goes on there. In the schematic layout it fills the area of each system, and the gaps
-/// that one colour surrounds, with a line where the colour changes. Elsewhere, and over a game that has to stay visible, it is a patch around each system, and
-/// neighbours of one colour join. Whoever is highlighted has a bright outline as well.
+/// The ground under systems, in the colour of whoever holds them or of what is happening there. In the schematic layout it fills each system's area, and the gaps
+/// surrounded by a single colour, with a line where the colour changes. Elsewhere, and over a game that has to stay visible, it is a patch around each system, and
+/// neighbouring patches of the same colour join up. A highlighted owner also has a bright outline.
 /// </summary>
 internal sealed class GroundLayer : MapLayer
 {
@@ -17,7 +17,7 @@ internal sealed class GroundLayer : MapLayer
     private float _scale;
     private bool _edgesShown;
 
-    /// <summary>The ground as whole areas. Only for layouts that have them.</summary>
+    /// <summary>The ground as whole areas. Only for layouts that have areas.</summary>
     public static ((AreaCorner[] Corners, SKColor Colour)[] Areas, Line[] Edges) Filled(MapGeometry geometry, LensView lens)
     {
         var colours = ColoursOf(geometry, lens);
@@ -28,7 +28,7 @@ internal sealed class GroundLayer : MapLayer
             var corners = geometry.Areas[system];
             for (int k = 0; k < corners.Length; k++)
             {
-                // Another strength of the same colour is still the same owner or event. Between two colours, one of them draws the line.
+                // A different strength of the same colour is still the same owner or event. Between two colours, only one of them draws the line.
                 int beyond = corners[k].Beyond;
                 bool known = colours.TryGetValue(beyond, out var other);
                 if ((!known && !closed.Contains((system, k))) || (known && other.WithAlpha(0) != colour.WithAlpha(0) && system < beyond))
@@ -37,7 +37,7 @@ internal sealed class GroundLayer : MapLayer
                 }
                 else if (known && geometry.Scene.Warzone is not null && system < beyond)
                 {
-                    // There each system counts, not what an owner has altogether.
+                    // In a warzone each system counts, not an owner's territory as a whole.
                     edges.Add(new Line(corners[k].Place, corners[(k + 1) % corners.Length].Place, colour.WithAlpha(InnerEdgeStrength), 1));
                 }
             }
@@ -46,7 +46,7 @@ internal sealed class GroundLayer : MapLayer
         return ([.. colours.SelectMany(pair => geometry.AreaPieces[pair.Key].Select(piece => (piece, pair.Value))), .. gaps], [.. edges]);
     }
 
-    /// <summary>The gaps that one colour surrounds, and the sides of areas that look into them.</summary>
+    /// <summary>The gaps surrounded by a single colour, and the sides of the areas that face them.</summary>
     private static (List<(AreaCorner[] Corners, SKColor Colour)> Pieces, HashSet<(int System, int Side)> Sides) GapsOf(MapGeometry geometry, Dictionary<int, SKColor> colours)
     {
         var pieces = new List<(AreaCorner[], SKColor)>();
@@ -64,7 +64,7 @@ internal sealed class GroundLayer : MapLayer
         return (pieces, sides);
     }
 
-    /// <summary>The line around the areas that are highlighted, seen from inside, so that it is there at the edge of the map too.</summary>
+    /// <summary>The line around the highlighted areas, drawn from the inside so that it also appears at the edge of the map.</summary>
     public static Line[] Outline(MapGeometry geometry, MapTheme theme, LensView lens)
     {
         var colours = ColoursOf(geometry, Outlined(lens));
@@ -78,7 +78,7 @@ internal sealed class GroundLayer : MapLayer
         ];
     }
 
-    /// <summary>What is behind the patches that are highlighted, and looks out on all sides.</summary>
+    /// <summary>The shapes behind the highlighted patches, which stick out on all sides.</summary>
     public static (Line[] Gates, Sprite[] Places) Rims(MapGeometry geometry, MapTheme theme, SpriteAtlas atlas, LensView lens)
     {
         var outlined = Outlined(lens);
@@ -87,11 +87,11 @@ internal sealed class GroundLayer : MapLayer
 
     private static LensView Outlined(LensView lens) => lens with { Ground = [.. lens.Ground.Where(mark => mark.IsOutlined)] };
 
-    /// <summary>Still a little of the own colour, and easy to see on the background of the scheme.</summary>
+    /// <summary>Keeps a little of the original colour, and is easy to see on the scheme's background.</summary>
     private static SKColor Bright(SKColor colour, MapTheme theme) => MapTheme.Mix(colour, theme.Selection, 0.65f);
 
     /// <summary>The ground as patches around the systems.</summary>
-    /// <param name="more">How much larger than usual they are.</param>
+    /// <param name="more">How much larger than usual the patches are.</param>
     public static (Line[] Gates, Sprite[] Places) Items(MapGeometry geometry, SpriteAtlas atlas, LensView lens, float more = 0)
     {
         if (lens.Ground.IsEmpty)
@@ -133,7 +133,7 @@ internal sealed class GroundLayer : MapLayer
 
     protected override void MakeItems(MapFrame frame, SpriteAtlas atlas)
     {
-        // Over a game the background of the scheme is not there, and the game has to stay visible.
+        // Over a game the scheme's background is not drawn, and the game has to stay visible.
         var lens = frame.IsSeeThrough ? frame.Lens : frame.Lens with { Ground = [.. frame.Lens.Ground.Select(mark => mark with { Colour = frame.Theme.Ground(mark.Colour) })] };
         if (frame.Geometry.Areas.Length > 0 && !frame.IsSeeThrough)
         {
@@ -146,7 +146,7 @@ internal sealed class GroundLayer : MapLayer
         (_gates, _places) = (new LineMesh(gates), new SpriteMesh(places));
         if (!frame.IsSeeThrough)
         {
-            // It covers what is below, so never over a game.
+            // The rim covers whatever is below it, so it is never drawn over a game.
             var (rimGates, rimPlaces) = Rims(frame.Geometry, frame.Theme, atlas, lens);
             (_rimGates, _rimPlaces) = (new LineMesh(rimGates), new SpriteMesh(rimPlaces));
         }
@@ -162,13 +162,13 @@ internal sealed class GroundLayer : MapLayer
             _edges?.Build(frame.Camera.Scale, frame.PixelScale);
         }
 
-        // Also on the whole map: there it is what makes the owner easy to find.
+        // Also on the whole map, where the outline is what makes the owner easy to find.
         _outline?.Build(frame.Camera.Scale, frame.PixelScale);
         float growth = frame.Geometry.DotGrowth(frame.Camera.Scale);
         _gates?.Build(frame.Camera.Scale, frame.PixelScale, growth: growth);
         _rimGates?.Build(frame.Camera.Scale, frame.PixelScale, growth: growth);
 
-        // Smaller together with the dots. Otherwise neighbours cover each other far away, and the ground is no longer muted.
+        // Shrinks together with the dots. Otherwise neighbours would cover each other when zoomed out, and the ground would no longer be muted.
         _places?.Build(frame.Camera.Scale, frame.PixelScale, snap: false, resting: snap, growth);
         _rimPlaces?.Build(frame.Camera.Scale, frame.PixelScale, snap: false, resting: snap, growth);
     }
@@ -201,8 +201,8 @@ internal sealed class GroundLayer : MapLayer
 }
 
 /// <summary>
-/// What a map says about each system: the dot, the pill and the bar of the card in the colour of the value, with the value on them. The texts of a lens are not
-/// known when the atlas is made, so it has a small one of its own.
+/// What a map shows about each system: the dot, the pill and the card's bar in the colour of the value, with the value on them. A lens's texts are not
+/// known when the atlas is created, so this layer has a small atlas of its own.
 /// </summary>
 internal sealed class ValueLayer : MapLayer
 {
@@ -210,7 +210,7 @@ internal sealed class ValueLayer : MapLayer
     private SpriteMesh? _dots, _marks, _texts;
     private SpriteAtlas? _own;
 
-    /// <param name="own">Holds the texts of the lens. Null for security, whose texts are in the usual atlas.</param>
+    /// <param name="own">Holds the lens's texts. Null for security, whose texts are in the usual atlas.</param>
     public static (Sprite[] Dots, Sprite[] Marks, Sprite[] Texts) Items(MapGeometry geometry, MapTheme theme, SpriteAtlas atlas, LensView lens, SpriteAtlas? own)
     {
         var systems = geometry.Scene.Systems;
@@ -253,7 +253,7 @@ internal sealed class ValueLayer : MapLayer
 
             if (value is { Text.Length: 0, Logo: { } file } && own!.Logo(file) is { } logo)
             {
-                // A little to the right, away from the round side of the card.
+                // A little to the right, away from the card's round side.
                 float side = LogoSize(geometry);
                 var box = SKRect.Create(bar.MidX + 1 - (side / 2), bar.MidY - (side / 2), side, side);
                 texts.Add(new Sprite(place, box, logo, SKColors.White, card.From, card.Until));
@@ -309,10 +309,10 @@ internal sealed class ValueLayer : MapLayer
 
     private static float LogoSize(MapGeometry geometry) => geometry.CardBar - 6;
 
-    /// <summary>For systems of which a lens says nothing.</summary>
+    /// <summary>For systems that a lens says nothing about.</summary>
     public static SKColor QuietColour(MapTheme theme) => MapTheme.Mix(theme.Background, theme.ConstellationName, 0.4f);
 
-    /// <summary>The extra text of a value: the ticker of its owner in the colour of the standing, and everything else.</summary>
+    /// <summary>The extra text of a value, in two parts: the owner's ticker in the colour of its standing, and everything else.</summary>
     private static ((string Text, SKColor Colour)? Ticker, string Others) PartsOf(LensValue value, MapTheme theme) =>
         value.Ticker is { } mark && value.Extra!.StartsWith(mark.Text, StringComparison.Ordinal) && LensColours.OfStandingText(mark.Level, IsDark(theme.CardFill)) is { } colour
             ? ((mark.Text, colour), value.Extra[mark.Text.Length..]) : (null, value.Extra!);
@@ -321,7 +321,7 @@ internal sealed class ValueLayer : MapLayer
 
     private static bool IsDark(SKColor ground) => MapTheme.TextOn(ground) == SKColors.White;
 
-    /// <summary>The texts and logos of a lens, each once. Null for security.</summary>
+    /// <summary>A lens's texts and logos, each included once. Null for security.</summary>
     public static SpriteAtlas? AtlasFor(MapGeometry geometry, MapTheme theme, LensView lens, float pixelScale) => lens.Kind == LensKind.Security ? null
         : SpriteAtlas.OfTexts(geometry.Text, pixelScale,
         [

@@ -82,7 +82,7 @@ public sealed class LiveLayerTests : IDisposable
         int[] all = [.. Enumerable.Range(0, _geometry.Names.Length).Where(i => _geometry.Names[i].IsShownAt(scale))];
         Assert.DoesNotContain(all, i => Covers(i, i));
 
-        // The map uses the font of the system. Those of Linux are wider.
+        // The map uses the system font. Linux fonts are wider.
         Assert.InRange(all.Count(i => all.Any(j => Covers(j, i))), 0, all.Length / (OperatingSystem.IsWindows() ? 20 : 8));
 
         bool Covers(int badgeOf, int nameOf)
@@ -101,7 +101,7 @@ public sealed class LiveLayerTests : IDisposable
     {
         var (gates, places) = DangerLayer.Items(_geometry, MapTheme.Dark, _atlas, LiveMarks.None with { Danger = [Jita, Perimeter] });
         Assert.Single(gates);
-        Assert.Equal(6, places.Length); // three zoom levels each
+        Assert.Equal(6, places.Length); // one for each of three zoom levels
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public sealed class LiveLayerTests : IDisposable
         var corners = _geometry.Areas[jita];
         var next = Shared.Scene.Systems[corners.First(corner => corner.Beyond >= 0).Beyond].Id;
         Assert.Equal(corners.Length, Lines(Jita));
-        Assert.Equal(Lines(Jita) + Lines(next) - 2, Lines(Jita, next)); // none between the two
+        Assert.Equal(Lines(Jita) + Lines(next) - 2, Lines(Jita, next)); // no line between the two
         Assert.Equal(0, Lines());
 
         int Lines(params SystemId[] zone) => DangerLayer.Filled(_geometry, MapTheme.Dark, LiveMarks.None with { Danger = [.. zone] }).Outline.Length;
@@ -141,7 +141,7 @@ public sealed class LiveLayerTests : IDisposable
         using var canvas = new SKCanvas(bitmap);
         int jita = Shared.Scene.IndexOf(Jita);
 
-        // Half way to a corner of the area, zoomed in so far that this is well away from the card.
+        // Halfway to a corner of the area, zoomed in so far that this is well away from the card.
         var corner = _geometry.Areas[jita][0].Place - _geometry.Layout.Points[jita];
         var camera = new MapCamera(Shared.Geometry(layout).Layout.Points[jita] + new SKPoint(corner.X / 2, corner.Y / 2), 1000 / _geometry.Layout.Spacing);
         var frame = new MapFrame(Shared.Geometries, layout, MapTheme.Dark, camera, 1) { IsSeeThrough = seeThrough };

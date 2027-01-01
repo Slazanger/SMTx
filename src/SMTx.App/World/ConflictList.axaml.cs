@@ -11,27 +11,27 @@ using SMTx.Core.Maps;
 namespace SMTx.App.World;
 
 /// <summary>
-/// Conflicts of one or more kinds: in columns, or on a few lines each where there is too little room. A click selects the system, a double click or Enter goes there, and a right
-/// click has what can be done with a system.
+/// Conflicts of one or more kinds: in columns, or on a few lines each when there is too little room. A click selects the system, a double click or Enter shows it
+/// on the map, and a right click opens a menu of actions for it.
 /// </summary>
 public sealed partial class ConflictList : UserControl
 {
     public static readonly StyledProperty<IReadOnlyList<ConflictItem>?> ItemsProperty = AvaloniaProperty.Register<ConflictList, IReadOnlyList<ConflictItem>?>(nameof(Items));
 
-    /// <summary>The system that is selected everywhere. Its row is too.</summary>
+    /// <summary>The system that is selected throughout the app. Its row is selected too.</summary>
     public static readonly StyledProperty<SystemId?> SelectedSystemProperty = AvaloniaProperty.Register<ConflictList, SystemId?>(nameof(SelectedSystem), defaultBindingMode: BindingMode.TwoWay);
 
     public static readonly StyledProperty<SystemActions?> ActionsProperty = AvaloniaProperty.Register<ConflictList, SystemActions?>(nameof(Actions));
 
     public static readonly StyledProperty<IDataTemplate?> NarrowRowProperty = AvaloniaProperty.Register<ConflictList, IDataTemplate?>(nameof(NarrowRow));
 
-    /// <summary>A row in columns. Null to have the same rows at every width.</summary>
+    /// <summary>A row in columns. Null to use the same rows at every width.</summary>
     public static readonly StyledProperty<IDataTemplate?> WideRowProperty = AvaloniaProperty.Register<ConflictList, IDataTemplate?>(nameof(WideRow));
 
-    /// <summary>The names of the columns.</summary>
+    /// <summary>The column headings.</summary>
     public static readonly StyledProperty<IDataTemplate?> WideHeaderProperty = AvaloniaProperty.Register<ConflictList, IDataTemplate?>(nameof(WideHeader));
 
-    // For text of the usual size.
+    // At the default text size.
     private const double Wide = 560, UsualText = 14;
 
     private bool _isFollowing;
@@ -95,7 +95,7 @@ public sealed partial class ConflictList : UserControl
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        // The list itself gives up the selection for a moment when it gets other rows. That is not the player.
+        // The list briefly clears its selection when its rows are replaced. The player did not do that.
         bool isRows = change.Property == ItemsProperty;
         _isFollowing |= isRows;
         base.OnPropertyChanged(change);
@@ -124,7 +124,7 @@ public sealed partial class ConflictList : UserControl
         Header.ContentTemplate = WideHeader;
     }
 
-    /// <summary>Selects the row of the system. If there are several, the one that the player clicked stays.</summary>
+    /// <summary>Selects the system's row. If it has several, the one that the player clicked stays selected.</summary>
     private void FollowSelection()
     {
         if (List is null)
@@ -141,7 +141,7 @@ public sealed partial class ConflictList : UserControl
         _isFollowing = false;
     }
 
-    /// <summary>The menu is about the row under the pointer, or the selected one when it is opened with the keyboard.</summary>
+    /// <summary>The menu applies to the row under the pointer, or to the selected row when it is opened with the keyboard.</summary>
     private void OnContextRequested(object? sender, ContextRequestedEventArgs e)
     {
         var item = e.TryGetPosition(List, out _) ? (e.Source as Visual) is { } visual ? ItemAt(visual) : null : List.SelectedItem as ConflictItem;
@@ -157,7 +157,7 @@ public sealed partial class ConflictList : UserControl
 
     private void OnKeyDown(object? sender, KeyEventArgs e)
     {
-        // A button in a row has the key for itself.
+        // A button in a row handles the key itself.
         if (e.Key == Key.Enter && e.KeyModifiers == KeyModifiers.None && (e.Source as Visual)?.FindAncestorOfType<Button>(includeSelf: true) is null && List.SelectedItem is ConflictItem item)
         {
             item.Show.Execute(null);

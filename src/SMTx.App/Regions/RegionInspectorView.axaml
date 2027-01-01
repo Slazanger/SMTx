@@ -9,7 +9,7 @@
              x:Class="SMTx.App.Regions.RegionInspectorView"
              x:DataType="regions:RegionInspectorViewModel">
   <UserControl.Resources>
-    <!-- The value goes below its label where there is no room beside it. -->
+    <!-- The value goes below its label when there is no room beside it. -->
     <DataTemplate x:Key="FactRow" x:DataType="details:Fact">
       <WrapPanel Margin="12,3" ItemSpacing="8">
         <TextBlock Classes="secondary" Text="{Binding Label}" TextWrapping="Wrap" MinWidth="130" />

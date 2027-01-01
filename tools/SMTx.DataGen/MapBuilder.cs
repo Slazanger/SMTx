@@ -2,18 +2,18 @@ using SMTx.Core.Maps;
 
 namespace SMTx.DataGen;
 
-/// <summary>Combines CCP's export with the hand-kept data. Anything that does not fit is an error, never a guess.</summary>
+/// <summary>Combines CCP's export with the hand-kept data. Anything that does not match is an error, never a guess.</summary>
 internal static class MapBuilder
 {
     /// <summary>CCP uses higher IDs for wormholes, abyssal space and other places that are not on the map.</summary>
     private const int NewEdenEnd = 31_000_000;
 
-    /// <summary>CCP's 2D positions are in the order of 1e17. Dividing leaves handy numbers: neighbours are about 6 apart.</summary>
+    /// <summary>CCP's 2D positions are in the order of 1e17. Dividing by this gives convenient numbers: neighbours are about 6 apart.</summary>
     private const double PlaneUnit = 1e15;
 
     /// <summary>
-    /// CCP's type "Sun A0 (Blue Small)". The spectral class in the export says something else. Turnur, Zarzakh and the systems the
-    /// Triglavians changed have A0 stars of other types, which SMT does not mark either.
+    /// CCP's type "Sun A0 (Blue Small)". The spectral class in the export says something else. Turnur, Zarzakh and the systems
+    /// changed by the Triglavians have A0 stars of other types, which SMT does not mark either.
     /// </summary>
     private const int BlueStarType = 3801;
 
@@ -95,7 +95,7 @@ internal static class MapBuilder
             var place = system.Position2D
                 ?? throw new DataGenException($"{system.Name.En} ({system.Id}) has no 2D position. Add one to layout-corrections.csv.");
 
-            // In CCP's plane Y points up. On a screen it points down.
+            // Y points up in CCP's plane, but down on a screen.
             return new PlanePosition(Math.Round(place.X / PlaneUnit, 3), Math.Round(-place.Y / PlaneUnit, 3) + 0.0);
         }
 

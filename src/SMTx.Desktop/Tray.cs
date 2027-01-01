@@ -7,8 +7,8 @@ using SMTx.App.Resources;
 
 namespace SMTx.Desktop;
 
-/// <summary>The app's picture in the tray, through Avalonia, which knows the trays of all three systems.</summary>
-/// <param name="isThere">Whether there is a tray right now.</param>
+/// <summary>The app's tray icon, through Avalonia, which supports the trays of all three systems.</summary>
+/// <param name="isThere">Whether there is currently a tray.</param>
 internal sealed class Tray(Func<bool> isThere) : ITray
 {
     private const int Size = 64;
@@ -28,7 +28,7 @@ internal sealed class Tray(Func<bool> isThere) : ITray
         var icon = new TrayIcon { Icon = new WindowIcon(picture), ToolTipText = Strings.AppName, Menu = [openItem, new NativeMenuItemSeparator(), quitItem], IsVisible = true };
         icon.Clicked += (_, _) => open();
 
-        // Avalonia makes the picture only for icons that belong to the application.
+        // Avalonia only creates the picture for icons that belong to the application.
         TrayIcon.SetIcons(app, [icon]);
         if (icon.NativeMenuExporter is null)
         {
@@ -57,10 +57,10 @@ internal static class LinuxTray
         ("gdbus", ["call", "--session", "--dest", "org.freedesktop.DBus", "--object-path", "/org/freedesktop/DBus", "--method", "org.freedesktop.DBus.NameHasOwner", "org.kde.StatusNotifierWatcher"]),
     ];
 
-    /// <summary>Null if there is no tray, or nothing that could tell.</summary>
+    /// <summary>Null if there is no tray, or no way to tell.</summary>
     public static Tray? Find() => IsThere() ? new(IsThere) : null;
 
-    /// <summary>Asks the desktop. No by default: a window that hides without a tray would be lost.</summary>
+    /// <summary>Asks the desktop. The default is no: a window that hides without a tray would be lost.</summary>
     internal static bool IsThere()
     {
         foreach (var (name, arguments) in Ways)

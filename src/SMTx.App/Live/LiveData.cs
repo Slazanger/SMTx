@@ -13,7 +13,7 @@ namespace SMTx.App.Live;
 
 /// <summary>
 /// Everything that comes from the player's EVE clients while the app runs: intel, characters and game events. It outlives the shell. Use it on
-/// the UI thread; the logs are read on others.
+/// the UI thread; the logs are read on other threads.
 /// </summary>
 public sealed class LiveData : IDisposable
 {
@@ -36,7 +36,7 @@ public sealed class LiveData : IDisposable
     private int _untilSearch;
     private bool _searching, _disposed;
 
-    /// <param name="onUiThread">Runs something on the UI thread, soon.</param>
+    /// <param name="onUiThread">Queues an action to run soon on the UI thread.</param>
     public LiveData(MapData map, ShipData ships, SettingsService settings, Platform platform, TimeProvider time, Action<Action> onUiThread)
     {
         (_settings, _platform, _time, _onUiThread) = (settings, platform, time, onUiThread);
@@ -52,19 +52,19 @@ public sealed class LiveData : IDisposable
         Follow(Logs.Folder);
     }
 
-    /// <summary>A report came in, or a message was added to one. Not raised for what was said before the app started.</summary>
+    /// <summary>Raised when a report comes in or a message is added to one. Not raised for messages from before the app started.</summary>
     public event Action<IntelReport>? Reported;
 
-    /// <summary>Something new in a game log.</summary>
+    /// <summary>Raised for each new line in a game log.</summary>
     public event Action<GameLine>? GameEvent;
 
-    /// <summary>A character moved, or another one became active.</summary>
+    /// <summary>Raised when a character moves or a different one becomes active.</summary>
     public event Action? CharactersChanged;
 
-    /// <summary>The list of game events changed.</summary>
+    /// <summary>Raised when the list of game events changes.</summary>
     public event Action? GameLinesChanged;
 
-    /// <summary>Somebody said something in an intel channel, even if it was left out.</summary>
+    /// <summary>Raised for every message in an intel channel, even if it was filtered out.</summary>
     public event Action? Heard;
 
     public event Action? IntelChanged;
@@ -73,17 +73,17 @@ public sealed class LiveData : IDisposable
 
     public event Action? StatusChanged;
 
-    /// <summary>A second has passed.</summary>
+    /// <summary>Raised every second.</summary>
     public event Action? Ticked;
 
     public IntelState Intel => _intel.State;
 
     public ImmutableArray<Character> Characters => _characters.All;
 
-    /// <summary>What the game logs said lately, the newest last.</summary>
+    /// <summary>Recent lines from the game logs, newest last.</summary>
     public ImmutableArray<GameLine> GameLines { get; private set; } = [];
 
-    /// <summary>The last message in an intel channel, for checking that they arrive.</summary>
+    /// <summary>The last message in an intel channel, so that the player can check that messages arrive.</summary>
     public ChatLine? LastHeard { get; private set; }
 
     /// <summary>The character that maps follow: the pinned one, or else the one whose client was used last or that the player picked.</summary>
@@ -91,19 +91,19 @@ public sealed class LiveData : IDisposable
 
     public Character? ActiveCharacter => _characters.Find(Active);
 
-    /// <summary>Who the player wants to stay the active one. They may not have been seen yet.</summary>
+    /// <summary>The character that the player wants to keep active. They may not have been seen yet.</summary>
     public string? Pinned => Look.Pinned;
 
     public LiveMarks Marks { get; private set; } = LiveMarks.None;
 
-    /// <summary>Whether the logs tell where a character is right now. Safe for every thread.</summary>
+    /// <summary>Whether the logs currently show where a character is. Safe to call from any thread.</summary>
     public bool HasLogsOf(CharacterId id) =>
         Status.State == SourceState.Live && _characters.All.Any(character => character.Id == id && Now - character.LastSeen < CharacterTracker.Quiet);
 
-    /// <summary>How the logs are doing.</summary>
+    /// <summary>The state of the logs as a data source.</summary>
     public SourceStatus Status { get; private set; } = new(SourceState.Off);
 
-    /// <summary>The folder that is read. Null if none was chosen or found.</summary>
+    /// <summary>The folder that the logs are read from. Null if none was chosen or found.</summary>
     public string? Folder { get; private set; }
 
     public DateTimeOffset Now => _time.GetUtcNow();
@@ -116,7 +116,7 @@ public sealed class LiveData : IDisposable
 
     public bool HasWarning(string character) => _warnings.Contains(character);
 
-    /// <summary>How far the nearest online character is from a system, or null if there is none or no way.</summary>
+    /// <summary>The online character nearest to a system, and the distance in jumps. Null if there is none, or no route.</summary>
     public (Character Character, int Jumps)? NearestTo(SystemId system)
     {
         (Character, int Jumps)? best = null;
@@ -131,10 +131,10 @@ public sealed class LiveData : IDisposable
         return best;
     }
 
-    /// <summary>How many gate jumps it is, or null if there is no way.</summary>
+    /// <summary>The number of gate jumps between two systems. Null if there is no route.</summary>
     public int? JumpsBetween(SystemId? from, SystemId to) => from is { } place && DistancesFrom(place).TryGetValue(to, out int jumps) ? jumps : null;
 
-    /// <summary>The player picked a character. If one is pinned, this one is from now on.</summary>
+    /// <summary>Makes the character that the player picked active. If another one is pinned, the pin moves to this one.</summary>
     public void Activate(string character)
     {
         if (Pinned is not null && Pinned != character)
@@ -148,13 +148,13 @@ public sealed class LiveData : IDisposable
         }
     }
 
-    /// <summary>Keeps a character the active one. Null lets it change again.</summary>
+    /// <summary>Keeps a character active. Null lets the active character change again.</summary>
     public void Pin(string? character) => _settings.Change(s => s with { Live = s.Live with { Pinned = character } });
 
-    /// <summary>The player signed a character in, or out.</summary>
+    /// <summary>Called when the player signs a character in or out.</summary>
     public void SignedIn(string name, CharacterId id, bool isSignedIn) => Update(() => _characters.SignedIn(name, id, isSignedIn));
 
-    /// <summary>EVE's web service says where a character is.</summary>
+    /// <summary>Called when ESI reports a character's location.</summary>
     public void Located(CharacterId id, SystemId? system, string? place, DateTimeOffset time) => Update(() =>
     {
         if (_characters.Located(id, system, place, time) && _characters.All.FirstOrDefault(character => character.Id == id) is { } moved)
@@ -163,10 +163,10 @@ public sealed class LiveData : IDisposable
         }
     });
 
-    /// <summary>EVE's web service says whether a character is in the game.</summary>
+    /// <summary>Called when ESI reports whether a character is online.</summary>
     public void Present(CharacterId id, bool isOnline, DateTimeOffset time) => Update(() => _characters.Present(id, isOnline, time));
 
-    /// <summary>Marks a character on the map until they move or the player clears it.</summary>
+    /// <summary>Marks a character on the map until they move or the player clears the warning.</summary>
     public void Warn(string character)
     {
         if (_warnings.Add(character))
@@ -189,15 +189,15 @@ public sealed class LiveData : IDisposable
         GameLinesChanged?.Invoke();
     }
 
-    /// <summary>The chat channels with logs, the ones used last first.</summary>
+    /// <summary>The chat channels that have logs, most recently used first.</summary>
     public Task<IReadOnlyList<LoggedChannel>> ChannelsAsync(CancellationToken cancel) =>
         Folder is { } folder ? Task.Run(() => ClientLogReader.Channels(folder), cancel) : Task.FromResult<IReadOnlyList<LoggedChannel>>([]);
 
-    /// <summary>Finds logs that can go. Deletes nothing.</summary>
+    /// <summary>Finds old logs that can be deleted. Deletes nothing itself.</summary>
     public Task<OldLogs?> FindOldLogsAsync(int days, CancellationToken cancel) =>
         Folder is { } folder ? Task.Run<OldLogs?>(() => OldLogs.Find(folder, TimeSpan.FromDays(days), Now), cancel) : Task.FromResult<OldLogs?>(null);
 
-    /// <summary>Shows the reports as they were at an earlier moment. Null for now. Characters stay where they are, because their way is not kept.</summary>
+    /// <summary>Shows the reports as they were at an earlier moment. Null for now. Characters stay where they are, because their past locations are not kept.</summary>
     public void LookAt(DateTimeOffset? moment)
     {
         if (_moment != moment)
@@ -280,7 +280,7 @@ public sealed class LiveData : IDisposable
             _characters.Seen(active.Listener, active.Id, active.Time);
         }
 
-        // The locations first: they decide which system a short name means.
+        // Locations first: they decide which system an abbreviated name refers to.
         foreach (var line in news.Entries.OfType<ArrivedLine>())
         {
             if (_characters.Arrived(line) && !line.IsOld)
@@ -388,7 +388,7 @@ public sealed class LiveData : IDisposable
             Active = focused;
         }
 
-        // Somebody has to be it, so that maps and distances work without choosing.
+        // There must be an active character, so that maps and distances work without the player choosing one.
         if (_characters.Find(Active) is null)
         {
             Active = _characters.All.Where(character => character.IsOnline).MaxBy(character => character.LastSeen)?.Name;
@@ -451,7 +451,7 @@ public sealed class LiveData : IDisposable
     {
         if (!_distances.TryGetValue(place, out var distances))
         {
-            // A character passes through many systems in a day. Those of a while ago are not needed again soon.
+            // A character passes through many systems in a day. Older ones are unlikely to be needed again soon.
             if (_distances.Count > 50)
             {
                 _distances.Clear();
@@ -463,7 +463,7 @@ public sealed class LiveData : IDisposable
         return distances;
     }
 
-    /// <summary>Makes the marks of the map again, but keeps every part that is still the same, so that it is not drawn again.</summary>
+    /// <summary>Rebuilds the map's marks, but keeps every part that has not changed, so that it is not redrawn.</summary>
     private void MakeMarks()
     {
         var (ages, now, layers) = (Look.ToAges(), _moment ?? Now, _settings.Current.Layers);

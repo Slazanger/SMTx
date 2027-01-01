@@ -10,7 +10,7 @@ using SMTx.Map;
 
 namespace SMTx.App.Workspaces;
 
-/// <summary>A panel or layer that a workspace has or not.</summary>
+/// <summary>A panel or layer that a workspace may or may not include.</summary>
 public sealed class WorkspacePart(string name, Func<bool> get, Action<bool> set, string id = "") : ObservableObject
 {
     /// <summary>The ID of a panel. Empty for a layer.</summary>
@@ -33,8 +33,8 @@ public sealed class WorkspacePart(string name, Func<bool> get, Action<bool> set,
     public void Refresh() => OnPropertyChanged(nameof(IsOn));
 }
 
-/// <summary>What one map of a workspace is about.</summary>
-/// <param name="get">What it shows with what it opens with: a warzone has values and a background of its own.</param>
+/// <summary>What one map of a workspace shows.</summary>
+/// <param name="get">The map's look, given what it opens with: a warzone has values and a background of its own.</param>
 public sealed class WorkspaceMap(
     string id, string name, IReadOnlyList<Choice<MapPart?>> starts, Func<MapPart?> getStart, Action<MapPart?> setStart, Func<MapLook> get, Action<MapLook> set, Action close) : ObservableObject
 {
@@ -50,7 +50,7 @@ public sealed class WorkspaceMap(
 
     public IReadOnlyList<Choice<MapPart?>> StartChoices => starts;
 
-    /// <summary>What it opens with.</summary>
+    /// <summary>What the map opens with.</summary>
     public Choice<MapPart?> Start
     {
         get => starts.FirstOrDefault(choice => choice.Value == getStart()) ?? starts[0];
@@ -71,7 +71,7 @@ public sealed class WorkspaceMap(
 
     public IReadOnlyList<Choice<GroundKind>> GroundChoices { get; } = Lenses.Grounds;
 
-    // A box sets null while its items change. That is not a choice.
+    // A drop-down sets null while its items change. That is not a choice by the player.
     public Choice<LensKind> Lens
     {
         get => LensChoices.FirstOrDefault(choice => choice.Value == get().Lens) ?? LensChoices[0];
@@ -104,7 +104,7 @@ public sealed class WorkspaceMap(
     }
 }
 
-/// <summary>What is in each workspace, and those that the player adds.</summary>
+/// <summary>The contents of each workspace, and the workspaces that the player adds.</summary>
 public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
 {
     public const string PanelId = "workspaces";
@@ -155,13 +155,13 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
 
     public IReadOnlyList<WorkspaceChoice> Choices => _workspaces.Choices;
 
-    /// <summary>The one to edit. It need not be the one in use.</summary>
+    /// <summary>The workspace being edited. It need not be the current one.</summary>
     public WorkspaceChoice Selected
     {
         get => Choices.FirstOrDefault(choice => choice.Id == _selected) ?? _workspaces.Current;
         set
         {
-            // While its items change, a box sets null or what it had before. That is not a choice.
+            // While its items change, a drop-down sets null or its previous value. That is not a choice by the player.
             if (!_isTelling && value is not null && value.Id != _selected)
             {
                 Select(value.Id);
@@ -176,32 +176,32 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
         {
             _workspaces.Rename(Selected.Id, value ?? "");
 
-            // It may have been empty, or taken.
+            // The name may have been empty or already taken.
             OnPropertyChanged();
         }
     }
 
-    /// <summary>The player added it, so it can have another name and be deleted.</summary>
+    /// <summary>The player added this workspace, so it can be renamed and deleted.</summary>
     public bool IsOwn => _workspaces.IsOwn(Selected.Id);
 
-    /// <summary>It came with the app and is different now.</summary>
+    /// <summary>This workspace came with the app and has been changed.</summary>
     public bool IsChanged => _workspaces.IsChanged(Selected.Id);
 
-    /// <summary>What is on the screen goes into this one by itself.</summary>
+    /// <summary>This workspace always follows what is on the screen.</summary>
     public bool IsCustom => Selected.Id == WorkspaceIds.Custom;
 
-    /// <summary>The screen shows something else, which can be put into this one.</summary>
+    /// <summary>The screen shows another workspace, whose contents can be copied into this one.</summary>
     public bool CanTakeScreen => !IsCustom && Selected.Id != _workspaces.Current.Id;
 
     public static string ArrangeHint => Strings.Format(Strings.WorkspaceArrange, Strings.WorkspaceTake);
 
-    /// <summary>Where its panels are.</summary>
+    /// <summary>Where the workspace's panels are.</summary>
     public WorkspacePlaces Places { get; }
 
-    /// <summary>All panels of this device, and further maps that are open in this workspace.</summary>
+    /// <summary>All panels available on this device, and any additional maps open in this workspace.</summary>
     public IReadOnlyList<WorkspacePart> Panels { get; private set; } = [];
 
-    /// <summary>The maps that are open in this workspace.</summary>
+    /// <summary>The maps open in this workspace.</summary>
     public IReadOnlyList<WorkspaceMap> Maps { get; private set; } = [];
 
     public IReadOnlyList<WorkspacePart> Layers { get; }
@@ -210,7 +210,7 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
 
     private SavedLayout Layout => Content.Layout ?? SavedLayout.Default;
 
-    /// <summary>Whoever comes back wants to edit what they see.</summary>
+    /// <summary>A player who comes back to this page wants to edit what is on the screen.</summary>
     protected override void OnShown() => Select(_workspaces.Current.Id);
 
     [RelayCommand]
@@ -237,7 +237,7 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
 
     private void Refresh()
     {
-        // Only if they changed: a name that is being typed must stay. The list first, or a box would not find the selected one in it.
+        // Only if they changed, so that a name being typed is kept. The list goes first, or a drop-down would not find the selected workspace in it.
         (WorkspaceChoice Selected, WorkspaceChoice[] Choices) now = (Selected, [.. Choices]);
         if (_told is not { } told || told.Selected != now.Selected || !told.Choices.SequenceEqual(now.Choices))
         {
@@ -267,7 +267,7 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
         }
     }
 
-    /// <summary>Only makes new ones if there are others now, so that a box that was just ticked keeps the keyboard.</summary>
+    /// <summary>Only recreates the parts if the list has changed, so that a check box that was just ticked keeps the keyboard focus.</summary>
     private void MakeParts()
     {
         string[] open = [.. Layout.Panels.Distinct()];
@@ -291,7 +291,7 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
         Layout = (w.Layout ?? SavedLayout.Default) is var layout && isOn ? layout.With(id, _panels.Describe(id)!.Value.Info.IsMain) : layout.Without(id),
     });
 
-    /// <summary>One more map, as a tab before the others.</summary>
+    /// <summary>Adds another map, as a tab in front of the others.</summary>
     [RelayCommand]
     private void AddMap() => _workspaces.Edit(Selected.Id, w =>
     {

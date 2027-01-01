@@ -13,14 +13,14 @@ using SMTx.Eve.ClientLogs;
 namespace SMTx.App.Setup;
 
 /// <summary>A chat channel that has a log.</summary>
-/// <param name="IsRead">One of the player's texts is in its name.</param>
-/// <param name="Add">Reads this one from now on.</param>
+/// <param name="IsRead">Its name contains one of the player's channel texts.</param>
+/// <param name="Add">Starts reading this channel.</param>
 public sealed record ChannelItem(string Name, string LastUsed, bool IsRead, IRelayCommand Add)
 {
     public bool IsNotRead => !IsRead;
 }
 
-/// <summary>Finds EVE's logs, chooses channels, shows that messages arrive, and clears logs that are no longer needed.</summary>
+/// <summary>Finds EVE's logs, chooses channels, shows that messages are arriving, and deletes logs that are no longer needed.</summary>
 public sealed partial class SetupViewModel : PanelViewModel
 {
     public const string PanelId = "eve-logs";
@@ -57,7 +57,7 @@ public sealed partial class SetupViewModel : PanelViewModel
 
     public string Status => SourcesViewModel.TextOf(_live.Status);
 
-    /// <summary>What to do about it, or when a client last wrote something.</summary>
+    /// <summary>What to do about the status, or when a client last wrote something.</summary>
     public string StatusDetail => _live.Status switch
     {
         { State: SourceState.Unavailable, Problem: { } problem } => problem,
@@ -70,14 +70,14 @@ public sealed partial class SetupViewModel : PanelViewModel
 
     public bool IsOwnFolder => Logs.Folder is not null;
 
-    /// <summary>Why the folder that was chosen last cannot be used.</summary>
+    /// <summary>Why the last chosen folder cannot be used.</summary>
     [ObservableProperty]
     public partial string? FolderProblem { get; private set; }
 
     [ObservableProperty]
     public partial ImmutableArray<ChannelItem> Channels { get; private set; } = [];
 
-    /// <summary>One on each line, and so for the others.</summary>
+    /// <summary>One per line, like the other lists.</summary>
     public string ChannelTexts
     {
         get => TextLines.Join(Logs.ToFilters().Channels);
@@ -96,7 +96,7 @@ public sealed partial class SetupViewModel : PanelViewModel
         set => Change(logs => logs with { Ignored = TextLines.Split(value) }, TextLines.Split(value), Logs.ToFilters().Ignored);
     }
 
-    /// <summary>The last message from an intel channel, to see that they arrive.</summary>
+    /// <summary>The last message from an intel channel, to confirm that they are arriving.</summary>
     public string Test => _live.LastHeard is { } heard
         ? Strings.Format(Strings.TestHeard, heard.Channel, heard.Time.ToLocalTime().ToString("g", Strings.Culture), heard.Sender, heard.Text)
         : Strings.TestWaiting;
@@ -109,11 +109,11 @@ public sealed partial class SetupViewModel : PanelViewModel
     [ObservableProperty]
     public partial int Age { get; set; } = 30;
 
-    /// <summary>What was found, and what happened to it.</summary>
+    /// <summary>Which old logs were found, and what happened to them.</summary>
     [ObservableProperty]
     public partial string? OldLogsText { get; private set; }
 
-    /// <summary>The player sees what would be deleted and can still say no.</summary>
+    /// <summary>The player is shown what would be deleted and can still cancel.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(DeleteOldLogsCommand))]
     public partial bool IsAsking { get; private set; }
@@ -153,7 +153,7 @@ public sealed partial class SetupViewModel : PanelViewModel
         }
         catch (OperationCanceledException)
         {
-            // The panel is gone.
+            // The panel has been closed.
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
@@ -186,7 +186,7 @@ public sealed partial class SetupViewModel : PanelViewModel
     [RelayCommand(CanExecute = nameof(IsAsking))]
     private async Task DeleteOldLogs()
     {
-        // Exactly what the player was shown, even if the folder or age was changed since.
+        // Delete exactly what the player was shown, even if the folder or age has changed since.
         if (_old is not { } old)
         {
             return;

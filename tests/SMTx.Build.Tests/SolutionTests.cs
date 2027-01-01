@@ -6,7 +6,7 @@ namespace SMTx.Build.Tests;
 
 public sealed class SolutionTests
 {
-    /// <summary>Check runs the tests of the filter, so a test project that is missing there would never run.</summary>
+    /// <summary>The Check workflow runs the tests in the filter, so a test project missing from it would never run.</summary>
     [Fact]
     public void The_filter_holds_everything_but_the_apps_for_Android_and_browsers()
     {

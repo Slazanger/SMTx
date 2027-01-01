@@ -7,7 +7,7 @@ using SMTx.Core.Ships;
 
 namespace SMTx.Eve.ZKillboard;
 
-// zKillboard's own form. What the app does not need is left out.
+// zKillboard's own format. Fields that the app does not need are left out.
 internal sealed record SequenceRecord([property: JsonRequired] long Sequence);
 
 internal sealed record KillFileRecord([property: JsonRequired] long KillmailId, [property: JsonRequired] KillmailRecord Esi, ZkbRecord? Zkb, long UploadedAt);
@@ -26,12 +26,12 @@ internal sealed record ZkbRecord([property: JsonPropertyName("totalValue")] doub
 [JsonSerializable(typeof(KillFileRecord))]
 internal sealed partial class KillJson : JsonSerializerContext;
 
-/// <summary>Turns zKillboard's form into the app's own.</summary>
+/// <summary>Converts zKillboard's format into the app's own.</summary>
 internal sealed class KillReader(MapData map, ShipKinds ships)
 {
     /// <summary>
-    /// A ship lands and jumps within a few kilometres of a gate, and a large bubble pulls it out of warp up to some hundred away. The nearest object that
-    /// zKillboard names says nothing: it can be a gate at a distance of millions of kilometres.
+    /// Ships land and jump within a few kilometres of a gate, and a large bubble pulls them out of warp up to some hundred away. The nearest object named by
+    /// zKillboard says nothing: it can be a gate millions of kilometres away.
     /// </summary>
     private const double AtGate = 500_000;
 

@@ -18,7 +18,7 @@ public sealed class RouteAheadTests
 
         var ahead = RouteAhead.Of(route, dangers);
 
-        // The system the ship is in is not ahead of it.
+        // The ship's current system is not part of the route ahead.
         Assert.Equal(route.Jumps, ahead.Steps.Length);
         Assert.DoesNotContain(ahead.Steps, step => step.System == Jita);
         int first = Assert.NotNull(ahead.FirstDanger);

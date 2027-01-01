@@ -5,7 +5,7 @@ using SMTx.App.Resources;
 
 namespace SMTx.App.Panels;
 
-/// <summary>Opens the options of the panel it is in.</summary>
+/// <summary>Opens the options for the panel that contains it.</summary>
 public sealed class OptionsButton : Button
 {
     public OptionsButton()

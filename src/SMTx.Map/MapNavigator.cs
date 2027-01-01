@@ -3,7 +3,7 @@ using SMTx.Core.Maps;
 
 namespace SMTx.Map;
 
-/// <summary>Where one map view is looking and what is picked in it. Knows nothing about windows or pointers.</summary>
+/// <summary>Where one map view is looking and what is selected in it. Knows nothing about windows or pointers.</summary>
 public sealed class MapNavigator
 {
     private const float ZoomSeconds = 0.14f, TravelSeconds = 0.3f, Margin = 48;
@@ -14,7 +14,7 @@ public sealed class MapNavigator
     private TimeSpan? _started;
     private Action? _waiting;
 
-    /// <param name="camera">Where to look first. Null shows everything.</param>
+    /// <param name="camera">Where to look first. Null to show everything.</param>
     public MapNavigator(MapGeometrySet geometries, LayoutKind layout = LayoutKind.Schematic, MapCamera? camera = null)
     {
         _geometries = geometries;
@@ -32,10 +32,10 @@ public sealed class MapNavigator
 
     public MapScene Scene => _geometries.Scene;
 
-    /// <summary>A region on its own is always schematic.</summary>
+    /// <summary>A map of a single region is always schematic.</summary>
     public LayoutKind LayoutKind => Scene.Part.IsWhole ? WholeLayout : LayoutKind.Schematic;
 
-    /// <summary>The layout that the player chose for the whole map. It is kept while the map shows one region.</summary>
+    /// <summary>The layout that the player chose for the whole map. Kept while the map shows one region.</summary>
     public LayoutKind WholeLayout { get; private set; }
 
     public MapGeometry Geometry => _geometries[LayoutKind];
@@ -44,7 +44,7 @@ public sealed class MapNavigator
 
     public SKSize View { get; private set; }
 
-    /// <summary>False until the map knows how large it is and where to look.</summary>
+    /// <summary>False until the map knows its size and where to look.</summary>
     public bool IsPlaced { get; private set; }
 
     public bool Moving => _duration > 0;
@@ -57,7 +57,7 @@ public sealed class MapNavigator
 
     public int HoveredIndex { get; private set; } = -1;
 
-    /// <summary>Reports, characters and danger zone. Shared by all maps.</summary>
+    /// <summary>Reports, characters and the danger zone. Shared by all maps.</summary>
     public LiveMarks Live
     {
         get;
@@ -72,7 +72,7 @@ public sealed class MapNavigator
     }
         = LiveMarks.None;
 
-    /// <summary>The route and everything else about travelling. Shared by all maps.</summary>
+    /// <summary>The route and everything else related to travel. Shared by all maps.</summary>
     public TravelMarks Travel
     {
         get;
@@ -87,7 +87,7 @@ public sealed class MapNavigator
     }
         = TravelMarks.None;
 
-    /// <summary>What this map says about its systems.</summary>
+    /// <summary>What this map shows about its systems.</summary>
     public LensView Lens
     {
         get;
@@ -102,7 +102,7 @@ public sealed class MapNavigator
     }
         = LensView.Security;
 
-    /// <summary>The map moves along with a character. It stops when the player looks somewhere else.</summary>
+    /// <summary>Whether the map moves along with a character. This ends when the player looks somewhere else.</summary>
     public bool IsFollowing
     {
         get;
@@ -118,12 +118,12 @@ public sealed class MapNavigator
 
     private float SmallestScale => Math.Min(FitScale(Geometry.Layout.Bounds), DetailLevels.StartOf(DetailLevel.WideRegion, Geometry.Layout)) * 0.7f;
 
-    // Far enough to pull the closest pairs apart in the geographic layout.
+    // Close enough to separate the closest pairs in the geographic layout.
     private float LargestScale => DetailLevels.StartOf(DetailLevel.Close, Geometry.Layout) * (LayoutKind == LayoutKind.Schematic ? 2.5f : 12);
 
     /// <summary>
-    /// Changes to another part of the map or to the whole of it, or to another text size, language or set of options. The camera stays where it is, because a part
-    /// has the places of the whole map. Only between a region and the geographic layout there is nothing in common, so say what to show next.
+    /// Switches to another part of the map or to the whole map, or to another text size, language or set of options. The camera stays where it is, because a part
+    /// uses the same positions as the whole map. Only a region and the geographic layout have nothing in common, so in that case say what to show next.
     /// </summary>
     public void Open(MapGeometrySet geometries)
     {
@@ -164,12 +164,12 @@ public sealed class MapNavigator
 
     public void ZoomBy(float factor, SKPoint around)
     {
-        // Turning the wheel again during the animation adds to where it was going.
+        // Turning the wheel again during the animation adds to the scale it was heading for.
         float scale = Math.Clamp(_target.Scale * factor, SmallestScale, LargestScale);
         GoTo(Camera.ZoomedAround(around, scale, View), ZoomSeconds);
     }
 
-    /// <summary>Zooms at once, because the map has to stay under the fingers.</summary>
+    /// <summary>Zooms immediately, because the map has to stay under the fingers.</summary>
     public void PinchBy(float factor, SKPoint around)
     {
         Stop();
@@ -183,10 +183,10 @@ public sealed class MapNavigator
         Show(Geometry.Layout.Bounds, animate);
     }
 
-    /// <summary>Shows everything without ending <see cref="IsFollowing"/>, for when the character that is followed leads to another part of the map.</summary>
+    /// <summary>Shows everything without ending <see cref="IsFollowing"/>, for when the followed character leads to another part of the map.</summary>
     public void ShowAllAndFollow() => Show(Geometry.Layout.Bounds, animate: false);
 
-    /// <summary>Selects a system and shows it from far away, with a good part of the map around it.</summary>
+    /// <summary>Selects a system and shows it from far away, with a good part of the surrounding map.</summary>
     public void ShowFromAfar(SystemId system)
     {
         int index = Scene.IndexOf(system);
@@ -203,14 +203,17 @@ public sealed class MapNavigator
         }
     }
 
-    /// <summary>The region in the middle of the view. Null while the map is too far away to be about one, and when the map is about one region or warzone anyway.</summary>
+    /// <summary>
+    /// The region in the middle of the view. Null while the map is zoomed out too far to be about one region, and when the map is about a single region or warzone
+    /// anyway.
+    /// </summary>
     public RegionId? RegionInView => Scene.Part.IsWhole && Level >= DetailLevel.Region && IsPlaced ? Scene.Systems[Geometry.Layout.Nearest(Camera.Centre)].Region : null;
 
     public void ShowRegion(RegionId region, bool animate = true) => ShowSystems(system => system.Region == region, animate);
 
     public void ShowConstellation(ConstellationId constellation, bool animate = true) => ShowSystems(system => system.Constellation == constellation, animate);
 
-    /// <summary>Shows some systems as large as they fit.</summary>
+    /// <summary>Shows a set of systems as large as will fit.</summary>
     public void ShowSystems(IReadOnlySet<SystemId> systems, bool animate = true) => ShowSystems(system => systems.Contains(system.Id), animate);
 
     private void ShowSystems(Func<SolarSystem, bool> included, bool animate)
@@ -231,7 +234,7 @@ public sealed class MapNavigator
         }
     }
 
-    /// <summary>Selects a system and brings it to the middle, close enough to read the names around it.</summary>
+    /// <summary>Selects a system and centres it, close enough to read the names around it.</summary>
     public void ShowSystem(SystemId system)
     {
         int index = Scene.IndexOf(system);
@@ -252,8 +255,8 @@ public sealed class MapNavigator
     }
 
     /// <summary>
-    /// Brings a system to the middle without selecting it, and without coming closer unless names cannot be read. A map of one region or warzone keeps still while the system
-    /// can be seen.
+    /// Centres a system without selecting it, and without zooming in unless names cannot be read. A map of one region or warzone stays still while the system
+    /// is visible.
     /// </summary>
     public void Follow(SystemId system)
     {
@@ -270,14 +273,17 @@ public sealed class MapNavigator
         }
     }
 
-    /// <summary>The system that an exit label under a pixel leads to, or null.</summary>
+    /// <summary>The system that the exit label under a pixel leads to, or null.</summary>
     public SystemId? ExitAt(SKPoint pixel)
     {
         int exit = Geometry.HitTestExit(pixel, Camera, View);
         return exit < 0 ? null : Scene.Systems[Geometry.Exits[exit].To].Id;
     }
 
-    /// <summary>Changes the layout around the selected system, or the one nearest the middle, which stays where it is on screen. Not for a region or warzone on its own.</summary>
+    /// <summary>
+    /// Changes the layout around the selected system, or the one nearest the middle, which stays where it is on screen. Not for a map of a single region or
+    /// warzone.
+    /// </summary>
     public void SwitchTo(LayoutKind kind)
     {
         if (kind == LayoutKind || !Scene.Part.IsWhole)
@@ -310,11 +316,11 @@ public sealed class MapNavigator
         Changed?.Invoke();
     }
 
-    /// <summary>A system is somewhere in the view now.</summary>
+    /// <summary>Whether a system is currently somewhere in the view.</summary>
     public bool Shows(SystemId system) => IsPlaced && View is { Width: > 0, Height: > 0 } && Scene.IndexOf(system) is >= 0 and var index && IsInView(Geometry.Layout.Points[index]);
 
-    /// <summary>Something will lie over the lower part of the view. Moves the selected system up if it would be hidden.</summary>
-    /// <param name="free">How much of the height stays free, from the top.</param>
+    /// <summary>Something is about to cover the lower part of the view. Moves the selected system up if it would be hidden.</summary>
+    /// <param name="free">How much of the height stays free, measured from the top.</param>
     public void Uncover(float free)
     {
         if (SelectedIndex is >= 0 and var index && IsPlaced && IsInView(Geometry.Layout.Points[index])
@@ -328,7 +334,7 @@ public sealed class MapNavigator
 
     public int SystemAt(SKPoint pixel) => Geometry.HitTest(pixel, Camera, View);
 
-    /// <summary>The player does not want anything to glide: the map is there at once.</summary>
+    /// <summary>The player does not want any gliding: the map moves immediately.</summary>
     public bool IsStill { get; set; }
 
     public void Select(SystemId? system)
@@ -350,7 +356,7 @@ public sealed class MapNavigator
         }
     }
 
-    /// <summary>Moves an animation on to a point in time. Call it once per frame while <see cref="Moving"/>.</summary>
+    /// <summary>Advances an animation to a point in time. Call this once per frame while <see cref="Moving"/>.</summary>
     public void Advance(TimeSpan now)
     {
         if (!Moving)
@@ -369,12 +375,12 @@ public sealed class MapNavigator
         Changed?.Invoke();
     }
 
-    /// <param name="phase">How far running dots are along their lines, from 0 to 1.</param>
+    /// <param name="phase">How far the running dots are along their lines, from 0 to 1.</param>
     public MapFrame CreateFrame(MapTheme theme, float pixelScale, float phase = 0) =>
         new(_geometries, LayoutKind, theme, Camera, pixelScale, Moving, SelectedIndex, HoveredIndex) { Live = Live, Lens = Lens, Travel = Travel, Phase = phase };
 
-    /// <summary>Looks where it did at another time, at once.</summary>
-    /// <param name="camera">Null shows everything.</param>
+    /// <summary>Returns to an earlier view immediately.</summary>
+    /// <param name="camera">Null to show everything.</param>
     public void Return(LayoutKind layout, MapCamera? camera)
     {
         Stop();
@@ -390,7 +396,7 @@ public sealed class MapNavigator
         }
     }
 
-    /// <summary>A map in a panel that has never been shown has no size yet. What it was asked to show then waits.</summary>
+    /// <summary>A map in a panel that has never been shown has no size yet, so whatever it was asked to show has to wait.</summary>
     private bool WaitForSize(Action show)
     {
         if (View is { Width: > 0, Height: > 0 })
@@ -442,7 +448,9 @@ public sealed class MapNavigator
     private float FitScale(SKRect area) =>
         Math.Min(Math.Max(View.Width - (2 * Margin), 50) / Math.Max(area.Width, 1), Math.Max(View.Height - (2 * Margin), 50) / Math.Max(area.Height, 1));
 
-    /// <summary>A region on its own that only just misses the scale where values begin is shown with them, and its edges a little closer to those of the view.</summary>
+    /// <summary>
+    /// If a map of a single region only just misses the scale where values begin, it is shown at that scale, with its edges a little closer to those of the view.
+    /// </summary>
     private float ReadableScale(float scale) =>
         !Scene.Part.IsWhole && Geometry.ValuesFrom is var values && scale < values && scale > values * 0.85f ? values : scale;
 

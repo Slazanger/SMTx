@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace SMTx.Core.Scans;
 
-/// <summary>What a cosmic signature turned out to be. Saved, so never rename one.</summary>
+/// <summary>What a cosmic signature turned out to be. These names are saved, so never rename one.</summary>
 public enum SignatureKind
 {
     Unknown,
@@ -15,31 +15,35 @@ public enum SignatureKind
     Combat,
 }
 
-/// <summary>A signature as the game copies it from the probe scanner.</summary>
+/// <summary>A signature as copied from the game's probe scanner.</summary>
 /// <param name="Id">Such as "ABC-123".</param>
-/// <param name="Type">In the language of the game. Empty until it is scanned far enough.</param>
+/// <param name="Type">In the game's language. Empty until the signature has been scanned far enough.</param>
 /// <param name="Name">The same.</param>
 public sealed record SignatureLine(string Id, string Type, string Name);
 
 /// <summary>A signature that the player found in a system.</summary>
-/// <param name="Found">When it was pasted for the first time.</param>
-/// <param name="Seen">When it was pasted for the last time.</param>
+/// <param name="Found">When it was first pasted.</param>
+/// <param name="Seen">When it was last pasted.</param>
 public sealed record Signature(string Id, string Type, string Name, DateTimeOffset Found, DateTimeOffset Seen)
 {
     public SignatureKind Kind => SignatureText.KindOf(Type);
 }
 
-/// <summary>What the player scanned in one system.</summary>
-/// <param name="Pasted">When a list was pasted for the last time.</param>
-/// <param name="Signatures">In the order of their IDs.</param>
+/// <summary>The player's scan results for one system.</summary>
+/// <param name="Pasted">When a list was last pasted.</param>
+/// <param name="Signatures">Sorted by ID.</param>
 public sealed record SystemSignatures(DateTimeOffset Pasted, ImmutableArray<Signature> Signatures)
 {
     public static SystemSignatures Empty { get; } = new(DateTimeOffset.MinValue, []);
 
-    /// <summary>The last list did not have it, so it is probably gone. The game leaves out what its filters hide, so only the player can know.</summary>
+    /// <summary>
+    /// The signature was not in the last list, so it is probably gone. The game leaves out anything hidden by its filters, so only the player can know.
+    /// </summary>
     public bool IsGone(Signature signature) => signature.Seen < Pasted;
 
-    /// <summary>Adds what is new, and fills in what is known by now. A type or name that was known stays when the list has none, such as after probes were lost.</summary>
+    /// <summary>
+    /// Adds new signatures, and fills in details that are now known. A known type or name is kept if the list has none, such as after probes were lost.
+    /// </summary>
     public SystemSignatures With(IEnumerable<SignatureLine> lines, DateTimeOffset now)
     {
         var all = Signatures.ToDictionary(signature => signature.Id);
@@ -57,16 +61,16 @@ public sealed record SystemSignatures(DateTimeOffset Pasted, ImmutableArray<Sign
     public SystemSignatures Without(string id) => this with { Signatures = [.. Signatures.Where(signature => signature.Id != id)] };
 }
 
-/// <summary>Reads and writes the lists of the probe scanner: ID, group, type, name, strength and distance, with tabs between.</summary>
+/// <summary>Reads and writes probe scanner lists: ID, group, type, name, strength and distance, separated by tabs.</summary>
 public static partial class SignatureText
 {
     private const string EnglishGroup = "Cosmic Signature";
 
-    // In all languages of the game, from CCP. Without one of these a line is a signature, so that a changed translation loses nothing.
+    // In all of the game's languages, from CCP. A line without one of these is a signature, so that nothing is lost if a translation changes.
     private static readonly string[] AnomalyGroups =
         ["Cosmic Anomaly", "Kosmische Anomalie", "Anomalía cósmica", "Anomalie cosmique", "宇宙の特異点", "코즈믹 어노말리", "Космическая аномалия", "异常空间"];
 
-    // Parts of the words in the eight languages. The export has no such list, and only the English words are certain. The text itself is always shown too.
+    // Parts of the words in the eight languages. The export has no such list, and only the English words are certain. The text itself is always shown as well.
     private static readonly (SignatureKind Kind, string[] Words)[] Kinds =
     [
         (SignatureKind.Wormhole, ["wormhole", "wurmloch", "agujero de gusano", "trou de ver", "ワームホール", "웜홀", "червоточин", "虫洞"]),
@@ -77,7 +81,7 @@ public static partial class SignatureText
         (SignatureKind.Combat, ["combat", "kampf", "戦闘", "전투", "боев", "战斗"]),
     ];
 
-    /// <param name="anomalies">How many cosmic anomalies were left out. Everybody sees those without probes.</param>
+    /// <param name="anomalies">The number of cosmic anomalies left out. Everybody can see those without probes.</param>
     public static ImmutableArray<SignatureLine> Read(string text, out int anomalies)
     {
         var lines = new List<SignatureLine>();
@@ -103,10 +107,10 @@ public static partial class SignatureText
         return [.. lines.DistinctBy(line => line.Id)];
     }
 
-    /// <summary>SMT writes a word for a type that is not known yet, where the game has nothing.</summary>
+    /// <summary>SMT writes a word for a type that is not known yet, where the game leaves it empty.</summary>
     public static string TypeOf(string text) => text.Equals("Unknown", StringComparison.OrdinalIgnoreCase) ? "" : text;
 
-    /// <summary>In the form of the game, so that others can paste it, also into SMT.</summary>
+    /// <summary>In the game's format, so that others can paste it, including into SMT.</summary>
     public static string Write(IEnumerable<Signature> signatures) => string.Join('\n', signatures.Select(signature => $"{signature.Id}\t{EnglishGroup}\t{signature.Type}\t{signature.Name}\t\t"));
 
     public static SignatureKind KindOf(string type)

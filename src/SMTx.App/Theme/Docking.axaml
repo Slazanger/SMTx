@@ -1,6 +1,6 @@
-<!-- Tabs and headers around the panels. They are the docking library's own controls: this only changes how they look, and the colours come from Tokens.axaml. -->
+<!-- Tabs and headers around the panels. They are the docking library's own controls: this only changes their appearance, and the colours come from Tokens.axaml. -->
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-  <!-- Tabs above the panel that they choose. The template says "Bottom", and only a style with a condition counts more than a template. -->
+  <!-- Tabs above the panel that they select. The template says "Bottom", and only a style with a condition takes precedence over a template. -->
   <Style Selector="ToolControl /template/ ToolTabStrip#PART_TabStrip:not(.below)"><Setter Property="DockPanel.Dock" Value="Top" /></Style>
   <Style Selector="ToolTabStrip"><Setter Property="Background" Value="{DynamicResource PanelBackground}" /></Style>
   <Style Selector="ToolTabStrip:not(:singleitem) /template/ Border#PART_Border">
@@ -13,7 +13,7 @@
   </Style>
   <Style Selector="ToolTabStrip /template/ Border#PART_BorderLeftFill, ToolTabStrip /template/ Border#PART_BorderRightFill"><Setter Property="BorderThickness" Value="0" /></Style>
 
-  <!-- The same three states for both kinds of tabs: a line under the chosen one, in the accent where the player works -->
+  <!-- The same three states for both kinds of tabs: a line under the selected tab, in the accent colour where the player is working -->
   <Style Selector="ToolTabStripItem, DocumentTabStripItem">
     <Setter Property="VerticalContentAlignment" Value="Center" />
     <Setter Property="Foreground" Value="{DynamicResource SecondaryText}" />
@@ -36,7 +36,7 @@
   </Style>
   <Style Selector="DocumentTabStripItem:pointerover:not(:selected)"><Setter Property="Background" Value="{DynamicResource ControlHover}" /></Style>
 
-  <!-- A small cross in a button that is large enough to hit -->
+  <!-- A small cross in a button that is large enough to click -->
   <Style Selector="DocumentTabStripItem Button Path:not(.large)"><Setter Property="Margin" Value="{DynamicResource DockCrossMargin}" /></Style>
 
   <!-- The header of a panel -->

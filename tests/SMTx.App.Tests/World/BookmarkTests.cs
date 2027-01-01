@@ -37,7 +37,7 @@ public sealed class BookmarkTests
         details.Bookmark.Note = "nothing to write it on";
         Assert.Single(app.Settings.Current.Bookmarks!);
 
-        // They are there after a start, before anything else happens.
+        // Bookmarks are there after a restart, before anything else happens.
         var next = new TestApp(app.Settings.Current);
         Assert.Single(next.Maps.Map("map").Live.Bookmarks);
         list.Items[0].Open!.Execute(null);
@@ -58,7 +58,7 @@ public sealed class BookmarkTests
         Assert.Equal((AlertTrigger.Report, FakeNewEden.Tama), (Assert.Single(alerts).Trigger, alerts[0].System!.Value));
 
         _web.Kill(session.App, 1000, FakeNewEden.Claimed, minutesAgo: 0);
-        _web.Kill(session.App, 1001, FakeNewEden.Tama, minutesAgo: 20, victim: 90000008); // came late
+        _web.Kill(session.App, 1001, FakeNewEden.Tama, minutesAgo: 20, victim: 90000008); // arrived late
         _web.Kill(session.App, 1002, FakeNewEden.Tama, minutesAgo: 0, victim: 90000009);
         session.App.Time.Advance(20);
         Assert.Equal(1002, alerts.Single(alert => alert.Trigger == AlertTrigger.Kill).Kill!.Id);

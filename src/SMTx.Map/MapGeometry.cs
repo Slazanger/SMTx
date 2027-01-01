@@ -3,13 +3,13 @@ using SMTx.Core.Maps;
 
 namespace SMTx.Map;
 
-/// <summary>A mark that is shown from one scale up to another. The box is in pixels around the place it belongs to.</summary>
+/// <summary>A mark that is shown between two scales. The box is in pixels around the mark's place on the map.</summary>
 public readonly record struct Mark(SKRect Box, float From, float Until)
 {
     public bool IsShownAt(float scale) => scale >= From && scale < Until;
 }
 
-/// <summary>An area's name, and where it stands in the layout.</summary>
+/// <summary>An area's name and its position in the layout.</summary>
 /// <param name="Constellation">Null for a region.</param>
 public readonly record struct AreaName(string Text, SKPoint Place, Mark Mark, ConstellationId? Constellation = null);
 
@@ -17,14 +17,14 @@ public readonly record struct AreaName(string Text, SKPoint Place, Mark Mark, Co
 /// A label at a system whose gate leads far across the map to another region. It says where the gate goes, so that nobody has
 /// to follow the line.
 /// </summary>
-/// <param name="From">The system the label belongs to.</param>
-/// <param name="Direction">Where the arrow points, in eighths of a turn clockwise from the right.</param>
-/// <param name="ShortText">Beside the pill: the region.</param>
-/// <param name="LongText">Beside the card: the system and the region.</param>
+/// <param name="From">The system that the label belongs to.</param>
+/// <param name="Direction">The direction of the arrow, in eighths of a turn clockwise from the right.</param>
+/// <param name="ShortText">Shown beside the pill: the region.</param>
+/// <param name="LongText">Shown beside the card: the system and the region.</param>
 public readonly record struct RegionExit(int From, int To, int Direction, string ShortText, Mark Short, string LongText, Mark Long);
 
 /// <summary>
-/// What a system looks like at each scale in one layout: a dot, then a pill (a circle, or a square with stations) with its value, then a card, with its name beside
+/// How a system looks at each scale in one layout: a dot, then a pill (a circle, or a square if it has stations) containing its value, then a card, with its name beside
 /// it. Drawing and hit testing both use these boxes.
 /// </summary>
 public sealed class MapGeometry
@@ -32,21 +32,21 @@ public sealed class MapGeometry
     public const float DotRadius = 4;
     public const int MostIcons = 3;
 
-    /// <summary>The room for the arrow at the start of an exit label. Drawn, because not every system font has arrows.</summary>
+    /// <summary>The space for the arrow at the start of an exit label. The arrow is drawn as a shape, because not every system font has arrows.</summary>
     public const float ExitArrow = 12;
 
-    /// <summary>With more hostiles than this, the badge only says that there are more.</summary>
+    /// <summary>Above this number of hostiles, the badge only says that there are more.</summary>
     public const int LargestCount = 99;
 
     internal const float Gap = 2;
 
-    /// <summary>The corners of what has stations.</summary>
+    /// <summary>The corner radius for systems with stations.</summary>
     internal const float SquareCorner = 2;
 
     internal const float PinSize = 21, SignSize = 11, CampSize = 13;
     private const float FarGate = 4, IconSize = 10;
 
-    // How much later than the first systems all of them may change at once. Enough for EVE's grid. Any more, and the map of Domain on its own opens without values.
+    // How much later than the first systems they may all still change together. Enough for EVE's grid. Any more, and the map of Domain on its own opens without values.
     private const float Soon = 1.1f;
 
     private readonly List<int> _near = [];
@@ -60,7 +60,7 @@ public sealed class MapGeometry
 
         float region = DetailLevels.StartOf(DetailLevel.Region, Layout), close = DetailLevels.StartOf(DetailLevel.Close, Layout);
         float value = MathF.Ceiling(text.Measure("-0.0", TextStyle.Value).Width);
-        // The same with every font. Any larger, and neighbours in crowded regions such as Domain have no room for their values and stay dots.
+        // The same with every font. Any larger, and neighbours in crowded regions such as Domain would have no room for their values and stay dots.
         PillSize = new SKSize(20 * text.Size, 20 * text.Size);
         BadgeSize = new SKSize(MathF.Ceiling(text.Measure($"{LargestCount}", TextStyle.Value).Width) + 6, text.LineHeight(TextStyle.Value) + 1);
         CardBar = value + 9;
@@ -77,12 +77,12 @@ public sealed class MapGeometry
         Names = new Mark[count];
         Icons = FindIcons();
 
-        // Systems with more gates and trade hubs keep their marks when there is not room for all.
+        // Trade hubs and systems with more gates keep their marks when there is not enough room for all.
         var hubs = scene.Data.PointsOfInterest.Where(p => p.Kind == PointOfInterestKind.MarketHub).Select(p => scene.IndexOf(p.System)).ToHashSet();
         int[] order = [.. Enumerable.Range(0, count)
             .OrderByDescending(hubs.Contains).ThenByDescending(i => scene.GateCounts[i]).ThenBy(i => scene.Systems[i].Id.Value)];
 
-        // Pills and cards only avoid each other. Everything beside a system also avoids the systems.
+        // Pills and cards only avoid each other. Everything beside a system avoids the systems as well.
         var pills = new Declutter(Layout, region, reach);
         var cards = new Declutter(Layout, close, reach);
         var beside = new Declutter(Layout, region, reach);
@@ -98,7 +98,7 @@ public sealed class MapGeometry
             cards.Add(i, BadgeBox(i, card), cardsFrom[i]);
         }
 
-        // A few dots between values look as if they meant something.
+        // A few dots among the values would look as if they meant something.
         float larger = Math.Max(text.Size, 1) * Soon;
         ValuesFrom = ChangeTogether(pillsFrom, region * larger);
         ChangeTogether(cardsFrom, close * larger);
@@ -112,7 +112,7 @@ public sealed class MapGeometry
 
         foreach (int i in order)
         {
-            // Away from where a neighbour's hostiles would show, but not at the price of a name that is not there at all.
+            // Away from where a neighbour's hostiles would appear, but not at the cost of losing the name altogether.
             var name = beside.Place(i, NamePlaces(i, RoomOf(i, pill)));
             Names[i] = new Mark(name.Box, Math.Min(name.From, Cards[i].From), Cards[i].From);
         }
@@ -123,7 +123,7 @@ public sealed class MapGeometry
             badges.Add(i, KillBox(i, pill), 0);
         }
 
-        // Then away from where a neighbour's hostiles would show, if that costs no name anything. Being there comes first.
+        // Then move names away from where a neighbour's hostiles would appear, if that costs no name anything. Being visible comes first.
         foreach (int i in order)
         {
             if (!badges.IsFree(i, Names[i].Box) && Names[i].From < Cards[i].From)
@@ -140,7 +140,7 @@ public sealed class MapGeometry
         ConstellationOf = [.. scene.Systems.Select(s => numbers[s.Constellation])];
         if (scene.Warzone is { } warzone && kind == LayoutKind.Schematic)
         {
-            // The blank places between these are meant to be there.
+            // The blank spaces between these areas are intentional.
             (Areas, Gaps) = (WarzoneAreas.Find(scene, warzone), []);
             AreaPieces = [.. Areas.Select(area => AreaGaps.Triangles(area, 0.005f * Layout.Spacing * Layout.Spacing))];
         }
@@ -155,7 +155,7 @@ public sealed class MapGeometry
         int[] own = [.. Enumerable.Range(0, count).Where(i => !scene.IsBeyond(i))];
         if (!scene.Part.IsWhole)
         {
-            // Of the constellations next door there are only some systems, so their borders and names would say something wrong.
+            // Only some systems of the neighbouring constellations are on the map, so their borders and names would be misleading.
             var known = own.Select(i => scene.Systems[i].Constellation).ToHashSet();
             var inside = constellations.Select(c => known.Contains(c.Id)).ToArray();
             Borders = [.. Borders.Where(piece => inside[piece.Own] || (piece.Other >= 0 && inside[piece.Other]))];
@@ -167,7 +167,7 @@ public sealed class MapGeometry
         var language = text.Language;
         LocalConstellationNames = LocalNames(beside, constellations.Where(c => c.Name.English.Length > 0).Select(c => (c.Name.In(language), inConstellation[c.Id].ToArray())), close);
 
-        // With room for a total behind each name.
+        // Leaves room for a total after each name.
         float total = text.Measure("99.9k", TextStyle.Value).Width + 5;
         ConstellationNames = AreaNames(constellations.Where(c => c.Name.English.Length > 0).Select(c => (c.Name.In(language), (ConstellationId?)c.Id, inConstellation[c.Id].ToArray())), TextStyle.ConstellationName,
             DetailLevels.StartOf(DetailLevel.WideRegion, Layout), region, total);
@@ -175,7 +175,7 @@ public sealed class MapGeometry
             0.2f / Layout.Spacing, DetailLevels.StartOf(DetailLevel.WideRegion, Layout) * RegionNamesUntil, 0);
     }
 
-    /// <summary>Where <see cref="RegionNames"/> end and <see cref="RegionTitles"/> begin, compared with where the names of constellations begin.</summary>
+    /// <summary>Where <see cref="RegionNames"/> end and <see cref="RegionTitles"/> begin, relative to where constellation names begin.</summary>
     internal const float RegionNamesUntil = 1.25f;
 
     public MapScene Scene { get; }
@@ -188,24 +188,24 @@ public sealed class MapGeometry
 
     public SKSize PillSize { get; }
 
-    /// <summary>The scale from which systems show their values, except for those that have no room yet.</summary>
+    /// <summary>The scale from which systems show their values, except for systems that do not have room yet.</summary>
     public float ValuesFrom { get; }
 
-    /// <summary>The box of a value in the middle of a pill. Smaller than the text if that would reach over the edge of the circle, as with wide fonts.</summary>
+    /// <summary>The box of a value in the middle of a pill. Smaller than the text if the text would extend past the edge of the circle, as with wide fonts.</summary>
     public SKRect ValueBox(SKSize text)
     {
         const float Edge = 1.2f;
 
-        // Digits fill about 60% of the height of a line.
+        // Digits fill about 60% of the line height.
         float x = text.Width / 2, y = text.Height * 0.3f;
         float part = Math.Min(1, ((PillSize.Width / 2) - Edge) / MathF.Sqrt((x * x) + (y * y)));
         return Centred(new SKSize(text.Width * part, text.Height * part));
     }
 
-    /// <summary>How far the box of a name may reach over a pill. Text does not fill the height of its box, so the two do not touch.</summary>
+    /// <summary>How far a name's box may extend over a pill. Text does not fill the height of its box, so the two do not touch.</summary>
     internal float NameSlack => 3 * Text.Size;
 
-    /// <summary>The size of the badge with the number of hostiles.</summary>
+    /// <summary>The size of the badge that shows the number of hostiles.</summary>
     public SKSize BadgeSize { get; }
 
     public SKSize CardSize { get; }
@@ -221,38 +221,40 @@ public sealed class MapGeometry
 
     public Mark[] Names { get; }
 
-    /// <summary>The markers of each system, the most telling first.</summary>
+    /// <summary>Each system's markers, most informative first.</summary>
     public MarkerIcon[][] Icons { get; }
 
     public RegionExit[] Exits { get; }
 
     public AreaName[] RegionNames { get; }
 
-    /// <summary>Constellation names on their own, before system names are shown.</summary>
+    /// <summary>Constellation names on their own, before system names appear.</summary>
     public AreaName[] ConstellationNames { get; }
 
     /// <summary>Constellation names between the systems, where there is room.</summary>
     public AreaName[] LocalConstellationNames { get; }
 
-    /// <summary>A number for the constellation of each system, as used in <see cref="Borders"/>.</summary>
+    /// <summary>Each system's constellation, as a number, as used in <see cref="Borders"/>.</summary>
     public int[] ConstellationOf { get; }
 
-    /// <summary>The area around each system, for a ground without gaps. Empty in the geographic layout, where systems of other heights would cut it to pieces.</summary>
+    /// <summary>
+    /// The area around each system, for a ground without gaps. Empty in the geographic layout, where systems at other heights would cut the areas to pieces.
+    /// </summary>
     public AreaCorner[][] Areas { get; }
 
-    /// <summary>What to fill for each of the <see cref="Areas"/>: convex pieces.</summary>
+    /// <summary>The convex pieces to fill for each of the <see cref="Areas"/>.</summary>
     public AreaCorner[][][] AreaPieces { get; }
 
-    /// <summary>The blank places that areas surround.</summary>
+    /// <summary>The blank spaces that are surrounded by areas.</summary>
     public AreaGap[] Gaps { get; }
 
-    /// <summary>The corners of a card without stations.</summary>
+    /// <summary>The corner radius of a card for a system without stations.</summary>
     public float CardCorner => CardSize.Height * 0.42f;
 
-    /// <summary>Where the name of a system stands on its card: smaller if it would cross the edge or a round corner, as the longest do with wide fonts.</summary>
+    /// <summary>Where a system's name goes on its card. Smaller if the name would cross the edge or a round corner, as the longest names do with wide fonts.</summary>
     public SKRect CardNameBox(int system, SKSize text)
     {
-        // The tops of letters are about a quarter of a line below its top.
+        // The tops of the letters are about a quarter of a line below the top of the line.
         var card = Cards[system].Box;
         float corner = Scene.Systems[system].NpcStations > 0 ? SquareCorner : CardCorner;
         float left = card.Left + CardBar + 6, top = card.Top + 5, up = Math.Max(corner - 5 - (text.Height / 4), 0);
@@ -261,18 +263,18 @@ public sealed class MapGeometry
         return SKRect.Create(left, top + (text.Height * (1 - fit) / 2), text.Width * fit, text.Height * fit);
     }
 
-    /// <summary>Empty in the geographic layout, where the areas of constellations overlap.</summary>
+    /// <summary>Empty in the geographic layout, where constellation areas overlap.</summary>
     public BorderPiece[] Borders { get; }
 
-    /// <summary>The size of dots at a scale: small on the whole map, full size once there is room.</summary>
+    /// <summary>The size of dots at a scale: small on the whole map, and full size once there is room.</summary>
     public float DotGrowth(float scale) => Math.Clamp(scale * Layout.Spacing / 16, 0.35f, 1);
 
-    /// <summary>A gate whose line crosses so much of the map that a label says more than the line does.</summary>
+    /// <summary>Whether a gate's line crosses so much of the map that a label says more than the line does.</summary>
     public bool IsFar(in SceneGate gate) =>
         Layout.Kind == LayoutKind.Schematic && Scene.Part.IsWhole && gate.Kind is GateKind.BetweenRegions or GateKind.Jove
         && SKPoint.Distance(Layout.Points[gate.A], Layout.Points[gate.B]) > FarGate * Layout.Spacing;
 
-    /// <summary>What stands below the name of a system beyond the region or warzone that the map is about.</summary>
+    /// <summary>The text below the name of a system beyond the region or warzone that the map is about.</summary>
     public string RegionOf(int system) => $"({Scene.Data[Scene.Systems[system].Region].Name.In(Text.Language)})";
 
     /// <summary>The box of one icon on the bottom edge of a body.</summary>
@@ -282,22 +284,22 @@ public sealed class MapGeometry
         return SKRect.Create(body.MidX - (shown * size / 2) + (index * size), body.Bottom - (size * 0.3f), size, size);
     }
 
-    /// <summary>Where hostiles are shown: on the top right corner of a body, or on its right side if the system's name is above it.</summary>
+    /// <summary>Where hostiles are shown: on a body's top right corner, or on its right side if the system's name is above it.</summary>
     public SKRect BadgeBox(int system, SKRect body)
     {
         float over = Math.Min(body.Width / 4, 4), down = Math.Min(body.Height / 4, 3);
         return SKRect.Create(body.Right - over, SideOfName(system, body) == NameSide.Above ? -BadgeSize.Height / 2 : body.Top - BadgeSize.Height + down, BadgeSize.Width, BadgeSize.Height);
     }
 
-    /// <summary>Where kills are shown: on the top left corner of a body, or on the bottom left if the system's name is above it.</summary>
+    /// <summary>Where kills are shown: on a body's top left corner, or on its bottom left corner if the system's name is above it.</summary>
     public SKRect KillBox(int system, SKRect body)
     {
         float over = Math.Min(body.Width / 4, 4), down = Math.Min(body.Height / 4, 3);
         return SKRect.Create(body.Left + over - BadgeSize.Width, SideOfName(system, body) == NameSide.Above ? body.Bottom - down : body.Top - BadgeSize.Height + down, BadgeSize.Width, BadgeSize.Height);
     }
 
-    /// <summary>Where the size of a gang is shown: on the bottom left corner of a body, or on its left side if the system's name is above or below it.</summary>
-    /// <param name="signs">How many wormholes and beacons are shown on the left side already.</param>
+    /// <summary>Where a gang's size is shown: on a body's bottom left corner, or on its left side if the system's name is above or below it.</summary>
+    /// <param name="signs">How many wormholes and beacons are already shown on the left side.</param>
     public SKRect GangBox(int system, SKRect body, int signs = 0)
     {
         var kills = KillBox(system, body);
@@ -311,8 +313,8 @@ public sealed class MapGeometry
         return SKRect.Create(right - BadgeSize.Width, side == NameSide.Above ? kills.Top - BadgeSize.Height : kills.Bottom, BadgeSize.Width, BadgeSize.Height);
     }
 
-    /// <summary>Where the player's own flag stands: on the bottom right corner of a body, below the place for hostiles and clear of the system's name.</summary>
-    /// <param name="place">Further ones, for homes and clones, stand to the right of it.</param>
+    /// <summary>Where the player's own flag is shown: on a body's bottom right corner, below the space for hostiles and clear of the system's name.</summary>
+    /// <param name="place">Further marks, for homes and clones, go to the right of the flag.</param>
     public SKRect FlagBox(int system, SKRect body, int place = 0)
     {
         float size = (body.Width <= DotRadius * 2 ? 9 : 12) * Text.Size;
@@ -327,7 +329,7 @@ public sealed class MapGeometry
         return SKRect.Create(body.Right - 3 + (size * place), Math.Max(top, BadgeBox(system, body).Bottom), size, size);
     }
 
-    /// <summary>Where the number of a stop stands: a pin above the middle of a body, or above the system's own name if that is there.</summary>
+    /// <summary>Where a stop's number is shown: in a pin above the middle of a body, or above the system's own name if the name is there.</summary>
     public SKRect PinBox(int system, SKRect body)
     {
         float size = PinSize * Text.Size;
@@ -335,7 +337,7 @@ public sealed class MapGeometry
         return SKRect.Create(body.MidX - (size / 2), (nameAbove ? Names[system].Box.Top : body.Top) - size + 1, size, size);
     }
 
-    /// <summary>Where a wormhole or beacon is shown: left of the middle of a body, or right of it if the system's name is on the left.</summary>
+    /// <summary>Where a wormhole or beacon is shown: to the left of a body's middle, or to the right if the system's name is on the left.</summary>
     public SKRect SignBox(int system, SKRect body, int place)
     {
         float size = SignSize * Text.Size;
@@ -344,8 +346,8 @@ public sealed class MapGeometry
     }
 
     /// <summary>
-    /// Where a camp is shown: on the edge of a body, towards the gate. If the name or the icons of the system are there, it moves along the line to
-    /// the gate until it is past them, as soon as that is still in the nearer half of the line. Further out it would seem to be at the other end.
+    /// Where a gatecamp is shown: on the edge of a body, towards the gate. If the system's name or icons are in the way, it moves along the line to
+    /// the gate until it is past them, as soon as that is still in the nearer half of the line. Any further out, it would seem to be at the other end.
     /// </summary>
     /// <param name="body">The body, with the scales at which it is shown.</param>
     public IEnumerable<Mark> CampBoxes(int system, Mark body, SKPoint toGate)
@@ -384,8 +386,9 @@ public sealed class MapGeometry
     }
 
     /// <summary>
-    /// Lets systems change at the same scale: when the last of them has room. Those without room at <paramref name="latest"/> do not count and change later, each by itself.
-    /// There are many in the geographic layout, where one close pair would hold back the whole map, and a few on maps of one region or warzone.
+    /// Makes systems change at the same scale: when the last of them has room. Systems without room at <paramref name="latest"/> do not count and change later,
+    /// each on its own.
+    /// There are many of these in the geographic layout, where one close pair would hold back the whole map, and a few on maps of one region or warzone.
     /// </summary>
     /// <returns>The scale at which they change.</returns>
     private static float ChangeTogether(float[] from, float latest)
@@ -399,10 +402,10 @@ public sealed class MapGeometry
         return together;
     }
 
-    /// <summary>The boxes that stand for a system, each with the scales at which it does.</summary>
+    /// <summary>The boxes that represent a system, each with the scales at which it is used.</summary>
     public IEnumerable<Mark> Bodies(int system) => [Dots[system], Pills[system], Cards[system]];
 
-    /// <summary>The box that stands for the system itself at a scale.</summary>
+    /// <summary>The box that represents the system itself at a scale.</summary>
     public SKRect BodyAt(int system, float scale)
     {
         if (Cards[system].IsShownAt(scale))
@@ -419,14 +422,14 @@ public sealed class MapGeometry
         return new SKRect(-radius, -radius, radius, radius);
     }
 
-    /// <summary>How round the corners of the box are that stands for the system at a scale: those of a circle, of a card, or square with stations.</summary>
+    /// <summary>The corner radius of the box that represents the system at a scale: that of a circle, that of a card, or square if the system has stations.</summary>
     public float CornerAt(int system, float scale) =>
         Scene.Systems[system].NpcStations > 0 ? SquareCorner : IsRoundAt(system, scale) ? BodyAt(system, scale).Width / 2 : CardCorner;
 
-    /// <summary>If the box that stands for the system at a scale is a circle: always but with stations, or as a card.</summary>
+    /// <summary>Whether the box that represents the system at a scale is a circle: always, unless it has stations or is shown as a card.</summary>
     public bool IsRoundAt(int system, float scale) => Scene.Systems[system].NpcStations == 0 && !Cards[system].IsShownAt(scale);
 
-    /// <summary>The system under a pixel, or -1. Forgiving by a few pixels, because dots are small.</summary>
+    /// <summary>The system under a pixel, or -1. Allows a few pixels of leeway, because dots are small.</summary>
     public int HitTest(SKPoint pixel, MapCamera camera, SKSize view)
     {
         const float Slack = 5;
@@ -454,7 +457,7 @@ public sealed class MapGeometry
         return best;
     }
 
-    /// <summary>The exit label under a pixel, as a place in <see cref="Exits"/>, or -1.</summary>
+    /// <summary>The exit label under a pixel, as an index into <see cref="Exits"/>, or -1.</summary>
     public int HitTestExit(SKPoint pixel, MapCamera camera, SKSize view)
     {
         for (int i = 0; i < Exits.Length; i++)
@@ -474,7 +477,7 @@ public sealed class MapGeometry
 
     private static SKRect Centred(SKSize size) => new(-size.Width / 2, -size.Height / 2, size.Width / 2, size.Height / 2);
 
-    /// <summary>Where the name of a system is, seen from a body. A card has the name inside.</summary>
+    /// <summary>Which side of a body the system's name is on. A card has the name inside.</summary>
     private NameSide SideOfName(int system, SKRect body)
     {
         var name = Names[system].Box;
@@ -487,7 +490,7 @@ public sealed class MapGeometry
 
     private SKRect WithIcons(int system, SKRect body) => Icons[system].Length == 0 ? body : body with { Bottom = IconBox(body, 0, 1).Bottom };
 
-    /// <summary>The part of a pill that names keep clear of, with the icons below it.</summary>
+    /// <summary>The part of a pill that names avoid, including the icons below it.</summary>
     private SKRect RoomOf(int system, SKRect pill)
     {
         var room = WithIcons(system, pill);
@@ -564,7 +567,7 @@ public sealed class MapGeometry
         return new SKSize(size.Width + 8 + ExitArrow, size.Height + 2);
     }
 
-    /// <summary>Places around a body for a label, those on the side the gate leads to first.</summary>
+    /// <summary>Possible places for a label around a body, starting with the side that the gate leads to.</summary>
     private static SKRect[] ExitPlaces(SKRect body, SKSize size, SKPoint direction)
     {
         const float Space = 5;
@@ -580,7 +583,7 @@ public sealed class MapGeometry
 
         return [.. places.OrderByDescending(box =>
         {
-            // How well it points the right way, less for being further off.
+            // How well the place matches the direction, minus a penalty for being further away.
             float length = MathF.Sqrt((box.MidX * box.MidX) + (box.MidY * box.MidY));
             return (((box.MidX * direction.X) + (box.MidY * direction.Y)) / (length * direction.Length)) - (length / 400);
         })];
@@ -622,7 +625,7 @@ public sealed class MapGeometry
         return new SKPoint(x / systems.Length, y / systems.Length);
     }
 
-    /// <summary>Puts each name near the middle of its area, but between systems and other marks.</summary>
+    /// <summary>Puts each name near the middle of its area, but between the systems and other marks.</summary>
     private AreaName[] LocalNames(Declutter beside, IEnumerable<(string Text, int[] Systems)> areas, float until)
     {
         var names = new List<AreaName>();
@@ -642,7 +645,7 @@ public sealed class MapGeometry
         return [.. names];
     }
 
-    /// <summary>Puts each name on the middle of its area. The names only avoid each other.</summary>
+    /// <summary>Puts each name in the middle of its area. The names only avoid each other.</summary>
     private AreaName[] AreaNames(IEnumerable<(string Text, ConstellationId? Constellation, int[] Systems)> areas, TextStyle style, float earliest, float until, float after)
     {
         var all = areas.OrderByDescending(area => area.Systems.Length).ToArray();

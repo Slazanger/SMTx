@@ -8,15 +8,15 @@ using Velopack.Sources;
 
 namespace SMTx.Desktop;
 
-/// <summary>Updates an installed app from the public releases on GitHub (decision 0013). Asks without a token and says nothing about the player.</summary>
-/// <param name="source">Where to look, with versions for testing or without.</param>
-/// <param name="arguments">What this copy was started with. The new version gets the same.</param>
+/// <summary>Updates an installed app from the public releases on GitHub (decision 0013). Sends no token and no information about the player.</summary>
+/// <param name="source">Where to look, with or without test versions.</param>
+/// <param name="arguments">The arguments this copy was started with. The new version gets the same ones.</param>
 internal sealed class VelopackUpdater(Func<bool, IUpdateSource> source, string[] arguments, IVelopackLocator? locator = null) : IUpdater
 {
     private (UpdateManager Manager, UpdateInfo Info)? _found;
 
-    /// <summary>Null for a copy that was not installed, such as one that a developer just built. A portable one counts as installed.</summary>
-    /// <param name="feed">A folder to look in, only in packages for trying updates. Null for GitHub.</param>
+    /// <summary>Null for a copy that was not installed, such as one that a developer just built. A portable copy counts as installed.</summary>
+    /// <param name="feed">A folder to look in, only in packages for testing updates. Null for GitHub.</param>
     public static VelopackUpdater? Find(string? feed, string version, string[] arguments, IVelopackLocator? locator = null)
     {
         IUpdateSource Source(bool testVersions) => feed is null ? GitHub(testVersions, new Downloader(version)) : new SimpleFileSource(new DirectoryInfo(feed));
@@ -67,7 +67,7 @@ internal sealed class VelopackUpdater(Func<bool, IUpdateSource> source, string[]
     private (UpdateManager Manager, UpdateInfo Info) Find(AppUpdate update) =>
         _found is { } found && found.Info.TargetFullRelease.Version.ToString() == update.Version ? found : throw new UpdateException($"SMTx {update.Version} was not looked for.");
 
-    // Velopack does not say what it can throw: anything from the network, the disk, a bad list or a damaged package.
+    // Velopack does not document what it can throw: anything from the network, the disk, an invalid list or a damaged package.
     private static async Task<T> TryAsync<T>(Func<Task<T>> work, CancellationToken cancel)
     {
         try
@@ -84,7 +84,7 @@ internal sealed class VelopackUpdater(Func<bool, IUpdateSource> source, string[]
         }
     }
 
-    /// <summary>Fetches files under the name of this app instead of Velopack's.</summary>
+    /// <summary>Downloads files under this app's name instead of Velopack's.</summary>
     /// <param name="web">Stands in for the internet in tests.</param>
     internal sealed class Downloader(string version, HttpMessageHandler? web = null) : HttpClientFileDownloader
     {

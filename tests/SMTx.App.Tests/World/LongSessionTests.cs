@@ -10,7 +10,7 @@ using SMTx.Tests.Shared;
 
 namespace SMTx.App.Tests.World;
 
-/// <summary>The plan's own test for live data: a long session with several characters stays inside ESI's limits.</summary>
+/// <summary>The plan's own test for live data: a long session with several characters stays within ESI's limits.</summary>
 public sealed partial class LongSessionTests(ITestOutputHelper output)
 {
     private const int Characters = 5, Hours = 2;
@@ -27,7 +27,7 @@ public sealed partial class LongSessionTests(ITestOutputHelper output)
         {
             web.Put($"/characters/{character.Id}/online", """{"online":true}""");
 
-            // Always on the move, which is the most that can happen.
+            // Always on the move, which is the worst case.
             web.Put($"/characters/{character.Id}/location", _ => FakeWeb.Answer($$"""{"solar_system_id":{{(app!.Time.GetUtcNow().Minute % 2 == 0 ? FakeNewEden.Jita : FakeNewEden.Perimeter).Value}}}"""));
         }
 
@@ -54,7 +54,7 @@ public sealed partial class LongSessionTests(ITestOutputHelper output)
 
         output.WriteLine($"{times.Count - esi.Count,6} others: {string.Join(", ", times.Where(request => !request.Address.Contains("esi.evetech.net", StringComparison.Ordinal)).GroupBy(request => new Uri(request.Address).Host).Select(host => $"{host.Key} {host.Count()}"))}");
 
-        // Location and online share a bucket for each character: 1200 tokens in 15 minutes, and an answer costs 2.
+        // Location and online status share a bucket for each character: 1200 tokens in 15 minutes, at 2 per answer.
         int most = saved.Max(character => Most(esi.Where(request => request.Address.Contains($"/characters/{character.Id}/", StringComparison.Ordinal)).Select(request => request.Time)));
         int all = Most(esi.Select(request => request.Time));
         output.WriteLine($"Most in 15 minutes: {most} for one character ({most * 2} tokens of 1200), {all} together");
@@ -65,7 +65,7 @@ public sealed partial class LongSessionTests(ITestOutputHelper output)
         Assert.Equal(Core.Sources.SourceState.Live, app.SignIn.Status.State);
     }
 
-    /// <summary>How long the real server says that its answers hold, in seconds. Read from it in December 2026.</summary>
+    /// <summary>How long the real server's answers are valid, in seconds. Taken from the server in December 2026.</summary>
     private static double? LifeOf(string address) =>
         !address.Contains("esi.evetech.net", StringComparison.Ordinal) ? null
         : address.Contains("/system_", StringComparison.Ordinal) || address.EndsWith("/affiliation", StringComparison.Ordinal) ? 3600
@@ -107,7 +107,7 @@ public sealed partial class LongSessionTests(ITestOutputHelper output)
     [GeneratedRegex("[0-9]+")]
     private static partial Regex Numbers();
 
-    /// <summary>The clock of an app that is made later.</summary>
+    /// <summary>The clock of an app that is created later.</summary>
     private sealed class Clock(Func<TimeProvider> time) : TimeProvider
     {
         public override DateTimeOffset GetUtcNow() => time().GetUtcNow();

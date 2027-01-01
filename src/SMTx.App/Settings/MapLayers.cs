@@ -2,11 +2,11 @@ using SMTx.Map;
 
 namespace SMTx.App.Settings;
 
-/// <summary>What is on the maps besides the systems. It belongs to the workspace, so each can have its own.</summary>
-/// <param name="RegionNames">The large ones behind the systems.</param>
+/// <summary>What the maps show besides the systems. It belongs to the workspace, so each one can have its own.</summary>
+/// <param name="RegionNames">The large names behind the systems.</param>
 /// <param name="Fleet">The members of the fleet.</param>
-/// <param name="Range">Mark what the ship of the active character reaches.</param>
-/// <param name="Homes">Mark the systems with the home stations of the characters.</param>
+/// <param name="Range">Mark the systems within jump range of the active character's ship.</param>
+/// <param name="Homes">Mark the systems with the characters' home stations.</param>
 /// <param name="Clones">The same for their jump clones.</param>
 public sealed record MapLayers(
     SystemMarkers Markers = SystemMarkers.All,
@@ -22,6 +22,6 @@ public sealed record MapLayers(
     bool Homes = false,
     bool Clones = false)
 {
-    /// <summary>The same with some markers on or off.</summary>
+    /// <summary>A copy with some markers turned on or off.</summary>
     public MapLayers With(SystemMarkers markers, bool isOn) => this with { Markers = isOn ? Markers | markers : Markers & ~markers };
 }

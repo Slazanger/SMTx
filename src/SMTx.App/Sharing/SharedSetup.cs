@@ -12,10 +12,10 @@ using SMTx.Map;
 namespace SMTx.App.Sharing;
 
 /// <summary>
-/// What a player gives to others in a file. It has its own form instead of being a part of the settings, so that nothing private can get into it by accident: no
+/// A setup that a player shares with others in a file. It has its own format instead of being part of the settings, so that nothing private can get into it by accident: no
 /// sign-ins, no characters and no folders.
 /// </summary>
-/// <param name="Kind">Tells this file from any other.</param>
+/// <param name="Kind">Distinguishes this file from any other.</param>
 public sealed record SharedSetup(
     [property: JsonRequired] string Kind,
     [property: JsonRequired] int Version,
@@ -29,7 +29,7 @@ public sealed record SharedSetup(
     public const string ThisKind = "smtx-setup";
     public const int CurrentVersion = 1;
 
-    /// <summary>No real setup is as big.</summary>
+    /// <summary>No real setup is this big.</summary>
     public const int MostBytes = 2_000_000;
 
     private const int MostEntries = 2000, LongestText = 1000;
@@ -40,7 +40,7 @@ public sealed record SharedSetup(
         return new(ThisKind, CurrentVersion,
             lenses ? settings.Lenses ?? [] : null,
 
-            // Rules for some characters only name them, and mean nothing to anybody else.
+            // Rules for specific characters contain their names, and mean nothing to anybody else.
             rules ? [.. settings.Alerts.ActiveRules.Where(rule => rule.Characters is not { Count: > 0 })] : null,
             channels ? [.. logs.ToFilters().Channels] : null, channels ? [.. logs.ToFilters().ClearWords] : null, channels ? [.. logs.ToFilters().Ignored] : null,
             bookmarks ? settings.Bookmarks ?? [] : null);
@@ -48,8 +48,8 @@ public sealed record SharedSetup(
 
     public string Write() => JsonSerializer.Serialize(this, SharingJson.Default.SharedSetup);
 
-    /// <summary>Reads a file that anybody can have written, and leaves out what makes no sense.</summary>
-    /// <exception cref="JsonException">It is not such a file.</exception>
+    /// <summary>Reads a file that could have been written by anybody, and leaves out anything that makes no sense.</summary>
+    /// <exception cref="JsonException">It is not a shared setup.</exception>
     public static SharedSetup Read(string text, MapData map)
     {
         var read = JsonSerializer.Deserialize(text, SharingJson.Default.SharedSetup);
@@ -87,21 +87,21 @@ public sealed record SharedSetup(
     }
 }
 
-/// <summary>Adds what comes from outside to what the player has.</summary>
+/// <summary>Adds imported items to what the player already has.</summary>
 internal static class Merging
 {
-    /// <summary>One with the same name is replaced.</summary>
+    /// <summary>An existing one with the same name is replaced.</summary>
     public static AppSettings WithLenses(this AppSettings settings, IReadOnlyList<SavedLens> lenses) =>
         settings with { Lenses = Merge(settings.Lenses, lenses, lens => lens.Name) };
 
-    /// <summary>One with the same ID is replaced.</summary>
+    /// <summary>An existing one with the same ID is replaced.</summary>
     public static AppSettings WithRules(this AppSettings settings, IReadOnlyList<AlertRule> rules)
     {
         var alerts = settings.Alerts;
         return settings with { Alerts = alerts with { Rules = Merge(alerts.ActiveRules, rules, rule => rule.Id), Version = AlertSettings.CurrentVersion } };
     }
 
-    /// <summary>What the player never changed is replaced, because the usual words are only a guess.</summary>
+    /// <summary>Anything the player never changed is replaced, because the default words are only a guess.</summary>
     public static AppSettings WithWords(this AppSettings settings, IReadOnlyList<string> channels, IReadOnlyList<string> clear, IReadOnlyList<string> ignored)
     {
         var logs = settings.Logs;
@@ -110,7 +110,7 @@ internal static class Merging
         static IReadOnlyList<string>? Words(IReadOnlyList<string>? before, IReadOnlyList<string> more) => more.Count == 0 ? before : [.. (before ?? []).Concat(more).Distinct(StringComparer.OrdinalIgnoreCase)];
     }
 
-    /// <summary>One at the same system is replaced.</summary>
+    /// <summary>An existing one for the same system is replaced.</summary>
     public static AppSettings WithBookmarks(this AppSettings settings, IReadOnlyList<Bookmark> bookmarks) =>
         settings with { Bookmarks = Merge(settings.Bookmarks, bookmarks, bookmark => bookmark.System) };
 

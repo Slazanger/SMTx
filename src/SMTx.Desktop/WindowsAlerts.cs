@@ -11,7 +11,7 @@ internal sealed partial class WindowsSoundPlayer : ISoundPlayer
 {
     private const uint Async = 0x1, NoDefault = 0x2, FromMemory = 0x4;
 
-    // Windows reads from it while it plays, so it must neither move nor be collected.
+    // Windows reads from this buffer during playback, so it must not be moved or collected.
     private byte[]? _playing;
 
     public unsafe void Play(byte[] wav)
@@ -26,7 +26,7 @@ internal sealed partial class WindowsSoundPlayer : ISoundPlayer
     private static unsafe partial int PlaySoundW(byte* sound, nint module, uint flags);
 }
 
-/// <summary>The voices of Windows, through its own speech interface (SAPI).</summary>
+/// <summary>The Windows voices, through its own speech interface (SAPI).</summary>
 [SupportedOSPlatform("windows")]
 internal sealed class WindowsSpeaker : ISpeaker
 {
@@ -55,7 +55,7 @@ internal sealed class WindowsSpeaker : ISpeaker
                 _voice = Activator.CreateInstance(type)!;
             }
 
-            // An English voice cannot read Japanese. Then a sound says more.
+            // An English voice cannot read Japanese. In that case, a sound is more useful.
             if (FindVoice(_voice, language) is not { } reader)
             {
                 return false;
@@ -74,7 +74,7 @@ internal sealed class WindowsSpeaker : ISpeaker
         }
     }
 
-    /// <summary>A voice for the language, from whichever country.</summary>
+    /// <summary>A voice for the language, from any country.</summary>
     private static object? FindVoice(object voice, CultureInfo language)
     {
         const int WithoutCountry = 0x3FF;

@@ -2,9 +2,9 @@ using SkiaSharp;
 
 namespace SMTx.Map;
 
-/// <summary>What part of the map is shown.</summary>
-/// <param name="Centre">The place in the layout at the middle of the view.</param>
-/// <param name="Scale">Device-independent pixels for each unit of the layout.</param>
+/// <summary>The part of the map that is shown.</summary>
+/// <param name="Centre">The point in the layout at the middle of the view.</param>
+/// <param name="Scale">Device-independent pixels per layout unit.</param>
 public readonly record struct MapCamera(SKPoint Centre, float Scale)
 {
     public SKPoint ToView(SKPoint place, SKSize view) =>
@@ -13,7 +13,7 @@ public readonly record struct MapCamera(SKPoint Centre, float Scale)
     public SKPoint ToMap(SKPoint pixel, SKSize view) =>
         new(((pixel.X - (view.Width / 2)) / Scale) + Centre.X, ((pixel.Y - (view.Height / 2)) / Scale) + Centre.Y);
 
-    /// <summary>The camera at another scale that keeps the map still under <paramref name="pixel"/>.</summary>
+    /// <summary>The camera at another scale, keeping the map still under <paramref name="pixel"/>.</summary>
     public MapCamera ZoomedAround(SKPoint pixel, float scale, SKSize view)
     {
         var place = ToMap(pixel, view);
@@ -21,8 +21,8 @@ public readonly record struct MapCamera(SKPoint Centre, float Scale)
     }
 
     /// <summary>
-    /// A step on the way to another camera. The centre follows the size of the view, so a zoom around the pointer keeps
-    /// the map still under it for the whole animation.
+    /// A step on the way to another camera. The centre follows the size of the view, so zooming around the pointer keeps
+    /// the map still under it throughout the animation.
     /// </summary>
     public static MapCamera Between(MapCamera from, MapCamera to, float part)
     {

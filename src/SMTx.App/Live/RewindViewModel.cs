@@ -5,7 +5,7 @@ using SMTx.App.World;
 
 namespace SMTx.App.Live;
 
-/// <summary>Looks back at the last hour of reports and kills. While it does, it says so, because an old map must never pass for the present one.</summary>
+/// <summary>Looks back at the last hour of reports and kills. It always says when it is doing so, because an old map must never pass for the current one.</summary>
 public sealed partial class RewindViewModel : ObservableObject, IDisposable
 {
     private readonly Situation _situation;
@@ -19,17 +19,17 @@ public sealed partial class RewindViewModel : ObservableObject, IDisposable
 
     public double Shortest { get; } = -Situation.Furthest.TotalMinutes;
 
-    /// <summary>The bar is there.</summary>
+    /// <summary>Whether the bar is shown.</summary>
     [ObservableProperty]
     public partial bool IsOpen { get; private set; }
 
-    /// <summary>From minus sixty minutes to now, so that later is to the right.</summary>
+    /// <summary>From minus sixty minutes to zero for now, so that later is further right.</summary>
     public double Position
     {
         get => _situation.Past is { } past ? (past - _live.Now).TotalMinutes : 0;
         set
         {
-            // The slider also writes back what it was given while the hour plays.
+            // While the hour plays, the slider also writes back the value it was given.
             if (Math.Abs(value - Position) > 0.02)
             {
                 _situation.LookBack(TimeSpan.FromMinutes(-value));
@@ -47,7 +47,7 @@ public sealed partial class RewindViewModel : ObservableObject, IDisposable
 
     public void Dispose() => _situation.RewindChanged -= Refresh;
 
-    /// <summary>Opens the bar, or closes it and goes back to now.</summary>
+    /// <summary>Opens the bar, or closes it and returns to now.</summary>
     [RelayCommand]
     private void Toggle()
     {

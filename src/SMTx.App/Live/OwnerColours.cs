@@ -5,26 +5,27 @@ using SMTx.Map;
 
 namespace SMTx.App.Live;
 
-/// <summary>The colour of an owner, to save.</summary>
-/// <param name="Colour">With the alpha first, as a number.</param>
-/// <param name="Seen">When its logo was looked at.</param>
+/// <summary>An owner's colour, as saved.</summary>
+/// <param name="Colour">As a number, with alpha first.</param>
+/// <param name="Seen">When the logo was last checked.</param>
 public sealed record SavedColour(uint Colour, DateTimeOffset Seen);
 
 /// <summary>
-/// The colour that every alliance and faction has on the maps and in the lists: the main one of its logo. It is kept, so that a restart neither asks for all logos again nor
-/// changes the colours while they arrive. Use it on the UI thread.
+/// The colour of every alliance and faction on the maps and in the lists: the main colour of its logo. Colours are saved, so that a restart neither requests
+/// every logo again nor
+/// makes the colours change as logos arrive. Use it on the UI thread.
 /// </summary>
-/// <param name="logoOf">An image file, or null while there is none. It is asked for then.</param>
+/// <param name="logoOf">Returns an image file, or null if there is none yet, in which case it is requested.</param>
 /// <param name="factionLogoOf">The same for factions.</param>
 internal sealed class OwnerColours(Func<AllianceId, byte[]?> logoOf, Func<FactionId, byte[]?> factionLogoOf, TimeProvider time)
 {
-    /// <summary>Nobody has this ID. The server answers with the picture that every alliance has until it sends in its own, and many never do.</summary>
+    /// <summary>No alliance has this ID. The server answers with the default logo that every alliance has until it submits its own, which many never do.</summary>
     internal static readonly AllianceId Nobody = new(1);
 
     private static readonly TimeSpan KeptFor = TimeSpan.FromDays(30);
     private readonly Dictionary<long, SavedColour> _known = [];
 
-    /// <summary>What to save.</summary>
+    /// <summary>The colours to save.</summary>
     public Dictionary<long, SavedColour> Known => _known.Where(colour => IsFresh(colour.Value)).ToDictionary();
 
     public void Remember(IEnumerable<KeyValuePair<long, SavedColour>> colours)
@@ -35,19 +36,19 @@ internal sealed class OwnerColours(Func<AllianceId, byte[]?> logoOf, Func<Factio
         }
     }
 
-    /// <summary>One that is made up from the ID stands in while the logo is not there, and for those that have none of their own.</summary>
+    /// <summary>A colour derived from the ID is used until the logo arrives, and for alliances without a logo of their own.</summary>
     public SKColor Of(AllianceId alliance) => Of(alliance.Value, () =>
     {
-        // Both are asked for, whichever is missing.
+        // Call both, so that both are requested if either is missing.
         byte[]? logo = logoOf(alliance), usual = logoOf(Nobody);
         return logo is null || usual is null ? null : (logo, !logo.AsSpan().SequenceEqual(usual));
     });
 
-    /// <summary>The four empires have colours of their own, the same as in faction warfare.</summary>
+    /// <summary>The four empires have fixed colours, the same as in faction warfare.</summary>
     public SKColor Of(FactionId faction) =>
         LensColours.OfEmpire(faction) ?? Of(faction.Value, () => factionLogoOf(faction) is { } logo ? (logo, true) : null);
 
-    /// <param name="find">The logo, and whether it is the owner's own. Null while that is not known.</param>
+    /// <param name="find">The logo, and whether it is the owner's own. Null while that is unknown.</param>
     private SKColor Of(long id, Func<(byte[] Logo, bool IsOwn)?> find)
     {
         var known = _known.GetValueOrDefault(id);
@@ -66,7 +67,7 @@ internal sealed class OwnerColours(Func<AllianceId, byte[]?> logoOf, Func<Factio
         return colour;
     }
 
-    /// <summary>Many logos are black and white. Neighbours with greys that are nearly the same would look like one owner, so each is made a little lighter or not.</summary>
+    /// <summary>Many logos are black and white. Neighbours with nearly the same grey would look like one owner, so some greys are made slightly lighter.</summary>
     private static SKColor Told(SKColor colour, long id)
     {
         if (colour.Red != colour.Green || colour.Green != colour.Blue)

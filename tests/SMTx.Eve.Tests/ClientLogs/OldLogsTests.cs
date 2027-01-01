@@ -20,7 +20,7 @@ public sealed class OldLogsTests : IDisposable
         var found = OldLogs.Find(_logs.Folder, TimeSpan.FromDays(30), _time.GetUtcNow());
         Assert.Equal([oldChat, oldGame], found.Files.Order());
         Assert.Equal(new FileInfo(oldChat).Length + new FileInfo(oldGame).Length, found.Bytes);
-        Assert.True(File.Exists(oldChat)); // finding deletes nothing
+        Assert.True(File.Exists(oldChat)); // finding files does not delete any
 
         Assert.Equal((2, null), found.Delete(CancellationToken.None));
         Assert.False(File.Exists(oldChat) || File.Exists(oldGame));

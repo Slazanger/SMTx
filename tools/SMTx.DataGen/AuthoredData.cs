@@ -4,7 +4,7 @@ using SMTx.Core.Maps;
 
 namespace SMTx.DataGen;
 
-/// <summary>The hand-kept files in <c>data/authored</c>. The name beside each ID is there for the reader and only checked.</summary>
+/// <summary>The hand-kept files in <c>data/authored</c>. The name beside each ID is for the reader, and is only checked.</summary>
 internal sealed record AuthoredData(
     IReadOnlyDictionary<int, string> IceBelts,
     IReadOnlyDictionary<int, string> JoveObservatories,
@@ -65,14 +65,14 @@ internal sealed record AuthoredData(
         {
             if (lines[i].Length > 0)
             {
-                // No quoting: the texts use other punctuation instead of commas.
+                // Quoting is not supported: the texts use other punctuation instead of commas.
                 string[] row = lines[i].Split(',');
                 yield return row.Length == columns ? row : throw new DataGenException($"{file}, line {i + 1}: expected {columns} columns, found {row.Length}.");
             }
         }
     }
 
-    /// <summary>X and Y of each corner, with spaces between all of them.</summary>
+    /// <summary>The X and Y of each corner, all separated by spaces.</summary>
     private static ImmutableArray<PlanePosition> Corners(string text)
     {
         double[] numbers = [.. text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Number)];

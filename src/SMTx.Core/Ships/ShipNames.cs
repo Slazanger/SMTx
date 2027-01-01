@@ -3,10 +3,10 @@ using SMTx.Core.Maps;
 
 namespace SMTx.Core.Ships;
 
-/// <summary>Finds ships and kinds of ships by name in any language.</summary>
+/// <summary>Finds ships and ship classes by name in any language.</summary>
 public sealed class ShipNames
 {
-    /// <summary>What players call kinds of ships.</summary>
+    /// <summary>Players' names for kinds of ships.</summary>
     private static readonly string[] Kinds =
         ["dictor", "ceptor", "inty", "hic", "hictor", "logi", "bomber", "dread", "super", "blops", "bops", "recon", "hac", "cov ops", "covops", "indy", "fax", "dessie", "destro", "bc", "t3c", "t3d", "af", "jf", "hauler", "cloaky"];
 

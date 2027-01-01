@@ -6,28 +6,33 @@ using SMTx.Core.Maps;
 
 namespace SMTx.Core.Sovereignty;
 
-/// <summary>Something that is built into a sovereignty hub.</summary>
+/// <summary>An upgrade installed in a Sovereignty Hub.</summary>
 /// <param name="Name">In the language of whoever wrote it down.</param>
-/// <param name="Level">0 for one without levels.</param>
-/// <param name="IsOnline">Null if it is not known.</param>
+/// <param name="Level">0 for an upgrade without levels.</param>
+/// <param name="IsOnline">Null if unknown.</param>
 public sealed record HubUpgrade(int Slot, string Name, int Level, bool? IsOnline)
 {
     public string FullName => Level > 0 ? string.Create(CultureInfo.InvariantCulture, $"{Name} {Level}") : Name;
 }
 
-/// <summary>Reads and writes lists of upgrades in the form of SMT: the name of a system, and below it a line for each slot with its number, the upgrade, its level and its state.</summary>
+/// <summary>
+/// Reads and writes lists of upgrades in SMT's format: a system's name, followed by a line for each slot with its number, the upgrade, its level and its
+/// state.
+/// </summary>
 public static partial class HubText
 {
     private const string Hub = "Sovereignty Hub ";
 
-    /// <param name="Systems">Only those that were named. A system without upgrades is one whose hub is empty.</param>
-    /// <param name="Loose">Upgrades above which no system was named.</param>
-    /// <param name="Unknown">Lines that are neither.</param>
+    /// <param name="Systems">Only the systems that were named. If a system has no upgrades, its hub is empty.</param>
+    /// <param name="Loose">Upgrades with no system named above them.</param>
+    /// <param name="Unknown">Lines that are neither a system nor an upgrade.</param>
     public sealed record Found(ImmutableDictionary<SystemId, ImmutableArray<HubUpgrade>> Systems, ImmutableArray<HubUpgrade> Loose, ImmutableArray<string> Unknown)
     {
         public bool HasUpgrades => !Loose.IsEmpty || Systems.Values.Any(upgrades => !upgrades.IsEmpty);
 
-        /// <summary>No other list is like it: some line says whether an upgrade is online, or there are only names of systems with upgrades below.</summary>
+        /// <summary>
+        /// The text cannot be any other kind of list: either some line says whether an upgrade is online, or there are only system names with upgrades below them.
+        /// </summary>
         public bool IsSure => (Loose.IsEmpty && Unknown.IsEmpty && HasUpgrades) || Loose.Concat(Systems.Values.SelectMany(upgrades => upgrades)).Any(upgrade => upgrade.IsOnline is not null);
     }
 
@@ -40,7 +45,7 @@ public static partial class HubText
         bool isLost = false;
         foreach (string line in text.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
         {
-            // Names first, because some begin with a digit, such as 1DH-SX.
+            // Check for names first, because some start with a digit, such as 1DH-SX.
             string name = line.StartsWith(Hub, StringComparison.OrdinalIgnoreCase) ? line[Hub.Length..] : line;
             if (names.Find(name) is { } found)
             {
@@ -63,7 +68,7 @@ public static partial class HubText
             }
             else
             {
-                // What follows belongs to a system that nobody knows, not to the one before.
+                // The lines that follow belong to an unknown system, not to the previous one.
                 (system, isLost) = (null, true);
                 unknown.Add(line);
             }

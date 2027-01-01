@@ -3,7 +3,7 @@ using SMTx.App.Panels;
 
 namespace SMTx.App;
 
-/// <summary>The picture of the app: its map symbol on a dark disc, which shows on light and dark bars.</summary>
+/// <summary>The app's icon: its map symbol on a dark disc, which is visible on both light and dark bars.</summary>
 public static class AppPicture
 {
     /// <summary>As a PNG file.</summary>

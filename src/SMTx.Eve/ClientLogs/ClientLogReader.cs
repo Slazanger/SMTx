@@ -5,29 +5,29 @@ using SMTx.Core.Maps;
 namespace SMTx.Eve.ClientLogs;
 
 /// <summary>A chat channel that has a log file.</summary>
-/// <param name="LastStarted">When a client last joined it.</param>
+/// <param name="LastStarted">When a client last joined the channel.</param>
 public sealed record LoggedChannel(string Name, DateTimeOffset LastStarted);
 
-/// <summary>What one look at the logs brought.</summary>
+/// <summary>The results of one check of the logs.</summary>
 /// <param name="Problem">Why something could not be read, in the operating system's words. Null if all is well.</param>
-/// <param name="Following">How many files are followed.</param>
+/// <param name="Following">The number of files being followed.</param>
 /// <param name="Active">The characters whose clients wrote something, even if it was not of interest, and when.</param>
 public sealed record LogNews(IReadOnlyList<LogEntry> Entries, string? Problem, int Following, IReadOnlyList<LogActivity> Active);
 
-/// <summary>A client was running at some time, because it wrote to a log then.</summary>
+/// <summary>Shows that a client was running at a certain time, because it wrote to a log then.</summary>
 public sealed record LogActivity(string Listener, CharacterId? Id, DateTimeOffset Time);
 
 /// <summary>
-/// Follows the logs of every EVE client of one player. Not safe for several threads: <see cref="ClientLogService"/> calls it from one loop.
+/// Follows the logs of all of a player's EVE clients. Not thread-safe: <see cref="ClientLogService"/> calls it from a single loop.
 /// </summary>
 public sealed class ClientLogReader : IDisposable
 {
-    /// <summary>EVE restarts every 24 hours, so no session lasts longer. Two hours more for clocks that are off.</summary>
+    /// <summary>EVE restarts every 24 hours, so no session lasts longer. Two extra hours allow for clocks that are wrong.</summary>
     private static readonly TimeSpan LongestSession = TimeSpan.FromHours(26);
 
     private static readonly TimeSpan BetweenListings = TimeSpan.FromSeconds(1);
 
-    /// <summary>Players have tens of thousands of old logs, so the folders are only listed when they changed, and now and then to be sure.</summary>
+    /// <summary>Players have tens of thousands of old logs, so the folders are only listed when they have changed, and occasionally to be sure.</summary>
     private static readonly TimeSpan BetweenUnaskedListings = TimeSpan.FromSeconds(30);
 
     private readonly string _folder;
@@ -43,12 +43,12 @@ public sealed class ClientLogReader : IDisposable
     private bool _existing = true, _listAgain = true;
     private string? _listingProblem;
 
-    /// <param name="folder">EVE's "logs" folder, which holds "Chatlogs" and "Gamelogs".</param>
+    /// <param name="folder">EVE's "logs" folder, which contains "Chatlogs" and "Gamelogs".</param>
     /// <param name="wantsChannel">Which chat channels to read, by name. Local is always read, for the characters' locations.</param>
     public ClientLogReader(string folder, Func<string, bool> wantsChannel, SystemNames names, TimeProvider time) =>
         (_folder, _wantsChannel, _names, _time) = (folder, wantsChannel, names, time);
 
-    /// <summary>Reads other channels from now on. What they already hold counts as old.</summary>
+    /// <summary>Changes which channels are read from now on. Anything already in their logs counts as old.</summary>
     public void Want(Func<string, bool> channel)
     {
         _wantsChannel = channel;
@@ -82,7 +82,7 @@ public sealed class ClientLogReader : IDisposable
         var active = new List<LogActivity>();
         foreach (var (path, file) in _files.ToList())
         {
-            // One file that cannot be read must not stop the others.
+            // One unreadable file must not stop the others from being read.
             try
             {
                 bool old = file.IsOld;
@@ -115,7 +115,7 @@ public sealed class ClientLogReader : IDisposable
         return new LogNews(entries, problem, _files.Count, active);
     }
 
-    /// <summary>The chat channels with logs, the ones used last first. For choosing intel channels.</summary>
+    /// <summary>The chat channels that have logs, most recently used first. For choosing intel channels.</summary>
     public static IReadOnlyList<LoggedChannel> Channels(string folder)
     {
         if (LogFolders.Resolve(folder, "Chatlogs") is not { } chat)
@@ -154,11 +154,11 @@ public sealed class ClientLogReader : IDisposable
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
-            // The listing will say what is wrong.
+            // The listing will report what is wrong.
             return true;
         }
 
-        // Some file systems keep this time so roughly that a file can be added without changing it. So look once more after a change.
+        // Some file systems store this time so imprecisely that a file can be added without changing it. So check once more after a change.
         bool changed = (chat, game) != _changed;
         bool needed = changed || _listAgain || _listingProblem is not null || (now - _listed).Duration() > BetweenUnaskedListings;
         (_changed, _listAgain) = ((chat, game), changed);
@@ -167,7 +167,7 @@ public sealed class ClientLogReader : IDisposable
         DateTime Changed(string folder) => LogFolders.Resolve(_folder, folder) is { } path ? Directory.GetLastWriteTimeUtc(path) : default;
     }
 
-    /// <summary>Takes up the newest file of each channel and character, and lets go of those from earlier sessions.</summary>
+    /// <summary>Starts following the newest file for each channel and character, and stops following those from earlier sessions.</summary>
     private string? FindFiles(DateTimeOffset now)
     {
         var newest = new Dictionary<(string Channel, CharacterId? Character, bool Chat), (string Path, LogFileName Name)>();
@@ -184,7 +184,7 @@ public sealed class ClientLogReader : IDisposable
                 found = true;
                 foreach (string file in Directory.EnumerateFiles(path, "*.txt"))
                 {
-                    // An "old" character ID is missing for all, so their files cannot be told apart by it.
+                    // Old file names have no character ID, so those files cannot be told apart by it.
                     if (LogFileName.Parse(Path.GetFileName(file)) is not { } name || now - name.Started > LongestSession || chat != name.Channel.Length > 0)
                     {
                         continue;
@@ -205,7 +205,7 @@ public sealed class ClientLogReader : IDisposable
 
         if (!found)
         {
-            // Until the folder is there, nothing in it counts as seen.
+            // Until the folder exists, nothing in it counts as seen.
             return Directory.Exists(_folder) ? null : new DirectoryNotFoundException().Message;
         }
 
@@ -280,7 +280,7 @@ public sealed class ClientLogReader : IDisposable
             file.LastWritten = chat.Time;
             if (header.IsLocal)
             {
-                // Of old jumps only the last one matters.
+                // Only the last of the old jumps matters.
                 if (LogLines.Arrival(chat.Sender, chat.Text, _names) is { } place)
                 {
                     arrived = new ArrivedLine(header.Listener, file.Character, When(chat.Time), file.IsOld, place.System, place.Name);
@@ -307,12 +307,12 @@ public sealed class ClientLogReader : IDisposable
 
         public DateTimeOffset Started { get; } = started;
 
-        /// <summary>The time in the last line.</summary>
+        /// <summary>The time of the last line.</summary>
         public DateTimeOffset LastWritten { get; set; } = started;
 
         public LogHeader? Header { get; private set; }
 
-        /// <summary>The file was there before we looked, and this is the first look into it.</summary>
+        /// <summary>The file already existed when the app started looking, and this is the first time it is read.</summary>
         public bool IsOld { get; set; } = old;
 
         /// <summary>Lines that were read before the file had to be opened again.</summary>
@@ -331,13 +331,13 @@ public sealed class ClientLogReader : IDisposable
             }
         }
 
-        /// <summary>After an error. The next look opens the file again and goes on after the last line that was read.</summary>
+        /// <summary>Closes the file after an error. The next check opens it again and continues after the last line that was read.</summary>
         public void Close()
         {
             _tail?.Dispose();
             _tail = null;
 
-            // It can fail again before all of those were skipped.
+            // Reading can fail again before all of those lines were skipped.
             (Skip, LinesRead) = (Skip + LinesRead, 0);
         }
 

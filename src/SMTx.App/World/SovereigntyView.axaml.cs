@@ -11,7 +11,7 @@ public sealed partial class SovereigntyView : EventPanelView
         AboveTimers.SizeChanged += (_, _) => FitTimers();
     }
 
-    /// <summary>The overview has as many timers as there is room for below the rest.</summary>
+    /// <summary>Shows as many timers in the overview as fit below the rest.</summary>
     private void FitTimers()
     {
         if (DataContext is SovereigntyViewModel model && OverviewPage.Bounds is { Width: > 0, Height: > 0 } page)

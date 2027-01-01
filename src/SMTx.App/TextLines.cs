@@ -1,6 +1,6 @@
 namespace SMTx.App;
 
-/// <summary>Lists that the player edits as a text with one entry on each line.</summary>
+/// <summary>Lists that the player edits as text, with one entry per line.</summary>
 internal static class TextLines
 {
     public static string Join(IEnumerable<string>? entries) => string.Join('\n', entries ?? []);

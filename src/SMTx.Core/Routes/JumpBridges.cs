@@ -6,9 +6,9 @@ using SMTx.Core.Maps;
 
 namespace SMTx.Core.Routes;
 
-/// <summary>Two Ansiblex Jump Bridges that lead to each other.</summary>
-/// <param name="AtA">The ID of the structure in <paramref name="A"/>. Null if nobody said.</param>
-/// <param name="IsOff">Routes do not use it.</param>
+/// <summary>A pair of Ansiblex Jump Bridges that lead to each other.</summary>
+/// <param name="AtA">The ID of the structure in <paramref name="A"/>. Null if it was never given.</param>
+/// <param name="IsOff">Routes do not use this jump bridge.</param>
 public sealed record JumpBridge(SystemId A, SystemId B, long? AtA = null, long? AtB = null, bool IsOff = false)
 {
     public bool IsComplete => AtA is not null && AtB is not null;
@@ -16,17 +16,19 @@ public sealed record JumpBridge(SystemId A, SystemId B, long? AtA = null, long? 
     public bool Touches(SystemId system) => A == system || B == system;
 }
 
-/// <summary>One end, as the name of the structure or a line of a list says.</summary>
-/// <param name="Structure">Null if it is not known.</param>
+/// <summary>One end of a jump bridge, as given by a structure's name or a line in a list.</summary>
+/// <param name="Structure">Null if unknown.</param>
 public readonly record struct BridgeEnd(SystemId From, SystemId To, long? Structure);
 
-/// <summary>Reads, writes and changes lists of jump bridges. A system has at most one.</summary>
+/// <summary>Reads, writes and changes lists of jump bridges. A system has at most one jump bridge.</summary>
 public static partial class JumpBridges
 {
-    /// <summary>What the name of every jump bridge has in it: "From » To - Name".</summary>
+    /// <summary>Found in the name of every jump bridge: "From » To - Name".</summary>
     public const string Sign = "»";
 
-    /// <summary>Takes over what is known about one end. A known ID is never replaced by an unknown one, and a bridge that leads elsewhere now replaces the old one.</summary>
+    /// <summary>
+    /// Merges what is known about one end. A known ID is never replaced by an unknown one. If a bridge now leads elsewhere, it replaces the old one.
+    /// </summary>
     public static ImmutableArray<JumpBridge> With(this ImmutableArray<JumpBridge> bridges, BridgeEnd end)
     {
         if (end.From == end.To)
@@ -46,21 +48,21 @@ public static partial class JumpBridges
         return [.. bridges.Where(bridge => !bridge.Touches(end.From) && !bridge.Touches(end.To)), new JumpBridge(end.From, end.To, end.Structure)];
     }
 
-    /// <summary>Every bridge that is to be used, in each direction that the pilot may take.</summary>
-    /// <param name="rights">Null if it does not matter who travels.</param>
+    /// <summary>Every jump bridge that is in use, in each direction that the pilot may take.</summary>
+    /// <param name="rights">Null if it does not matter who is travelling.</param>
     public static IEnumerable<TravelLink> Links(this IEnumerable<JumpBridge> bridges, BridgeRights? rights = null) => bridges.Where(bridge => !bridge.IsOff)
         .SelectMany(bridge => new[] { new TravelLink(bridge.A, bridge.B, LinkKind.Ansiblex, bridge.AtA), new TravelLink(bridge.B, bridge.A, LinkKind.Ansiblex, bridge.AtB) })
         .Where(link => rights is null || rights.From(link.From) != BridgeAccess.Refused);
 
     /// <summary>
-    /// Finds jump bridges in a text: what SMT exports, what this app exports, what other tools list as "ID From --> To", or links copied in the game.
+    /// Finds jump bridges in a text: exports from SMT or this app, lists from other tools in the form "ID From --> To", or links copied in the game.
     /// </summary>
-    /// <param name="unread">How many lines look like a jump bridge but name a system that does not exist.</param>
+    /// <param name="unread">The number of lines that look like a jump bridge but name a system that does not exist.</param>
     public static ImmutableArray<BridgeEnd> Read(string text, SystemNames names, out int unread)
     {
         var ends = ImmutableArray.CreateBuilder<BridgeEnd>();
 
-        // Links stand in the middle of a line, often several in one.
+        // Links appear in the middle of a line, often several in one line.
         string rest = Links().Replace(text, link =>
         {
             Add(link.Groups["name"].Value, link.Groups["id"].Value);
@@ -79,12 +81,12 @@ public static partial class JumpBridges
         ends.RemoveAll(end => end.From == end.To);
         return ends.ToImmutable();
 
-        // One that cannot be read leads from nowhere to nowhere, and is counted.
+        // A jump bridge that cannot be read leads from nowhere to nowhere, and is counted.
         void Add(string name, string id) =>
             ends.Add(OfName(name, names) is var (from, to) ? new BridgeEnd(from, to, long.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out long structure) && structure > 0 ? structure : null) : default);
     }
 
-    /// <summary>The two systems in the name of a structure, such as "1DQ1-A » T5ZI-S - Example". Null if it is not the name of a jump bridge.</summary>
+    /// <summary>The two systems in a structure's name, such as "1DQ1-A » T5ZI-S - Example". Null if it is not the name of a jump bridge.</summary>
     public static (SystemId From, SystemId To)? OfName(string name, SystemNames names)
     {
         string[] parts = Arrows().Split(name, 2);
@@ -93,12 +95,12 @@ public static partial class JumpBridges
             return null;
         }
 
-        // Names of systems can have " - " neither in them nor after them, but the player's own text comes after it.
+        // System names never contain " - ", so anything after it is the player's own text.
         string target = parts[1].Split(" - ", 2)[0].Trim();
         return names.Find(target) is { } to && to != from ? (from, to) : null;
     }
 
-    /// <summary>The list as SMT writes it, so that both apps and the usual web tools can read it.</summary>
+    /// <summary>The list in SMT's format, so that both apps and the usual web tools can read it.</summary>
     public static string Write(IEnumerable<JumpBridge> bridges, MapData map)
     {
         var text = new StringBuilder();
@@ -122,7 +124,7 @@ public static partial class JumpBridges
     [GeneratedRegex("""<url="?showinfo:35841//(?<id>\d+)"?>(?<name>[^<]*)</url>""", RegexOptions.IgnoreCase)]
     private static partial Regex Links();
 
-    // An ID in front has many digits, so that it is not mistaken for the start of a name.
+    // An ID at the start must have many digits, so that the start of a name is not mistaken for one.
     [GeneratedRegex("""^(?:(?<id>0|\d{7,})\s+)?(?<name>\S.*?\s*(?:»|-->|<->|→).*)$""")]
     private static partial Regex Lines();
 

@@ -79,7 +79,7 @@ public sealed class EsiClientTests
         _web.Put("/universe/system_kills", "[]", HttpStatusCode.OK, "X-Esi-Error-Limit-Remain: 29", "X-Esi-Error-Limit-Reset: 40");
         await AskKills();
         _time.Advance(6);
-        await Assert.ThrowsAsync<SourceException>(AskKills); // near the limit of routes without a group
+        await Assert.ThrowsAsync<SourceException>(AskKills); // near the error limit for routes without a group
         Assert.Single(_web.Requests);
 
         _time.Advance(41);
@@ -150,7 +150,7 @@ public sealed class PollTests
         Assert.Equal(2, _asked);
 
         _poll.Want(false);
-        _poll.Want(true); // a panel that is closed and opened asks nothing new
+        _poll.Want(true); // closing and reopening a panel does not send a new request
         _time.Advance(1);
         Assert.Equal(2, _asked);
         _poll.Want(false);
@@ -168,7 +168,7 @@ public sealed class PollTests
         _answers.Enqueue(() => throw new SourceException("Broken."));
 
         _time.Advance(60);
-        Assert.Equal((2, SourceState.Live), (_asked, _poll.Status.State)); // once can happen
+        Assert.Equal((2, SourceState.Live), (_asked, _poll.Status.State)); // a single failure can happen
         _time.Advance(10);
         Assert.Equal((3, SourceState.Unavailable, "Broken.", "one"), (_asked, _poll.Status.State, _poll.Status.Problem, _poll.Value));
         _time.Advance(19);

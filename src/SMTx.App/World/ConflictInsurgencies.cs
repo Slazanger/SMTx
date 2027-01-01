@@ -11,7 +11,7 @@ using SMTx.Map;
 
 namespace SMTx.App.World;
 
-/// <summary>Where pirates try to take systems in the war of the factions.</summary>
+/// <summary>Where pirates are trying to take systems in faction warfare.</summary>
 public sealed partial class ConflictInsurgencies(WorldData world, MapWorkspace maps, Navigation navigation) : ConflictPart(ConflictTab.Insurgencies, WorldParts.Insurgencies, world, maps, navigation)
 {
     private const int LastStage = 5;
@@ -19,7 +19,7 @@ public sealed partial class ConflictInsurgencies(WorldData world, MapWorkspace m
     [ObservableProperty]
     public partial IReadOnlyList<InsurgencyItem> Items { get; private set; } = [];
 
-    /// <summary>Why there are none. Null if there are.</summary>
+    /// <summary>Why there are no insurgencies. Null if there are any.</summary>
     [ObservableProperty]
     public partial string? None { get; private set; }
 

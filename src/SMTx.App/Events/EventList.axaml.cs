@@ -9,20 +9,20 @@ using SMTx.App.Resources;
 
 namespace SMTx.App.Events;
 
-/// <summary>The list of a panel with events: its rows, what clicks and keys on them do, and its place while events come and go.</summary>
+/// <summary>A panel's list of events: its rows, how they respond to clicks and keys, and its scroll position while events come and go.</summary>
 public sealed partial class EventList : UserControl
 {
     private static readonly StyledProperty<double> ButtonWidthProperty = AvaloniaProperty.Register<EventList, double>("ButtonWidth", EventColumns.UsualButton);
 
-    /// <summary>The kind of event is written out. Not needed where the icon and the ship say it.</summary>
+    /// <summary>Whether the kind of event is written out. Not needed where the icon and the ship already show it.</summary>
     public static readonly StyledProperty<bool> HasStateProperty = AvaloniaProperty.Register<EventList, bool>(nameof(HasState), true);
 
-    /// <summary>There is a column for the ticker of the alliance.</summary>
+    /// <summary>Whether there is a column for the alliance's ticker.</summary>
     public static readonly StyledProperty<bool> HasTickerProperty = AvaloniaProperty.Register<EventList, bool>(nameof(HasTicker));
 
     private const double UsualText = 14;
 
-    // The padding of a row in the theme.
+    // A row's padding in the theme.
     private const double RowPadding = 20;
 
     private EventRows? _model;
@@ -39,7 +39,7 @@ public sealed partial class EventList : UserControl
         List.ContainerPrepared += (_, e) => e.Container.Classes.Set("group", (List.ItemsSource as IReadOnlyList<IEventRow>)?[e.Index] is EventGroup);
     }
 
-    /// <summary>As wide as the density says.</summary>
+    /// <summary>The width set by the density.</summary>
     private double ButtonWidth => GetValue(ButtonWidthProperty);
 
     public bool HasState
@@ -66,7 +66,7 @@ public sealed partial class EventList : UserControl
         Follow(DataContext as EventRows);
     }
 
-    // The view model lives longer than its views.
+    // The view model outlives its views.
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
@@ -105,7 +105,7 @@ public sealed partial class EventList : UserControl
         }
     }
 
-    /// <summary>Shows as much as there is room for.</summary>
+    /// <summary>Shows as many columns as there is room for.</summary>
     private void Fit()
     {
         if (List is null || Bounds.Width <= 0)
@@ -123,7 +123,7 @@ public sealed partial class EventList : UserControl
     {
         if (_model is not null && RowAt(e.Source) is { } row)
         {
-            // Again, because the player may have selected something else on the map since.
+            // Select it again, because the player may have selected something else on the map since.
             _model.SelectOnMap();
             if (row is EventGroup group)
             {
@@ -134,7 +134,7 @@ public sealed partial class EventList : UserControl
 
     private void OnDoubleTapped(object? sender, TappedEventArgs e)
     {
-        // A report that names no system has nowhere to go.
+        // A report that does not name a system has nowhere to go.
         if (RowAt(e.Source) is { } row && row.Show.CanExecute(null))
         {
             row.Show.Execute(null);
@@ -160,7 +160,8 @@ public sealed partial class EventList : UserControl
         }
     }
 
-    /// <summary>The menu is about the row under the pointer, or the selected one when it is opened with the keyboard. Its commands are about the system that is selected on the map.</summary>
+    /// <summary>The menu applies to the row under the pointer, or to the selected row when opened with the keyboard. Its commands apply to the system selected on
+    /// the map.</summary>
     private void OnContextRequested(object? sender, ContextRequestedEventArgs e)
     {
         if (_model is null)
@@ -181,7 +182,7 @@ public sealed partial class EventList : UserControl
         LinkItem.IsVisible = LinkItem.Command is not null;
     }
 
-    /// <summary>The row that something in the list belongs to. Null for its buttons, which do what they say.</summary>
+    /// <summary>The row that an element in the list belongs to. Null for the row's buttons, which have their own actions.</summary>
     private static IEventRow? RowAt(object? source) =>
         source is Visual visual && visual.FindAncestorOfType<Button>(includeSelf: true) is null ? visual.FindAncestorOfType<ListBoxItem>(includeSelf: true)?.DataContext as IEventRow : null;
 }

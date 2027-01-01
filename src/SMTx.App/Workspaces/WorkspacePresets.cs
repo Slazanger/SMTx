@@ -7,18 +7,18 @@ using SMTx.Map;
 
 namespace SMTx.App.Workspaces;
 
-/// <summary>How each workspace comes with the app. The one of the player starts as a new installation does.</summary>
+/// <summary>The original contents of each workspace that comes with the app. The player's own starts out like a new installation.</summary>
 public static class WorkspacePresets
 {
     public static SavedWorkspace Of(string id) => id switch
     {
-        // The map itself, and what there is to find.
+        // The map itself, and things to discover.
         WorkspaceIds.Explore => new(
             Beside(new(0.3882, ["details"]), new(0.3882, ["intel", "game-log", "signatures", "connections"]), new(0.2236, ["route", "bookmarks"], Front: "bookmarks")),
             Look(LensKind.Security), new(
                 SystemMarkers.PointsOfInterest | SystemMarkers.JoveObservatories | SystemMarkers.BlueStars | SystemMarkers.IceBelts, OfflineCharacters: false, Homes: true, Clones: true)),
 
-        // Where players die, and who is hostile there.
+        // Where players are dying, and who is hostile there.
         WorkspaceIds.Hunt => new(
             Beside(new(0.45, ["camps", "intel"]), new(0.55, ["kills", "route", "details"])),
             Look(LensKind.Intel, GroundKind.Standings), new(
@@ -29,7 +29,7 @@ public static class WorkspacePresets
             Beside(new(0.5549, ["intel", "game-log", "kills", "camps", "conflicts"]), new(0.2459, ["fleet", "details"]), new(0.1992, ["bookmarks"])),
             Look(LensKind.Intel, GroundKind.Standings), new(Beacons: false, Homes: true, Clones: true)),
 
-        // The regions and their owners are always in view, at the left of the map.
+        // The regions and their owners are always visible, to the left of the map.
         WorkspaceIds.Strategic => new(
             new(new SavedArea(AreaKind.Row, Areas:
             [
@@ -47,7 +47,7 @@ public static class WorkspacePresets
             Beside(new(0.4085, ["route", "intel", "kills", "camps", "signatures"]), new(0.4228, ["jumps", "details", "connections", "conflicts"]), new(0.1687, ["bookmarks"])),
             Look(LensKind.Intel, GroundKind.Storms), new(OfflineCharacters: false, Homes: true, Clones: true)),
 
-        // A map for each of the two warzones. Whoever leaves one finds the same colours on the universe.
+        // One map for each of the two warzones. Leaving a warzone for the universe keeps the same colours.
         WorkspaceIds.FactionWarfare => new(
             MapsBeside([MapWorkspace.PanelId, OtherMap, "regions"], new(0.45, ["conflicts", "details"]), new(0.35, ["kills", "camps", "intel", "route"]), new(0.2, ["bookmarks"])),
             new Dictionary<string, MapLook> { [MapWorkspace.PanelId] = MapWorkspace.WarLook, [OtherMap] = MapWorkspace.WarLook },
@@ -60,13 +60,13 @@ public static class WorkspacePresets
     private const string OtherMap = MapWorkspace.PanelId + "-2";
 
     /// <summary>A group of tabs.</summary>
-    /// <param name="Front">Null for the first one.</param>
+    /// <param name="Front">The tab in front. Null for the first one.</param>
     private readonly record struct Group(double Share, string[] Panels, string? Front = null);
 
-    /// <summary>The map with the regions behind it at the left, and groups of panels above each other at the right.</summary>
+    /// <summary>The map on the left with the regions in a tab behind it, and groups of panels stacked on the right.</summary>
     private static SavedLayout Beside(params Group[] groups) => MapsBeside([MapWorkspace.PanelId, "regions"], groups);
 
-    /// <summary>Maps at the left, the first one in front, and groups of panels above each other at the right.</summary>
+    /// <summary>Maps on the left with the first one in front, and groups of panels stacked on the right.</summary>
     private static SavedLayout MapsBeside(string[] maps, params Group[] groups) => new(new SavedArea(AreaKind.Row, Areas:
     [
         new SavedArea(AreaKind.Tabs, 0.77, Panels: maps, Front: maps[0], IsMain: true),

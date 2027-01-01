@@ -20,13 +20,13 @@ public sealed class WorldTests
         history.Add(Sample(0, (A, 100)));
         Assert.Null(history.Change);
 
-        history.Add(Sample(20, (A, 500))); // the server counted again too soon
+        history.Add(Sample(20, (A, 500))); // the server updated its count too soon
         Assert.Null(history.Change);
 
         history.Add(Sample(65, (A, 80), (B, 7)));
         Assert.Equal([(A, -420), (B, 7)], history.Change!.OrderBy(change => change.Key.Value).Select(change => (change.Key, change.Value)));
 
-        history.Add(Sample(65 + 101, (A, 90))); // the app was off meanwhile
+        history.Add(Sample(65 + 101, (A, 90))); // the app was closed in the meantime
         Assert.Null(history.Change);
         Assert.Single(history.Samples);
     }
@@ -45,7 +45,7 @@ public sealed class WorldTests
     [InlineData(-30, Vulnerability.Soon)]
     [InlineData(0, Vulnerability.Now)]
     [InlineData(179, Vulnerability.Now)]
-    [InlineData(180, Vulnerability.No)] // SMT says "soon" for ever after the end
+    [InlineData(180, Vulnerability.No)] // SMT says "soon" forever after the end
     public void A_hub_is_vulnerable_only_in_its_window(double minutes, Vulnerability expected) =>
         Assert.Equal(expected, new SystemClaim(A, VulnerableFrom: Now, VulnerableUntil: Now.AddHours(3)).VulnerabilityAt(Now.AddMinutes(minutes)));
 

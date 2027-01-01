@@ -10,7 +10,7 @@ using SMTx.Tests.Shared;
 
 namespace SMTx.App.Tests.Travel;
 
-/// <summary>Two characters of two alliances, known from their logs only, in the system of the first one's.</summary>
+/// <summary>Two characters from two alliances, known only from their logs, in a system held by the first one's alliance.</summary>
 public sealed class BridgeRightsTests : IDisposable
 {
     private const string Both = """[{"character_id":90000001,"corporation_id":98000001,"alliance_id":99000001},{"character_id":90000002,"corporation_id":98000002,"alliance_id":99000002}]""";
@@ -53,7 +53,7 @@ public sealed class BridgeRightsTests : IDisposable
         App.Navigation.Select(Delve);
         Assert.Contains(new Fact(Strings.ShipAnsiblex, $"» HED-GP ({FakeLogs.Other} may not use it)"), App.Panel<DetailsViewModel>("details").News.All);
 
-        // The player's own switch is another matter, and nothing of this is saved.
+        // The player's own switch is separate, and none of this is saved.
         Assert.False(Routes.Bridges[0].IsOff);
     }
 
@@ -79,7 +79,7 @@ public sealed class BridgeRightsTests : IDisposable
         Assert.Equal([FakeLogs.Pilot, FakeLogs.Other], changed.Order(StringComparer.Ordinal));
         Assert.Equal((true, 1), (Routes.Find(FakeLogs.Pilot).Jumps > 5, Routes.Find(FakeLogs.Other).Jumps));
 
-        // The same again is no news.
+        // Receiving the same data again does not count as a change.
         App.Time.Advance(700);
         Assert.Equal(2, changed.Count);
     }

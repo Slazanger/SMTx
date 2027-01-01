@@ -11,7 +11,7 @@ public sealed class RouteTextTests
     private static readonly MapData Map = ShippedMap.Load();
     private static readonly SystemId Jita = Id("Jita"), Tama = Id("Tama"), Delve = Id("1DQ1-A"), Next = Id("HED-GP");
 
-    /// <summary>By gate to Tama, through Thera to 1DQ1-A, over a bridge to HED-GP. 1DQ1-A is a stop with a bridge, whose line SMT leaves out.</summary>
+    /// <summary>By gate to Tama, through Thera to 1DQ1-A, then over a bridge to HED-GP. 1DQ1-A is a waypoint with a bridge, and SMT leaves out its line.</summary>
     private static readonly Route Way = new RouteFinder(Map).Plan(Jita, [Tama, Delve, Next], RouteRules.Usual with
     {
         Links =
@@ -39,7 +39,7 @@ public sealed class RouteTextTests
     {
         Assert.Equal([Tama.Value, Delve.Value, Bridge, Next.Value], RouteText.GameWaypoints(Way));
         var all = RouteText.GameWaypoints(Way, everySystem: true);
-        Assert.Equal(Way.Steps.Length - 1, all.Length); // the start and Thera are not in it, the bridge is, and nothing is there twice
+        Assert.Equal(Way.Steps.Length - 1, all.Length); // without the start and Thera, but with the bridge, and nothing appears twice
         Assert.DoesNotContain(Jita.Value, all);
         Assert.DoesNotContain(RouteFinder.Thera.Value, all);
         Assert.Empty(RouteText.GameWaypoints(Route.None));

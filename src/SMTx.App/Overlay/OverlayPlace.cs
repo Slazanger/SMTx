@@ -2,19 +2,19 @@ using Avalonia;
 
 namespace SMTx.App.Overlay;
 
-/// <param name="Area">Without the taskbar, in pixels of the whole desktop.</param>
+/// <param name="Area">The area without the taskbar, in pixels of the whole desktop.</param>
 public readonly record struct OverlayScreen(PixelRect Area, double Scaling, bool IsPrimary);
 
-/// <summary>Finds a place for an overlay on the screens there are now.</summary>
+/// <summary>Finds a position for an overlay on the currently connected screens.</summary>
 public static class OverlayPlace
 {
     private const int Gap = 24, Step = 32;
 
-    // The bar at the top is what the player drags, so enough of it has to be on a screen.
+    // The player drags the overlay by the bar at the top, so enough of the bar has to be on a screen.
     private const int Bar = 28, Handle = 80;
 
-    /// <param name="others">How many overlays are open, so that a new one does not cover them exactly.</param>
-    /// <returns>The position in pixels and the size in device-independent ones. Null without any screen, and then the system decides.</returns>
+    /// <param name="others">How many overlays are already open, so that a new one does not cover them exactly.</param>
+    /// <returns>The position in pixels and the size in device-independent pixels. Null if there are no screens, in which case the system decides.</returns>
     public static (PixelPoint Position, Size Size)? Fit(SavedOverlay saved, IReadOnlyList<OverlayScreen> screens, int others = 0)
     {
         if (screens.Count == 0)
@@ -42,7 +42,7 @@ public static class OverlayPlace
             }
         }
 
-        // Its screen is gone. The nearest one is probably where the player expects it.
+        // The overlay's screen is gone. The player probably expects it on the nearest one.
         var nearest = screens.MinBy(screen => DistanceTo(screen.Area, wanted));
         var (size, all) = Shrink(nearest);
         return (Inside(wanted, all, nearest.Area), size);

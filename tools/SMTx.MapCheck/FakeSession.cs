@@ -2,7 +2,7 @@ using SMTx.Tests.Shared;
 
 namespace SMTx.MapCheck;
 
-/// <summary>Writes logs like two EVE clients in Delve, with invented players in the intel channel.</summary>
+/// <summary>Writes logs as if from two EVE clients in Delve, with invented players in the intel channel.</summary>
 internal static class FakeSession
 {
     private static readonly (string Sender, string Text)[] Reports =
@@ -38,7 +38,7 @@ internal static class FakeSession
             stop.Cancel();
         };
 
-        // Not disposed: that would delete the folder, and SMTx may still show it.
+        // Not disposed, because that would delete the folder while SMTx may still be showing it.
         var logs = new FakeLogs(TimeProvider.System, folder: folder);
         using var local = logs.Join("Local");
         using var second = logs.Join("Local", FakeLogs.Other, FakeLogs.OtherId);

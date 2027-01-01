@@ -11,7 +11,7 @@ public sealed class DeclutterTests
     [Fact]
     public void Boxes_come_apart_on_the_axis_that_frees_them_first()
     {
-        // Side by side, 2 apart: 20 pixels wide needs a scale of 10. Diagonal, height is enough at 5.
+        // Side by side, 2 apart: a width of 20 pixels needs a scale of 10. Diagonally, the height is enough at a scale of 5.
         Assert.Equal(10, Declutter.ApartFrom(new(0, 0), Box, new(2, 0), Box));
         Assert.Equal(5, Declutter.ApartFrom(new(0, 0), Box, new(2, 2), Box));
         Assert.Equal(5, Declutter.ApartFrom(new(2, 2), Box, new(0, 0), Box));
@@ -27,7 +27,7 @@ public sealed class DeclutterTests
         var points = geometry.Layout.Points.ToArray();
         SKRect Body(int i)
         {
-            // Text does not fill the height of its box, so that may reach over the edge of a pill.
+            // Text does not fill the height of its box, so the box may overlap the edge of a pill.
             var pill = geometry.Pills[i].Box;
             pill.Inflate(0, -geometry.NameSlack);
             return geometry.Icons[i].Length == 0 ? pill : pill with { Bottom = geometry.IconBox(geometry.Pills[i].Box, 0, 1).Bottom };
@@ -82,14 +82,14 @@ public sealed class DeclutterTests
         Assert.InRange(geometry.ValuesFrom, DetailLevels.StartOf(DetailLevel.Region, geometry.Layout), DetailLevels.StartOf(DetailLevel.Region, geometry.Layout) * 1.1f);
     }
 
-    // The done test of phase 1: every region SMT shows is readable in the schematic layout. The map uses the font of the system, and
-    // the limits were measured with the one of Windows. Others are wider, which Domain feels most: it
+    // The acceptance test of phase 1: every region that SMT shows is readable in the schematic layout. The map uses the system font, and
+    // the limits were measured with the Windows one. Other systems have wider fonts, which affects Domain most: it
     // leaves out up to 16% on macOS and 13% on Ubuntu. See docs/phase-1-results.md.
     [Theory]
     [InlineData(NameLanguage.English, 0.06, 1.6f)]
     [InlineData(NameLanguage.Japanese, 0.08, 2f)] // longer names
     [InlineData(NameLanguage.Korean, 0.08, 1.6f)]
-    [InlineData(NameLanguage.Chinese, 0.06, 1.6f)] // the others have English names for nearly every system
+    [InlineData(NameLanguage.Chinese, 0.06, 1.6f)] // the other languages use English names for nearly every system
     public void Every_region_is_readable_when_it_fills_the_window(NameLanguage language, double mostLeftOut, float closer)
     {
         var navigator = new MapNavigator(language == NameLanguage.English
@@ -116,7 +116,7 @@ public sealed class DeclutterTests
             Check(Unnamed(scale * closer) == 0, $"{region.Name} still leaves out {Unnamed(scale * closer)} names one zoom step closer");
         }
 
-        // All at once, because the other systems are usually only seen in the build log.
+        // All problems at once, because the other systems are usually only seen in the build log.
         Assert.True(problems.Count == 0, string.Join('\n', problems));
 
         void Check(bool good, string problem)
@@ -137,7 +137,7 @@ internal static class Shared
 
     public static MapGeometrySet Geometries { get; } = new(Scene, Text, new MapOptions());
 
-    /// <summary>For looking at the colour of the ground, which a letter of a region name could cover.</summary>
+    /// <summary>For checking the background colour, which a letter of a region name could cover.</summary>
     public static MapGeometrySet WithoutRegionNames { get; } = new(Scene, Text, new MapOptions(RegionNames: false));
 
     public static MapGeometry Geometry(LayoutKind kind) => Geometries[kind];

@@ -9,24 +9,24 @@ using SMTx.Core.Sources;
 
 namespace SMTx.App.Live;
 
-/// <summary>How one source is doing, in words and with a shape for each state, because colour alone is not enough.</summary>
-/// <param name="Text">Its name, and its state if that is not simply good.</param>
-/// <param name="Label">The same in fewer words, for the bar.</param>
-/// <param name="Hint">Everything there is to say.</param>
-/// <param name="Open">Shows more, for those who cannot hover.</param>
+/// <summary>The state of one data source, in words and with a different shape for each state, because colour alone is not enough.</summary>
+/// <param name="Text">The source's name, with its state unless all is well.</param>
+/// <param name="Label">A shorter version for the bar.</param>
+/// <param name="Hint">The full details.</param>
+/// <param name="Open">Shows more, for players who cannot hover.</param>
 public record SourceItem(string Text, string Label, string Hint, string Icon, StatusTone Tone, IRelayCommand Open)
 {
-    /// <summary>The player should know, because something is out of date or missing.</summary>
+    /// <summary>Whether the player should be told, because something is out of date or missing.</summary>
     public bool IsTrouble => Tone is StatusTone.Attention or StatusTone.Error;
 }
 
-/// <summary>What EVE says about the signed-in characters, with those it no longer says anything about.</summary>
+/// <summary>The state of ESI's data about the signed-in characters, with the characters it no longer reports on.</summary>
 public sealed record CharacterSourceItem(SourceItem About, IReadOnlyList<CharacterItem> Affected, IRelayCommand SignIn) : SourceItem(About)
 {
     public bool HasAffected => Affected.Count > 0;
 }
 
-/// <summary>Always in view, so that a quiet map is never mistaken for a broken one: every source, the server and EVE's clock.</summary>
+/// <summary>Every data source, the server status and EVE's clock. Always in view, so that a quiet map is never mistaken for a broken one.</summary>
 public sealed class SourcesViewModel : ObservableObject, IDisposable
 {
     private readonly LiveData _live;
@@ -40,9 +40,9 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
     private string _time = "";
 
     /// <param name="hasLogs">Whether this device can have EVE's log files.</param>
-    /// <param name="openSetup">Where the player chooses the logs.</param>
-    /// <param name="openCharacters">Where the characters are.</param>
-    /// <param name="openSignIn">Where the player signs in.</param>
+    /// <param name="openSetup">Opens the page where the player chooses the logs.</param>
+    /// <param name="openCharacters">Opens the list of characters.</param>
+    /// <param name="openSignIn">Opens the page where the player signs in.</param>
     public SourcesViewModel(LiveData live, WorldData world, SignInService signIn, CharacterList characters, bool hasLogs, Action openSetup, Action openCharacters, Action openSignIn, Action<string> notify)
     {
         (_live, _world, _signIn, _characters, _hasLogs, _openSetup, _openCharacters, _openSignIn, _notify) = (live, world, signIn, characters, hasLogs, openSetup, openCharacters, openSignIn, notify);
@@ -60,7 +60,7 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
 
     private int Troubles => Items.Count(item => item.IsTrouble);
 
-    /// <summary>All of them in a few words, for where there is no room to name each.</summary>
+    /// <summary>The state of all sources in a few words, for places without room to name each one.</summary>
     public Status Summary => Items.FirstOrDefault(item => item.Tone == StatusTone.Error) is { } error ? new(Strings.Format(Strings.SourcesTrouble, Troubles), error.Icon, error.Tone)
         : Items.FirstOrDefault(item => item.IsTrouble) is { } stale ? new(Strings.Format(Strings.SourcesTrouble, Troubles), stale.Icon, stale.Tone)
         : Items.Any(item => item.Tone == StatusTone.Good) ? new(Strings.SourcesFine, Icons.SourceLive, StatusTone.Good)
@@ -71,7 +71,7 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
 
     private SourceStatus Esi => _world.StatusOf(WorldSource.Esi);
 
-    /// <summary>Null while nothing is known, because there is no internet to ask.</summary>
+    /// <summary>Null while the status is unknown, because there is no internet connection to ask over.</summary>
     public string? Server => Esi.State == SourceState.Off ? null
         : _world.Server is not { } server ? Esi.State == SourceState.Unavailable ? Strings.ServerUnknown : null
         : server.IsVip ? Strings.ServerVip
@@ -87,7 +87,7 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
         _ => Strings.LogsOff,
     };
 
-    /// <summary>What the player calls a source, and the same in fewer words for the bar.</summary>
+    /// <summary>A source's name as shown to the player, and a shorter one for the bar.</summary>
     internal static (string Name, string Label) NameOf(WorldSource source) => source switch
     {
         WorldSource.Esi => (Strings.SourceEsi, Strings.SourceEsiShort),
@@ -118,7 +118,7 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
 
         if (_world.HasInternet && Esi.State == SourceState.Off)
         {
-            // It is asked for as long as the app runs, so the first answer is on its way.
+            // ESI is requested for as long as the app runs, so the first answer is on its way.
             string text = Strings.Format(Strings.SourceSays, Strings.SourceEsi, Strings.SourceStateUpdating);
             items.Add(Make(text, Strings.Format(Strings.SourceSays, Strings.SourceEsiShort, Strings.SourceStateUpdating), Esi, text, null) with { Icon = Icons.Again, Tone = StatusTone.Updating });
         }
@@ -127,7 +127,7 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
         {
             var (name, label) = NameOf(source);
 
-            // The player can turn kills off, and then sees that they are.
+            // The player can turn kills off, in which case the source is shown as off.
             Add(name, label, _world.StatusOf(source), hideOff: source != WorldSource.Kills || !_world.HasInternet);
         }
 

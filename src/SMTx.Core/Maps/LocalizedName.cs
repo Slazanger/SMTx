@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace SMTx.Core.Maps;
 
-/// <summary>The languages of CCP's export, which are those of the EVE client.</summary>
+/// <summary>The languages in CCP's export, which are those of the EVE client.</summary>
 public enum NameLanguage
 {
     English,
@@ -15,7 +15,7 @@ public enum NameLanguage
     Chinese,
 }
 
-/// <summary>A name in the languages other than English. Null where it is the same as in English, as most names are in most languages.</summary>
+/// <summary>A name in the languages other than English. Null where it is the same as the English name, as most names are in most languages.</summary>
 public sealed record Translations(
     [property: JsonPropertyName("de")] string? German = null,
     [property: JsonPropertyName("es")] string? Spanish = null,
@@ -38,7 +38,7 @@ public sealed record Translations(
     };
 }
 
-/// <summary>A name in every language the app is shown in. Falls back to English where there is no translation.</summary>
+/// <summary>A name in every language the app supports. Falls back to English where there is no translation.</summary>
 public readonly record struct LocalizedName(string English, Translations? Others = null)
 {
     /// <summary>Leaves out every translation that is empty or the same as the English name.</summary>

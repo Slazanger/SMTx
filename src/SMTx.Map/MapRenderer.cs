@@ -3,15 +3,15 @@ using SkiaSharp;
 
 namespace SMTx.Map;
 
-/// <summary>How long the last frame took on the processor, in milliseconds.</summary>
-/// <param name="Prepare">Making the atlas and items. Only after a change of layout, theme or text.</param>
-/// <param name="Rebuild">Moving the meshes to a new scale.</param>
+/// <summary>How much processor time the last frame took, in milliseconds.</summary>
+/// <param name="Prepare">Creating the atlas and items. Only after a change of layout, theme or text.</param>
+/// <param name="Rebuild">Adjusting the meshes to a new scale.</param>
 public readonly record struct FrameTimes(double Prepare, double Rebuild, double Draw);
 
-/// <summary>Draws the map with Skia. Belongs to one map view, and is used from the render thread only.</summary>
+/// <summary>Draws the map with Skia. Belongs to one map view, and is only used from the render thread.</summary>
 public sealed class MapRenderer : IDisposable
 {
-    // The ground of the first is under that of the others, and so with the marks.
+    // The first layer's ground is beneath the ground of the others, and the same goes for the marks.
     private readonly MapLayer[] _layers =
     [
         new GroundLayer(), new ConstellationLayer(), new GateLayer(), new DangerLayer(), new ReachLayer(), new BridgeLayer(), new RouteLayer(), new CardLayer(), new ValueLayer(), new IconLayer(), new BookmarkLayer(), new NameLayer(),
@@ -29,7 +29,7 @@ public sealed class MapRenderer : IDisposable
 
     internal IReadOnlyList<MapLayer> Layers => _layers;
 
-    /// <summary>Draws into the whole canvas, whose matrix must be in physical pixels.</summary>
+    /// <summary>Draws onto the whole canvas, whose matrix must be in physical pixels.</summary>
     /// <param name="view">The size of the view in device-independent pixels.</param>
     public void Draw(SKCanvas canvas, GRContext? gpu, MapFrame frame, SKSize view)
     {
@@ -54,7 +54,7 @@ public sealed class MapRenderer : IDisposable
         _last = frame;
         long rebuilt = Stopwatch.GetTimestamp();
 
-        // Whole pixels when standing still, so that names stay sharp wherever the map is dragged to.
+        // Whole pixels when not moving, so that names stay sharp wherever the map is dragged to.
         float x = ((view.Width / 2) - (camera.Centre.X * camera.Scale)) * pixel, y = ((view.Height / 2) - (camera.Centre.Y * camera.Scale)) * pixel;
         if (!frame.IsSeeThrough)
         {
@@ -110,7 +110,7 @@ public sealed class MapRenderer : IDisposable
         _ring.Dispose();
     }
 
-    /// <summary>Where the system under the pointer leads. From the edge of its box, so that nothing is drawn over its value.</summary>
+    /// <summary>The gates of the system under the pointer. The lines start at the edge of its box, so that nothing is drawn over its value.</summary>
     private void DrawGatesOf(SKCanvas canvas, MapFrame frame, int system)
     {
         if (system < 0)
@@ -136,7 +136,7 @@ public sealed class MapRenderer : IDisposable
                 canvas.DrawLine(a.X + (along.X * from), a.Y + (along.Y * from), b.X - (along.X * to), b.Y - (along.Y * to), _ring);
             }
 
-            // How far the line stays inside the box when it leaves in this direction.
+            // How much of the line is inside the box when it leaves in this direction.
             float Inset(int end)
             {
                 var box = frame.Geometry.BodyAt(end, scale);
@@ -158,7 +158,7 @@ public sealed class MapRenderer : IDisposable
         }
     }
 
-    // One or two systems at most, so these are drawn directly.
+    // At most one or two systems, so these are drawn directly.
     private void DrawRing(SKCanvas canvas, MapFrame frame, int system, SKColor colour, float width)
     {
         if (system < 0)
@@ -170,7 +170,7 @@ public sealed class MapRenderer : IDisposable
         var place = frame.Geometry.Layout.Points[system];
         var box = frame.Geometry.BodyAt(system, scale);
 
-        // Its outer edge ends where the name begins.
+        // The ring's outer edge ends where the name begins.
         box.Inflate(MapGeometry.Gap - (width / 2), MapGeometry.Gap - (width / 2));
         var ring = new SKRect(
             ((place.X * scale) + box.Left) * pixel, ((place.Y * scale) + box.Top) * pixel,
@@ -180,7 +180,7 @@ public sealed class MapRenderer : IDisposable
         float corner = (frame.Geometry.CornerAt(system, scale) + MapGeometry.Gap) * pixel;
         canvas.DrawRoundRect(ring, corner, corner, _ring);
 
-        // A picked system always has its name, even where there is no room for it.
+        // A selected system always shows its name, even where there is no room for it.
         var geometry = frame.Geometry;
         if (!geometry.Names[system].IsShownAt(scale) && !geometry.Cards[system].IsShownAt(scale))
         {

@@ -8,7 +8,7 @@ namespace SMTx.App.Maps;
 
 public sealed partial class MapView : UserControl
 {
-    // What the open menu is about.
+    // The actions that the open menu applies to.
     private SystemActions? _asked;
 
     public MapView()
@@ -42,7 +42,7 @@ public sealed partial class MapView : UserControl
         }
     }
 
-    // Its commands are for the selected system, so it must not stay open for another one.
+    // The menu's commands apply to the selected system, so the menu must not stay open when another system is selected.
     private void OnActionsChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(SystemActions.Name))
@@ -51,7 +51,7 @@ public sealed partial class MapView : UserControl
         }
     }
 
-    /// <summary>The menu is about the system under the pointer, or the selected one when it is opened with the keyboard.</summary>
+    /// <summary>Opens the menu for the system under the pointer, or for the selected one if it was opened with the keyboard.</summary>
     private void OnContextRequested(object? sender, ContextRequestedEventArgs e)
     {
         if (DataContext is not MapViewModel model)

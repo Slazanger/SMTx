@@ -1,7 +1,7 @@
 namespace SMTx.Build;
 
 /// <summary>
-/// Puts certificates from GitHub secrets into a keychain of their own for as long as a build runs. A developer's Mac has them in its own keychain and needs none of this.
+/// Puts certificates from GitHub secrets into a separate keychain for the duration of a build. A developer's Mac has them in its own keychain and needs none of this.
 /// </summary>
 internal sealed class MacCertificates : IDisposable
 {
@@ -17,7 +17,7 @@ internal sealed class MacCertificates : IDisposable
 
     private string Keychain => Path.Combine(_folder, "smtx.keychain-db");
 
-    /// <summary>Null if there are none.</summary>
+    /// <summary>Null if there are no certificates.</summary>
     public static MacCertificates? Install(Repository repo, Func<string, string?> read)
     {
         string[] missing = [.. All.Where(name => string.IsNullOrWhiteSpace(read(name)))];
@@ -44,7 +44,7 @@ internal sealed class MacCertificates : IDisposable
         }
     }
 
-    /// <summary>Adds where the certificates are to what the environment says.</summary>
+    /// <summary>Adds the location of the certificates to the environment variables.</summary>
     public Func<string, string?> Over(Func<string, string?> read) => name => name switch
     {
         "SMTX_SIGN_MAC_KEYCHAIN" => Keychain,
@@ -60,7 +60,7 @@ internal sealed class MacCertificates : IDisposable
         }
         catch (BuildException)
         {
-            // It was never made.
+            // The keychain was never created.
         }
 
         Directory.Delete(_folder, recursive: true);
@@ -85,7 +85,7 @@ internal sealed class MacCertificates : IDisposable
         _repo.RunQuietly("security", "import", certificates, "-k", Keychain, "-P", read(Password)!, "-T", "/usr/bin/codesign", "-T", "/usr/bin/productbuild", "-T", "/usr/bin/productsign");
         _repo.RunQuietly("security", "set-key-partition-list", "-S", "apple-tool:,apple:,codesign:", "-s", "-k", password, Keychain);
 
-        // codesign looks only in the keychains of this list.
+        // codesign only looks in the keychains on this list.
         _repo.RunQuietly("security", "list-keychains", "-d", "user", "-s", Keychain, "login.keychain-db");
         _repo.RunQuietly("xcrun", "notarytool", "store-credentials", Profile, "--key", key, "--key-id", read(KeyId)!, "--issuer", read(Issuer)!, "--keychain", Keychain);
     }

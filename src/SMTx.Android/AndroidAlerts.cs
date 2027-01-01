@@ -8,7 +8,7 @@ using Trace = System.Diagnostics.Trace;
 
 namespace SMTx.Android;
 
-/// <summary>Plays sounds as loud as the phone's media.</summary>
+/// <summary>Plays sounds at the phone's media volume.</summary>
 internal sealed class AndroidSoundPlayer : ISoundPlayer
 {
     private MediaPlayer? _player;
@@ -54,7 +54,7 @@ internal sealed class AndroidSoundPlayer : ISoundPlayer
     }
 }
 
-/// <summary>Speaks with the voice that the player chose for the phone. It is only started for the first text.</summary>
+/// <summary>Speaks with the voice that the player chose for the phone. Only started when there is a first text to speak.</summary>
 internal sealed class AndroidSpeaker(Context context) : ISpeaker
 {
     private Voice? _voice;

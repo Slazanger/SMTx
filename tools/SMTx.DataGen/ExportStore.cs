@@ -9,7 +9,7 @@ namespace SMTx.DataGen;
 internal sealed record ExportLock(string Release, int Build, SortedDictionary<string, string> Tables);
 
 /// <summary>
-/// CCP's static data export, downloaded once per release into a cache. CCP keeps only the newest two releases, so an older
+/// CCP's static data export, downloaded once per release into a cache. CCP only keeps the newest two releases, so an older
 /// one can only come from the cache. See https://developers.eveonline.com/docs/services/static-data/.
 /// </summary>
 internal sealed class ExportStore(string lockPath, string cache)

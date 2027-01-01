@@ -21,7 +21,7 @@ using SMTx.Tests.Shared;
 
 namespace SMTx.App.Tests.World;
 
-/// <summary>The names of alliances have the colour of the standing that the active character has towards them.</summary>
+/// <summary>Alliance names are shown in the colour of the active character's standing towards them.</summary>
 public sealed class StandingNameTests
 {
     private static readonly AllianceId Example = new(99000001), Other = new(99000002);
@@ -43,7 +43,7 @@ public sealed class StandingNameTests
     public void Nothing_is_marked_without_a_standing()
     {
         var app = new TestApp(web: _web);
-        Assert.Null(NameMark.Of(app.Situation, Example, "Example Alliance")); // nobody signed in
+        Assert.Null(NameMark.Of(app.Situation, Example, "Example Alliance")); // nobody is signed in
         Think(app, new Contact(Example.Value, 0), new Contact(98000001, -10));
         Assert.Null(NameMark.Of(app.Situation, Example, "Example Alliance"));
         Assert.Null(NameMark.Of(app.Situation, Other, "Other Alliance"));
@@ -67,7 +67,7 @@ public sealed class StandingNameTests
         Assert.NotEqual(BrushOf("StandingTerrible"), ((ISolidColorBrush)runs[0].Foreground!).Color);
         Assert.Equal("Standings: Terrible", AutomationProperties.GetHelpText(block));
 
-        // The text can become another one before the mark does.
+        // The text can change before the mark does.
         block.Text = "Somebody else";
         Assert.Empty(block.Inlines!);
         block.Text = "Example";

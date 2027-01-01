@@ -15,7 +15,7 @@ public enum SystemFeatures
     BlueStar = 8,
 }
 
-/// <summary>How the Triglavian invasion of 2020 ended. Systems lost entirely are in Pochven, which is a region.</summary>
+/// <summary>How the Triglavian invasion of 2020 ended. Systems that were lost entirely are in Pochven, which is a region.</summary>
 public enum InvasionOutcome
 {
     None,
@@ -31,11 +31,11 @@ public enum PointOfInterestKind
     Landmark,
 }
 
-/// <summary>Which export the data was made from.</summary>
+/// <summary>The export that the data was made from.</summary>
 public sealed record MapDataSource(string Release, int Build);
 
 /// <param name="Hidden">In the export, but not open to players. Left off the map.</param>
-/// <param name="Faction">The empire or pirate faction it belongs to. None where players rule.</param>
+/// <param name="Faction">The empire or pirate faction that the region belongs to. Null where players rule.</param>
 public sealed record Region(RegionId Id, LocalizedName Name, bool Hidden = false, LocalizedName? Faction = null);
 
 public sealed record Constellation(ConstellationId Id, LocalizedName Name, RegionId Region);
@@ -54,27 +54,29 @@ public sealed record SolarSystem(
     InvasionOutcome Invasion = InvasionOutcome.None,
     double RadiusAu = 0);
 
-/// <summary>Two systems joined by stargates. Always both ways; <see cref="A"/> has the lower ID.</summary>
+/// <summary>Two systems connected by stargates. Always in both directions; <see cref="A"/> has the lower ID.</summary>
 public readonly record struct Gate(SystemId A, SystemId B);
 
-/// <summary>One of the two ends of a gate, where kills happen.</summary>
+/// <summary>One of the two ends of a gate connection, where kills happen.</summary>
 /// <param name="Position">In metres from the star of its system.</param>
 public readonly record struct Stargate(SystemId System, SystemId Destination, SpacePosition Position);
 
 public sealed record Faction(FactionId Id, LocalizedName Name);
 
-/// <summary>What a station does, which decides its services.</summary>
-/// <param name="Services">Those that players can use, the most telling first.</param>
+/// <summary>A station's operation, which determines its services.</summary>
+/// <param name="Services">Services available to players, most distinctive first.</param>
 public sealed record StationOperation(int Id, LocalizedName Name, ImmutableArray<LocalizedName> Services);
 
-/// <summary>A station that belongs to the game. Its name is put together as EVE does it, because all of them in every language would fill megabytes.</summary>
-/// <param name="Planet">Its number from the star. 0 if the station is at none.</param>
-/// <param name="Moon">Its number from the planet. 0 if the station is at the planet itself.</param>
-/// <param name="SaysOperation">The name ends with what is done there.</param>
-/// <param name="Place">The planet and moon, where they have a name of their own.</param>
+/// <summary>
+/// An NPC station. Its name is put together the way EVE does it, because storing every name in every language would take megabytes.
+/// </summary>
+/// <param name="Planet">The planet's number, counted from the star. 0 if the station is not at a planet.</param>
+/// <param name="Moon">The moon's number, counted from the planet. 0 if the station is at the planet itself.</param>
+/// <param name="SaysOperation">The name ends with the station's operation.</param>
+/// <param name="Place">The planet and moon, if they have names of their own.</param>
 public sealed record NpcStation(int Id, SystemId System, int Planet, int Moon, LocalizedName Owner, StationOperation Operation, bool SaysOperation = true, LocalizedName? Place = null)
 {
-    // As CCP writes it in the names of moons. In German and Russian that is the English word.
+    // As CCP writes it in moon names. German and Russian use the English word.
     private static readonly LocalizedName MoonWord = new("Moon", new(Spanish: "Luna", French: "Lune", Japanese: "衛星", Korean: "위성", Chinese: "卫星"));
 
     public string NameIn(NameLanguage language, LocalizedName system)
@@ -108,15 +110,17 @@ public enum Warzone
     AmarrMinmatar,
 }
 
-/// <summary>Where a system is on the map of a warzone.</summary>
-/// <param name="Area">The corners of its own area, clockwise on the screen. Neighbours share corners. Empty for a system that is only near the warzone.</param>
+/// <summary>A system's place on the map of a warzone.</summary>
+/// <param name="Area">
+/// The corners of the system's own area, clockwise on the screen. Neighbours share corners. Empty for a system that is only near the warzone.
+/// </param>
 public sealed record WarzonePlace(SystemId System, PlanePosition Place, ImmutableArray<PlanePosition> Area)
 {
-    /// <summary>The two militias fight for it.</summary>
+    /// <summary>The two militias fight over this system.</summary>
     public bool IsInside => !Area.IsEmpty;
 }
 
-/// <summary>A warzone as EVE's website draws it, with the systems around it.</summary>
+/// <summary>A warzone as drawn on EVE's website, with the systems around it.</summary>
 public sealed record WarzoneMap(Warzone Zone, ImmutableArray<WarzonePlace> Places);
 
 /// <summary>Everything about New Eden that does not change while the app runs.</summary>
@@ -189,7 +193,7 @@ public sealed class MapData
 
     public SolarSystem this[SystemId id] => _systems[id];
 
-    /// <summary>The systems one gate away, in the order of their names.</summary>
+    /// <summary>The systems one gate away, sorted by name.</summary>
     public IEnumerable<SolarSystem> NeighboursOf(SystemId id) => Gates
         .Where(gate => gate.A == id || gate.B == id)
         .Select(gate => _systems[gate.A == id ? gate.B : gate.A])
@@ -205,10 +209,10 @@ public sealed class MapData
 
     public IEnumerable<Stargate> StargatesIn(SystemId id) => _stargates[id];
 
-    /// <summary>The stations of a system from the star outwards.</summary>
+    /// <summary>A system's stations, from the star outwards.</summary>
     public IEnumerable<NpcStation> StationsIn(SystemId id) => _stations[id].OrderBy(station => station.Planet).ThenBy(station => station.Moon).ThenBy(station => station.Id);
 
-    /// <summary>A station by its number. Null for the structures of players, among others.</summary>
+    /// <summary>A station by its ID. Null for player structures, among others.</summary>
     public NpcStation? FindStation(long id) => _stationsById.GetValueOrDefault(id);
 
     private void CheckReferences()

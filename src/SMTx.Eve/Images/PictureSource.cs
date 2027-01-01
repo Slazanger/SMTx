@@ -7,7 +7,9 @@ using SMTx.Eve.Web;
 
 namespace SMTx.Eve.Images;
 
-/// <summary>Portraits, logos and icons from EVE's image server, one request at a time. Keeps them until the app closes. Safe for several threads; its event comes from any.</summary>
+/// <summary>
+/// Portraits, logos and icons from EVE's image server, requested one at a time and kept until the app closes. Thread-safe; its event can come from any thread.
+/// </summary>
 public sealed class PictureSource(WebSender web, TimeProvider time) : IDisposable
 {
     private const int PortraitSize = 128, LogoSize = 64, IconSize = 64, BetweenNews = 10;
@@ -19,22 +21,22 @@ public sealed class PictureSource(WebSender web, TimeProvider time) : IDisposabl
     private readonly CancellationTokenSource _closing = new();
     private int _waiting, _untold;
 
-    /// <summary>More pictures are there.</summary>
+    /// <summary>More pictures are available.</summary>
     public event Action? Changed;
 
-    /// <summary>An image file, or null while there is none. It is asked for then.</summary>
+    /// <summary>An image file, or null if it is not available yet, in which case it is requested.</summary>
     public byte[]? Find(CharacterId character) => Find($"characters/{character}/portrait?size={PortraitSize}");
 
     public byte[]? FindLogo(AllianceId alliance) => Find($"alliances/{alliance}/logo?size={LogoSize}");
 
-    /// <summary>The server has the logos of factions between those of corporations.</summary>
+    /// <summary>The server keeps faction logos among the corporation logos.</summary>
     public byte[]? FindLogo(FactionId faction) => Find($"corporations/{faction}/logo?size={LogoSize}");
 
     public byte[]? FindIcon(ImplantId implant) => Find($"types/{implant.Value}/icon?size={IconSize}");
 
     public void Dispose() => _closing.Cancel();
 
-    /// <param name="address">What to ask the server for, which also names the picture here.</param>
+    /// <param name="address">The path to request from the server, which also identifies the picture here.</param>
     private byte[]? Find(string address)
     {
         if (_known.TryGetValue(address, out byte[]? picture))
@@ -81,11 +83,11 @@ public sealed class PictureSource(WebSender web, TimeProvider time) : IDisposabl
         }
         catch (SourceException error)
         {
-            // A picture is only an ornament: its place stays empty, and it is tried again later.
+            // Pictures are only decoration: the space stays empty, and the picture is requested again later.
             System.Diagnostics.Trace.TraceWarning(error.Message);
         }
 
-        // With owners on the map there are many. Tell now and then, not for each.
+        // With owners on the map there are many pictures, so raise the event now and then, not for each one.
         if (Interlocked.Decrement(ref _waiting) % BetweenNews == 0 && !cancel.IsCancellationRequested && Interlocked.Exchange(ref _untold, 0) == 1)
         {
             Changed?.Invoke();

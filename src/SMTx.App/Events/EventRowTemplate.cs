@@ -3,7 +3,7 @@ using Avalonia.Controls.Templates;
 
 namespace SMTx.App.Events;
 
-/// <summary>Shows systems in one way and events in another, and uses what it made again for the next row of the same sort.</summary>
+/// <summary>Uses one template for systems and another for events, and reuses the controls for the next row of the same kind.</summary>
 public sealed class EventRowTemplate : IRecyclingDataTemplate
 {
     private const string GroupClass = "group";

@@ -5,15 +5,15 @@ using SMTx.App.Panels;
 
 namespace SMTx.App.Docking;
 
-/// <summary>Turns a saved layout into docks and back.</summary>
+/// <summary>Converts a saved layout to docks and back.</summary>
 internal sealed class DockTree(Factory factory, PanelSet panels)
 {
     private readonly List<IDockWindow> _windows = [];
 
-    /// <summary>Makes everything in the main window. Follow it with <see cref="AddWindows"/>.</summary>
+    /// <summary>Creates everything in the main window. Call <see cref="AddWindows"/> afterwards.</summary>
     public IRootDock Build(SavedLayout layout)
     {
-        // A panel can only be in one place, whatever the file says.
+        // A panel can only be in one place, regardless of what the file says.
         var used = new HashSet<string>();
         var main = Area(layout.Main, used, isMain: true) ?? Tabs([], null, 1, isMain: true);
         if (!Contains(main, dock => dock is IDocumentDock))
@@ -52,7 +52,7 @@ internal sealed class DockTree(Factory factory, PanelSet panels)
         return root;
     }
 
-    /// <summary>Opens the other windows. Only once the main one is ready: they belong to it, and it wants to know when they open.</summary>
+    /// <summary>Opens the other windows. Only call this once the main window is ready: they belong to it, and it needs to know when they open.</summary>
     public void AddWindows(IRootDock root)
     {
         foreach (var window in _windows)
@@ -68,7 +68,7 @@ internal sealed class DockTree(Factory factory, PanelSet panels)
         var folded = new List<SavedFold>();
         foreach (var place in Roots(root))
         {
-            // Folded in another window, it comes back in the main one.
+            // A panel folded away in another window comes back in the main one.
             AddFolds(place.LeftPinnedDockables, WindowEdge.Left);
             AddFolds(place.RightPinnedDockables, WindowEdge.Right);
             AddFolds(place.TopPinnedDockables, WindowEdge.Top);
@@ -91,16 +91,16 @@ internal sealed class DockTree(Factory factory, PanelSet panels)
             folded.AddRange((dockables ?? []).OfType<IPanelDockable>().Select(dockable => new SavedFold(dockable.Panel.Id, edge)));
     }
 
-    /// <summary>Every panel that is open, wherever it is.</summary>
+    /// <summary>Every open panel, wherever it is.</summary>
     public static IEnumerable<IPanelDockable> Panels(IRootDock root) => Roots(root).SelectMany(place => (IEnumerable<IDockable>)
         [
             place, .. place.LeftPinnedDockables ?? [], .. place.RightPinnedDockables ?? [], .. place.TopPinnedDockables ?? [], .. place.BottomPinnedDockables ?? [],
         ]).SelectMany(All).OfType<IPanelDockable>();
 
-    /// <summary>The main window and the others.</summary>
+    /// <summary>The main window and all others.</summary>
     private static IEnumerable<IRootDock> Roots(IRootDock root) => [root, .. (root.Windows ?? []).Select(window => window.Layout).OfType<IRootDock>()];
 
-    /// <summary>Opens a panel where panels of its kind go.</summary>
+    /// <summary>Opens a panel in the usual place for its kind.</summary>
     public IPanelDockable? Open(IRootDock root, string id)
     {
         if (Make([id], []) is not [IPanelDockable dockable])
@@ -117,7 +117,7 @@ internal sealed class DockTree(Factory factory, PanelSet panels)
             return dockable;
         }
 
-        // Nowhere to put it, so make a place at the right.
+        // There is nowhere to put it, so create a place on the right.
         var place = Tabs([dockable], dockable, dockable.Panel.Info.IsMain ? 0.7 : 0.23, dockable.Panel.Info.IsMain);
         if (root.VisibleDockables is [IDock main, ..])
         {
@@ -201,7 +201,7 @@ internal sealed class DockTree(Factory factory, PanelSet panels)
 
         dock.ActiveDockable = inside[0];
 
-        // Tools fold to the edge that they are nearest to.
+        // Tools fold away to the nearest edge.
         int middle = inside.ToList().FindIndex(child => Contains(child, inner => inner is IDocumentDock));
         for (int i = 0; middle >= 0 && i < inside.Count; i++)
         {
@@ -237,7 +237,7 @@ internal sealed class DockTree(Factory factory, PanelSet panels)
             var documents = factory.CreateDocumentDock();
             documents.CanCreateDocument = false;
 
-            // The place for maps stays when the last one is closed.
+            // The area for maps stays when the last one is closed.
             documents.IsCollapsable = false;
             dock = documents;
         }
@@ -278,7 +278,7 @@ internal sealed class DockTree(Factory factory, PanelSet panels)
         var made = new List<IDockable>();
         foreach (string id in ids)
         {
-            // Skips panels of another version or device.
+            // Skips panels from another version or device.
             if (used.Add(id) && panels.Find(id) is { } panel)
             {
                 made.Add(panel.Info.IsMain ? new PanelDocument(panel) : new PanelTool(panel));

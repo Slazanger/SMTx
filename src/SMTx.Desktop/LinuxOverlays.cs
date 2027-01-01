@@ -5,8 +5,8 @@ using SMTx.App;
 namespace SMTx.Desktop;
 
 /// <summary>
-/// Windows above the game on Linux, by way of X11, which Avalonia uses under Wayland too. Wayland itself has neither a way to stay on top nor keys for programs that are
-/// not in front, so there the app says so.
+/// Windows above the game on Linux, through X11, which Avalonia uses under Wayland too. Wayland itself has no way for a window to stay on top, and no
+/// hotkeys for programs that are not in front, so the app says so there.
 /// </summary>
 [SupportedOSPlatform("linux")]
 internal sealed unsafe partial class LinuxOverlays : IOverlayPlatform
@@ -21,8 +21,8 @@ internal sealed unsafe partial class LinuxOverlays : IOverlayPlatform
 
     private readonly string _key;
 
-    /// <param name="isWayland">The desktop is a Wayland one.</param>
-    /// <param name="key">The name of the key that belongs to Ctrl, Alt and Shift.</param>
+    /// <param name="isWayland">The desktop uses Wayland.</param>
+    /// <param name="key">The name of the key to press with Ctrl, Alt and Shift.</param>
     public LinuxOverlays(bool isWayland, string key = "t")
     {
         _key = key;
@@ -48,7 +48,7 @@ internal sealed unsafe partial class LinuxOverlays : IOverlayPlatform
             int count = -1;
             return HasNoError(display, () =>
             {
-                // An empty input area: the window is drawn but takes no clicks. None puts the usual area back.
+                // An empty input area: the window is drawn but takes no clicks. Passing no area restores the usual one.
                 nint region = through ? XFixesCreateRegion(display, 0, 0) : 0;
                 XFixesSetWindowShapeRegion(display, window, InputShape, 0, 0, region);
                 if (region != 0)
@@ -104,7 +104,7 @@ internal sealed unsafe partial class LinuxOverlays : IOverlayPlatform
         }
     }
 
-    // Xlib ends the program on an error unless somebody handles it, and "these keys are taken" is an error.
+    // Xlib ends the program on any error that is not handled, and "these keys are taken" is an error.
     [UnmanagedCallersOnly]
     private static int CountError(nint display, nint error)
     {
@@ -112,7 +112,7 @@ internal sealed unsafe partial class LinuxOverlays : IOverlayPlatform
         return 0;
     }
 
-    /// <summary>Has a connection and a thread of its own, which sleeps until a key is pressed.</summary>
+    /// <summary>Has its own connection and thread, which sleeps until a key is pressed.</summary>
     private sealed class Hotkey : IDisposable
     {
         private readonly Thread _thread;
@@ -143,7 +143,7 @@ internal sealed unsafe partial class LinuxOverlays : IOverlayPlatform
 
                 if (display != 0)
                 {
-                    XCloseDisplay(display); // lets go of the keys
+                    XCloseDisplay(display); // releases the keys
                 }
 
                 _ = CloseFile(_pipe[0]);
@@ -174,7 +174,7 @@ internal sealed unsafe partial class LinuxOverlays : IOverlayPlatform
             XkbSetDetectableAutoRepeat(display, 1, 0);
             return HasNoError(display, () =>
             {
-                // Caps Lock and Num Lock count as held keys.
+                // Caps Lock and Num Lock count as modifier keys being held.
                 foreach (uint locks in (ReadOnlySpan<uint>)[0, CapsLock, NumLock, CapsLock | NumLock])
                 {
                     _ = XGrabKey(display, code, Control | Alt | Shift | locks, XDefaultRootWindow(display), 0, Asynchronous, Asynchronous);
@@ -198,7 +198,7 @@ internal sealed unsafe partial class LinuxOverlays : IOverlayPlatform
                         pressed();
                     }
 
-                    // Held keys are pressed again and again, but let go of only once.
+                    // Holding a key sends repeated presses, but only one release.
                     isDown = kind == KeyPress || (kind != KeyRelease && isDown);
                 }
 

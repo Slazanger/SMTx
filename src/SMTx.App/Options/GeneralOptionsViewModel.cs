@@ -5,10 +5,10 @@ using SMTx.App.Updates;
 
 namespace SMTx.App.Options;
 
-/// <param name="Code">What is saved. Null follows the operating system.</param>
+/// <param name="Code">The saved value. Null to follow the operating system.</param>
 public sealed record LanguageChoice(string? Code, string Name);
 
-/// <summary>Language, the window and new versions. Each choice works at once and is saved by itself.</summary>
+/// <summary>Language, window behaviour and updates. Each choice takes effect immediately and is saved automatically.</summary>
 public sealed class GeneralOptionsViewModel : PanelViewModel
 {
     public const string PanelId = "general";
@@ -22,7 +22,7 @@ public sealed class GeneralOptionsViewModel : PanelViewModel
         HasWindow = !platform.IsCompanion;
         HasTray = platform.Tray is not null;
         MayNotStayOnTop = platform.Overlays?.Support.StaysOnTop == false;
-        Languages = [new(null, Strings.LanguageSystem), .. AppLanguage.All.Select(language => new LanguageChoice(language.Code, platform.MapFonts is null || Equals(language.Culture, Strings.Culture) ? language.Name : language.LatinName ?? language.Name))]; // with fonts of our own, only those of the language in use are there
+        Languages = [new(null, Strings.LanguageSystem), .. AppLanguage.All.Select(language => new LanguageChoice(language.Code, platform.MapFonts is null || Equals(language.Culture, Strings.Culture) ? language.Name : language.LatinName ?? language.Name))]; // when the app brings its own fonts, only those for the current language are loaded
     }
 
     public static PanelInfo Info(SettingsService settings, Platform platform, UpdateViewModel update) => new(
@@ -38,7 +38,7 @@ public sealed class GeneralOptionsViewModel : PanelViewModel
         set => Change(value, s => s with { Language = value.Code });
     }
 
-    /// <summary>The app has a window that the player can place, and brings its own new versions. Elsewhere the system does both.</summary>
+    /// <summary>Whether the app has a window that the player can place, and installs its own updates. Elsewhere the system does both.</summary>
     public bool HasWindow { get; }
 
     public bool HasTray { get; }
@@ -65,7 +65,7 @@ public sealed class GeneralOptionsViewModel : PanelViewModel
 
     private DesktopSettings Desktop => _settings.Current.Desktop;
 
-    // A list box sets null while its items change. That is not a choice.
+    // A list box sets null while its items change. That is not a choice by the player.
     private void Change(object? value, Func<AppSettings, AppSettings> change)
     {
         if (value is not null)

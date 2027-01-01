@@ -6,7 +6,7 @@ using SMTx.Map;
 
 namespace SMTx.MapCheck;
 
-/// <summary>Draws regions without a window, for looking at many of them quickly. Also counts names that do not fit.</summary>
+/// <summary>Draws regions without a window, for looking at many of them quickly. Also counts the names that do not fit.</summary>
 internal static class Pictures
 {
     private static readonly SKSize View = new(1280, 800);
@@ -45,7 +45,7 @@ internal static class Pictures
                 navigator.Travel = live ? LiveSample.Travel(data, data.Systems.First(system => system.Region == region.Id).Id, 12) : TravelMarks.None;
                 if (ground)
                 {
-                    // Once with and once without colours below it.
+                    // Once with background colours below it and once without.
                     navigator.Live = LiveMarks.None with { Danger = LiveSample.Around(data, data.Systems.First(system => system.Region == region.Id).Id, 0).Danger };
                     var lens = navigator.Lens;
                     navigator.Lens = LensView.Security;
@@ -76,7 +76,7 @@ internal static class Pictures
         return 0;
     }
 
-    /// <summary>Regions on their own, with the systems beyond their gates beside them.</summary>
+    /// <summary>Maps of single regions, with the systems beyond their gates beside them.</summary>
     public static int DrawRegions(string[] names)
     {
         MapData data;

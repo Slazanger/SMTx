@@ -4,9 +4,9 @@ using System.Text.Json.Serialization.Metadata;
 
 namespace SMTx.App.Settings;
 
-/// <summary>A file next to the settings with something that the player would miss. A broken one is kept under another name, because the next change would write over it.
-/// One that another program holds for longer than a moment is left alone until the next start.</summary>
-/// <param name="folder">Null keeps nothing.</param>
+/// <summary>A file next to the settings, holding something the player would miss. A corrupt file is kept under another name, because the next change would overwrite it.
+/// A file that another program holds for longer than a moment is left alone until the next start.</summary>
+/// <param name="folder">Null saves nothing.</param>
 internal sealed class SavedFile<T>(string? folder, string name, JsonTypeInfo<T> type)
     where T : class
 {
@@ -15,13 +15,13 @@ internal sealed class SavedFile<T>(string? folder, string name, JsonTypeInfo<T> 
 
     private readonly string? _path = folder is null ? null : Path.Combine(folder, name);
 
-    /// <summary>Something is in the file that could not be read, so it must not be written over.</summary>
+    /// <summary>The file has contents that could not be read, so it must not be overwritten.</summary>
     private bool _isUnread;
 
     /// <summary>What went wrong the last time. Null if all is well.</summary>
     public string? Problem { get; private set; }
 
-    /// <summary>Null if there is none, or none that can be read.</summary>
+    /// <summary>Null if there is no file, or if it cannot be read.</summary>
     public T? Load()
     {
         if (_path is null || !File.Exists(_path))
@@ -38,7 +38,7 @@ internal sealed class SavedFile<T>(string? folder, string name, JsonTypeInfo<T> 
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {
-                // Such as a virus scanner, which soon lets go.
+                // For example a virus scanner, which will soon release the file.
                 if (attempt < Attempts)
                 {
                     Thread.Sleep(BetweenAttempts);

@@ -4,7 +4,7 @@ using Avalonia.Controls;
 
 namespace SMTx.App.Events;
 
-/// <summary>Keeps the rows that the player reads where they are on the screen while others come and go.</summary>
+/// <summary>Keeps the rows that the player is reading in the same place on the screen while others come and go.</summary>
 internal sealed class ListPlace
 {
     private readonly ListBox _list;
@@ -12,8 +12,8 @@ internal sealed class ListPlace
     private readonly Func<bool> _keepsTop;
     private List<(object Key, double Y)>? _place;
 
-    /// <param name="keyOf">What stays the same when a row is replaced.</param>
-    /// <param name="keepsTop">Whether the rows also stay when the list is at its top. If not, what is new shows there.</param>
+    /// <param name="keyOf">A key that stays the same when a row is replaced.</param>
+    /// <param name="keepsTop">Whether the rows also stay in place when the list is at its top. If not, new rows appear there.</param>
     public ListPlace(ListBox list, Func<object, object> keyOf, Func<bool>? keepsTop = null)
     {
         (_list, _keyOf, _keepsTop) = (list, keyOf, keepsTop ?? (() => false));
@@ -21,10 +21,10 @@ internal sealed class ListPlace
         list.LayoutUpdated += (_, _) => Keep();
     }
 
-    /// <summary>A row that goes elsewhere does not take the player with it.</summary>
+    /// <summary>Stops a row that moves elsewhere from taking the player with it.</summary>
     public void LetGo(object row) => _place?.RemoveAll(kept => kept.Key.Equals(_keyOf(row)));
 
-    /// <summary>Where the rows are, before the list is laid out with its changes.</summary>
+    /// <summary>Records the positions of the rows before the list is laid out with its changes.</summary>
     private void Remember(NotifyCollectionChangedAction change)
     {
         if (change == NotifyCollectionChangedAction.Reset)
@@ -38,7 +38,7 @@ internal sealed class ListPlace
         }
     }
 
-    /// <summary>Puts the first of those rows that is still there back where it was. This is before anything is drawn.</summary>
+    /// <summary>Moves the first of those rows that still exists back to where it was. This happens before anything is drawn.</summary>
     private void Keep()
     {
         if (_place is not { } place || _list.Scroll is not { } scroll)

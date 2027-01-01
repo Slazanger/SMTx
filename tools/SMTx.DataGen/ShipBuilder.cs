@@ -3,7 +3,7 @@ using SMTx.Core.Ships;
 
 namespace SMTx.DataGen;
 
-/// <summary>Picks the ships, and what else can be lost in a kill, out of CCP's list of everything.</summary>
+/// <summary>Picks the ships, and everything else that can be lost in a kill, out of CCP's list of all types.</summary>
 internal static class ShipBuilder
 {
     private const int ShipCategory = 6, SmartbombGroup = 72;
@@ -11,7 +11,7 @@ internal static class ShipBuilder
     // Deployables, starbases, sovereignty structures, orbitals, Upwell structures and fighters.
     private static readonly HashSet<int> OtherCategories = [22, 23, 40, 46, 65, 87];
 
-    // Customs offices and the structures of pirates. CCP does not call them published, but they are in space and can be destroyed.
+    // Customs offices and pirate structures. CCP does not mark them as published, but they are in space and can be destroyed.
     private static readonly HashSet<int> UnpublishedGroups = [1025, 1876, 1924, 4644];
 
     public static ShipData Build(Export export, AuthoredData authored)
@@ -59,7 +59,7 @@ internal static class ShipBuilder
         }
     }
 
-    // New ships can lack translations. The English name then stands in.
+    // New ships may not be translated yet. The English name is used instead.
     internal static LocalizedName Name(ExportTypeName name) =>
         LocalizedName.Create(name.En, new(name.De, name.Es, name.Fr, name.Ja, name.Ko, name.Ru, name.Zh));
 }

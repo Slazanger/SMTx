@@ -1,6 +1,6 @@
 namespace SMTx.App.Panels;
 
-/// <summary>Icons of panels and commands, as SVG path data in a box of 24 by 24.</summary>
+/// <summary>Icons for panels and commands, as SVG path data in a 24 by 24 box.</summary>
 public static class Icons
 {
     public const string Map = "M5 3 A2.5 2.5 0 1 1 5 8 A2.5 2.5 0 1 1 5 3 Z M18 5 A2.5 2.5 0 1 1 18 10 A2.5 2.5 0 1 1 18 5 Z M10 15 A2.5 2.5 0 1 1 10 20 A2.5 2.5 0 1 1 10 15 Z M7 5 L16 6.6 V8 L7 6.4 Z M6 7.5 L10.4 15.4 L9 16 L4.8 8.2 Z M17.6 9 L11.4 16.8 L10.4 16 L16.4 8.2 Z";
@@ -36,7 +36,7 @@ public static class Icons
     public const string System = "M12 6 A6 6 0 1 1 11.99 6 Z";
     public const string Constellation = "M12 2 L21 7 V17 L12 22 L3 17 V7 Z M12 4.4 L5 8.2 V15.8 L12 19.6 L19 15.8 V8.2 Z";
 
-    // Kinds of events. A hostile is the sign of alerts.
+    // Kinds of events. Hostiles use the alerts icon.
     public const string Activity = "M1 11 H7 L10 3 L14.2 16 L16.5 11 H23 V13.4 H18 L14 22 L9.8 9.5 L8.6 13.4 H1 Z";
     public const string Message = "M3 3 H21 V16 H12 L7 21 V16 H3 Z M7 6.5 V8.3 H17 V6.5 Z M7 10.5 V12.3 H14 V10.5 Z";
     public const string Clear = "M2 12.5 L4.8 9.7 L9.5 14.4 L19.2 4.7 L22 7.5 L9.5 20 Z";
@@ -44,7 +44,7 @@ public static class Icons
     /// <summary>A price tag.</summary>
     public const string Market = "M2 3 H11.5 L22 13.5 L13.5 22 L2 10.5 Z M6.5 5.5 A2 2 0 1 0 6.51 5.5 Z";
 
-    // What the toolbar and the rows of a list of events do.
+    // Actions in the toolbar and the rows of an event list.
     public const string ModeCompact = "M2 4 H22 V6 H2 Z M2 9 H22 V11 H2 Z M2 14 H22 V16 H2 Z M2 19 H22 V21 H2 Z";
     public const string ModeFeed = "M2 3 H22 V11 H2 Z M4 5 V9 H20 V5 Z M2 13 H22 V21 H2 Z M4 15 V19 H20 V15 Z";
     public const string ModeGrouped = "M2 3 H22 V6 H2 Z M7 8 H22 V10 H7 Z M2 13 H22 V16 H2 Z M7 18 H22 V20 H7 Z";
@@ -61,7 +61,7 @@ public static class Icons
 
     public const string Universe = "M12 2 A10 10 0 1 1 11.99 2 Z M12 4 A8 8 0 1 0 12.01 4 Z M12 7 A5 5 0 1 1 11.99 7 Z M12 9 A3 3 0 1 0 12.01 9 Z";
 
-    // What the system panel does.
+    // Actions in the system panel.
     public const string BookmarkNone = "M5 2 H19 V22 L12 16.5 L5 22 Z M7 4 V18 L12 14 L17 18 V4 Z";
     public const string More = "M5 9.8 A2.2 2.2 0 1 1 4.99 9.8 Z M12 9.8 A2.2 2.2 0 1 1 11.99 9.8 Z M19 9.8 A2.2 2.2 0 1 1 18.99 9.8 Z";
     public const string Destination = "M12 2 C7.5 2 4.5 5.2 4.5 9.3 C4.5 14.5 12 22 12 22 C12 22 19.5 14.5 19.5 9.3 C19.5 5.2 16.5 2 12 2 Z M12 6.3 A3 3 0 1 0 12.01 6.3 Z";
@@ -71,19 +71,19 @@ public static class Icons
     public const string Copy = "M3 2 H15 V6 H13 V4 H5 V15 H7 V17 H3 Z M9 8 H21 V22 H9 Z M11 10 V20 H19 V10 Z";
     public const string Cross = SourceUnavailable;
 
-    // What the planner for jump drives shows and does.
+    // Items and actions in the jump planner.
     public const string Bin = "M9 2 H15 V4 H21 V6.5 H3 V4 H9 Z M5 8.5 H19 L18 22 H6 Z M9 11 V19 H11 V11 Z M13 11 V19 H15 V11 Z";
     public const string Clock = "M12 2 A10 10 0 1 1 11.99 2 Z M12 4 A8 8 0 1 0 12.01 4 Z M11 6.5 H13 V11.4 L16.5 14.6 L15.1 16.1 L11 12.3 Z";
     public const string Tired = "M13 2 A10.2 10.2 0 1 0 22 15.6 A8.4 8.4 0 0 1 13 2 Z";
     public const string Swap = "M7 2 L12.5 8 H8.5 V20 H5.5 V8 H1.5 Z M17 22 L11.5 16 H15.5 V4 H18.5 V16 H22.5 Z";
     public const string Again = "M12 0.5 L18.5 5.2 L12 10 V6.8 A5.7 5.7 0 1 0 17.7 12.5 H20.5 A8.5 8.5 0 1 1 12 4 Z";
 
-    // Kinds of conflicts. Insurgents have a torn flag, a storm its spiral arms.
+    // Kinds of conflicts. Insurgents have a torn flag, and a storm has its spiral arms.
     public const string Incursion = "M12 1 L15 9 L23 12 L15 15 L12 23 L9 15 L1 12 L9 9 Z M12 9 A3 3 0 1 0 12.01 9 Z";
     public const string Insurgency = "M4 2 H6 V3 H21 L18 6.5 L21 10 L17 12 L20 15 H6 V22 H4 Z";
     public const string Storm = "M12 9 A3 3 0 1 1 11.99 9 Z M12 2 C18 2 22 6.5 22 12 H19.5 C19.5 8 16.5 5 12 5 C9.5 5 7.5 6 6 7.5 L4.2 5.7 C6 3.5 8.8 2 12 2 Z M12 22 C6 22 2 17.5 2 12 H4.5 C4.5 16 7.5 19 12 19 C14.5 19 16.5 18 18 16.5 L19.8 18.3 C18 20.5 15.2 22 12 22 Z";
 
-    // What the overview of the regions does.
+    // Actions in the overview of regions.
     public const string Links = "M5 8.5 A3.5 3.5 0 1 1 4.99 8.5 Z M19 1.5 A3.5 3.5 0 1 1 18.99 1.5 Z M19 15.5 A3.5 3.5 0 1 1 18.99 15.5 Z M7.6 10 L15.4 5.4 L16.4 7.1 L8.6 11.7 Z M8.6 12.3 L16.4 16.9 L15.4 18.6 L7.6 14 Z";
     public const string Focus = "M2 2 H9 V4.4 H4.4 V9 H2 Z M15 2 H22 V9 H19.6 V4.4 H15 Z M2 15 H4.4 V19.6 H9 V22 H2 Z M19.6 15 H22 V22 H15 V19.6 H19.6 Z M12 8 A4 4 0 1 1 11.99 8 Z";
     public const string Layers = "M12 2 L22 7.5 L12 13 L2 7.5 Z M4.4 11.2 L12 15.4 L19.6 11.2 L22 12.5 L12 18 L2 12.5 Z M4.4 16.2 L12 20.4 L19.6 16.2 L22 17.5 L12 23 L2 17.5 Z";
@@ -92,7 +92,7 @@ public static class Icons
     public const string Fit = "M2 3 H22 V21 H2 Z M4.2 5.2 V18.8 H19.8 V5.2 Z M6 7 H11 L6 12 Z M18 17 H13 L18 12 Z";
     public const string Search = "M10 2 A8 8 0 1 1 9.99 2 Z M10 4.4 A5.6 5.6 0 1 0 10.01 4.4 Z M15.2 17 L17 15.2 L22.2 20.4 L20.4 22.2 Z";
 
-    // The sign-in and the client of a character. What is not there is crossed out or empty.
+    // A character's sign-in and EVE client. Crossed out or empty when absent.
     public const string Key = "M7 7 A5 5 0 1 1 6.99 7 Z M7 10 A2 2 0 1 0 7.01 10 Z M12 10.8 H23 V16 H20.6 V13.2 H18.4 V15 H16 V13.2 H12 Z";
     public const string KeyOff = "M7 7 A5 5 0 1 1 6.99 7 Z M7 10 A2 2 0 1 0 7.01 10 Z M12 10.8 H23 V16 H20.6 V13.2 H18.4 V15 H16 V13.2 H12 Z M4.4 1.6 L21.4 20.8 L19.6 22.4 L2.6 3.2 Z";
     public const string ClientRunning = "M2 3 H22 V17 H2 Z M4 5 V15 H20 V5 Z M8 19 H16 V21 H8 Z M10 6.5 L15.5 10 L10 13.5 Z";

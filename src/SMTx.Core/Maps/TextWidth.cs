@@ -2,17 +2,17 @@ using System.Text;
 
 namespace SMTx.Core.Maps;
 
-/// <summary>Makes wide Latin letters and narrow Japanese ones what they are elsewhere, because keyboards in East Asia type both.</summary>
+/// <summary>Converts wide Latin letters and narrow Japanese ones to their usual forms, because East Asian keyboards can type both.</summary>
 internal static class TextWidth
 {
-    // In the order of Unicode, from U+FF61 on.
+    // In Unicode order, starting at U+FF61.
     private const string Katakana = "。「」、・ヲァィゥェォャュョッーアイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン";
 
     private static readonly bool HasSystem = Try();
 
     public static string Fold(string text) => HasSystem ? text.Normalize(NormalizationForm.FormKC) : FoldByHand(text);
 
-    /// <summary>What the names of systems need of it, for browsers: .NET leaves the full rules out there.</summary>
+    /// <summary>The part of the folding that system names need, for browsers: .NET leaves out the full rules there.</summary>
     internal static string FoldByHand(string text)
     {
         if (Ascii.IsValid(text))
@@ -29,7 +29,7 @@ internal static class TextWidth
                     >= '\uFF01' and <= '\uFF5E' and var wide => (char)(wide - '\uFF01' + '!'),
                     '\u3000' or '\u00A0' => ' ',
                     >= '\uFF61' and <= '\uFF9D' and var narrow => Katakana[narrow - '\uFF61'],
-                    '\uFF9E' => '\u3099', // these two marks join the letter before them in the next step
+                    '\uFF9E' => '\u3099', // these two marks combine with the letter before them in the next step
                     '\uFF9F' => '\u309A',
                     var other => other,
                 };

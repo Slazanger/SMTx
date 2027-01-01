@@ -5,15 +5,15 @@ using Avalonia.Threading;
 namespace SMTx.App.Alerts;
 
 /// <summary>
-/// Shows messages in small windows at the corner of the screen. They stay on top but never take the keyboard, because the player is in the
-/// middle of a game. The app's own windows look and work the same on every system.
+/// Shows messages in small windows in the corner of the screen. They stay on top but never take the keyboard focus, because the player is in the
+/// middle of a game. Using the app's own windows means they look and work the same on every system.
 /// </summary>
 public sealed class ToastNotifier(Func<Window?> owner, TimeProvider time) : INotifier, IDisposable
 {
     private const int Most = 4, Gap = 8;
     private static readonly TimeSpan ShownFor = TimeSpan.FromSeconds(8);
 
-    // The oldest first.
+    // Oldest first.
     private readonly List<ToastWindow> _shown = [];
 
     internal IReadOnlyList<ToastWindow> Shown => _shown;
@@ -66,7 +66,7 @@ public sealed class ToastNotifier(Func<Window?> owner, TimeProvider time) : INot
         }
     }
 
-    /// <summary>At the lower right of the screen that the app is on, the newest at the bottom.</summary>
+    /// <summary>Places the messages at the lower right of the app's screen, with the newest at the bottom.</summary>
     private void Arrange()
     {
         if (_shown.Count == 0)

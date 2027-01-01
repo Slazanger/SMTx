@@ -1,13 +1,13 @@
 namespace SMTx.App.Regions;
 
-/// <summary>What the boxes of the regions say. Saved, so never rename one.</summary>
+/// <summary>What the region boxes show. These names are saved, so never rename one.</summary>
 public enum RegionOverlay
 {
     Standings,
     Sovereignty,
     NpcKills,
 
-    /// <summary>Ships and pods that players lost.</summary>
+    /// <summary>Ships and pods lost by players.</summary>
     PlayerKills,
     Jumps,
     Intel,
@@ -16,7 +16,7 @@ public enum RegionOverlay
     Storms,
 }
 
-/// <summary>The parts of the region inspector. Saved, so never rename one.</summary>
+/// <summary>The tabs of the region inspector. These names are saved, so never rename one.</summary>
 public enum RegionTab
 {
     Overview,
@@ -25,11 +25,11 @@ public enum RegionTab
     Routes,
 }
 
-/// <summary>How the overview of the regions was left.</summary>
-/// <param name="HighlightsLinks">The neighbours of the region under the pointer, and of the selected one, stand out.</param>
+/// <summary>The saved state of the region overview.</summary>
+/// <param name="HighlightsLinks">Highlights the neighbours of the region under the pointer and of the selected one.</param>
 /// <param name="FocusReach">How many connections around the selected region stay visible while the focus is on.</param>
-/// <param name="ClickOpens">One click opens the map of a region instead of selecting it.</param>
-/// <param name="InspectorWidth">Beside the map, for text of the usual size.</param>
+/// <param name="ClickOpens">One click opens a region's map instead of selecting it.</param>
+/// <param name="InspectorWidth">The width when it is beside the map, for text of the default size.</param>
 public sealed record RegionsSettings(
     RegionOverlay Overlay = RegionOverlay.Standings,
     bool HighlightsLinks = true,

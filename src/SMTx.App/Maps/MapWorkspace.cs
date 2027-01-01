@@ -5,7 +5,7 @@ using SMTx.Map;
 
 namespace SMTx.App.Maps;
 
-/// <summary>What all map panels share: the scene, how it is laid out for the chosen text size, language and options, and the colours.</summary>
+/// <summary>Everything that all map panels share: the scene, its layout for the chosen text size, language and options, and the colours.</summary>
 public sealed class MapWorkspace
 {
     public const string PanelId = "map";
@@ -15,7 +15,7 @@ public sealed class MapWorkspace
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
 
-    /// <summary>What a warzone is about, until the player chooses something else there.</summary>
+    /// <summary>What a warzone map shows until the player chooses something else.</summary>
     internal static readonly MapLook WarLook = new(LensKind.War, GroundKind.Occupier);
 
     // Jita in The Forge
@@ -52,7 +52,7 @@ public sealed class MapWorkspace
         });
         navigation.ConstellationRequested += constellation => InActiveMap(map =>
         {
-            // A warzone has only some systems of the constellations around it.
+            // A warzone contains only some of the systems in the constellations around it.
             bool isHere = map.Scene.Warzone is not null && Enumerable.Range(0, map.Scene.Systems.Length).Any(i => map.Scene.Systems[i].Constellation == constellation && !map.Scene.IsBeyond(i));
             if (!map.Scene.Part.IsWhole && !isHere)
             {
@@ -82,10 +82,10 @@ public sealed class MapWorkspace
 
     public event Action? ThemeChanged;
 
-    /// <summary>A map shows only one region or warzone now, another one, or the whole map again.</summary>
+    /// <summary>Raised when a map switches to a single region or warzone, to another one, or back to the whole map.</summary>
     public event Action<MapNavigator>? RegionChanged;
 
-    /// <summary>Maps are laid out for another language, text size or set of options now.</summary>
+    /// <summary>Raised when maps have a new layout for another language, text size or set of options.</summary>
     public event Action? Replaced;
 
     public MapScene Scene => _geometries.Scene;
@@ -96,7 +96,7 @@ public sealed class MapWorkspace
 
     public NameLanguage Language => _geometries.Text.Language;
 
-    /// <summary>The text size and options that the maps are laid out for now.</summary>
+    /// <summary>The text size and options of the maps' current layout.</summary>
     internal (float TextSize, MapOptions Options) Look => (_geometries.Text.Size, _geometries.Options);
 
     public MapTheme Theme { get; private set; }
@@ -107,11 +107,11 @@ public sealed class MapWorkspace
     private TravelMarks _travel = TravelMarks.None;
     private SystemId? _followed;
 
-    /// <summary>The first layout of everything. Takes a moment, so call it off the UI thread.</summary>
+    /// <summary>Creates the initial layout of everything. This takes a moment, so call it off the UI thread.</summary>
     public static MapGeometrySet Prepare(MapData data, AppSettings settings, NameLanguage language, MapFonts? fonts = null) =>
         new(new MapScene(data), new MapText(language, settings.TextSize, fonts), settings.MapOptions);
 
-    /// <summary>The view of one map panel. It outlives the panel, so a map that is opened again looks where it did before.</summary>
+    /// <summary>The view of one map panel. It outlives the panel, so a reopened map shows the same place as before.</summary>
     public MapNavigator Map(string id)
     {
         if (!_maps.TryGetValue(id, out var map))
@@ -132,7 +132,7 @@ public sealed class MapWorkspace
         return map;
     }
 
-    /// <summary>One region that belongs to no panel, to show what colours look like. It never changes and is not remembered.</summary>
+    /// <summary>A map of one region that belongs to no panel, as a preview of the colours. It never changes and is not saved.</summary>
     public MapNavigator Sample()
     {
         var map = new MapNavigator(GeometryOf(SampleRegion), LayoutKind.Schematic) { IsStill = true };
@@ -140,7 +140,7 @@ public sealed class MapWorkspace
         return map;
     }
 
-    /// <summary>Shows new reports and characters on every map.</summary>
+    /// <summary>Shows updated reports and characters on every map.</summary>
     public void Show(LiveMarks live)
     {
         _live = live;
@@ -150,7 +150,7 @@ public sealed class MapWorkspace
         }
     }
 
-    /// <summary>Shows a route and everything else about travelling on every map.</summary>
+    /// <summary>Shows a route and everything else related to travel on every map.</summary>
     public void Show(TravelMarks travel)
     {
         bool newBridges = !_travel.Bridges.Select(Ends).SequenceEqual(travel.Bridges.Select(Ends));
@@ -158,7 +158,7 @@ public sealed class MapWorkspace
         var shown = Resting(travel);
         foreach (var map in _maps.Values)
         {
-            // The far ends of bridges are on the map of a region.
+            // The map of a region includes the far ends of its jump bridges.
             if (newBridges && map.Scene.Region is { } region)
             {
                 map.Open(GeometryOf(region));
@@ -168,7 +168,7 @@ public sealed class MapWorkspace
         }
     }
 
-    /// <summary>Without dots that run along lines, if the player wants nothing to move.</summary>
+    /// <summary>Removes the dots that run along lines, if the player wants no movement.</summary>
     private TravelMarks Resting(TravelMarks travel) => _settings.Current.Look.Still && travel.Moves ? travel with { MovesRoute = false, MovesBridges = false } : travel;
 
     /// <summary>Shows only one region or warzone on a map, with the systems next to it. The default is the whole map, in the same place.</summary>
@@ -192,7 +192,7 @@ public sealed class MapWorkspace
         }
     }
 
-    /// <summary>Where the active character is now. Maps that follow go there.</summary>
+    /// <summary>Sets the active character's location. Maps that follow the character move there.</summary>
     public void Follow(SystemId? system)
     {
         if (system != _followed)
@@ -205,12 +205,12 @@ public sealed class MapWorkspace
         }
     }
 
-    /// <summary>The map that "show this system" moves: the last one that was used.</summary>
+    /// <summary>Sets the map that "show this system" moves, which is the last one used.</summary>
     public void Activate(string id) => _active = id;
 
     public string Active => _active;
 
-    /// <summary>The alliance or faction whose systems alone the maps colour by owner. Null for all. Not saved.</summary>
+    /// <summary>The only alliance or faction whose systems are coloured when maps show owners. Null for all. Not saved.</summary>
     public long? PickedOwner { get; private set; }
 
     public event Action? OwnerPicked;
@@ -221,13 +221,13 @@ public sealed class MapWorkspace
         OwnerPicked?.Invoke();
     }
 
-    /// <summary>The alliance or faction that stands out between the others where the maps colour systems by owner. Null for nobody. Not saved.</summary>
+    /// <summary>The alliance or faction that stands out from the others when maps show owners. Null for none. Not saved.</summary>
     public long? HighlightedOwner { get; private set; }
 
-    /// <summary>Somebody else stands out. It says whether the map in use has to show owners for that.</summary>
+    /// <summary>Raised when the highlighted owner changes. The argument says whether the map in use has to switch to showing owners.</summary>
     public event Action<bool>? OwnerHighlighted;
 
-    /// <param name="show">Lets the map in use show owners, and all of them.</param>
+    /// <param name="show">Makes the map in use show owners, and all of them.</param>
     public void HighlightOwner(long? owner, bool show = false)
     {
         if (owner == HighlightedOwner && !show)
@@ -253,9 +253,9 @@ public sealed class MapWorkspace
             look.Lens, look.Ground, map.Scene.Region?.Value ?? 0, map.Scene.Part.Warzone, _warLooks.TryGetValue(id, out var war) ? war : _settings.Current.Map(id).WarLook);
     }
 
-    /// <summary>Another workspace has other maps that open with something. Those that had it before and have not any more go back to where the player had them.</summary>
-    /// <param name="starts">By the ID of the map.</param>
-    /// <param name="opens">Whether a map goes there now. Otherwise it stays where it is.</param>
+    /// <summary>Called when another workspace sets starting points for different maps. Maps that no longer have one return to where the player had them.</summary>
+    /// <param name="starts">Starting points by map ID.</param>
+    /// <param name="opens">Whether a map should go to its starting point now. Otherwise it stays where it is.</param>
     public void SetStarts(IReadOnlyDictionary<string, MapStart>? starts, Func<string, bool> opens)
     {
         starts ??= new Dictionary<string, MapStart>();
@@ -286,7 +286,7 @@ public sealed class MapWorkspace
             var map = Map(id);
             if (!start.Part.IsWhole)
             {
-                // It would leave with the character at once.
+                // Otherwise it would move away with the character immediately.
                 map.IsFollowing = false;
             }
 
@@ -306,10 +306,10 @@ public sealed class MapWorkspace
         LooksReplaced?.Invoke();
     }
 
-    /// <summary>What a map shows now. Warzones have a look of their own, so that whoever comes back from one finds the map as it was.</summary>
+    /// <summary>What a map currently shows. Warzones have their own settings, so that a player who comes back from one finds the map as it was.</summary>
     public MapLook LookOf(string id) => !IsAtWar(id) ? OwnLookOf(id) : _warLooks.TryGetValue(id, out var look) ? look : _settings.Current.Map(id).WarLook ?? WarLook;
 
-    /// <summary>What the player chose to see on a map, apart from warzones. This is what belongs to a workspace.</summary>
+    /// <summary>What the player chose to show on a map, apart from warzones. This is the part that belongs to a workspace.</summary>
     public MapLook OwnLookOf(string id) => _looks.TryGetValue(id, out var look) ? look : _settings.Current.Map(id) is var saved ? new MapLook(saved.Lens, saved.Ground) : default;
 
     public void SetLook(string id, MapLook look)
@@ -324,23 +324,23 @@ public sealed class MapWorkspace
         LookChosen?.Invoke();
     }
 
-    /// <summary>Shows something else on a map without making it a choice for the workspace.</summary>
+    /// <summary>Changes what a map shows without making it a choice for the workspace.</summary>
     public void HighlightLook(string id, MapLook look)
     {
         (IsAtWar(id) ? _warLooks : _looks)[id] = look;
         LooksReplaced?.Invoke();
     }
 
-    /// <summary>The player chose what a map is about.</summary>
+    /// <summary>Raised when the player chooses what a map shows.</summary>
     public event Action? LookChosen;
 
-    /// <summary>What every map shows, also those that are closed now.</summary>
+    /// <summary>What every map shows, including maps that are currently closed.</summary>
     public IReadOnlyDictionary<string, MapLook> Looks => _maps.Keys.Concat(_settings.Current.Maps?.Keys ?? []).Append(PanelId).Distinct().ToDictionary(id => id, OwnLookOf);
 
-    /// <summary>Many maps are about something else now.</summary>
+    /// <summary>Raised when what several maps show is replaced at once.</summary>
     public event Action? LooksReplaced;
 
-    /// <param name="looks">By the ID of the map. Others stay as they are. Null for the look of a new installation on the first map.</param>
+    /// <param name="looks">What to show, by map ID. Other maps stay as they are. Null for the first map's defaults in a new installation.</param>
     public void SetLooks(IReadOnlyDictionary<string, MapLook>? looks)
     {
         foreach (var (id, look) in looks ?? new Dictionary<string, MapLook> { [PanelId] = new() })
@@ -351,7 +351,7 @@ public sealed class MapWorkspace
         LooksReplaced?.Invoke();
     }
 
-    /// <summary>Takes over changed settings. Maps keep showing the old layout until the new one is ready.</summary>
+    /// <summary>Applies changed settings. Maps keep showing the old layout until the new one is ready.</summary>
     public async Task ApplyAsync(NameLanguage language)
     {
         var theme = ColourSchemes.ForMaps(_settings.Current);
@@ -379,7 +379,7 @@ public sealed class MapWorkspace
             _making = MakeAsync();
         }
 
-        // Something newer may be asked for meanwhile. Whoever waits here wants the maps to be up to date.
+        // Newer settings may arrive in the meantime, and callers waiting here want the maps to be up to date.
         Task making;
         do
         {
@@ -394,13 +394,13 @@ public sealed class MapWorkspace
         var (scene, wanted, fonts) = (Scene, _wanted, _geometries.Text.Own);
         var made = await Task.Run(() => new MapGeometrySet(scene, new MapText(wanted.Language, wanted.TextSize, fonts), wanted.Options));
 
-        // While dragging a slider, only the last change counts.
+        // While a slider is being dragged, only the last change counts.
         if (wanted == _wanted)
         {
             _geometries = made;
             foreach (var map in _maps.Values)
             {
-                // A region or warzone takes a few milliseconds, so it need not wait for another thread.
+                // A region or warzone takes only a few milliseconds, so it does not need another thread.
                 map.Open(GeometryOf(map.Scene.Part));
             }
 
@@ -425,7 +425,7 @@ public sealed class MapWorkspace
 
     private static (SystemId, SystemId) Ends(BridgeMark bridge) => (bridge.A, bridge.B);
 
-    /// <summary>Where to go on from a region or warzone that a system is not in: from one war to the other, or to the region.</summary>
+    /// <summary>Which map to show for a system outside the current region or warzone: the other warzone, or the system's region.</summary>
     private MapPart PartWith(MapScene scene, SolarSystem system) =>
         scene.Warzone is not null && Data.Warzones.FirstOrDefault(map => map.Places.Any(place => place.IsInside && place.System == system.Id)) is { } other ? other.Zone : system.Region;
 

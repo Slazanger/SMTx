@@ -15,7 +15,7 @@
   <UserControl.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries><MergeResourceInclude Source="avares://SMTx.App/Characters/CharacterParts.axaml" /><MergeResourceInclude Source="avares://SMTx.App/Live/SourceParts.axaml" /></ResourceDictionary.MergedDictionaries>
-      <!-- Of the wide button and of the small one that takes its place. Its data is that of whichever opens it. -->
+      <!-- Used by the wide button and by the small one that replaces it. It gets its data from whichever button opens it. -->
       <Flyout x:Key="CharacterFlyout" FlyoutPresenterClasses="themed" Placement="BottomEdgeAlignedRight">
         <StackPanel Name="CharacterPanel" Classes="vivid" x:DataType="chars:ActiveCharacterViewModel" Spacing="8" Width="290" Button.Click="OnPicked">
           <StackPanel DataContext="{Binding Active}" x:DataType="chars:CharacterItem" Spacing="6" IsVisible="{Binding $parent[FlyoutPresenter].((chars:ActiveCharacterViewModel)DataContext).HasActive, FallbackValue=False}">
@@ -87,7 +87,7 @@
           <MenuItem Name="CharactersItem" Header="{x:Static res:Strings.PanelCharacters}" Command="{Binding OpenCharactersCommand}" />
           <MenuItem Name="OptionsItem" Header="{x:Static res:Strings.Options}" Command="{Binding OpenOptionsCommand}" />
         </Menu>
-        <!-- Tabs where there is room, otherwise a box with the same -->
+        <!-- Tabs if there is room, otherwise a box with the same choices -->
         <ItemsControl Name="WorkspaceTabs" panels:OverflowRow.Rank="4" DataContext="{Binding WorkspaceBar}" ItemsSource="{Binding Tabs}" VerticalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.Workspace}">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate>
@@ -200,7 +200,7 @@
           <Button Classes="action" Name="SkipButton" Content="{x:Static res:Strings.UpdateSkip}" Command="{Binding SkipCommand}" IsVisible="{Binding CanDownload}" />
         </WrapPanel>
       </Border>
-      <!-- Above the state of the sources, so that it is always clear that the map is not of now. -->
+      <!-- Above the state of the sources, so that it is always clear that the map is not showing the present. -->
       <Border Name="RewindBar" DockPanel.Dock="Bottom" Padding="12,4" Classes="toolbar" DataContext="{Binding Rewind}" IsVisible="{Binding IsOpen}">
         <DockPanel>
           <Button Classes="action" DockPanel.Dock="Right" Content="{x:Static res:Strings.RewindClose}" Command="{Binding ToggleCommand}" Margin="8,0,0,0" />

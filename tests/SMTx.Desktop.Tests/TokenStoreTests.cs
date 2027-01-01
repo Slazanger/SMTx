@@ -6,7 +6,7 @@ namespace SMTx.Desktop.Tests;
 
 public sealed class TokenStoreTests
 {
-    // Not a number that EVE gives to characters, so that no real sign-in is touched.
+    // Not an ID that EVE gives to characters, so that no real sign-in is touched.
     private static readonly CharacterId Nobody = new(-Random.Shared.NextInt64(1, long.MaxValue));
 
     [Fact]
@@ -35,7 +35,7 @@ public sealed class TokenStoreTests
                   lookup) [ -f kept ] && cat kept || exit 1 ;;
                   clear) rm -f kept ;;
                 esac
-                """.ReplaceLineEndings("\n"), TestContext.Current.CancellationToken); // Linux cannot run a script with the line ends of Windows
+                """.ReplaceLineEndings("\n"), TestContext.Current.CancellationToken); // Linux cannot run a script with Windows line endings
             File.SetUnixFileMode(script, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
             await CheckAsync(new LinuxTokenStore(script));
             string asked = await File.ReadAllTextAsync(Path.Combine(folder, "asked"), TestContext.Current.CancellationToken);
@@ -73,6 +73,6 @@ public sealed class TokenStoreTests
         }
 
         Assert.Null(await store.LoadAsync(Nobody, cancel));
-        await store.DeleteAsync(Nobody, cancel); // twice does no harm
+        await store.DeleteAsync(Nobody, cancel); // deleting twice does no harm
     }
 }

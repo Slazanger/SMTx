@@ -2,10 +2,10 @@ using SMTx.Core.Maps;
 
 namespace SMTx.App.Regions;
 
-/// <summary>Where the box of a region is in the overview. X and Y are its top left corner.</summary>
+/// <summary>The position of a region's box in the overview. X and Y are its top left corner.</summary>
 public readonly record struct RegionBox(RegionId Region, double X, double Y);
 
-/// <summary>Places one box per region, roughly where the region is on the schematic map, without overlaps.</summary>
+/// <summary>Places one box per region without overlaps, roughly where the region is on the schematic map.</summary>
 public static class RegionsLayout
 {
     public const double BoxWidth = 184, BoxHeight = 46, Width = 1600, Height = 1180;
@@ -20,7 +20,7 @@ public static class RegionsLayout
         Stretch(x, Width - BoxWidth);
         Stretch(y, Height - BoxHeight);
 
-        // Push boxes that overlap apart, along the axis where they overlap least, until none do.
+        // Push overlapping boxes apart, along the axis where they overlap least, until none overlap.
         for (int round = 0; round < 2000; round++)
         {
             bool moved = false;
@@ -55,7 +55,7 @@ public static class RegionsLayout
         return [.. regions.Select((r, i) => new RegionBox(r.Id, x[i], y[i]))];
     }
 
-    /// <summary>Pairs of regions that a gate joins.</summary>
+    /// <summary>Pairs of regions connected by a gate.</summary>
     public static IReadOnlyList<(RegionId A, RegionId B)> Links(MapData data) =>
     [
         .. data.Gates

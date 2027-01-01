@@ -4,17 +4,17 @@ using SMTx.Core;
 namespace SMTx.Map;
 
 /// <summary>
-/// The names of regions, large and faint behind the systems, once the map is too close for <see cref="MapGeometry.RegionNames"/>.
-/// They belong to the map like the systems do: each keeps its place among them, and grows with the zoom. Maps of one region or warzone have none.
+/// The names of regions, large and faint behind the systems, once the map is zoomed in too far for <see cref="MapGeometry.RegionNames"/>.
+/// They belong to the map just as the systems do: each keeps its place among them, and grows with the zoom. Maps of one region or warzone have none.
 /// </summary>
 internal sealed class RegionTitles : IDisposable
 {
     public const float Strength = 0.06f;
 
-    // The size of the text, in distances between neighbouring systems. Regions that are too narrow for the largest have smaller names.
+    // Text size, in multiples of the distance between neighbouring systems. Regions that are too narrow for the largest size have smaller names.
     private const float Largest = 3.2f, Smallest = 1.4f;
 
-    // Of the font that the pictures are made with. They are scaled when drawn.
+    // The font size used to create the pictures, which are scaled when drawn.
     private const float FontSize = 100;
 
     private readonly SKPaint _paint = new() { IsAntialias = true };
@@ -22,11 +22,11 @@ internal sealed class RegionTitles : IDisposable
     private Title[] _titles = [];
     private (SKTextBlob Text, float Baseline)[] _pictures = [];
 
-    /// <param name="Box">Where the name is on the map, in the units of the layout.</param>
-    /// <param name="Size">Of the text, in the same units.</param>
+    /// <param name="Box">The name's position on the map, in layout units.</param>
+    /// <param name="Size">Text size, in the same units.</param>
     public sealed record Title(string Text, SKRect Box, float Size);
 
-    /// <summary>How strong the names are at this zoom, from 0 to 1. They come where the names on the whole map end.</summary>
+    /// <summary>How strong the names are at this zoom, from 0 to 1. They appear where the names on the whole map end.</summary>
     public static float StrengthAt(MapFrame frame)
     {
         var geometry = frame.Geometry;
@@ -39,7 +39,9 @@ internal sealed class RegionTitles : IDisposable
         return Math.Clamp(((frame.Camera.Scale / start) - 1) / 0.08f, 0, 1);
     }
 
-    /// <summary>Puts each name on the middle of its region, as large as the region is wide. Where two would cover each other, the one of the smaller region moves or shrinks.</summary>
+    /// <summary>
+    /// Puts each name in the middle of its region, as large as the region's width allows. Where two would overlap, the smaller region's name moves or shrinks.
+    /// </summary>
     public static Title[] Find(MapGeometry geometry)
     {
         var (scene, layout, text) = (geometry.Scene, geometry.Layout, geometry.Text);
@@ -81,7 +83,7 @@ internal sealed class RegionTitles : IDisposable
         }
     }
 
-    /// <summary>Draws on a canvas that has the origin of the layout at its own, in physical pixels.</summary>
+    /// <summary>Draws on a canvas whose origin is the origin of the layout, in physical pixels.</summary>
     public void Draw(SKCanvas canvas, MapFrame frame, SKSize view)
     {
         float strength = StrengthAt(frame);
@@ -133,7 +135,7 @@ internal sealed class RegionTitles : IDisposable
         return (SKTextBlob.Create(name, font)!, (capitals > 0 ? capitals : FontSize * 0.7f) / 2);
     }
 
-    /// <summary>The same size whatever text size the player has chosen, because it goes with the map.</summary>
+    /// <summary>The same size whatever text size the player has chosen, because the names scale with the map.</summary>
     private static SKFont CreateFont(MapText text, string name)
     {
         var font = text.CreateFont(TextStyle.RegionName, name, 1);

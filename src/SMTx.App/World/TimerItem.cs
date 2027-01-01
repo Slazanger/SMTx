@@ -8,7 +8,7 @@ using SMTx.Core.Sovereignty;
 
 namespace SMTx.App.World;
 
-/// <summary>How soon a timer runs out. Only for how it looks.</summary>
+/// <summary>How soon a timer runs out. Only affects its appearance.</summary>
 public enum TimerUrgency
 {
     /// <summary>In more than a day.</summary>
@@ -23,23 +23,23 @@ public enum TimerUrgency
     /// <summary>Within an hour.</summary>
     Imminent,
 
-    /// <summary>The fight runs.</summary>
+    /// <summary>The campaign is active.</summary>
     Active,
 }
 
 /// <param name="Value">Null for all.</param>
-/// <param name="Mark">What the active character thinks of them. Null without a standing.</param>
+/// <param name="Mark">The active character's standing towards them. Null without a standing.</param>
 public sealed record DefenderChoice(AllianceId? Value, string Name, NameMark? Mark = null)
 {
     public override string ToString() => Name;
 }
 
-/// <summary>What is known about a fight, with names in the player's language.</summary>
-/// <param name="Region">Empty if the system is not known.</param>
-/// <param name="Mark">What the active character thinks of the defender. Null without a standing.</param>
+/// <summary>The facts about a sov campaign, with names in the player's language.</summary>
+/// <param name="Region">Empty if the system is unknown.</param>
+/// <param name="Mark">The active character's standing towards the defender. Null without a standing.</param>
 public sealed record TimerFacts(Campaign Campaign, string System, string Structure, string Region, string Defender, NameMark? Mark = null);
 
-/// <summary>One fight over sovereignty in a list. It stays the same while the time goes on, so that the list does not have to be made again.</summary>
+/// <summary>One sov campaign in a list. The same item is kept as time passes, so that the list does not have to be rebuilt.</summary>
 public sealed partial class TimerItem(TimerFacts facts, ICommand show, DateTimeOffset now) : ObservableObject
 {
     private DateTimeOffset _now = now;
@@ -57,7 +57,7 @@ public sealed partial class TimerItem(TimerFacts facts, ICommand show, DateTimeO
 
     public string Time => Strings.Format(Strings.EveTime, WorldText.Eve(Facts.Campaign.Start));
 
-    /// <summary>How long it takes until the fight starts, or that it runs.</summary>
+    /// <summary>The time until the campaign starts, or a note that it is active.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Summary))]
     public partial string Countdown { get; private set; } = CountdownOf(facts.Campaign, now);
@@ -66,15 +66,15 @@ public sealed partial class TimerItem(TimerFacts facts, ICommand show, DateTimeO
     [NotifyPropertyChangedFor(nameof(Score), nameof(HasProgress), nameof(Progress), nameof(Summary))]
     public partial TimerUrgency Urgency { get; private set; } = TimerLook.UrgencyOf(facts.Campaign, now);
 
-    /// <summary>How a running fight stands. Null before it starts, and while the server does not say.</summary>
+    /// <summary>The state of an active campaign. Null before it starts, and while the server does not report it.</summary>
     public string? Score => HasProgress ? WorldText.State(Facts.Campaign, _now) : null;
 
     public bool HasProgress => Urgency == TimerUrgency.Active && Facts.Campaign.DefenderScore is not null;
 
-    /// <summary>The score of the defender, from 0 to 1.</summary>
+    /// <summary>The defender's score, from 0 to 1.</summary>
     public double Progress => Facts.Campaign.DefenderScore ?? 0;
 
-    /// <summary>Everything in words.</summary>
+    /// <summary>Everything as text.</summary>
     public string Summary => $"{System} · {Place}\n{WorldText.State(Facts.Campaign, _now)}\n{Defender}{(Facts.Mark is { } mark ? $"\n{mark.Text}" : "")}";
 
     public void Update(DateTimeOffset now)
@@ -87,7 +87,7 @@ public sealed partial class TimerItem(TimerFacts facts, ICommand show, DateTimeO
     private static string CountdownOf(Campaign campaign, DateTimeOffset now) => campaign.HasStarted(now) ? Strings.CampaignRunning : WorldText.Length(campaign.Start - now);
 }
 
-/// <summary>Gives a control the colour of a timer: a class, which the theme knows.</summary>
+/// <summary>Gives a control the colour of a timer, by way of a style class that the theme defines.</summary>
 public static class TimerLook
 {
     public static readonly AttachedProperty<TimerUrgency?> UrgencyProperty = AvaloniaProperty.RegisterAttached<Control, TimerUrgency?>("Urgency", typeof(TimerLook));

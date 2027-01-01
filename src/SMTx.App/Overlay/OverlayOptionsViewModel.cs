@@ -4,7 +4,7 @@ using SMTx.App.Settings;
 
 namespace SMTx.App.Overlay;
 
-/// <summary>How all overlays look.</summary>
+/// <summary>The appearance of all overlays.</summary>
 public sealed class OverlayOptionsViewModel : PanelViewModel
 {
     public const string PanelId = "overlay";
@@ -30,7 +30,7 @@ public sealed class OverlayOptionsViewModel : PanelViewModel
     public static PanelInfo Info(SettingsService settings) => new(
         PanelId, () => Strings.PanelOverlay, Icons.Overlay, id => new OverlayOptionsViewModel(id, settings), Capabilities.Overlays, SuitsSmallScreen: false);
 
-    /// <summary>From 5 to 100.</summary>
+    /// <summary>The opacity of the background, from 5 to 100.</summary>
     public double Ground
     {
         get => Math.Round(Look.Ground * 100);
@@ -45,7 +45,7 @@ public sealed class OverlayOptionsViewModel : PanelViewModel
 
     public static double Faintest => OverlaySettings.Faintest * 100;
 
-    // A number box gives null while it is empty.
+    // A number box returns null while it is empty.
     public decimal? Jumps
     {
         get => Look.Jumps;

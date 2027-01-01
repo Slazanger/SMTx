@@ -18,7 +18,7 @@ namespace SMTx.App.World;
 /// <summary>Which kills the panels list. Saved, so never rename one.</summary>
 public enum KillScope
 {
-    /// <summary>In the region that the map shows, or everywhere while it shows several.</summary>
+    /// <summary>In the region shown on the map, or everywhere while the map shows several.</summary>
     Region,
     Everywhere,
     Jumps5,
@@ -26,7 +26,7 @@ public enum KillScope
     Jumps20,
 }
 
-/// <summary>What the panels about kills share: the place that the player chose, and when to look again.</summary>
+/// <summary>What the kill panels have in common: the area that the player chose, and when to refresh.</summary>
 public abstract partial class KillPanelViewModel : PanelViewModel
 {
     private readonly LiveData _live;
@@ -80,13 +80,13 @@ public abstract partial class KillPanelViewModel : PanelViewModel
         }
     }
 
-    /// <summary>Why there is nothing to see. Null if there is something.</summary>
+    /// <summary>Why the list is empty. Null if it is not.</summary>
     [ObservableProperty]
     public partial string? Empty { get; protected set; }
 
     public IReadOnlyList<Choice<KillScope>> Scopes { get; } = KillOptionsViewModel.ScopesByName();
 
-    /// <summary>What the list is about. It is the same choice in the options and in every panel about kills.</summary>
+    /// <summary>The area that the list covers. The options and all kill panels share this choice.</summary>
     public Choice<KillScope> Scope
     {
         get => Scopes.FirstOrDefault(choice => choice.Value == Settings.Scope) ?? Scopes[0];
@@ -115,7 +115,7 @@ public abstract partial class KillPanelViewModel : PanelViewModel
     {
     }
 
-    /// <summary>Makes the rows. Only called while somebody sees the panel.</summary>
+    /// <summary>Creates the rows. Only called while the panel is visible.</summary>
     protected abstract void Fill(KillPicture picture);
 
     [RelayCommand]
@@ -131,7 +131,7 @@ public abstract partial class KillPanelViewModel : PanelViewModel
 
     protected void Refresh()
     {
-        // Names cost requests, so nothing is looked up for a panel that nobody sees.
+        // Looking up names costs requests, so it is not done for a panel that is not visible.
         if (IsShown)
         {
             _region = RegionInView;
@@ -140,7 +140,7 @@ public abstract partial class KillPanelViewModel : PanelViewModel
         }
     }
 
-    /// <summary>Null if there are kills.</summary>
+    /// <summary>Null if there are any kills.</summary>
     protected string? WhyNoKills(KillPicture picture) =>
         !World.HasInternet ? Strings.LensNoInternet
         : !Settings.Kills ? Strings.KillsOff

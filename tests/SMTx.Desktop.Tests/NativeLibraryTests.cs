@@ -4,7 +4,7 @@ namespace SMTx.Desktop.Tests;
 
 public sealed class NativeLibraryTests
 {
-    // SkiaSharp refuses a native library of another version, and only at run time. It has gone wrong on Linux alone,
+    // SkiaSharp refuses a native library of another version, and only at run time. This has failed on Linux alone,
     // because the native library for each system is a separate package.
     [Fact]
     public void Skia_loads_with_the_packages_the_app_ships()

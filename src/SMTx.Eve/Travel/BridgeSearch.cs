@@ -7,18 +7,18 @@ using SMTx.Eve.Web;
 
 namespace SMTx.Eve.Travel;
 
-/// <summary>Finds the jump bridges that a character may see. ESI has no list of them, but the name of each says where it leads.</summary>
+/// <summary>Finds the jump bridges that a character can see. ESI has no list of them, but each one's name says where it leads.</summary>
 public sealed class BridgeSearch(EsiClient esi, SystemNames names)
 {
-    /// <param name="Unread">Structures that did not let the character see them, or have a name that does not say where they lead.</param>
-    /// <param name="Problem">Why some structures are missing. Null if all could be asked for.</param>
+    /// <param name="Unread">Structures that the character has no access to, or whose name does not say where they lead.</param>
+    /// <param name="Problem">Why some structures are missing. Null if all of them could be requested.</param>
     public sealed record Found(ImmutableArray<BridgeEnd> Ends, ImmutableArray<long> Unread, SourceException? Problem = null);
 
     private const int MostErrors = 3;
 
     public async Task<Found> FindAsync(EsiSession session, CancellationToken cancel)
     {
-        // At least three letters, as ESI wants, and the same in every language.
+        // At least three characters, as ESI requires, and the same in every language.
         string search = Uri.EscapeDataString($" {JumpBridges.Sign} ");
         var answer = await esi.GetAsync($"/characters/{session.Character}/search?categories=structure&search={search}&strict=false", TravelJson.Default.StructureSearchRecord, cancel, session).ConfigureAwait(false);
         var ends = ImmutableArray.CreateBuilder<BridgeEnd>();
@@ -34,7 +34,7 @@ public sealed class BridgeSearch(EsiClient esi, SystemNames names)
                     continue;
                 }
 
-                // Where it stands is a fact. Only the other end has to come from the name.
+                // The structure's own location is known. Only the other end has to come from the name.
                 if (JumpBridges.OfName(structure.Name, names) is var (_, to) && to != new SystemId(structure.SolarSystemId))
                 {
                     ends.Add(new BridgeEnd(new(structure.SolarSystemId), to, id));
@@ -50,7 +50,7 @@ public sealed class BridgeSearch(EsiClient esi, SystemNames names)
             }
             catch (SourceException error)
             {
-                // What was found so far is worth keeping.
+                // Keep what was found so far.
                 problem ??= error;
                 if (error.IsPause || ++errors == MostErrors)
                 {

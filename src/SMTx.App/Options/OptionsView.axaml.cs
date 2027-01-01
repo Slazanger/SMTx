@@ -7,7 +7,7 @@ namespace SMTx.App.Options;
 
 public sealed partial class OptionsView : UserControl
 {
-    // For text of the usual size.
+    // These apply to text of the default size.
     private const double ListFrom = 480, UsualText = 14;
 
     public OptionsView()

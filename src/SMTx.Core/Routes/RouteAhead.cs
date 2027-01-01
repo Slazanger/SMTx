@@ -4,10 +4,10 @@ namespace SMTx.Core.Routes;
 
 public enum DangerLevel
 {
-    /// <summary>Nothing is known. That does not mean that it is safe.</summary>
+    /// <summary>Nothing is known, which does not mean that it is safe.</summary>
     None,
 
-    /// <summary>Somebody probably waits in the system, but not where the route comes through.</summary>
+    /// <summary>Somebody is probably waiting in the system, but not where the route passes through.</summary>
     Some,
 
     High,
@@ -24,12 +24,14 @@ public readonly record struct AheadStep(Maps.SystemId System, TravelLink By, Dan
     };
 }
 
-/// <summary>What waits on the rest of a route, in the order in which the ship comes there.</summary>
+/// <summary>The dangers on the rest of a route, in the order in which the ship reaches them.</summary>
 public sealed record RouteAhead(ImmutableArray<AheadStep> Steps)
 {
     public static RouteAhead None { get; } = new([]);
 
-    /// <summary>After how many jumps the first danger comes, or the first lesser one if there is nothing worse on the whole way. Null if none is known.</summary>
+    /// <summary>
+    /// The number of jumps to the first danger, or to the first lesser one if there is nothing worse on the whole route. Null if none is known.
+    /// </summary>
     public int? FirstDanger => First(DangerLevel.High) ?? First(DangerLevel.Some);
 
     public static RouteAhead Of(Route route, RouteDangers dangers) =>

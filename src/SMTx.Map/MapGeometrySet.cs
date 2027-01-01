@@ -1,6 +1,6 @@
 namespace SMTx.Map;
 
-/// <summary>Both layouts, worked out for one text size, language and set of options. Takes a moment to make, so make it off the UI thread.</summary>
+/// <summary>Both layouts, calculated for one text size, language and set of options. Takes a moment to create, so do it off the UI thread.</summary>
 public sealed class MapGeometrySet
 {
     public MapGeometrySet(MapScene scene, MapText text, MapOptions options)
@@ -13,7 +13,7 @@ public sealed class MapGeometrySet
             () => geographic = new MapGeometry(scene, LayoutKind.Geographic, text, options),
         ];
 
-        // A browser has one thread, and waiting for another one is an error there.
+        // A browser has only one thread, and waiting for another one is an error there.
         if (Environment.ProcessorCount == 1)
         {
             Array.ForEach(both, make => make());

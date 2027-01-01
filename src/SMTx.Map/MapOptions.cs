@@ -1,6 +1,6 @@
 namespace SMTx.Map;
 
-/// <summary>Permanent things in a system that the map can mark. Which of them are shown is the player's choice.</summary>
+/// <summary>Permanent things in a system that the map can mark. The player chooses which of them are shown.</summary>
 [Flags]
 public enum SystemMarkers
 {
@@ -13,7 +13,7 @@ public enum SystemMarkers
     All = IceBelts | JoveObservatories | PointsOfInterest | Invasion | BlueStars,
 }
 
-/// <summary>A small picture on the bottom edge of a system, the most telling first.</summary>
+/// <summary>A small picture on the bottom edge of a system, most informative first.</summary>
 public enum MarkerIcon
 {
     MarketHub,
@@ -27,9 +27,9 @@ public enum MarkerIcon
 }
 
 /// <summary>What the player has chosen to see on the map.</summary>
-/// <param name="TrueSecurity">Darken null security by its exact value. Without effect while <paramref name="SimpleSecurity"/> is on.</param>
-/// <param name="SimpleSecurity">Three colours only: high, low and null security.</param>
-/// <param name="RegionNames">Large names behind the systems of the whole map, when zoomed in. Without them, regions only have names on the universe.</param>
+/// <param name="TrueSecurity">Darken null security according to its exact value. Has no effect while <paramref name="SimpleSecurity"/> is on.</param>
+/// <param name="SimpleSecurity">Only three colours: high, low and null security.</param>
+/// <param name="RegionNames">Large names behind the systems of the whole map when zoomed in. Without them, region names only appear on the universe.</param>
 public sealed record MapOptions(
     SystemMarkers Markers = SystemMarkers.All,
     bool TrueSecurity = true,

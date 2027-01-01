@@ -14,7 +14,7 @@ public sealed class AreaGapTests
         var gap = Assert.Single(gaps);
         Assert.Equal(12, gap.Sides.Select(side => side.System).Distinct().Count());
 
-        // Every place in the ring is in one area or in one piece of the gap, and not in two.
+        // Every point in the ring is in exactly one area or one piece of the gap, never in two.
         for (float x = -12.1f; x <= 12; x += 1.37f)
         {
             for (float y = -12.3f; y <= 12; y += 1.37f)
@@ -30,7 +30,7 @@ public sealed class AreaGapTests
     [Fact]
     public void A_gap_with_a_system_in_it_is_left_alone()
     {
-        // So far from the ring that its area touches no other.
+        // The ring is so wide that the area of the system in the middle touches no other.
         var ring = Ring(24);
         Assert.Single(Find(ring).Gaps);
         Assert.Empty(Find([.. ring, new(0, 0)]).Gaps);
@@ -65,7 +65,7 @@ public sealed class AreaGapTests
         Assert.Empty(LinesIn(edges));
         Assert.Empty(LinesIn(GroundLayer.Outline(_geometry, MapTheme.Dark, Ground(around, _ => Colour, true))));
 
-        // Another owner on one side, or nobody, and it stays blank.
+        // With another owner on one side, or none, the gap stays blank.
         foreach (var other in new[] { Ground(around, i => i == around[0] ? SKColors.Red : Colour), Ground(around[1..], _ => Colour) })
         {
             (areas, edges) = GroundLayer.Filled(_geometry, other);
@@ -91,7 +91,7 @@ public sealed class AreaGapTests
         {
             foreach (var corner in _geometry.Areas[i].Where(corner => corner.Beyond >= 0))
             {
-                // Both corners of the side are as far from one as from the other.
+                // Both corners of the side are equally far from the two systems.
                 Assert.Equal(SKPoint.Distance(corner.Place, points[i]), SKPoint.Distance(corner.Place, points[corner.Beyond]), 0.0005f);
             }
         }
@@ -104,7 +104,7 @@ public sealed class AreaGapTests
         return (areas, AreaGaps.Find(layout, areas));
     }
 
-    /// <summary>Places around the middle, about as far apart as those of the real map.</summary>
+    /// <summary>Points around the centre, about as far apart as on the real map.</summary>
     private static SKPoint[] Ring(int count)
     {
         float radius = 3 / MathF.Sin(MathF.PI / count);

@@ -75,7 +75,7 @@ public sealed class LensTests
         app.Time.Advance(21 * 60);
         Assert.Equal(LensColours.Now, ColourAt(FakeNewEden.Claimed));
 
-        // Over, although the server says nothing new: the constellation of the fight is all that is left there.
+        // The timer has ended, although the server reports nothing new. Only the constellation of the fight is still coloured there.
         app.Time.Advance(4 * 3600);
         Assert.Equal(LensColours.Campaign, ColourAt(FakeNewEden.Claimed));
 
@@ -117,7 +117,7 @@ public sealed class LensTests
         Assert.Equal(Strings.LensNeedsSignIn, map.Problem);
         Assert.Empty(map.Navigator.Lens.Values);
 
-        // The first owner is no contact.
+        // The first owner is not a contact.
         app.Situation.Take("Example", [new("Example", new Standings(new Affiliation(new(98000009), null), [new Contact(99000002, 0)], [], []))], false);
         Assert.Null(map.Problem);
         var neutral = Assert.Single(map.Navigator.Lens.Values);
@@ -140,7 +140,7 @@ public sealed class LensTests
         app.Time.Advance(1);
         Assert.All(regions.Items, region => Assert.Equal(region.Faction, region.Detail));
 
-        // One system of many is no opinion.
+        // One system out of many is not enough for a standing.
         app.Situation.Take("Example", [new("Example", new(new(new(98000009), null), [new(99000001, 10)], [], []))], false);
         Assert.All(regions.Items, region => Assert.Null(region.Standing));
 
@@ -196,7 +196,7 @@ public sealed class LensTests
         map.Appear(true);
         app.Time.Advance(1);
         Assert.Equal((1, null), (_web.Count("/fw/systems"), map.Problem));
-        map.Appear(true); // it was moved: the new place comes before the old one goes
+        map.Appear(true); // when the map is moved, the new place appears before the old one goes
         map.Appear(false);
         Assert.True(map.IsShown);
         map.Appear(false);
@@ -238,7 +238,7 @@ public sealed class LensTests
         details.Appear(true);
         app.Navigation.Select(FakeNewEden.Claimed);
         app.Time.Advance(1);
-        _ = (details.News.All, details.Facts.All); // asks for the names
+        _ = (details.News.All, details.Facts.All); // requests the names
         app.Time.Advance(2);
 
         var news = details.News.All.ToDictionary(fact => fact.Label, fact => fact.Value);
@@ -275,7 +275,7 @@ public sealed class LensTests
     {
         _ = new TestApp();
 
-        // Distances are only for overlays, which do not offer them as a choice.
+        // Distances are only for overlays, where they cannot be chosen.
         Assert.Equal(Enum.GetValues<LensKind>().Except([LensKind.Distance]).Order(), Lenses.Kinds.Select(kind => kind.Value).Order());
         Assert.Equal(Enum.GetValues<GroundKind>().Order(), Lenses.Grounds.Select(ground => ground.Value).Order());
         Assert.Equal((LensKind.Security, GroundKind.None), (Lenses.Kinds[0].Value, Lenses.Grounds[0].Value));

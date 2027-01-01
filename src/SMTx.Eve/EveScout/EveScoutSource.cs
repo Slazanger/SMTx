@@ -5,12 +5,12 @@ using SMTx.Eve.Web;
 
 namespace SMTx.Eve.EveScout;
 
-/// <summary>The wormholes to Thera and Turnur that the EVE-Scout pilots found, from their public service. The names of the pilots are not read.</summary>
+/// <summary>The wormholes to Thera and Turnur found by EVE-Scout's pilots, from its public service. The pilots' names are not read.</summary>
 public sealed class EveScoutSource(WebSender web, TimeProvider time)
 {
     private const string Address = "https://api.eve-scout.com/v2/public/signatures";
 
-    // What the service itself says its answers are good for.
+    // How long the service itself says its answers are valid.
     private static readonly TimeSpan Between = TimeSpan.FromMinutes(5);
 
     private string? _etag;
@@ -69,7 +69,7 @@ public sealed class EveScoutSource(WebSender web, TimeProvider time)
     };
 }
 
-/// <summary>"Out" is Thera or Turnur, and "in" is the other side. A record that nobody finished can have nulls.</summary>
+/// <summary>"Out" is Thera or Turnur, and "in" is the other side. An unfinished record can contain nulls.</summary>
 internal sealed record SignatureRecord(
     [property: JsonRequired] string? Id, string? SignatureType, string? MaxShipSize, [property: JsonRequired] DateTimeOffset? ExpiresAt, [property: JsonRequired] int? OutSystemId, string? OutSignature,
     int? InSystemId, string? InSystemName, string? InRegionName, string? InSignature);

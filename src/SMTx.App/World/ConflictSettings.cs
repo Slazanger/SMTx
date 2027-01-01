@@ -1,6 +1,6 @@
 namespace SMTx.App.World;
 
-/// <summary>The parts of the conflicts panel. Saved, so never rename one.</summary>
+/// <summary>The tabs of the conflicts panel. Saved, so never rename one.</summary>
 public enum ConflictTab
 {
     Overview,
@@ -10,18 +10,21 @@ public enum ConflictTab
     War,
 }
 
-/// <summary>Which conflicts the overview lists, around the active character. Saved, so never rename one.</summary>
+/// <summary>Which conflicts around the active character the overview lists. Saved, so never rename one.</summary>
 public enum NearbyArea
 {
     All,
 
-    /// <summary>In the region where they are.</summary>
+    /// <summary>In the character's current region.</summary>
     Region,
     FiveJumps,
     TenJumps,
 }
 
-/// <summary>How the storms are sorted. Nobody knows when one ends, only since when it is there. Among equals, the oldest is first. Saved, so never rename one.</summary>
+/// <summary>
+/// The sort order of the storms. Nobody knows when a storm will end, only how long it has been there. Ties are sorted oldest first.
+/// Saved, so never rename one.
+/// </summary>
 public enum StormOrder
 {
     Longest,
@@ -31,7 +34,7 @@ public enum StormOrder
     Kind,
 }
 
-/// <summary>How the contested systems are sorted. Among equals, the most contested is first. Saved, so never rename one.</summary>
+/// <summary>The sort order of the contested systems. Ties are sorted most contested first. Saved, so never rename one.</summary>
 public enum ContestedOrder
 {
     MostContested,
@@ -40,6 +43,6 @@ public enum ContestedOrder
     Faction,
 }
 
-/// <summary>How the conflicts panel was left.</summary>
+/// <summary>The state in which the player left the conflicts panel.</summary>
 public sealed record ConflictSettings(
     ConflictTab Tab = ConflictTab.Overview, NearbyArea Nearby = NearbyArea.All, StormOrder Storms = StormOrder.Longest, ContestedOrder Contested = ContestedOrder.MostContested);

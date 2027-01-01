@@ -12,7 +12,7 @@ using SMTx.Core.Maps;
 
 namespace SMTx.App.Tests.Travel;
 
-/// <summary>The planner for jump drives with a real mouse and keyboard.</summary>
+/// <summary>The jump route planner, used with a real mouse and keyboard.</summary>
 public sealed class JumpsViewTests
 {
     private static readonly SystemId Hed = new(30001161);
@@ -32,7 +32,7 @@ public sealed class JumpsViewTests
         Press(PhysicalKey.Enter);
         Assert.Equal((Hed, "HED-GP"), (jumps.Start, from.Text));
 
-        // A click on a match works as well, and it takes that one and not the first.
+        // Clicking a match also works, and takes the match that was clicked rather than the first.
         Click(to);
         window.KeyTextInput("1DQ");
         Settle();
@@ -40,14 +40,14 @@ public sealed class JumpsViewTests
         Click(list.GetVisualDescendants().OfType<ListBoxItem>().First());
         Assert.Equal((FakeNewEden.Claimed, "1DQ1-A", false), (jumps.End, to.Text, list.IsVisible));
 
-        // What was typed and not taken is gone as soon as the player goes elsewhere.
+        // Text that was typed but not confirmed is discarded as soon as the player goes elsewhere.
         Click(from);
         window.KeyTextInput("Ama");
         Settle();
         Click(to);
         Assert.Equal(("HED-GP", Hed), (from.Text, jumps.Start));
 
-        // A click on a stop selects it and opens what there is instead.
+        // Clicking a midpoint selects it and opens its alternatives.
         var row = view.GetVisualDescendants().OfType<Button>().First(b => b.Classes.Contains("row") && b.DataContext is JumpItem { HasOthers: true });
         row.BringIntoView();
         Settle();
@@ -68,7 +68,7 @@ public sealed class JumpsViewTests
         Settle();
         Assert.True(view.FindControl<Button>("ReleaseAllButton")!.IsEffectivelyVisible);
 
-        // The numbers of the way stay in view, also once the boxes are closed. A wide panel has another place for the button that swaps.
+        // The route's figures stay in view even when the boxes are closed. In a wide panel, the swap button is in another place.
         view.FindControl<ToggleButton>("SetupButton")!.IsChecked = false;
         Settle();
         Assert.Equal((false, true), (from.IsEffectivelyVisible, view.FindControl<Control>("Tiles")!.IsEffectivelyVisible));
@@ -80,7 +80,7 @@ public sealed class JumpsViewTests
         window.Width = 340;
         Settle();
         Assert.Equal((true, false), (view.FindControl<Control>("SummaryText")!.IsEffectivelyVisible, view.FindControl<Control>("Tiles")!.IsEffectivelyVisible));
-        Assert.Same(route, jumps.Route); // no size plans anything again
+        Assert.Same(route, jumps.Route); // resizing never plans the route again
         window.Close();
 
         TextBox Input(string name) => view.FindControl<SystemEntryView>(name)!.FindControl<TextBox>("Input")!;

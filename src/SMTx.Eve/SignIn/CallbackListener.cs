@@ -5,16 +5,16 @@ using SMTx.Eve.Web;
 
 namespace SMTx.Eve.SignIn;
 
-/// <summary>What the player reads in the browser after signing in, in the language of the app.</summary>
+/// <summary>What the player sees in the browser after signing in, in the app's language.</summary>
 public sealed record SignInPages(string Done, string Failed);
 
 /// <summary>
-/// Waits on this computer for the browser to come back from EVE's sign-in page. Only programs on this computer can reach it, and it ignores everything that does
-/// not carry the secret it was made with.
+/// Waits on this computer for the browser to come back from EVE's sign-in page. Only programs on this computer can reach it, and it ignores any request that does
+/// not carry the secret it was created with.
 /// </summary>
 internal sealed class CallbackListener : ISignInCallback
 {
-    /// <summary>The callback that has to be registered for the app at developers.eveonline.com.</summary>
+    /// <summary>The port of the callback that must be registered for the app at developers.eveonline.com.</summary>
     public const int Port = 8763;
 
     private static readonly TimeSpan Patience = TimeSpan.FromSeconds(5);
@@ -23,12 +23,12 @@ internal sealed class CallbackListener : ISignInCallback
     private readonly SignInPages _pages;
     private readonly List<TcpListener> _listeners = [];
 
-    /// <param name="port">Zero for any that is free, which only tests can use.</param>
+    /// <param name="port">Zero for any free port, which only tests can use.</param>
     public CallbackListener(string state, SignInPages pages, int port = Port)
     {
         (_state, _pages) = (state, pages);
 
-        // "localhost" can mean either of them, depending on the browser.
+        // "localhost" can mean either address, depending on the browser.
         foreach (var address in new[] { IPAddress.Loopback, IPAddress.IPv6Loopback })
         {
             var listener = new TcpListener(address, port);
@@ -56,7 +56,7 @@ internal sealed class CallbackListener : ISignInCallback
 
     public string Address { get; }
 
-    /// <summary>The code that EVE gave the browser.</summary>
+    /// <summary>The code that EVE gave to the browser.</summary>
     public async Task<string> WaitAsync(CancellationToken cancel)
     {
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(cancel);
@@ -77,7 +77,7 @@ internal sealed class CallbackListener : ISignInCallback
     public void Dispose() => _listeners.ForEach(listener => listener.Dispose());
 
     /// <summary>Reads the first line of a request.</summary>
-    /// <returns>The code, the problem, or nothing if the request is not the one that is waited for.</returns>
+    /// <returns>The code, the problem, or neither if this is not the expected request.</returns>
     internal static (string? Code, string? Problem) Read(string line, string state)
     {
         string[] words = line.Split(' ');
@@ -89,7 +89,7 @@ internal sealed class CallbackListener : ISignInCallback
         return ReadQuery(words[1][(words[1].IndexOf('?', StringComparison.Ordinal) + 1)..], state);
     }
 
-    /// <summary>Reads what stands behind the question mark of the address.</summary>
+    /// <summary>Reads the part of the address after the question mark.</summary>
     internal static (string? Code, string? Problem) ReadQuery(string query, string state)
     {
         var values = new Dictionary<string, string>(StringComparer.Ordinal);
@@ -153,7 +153,7 @@ internal sealed class CallbackListener : ISignInCallback
         }
         finally
         {
-            // The code counts even if the browser did not wait for the page.
+            // The code is valid even if the browser did not wait for the page.
             if (code is not null)
             {
                 answer.TrySetResult(code);

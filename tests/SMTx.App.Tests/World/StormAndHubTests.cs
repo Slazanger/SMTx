@@ -34,7 +34,7 @@ public sealed class StormAndHubTests : IDisposable
         app.Navigation.Select(FakeNewEden.Tama);
         Assert.Contains(app.Panel<DetailsViewModel>("details").News.All, fact => fact.Label == Strings.Storm && fact.Value.EndsWith(Strings.StormCenter, StringComparison.Ordinal));
 
-        // Far from any storm the news can still be read.
+        // Far from any storm, the news can still be read.
         app.Navigation.Select(FakeNewEden.Claimed);
         Assert.DoesNotContain(app.Panel<DetailsViewModel>("details").News.All, fact => fact.Label == Strings.Storm);
     }

@@ -33,7 +33,7 @@ public sealed partial class FindView : UserControl
         {
             _before = top.FocusManager?.GetFocusedElement();
 
-            // Before it was shown for the first time the text box is not in the window yet, and cannot have the focus.
+            // Before it is first shown, the text box is not in the window yet and cannot take the focus.
             Dispatcher.UIThread.Post(
                 () =>
                 {
@@ -44,7 +44,7 @@ public sealed partial class FindView : UserControl
         }
         else
         {
-            // Back to the map, so that its keys keep working.
+            // Return the focus to the map, so that its keys keep working.
             _before?.Focus();
             _before = null;
         }

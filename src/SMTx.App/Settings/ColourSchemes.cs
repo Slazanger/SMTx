@@ -6,7 +6,7 @@ using SMTx.Map;
 
 namespace SMTx.App.Settings;
 
-/// <summary>One colour of a map scheme that the player can change. The key is what is saved, so it must never change.</summary>
+/// <summary>One colour of a map scheme that the player can change. The key is saved, so it must never change.</summary>
 public sealed record ThemeColour(string Key, Func<string> Name, Func<MapTheme, SKColor> Get, Func<MapTheme, SKColor, MapTheme> With);
 
 public static class ThemeColours
@@ -44,10 +44,10 @@ public sealed record ColourScheme(string Id, string Name, MapTheme Theme, bool I
 
 public static class ColourSchemes
 {
-    /// <summary>The map goes with the theme of the app.</summary>
+    /// <summary>The map follows the app's theme.</summary>
     public const string Default = "app";
 
-    /// <summary>The schemes that come with the app, then the player's own.</summary>
+    /// <summary>The built-in schemes, then the player's own.</summary>
     public static IReadOnlyList<ColourScheme> All(AppSettings settings) =>
     [
         new(Default, Strings.SchemeFollows, AppThemes.Current(settings).MapColours, true),
@@ -64,7 +64,7 @@ public static class ColourSchemes
         return all.FirstOrDefault(s => s.Id == settings.Scheme) ?? all[0];
     }
 
-    /// <summary>What maps are drawn with: the scheme in use, as bright as the player wants it.</summary>
+    /// <summary>The theme used to draw maps: the scheme in use, at the brightness chosen by the player.</summary>
     public static MapTheme ForMaps(AppSettings settings) => Current(settings).Theme.WithBrightness(
         Math.Clamp(settings.Look.Nodes, AppearanceSettings.LeastNodes, 1), Math.Clamp(settings.Look.Connections, AppearanceSettings.LeastConnections, 1));
 

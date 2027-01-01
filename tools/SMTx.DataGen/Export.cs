@@ -4,7 +4,7 @@ using System.Text.Json.Serialization.Metadata;
 
 namespace SMTx.DataGen;
 
-/// <summary>The parts of CCP's export that the map needs, in CCP's own form.</summary>
+/// <summary>The parts of CCP's export that the map needs, in CCP's own format.</summary>
 internal sealed record Export(
     string Release,
     int Build,
@@ -60,7 +60,7 @@ internal sealed record Export(
     }
 }
 
-/// <summary>A name in every language of the export. One that is gone or new stops the build, so that the app can follow.</summary>
+/// <summary>A name in every language of the export. A missing or new language stops the build, so that the app can be updated to match.</summary>
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Disallow)]
 internal sealed record ExportName(
     [property: JsonRequired] string En,
@@ -105,9 +105,9 @@ internal sealed record ExportStargate(
     [property: JsonRequired] ExportDestination Destination,
     [property: JsonRequired] ExportPoint3 Position);
 
-/// <param name="Orbit">The planet or moon.</param>
-/// <param name="Planet">Its number from the star.</param>
-/// <param name="Moon">Its number from the planet.</param>
+/// <param name="Orbit">The planet or moon that the station orbits.</param>
+/// <param name="Planet">The planet's number, counted from the star.</param>
+/// <param name="Moon">The moon's number, counted from the planet.</param>
 internal sealed record ExportStation(
     [property: JsonRequired, JsonPropertyName("stationID")] int Id,
     [property: JsonRequired, JsonPropertyName("solarSystemID")] int System,
@@ -120,7 +120,7 @@ internal sealed record ExportStation(
 
 internal sealed record ExportCorporation([property: JsonRequired, JsonPropertyName("corporationID")] int Id, [property: JsonRequired] ExportName Name);
 
-/// <param name="Services">What a station with this operation offers. Some exist only in the export.</param>
+/// <param name="Services">The services of a station with this operation. Some exist only in the export.</param>
 internal sealed record ExportOperation(
     [property: JsonRequired, JsonPropertyName("operationID")] int Id,
     [property: JsonRequired, JsonPropertyName("operationName")] ExportTypeName Name,
@@ -132,11 +132,11 @@ internal sealed record ExportStar(
     [property: JsonRequired, JsonPropertyName("solarSystemID")] int System,
     [property: JsonRequired, JsonPropertyName("typeID")] int Type);
 
-/// <summary>The name of a type, a group, or what a station does or offers. Many have only some languages.</summary>
+/// <summary>The name of a type, a group, or a station's operation or service. Many are only available in some languages.</summary>
 internal sealed record ExportTypeName(
     [property: JsonRequired] string En, string? De = null, string? Es = null, string? Fr = null, string? Ja = null, string? Ko = null, string? Ru = null, string? Zh = null);
 
-/// <summary>A group of types, such as frigates. The category says whether they are ships.</summary>
+/// <summary>A group of types, such as frigates. The category tells whether they are ships.</summary>
 internal sealed record ExportGroup(
     [property: JsonRequired, JsonPropertyName("groupID")] int Id,
     [property: JsonRequired, JsonPropertyName("categoryID")] int Category,
@@ -148,7 +148,7 @@ internal sealed record ExportType(
     [property: JsonRequired] ExportTypeName Name,
     [property: JsonRequired] bool Published);
 
-/// <summary>The numbers of a type, such as the slot of an implant.</summary>
+/// <summary>The numeric attributes of a type, such as the slot of an implant.</summary>
 internal sealed record ExportDogma(
     [property: JsonRequired, JsonPropertyName("typeID")] int Type,
     [property: JsonPropertyName("dogmaAttributes")] IReadOnlyList<ExportAttribute>? Attributes = null);

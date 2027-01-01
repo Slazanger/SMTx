@@ -6,10 +6,10 @@ using SMTx.Map;
 
 namespace SMTx.App.World;
 
-/// <summary>Everything that a map can show, each described once. A new one needs its entry here, the method that it names, and its texts.</summary>
+/// <summary>Everything that a map can show, each defined once. A new one needs an entry here, the method that the entry refers to, and its texts.</summary>
 public sealed partial class Lenses
 {
-    // In the order in which the player chooses. The first one also stands for what has no entry, such as the distances that only overlays show.
+    // In the order in which the player sees them. The first one is also used for kinds without an entry, such as the distances that only overlays show.
     private static readonly ValueInfo[] AllValues =
     [
         new(LensKind.Security, () => Strings.LensSecurity, () => Strings.LensSecurityHint, _ => WorldParts.None, _ => []),
@@ -39,33 +39,33 @@ public sealed partial class Lenses
         new(GroundKind.Storms, () => Strings.Storms, () => Strings.GroundStormsHint, WorldParts.Storms, lenses => lenses.StormGround()),
     ];
 
-    /// <summary>Every subject, by its name in the player's language.</summary>
+    /// <summary>Every value, by its name in the player's language.</summary>
     public static IReadOnlyList<Choice<LensKind>> Kinds => [.. AllValues.Select(value => new Choice<LensKind>(value.Kind, value.Name()))];
 
-    /// <summary>Everything that can be under the systems, by its name in the player's language.</summary>
+    /// <summary>Every background, by its name in the player's language.</summary>
     public static IReadOnlyList<Choice<GroundKind>> Grounds => [.. AllGrounds.Select(ground => new Choice<GroundKind>(ground.Kind, ground.Name()))];
 
     /// <summary>What the values mean.</summary>
     public static string HintOf(LensKind kind) => InfoOf(kind).Hint();
 
-    /// <summary>What the colours under the systems mean.</summary>
+    /// <summary>What the background colours mean.</summary>
     public static string HintOf(GroundKind kind) => InfoOf(kind).Hint();
 
     private static ValueInfo InfoOf(LensKind kind) => AllValues.FirstOrDefault(value => value.Kind == kind) ?? AllValues[0];
 
     private static GroundInfo InfoOf(GroundKind kind) => AllGrounds.FirstOrDefault(ground => ground.Kind == kind) ?? AllGrounds[0];
 
-    /// <summary>What the value on each system can be about.</summary>
-    /// <param name="Name">A function, because the player can choose another language.</param>
-    /// <param name="Needs">What has to be known for it.</param>
-    /// <param name="Values">Systems where it is zero or normal are left out.</param>
-    /// <param name="Totals">One for each constellation. Null if they would say nothing.</param>
-    /// <param name="Problem">Why it is not there although all it needs is known. Null if there can be no such reason.</param>
+    /// <summary>A kind of value that can be shown on each system.</summary>
+    /// <param name="Name">A function, because the player can switch languages.</param>
+    /// <param name="Needs">The data that it requires.</param>
+    /// <param name="Values">Systems where the value is zero or normal are left out.</param>
+    /// <param name="Totals">One for each constellation. Null if totals would be meaningless.</param>
+    /// <param name="Problem">Why it is unavailable even though all the data it needs is there. Null if that cannot happen.</param>
     private sealed record ValueInfo(
         LensKind Kind, Func<string> Name, Func<string> Hint, Func<Lenses, WorldParts> Needs, Func<Lenses, IEnumerable<LensValue>> Values, Func<Lenses, IEnumerable<ConstellationTotal>>? Totals = null,
         Func<Lenses, string?>? Problem = null);
 
-    /// <summary>What the ground under the systems can say.</summary>
-    /// <param name="Marks">The first one counts where several are about one system.</param>
+    /// <summary>A kind of background behind the systems.</summary>
+    /// <param name="Marks">If there are several for one system, the first one is used.</param>
     private sealed record GroundInfo(GroundKind Kind, Func<string> Name, Func<string> Hint, WorldParts Needs, Func<Lenses, IEnumerable<GroundMark>> Marks, Func<Lenses, string?>? Problem = null);
 }

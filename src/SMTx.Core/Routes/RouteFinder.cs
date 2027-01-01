@@ -4,8 +4,8 @@ using SMTx.Core.Maps;
 namespace SMTx.Core.Routes;
 
 /// <summary>
-/// Finds ways through New Eden. A way costs what its systems cost to enter, as in SMT: 1, or 1000 for a system that the mode would rather not enter.
-/// Safe for several threads.
+/// Finds routes through New Eden. A route's cost is the sum of the costs of entering its systems, as in SMT: 1, or 1000 for a system that the mode would
+/// rather not enter. Thread-safe.
 /// </summary>
 public sealed class RouteFinder
 {
@@ -18,7 +18,7 @@ public sealed class RouteFinder
     private readonly bool[] _isHigh;
     private readonly int[][] _gates;
 
-    // Among ways of the same cost, the one whose systems come first by name. That is what SMT does, so routes are the same as there.
+    // Among routes with the same cost, the one whose systems come first by name. SMT does the same, so routes match.
     private readonly int[] _ranks;
 
     public RouteFinder(MapData data)
@@ -37,7 +37,7 @@ public sealed class RouteFinder
         _gates = [.. _ids.Select(id => gates[id].ToArray())];
     }
 
-    /// <summary>The best way from the start through every stop, in their order.</summary>
+    /// <summary>The best route from the start through every stop, in the given order.</summary>
     public Route Plan(SystemId start, IEnumerable<SystemId> stops, RouteRules rules)
     {
         if (!_indexes.ContainsKey(start))
@@ -68,7 +68,7 @@ public sealed class RouteFinder
         return new Route(steps.ToImmutable());
     }
 
-    /// <summary>The steps after the start, or null if there is no way.</summary>
+    /// <summary>The steps after the start, or null if there is no route.</summary>
     private List<RouteStep>? Leg(SystemId from, SystemId to, RouteRules rules, ILookup<SystemId, TravelLink> links)
     {
         if (!_indexes.TryGetValue(to, out int end))

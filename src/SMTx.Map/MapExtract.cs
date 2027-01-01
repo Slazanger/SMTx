@@ -3,16 +3,16 @@ using SMTx.Core.Maps;
 namespace SMTx.Map;
 
 /// <summary>
-/// Small maps cut out of the whole one, for windows that only show what is near a character. They are drawn like the whole map, by the same renderer, and cost much
+/// Small maps cut out of the whole map, for windows that only show a character's surroundings. They are drawn like the whole map, by the same renderer, and cost much
 /// less, because there is less in them.
 /// </summary>
 public static class MapExtract
 {
-    // Any length will do, as the camera fits it to the window. Much more than one, because the camera takes smaller maps for one.
+    // Any length will do, as the camera fits it to the window. It should be much more than one, because the camera treats smaller maps as if their size were one.
     private const double Row = 100;
 
-    /// <summary>One region as it is on the whole map, with the systems just beyond its gates.</summary>
-    /// <param name="bridges">Jump bridges. Where those that lead out of the region end is there too, so that their lines point the right way.</param>
+    /// <summary>One region as it appears on the whole map, with the systems just beyond its gates.</summary>
+    /// <param name="bridges">Jump bridges. The far ends of bridges that leave the region are included too, so that their lines point the right way.</param>
     public static MapData OfRegion(MapData data, RegionId region, IEnumerable<(SystemId A, SystemId B)>? bridges = null)
     {
         var systems = data.Systems.Where(system => system.Region == region).Select(system => system.Id).ToHashSet();
@@ -28,17 +28,17 @@ public static class MapExtract
         return Of(data, systems, bridges);
     }
 
-    /// <summary>Some systems, where they are on the whole map.</summary>
+    /// <summary>A set of systems, at their positions on the whole map.</summary>
     /// <param name="bridges">As for a region.</param>
     public static MapData Of(MapData data, IReadOnlySet<SystemId> systems, IEnumerable<(SystemId A, SystemId B)>? bridges = null) =>
         Cut(data, systems.Union((bridges ?? []).Where(bridge => systems.Contains(bridge.A) || systems.Contains(bridge.B)).SelectMany(bridge => new[] { bridge.A, bridge.B })).ToHashSet());
 
     /// <summary>
-    /// Systems in rows by their distance: the start at the top, below it those one jump away, and so on. Where they really are plays no part, so they all belong to
+    /// Systems in rows by distance: the start at the top, below it the systems one jump away, and so on. Their real positions play no part, so they all belong to
     /// one area without a name.
     /// </summary>
-    /// <param name="jumps">The systems, each with its distance. The start is 0 away.</param>
-    /// <param name="shape">The width of the window for each of its height.</param>
+    /// <param name="jumps">The systems, each with its distance. The start has distance 0.</param>
+    /// <param name="shape">The window's width divided by its height.</param>
     public static MapData InRows(MapData data, IReadOnlyDictionary<SystemId, int> jumps, double shape)
     {
         var next = data.Gates.Where(gate => jumps.ContainsKey(gate.A) && jumps.ContainsKey(gate.B))
@@ -48,12 +48,12 @@ public static class MapExtract
         var places = new Dictionary<SystemId, PlanePosition>();
         for (int row = 0; row <= rows; row++)
         {
-            // Below the ones they are reached from, so that few lines cross.
+            // Below the systems they are reached from, so that few lines cross.
             var here = jumps.Where(system => system.Value == row).Select(system => system.Key)
                 .OrderBy(system => next[system].Where(other => jumps[other] == row - 1).Select(other => places[other].X).DefaultIfEmpty(0).Average()).ThenBy(system => system.Value).ToList();
             for (int i = 0; i < here.Count; i++)
             {
-                // Every other one a bit lower: gates within the row then do not run through the systems between them, and there is more room for names.
+                // Every other system is a bit lower, so that gates within the row do not run through the systems between them, and there is more room for names.
                 double lower = here.Count > 2 && i % 2 == 1 ? Row * 0.4 : 0;
                 places.Add(here[i], new PlanePosition(width * (i + 0.5) / here.Count, (row * Row) + lower));
             }

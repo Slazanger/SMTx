@@ -11,15 +11,16 @@ using SMTx.Map;
 
 namespace SMTx.App.Overlay;
 
-/// <summary>One system of the route.</summary>
-/// <param name="Hint">Everything there is to say about it.</param>
-/// <param name="IsStop">The player asked to come through here.</param>
-/// <param name="IsGate">The way there is a stargate, and not a jump bridge or wormhole.</param>
+/// <summary>One system on the route.</summary>
+/// <param name="Hint">The full details of the system.</param>
+/// <param name="IsStop">Whether the system is one of the player's waypoints.</param>
+/// <param name="IsGate">Whether the connection to this system is a stargate, rather than a jump bridge or wormhole.</param>
 public readonly record struct StripDot(string Hint, DangerLevel Level, bool IsStop, bool IsGate);
 
 /// <summary>
-/// The route as a row of dots from left to right. A danger differs in shape and size as well as in colour: a dot, a ring, and a diamond for what is worst. A stop has
-/// a line below it. What does not fit is counted at the end.
+/// The route as a row of dots from left to right. Danger levels differ in shape and size as well as in colour: a dot, a ring, and a diamond for the worst.
+/// Waypoints have
+/// a line below them. Systems that do not fit are counted at the end.
 /// </summary>
 public sealed class RouteStrip : Control
 {
@@ -51,8 +52,8 @@ public sealed class RouteStrip : Control
         set => SetValue(FontSizeProperty, value);
     }
 
-    /// <summary>How many dots fit and how far apart they are.</summary>
-    /// <param name="room">For the number of those that do not fit.</param>
+    /// <summary>How many dots fit, and how far apart they are.</summary>
+    /// <param name="room">The space reserved for the number of dots that do not fit.</param>
     public static (int Shown, double Step) Arrange(int dots, double width, double room)
     {
         if (dots == 0 || width < Closest)
@@ -66,7 +67,7 @@ public sealed class RouteStrip : Control
 
     public override void Render(DrawingContext context)
     {
-        // All of it takes the pointer, for the hints.
+        // Fill the whole area so that all of it reacts to the pointer, for the tooltips.
         context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
         var more = More(Dots.Length);
         var (shown, step) = Arrange(Dots.Length, Bounds.Width, more.Width + 4);

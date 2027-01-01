@@ -30,7 +30,7 @@ namespace SMTx.App.Shell;
 
 public sealed record PanelMenuItem(string Name, string Icon, IRelayCommand Show);
 
-/// <summary>The window around the panels: menus, the find box and messages. Made again when the language changes.</summary>
+/// <summary>The window around the panels: menus, the search box and messages. Created again when the language changes.</summary>
 public sealed partial class ShellViewModel : ObservableObject, IDisposable
 {
     private readonly SettingsService _settings;
@@ -40,7 +40,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly OverlayService? _overlays;
     private bool _saidTaken;
 
-    /// <param name="updates">Apart from the services, because it is there before them and ends after them.</param>
+    /// <param name="updates">Separate from the services, because it is created before them and ends after them.</param>
     public ShellViewModel(AppServices app, UpdateService updates)
     {
         var (maps, live, world, situation, travel, scans) = (app.Maps, app.Live, app.World, app.Situation, app.Travel, app.Scans);
@@ -113,7 +113,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         PanelMenu = [.. Panels.Available.Select(panel => new PanelMenuItem(panel.Name(), panel.Icon, new RelayCommand(() => navigation.ShowPanel(panel.Id))))];
         Find = new FindViewModel(maps, navigation, () =>
         [
-            // A region or warzone on its own has only one layout.
+            // A region map or warzone has only one layout.
             .. !maps.Map(maps.Active).Scene.Part.IsWhole ? Array.Empty<AppCommand>() :
             [
                 new(Strings.UseSchematic, () => SwitchLayout(LayoutKind.Schematic)),
@@ -187,7 +187,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
         void SwitchLayout(LayoutKind kind)
         {
-            // Through the panel, so that its buttons follow.
+            // Done through the panel, so that its buttons update too.
             if (Panels.Find(maps.Active)?.Content is MapViewModel map)
             {
                 map.IsSchematic = kind == LayoutKind.Schematic;
@@ -195,30 +195,30 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Put every panel back where the workspace has it.</summary>
+    /// <summary>Return every panel to its place in the workspace.</summary>
     public event Action? LayoutResetRequested;
 
     /// <summary>Remember where every panel is now.</summary>
     public event Action? LayoutSaveRequested;
 
-    /// <summary>Put every panel where <see cref="Layout"/> says.</summary>
+    /// <summary>Place every panel according to <see cref="Layout"/>.</summary>
     public event Action? LayoutLoadRequested;
 
-    /// <summary>End the app.</summary>
+    /// <summary>Quit the app.</summary>
     public event Action? QuitRequested;
 
-    /// <summary>Open one more panel of a kind.</summary>
+    /// <summary>Open another panel of a given kind.</summary>
     public event Action<string>? AnotherPanelRequested;
 
     /// <summary>This is a phone, a tablet or a browser, with fixed layouts.</summary>
     public bool IsCompanion { get; }
 
-    /// <summary>What is where in the fixed layouts. Null with docking.</summary>
+    /// <summary>The contents of the fixed layouts. Null with docking.</summary>
     public CompanionViewModel? Companion { get; }
 
     public PanelSet Panels { get; }
 
-    /// <summary>What the player can choose, in a window of its own.</summary>
+    /// <summary>The player's options, in a window of their own.</summary>
     public OptionsViewModel Options { get; }
 
     /// <summary>Everything about the characters, in a window of its own.</summary>
@@ -231,34 +231,34 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     /// <summary>A newer version of the app.</summary>
     public UpdateViewModel Update { get; }
 
-    /// <summary>The last hour, to look at again.</summary>
+    /// <summary>Looks back at the last hour.</summary>
     public RewindViewModel Rewind { get; }
 
-    /// <summary>What the player is doing, which decides about panels and layers.</summary>
+    /// <summary>The player's current activity, which determines the panels and layers.</summary>
     public WorkspaceViewModel Workspaces { get; }
 
-    /// <summary>The quick way to pick and save them.</summary>
+    /// <summary>A quick way to choose and save workspaces.</summary>
     public WorkspaceBarViewModel WorkspaceBar { get; }
 
-    /// <summary>The active character, and what is done most often for them.</summary>
+    /// <summary>The active character, and the most common actions for them.</summary>
     public ActiveCharacterViewModel Active { get; }
 
-    /// <summary>Who the active character is.</summary>
+    /// <summary>Shows which character is active.</summary>
     public CharacterSwitchViewModel Switch { get; }
 
-    /// <summary>How the sources of live data are doing.</summary>
+    /// <summary>The status of the data sources.</summary>
     public SourcesViewModel Sources { get; }
 
     public IReadOnlyList<PanelMenuItem> PanelMenu { get; }
 
-    /// <summary>Nobody has chosen the logs and channels yet.</summary>
+    /// <summary>The logs and channels have not been set up yet.</summary>
     [ObservableProperty]
     public partial bool NeedsSetup { get; private set; }
 
     [ObservableProperty]
     public partial bool IsFullScreen { get; set; }
 
-    /// <summary>Something the player should know, until dismissed.</summary>
+    /// <summary>A message for the player, shown until dismissed.</summary>
     [ObservableProperty]
     public partial string? Notice { get; set; }
 
@@ -277,12 +277,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
         set => _settings.Change(s => s with { Layout = value });
     }
 
-    /// <summary>The layout that this workspace comes with. Null for that of a new installation.</summary>
+    /// <summary>This workspace's default layout. Null for that of a new installation.</summary>
     public SavedLayout? UsualLayout => Workspaces.UsualLayout;
 
     public void SaveLayout() => LayoutSaveRequested?.Invoke();
 
-    /// <summary>Lets go of everything that outlives this shell.</summary>
+    /// <summary>Releases everything that outlives this shell.</summary>
     public void Dispose()
     {
         Companion?.Dispose();
@@ -316,7 +316,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
 
     private void OnOverlaysChanged()
     {
-        // Once is enough. The panel says it all the time.
+        // Saying this once is enough. The panel always shows it.
         if (!_saidTaken && _overlays!.IsHotkeyTaken)
         {
             _saidTaken = true;
@@ -349,7 +349,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void NormalText() => _settings.Change(s => s with { TextSize = 1 });
 
-    /// <summary>Opens the setup, where the player also finds it later.</summary>
+    /// <summary>Opens the setup in the same place where the player can find it later.</summary>
     [RelayCommand]
     private void OpenSetup()
     {

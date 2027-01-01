@@ -14,13 +14,14 @@ using SMTx.App.Shell;
 
 namespace SMTx.App.Companion;
 
-/// <summary>The fixed layouts of phones, tablets and browsers. The width decides, not the device: one pane with tabs at the bottom, or two with tabs at the top.</summary>
+/// <summary>The fixed layouts for phones, tablets and browsers. The width decides, not the device: one pane with tabs at the bottom, or two with tabs at the
+/// top.</summary>
 public sealed partial class CompanionView : UserControl
 {
-    // For text of the usual size.
+    // For normal-sized text.
     private const double TwoPanesFrom = 700, NarrowestPage = 340, WidestPage = 460, UsualText = 14;
 
-    /// <summary>How much of the map the sheet covers, small and large. Below the least it closes.</summary>
+    /// <summary>How much of the map the sheet covers when small and when large. It closes when dragged below the minimum.</summary>
     internal const double SmallSheet = 0.45, LargeSheet = 0.92, LeastSheet = 0.25;
 
     private CompanionViewModel? _model;
@@ -92,7 +93,7 @@ public sealed partial class CompanionView : UserControl
         var place = model.Place;
         (TopTabs.IsVisible, BottomBar.IsVisible) = (model.IsWide, !model.IsWide);
 
-        // A map that nobody can see asks for nothing and draws nothing.
+        // A map that is not visible requests nothing and draws nothing.
         if (model.IsMapShown != (MapHost.Content is not null))
         {
             MapHost.Content = model.IsMapShown ? PanelHost.Of(model.Map) : null;
@@ -113,7 +114,7 @@ public sealed partial class CompanionView : UserControl
         (Grip.IsVisible, SizeButton.IsVisible) = (place == PagePlace.Sheet, place == PagePlace.Sheet);
         PageHead.Cursor = place == PagePlace.Sheet ? new Cursor(StandardCursorType.SizeNorthSouth) : null;
 
-        // A tab leads back to the map.
+        // Otherwise, a tab leads back to the map.
         CloseButton.IsVisible = place is PagePlace.Beside or PagePlace.Sheet;
         Measure();
         if (place == PagePlace.Sheet)
@@ -137,7 +138,7 @@ public sealed partial class CompanionView : UserControl
         SizeSheet();
     }
 
-    /// <summary>Keeps the system that was tapped above its own details.</summary>
+    /// <summary>Keeps the tapped system visible above its own details.</summary>
     private void Uncover()
     {
         if (_model?.Map is MapViewModel map && MapHost.FindDescendantOfType<MapControl>() is { } control && control.TranslatePoint(default, Body) is { } corner)
@@ -146,7 +147,7 @@ public sealed partial class CompanionView : UserControl
         }
     }
 
-    // After the map has done its part, whichever of the two comes first.
+    // Posted so that it runs after the map has handled the tap, whichever handler comes first.
     private void OnMapTapped(object? sender, TappedEventArgs e)
     {
         if (e.Source is MapControl)

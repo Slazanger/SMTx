@@ -2,21 +2,21 @@ using Avalonia;
 
 namespace SMTx.App.Maps;
 
-/// <param name="Moved">How far the middle between the fingers went.</param>
-/// <param name="Factor">How much further apart they are.</param>
+/// <param name="Moved">How far the midpoint between the fingers moved.</param>
+/// <param name="Factor">How much further apart the fingers are, as a factor.</param>
 internal readonly record struct Pinch(Vector Moved, double Factor, Point Middle);
 
-/// <summary>Where the fingers on the map are. The first two count, and others are left alone.</summary>
+/// <summary>Tracks the fingers on the map. Only the first two count; any others are ignored.</summary>
 internal sealed class Fingers
 {
-    // Closer than this, a small move would be a huge zoom.
+    // Any closer than this, and a small movement would cause a huge zoom.
     private const double Closest = 24;
 
     private readonly List<(int Id, Point At)> _down = [];
 
     public int Count => _down.Count;
 
-    /// <summary>Where the finger is, if there is just one.</summary>
+    /// <summary>The finger's position, if there is exactly one.</summary>
     public Point? Only => _down.Count == 1 ? _down[0].At : null;
 
     public void Press(int id, Point at)
@@ -25,7 +25,7 @@ internal sealed class Fingers
         _down.Add((id, at));
     }
 
-    /// <summary>Null if it changes nothing for two fingers.</summary>
+    /// <summary>Null if the move does not change a two-finger gesture.</summary>
     public Pinch? Move(int id, Point at)
     {
         int index = _down.FindIndex(finger => finger.Id == id);

@@ -10,12 +10,12 @@ using SMTx.Core.Organisations;
 
 namespace SMTx.App.Intel;
 
-/// <summary>Part of a message, to be shown in its own way.</summary>
-/// <param name="Level">The standing towards the alliance that this is the name of. Neutral for anything else.</param>
+/// <summary>Part of a message that is shown in its own style.</summary>
+/// <param name="Level">The standing towards the alliance that this part names. Neutral for anything else.</param>
 public sealed record IntelWord(string Text, IntelPartKind Kind, bool IsGuess, StandingLevel Level = StandingLevel.Neutral);
 
 /// <summary>
-/// Shows messages with what was recognised in them: systems and gates bold, ships italic, and guesses with dots below.
+/// Shows messages with the recognised parts highlighted: systems and gates in bold, ships in italics, and guesses with a dotted underline.
 /// The words themselves are never changed.
 /// </summary>
 public sealed class IntelText : TextBlock
@@ -34,7 +34,7 @@ public sealed class IntelText : TextBlock
         set => SetValue(LinesProperty, value);
     }
 
-    /// <summary>Puts the messages behind each other.</summary>
+    /// <summary>Puts all messages on one line, one after another.</summary>
     public bool IsOneLine
     {
         get => GetValue(IsOneLineProperty);

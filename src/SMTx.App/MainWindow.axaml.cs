@@ -25,7 +25,7 @@ public sealed partial class MainWindow : Window
     private bool _isQuitting;
     private ShellViewModel? _shell;
 
-    /// <param name="tray">Where the window can hide. Null for nowhere.</param>
+    /// <param name="tray">The tray that the window can hide in. Null if there is none.</param>
     public MainWindow(MainWindowViewModel model, SettingsService settings, ITray? tray = null)
     {
         (_settings, _tray) = (settings, tray);
@@ -63,12 +63,12 @@ public sealed partial class MainWindow : Window
     {
     }
 
-    /// <summary>Opens the find box: Ctrl+K, or Cmd+K on a Mac.</summary>
+    /// <summary>The shortcut for the find box: Ctrl+K, or Cmd+K on a Mac.</summary>
     public KeyGesture FindGesture => new(Key.K, this.GetPlatformSettings()?.HotkeyConfiguration.CommandModifiers ?? KeyModifiers.Control);
 
     private DesktopSettings Behaviour => _settings.Current.Desktop;
 
-    /// <summary>Shows the window again, from the tray or minimised, as it was before.</summary>
+    /// <summary>Shows the window again as it was before it was minimised or hidden in the tray.</summary>
     public void ComeBack()
     {
         if (WindowState == WindowState.Minimized)
@@ -93,14 +93,14 @@ public sealed partial class MainWindow : Window
         Activate();
     }
 
-    /// <summary>Ends the app, also where closing the window would only hide it.</summary>
+    /// <summary>Quits the app, even where closing the window would only hide it.</summary>
     public void Quit()
     {
         _isQuitting = true;
         Close();
     }
 
-    /// <summary>Shortcuts that work everywhere in the app, also in windows of their own.</summary>
+    /// <summary>Handles shortcuts that work everywhere in the app, including in separate windows.</summary>
     public void HandleShortcut(KeyEventArgs e)
     {
         if (_shell is not { } shell)
@@ -125,7 +125,7 @@ public sealed partial class MainWindow : Window
     {
         base.OnPropertyChanged(change);
 
-        // The operating system can do this too, such as with the green button on a Mac.
+        // The operating system can change this too, for example with the green button on a Mac.
         if (change.Property == WindowStateProperty)
         {
             if (change.GetNewValue<WindowState>() == WindowState.FullScreen)
@@ -138,7 +138,7 @@ public sealed partial class MainWindow : Window
             {
                 _beforeMinimised = change.GetOldValue<WindowState>();
 
-                // Not at once: the system is still in the middle of it.
+                // Not immediately, because the system is still in the middle of minimising.
                 Dispatcher.UIThread.Post(() =>
                 {
                     if (Behaviour.MinimiseToTray && WindowState == WindowState.Minimized && IsVisible)
@@ -158,7 +158,7 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        // Not when the system shuts down or the whole app is told to end.
+        // Do not hide when the system is shutting down or the whole app is told to quit.
         if (Behaviour.CloseToTray && !_isQuitting && e.CloseReason == WindowCloseReason.WindowClosing && HideInTray())
         {
             e.Cancel = true;
@@ -173,8 +173,8 @@ public sealed partial class MainWindow : Window
         _settings.Save();
     }
 
-    /// <summary>Hides the window with those of its panels. Everything goes on: logs, alerts and overlays.</summary>
-    /// <returns>False if there is no tray, so that nothing could bring the window back.</returns>
+    /// <summary>Hides the window and its panels' windows. Everything keeps running: logs, alerts and overlays.</summary>
+    /// <returns>False if there is no tray, because nothing could then bring the window back.</returns>
     private bool HideInTray()
     {
         if (!IsVisible)
@@ -188,7 +188,7 @@ public sealed partial class MainWindow : Window
             return false;
         }
 
-        // Nobody may come back, such as after a power cut.
+        // Save now, because the window may never be shown again, for example after a power cut.
         Remember();
         _hiddenToo = this.FindDescendantOfType<ShellView>()?.PanelWindows ?? [];
         foreach (var window in _hiddenToo)
@@ -210,7 +210,7 @@ public sealed partial class MainWindow : Window
         var last = _settings.Current.Window;
         _settings.Change(s => s with
         {
-            // While maximised, the size is that of the screen. Keep the one from before.
+            // While maximised, the size is that of the screen, so keep the previous one.
             Window = state == WindowState.Normal && WindowState == WindowState.Normal
                 ? new SavedWindowSize(Width, Height, false)
                 : new SavedWindowSize(last?.Width ?? 1400, last?.Height ?? 900, state == WindowState.Maximized),
@@ -236,7 +236,7 @@ public sealed partial class MainWindow : Window
         _shell = shell;
         if (shell.IsCompanion)
         {
-            return; // it shows these as pages
+            return; // companion layouts show these as pages
         }
 
         foreach (var side in _sides)
@@ -245,7 +245,7 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    /// <summary>Leaving full screen goes back to how the window was, also when that was maximised.</summary>
+    /// <summary>Leaving full screen returns the window to its previous state, even if that was maximised.</summary>
     private void ShowFullScreen(bool on)
     {
         if (on && WindowState != WindowState.FullScreen)
@@ -258,8 +258,8 @@ public sealed partial class MainWindow : Window
         }
     }
 
-    /// <summary>A window beside this one. It hides, comes back and closes with it.</summary>
-    /// <param name="modelOf">What it shows. Every shell has its own.</param>
+    /// <summary>A window beside the main one. It is hidden, shown and closed together with it.</summary>
+    /// <param name="modelOf">Gets the window's view model. Every shell has its own.</param>
     private sealed class SideWindow(MainWindow owner, Func<ShellViewModel, ISideWindow> modelOf, Func<Window> make)
     {
         private Window? _window;
@@ -276,7 +276,7 @@ public sealed partial class MainWindow : Window
                 }
             };
 
-            // Another language, chosen in the options: the window stays where it is, with new texts.
+            // The language was changed in the options: the window stays where it is, with new texts.
             if (model.IsOpen)
             {
                 Show(model);

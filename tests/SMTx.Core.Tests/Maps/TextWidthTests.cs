@@ -4,7 +4,7 @@ using SMTx.Tests.Shared;
 
 namespace SMTx.Core.Tests.Maps;
 
-/// <summary>In a browser the names are compared by hand, which has to come to the same as the rules of Unicode.</summary>
+/// <summary>In a browser, names are normalised by our own code, which has to give the same result as the Unicode rules.</summary>
 public sealed class TextWidthTests
 {
     [Fact]

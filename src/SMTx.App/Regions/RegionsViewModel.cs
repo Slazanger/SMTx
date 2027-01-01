@@ -15,7 +15,7 @@ using SMTx.Core.Routes;
 
 namespace SMTx.App.Regions;
 
-/// <summary>All regions as boxes with lines between those that a gate joins. Says one thing about each, and leads to the map.</summary>
+/// <summary>All regions as boxes, with lines between those connected by a gate. Shows one subject at a time for each region, and leads to the map.</summary>
 public sealed partial class RegionsViewModel : PanelViewModel
 {
     public const string PanelId = "regions";
@@ -130,7 +130,7 @@ public sealed partial class RegionsViewModel : PanelViewModel
         }
     }
 
-    /// <summary>The player asked for a region by name, so it has to be in view.</summary>
+    /// <summary>The player searched for a region by name, so it has to be scrolled into view.</summary>
     public event Action<RegionItem>? Found;
 
     public static PanelInfo Info(AppServices app, CharacterSwitchViewModel characters) => new(
@@ -140,27 +140,27 @@ public sealed partial class RegionsViewModel : PanelViewModel
 
     public IReadOnlyList<RegionLink> Links { get; }
 
-    /// <summary>Everything about the selected region, if the player wants it beside the map.</summary>
+    /// <summary>Everything about the selected region, if the player wants the inspector beside the map.</summary>
     public RegionInspectorViewModel Inspector { get; }
 
-    /// <summary>Whose standings count: the active character of the whole app.</summary>
+    /// <summary>The character whose standings are used: the active character of the whole app.</summary>
     public CharacterSwitchViewModel Characters { get; }
 
     /// <summary>Whose standings these are. Null if there is only one character.</summary>
     [ObservableProperty]
     public partial string? Whose { get; private set; }
 
-    /// <summary>Why the boxes do not say what they should. Null if they do.</summary>
+    /// <summary>Why the boxes cannot show the current subject. Null if they can.</summary>
     [ObservableProperty]
     public partial string? Problem { get; private set; }
 
-    /// <summary>Which hour the numbers in the boxes are about. Null if they are about now.</summary>
+    /// <summary>The hour that the numbers in the boxes cover. Null if they describe the present.</summary>
     [ObservableProperty]
     public partial string? Time { get; private set; }
 
     public IReadOnlyList<Choice<RegionOverlay>> Overlays { get; }
 
-    /// <summary>What the boxes say. One thing at a time.</summary>
+    /// <summary>What the boxes show, one subject at a time.</summary>
     public Choice<RegionOverlay> Overlay
     {
         get => Overlays.FirstOrDefault(choice => choice.Value == Saved.Overlay) ?? Overlays[0];
@@ -190,7 +190,7 @@ public sealed partial class RegionsViewModel : PanelViewModel
         }
     }
 
-    /// <summary>Everything that is not around the selected region steps back.</summary>
+    /// <summary>Everything that is not near the selected region is dimmed.</summary>
     public bool IsFocused
     {
         get => Saved.IsFocused;
@@ -252,7 +252,7 @@ public sealed partial class RegionsViewModel : PanelViewModel
         }
     }
 
-    /// <summary>For text of the usual size.</summary>
+    /// <summary>For text of the default size.</summary>
     public double InspectorWidth
     {
         get => Math.Max(Saved.InspectorWidth, RegionsSettings.LeastWidth);
@@ -262,7 +262,7 @@ public sealed partial class RegionsViewModel : PanelViewModel
     /// <summary>What a click does.</summary>
     public string Hint => ClickOpens ? Strings.RegionsHint : Strings.RegionsHintSelect;
 
-    /// <summary>The region that the inspector and the menu are about. Null for none.</summary>
+    /// <summary>The region that the inspector and the menu apply to. Null for none.</summary>
     public RegionItem? Selected
     {
         get;
@@ -283,20 +283,20 @@ public sealed partial class RegionsViewModel : PanelViewModel
 
     public bool HasSelection => Selected is not null;
 
-    /// <summary>The region under the pointer at a glance. Null for none, and for the selected one, which has a card or the inspector.</summary>
+    /// <summary>The region under the pointer at a glance. Null for none, and for the selected region, which has a card or the inspector.</summary>
     [ObservableProperty]
     public partial RegionCard? Preview { get; private set; }
 
-    /// <summary>The selected region at a glance. Null for none, and while the inspector says more.</summary>
+    /// <summary>The selected region at a glance. Null for none, and while the inspector shows more.</summary>
     [ObservableProperty]
     public partial RegionCard? Card { get; private set; }
 
-    /// <summary>What <see cref="AvoidCommand"/> would do.</summary>
+    /// <summary>Describes what <see cref="AvoidCommand"/> would do.</summary>
     public string AvoidText => Strings.Format(Avoids ? Strings.AvoidNoLonger : Strings.AvoidNamed, Selected?.Name);
 
     public bool Avoids => Selected is { } region && _routes.IsAvoided(region.Id.Value);
 
-    /// <summary>The colour that the maps have for a route.</summary>
+    /// <summary>The colour used for routes on the maps.</summary>
     public SKColor RouteColour => _maps.Theme.Route;
 
     [ObservableProperty]
@@ -312,7 +312,7 @@ public sealed partial class RegionsViewModel : PanelViewModel
 
     public RegionItem? Find(RegionId region) => _byId.GetValueOrDefault(region);
 
-    /// <summary>What a click or tap does: it selects a region, or opens its map if the player prefers that.</summary>
+    /// <summary>Handles a click or tap: selects a region, or opens its map if the player prefers that.</summary>
     public void Activate(RegionItem region)
     {
         if (ClickOpens)
@@ -328,7 +328,7 @@ public sealed partial class RegionsViewModel : PanelViewModel
     /// <summary>Goes to a region on the map in use.</summary>
     public void Open(RegionItem region) => _navigation.ShowRegion(region.Id);
 
-    /// <summary>Picks out a region's neighbours, or nothing.</summary>
+    /// <summary>Highlights a region's neighbours, or nothing.</summary>
     public void PointTo(RegionItem? region)
     {
         if (region != _pointed)
@@ -378,7 +378,7 @@ public sealed partial class RegionsViewModel : PanelViewModel
         }
     }
 
-    /// <summary>Leaves only this region on the map in use, with the systems beyond its gates.</summary>
+    /// <summary>Shows only this region on the map in use, with the systems beyond its gates.</summary>
     [RelayCommand]
     private void ShowOnly()
     {
@@ -467,7 +467,7 @@ public sealed partial class RegionsViewModel : PanelViewModel
 
     private static RegionCard Keep(RegionCard? before, RegionCard now) => before is not null && before.Region == now.Region && before.Time == now.Time && before.Facts.SequenceEqual(now.Facts) ? before : now;
 
-    /// <summary>Says for every box and line how it stands to the region under the pointer and to the selected one. Nothing is laid out or read for it.</summary>
+    /// <summary>Updates how every box and line relates to the region under the pointer and to the selected one. This triggers no layout and reads no data.</summary>
     private void Mark()
     {
         var pointed = HighlightsLinks ? _pointed : null;
@@ -486,13 +486,13 @@ public sealed partial class RegionsViewModel : PanelViewModel
             link.IsLinked = pointed is not null && (link.A == pointed || link.B == pointed);
             link.IsSelected = around is not null && (link.A == Selected || link.B == Selected);
 
-            // Lines between two that are equally far lead nowhere from the selected one.
+            // Lines between two regions that are equally far away do not lead away from the selected one.
             link.IsNear = !link.IsSelected && around is not null && around.TryGetValue(link.A.Id, out int one) && around.TryGetValue(link.B.Id, out int other) && one != other;
             link.IsDim = (pointed is not null || around is not null) && !link.IsLinked && !link.IsSelected && !link.IsNear;
         }
     }
 
-    /// <summary>The route is the one that the app has already. A border that it crosses without a stargate has no line.</summary>
+    /// <summary>Uses the route that the app already has. A border crossed without a stargate has no line.</summary>
     private void MarkRoute()
     {
         var crossed = _routes.Route.Steps.Where(step => step.By is { Kind: LinkKind.Stargate }).Select(step => (From: _maps.Data.Find(step.By!.Value.From)?.Region, To: _maps.Data.Find(step.System)?.Region))

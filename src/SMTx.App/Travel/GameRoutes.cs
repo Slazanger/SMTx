@@ -11,10 +11,10 @@ using SMTx.Eve.Web;
 
 namespace SMTx.App.Travel;
 
-/// <summary>Carries routes into the game, and finds jump bridges there. Only for characters that are signed in and allowed it. Use it on the UI thread.</summary>
+/// <summary>Sets routes in the game, and finds jump bridges there. Only for characters that are signed in and gave permission. Use it on the UI thread.</summary>
 public sealed class GameRoutes : IDisposable
 {
-    // Three clicks in a row are one change for the game.
+    // Three clicks in a row are sent to the game as one change.
     private static readonly TimeSpan Calm = TimeSpan.FromMilliseconds(700);
 
     private readonly RouteService _routes;
@@ -28,7 +28,7 @@ public sealed class GameRoutes : IDisposable
     private readonly CancellationTokenSource _end = new();
     private readonly Dictionary<string, string> _news = [];
 
-    // Whom the last change was for.
+    // The characters that the last change was for.
     private ImmutableArray<string> _last = [];
 
     public GameRoutes(MapData map, WorldData world, RouteService routes, SignInService signIn, TimeProvider time, Action<Action> onUiThread)
@@ -45,7 +45,7 @@ public sealed class GameRoutes : IDisposable
 
     public event Action? Changed;
 
-    /// <summary>What came of the last change, or why nothing did. A line for each character it was for.</summary>
+    /// <summary>The result of the last change, or why it did nothing. One line for each character involved.</summary>
     public string? RouteNews => _last.Select(NewsOf).OfType<string>().ToArray() is { Length: > 0 } news ? string.Join('\n', news) : null;
 
     /// <summary>The same for the search for jump bridges.</summary>
@@ -53,22 +53,22 @@ public sealed class GameRoutes : IDisposable
 
     public bool IsSearching { get; private set; }
 
-    /// <summary>The active character is signed in and allowed the app to set waypoints.</summary>
+    /// <summary>The active character is signed in and allows the app to set waypoints.</summary>
     public bool CanSet => _routes.Traveller is { } character && MayBeSet(character);
 
     public bool CanSearch => _signIn.Allowing(Scopes.SearchStructures).Any() && !IsSearching;
 
-    /// <summary>What came of the last change for one character. Null if nothing did.</summary>
+    /// <summary>The result of the last change for one character. Null if there is nothing to report.</summary>
     public string? NewsOf(string character) => _news.GetValueOrDefault(character);
 
-    /// <summary>Why the routes of a character do not get into the game. Null if they do, or if that is not known yet.</summary>
+    /// <summary>Why a character's routes cannot be set in the game. Null if they can, or if that is not known yet.</summary>
     public string? ObstacleFor(string character) => _autopilot is null ? Strings.LensNoInternet
         : !_signIn.Works(character) ? Strings.ReasonNotSignedIn
         : _signIn.Refuses(character, Scopes.Waypoints) ? Strings.ReasonNotAllowed
         : !_routes.Settings.InGame ? Strings.ReasonTurnedOff
         : null;
 
-    /// <summary>Sets the way of the active character in the game now.</summary>
+    /// <summary>Sets the active character's route in the game now.</summary>
     public void Set()
     {
         if (_routes.Traveller is { } character)
@@ -78,7 +78,7 @@ public sealed class GameRoutes : IDisposable
         }
     }
 
-    /// <summary>Asks for the jump bridges that every signed-in character may see.</summary>
+    /// <summary>Searches for jump bridges that the signed-in characters have access to.</summary>
     public async Task SearchAsync()
     {
         if (_search is null || IsSearching)
@@ -135,12 +135,12 @@ public sealed class GameRoutes : IDisposable
         {
             if (_routes.Settings.InGame && !_routes.IsOnlyPlan(character) && MayBeSet(character))
             {
-                // What it says now holds until the game answers.
+                // The current message stays until the game answers.
                 _ = SetAsync(character, Calm);
                 continue;
             }
 
-            // A single one sees the reason under the options. Of several, nobody may be left out without a word.
+            // A single character's reason is shown under the options. With several characters, none may be skipped without saying so.
             Tell(character, !_routes.HasStops(character) || !_routes.Settings.InGame ? null
                 : _routes.IsOnlyPlan(character) && MayBeSet(character) ? Strings.Format(Strings.RouteOnlyPlanned, character)
                 : characters.Length > 1 && ObstacleFor(character) is { } reason ? Strings.Format(Strings.RouteNotSetInGame, character, reason)
@@ -150,7 +150,7 @@ public sealed class GameRoutes : IDisposable
         Changed?.Invoke();
     }
 
-    // Only for who has a route of this app in the game, and only if that is another one now.
+    // Only for characters with a route set by this app in the game, and only if that route is now different.
     private void OnWayChanged(ImmutableArray<string> characters)
     {
         if (_routes.Settings.InGame)
@@ -174,7 +174,7 @@ public sealed class GameRoutes : IDisposable
 
         if (_setting.Remove(character, out var before))
         {
-            // Not CancelAsync: while that is awaited, the next change could come in and not find this one.
+            // Not CancelAsync: while that is awaited, another change could come in and not find this one.
             before.Cancel();
         }
 
@@ -184,12 +184,12 @@ public sealed class GameRoutes : IDisposable
         {
             await Task.Delay(wait, _time, cancel.Token);
 
-            // ESI cannot clear a route. One that ends where the character is comes to the same, as in SMT.
+            // ESI cannot clear a route. A route that ends at the character's location has the same effect, as in SMT.
             bool hasStops = _routes.HasStops(character);
             var places = hasStops ? RouteText.GameWaypoints(_routes.Find(character), _routes.Settings.EverySystem) : _routes.PlaceOf(character) is { } here ? [here.Value] : [];
             if (places.IsEmpty)
             {
-                Say(character, null); // the last answer was about another way
+                Say(character, null); // the last answer was about a different route
                 return;
             }
 
@@ -216,7 +216,7 @@ public sealed class GameRoutes : IDisposable
         }
         catch (OperationCanceledException)
         {
-            // The player changed the route again, or closes the app.
+            // The player changed the route again, or is closing the app.
         }
         catch (SourceException error)
         {

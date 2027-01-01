@@ -6,10 +6,10 @@ using SMTx.App.Resources;
 
 namespace SMTx.App.Overlay;
 
-/// <summary>An overlay that is open or can be.</summary>
+/// <summary>An overlay that is open or can be opened.</summary>
 public sealed record OverlayItem(string Name, string ActionText, bool IsOpen, IRelayCommand Toggle);
 
-/// <summary>Opens and closes overlays, and always has a way to make them take clicks again.</summary>
+/// <summary>Opens and closes overlays, and always offers a way to make them take clicks again.</summary>
 public sealed partial class OverlaysViewModel : PanelViewModel
 {
     public const string PanelId = "overlay";
@@ -33,7 +33,7 @@ public sealed partial class OverlaysViewModel : PanelViewModel
         Refresh();
     }
 
-    /// <summary>The overlay of whoever is active, then one for each character.</summary>
+    /// <summary>The overlay of the active character, followed by one for each character.</summary>
     public ImmutableArray<OverlayItem> Items { get; private set; } = [];
 
     public bool CanClickThrough => _overlays.Support.ClickThrough;
@@ -46,7 +46,7 @@ public sealed partial class OverlaysViewModel : PanelViewModel
         set => _overlays.SetClickThrough(value);
     }
 
-    /// <summary>How else to turn it on and off, or why the keys do not.</summary>
+    /// <summary>How to toggle click-through with the hotkey, or why the hotkey does not work.</summary>
     public string KeysText => !CanClickThrough ? Strings.OverlayCannotThrough
         : !_overlays.Support.Hotkey ? Strings.OverlayNoKeys
         : _overlays.IsHotkeyTaken ? Strings.OverlayKeysTaken : Strings.OverlayKeys;
@@ -61,7 +61,7 @@ public sealed partial class OverlaysViewModel : PanelViewModel
 
     private void Refresh()
     {
-        // Characters move all the time, but the list stays the same, and a button must not go away while it is pressed.
+        // Characters move all the time, but the list stays the same, and a button must not disappear while it is being pressed.
         string[] keys = [OverlayService.Active, .. _live.Characters.Select(character => character.Name).Union(_overlays.OpenKeys.Where(key => key != OverlayService.Active))];
         string shown = string.Join('\n', keys.Select(key => $"{key}{_overlays.IsOpen(key)}"));
         if (shown != _shown)

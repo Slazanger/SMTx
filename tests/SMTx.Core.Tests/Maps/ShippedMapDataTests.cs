@@ -3,7 +3,7 @@ using SMTx.Tests.Shared;
 
 namespace SMTx.Core.Tests.Maps;
 
-/// <summary>Checks <c>data/map.json</c>, the file players get.</summary>
+/// <summary>Checks <c>data/map.json</c>, the file that players get.</summary>
 public sealed class ShippedMapDataTests
 {
     private static readonly MapData Map = ShippedMap.Load();
@@ -13,7 +13,7 @@ public sealed class ShippedMapDataTests
     {
         var shown = Map.Regions.Where(r => !r.Hidden).ToList();
 
-        // SMT's 66 real regions, and Exordium, which it does not have. Its two warzone maps are filters, not regions.
+        // SMT's 66 real regions, plus Exordium, which SMT does not have. SMT's two warzone maps are filters, not regions.
         Assert.Equal(67, shown.Count);
         Assert.Equal(27, Map.Systems.Count(s => s.Region == new RegionId(10000070)));
         Assert.Equal(["A821-A", "J7HZ-F", "UUA-F4"], Map.Regions.Where(r => r.Hidden).Select(r => r.Name.English).Order(StringComparer.Ordinal));

@@ -9,12 +9,12 @@ public enum FleetState
     /// <summary>Not in a fleet.</summary>
     None,
 
-    /// <summary>In a fleet, but EVE tells only its boss who else is in it.</summary>
+    /// <summary>In a fleet, but EVE only tells the fleet boss who else is in it.</summary>
     NotBoss,
     Boss,
 }
 
 public readonly record struct FleetMember(CharacterId Id, SystemId System, ShipId Ship);
 
-/// <param name="Members">Empty for everybody but the boss.</param>
+/// <param name="Members">Empty unless the character is the fleet boss.</param>
 public sealed record Fleet(FleetState State, ImmutableArray<FleetMember> Members);

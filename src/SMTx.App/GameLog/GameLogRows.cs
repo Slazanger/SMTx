@@ -8,27 +8,27 @@ using SMTx.Core.ClientLogs;
 
 namespace SMTx.App.GameLog;
 
-/// <summary>Part of a message, to be shown in its own way.</summary>
-/// <param name="IsValue">The number that the message is about.</param>
+/// <summary>A part of a message that is styled separately.</summary>
+/// <param name="IsValue">Whether this is the number that the message is about.</param>
 public sealed record GameLogWord(string Text, bool IsValue);
 
-/// <summary>What a row of the game log is about: an event, or several that say the same.</summary>
+/// <summary>The subject of a game log row: one event, or several with the same message.</summary>
 public abstract class GameLogRow : ObservableObject
 {
-    /// <summary>The event, or the last of several.</summary>
+    /// <summary>The event itself, or the latest of several.</summary>
     public abstract GameLogItem Newest { get; }
 
-    /// <summary>It is one of several, which are open.</summary>
+    /// <summary>Whether this is one event of an expanded group.</summary>
     public abstract bool IsPart { get; }
 
-    /// <summary>How many there are and when they were. Null for a single event.</summary>
+    /// <summary>The number of events and when they happened. Null for a single event.</summary>
     public virtual string? Repeats => null;
 
     public virtual bool IsGroup => false;
 
     public virtual bool IsExpanded { get => false; set { } }
 
-    /// <summary>All of it as a text, for what does not fit and for screen readers.</summary>
+    /// <summary>The whole row as text, for screen readers and for anything that does not fit.</summary>
     public abstract string Summary { get; }
 }
 
@@ -38,8 +38,8 @@ public sealed partial class GameLogItem : GameLogRow
     private readonly bool _eveTime;
     private GameLogGroup? _group;
 
-    /// <param name="id">Goes up with every event, and stays the same when the item is made again.</param>
-    /// <param name="eveTime">Its times are EVE's.</param>
+    /// <param name="id">Increases with every event, and stays the same when the item is recreated.</param>
+    /// <param name="eveTime">Whether times are shown in EVE time.</param>
     public GameLogItem(long id, GameLine line, bool eveTime)
     {
         (Id, Line, _eveTime) = (id, line, eveTime);
@@ -58,34 +58,34 @@ public sealed partial class GameLogItem : GameLogRow
 
     public string Character => Line.Listener;
 
-    /// <summary>The message as EVE wrote it, without its markup.</summary>
+    /// <summary>EVE's original message, without its markup.</summary>
     public string Text => Line.Text;
 
     public string Time { get; }
 
-    /// <summary>With the date.</summary>
+    /// <summary>The time including the date.</summary>
     public string FullTime => _eveTime ? Strings.Format(Strings.EveTime, TimeText("G")) : TimeText("G");
 
     public GameLogCategory Category { get; }
 
     public string CategoryName { get; }
 
-    /// <summary>Decloaked or under attack.</summary>
+    /// <summary>Whether the character was decloaked or is under attack.</summary>
     public bool IsImportant { get; }
 
-    /// <summary>The same text in parts. Nothing of it is changed.</summary>
+    /// <summary>The same text split into parts. Nothing in it is changed.</summary>
     public ImmutableArray<GameLogWord> Words { get; }
 
-    /// <summary>What EVE calls the event itself.</summary>
+    /// <summary>EVE's own name for the kind of event.</summary>
     public string Kind => Strings.Format(Strings.LogKind, Line.Kind);
 
-    /// <summary>The text whatever numbers are in it. Messages with the same one are similar.</summary>
+    /// <summary>The text with its numbers masked. Messages with the same pattern are similar.</summary>
     public string Pattern => field ??= Digits().Replace(Text, "#");
 
-    /// <summary>The filters let it through.</summary>
+    /// <summary>Whether the event passes the filters.</summary>
     internal bool IsShown { get; set; }
 
-    /// <summary>The events it is together with. Null if it stands alone.</summary>
+    /// <summary>The group that the event belongs to. Null if it stands alone.</summary>
     internal GameLogGroup? Group
     {
         get => _group;
@@ -107,7 +107,7 @@ public sealed partial class GameLogItem : GameLogRow
     /// <summary>For pasting elsewhere.</summary>
     public string WithTime => $"{FullTime} · {Character} · {Text}";
 
-    /// <summary>Only the percentage of a price warning is certain to be what the message is about.</summary>
+    /// <summary>Only the percentage in a price warning is certain to be the value that the message is about.</summary>
     private static ImmutableArray<GameLogWord> WordsOf(string text, GameLogCategory category)
     {
         if (category != GameLogCategory.Market || Percentage().Match(text) is not { Success: true } match)
@@ -127,7 +127,7 @@ public sealed partial class GameLogItem : GameLogRow
     private static partial Regex Digits();
 }
 
-/// <summary>The same message of the same character, several times in a short while. It stays the same object when more come, so that it stays open.</summary>
+/// <summary>The same message from the same character, repeated within a short time. It remains the same object when more arrive, so that it stays open.</summary>
 public sealed class GameLogGroup : GameLogRow
 {
     private readonly List<GameLogItem> _items = [];
@@ -139,7 +139,7 @@ public sealed class GameLogGroup : GameLogRow
         Add(second);
     }
 
-    /// <summary>The newest first.</summary>
+    /// <summary>Newest first.</summary>
     public IReadOnlyList<GameLogItem> Items => _items;
 
     public override GameLogItem Newest => _items[0];
@@ -152,7 +152,7 @@ public sealed class GameLogGroup : GameLogRow
 
     public override string Summary => $"{Newest.Summary}\n{Repeats}";
 
-    /// <summary>Only <see cref="GameLogFeed"/> changes it, because the rows below have to come and go with it.</summary>
+    /// <summary>Only changed by <see cref="GameLogFeed"/>, because the rows below have to come and go with it.</summary>
     public override bool IsExpanded
     {
         get => _isExpanded;
@@ -185,23 +185,23 @@ public sealed class GameLogGroup : GameLogRow
 }
 
 /// <summary>
-/// The rows of the game log, the newest first. An event that comes or goes only touches its own row: the others are neither grouped nor drawn again. Every event is in exactly
+/// The rows of the game log, newest first. Adding or removing an event only affects its own row: the others are neither regrouped nor redrawn. Every event is in exactly
 /// one row, or in one group.
 /// </summary>
 public sealed class GameLogFeed
 {
     private readonly Dictionary<(string Character, string Text), GameLogRow> _latest = [];
 
-    /// <summary>The events of groups that the player opened, by ID, so that a group is still open when a filter brings it back.</summary>
+    /// <summary>The IDs of the events in groups that the player opened, so that a group is still open when a filter brings it back.</summary>
     private readonly HashSet<long> _open = [];
 
     private GameLogSettings _settings = new();
 
-    /// <summary>Another collection after <see cref="Reset"/>.</summary>
+    /// <summary>Replaced with a new collection after <see cref="Reset"/>.</summary>
     public ObservableCollection<GameLogRow> Rows { get; private set; } = [];
 
-    /// <summary>Starts again with these events.</summary>
-    /// <param name="events">The oldest first.</param>
+    /// <summary>Starts again with the given events.</summary>
+    /// <param name="events">Oldest first.</param>
     public void Reset(IEnumerable<GameLogItem> events, GameLogSettings settings)
     {
         foreach (var item in Rows.OfType<GameLogGroup>().SelectMany(group => group.Items))
@@ -218,7 +218,7 @@ public sealed class GameLogFeed
         }
     }
 
-    /// <summary>Puts a new event at the top, together with those that say the same if they are recent.</summary>
+    /// <summary>Adds a new event at the top, grouped with recent events that have the same message.</summary>
     public void Add(GameLogItem item)
     {
         if (_settings.WindowOf(item.Category) is not { } window)
@@ -255,7 +255,7 @@ public sealed class GameLogFeed
         }
     }
 
-    /// <summary>An event is no longer kept. It need not have a row.</summary>
+    /// <summary>Called when an event is no longer kept. It may not have a row.</summary>
     public void Remove(GameLogItem item)
     {
         _open.Remove(item.Id);

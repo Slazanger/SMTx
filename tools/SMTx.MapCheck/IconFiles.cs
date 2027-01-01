@@ -4,10 +4,10 @@ using SMTx.App;
 
 namespace SMTx.MapCheck;
 
-/// <summary>Writes the picture of the app in the form that each system wants for programs and installers.</summary>
+/// <summary>Writes the app icon in the format that each system needs for programs and installers.</summary>
 internal static class IconFiles
 {
-    // The names that Apple gave to PNG pictures of these sizes. "Retina" ones have names of their own.
+    // Apple's names for PNG pictures of these sizes. "Retina" pictures have their own names.
     private static readonly (string Name, int Size)[] MacPictures =
         [("ic07", 128), ("ic08", 256), ("ic09", 512), ("ic10", 1024), ("ic11", 32), ("ic12", 64), ("ic13", 256), ("ic14", 512)];
 

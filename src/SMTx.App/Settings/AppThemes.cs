@@ -5,10 +5,10 @@ using SMTx.Map;
 namespace SMTx.App.Settings;
 
 /// <summary>
-/// The colours of the app around the map. Everything else in Theme/Tokens.axaml follows from these. What a colour of EVE means, such as security and standings, is not here: it
-/// stays the same in every theme.
+/// The colours of the app around the map. Everything else in Theme/Tokens.axaml is derived from these. Colours with a meaning in EVE, such as security and standings, are not here: they
+/// stay the same in every theme.
 /// </summary>
-/// <param name="Id">What is saved, so it must never change.</param>
+/// <param name="Id">This is saved, so it must never change.</param>
 /// <param name="Panel">Headers, toolbars and menus.</param>
 /// <param name="Elevated">Buttons and boxes on a panel.</param>
 /// <param name="Map">The background of a map that follows the theme.</param>
@@ -28,15 +28,15 @@ public sealed record AppTheme(
     SKColor Accent,
     SKColor Map)
 {
-    /// <summary>What is written on the accent, such as the tick in a box.</summary>
+    /// <summary>The colour for anything drawn on the accent, such as the tick in a box.</summary>
     public SKColor OnAccent => MapTheme.TextOn(Accent);
 
-    /// <summary>The colours of a map that follows the app.</summary>
+    /// <summary>The colours of a map that follows the app's theme.</summary>
     public MapTheme MapColours => (IsLight ? MapTheme.Light : MapTheme.Dark) with { Background = Map };
 
     /// <summary>
-    /// A colour that says something, such as "out of date", as it is shown in this theme. It goes towards the colour of the text until it is easy enough to see on every ground of the
-    /// theme, and stays the same colour for the eye.
+    /// A colour with a meaning, such as "out of date", adjusted for this theme. It is blended towards the text colour until it has enough contrast on every background of the
+    /// theme, while still looking like the same colour.
     /// </summary>
     public SKColor Readable(SKColor colour)
     {
@@ -53,7 +53,7 @@ public sealed record AppTheme(
         return Text;
     }
 
-    /// <summary>From 1 for the same colour to 21 for black on white, as WCAG counts it.</summary>
+    /// <summary>From 1 for identical colours to 21 for black on white, as defined by WCAG.</summary>
     public static double Contrast(SKColor one, SKColor other)
     {
         var (a, b) = (Light(one), Light(other));
@@ -66,7 +66,7 @@ public sealed record AppTheme(
 
 public static class AppThemes
 {
-    /// <summary>The first is that of a new installation.</summary>
+    /// <summary>The first is the default for a new installation.</summary>
     public static IReadOnlyList<AppTheme> All { get; } =
     [
         Make("ash", () => Strings.ThemeAsh, false, 0x242322, 0x343331, 0x403E3B, 0x4A4743, 0x514C46, 0xEAE6E1, 0xB8B1A8, 0x8F8981, 0x504C47, 0xB5ADA2, 0x1F1E1D),
@@ -75,7 +75,7 @@ public static class AppThemes
         Make("carbon", () => Strings.ThemeCarbon, false, 0x0D0E10, 0x1A1C20, 0x26292E, 0x30343A, 0x353B43, 0xF0F1F3, 0xB8BDC4, 0x858B94, 0x3B4047, 0xB0B5BC, 0x0E0F11),
         Make("slate", () => Strings.ThemeSlate, false, 0x1B242C, 0x2B3640, 0x374550, 0x435360, 0x3B5366, 0xE5EBEF, 0xAFBDC7, 0x8294A1, 0x465662, 0x84A3BA, 0x19222A),
 
-        // The accent is also the colour of links and the muted text is small, so both are dark enough to read on grey.
+        // The accent is also used for links, and the muted text is small, so both are dark enough to read on grey.
         Make("light-grey", () => Strings.ThemeLightGrey, true, 0xE8EAED, 0xFFFFFF, 0xF3F5F7, 0xE4E9EE, 0xD9E5EF, 0x202830, 0x4D5B68, 0x5A6772, 0xC7CFD7, 0x3F688C, 0xEBEDF0),
     ];
 
@@ -94,7 +94,7 @@ public static class AppThemes
     }
 }
 
-/// <summary>How close together everything is. It changes sizes only, never what is shown.</summary>
+/// <summary>How closely everything is spaced. It only changes sizes, never what is shown.</summary>
 public enum InterfaceDensity
 {
     Comfortable,
@@ -102,16 +102,16 @@ public enum InterfaceDensity
     Touch,
 }
 
-/// <summary>What the app looks like, apart from the size of its text and the colours of the map.</summary>
+/// <summary>The app's appearance, apart from its text size and the colours of the map.</summary>
 /// <param name="Theme">The ID of an <see cref="AppTheme"/>.</param>
-/// <param name="Nodes">How bright systems are on the map, up to 1.</param>
-/// <param name="Connections">The same for the lines between them. Routes, bridges and what is picked keep their strength.</param>
-/// <param name="Still">Nothing glides, runs or fades.</param>
-/// <param name="StrongFocus">A thick frame in the colour of the text around what the keyboard is on.</param>
-/// <param name="ColoursAlliances">Names of alliances have the colour of their standing, and its number after them.</param>
+/// <param name="Nodes">The brightness of systems on the map, up to 1.</param>
+/// <param name="Connections">The same for the lines between them. Routes, bridges and anything highlighted keep their full strength.</param>
+/// <param name="Still">Turns off all movement and fading.</param>
+/// <param name="StrongFocus">A thick frame in the text colour around the element with keyboard focus.</param>
+/// <param name="ColoursAlliances">Alliance names are shown in the colour of their standing, followed by its number.</param>
 public sealed record AppearanceSettings(
     string Theme = "ash", InterfaceDensity Density = InterfaceDensity.Comfortable, float Nodes = 1, float Connections = 1, bool Still = false, bool StrongFocus = false, bool ColoursAlliances = true)
 {
-    /// <summary>Darker than this nobody finds them any more.</summary>
+    /// <summary>Any darker than this and they can no longer be seen.</summary>
     public const float LeastNodes = 0.4f, LeastConnections = 0.2f;
 }

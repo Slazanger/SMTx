@@ -10,15 +10,15 @@ using SMTx.Core.Characters;
 
 namespace SMTx.App.Travel;
 
-/// <summary>The characters that the player picked to get the same destination. It lasts until the app closes, and outlives the shell. Nobody is picked by itself.</summary>
+/// <summary>The characters chosen by the player to receive the same destination. The choice lasts until the app closes, and outlives the shell. Nobody is chosen automatically.</summary>
 public sealed class Recipients
 {
     private ImmutableHashSet<string> _picked = [];
 
-    /// <summary>Others are picked, or the list opened or closed.</summary>
+    /// <summary>The chosen characters changed, or the list was opened or closed.</summary>
     public event Action? Changed;
 
-    /// <summary>The player looks at the list.</summary>
+    /// <summary>The player has the list open.</summary>
     public bool IsOpen
     {
         get;
@@ -45,7 +45,7 @@ public sealed class Recipients
     }
 }
 
-/// <summary>A character that can get a destination, where they go now, and whether the game knows.</summary>
+/// <summary>A character that can receive a destination, their current route, and whether it is set in the game.</summary>
 public sealed class RecipientItem(Character character, TravelService travel, MapWorkspace maps) : ObservableObject
 {
     private Character _now = character;
@@ -60,10 +60,10 @@ public sealed class RecipientItem(Character character, TravelService travel, Map
         set => travel.Recipients.Pick(Name, value);
     }
 
-    /// <summary>Where they go and how far it is. Null if nowhere.</summary>
+    /// <summary>The character's destination and how far away it is. Null if there is none.</summary>
     public string? Way { get; private set; }
 
-    /// <summary>What became of the route in the game, or why it does not get there. Null if there is nothing to say.</summary>
+    /// <summary>The status of the route in the game, or why it cannot be set there. Null if there is nothing to report.</summary>
     public string? Game { get; private set; }
 
     public void Update(Character character)
@@ -87,7 +87,7 @@ public sealed class RecipientItem(Character character, TravelService travel, Map
     }
 }
 
-/// <summary>Gives a destination to some characters, and shows for each what came of it.</summary>
+/// <summary>Sends a destination to the chosen characters, and shows the result for each.</summary>
 public sealed partial class RecipientsViewModel : ObservableObject, IDisposable
 {
     private readonly TravelService _travel;
@@ -108,7 +108,7 @@ public sealed partial class RecipientsViewModel : ObservableObject, IDisposable
 
     public ImmutableArray<RecipientItem> Items { get; private set; } = [];
 
-    /// <summary>With one character there is nothing to choose.</summary>
+    /// <summary>With only one character there is nothing to choose.</summary>
     public bool HasSeveral => _live.Characters.Length > 1;
 
     public bool IsOpen
@@ -125,7 +125,7 @@ public sealed partial class RecipientsViewModel : ObservableObject, IDisposable
 
     private string SystemName => _navigation.Selected is { } system ? _maps.Name(system) : "";
 
-    /// <summary>Only those who are still there.</summary>
+    /// <summary>Only characters that still exist.</summary>
     private ImmutableArray<string> Picked => [.. _live.Characters.Select(character => character.Name).Where(_travel.Recipients.Has)];
 
     private bool HasPicked => !Picked.IsEmpty;
@@ -152,14 +152,14 @@ public sealed partial class RecipientsViewModel : ObservableObject, IDisposable
 
     private void Refresh()
     {
-        // The same ones stay, so that the keyboard does not lose its place.
+        // Existing items are kept, so that keyboard focus is not lost.
         var characters = _live.Characters;
         if (!Items.Select(item => item.Name).SequenceEqual(characters.Select(character => character.Name)))
         {
             Items = [.. characters.Select(character => Items.FirstOrDefault(item => item.Name == character.Name) ?? new RecipientItem(character, _travel, _maps))];
         }
 
-        // Finding the ways of everybody takes a while, so only for somebody who looks.
+        // Finding everybody's route takes a while, so only do it while the list is open.
         if (IsOpen)
         {
             foreach (var (item, character) in Items.Zip(characters))

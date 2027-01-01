@@ -6,7 +6,7 @@ using SMTx.App.Settings;
 
 namespace SMTx.App.World;
 
-/// <summary>Which kills are read, listed and marked on the map.</summary>
+/// <summary>Which kills are loaded, listed and marked on the map.</summary>
 public sealed class KillOptionsViewModel : PanelViewModel
 {
     public const string PanelId = "kills";

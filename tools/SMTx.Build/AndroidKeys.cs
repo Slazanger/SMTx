@@ -1,6 +1,7 @@
 namespace SMTx.Build;
 
-/// <summary>Writes the key store for Android from a GitHub secret into a file for as long as a build runs. On a developer's computer it is a file already, and none of this is needed.</summary>
+/// <summary>Writes the Android key store from a GitHub secret to a file for the duration of a build. On a developer's computer it is already a file, and none of
+/// this is needed.</summary>
 internal sealed class AndroidKeys : IDisposable
 {
     public const string Secret = "SMTX_ANDROID_KEYS";
@@ -11,8 +12,8 @@ internal sealed class AndroidKeys : IDisposable
 
     private string File => Path.Combine(_folder, "smtx.p12");
 
-    /// <summary>Null if there is none.</summary>
-    /// <param name="read">Reads an environment variable. Empty is the same as missing, because that is what GitHub gives for a secret that does not exist.</param>
+    /// <summary>Null if there is no key store.</summary>
+    /// <param name="read">Reads an environment variable. Empty is the same as missing, because that is what GitHub returns for a secret that does not exist.</param>
     public static AndroidKeys? Install(Func<string, string?> read)
     {
         if (string.IsNullOrWhiteSpace(read(Secret)))
@@ -35,7 +36,7 @@ internal sealed class AndroidKeys : IDisposable
         return installed;
     }
 
-    /// <summary>Adds where the key store is to what the environment says.</summary>
+    /// <summary>Adds the location of the key store to the environment variables.</summary>
     public Func<string, string?> Over(Func<string, string?> read) => name => name == AndroidPackage.Keys ? File : read(name);
 
     public void Dispose() => Directory.Delete(_folder, recursive: true);

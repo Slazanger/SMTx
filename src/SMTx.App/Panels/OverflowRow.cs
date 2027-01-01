@@ -5,26 +5,27 @@ using Avalonia.Layout;
 namespace SMTx.App.Panels;
 
 /// <summary>
-/// Controls in one row. When there is not enough room for all, the least important go, and what stands in for them comes. How much room they need is measured, so it works for every
-/// language and text size. If even the most important ones do not fit, they go on in another row, so nothing is ever cut off.
-/// Do not bind the visibility of a control right in the row, as the row sets it. Put a panel around it.
+/// Arranges controls in one row. When there is not enough room for all of them, the least important ones are hidden and their replacements are shown. The
+/// required width is
+/// measured, so this works for every language and text size. If even the most important ones do not fit, they wrap to another row, so nothing is ever cut off.
+/// Do not bind the visibility of a direct child, because the row sets it. Wrap the child in a panel instead.
 /// </summary>
 public sealed class OverflowRow : Avalonia.Controls.Panel
 {
-    /// <summary>0 for what is always there. Of the others, the highest go first.</summary>
+    /// <summary>0 for controls that are always shown. Among the others, the highest ranks are hidden first.</summary>
     public static readonly AttachedProperty<int> RankProperty = AvaloniaProperty.RegisterAttached<OverflowRow, Control, int>("Rank");
 
-    /// <summary>The control is only there while those of this rank are not.</summary>
+    /// <summary>The control is only shown while the controls of this rank are hidden.</summary>
     public static readonly AttachedProperty<int> InsteadOfProperty = AvaloniaProperty.RegisterAttached<OverflowRow, Control, int>("InsteadOf");
 
-    /// <summary>The control takes what is left of the row. It needs no more than its MinWidth.</summary>
+    /// <summary>The control fills the rest of the row. It needs no more than its MinWidth.</summary>
     public static readonly AttachedProperty<bool> FillsProperty = AvaloniaProperty.RegisterAttached<OverflowRow, Control, bool>("Fills");
 
     public static readonly StyledProperty<double> SpacingProperty = AvaloniaProperty.Register<OverflowRow, double>(nameof(Spacing), 4);
 
     public static readonly StyledProperty<double> LineSpacingProperty = AvaloniaProperty.Register<OverflowRow, double>(nameof(LineSpacing), 4);
 
-    // How wide those are that are not there now.
+    // The widths of the controls that are currently hidden.
     private readonly Dictionary<Control, double> _hidden = [];
     private readonly List<List<Control>> _lines = [];
     private double _width = double.NaN, _fontSize;
@@ -60,7 +61,7 @@ public sealed class OverflowRow : Avalonia.Controls.Panel
         double fontSize = Avalonia.Controls.Documents.TextElement.GetFontSize(this);
         if (availableSize.Width != _width || fontSize != _fontSize)
         {
-            // Their texts may have changed too while nobody measured them.
+            // Their texts may also have changed while they were not being measured.
             _hidden.Clear();
             (_width, _fontSize) = (availableSize.Width, fontSize);
         }
@@ -109,7 +110,7 @@ public sealed class OverflowRow : Avalonia.Controls.Panel
 
     private double WidthOf(List<Control> line) => Math.Max(0, line.Sum(child => Step(GetFills(child) ? child.MinWidth : child.DesiredSize.Width)) - Spacing);
 
-    // What is empty, such as a panel around something hidden, leaves no gap.
+    // Empty controls, such as a panel around something hidden, leave no gap.
     private double Step(double width) => width > 0 ? width + Spacing : 0;
 
     private double Natural(Control child)

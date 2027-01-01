@@ -7,7 +7,7 @@ using SkiaSharp;
 
 namespace SMTx.App.Overlay;
 
-/// <summary>Opens overlays as windows of the desktop.</summary>
+/// <summary>Opens overlays as desktop windows.</summary>
 public sealed class OverlayWindows(IOverlayPlatform platform) : IOverlayHost
 {
     public IOverlayWindow Open(OverlayViewModel model)
@@ -50,7 +50,7 @@ public sealed partial class OverlayWindow : Window, IOverlayWindow
         Map.PointerExited += (_, _) => ToolTip.SetTip(Map, null);
         Map.AddHandler(ContextRequestedEvent, OnContextRequested, RoutingStrategies.Tunnel);
 
-        // The system moves the window and does not say when that is over. The pointer without its button does.
+        // The system moves the window and does not report when it has finished. A pointer move without the button pressed tells us.
         AddHandler(PointerMovedEvent, (_, e) =>
         {
             if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed && !_settled.IsEnabled)
@@ -68,7 +68,7 @@ public sealed partial class OverlayWindow : Window, IOverlayWindow
 
     private Action? _gone;
 
-    /// <summary>What the platform said. A window that the system does not know cannot do it.</summary>
+    /// <summary>Passes on the platform's answer. A window that the system does not know cannot let clicks through.</summary>
     public bool LetClicksThrough(bool through) => TryGetPlatformHandle() is { } handle && _platform?.LetClicksThrough(handle.Handle, through) == true;
 
     protected override void OnClosed(EventArgs e)
@@ -92,7 +92,10 @@ public sealed partial class OverlayWindow : Window, IOverlayWindow
         }
     }
 
-    /// <summary>The system moves windows too, such as when a screen is turned off. Only what the player did is remembered, so that everything is back in its place with the screen.</summary>
+    /// <summary>
+    /// The system moves windows too, for example when a screen is turned off. Only the player's own moves are remembered, so that everything returns to its place
+    /// along with the screen.
+    /// </summary>
     private void OnMoved()
     {
         if (_byPlayer)
@@ -125,13 +128,13 @@ public sealed partial class OverlayWindow : Window, IOverlayWindow
         var hint = _model?.HintOf(Map.Navigator?.HoveredIndex ?? -1);
         if (!Equals(ToolTip.GetTip(Map), hint))
         {
-            // Closed first, because the hint of another system belongs elsewhere.
+            // Close it first, because the tooltip for another system belongs elsewhere.
             ToolTip.SetIsOpen(Map, false);
             ToolTip.SetTip(Map, hint);
         }
     }
 
-    /// <summary>The menu is about the system under the pointer.</summary>
+    /// <summary>Opens the menu for the system under the pointer.</summary>
     private void OnContextRequested(object? sender, ContextRequestedEventArgs e)
     {
         if (_model?.Navigator is { } navigator && e.TryGetPosition(Map, out var position) && navigator.SystemAt(new SKPoint((float)position.X, (float)position.Y)) is >= 0 and var system)

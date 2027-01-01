@@ -11,7 +11,7 @@ public sealed class LicenceItem(string name, string licence, Func<string> text)
 
     public string Licence => licence;
 
-    /// <summary>Read when it is first shown, because some are long.</summary>
+    /// <summary>Only read when first shown, because some texts are long.</summary>
     public string Text => field ??= text();
 }
 
@@ -39,7 +39,7 @@ public sealed partial class LicencesViewModel : PanelViewModel
     [ObservableProperty]
     public partial LicenceItem Licence { get; set; }
 
-    /// <summary>A text from the "licences" folder, or the licence of the app itself. They are compiled in.</summary>
+    /// <summary>A text from the "licences" folder, or the app's own licence. They are compiled in.</summary>
     internal static string Read(string name)
     {
         using var stream = typeof(LicencesViewModel).Assembly.GetManifestResourceStream($"licences/{name}") ?? throw new FileNotFoundException($"The app was built without licences/{name}.");

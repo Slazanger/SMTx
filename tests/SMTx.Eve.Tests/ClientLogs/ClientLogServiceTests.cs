@@ -33,7 +33,7 @@ public sealed class ClientLogServiceTests : IDisposable
 
         _service.Follow(_logs.Folder, _ => true);
         _time.Advance(1);
-        Assert.Equal(new SourceStatus(SourceState.Stale), _service.Status); // no client has logged
+        Assert.Equal(new SourceStatus(SourceState.Stale), _service.Status); // no client has written a log
 
         using var intel = _logs.Join("Example Intel");
         _time.Advance(1);

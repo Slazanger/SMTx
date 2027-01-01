@@ -9,10 +9,10 @@ using SMTx.Map;
 
 namespace SMTx.App.Travel;
 
-/// <summary>Says things about routes in the player's language.</summary>
+/// <summary>Describes routes in the player's language.</summary>
 internal static class TravelText
 {
-    /// <summary>In a panel, where a colour is only the edge of a row.</summary>
+    /// <summary>For panels, where a colour is only the edge of a row.</summary>
     private static readonly SKColor Grey = new(0xFF909AA6), Danger = new(0xFFFF4B4B);
 
     public static IReadOnlyList<Choice<RouteMode>> Modes => [new(RouteMode.Shortest, Strings.RouteShortest), new(RouteMode.Safest, Strings.RouteSafest), new(RouteMode.PreferLow, Strings.RoutePreferLow)];
@@ -53,7 +53,7 @@ internal static class TravelText
         _ => null,
     };
 
-    /// <summary>What a character has to know about a jump bridge before using it. Null if they may use it in both directions, or for nobody.</summary>
+    /// <summary>What a character needs to know about a jump bridge before using it. Null if they may use it in both directions, or if there is no character.</summary>
     public static string? Of(JumpBridge bridge, BridgeRights rights, string? character, MapWorkspace maps) => character is null ? null : (rights.From(bridge.A), rights.From(bridge.B)) switch
     {
         (BridgeAccess.Allowed, BridgeAccess.Allowed) => null,
@@ -63,7 +63,7 @@ internal static class TravelText
         _ => Strings.Format(Strings.BridgeNotKnown, character),
     };
 
-    /// <summary>The same for a jump that starts in one system.</summary>
+    /// <summary>The same for a jump starting in a particular system.</summary>
     public static string? Of(BridgeAccess access, string? character) => character is null ? null : access switch
     {
         BridgeAccess.Refused => Strings.Format(Strings.BridgeRefused, character),
@@ -71,8 +71,8 @@ internal static class TravelText
         _ => null,
     };
 
-    /// <summary>Everything that leads out of a system besides its stargates.</summary>
-    /// <param name="character">Who wants to travel. Null for nobody.</param>
+    /// <summary>All connections out of a system other than its stargates.</summary>
+    /// <param name="character">The character who wants to travel. Null for none.</param>
     public static IEnumerable<(string Label, string Text)> Ways(this RouteService routes, SystemId system, MapWorkspace maps, DateTimeOffset now, string? character)
     {
         string? access = Of(routes.RightsOf(character).From(system), character);
@@ -111,7 +111,7 @@ internal static class TravelText
 
     public static string Amount(long count) => count.ToString("N0", Strings.Culture);
 
-    /// <summary>A time on the way as hours and minutes, such as 28m or 1h 03m. A part of a minute counts as one.</summary>
+    /// <summary>A travel time in hours and minutes, such as 28m or 1h 03m. Part of a minute is rounded up.</summary>
     public static string Time(TimeSpan time)
     {
         int minutes = (int)Math.Ceiling(Math.Round(time.TotalMinutes, 3));
@@ -125,7 +125,7 @@ internal static class TravelText
         return new SystemLook(maps.Name(system), found?.Security.ToShortText() ?? "?", colour, MapTheme.TextOn(colour), found is null ? Strings.OffTheMap : maps.Data[found.Region].Name.In(maps.Language));
     }
 
-    /// <summary>The security and region of a system.</summary>
+    /// <summary>A system's security and region.</summary>
     public static string Place(this MapWorkspace maps, SystemId system) =>
         maps.Data.Find(system) is { } found ? $"{found.Security.ToShortText()} · {maps.Data[found.Region].Name.In(maps.Language)}" : Strings.OffTheMap;
 

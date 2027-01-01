@@ -29,7 +29,7 @@ public sealed class RegionCutTests
             Assert.Equal(Map[system.Id], system with { Schematic = Map[system.Id].Schematic });
             Assert.Contains(cut.NeighboursOf(system.Id), inside => inside.Region == region && Apart(inside, system) <= 4.6 * Spacing);
 
-            // Never on top of another one.
+            // Never on top of another system.
             Assert.All(cut.Systems.Where(other => other.Id != system.Id), other => Assert.True(Apart(other, system) > Spacing * 0.6, $"{system.Name} covers {other.Name}"));
         }
     }

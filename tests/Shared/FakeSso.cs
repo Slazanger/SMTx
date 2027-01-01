@@ -24,13 +24,13 @@ internal sealed class FakeSso : IDisposable
         web.Put("/oauth/jwks", $$"""{"keys":[{"alg":"RS256","kid":"JWT-Signature-Key","kty":"RSA","use":"sig","e":"{{Base64Url.EncodeToString(key.Exponent)}}","n":"{{Base64Url.EncodeToString(key.Modulus)}}"}],"SkipUnresolvedJsonWebKeys":true}""");
     }
 
-    /// <summary>What the characters in <see cref="Know"/> allowed, as a list in JSON.</summary>
+    /// <summary>The scopes allowed by the characters in <see cref="Know"/>, as a JSON list.</summary>
     public string Allowed { get; set; } = $"""["{Location}","{Online}"]""";
 
-    /// <summary>What the service gives for the next code or refresh token.</summary>
+    /// <summary>Sets the service's answer to the next code or refresh token.</summary>
     public void Answer(string token, string refresh = "refresh-2") => _web.Put("/v2/oauth/token", Body(token, refresh));
 
-    /// <summary>Knows some characters by their refresh token, and gives each the same one again.</summary>
+    /// <summary>Recognises some characters by their refresh token, and returns the same token to each of them.</summary>
     public void Know(params (string Refresh, long Id, string Name)[] characters) => _web.Put("/v2/oauth/token", _ =>
     {
         string body = _web.Requests[^1].Body;

@@ -47,7 +47,7 @@ public sealed class ConnectionTests
         panel.ImportCommand.Execute(null);
         Assert.Equal(("Bridge ends found: 1. New or changed bridges: 0.", ""), (panel.ImportNews, panel.Pasted));
 
-        // It is still off after a start.
+        // It is still off after a restart.
         var next = new TestApp(app.Settings.Current);
         Assert.Equal(new JumpBridge(Delve, Hed, First, Second, IsOff: true), Assert.Single(next.Travel.Routes.Bridges));
         panel.ExportCommand.Execute(null);
@@ -75,7 +75,7 @@ public sealed class ConnectionTests
         Assert.Equal((2, "Thera"), (app.Travel.Routes.Route.Jumps, route.Steps[1].Title[3..]));
         Assert.Equal(new RouteLine(Tama, Delve, IsGate: false), Assert.Single(app.Maps.Map("map").Travel.Route));
 
-        // A battleship does not fit through the one in Tama.
+        // A battleship does not fit through the wormhole in Tama.
         panel.Size = panel.Sizes.Single(size => size.Value == HoleSize.Large);
         Assert.Equal(gates, app.Travel.Routes.Route.Jumps);
         panel.Size = panel.Sizes.Single(size => size.Value == HoleSize.Medium);
@@ -113,7 +113,7 @@ public sealed class ConnectionTests
         Assert.Equal($"Set in game for {FakeLogs.Pilot}", app.Panel<RouteViewModel>("route").News);
         Assert.All(_web.Requests.Where(request => request.Method == "POST" && request.Address.Contains("/ui/", StringComparison.Ordinal)), request => Assert.StartsWith("Bearer ", request.Headers["Authorization"], StringComparison.Ordinal));
 
-        // The game cannot clear a route, but one to where the character is comes to the same.
+        // The game cannot clear a route, but setting one to the character's own location has the same effect.
         app.Travel.Routes.Clear();
         app.Time.Advance(3);
         Assert.Equal("true&destination_id=30000142", Set()[^1]);
@@ -151,7 +151,7 @@ public sealed class ConnectionTests
         app.Time.Advance(3);
         Assert.Equal([$"true&destination_id={First}", $"false&destination_id={Delve.Value}"], Set());
         app.Panel<RouteViewModel>("route").Animate = false;
-        app.Panel<RouteViewModel>("route").Turnur = true; // no other way
+        app.Panel<RouteViewModel>("route").Turnur = true; // this does not change the route
         app.Time.Advance(3);
         Assert.Equal(2, Set().Length);
         app.Panel<ConnectionsViewModel>("connections").Bridges[0].IsOn = false;
@@ -240,7 +240,7 @@ public sealed class ConnectionTests
         choice.SetDestinationCommand.Execute(null);
         app.Time.Advance(3);
         Assert.Single(Set());
-        Assert.False(panel.HasStops); // the active one was not chosen
+        Assert.False(panel.HasStops); // the active character was not chosen
         Assert.Contains("Character is offline", Item(FakeLogs.Other).Game, StringComparison.Ordinal);
         Assert.Equal((null, null), (Item(FakeLogs.Pilot).Way, Item(FakeLogs.Pilot).Game));
 
@@ -249,7 +249,7 @@ public sealed class ConnectionTests
         app.Time.Advance(3);
         Assert.StartsWith($"To {app.Maps.Name(Star)} · Jumps: ", Item(FakeLogs.Pilot).Way, StringComparison.Ordinal);
         Assert.Equal($"Set in game for {FakeLogs.Pilot}", Item(FakeLogs.Pilot).Game);
-        Assert.Null(panel.News); // the list says it
+        Assert.Null(panel.News); // the list already says it
         choice.IsOpen = false;
         string[] news = panel.News!.Split('\n');
         choice.IsOpen = true;
@@ -319,7 +319,7 @@ public sealed class ConnectionTests
         Assert.Equal("Bridge ends found: 2. New or changed bridges: 1. Could not be read: 1.", panel.SearchNews);
         Assert.Equal((true, false), (panel.CanSearch, panel.CannotSearch));
 
-        // What answers is kept when something else does not.
+        // Answers that arrive are kept even if another request fails.
         _web.Put($"/universe/structures/{First}", "", HttpStatusCode.BadGateway);
         app = SignedIn(Search, Read);
         await app.Travel.Game.SearchAsync();
@@ -327,10 +327,10 @@ public sealed class ConnectionTests
         Assert.Contains("502", app.Travel.Game.SearchNews, StringComparison.Ordinal);
     }
 
-    /// <summary>The waypoints that were set, without what is the same in all of them.</summary>
+    /// <summary>The waypoints that were set, without the part that is the same for all of them.</summary>
     private string[] Set() => [.. _web.Requests.Where(request => request.Address.Contains("/ui/autopilot/waypoint", StringComparison.Ordinal)).Select(request => request.Address.Split("clear_other_waypoints=")[1])];
 
-    /// <summary>One character online in Jita and one in Tama, who both allowed something.</summary>
+    /// <summary>One character online in Jita and one in Tama, both with some permissions.</summary>
     private TestApp SignedIn(params string[] scopes)
     {
         var store = new FakeTokenStore();

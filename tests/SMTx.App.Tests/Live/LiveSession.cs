@@ -9,7 +9,7 @@ using SMTx.Tests.Shared;
 
 namespace SMTx.App.Tests.Live;
 
-/// <summary>The app with two made-up EVE clients, whose logs it really reads.</summary>
+/// <summary>The app with two made-up EVE clients, whose logs are actually read.</summary>
 internal sealed class LiveSession : IDisposable
 {
     public LiveSession(AppSettings? settings = null, params AlertRule[] rules)
@@ -24,7 +24,7 @@ internal sealed class LiveSession : IDisposable
 
     public LiveSession(FakeWeb? web, AppSettings? settings, ITokenStore? tokens, params AlertRule[] rules)
     {
-        // The app makes its own clock, so the logs have to use that one.
+        // The app creates its own clock, so the logs have to use the same one.
         var alerts = rules.Length > 0 ? new AlertSettings(Rules: rules) : new();
         App = new TestApp((settings ?? new AppSettings()) with { Alerts = alerts }, new Platform(Capabilities.ClientLogs, null, Windows, Sounds, Speaker, Flasher, null, Overlays), Notifier, web, tokens);
         Logs = new FakeLogs(App.Time);

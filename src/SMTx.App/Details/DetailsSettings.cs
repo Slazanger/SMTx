@@ -1,6 +1,6 @@
 namespace SMTx.App.Details;
 
-/// <summary>The parts of the system panel. Saved, so never rename one.</summary>
+/// <summary>The tabs of the system panel. Saved in the settings, so never rename one.</summary>
 public enum DetailsTab
 {
     Overview,
@@ -8,14 +8,14 @@ public enum DetailsTab
     /// <summary>Everything about getting there.</summary>
     Navigation,
 
-    /// <summary>What happened there lately.</summary>
+    /// <summary>Recent activity in the system.</summary>
     Activity,
 
-    /// <summary>All properties of the system.</summary>
+    /// <summary>All of the system's properties.</summary>
     Details,
 }
 
-/// <summary>How the system panel was left.</summary>
-/// <param name="ShowsAdvanced">The commands for avoiding and jumping are open.</param>
-/// <param name="ShowsSeveral">The commands for several characters are open.</param>
+/// <summary>The state in which the system panel was left.</summary>
+/// <param name="ShowsAdvanced">Whether the commands for avoiding and jumping are expanded.</param>
+/// <param name="ShowsSeveral">Whether the commands for several characters are expanded.</param>
 public sealed record DetailsSettings(DetailsTab Tab = DetailsTab.Overview, bool ShowsAdvanced = false, bool ShowsSeveral = false);

@@ -4,7 +4,7 @@ using SMTx.App.Settings;
 
 namespace SMTx.App.GameLog;
 
-/// <summary>Which lines of the game logs are listed, and which are put together.</summary>
+/// <summary>Which game log lines are listed, and which are grouped.</summary>
 public sealed class GameLogOptionsViewModel : PanelViewModel
 {
     public const string PanelId = "game-log";
@@ -30,21 +30,21 @@ public sealed class GameLogOptionsViewModel : PanelViewModel
     public static PanelInfo Info(SettingsService settings) => new(
         PanelId, () => Strings.PanelGameLog, Icons.GameLog, id => new GameLogOptionsViewModel(id, settings), Capabilities.ClientLogs);
 
-    /// <summary>In a fight, every shot is a line.</summary>
+    /// <summary>In a fight, every shot is a separate line.</summary>
     public bool ShowCombat
     {
         get => _settings.Current.Feed.ShowCombat;
         set => _settings.Change(s => s with { Feed = s.Feed with { ShowCombat = value } });
     }
 
-    /// <summary>Not only the routine of the client.</summary>
+    /// <summary>Groups all messages, not only the client's routine ones.</summary>
     public bool GroupAll
     {
         get => Look.GroupAll;
         set => Change(Look with { GroupAll = value });
     }
 
-    /// <summary>Nothing to choose about groups if there are none.</summary>
+    /// <summary>Without groups, there are no group options to choose.</summary>
     public bool Group
     {
         get => Look.Group;

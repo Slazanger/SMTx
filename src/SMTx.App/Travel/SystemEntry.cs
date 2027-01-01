@@ -9,7 +9,7 @@ namespace SMTx.App.Travel;
 
 public sealed record SystemMatch(SystemId System, string Name, string Place);
 
-/// <summary>A box for one system. The player types a part of its name and takes one of the matches, or takes what is selected on the map.</summary>
+/// <summary>A box for choosing one system. The player types part of its name and picks a match, or uses the system selected on the map.</summary>
 public sealed partial class SystemEntry : ObservableObject
 {
     private const int Most = 6, MostPlaces = 30;
@@ -43,17 +43,17 @@ public sealed partial class SystemEntry : ObservableObject
 
     public bool FoundNothing => Matches.Count == 0 && Text.Trim().Length > 0 && Text != NameOfShown;
 
-    /// <summary>The security and region of the system. Null without one.</summary>
+    /// <summary>The system's security and region. Null without one.</summary>
     public SystemLook? Look => _shown is { } system ? _maps.LookOf(system) : null;
 
-    /// <summary>What <see cref="TakeSelectedCommand"/> would do.</summary>
+    /// <summary>Describes what <see cref="TakeSelectedCommand"/> would do.</summary>
     public string SelectedText => _navigation.Selected is { } system ? Strings.Format(Strings.JumpUseSelected, _maps.Name(system)) : Strings.AddStopNothing;
 
     private bool HasSelected => _navigation.Selected is { } system && _maps.Data.Find(system) is not null;
 
     private string NameOfShown => _shown is { } system ? _maps.Name(system) : "";
 
-    /// <summary>Takes the chosen match. An empty box takes the system away.</summary>
+    /// <summary>Accepts the chosen match. An empty box clears the system.</summary>
     public void Take()
     {
         if (Chosen is { } chosen)
@@ -75,7 +75,7 @@ public sealed partial class SystemEntry : ObservableObject
         }
     }
 
-    /// <summary>Forgets what was typed and shows the system again.</summary>
+    /// <summary>Discards the typed text and shows the system again.</summary>
     public void Revert()
     {
         _isTyping = false;
@@ -85,7 +85,7 @@ public sealed partial class SystemEntry : ObservableObject
         OnPropertyChanged(nameof(FoundNothing));
     }
 
-    /// <summary>Shows the system if it is another one now. What the player is typing stays otherwise.</summary>
+    /// <summary>Shows the system if it has changed. Otherwise the player's typing is left alone.</summary>
     internal void Refresh()
     {
         if (_get() != _shown)
@@ -119,6 +119,6 @@ public sealed partial class SystemEntry : ObservableObject
     {
         _set(system);
         Refresh();
-        Revert(); // also if it is the same as before
+        Revert(); // even if the system has not changed
     }
 }

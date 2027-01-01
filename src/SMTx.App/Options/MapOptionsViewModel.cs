@@ -20,7 +20,7 @@ public sealed class MarkerChoice(string name, Func<IReadOnlyList<MarkerPicture>>
         Permanent(settings, SystemMarkers.IceBelts, Strings.MarkerIce, MarkerIcon.IceBelt),
     ];
 
-    /// <summary>Those about the player's characters.</summary>
+    /// <summary>The markers for the player's characters.</summary>
     public static IReadOnlyList<MarkerChoice> OfCharacters(SettingsService settings)
     {
         return
@@ -53,7 +53,7 @@ public sealed class MarkerChoice(string name, Func<IReadOnlyList<MarkerPicture>>
 
 public sealed record MarkerPicture(string Path, SKColor Colour);
 
-/// <summary>What every map shows.</summary>
+/// <summary>The options for what every map shows.</summary>
 public sealed class MapOptionsViewModel : PanelViewModel
 {
     public const string PanelId = "map";
@@ -70,7 +70,7 @@ public sealed class MapOptionsViewModel : PanelViewModel
         settings.Changed += OnSettingsChanged;
         OnDispose(() => settings.Changed -= OnSettingsChanged);
 
-        // Another workspace changes them too.
+        // Switching to another workspace changes these options too.
         void OnSettingsChanged(AppSettings before)
         {
             if (before.MapOptions != settings.Current.MapOptions || before.Layers != settings.Current.Layers || before.Live != settings.Current.Live || before.Scheme != settings.Current.Scheme || before.Schemes != settings.Current.Schemes)
@@ -91,7 +91,7 @@ public sealed class MapOptionsViewModel : PanelViewModel
 
     public IReadOnlyList<MarkerChoice> CharacterMarkers { get; }
 
-    /// <summary>The large ones behind the systems.</summary>
+    /// <summary>The large region names behind the systems.</summary>
     public bool RegionNames
     {
         get => _settings.Current.Layers.RegionNames;
@@ -116,7 +116,7 @@ public sealed class MapOptionsViewModel : PanelViewModel
         set => _settings.Change(s => s with { SimpleSecurity = value });
     }
 
-    /// <summary>Whether there can be reports and characters at all.</summary>
+    /// <summary>Whether reports and characters are available at all.</summary>
     public bool HasLogs { get; }
 
     public decimal? FreshSeconds
@@ -153,7 +153,7 @@ public sealed class MapOptionsViewModel : PanelViewModel
 
     private LiveMapSettings Live => _settings.Current.Live;
 
-    // A number box gives null while it is empty.
+    // A number box returns null while it is empty.
     private void ChangeLive(decimal? value, Func<LiveMapSettings, int, LiveMapSettings> change)
     {
         if (value is { } seconds)

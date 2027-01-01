@@ -13,8 +13,8 @@ using SMTx.Map;
 
 namespace SMTx.App.Maps;
 
-/// <summary>Shows a <see cref="MapNavigator"/> and turns pointer and keyboard input into moves. Draws only when something changed.</summary>
-#pragma warning disable CA1001 // Controls are not disposed of: the renderer goes when the map leaves the window.
+/// <summary>Shows a <see cref="MapNavigator"/> and turns pointer and keyboard input into map movements. Draws only when something has changed.</summary>
+#pragma warning disable CA1001 // Controls are not disposed of: the renderer is released when the map leaves the window.
 public sealed class MapControl : Control
 #pragma warning restore CA1001
 {
@@ -22,19 +22,19 @@ public sealed class MapControl : Control
 
     public static readonly StyledProperty<MapTheme> MapThemeProperty = AvaloniaProperty.Register<MapControl, MapTheme>(nameof(MapTheme), MapTheme.Dark);
 
-    /// <summary>Draws no background, so that what is behind the map shows.</summary>
+    /// <summary>Draws no background, so that whatever is behind the map shows through.</summary>
     public static readonly StyledProperty<bool> IsSeeThroughProperty = AvaloniaProperty.Register<MapControl, bool>(nameof(IsSeeThrough));
 
-    /// <summary>The name of the region in the middle, or empty while the map shows region names itself.</summary>
+    /// <summary>The name of the region in the middle of the map. Empty while the map shows region names itself.</summary>
     public static readonly DirectProperty<MapControl, string> RegionNameProperty = AvaloniaProperty.RegisterDirect<MapControl, string>(nameof(RegionName), map => map.RegionName);
 
-    // A finger never keeps quite still.
+    // A finger is never completely still.
     private const double DragStart = 4, FingerDragStart = 10;
     private const float WheelStep = 1.25f, KeyStep = 80;
 
     private static readonly Cursor HandCursor = new(StandardCursorType.Hand);
 
-    // Often enough to look smooth, and much less work than every frame of the screen.
+    // Often enough to look smooth, with much less work than redrawing on every frame of the screen.
     private static readonly TimeSpan BetweenSteps = TimeSpan.FromMilliseconds(50);
     private const float SecondsPerRun = 1.4f;
 
@@ -55,10 +55,10 @@ public sealed class MapControl : Control
 
     public MapControl() => _motion = new DispatcherTimer(BetweenSteps, DispatcherPriority.Background, (_, _) => InvalidateVisual()) { IsEnabled = false };
 
-    /// <summary>Dots run along the route or the jump bridges, so the map is drawn all the time.</summary>
+    /// <summary>Whether dots are running along the route or the jump bridges, so that the map is redrawn continuously.</summary>
     public bool IsAnimated => _motion.IsEnabled;
 
-    /// <summary>Raised on the render thread after each frame, with the time it took. For measuring only.</summary>
+    /// <summary>Raised on the render thread after each frame, with the time the frame took. For measuring only.</summary>
     public event Action<FrameTimes, GRContext?>? FrameDrawn;
 
     public MapNavigator? Navigator
@@ -97,7 +97,7 @@ public sealed class MapControl : Control
         context.Custom(new DrawOperation(this, _renderer, navigator.CreateFrame(MapTheme, pixelScale, Phase) with { IsSeeThrough = IsSeeThrough }, new Rect(Bounds.Size)));
     }
 
-    // From the clock, so that a slow computer shows fewer steps and not slower dots.
+    // Based on the clock, so that a slow computer shows fewer steps rather than slower dots.
     private float Phase => _motion.IsEnabled ? (float)(Stopwatch.GetElapsedTime(0).TotalSeconds / SecondsPerRun % 1) : 0;
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -110,7 +110,7 @@ public sealed class MapControl : Control
                 before.Changed -= OnNavigatorChanged;
             }
 
-            // Only while it can be seen, so that a closed panel is not kept alive by its navigator.
+            // Only while the map is visible, so that its navigator does not keep a closed panel alive.
             if (change.NewValue is MapNavigator now && _renderer is not null)
             {
                 Connect(now);
@@ -154,7 +154,7 @@ public sealed class MapControl : Control
             _fingers.Press(e.Pointer.Id, e.GetPosition(this));
             if (_fingers.Count > 1)
             {
-                // Two fingers move and zoom, and never pick a system.
+                // Two fingers move and zoom the map, and never select a system.
                 (_pressed, _dragging) = (null, true);
                 e.Pointer.Capture(this);
                 e.Handled = true;
@@ -215,7 +215,7 @@ public sealed class MapControl : Control
         base.OnPointerReleased(e);
         if (_pressed is not null && !_dragging && e.InitialPressMouseButton == MouseButton.Left && Navigator is { } navigator
 
-            // A double click may have opened another region, where something else is under the pointer.
+            // A double click may have opened another region, with something else under the pointer.
             && navigator.Scene == _pressedOn)
         {
             var pixel = Pixel(e.GetPosition(this));
@@ -231,7 +231,7 @@ public sealed class MapControl : Control
         }
 
         _pressed = null;
-        e.Pointer.Capture(null); // lifts the finger too, if it was captured
+        e.Pointer.Capture(null); // also lifts the finger, if it was captured
         LiftFinger(e.Pointer);
     }
 
@@ -242,7 +242,7 @@ public sealed class MapControl : Control
         LiftFinger(e.Pointer);
     }
 
-    /// <summary>The finger that stays goes on moving the map from where it is.</summary>
+    /// <summary>The remaining finger continues to move the map from its current position.</summary>
     private void LiftFinger(IPointer pointer)
     {
         if (_fingers.Release(pointer.Id) && _fingers.Only is { } left)
@@ -313,8 +313,8 @@ public sealed class MapControl : Control
     }
 
     /// <summary>
-    /// The renderer is used by the render thread and thrown away by the UI thread, so both go through a lock. Its images are on the
-    /// graphics card, which only the render thread may touch: they wait for the next time any map is drawn.
+    /// The renderer is used by the render thread and disposed of by the UI thread, so both go through a lock. Its images are on the
+    /// graphics card, which only the render thread may touch, so they wait until the next time any map is drawn.
     /// </summary>
     private sealed class RendererOwner : IDisposable
     {
@@ -378,7 +378,7 @@ public sealed class MapControl : Control
 
         public void Render(ImmediateDrawingContext context)
         {
-            // Without Skia there is nothing to draw on, as in tests without a window.
+            // Without Skia there is nothing to draw on, for example in tests without a window.
             if (context.TryGetFeature<ISkiaSharpApiLeaseFeature>() is not { } feature)
             {
                 return;
@@ -387,7 +387,7 @@ public sealed class MapControl : Control
             using var lease = feature.Lease();
             var canvas = lease.SkCanvas;
 
-            // Avalonia leaves it to whoever draws for themselves to be see-through.
+            // Avalonia leaves it to custom drawing code to apply opacity.
             if (lease.CurrentOpacity < 1)
             {
                 using var strength = new SKPaint { Color = SKColors.White.WithAlpha((byte)Math.Round(lease.CurrentOpacity * 255)) };

@@ -9,12 +9,12 @@ using SMTx.Core.Routes;
 namespace SMTx.App.Travel;
 
 /// <summary>
-/// Where each of the player's characters wants to go, and the way for the active one. It outlives the shell. Use it on the UI thread. The stops are forgotten when
+/// The destinations of all the player's characters, and the active character's route. It outlives the shell. Use it on the UI thread. The waypoints are forgotten when
 /// the app closes.
 /// </summary>
 public sealed class RouteService : IDisposable
 {
-    /// <summary>Whoever plans without any character.</summary>
+    /// <summary>The key for planning without a character.</summary>
     private const string Nobody = "";
 
     private readonly MapData _map;
@@ -25,7 +25,7 @@ public sealed class RouteService : IDisposable
     private readonly RouteFinder _finder;
     private readonly Dictionary<string, Plan> _plans = [];
 
-    /// <summary>The jump bridges that each character may use, at least of everybody who travels. Emptied when that can have changed.</summary>
+    /// <summary>The jump bridges that each character may use, at least for everybody with a route. Cleared when that may have changed.</summary>
     private readonly Dictionary<string, ImmutableArray<TravelLink>> _usable = [];
     private IDisposable? _holesUse, _activityUse, _bridgesUse;
     private KillPicture? _seenKills;
@@ -48,26 +48,26 @@ public sealed class RouteService : IDisposable
         Renew();
     }
 
-    /// <summary>The route, what is dangerous on it, the bridges or the wormholes are others.</summary>
+    /// <summary>The route, the dangers on it, the bridges or the wormholes have changed.</summary>
     public event Action? Changed;
 
-    /// <summary>The player changed where these characters go. Not raised when only the way there changes.</summary>
+    /// <summary>The player changed the destination or waypoints of these characters. Not raised when only the route between them changes.</summary>
     public event Action<ImmutableArray<string>>? Planned;
 
-    /// <summary>There are other ways to travel for these characters: the player turned a jump bridge off, or another alliance holds its system now.</summary>
+    /// <summary>The available connections changed for these characters: the player turned a jump bridge off, or another alliance now holds its system.</summary>
     public event Action<ImmutableArray<string>>? WayChanged;
 
-    /// <summary>The way for the active character.</summary>
+    /// <summary>The active character's route.</summary>
     public Route Route { get; private set; } = Route.None;
 
-    /// <summary>The way with less danger, or the shorter one if the player goes around dangers. Null if there is no other.</summary>
+    /// <summary>The less dangerous route, or the shorter one if the player is avoiding danger. Null if there is no other.</summary>
     public Route? Other { get; private set; }
 
     public RouteDangers Dangers { get; private set; } = RouteDangers.None;
 
     public ImmutableArray<JumpBridge> Bridges { get; private set; }
 
-    /// <summary>Every system that the player avoids, by itself or with everything around it.</summary>
+    /// <summary>Every system that the player avoids, either individually or as part of a larger area.</summary>
     public ImmutableHashSet<SystemId> Avoided { get; private set; }
 
     /// <summary>Wormholes that are still open.</summary>
@@ -75,21 +75,21 @@ public sealed class RouteService : IDisposable
 
     public ImmutableArray<SystemId> Stops => [.. Current.Stops];
 
-    /// <summary>The player chose where the route starts. Otherwise it is where the active character is.</summary>
+    /// <summary>The player chose where the route starts. Otherwise it starts at the active character's location.</summary>
     public bool HasOwnStart => Current.Start is not null;
 
     public SystemId? Start => StartOf(Key);
 
-    /// <summary>Whose route this is. Null for nobody's.</summary>
+    /// <summary>The character whose route this is. Null if there is none.</summary>
     public string? Traveller => Key == Nobody ? null : Key;
 
-    /// <summary>What counts for the active character: their own route options if they have some, and for the rest what everybody shares.</summary>
+    /// <summary>The settings that apply to the active character: their own route options if they have any, and the shared settings for the rest.</summary>
     public TravelSettings Settings => SettingsOf(Key);
 
     /// <summary>There are several characters, so it matters whose options these are.</summary>
     public bool HasSeveral => _live.Characters.Length > 1;
 
-    /// <summary>The active character has route options of their own.</summary>
+    /// <summary>The active character has their own route options.</summary>
     public bool HasOwnWay
     {
         get => _live.SettingsOf(Key).Way is not null;
@@ -97,7 +97,7 @@ public sealed class RouteService : IDisposable
         {
             if (value != HasOwnWay && Traveller is { } traveller)
             {
-                // At first they are what was used so far.
+                // Start with the options used so far.
                 var used = Settings.Own;
                 _settings.ChangeCharacter(traveller, s => s.WithOwnWay(value, used));
             }
@@ -106,12 +106,12 @@ public sealed class RouteService : IDisposable
 
     private string Key => _live.ActiveCharacter?.Name ?? Nobody;
 
-    /// <summary>Every character's route can be seen in an overlay, so dangers have to be known for all of them.</summary>
+    /// <summary>Every character's route can be shown in an overlay, so dangers have to be known for all of them.</summary>
     private bool AnybodyTravels => _plans.Values.Any(plan => plan.Stops.Count > 0);
 
     private Plan Current => _plans.GetValueOrDefault(Key) ?? new();
 
-    /// <param name="all">For every character, and not only the active one.</param>
+    /// <param name="all">For every character, not just the active one.</param>
     public void SetDestination(SystemId system, bool all = false) => Change(WhoOf(all), plan => SetDestination(plan, system));
 
     public void AddStop(SystemId system, bool all = false) => Change(WhoOf(all), plan => AddStop(plan, system));
@@ -119,7 +119,7 @@ public sealed class RouteService : IDisposable
     /// <summary>For one character, active or not.</summary>
     public void SetDestination(SystemId system, string character) => SetDestination(system, [character]);
 
-    /// <summary>For some characters, whoever is active.</summary>
+    /// <summary>For the given characters, whichever one is active.</summary>
     public void SetDestination(SystemId system, ImmutableArray<string> characters) => Change(characters, plan => SetDestination(plan, system));
 
     public void AddStop(SystemId system, string character) => AddStop(system, [character]);
@@ -147,34 +147,34 @@ public sealed class RouteService : IDisposable
         }
     });
 
-    /// <summary>Starts the route somewhere else than where the character is. Null goes back to that.</summary>
+    /// <summary>Starts the route somewhere other than the character's location. Null goes back to that location.</summary>
     public void StartAt(SystemId? system) => Change([Key], plan => plan.Start = system);
 
     public void Clear(bool all = false) => Change(WhoOf(all), Clear);
 
-    /// <summary>The way of any character.</summary>
+    /// <summary>The route of any character.</summary>
     public Route Find(string character) => StartOf(character) is { } start && _plans.GetValueOrDefault(character) is { Stops.Count: > 0 } plan
         ? _finder.Plan(start, plan.Stops, Rules(character, SettingsOf(character).AroundDanger))
         : Route.None;
 
-    /// <summary>Which jump bridges a character may use. Everything is unknown for nobody.</summary>
+    /// <summary>Which jump bridges a character may use. Everything is unknown if there is no character.</summary>
     public BridgeRights RightsOf(string? character) =>
         character is not null && _live.Characters.FirstOrDefault(other => other.Name == character)?.Id is { } id ? new(_world.AffiliationOf(id), _world.Sovereignty) : BridgeRights.Unknown;
 
-    /// <summary>Where a character still goes, the last one being the destination.</summary>
+    /// <summary>A character's remaining waypoints, ending with the destination.</summary>
     public ImmutableArray<SystemId> StopsOf(string character) => _plans.GetValueOrDefault(character) is { } plan ? [.. plan.Stops] : [];
 
     public bool HasStops(string character) => _plans.GetValueOrDefault(character)?.Stops.Count > 0;
 
-    /// <summary>The way starts somewhere else than where the character is, so it is only a plan.</summary>
+    /// <summary>The route starts somewhere other than the character's location, so it is only a plan.</summary>
     public bool IsOnlyPlan(string character) => _plans.GetValueOrDefault(character)?.Start is not null;
 
-    /// <summary>Where the character is.</summary>
+    /// <summary>The character's location.</summary>
     public SystemId? PlaceOf(string character) => PlaceOf(_live.Characters.FirstOrDefault(other => other.Name == character));
 
     public bool IsAvoided(int id) => Settings.Avoided?.Contains(id) == true;
 
-    /// <param name="id">Of a system, a constellation or a region.</param>
+    /// <param name="id">The ID of a system, constellation or region.</param>
     public void Avoid(int id, bool avoid)
     {
         if (avoid != IsAvoided(id))
@@ -183,8 +183,8 @@ public sealed class RouteService : IDisposable
         }
     }
 
-    /// <summary>Takes over jump bridges from wherever they are known.</summary>
-    /// <returns>How many are new or say more than before.</returns>
+    /// <summary>Adds jump bridges from any source.</summary>
+    /// <returns>How many are new or have more information than before.</returns>
     public int Learn(IEnumerable<BridgeEnd> ends)
     {
         var learnt = ends.Aggregate(Bridges, (bridges, end) => bridges.With(end));
@@ -203,7 +203,7 @@ public sealed class RouteService : IDisposable
 
     public void ForgetBridges() => Save([]);
 
-    /// <summary>Changes the route options of whoever they belong to now: the active character, or everybody.</summary>
+    /// <summary>Changes the route options in use: the active character's own, or the shared ones.</summary>
     public void ChangeWay(Func<OwnWay, OwnWay> change)
     {
         if (HasOwnWay)
@@ -216,10 +216,10 @@ public sealed class RouteService : IDisposable
         }
     }
 
-    /// <summary>Changes what everybody shares.</summary>
+    /// <summary>Changes the shared settings.</summary>
     public void ChangeSettings(Func<TravelSettings, TravelSettings> change) => _settings.Change(s => s with { Travel = change(s.Travel) });
 
-    /// <summary>What is on the maps.</summary>
+    /// <summary>What the maps show.</summary>
     public MapLayers Layers => _settings.Current.Layers;
 
     public void ChangeLayers(Func<MapLayers, MapLayers> change) => _settings.ChangeLayers(change);
@@ -268,7 +268,7 @@ public sealed class RouteService : IDisposable
         plan.Start = null;
     }
 
-    // A character that nobody saw lately does not go anywhere.
+    // A character that has not been seen recently is not given a route.
     private ImmutableArray<string> WhoOf(bool all) => all && _live.Characters.Any(character => character.IsOnline)
         ? [.. _live.Characters.Where(character => character.IsOnline).Select(character => character.Name).Append(Key).Distinct()] : [Key];
 
@@ -282,7 +282,7 @@ public sealed class RouteService : IDisposable
                 _plans[character] = plan = new();
             }
 
-            // Giving up what was only a plan is no news for the game.
+            // Discarding something that was only a plan does not affect the game.
             bool wasPlan = plan.Start is not null;
             change(plan);
             if (character != Nobody && !(wasPlan && plan.Stops.Count == 0))
@@ -301,7 +301,7 @@ public sealed class RouteService : IDisposable
     // Thera is not on the map, but routes can start there.
     private static SystemId? PlaceOf(Character? character) => character?.System ?? (character?.Place == "Thera" ? RouteFinder.Thera : null);
 
-    /// <summary>Takes off the first stop of everybody who is there.</summary>
+    /// <summary>Removes the first waypoint for every character that has reached it.</summary>
     private void Arrive()
     {
         foreach (var (character, plan) in _plans)
@@ -318,7 +318,7 @@ public sealed class RouteService : IDisposable
 
     private void OnCharactersChanged()
     {
-        // What was planned before a client ran goes over to the first character that does.
+        // Anything planned before a client was running is passed on to the first character that has one.
         if (Key != Nobody && !_plans.ContainsKey(Key) && _plans.Remove(Nobody, out var plan))
         {
             plan.Start = null;
@@ -350,7 +350,7 @@ public sealed class RouteService : IDisposable
 
         if ((parts & (WorldParts.Sovereignty | WorldParts.Affiliations)) != 0 && _bridgesUse is not null)
         {
-            // Not for every bridge that somebody won or lost, but only for those whose way it was: the game would forget what the player set there.
+            // Not for every bridge won or lost, but only for characters whose route changed: otherwise the game would forget what the player set there.
             var before = _plans.Keys.Where(character => character != Nobody && HasStops(character)).ToDictionary(character => character, Find);
             _usable.Clear();
             Renew();
@@ -418,7 +418,7 @@ public sealed class RouteService : IDisposable
             Dangers = RouteDangers.Create(_situation.Kills, _hostiles, _situation.HasKills ? null : _world.Activity);
         }
 
-        // For everybody who travels, because only what was worked out before can show that a bridge changed hands.
+        // For everybody with a route, because only an earlier result can show that a bridge changed hands.
         foreach (string character in _plans.Keys.Where(HasStops))
         {
             UsableBy(character);
@@ -427,7 +427,7 @@ public sealed class RouteService : IDisposable
         var route = StartOf(Key) is { } start && plan.Stops.Count > 0 ? _finder.Plan(start, plan.Stops, Rules(Key, Settings.AroundDanger)) : Route.None;
         var other = route.Jumps == 0 ? Route.None : _finder.Plan(route.Steps[0].System, plan.Stops, Rules(Key, !Settings.AroundDanger));
 
-        // Another way that is no safer is no news.
+        // An alternative route that is no safer is not worth mentioning.
         bool isBetter = !other.IsSameAs(route) && (Settings.AroundDanger || Dangers.WeightOf(other) < Dangers.WeightOf(route));
         (Route, Other) = (route.IsSameAs(Route) ? Route : route, isBetter ? other : null);
         Changed?.Invoke();

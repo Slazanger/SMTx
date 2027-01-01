@@ -3,40 +3,40 @@ using SMTx.Core.Maps;
 
 namespace SMTx.Core.Universe;
 
-/// <summary>What happened in a system in the hour before the numbers were counted.</summary>
-/// <param name="NpcKills">Ships of pirates and other computer players.</param>
+/// <summary>A system's activity in the hour before the numbers were counted.</summary>
+/// <param name="NpcKills">Ships of pirates and other NPCs.</param>
 /// <param name="Jumps">Ships that arrived or left through stargates.</param>
 public readonly record struct SystemActivity(int ShipKills = 0, int PodKills = 0, int NpcKills = 0, int Jumps = 0);
 
 /// <summary>The activity of every system. EVE counts it once an hour.</summary>
 /// <param name="Time">When the kills were counted.</param>
-/// <param name="Systems">Without the systems in which nothing happened.</param>
+/// <param name="Systems">Does not include systems where nothing happened.</param>
 public sealed record ActivitySnapshot(DateTimeOffset Time, FrozenDictionary<SystemId, SystemActivity> Systems)
 {
     public SystemActivity this[SystemId system] => Systems.GetValueOrDefault(system);
 }
 
-/// <summary>The kills of computer players in one count, kept to compare the next one with.</summary>
+/// <summary>The NPC kills in one count, kept for comparison with the next one.</summary>
 public sealed record NpcKillSample(DateTimeOffset Time, FrozenDictionary<SystemId, int> Kills);
 
 /// <summary>
-/// Remembers the last few counts of killed computer players, because EVE only gives the newest. The difference tells where somebody started or stopped
-/// hunting. Not safe for several threads.
+/// Remembers the last few counts of NPC kills, because EVE only provides the latest. The difference shows where somebody started or stopped
+/// ratting. Not thread-safe.
 /// </summary>
 public sealed class NpcKillHistory
 {
-    // One hour apart, but the server is not exact. Further apart would be another figure than "since the last hour".
+    // Counts are one hour apart, but the server is not exact. If they were further apart, the figure would no longer mean "since the last hour".
     private static readonly TimeSpan Nearest = TimeSpan.FromMinutes(45), Furthest = TimeSpan.FromMinutes(100);
 
     private List<NpcKillSample> _samples = [];
 
-    /// <summary>The oldest is first.</summary>
+    /// <summary>Oldest first.</summary>
     public IReadOnlyList<NpcKillSample> Samples => _samples;
 
-    /// <summary>How much more or less was killed than an hour before. Null until there are two counts about an hour apart.</summary>
+    /// <summary>The change in NPC kills compared with an hour earlier. Null until there are two counts about an hour apart.</summary>
     public FrozenDictionary<SystemId, int>? Change { get; private set; }
 
-    /// <summary>Adds a count, in any order. One that is already there changes nothing.</summary>
+    /// <summary>Adds a count, in any order. Adding one that is already there changes nothing.</summary>
     public void Add(NpcKillSample sample)
     {
         if (_samples.Any(known => known.Time == sample.Time))

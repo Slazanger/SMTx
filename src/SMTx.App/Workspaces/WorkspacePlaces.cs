@@ -8,20 +8,20 @@ namespace SMTx.App.Workspaces;
 /// <summary>A panel in the picture of a layout.</summary>
 public sealed record PlacedPanel(string Id, string Name, string Icon);
 
-/// <summary>Where the panels of a workspace are, and moving them without the screen. The picture of it is <see cref="LayoutPicture"/>.</summary>
-/// <param name="get">The layout as it is now.</param>
-/// <param name="edit">Saves a change to it.</param>
-/// <param name="about">What a map opens with, to tell several apart. Null for everything else.</param>
+/// <summary>Where a workspace's panels are, and how to move them without using the screen itself. <see cref="LayoutPicture"/> draws the picture.</summary>
+/// <param name="get">The current layout.</param>
+/// <param name="edit">Saves a change to the layout.</param>
+/// <param name="about">What a map opens with, to tell several maps apart. Null for everything else.</param>
 public sealed partial class WorkspacePlaces(Func<SavedLayout> get, Action<Func<SavedLayout, SavedLayout>> edit, PanelSet panels, Func<string, string?> about) : ObservableObject
 {
     private string? _chosen;
 
-    /// <summary>The layout or the chosen panel may be another one now.</summary>
+    /// <summary>The layout or the selected panel may have changed.</summary>
     public event Action? Changed;
 
     public SavedLayout Layout => get();
 
-    /// <summary>The same as long as the picture is.</summary>
+    /// <summary>Stays the same for as long as the picture does.</summary>
     public string Shape
     {
         get
@@ -34,7 +34,7 @@ public sealed partial class WorkspacePlaces(Func<SavedLayout> get, Action<Func<S
         }
     }
 
-    /// <summary>The ID of the panel to move. Null if none is chosen, or if it is not open any more.</summary>
+    /// <summary>The ID of the panel to move. Null if none is selected, or if it is no longer open.</summary>
     public string? Chosen => _chosen is { } id && Layout.Panels.Contains(id) ? id : null;
 
     public bool HasChosen => Chosen is not null;
@@ -48,29 +48,29 @@ public sealed partial class WorkspacePlaces(Func<SavedLayout> get, Action<Func<S
 
     private bool IsMain => Chosen is { } id && IsMainPanel(id);
 
-    /// <summary>It is for the place where maps go.</summary>
+    /// <summary>The panel belongs in the main area, where maps go.</summary>
     public bool IsMainPanel(string id) => panels.Describe(id)?.Info.IsMain == true;
 
-    /// <summary>Those that this device has.</summary>
+    /// <summary>The panels from the list that this device has.</summary>
     public IReadOnlyList<PlacedPanel> PanelsIn(IEnumerable<string> ids) => [.. ids.Select(Describe).OfType<PlacedPanel>()];
 
-    /// <summary>Chooses a panel, or none if it was chosen already.</summary>
+    /// <summary>Selects a panel, or clears the selection if it was already selected.</summary>
     public void Choose(string id)
     {
         _chosen = id == Chosen ? null : id;
         Refresh();
     }
 
-    /// <summary>The chosen panel can become a tab there. Maps only go where maps are.</summary>
+    /// <summary>The selected panel can become a tab in this group. Maps can only go where other maps are.</summary>
     public bool CanMoveTo(SavedArea group) => Chosen is { } id && group.Panels?.Contains(id) != true && (group.IsMain || !IsMain);
 
-    /// <param name="group">Its index in <see cref="SavedLayout.Groups"/>.</param>
+    /// <param name="group">The group's index in <see cref="SavedLayout.Groups"/>.</param>
     public void MoveTo(int group) => Edit((layout, id) => layout.MoveTo(id, group));
 
-    /// <summary>Puts a panel somewhere that the player dragged it to, whichever is chosen.</summary>
+    /// <summary>Puts a panel where the player dragged it, whichever panel is selected.</summary>
     public void Drop(Func<SavedLayout, SavedLayout> change) => edit(change);
 
-    /// <summary>Gives the areas of a row or column other sizes.</summary>
+    /// <summary>Resizes the areas of a row or column.</summary>
     public void Resize(IReadOnlyList<int> path, IReadOnlyList<double> sizes) => edit(layout => layout.Resize(path, sizes));
 
     public void Refresh()

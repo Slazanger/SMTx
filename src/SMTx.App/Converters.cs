@@ -8,18 +8,18 @@ using SkiaSharp;
 
 namespace SMTx.App;
 
-/// <summary>Turns the map's colours and icons into what Avalonia draws with.</summary>
+/// <summary>Converts the map's colours and icons to Avalonia's drawing types.</summary>
 public static class Converters
 {
     private static readonly ConcurrentDictionary<string, Geometry> Shapes = new();
 
-    /// <summary>The same file is shown again and again, in several places. A picture goes when its file does.</summary>
+    /// <summary>The same file is shown repeatedly, in several places. A picture is released along with its file.</summary>
     private static readonly ConditionalWeakTable<byte[], Bitmap> Pictures = [];
 
     public static IValueConverter Brush { get; } = new FuncValueConverter<SKColor, IBrush>(colour =>
         new ImmutableSolidColorBrush(Color.FromArgb(colour.Alpha, colour.Red, colour.Green, colour.Blue)));
 
-    /// <summary>The same, but so light that text on it stays easy to read.</summary>
+    /// <summary>The same colour, but light enough for text on it to stay easy to read.</summary>
     public static IValueConverter Tint { get; } = new FuncValueConverter<SKColor, IBrush>(colour =>
         new ImmutableSolidColorBrush(Color.FromArgb((byte)(colour.Alpha * 0.12), colour.Red, colour.Green, colour.Blue)));
 

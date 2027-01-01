@@ -1,45 +1,45 @@
 namespace SMTx.App.Overlay;
 
-/// <summary>What an overlay shows. Saved, so never rename one.</summary>
+/// <summary>What an overlay shows. The names are saved, so never rename one.</summary>
 public enum OverlayMode
 {
-    /// <summary>The region around the character, with how much goes on in it.</summary>
+    /// <summary>The region around the character, with the activity in it.</summary>
     Hunter,
 
-    /// <summary>What is near, in rows by the number of jumps.</summary>
+    /// <summary>The systems nearby, in rows by number of jumps.</summary>
     Gatherer,
 }
 
-/// <summary>Where one overlay was and how it was used.</summary>
-/// <param name="X">In pixels of the whole desktop. Null if it was never placed.</param>
+/// <summary>The position, size and state of one overlay.</summary>
+/// <param name="X">In pixels of the whole desktop. Null if the overlay was never placed.</param>
 /// <param name="Width">In device-independent pixels.</param>
-/// <param name="IsOpen">It opens again with the app.</param>
+/// <param name="IsOpen">Whether the overlay opens again with the app.</param>
 public sealed record SavedOverlay(int? X = null, int? Y = null, double Width = SavedOverlay.UsualSize, double Height = SavedOverlay.UsualSize, OverlayMode Mode = OverlayMode.Hunter, bool IsOpen = false)
 {
     public const double UsualSize = 600, SmallestWidth = 220, SmallestHeight = 160;
 }
 
-/// <summary>How overlays look. All of them alike, as in SMT.</summary>
-/// <param name="Ground">How solid the background is, from 0 to 1.</param>
-/// <param name="Strength">The same for the map on it.</param>
-/// <param name="Jumps">How far around the character an overlay goes.</param>
-/// <param name="WholeRegion">Hunter mode shows the region and not only what is within the jumps.</param>
-/// <param name="NpcKills">Hunter mode says how many computer players were killed. Otherwise it shows the security.</param>
-/// <param name="NpcChange">Hunter mode colours the ground by whether that is more or less than an hour ago.</param>
-/// <param name="Strip">The route as a row of dots.</param>
-/// <param name="Windows">By the name of the character. An empty name is the overlay of whoever is active.</param>
+/// <summary>The appearance of overlays, shared by all of them, as in SMT.</summary>
+/// <param name="Ground">The opacity of the background, from 0 to 1.</param>
+/// <param name="Strength">The opacity of the map on it.</param>
+/// <param name="Jumps">The radius around the character that an overlay covers.</param>
+/// <param name="WholeRegion">Hunter mode shows the whole region instead of only the systems within the radius.</param>
+/// <param name="NpcKills">Hunter mode shows the number of NPC kills. Otherwise it shows the security status.</param>
+/// <param name="NpcChange">Hunter mode colours the background by whether NPC kills went up or down compared with an hour ago.</param>
+/// <param name="Strip">Show the route as a row of dots.</param>
+/// <param name="Windows">Overlays by character name. An empty name is the overlay of the active character.</param>
 public sealed record OverlaySettings(
     double Ground = OverlaySettings.UsualGround, double Strength = OverlaySettings.UsualStrength, int Jumps = OverlaySettings.UsualJumps, bool WholeRegion = true, bool NpcKills = true, bool NpcChange = true, bool Strip = true,
     IReadOnlyDictionary<string, SavedOverlay>? Windows = null)
 {
     public const double UsualGround = 0.35, UsualStrength = 0.9;
 
-    /// <summary>Less than this could not be found again.</summary>
+    /// <summary>Anything fainter would be impossible to find again.</summary>
     public const double Faintest = 0.05;
 
     public const int UsualJumps = 5, MostJumps = 10;
 
-    /// <summary>The same with numbers that make sense, whatever somebody wrote into the file.</summary>
+    /// <summary>The same settings with all numbers limited to sensible values, whatever was written into the file.</summary>
     internal OverlaySettings Checked => this with { Ground = Part(Ground), Strength = Part(Strength), Jumps = Math.Clamp(Jumps, 1, MostJumps) };
 
     public SavedOverlay Window(string key) => Windows?.GetValueOrDefault(key) ?? new();

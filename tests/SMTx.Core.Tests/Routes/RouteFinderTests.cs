@@ -43,7 +43,8 @@ public sealed class RouteFinderTests
         }
     }
 
-    /// <summary>SMT joins the systems with a hole to Thera directly, as one jump. Here Thera is a system on the way, so it is two, as it is in the game.</summary>
+    /// <summary>SMT connects the systems with a wormhole to Thera directly, as one jump. Here Thera is a system on the route, so it takes two jumps, as in the
+    /// game.</summary>
     [Fact]
     public void Routes_over_Thera_lead_through_Thera()
     {
@@ -57,7 +58,7 @@ public sealed class RouteFinderTests
         Assert.Equal([Tama, RouteFinder.Thera, Amamake], Finder.Plan(Tama, [Amamake], RouteRules.Usual with { Links = links }).Steps.Select(step => step.System));
     }
 
-    /// <summary>SMT joins the four systems around Zarzakh directly. In the game, whoever enters can for six hours only leave through the same gate.</summary>
+    /// <summary>SMT connects the four systems around Zarzakh directly. In the game, anyone who enters can only leave through the same gate for six hours.</summary>
     [Fact]
     public void Zarzakh_is_only_a_way_if_the_player_says_so()
     {
@@ -76,7 +77,7 @@ public sealed class RouteFinderTests
         Assert.Equal((6, null), (route.Jumps, route.Unreachable));
         Assert.Equal(route.Steps.Skip(1).Select(step => step.By!.Value.From), route.Steps.SkipLast(1).Select(step => step.System));
 
-        // A stop where the ship already is costs nothing.
+        // A waypoint where the ship already is adds no jumps.
         Assert.Equal(1, Finder.Plan(Jita, [Jita, Perimeter], RouteRules.Usual).Jumps);
     }
 
@@ -99,7 +100,7 @@ public sealed class RouteFinderTests
         var around = Finder.Plan(Jita, [Amarr], RouteRules.Usual with { Avoided = avoided });
         Assert.DoesNotContain(around.Steps, step => avoided.Contains(step.System));
 
-        // A stop is entered even if it is avoided, and so is a system that everything leads through.
+        // A waypoint is entered even if it is avoided, and so is a system that cannot be bypassed.
         Assert.Equal(1, Finder.Plan(Jita, [Perimeter], RouteRules.Usual with { Avoided = new HashSet<SystemId> { Perimeter, Jita } }).Jumps);
         var end = Map.Systems.First(system => Map.NeighboursOf(system.Id).Count() == 1 && Map.NeighboursOf(Map.NeighboursOf(system.Id).Single().Id).Count() > 1);
         var door = Map.NeighboursOf(end.Id).Single().Id;
@@ -121,7 +122,7 @@ public sealed class RouteFinderTests
         Assert.Equal((DangerKinds.CampNearby, 5), (dangers.Of(safer.Steps[^1].By!.Value).Kinds, dangers.WeightOf(safer)));
         Assert.True(safer.Jumps > usual.Jumps);
 
-        // The other side of the same gate is where they are waited for as well.
+        // The campers can also be waiting on the other side of the same gate.
         Assert.Equal(DangerKinds.Camp, dangers.Of(new TravelLink(Tama, Nourvukaiken, LinkKind.Stargate)).Kinds & DangerKinds.Camp);
         Assert.Equal(DangerKinds.CampNearby, dangers.Of(new TravelLink(Nourvukaiken, Tama, LinkKind.Ansiblex)).Kinds);
     }

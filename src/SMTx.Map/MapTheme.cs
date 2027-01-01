@@ -3,12 +3,12 @@ using SMTx.Core.Maps;
 
 namespace SMTx.Map;
 
-/// <summary>The colours of the map. Players can change every one of them, so each needs a name in the preferences.</summary>
+/// <summary>The colours of the map. Players can change every one of them, so each needs a name in the options.</summary>
 public sealed record MapTheme
 {
     public static MapTheme Dark { get; } = new();
 
-    /// <summary>Close to the colours SMT starts with. Gates and names are lighter, because SMT's are hard to see on this background.</summary>
+    /// <summary>Close to SMT's default colours. Gates and names are lighter, because SMT's are hard to see on this background.</summary>
     public static MapTheme Classic { get; } = new()
     {
         Background = new(0xFF2B2B30),
@@ -110,19 +110,19 @@ public sealed record MapTheme
     /// <summary>Wormholes to Thera and Turnur.</summary>
     public SKColor Wormhole { get; init; } = new(0xFFFF8AD8);
 
-    /// <summary>What a jump drive reaches, and beacons to jump to.</summary>
+    /// <summary>Systems within jump range, and beacons to jump to.</summary>
     public SKColor Reach { get; init; } = new(0xFFA6E36E);
 
-    /// <summary>How strong the bodies of systems are against the background, up to 1. Not a colour of a scheme.</summary>
+    /// <summary>How strongly system bodies stand out against the background, up to 1. Not a colour in a scheme.</summary>
     public float NodeBrightness { get; init; } = 1;
 
-    /// <summary>The colour of the body of a system that stands for a value. The value and what its colour means stay the same.</summary>
+    /// <summary>The colour of a system body that represents a value. The value and the meaning of its colour stay the same.</summary>
     public SKColor Body(SKColor colour) => NodeBrightness >= 1 ? colour : Mix(Background, colour, NodeBrightness).WithAlpha(colour.Alpha);
 
-    /// <summary>The colour of the ground under a system. A dark background swallows much of a colour that lets it through, so there it is stronger.</summary>
+    /// <summary>The colour of the ground under a system. A dark background swallows much of a translucent colour, so the colour is stronger there.</summary>
     public SKColor Ground(SKColor colour) => IsDark ? colour.WithAlpha((byte)MathF.Round(255 * (1 - MathF.Pow(1 - (colour.Alpha / 255f), DarkGround)))) : colour;
 
-    /// <summary>The same colours with fainter systems and gates. Routes, bridges and whatever the player points at stay as they are.</summary>
+    /// <summary>The same colours with fainter systems and gates. Routes, bridges and whatever the player points at are unchanged.</summary>
     public MapTheme WithBrightness(float nodes, float connections) => connections >= 1 && nodes >= 1 ? this : this with
     {
         NodeBrightness = nodes,
@@ -131,14 +131,14 @@ public sealed record MapTheme
         RegionGate = Mix(Background, RegionGate, connections),
     };
 
-    // From -1.0 and 0.0 up to 1.0: the colours that SMT uses.
+    // From -1.0 and 0.0 up to 1.0, in the colours that SMT uses.
     private static readonly SKColor[] Security =
     [
         new(0xFF8D3264), new(0xFF722020), new(0xFFBC1117), new(0xFFCE440F), new(0xFFDC6D07), new(0xFFF3FD82),
         new(0xFF71E554), new(0xFF60D9A3), new(0xFF4ECEF8), new(0xFF3A9AEB), new(0xFF2C74E0),
     ];
 
-    /// <summary>The colour of a security status. Not part of a scheme: pilots know these by heart.</summary>
+    /// <summary>The colour of a security status. Not part of a scheme: pilots know these colours by heart.</summary>
     public static SKColor Of(SecurityStatus security, MapOptions options)
     {
         if (security.Class == SecurityClass.Null)
@@ -151,7 +151,7 @@ public sealed record MapTheme
             : Security[(int)Math.Clamp(Math.Round(security.Rounded * 10), 1, 10)];
     }
 
-    /// <summary>Black or white, whichever is easier to read on a colour.</summary>
+    /// <summary>Black or white, whichever is easier to read on the given colour.</summary>
     public static SKColor TextOn(SKColor colour) =>
         (0.299 * colour.Red) + (0.587 * colour.Green) + (0.114 * colour.Blue) > 140 ? new(0xFF0B0D10) : SKColors.White;
 

@@ -32,8 +32,9 @@ internal static class Speed
     private static float s_fit;
     private static bool s_live, s_overlays;
 
-    /// <param name="live">With 60 reports and as many kills, characters and a danger zone, a route and jump bridges, some of which change four times a second, and every value of a lens, which change every second.</param>
-    /// <param name="overlays">With a region and the systems near Jita in windows of their own, which show the same intel.</param>
+    /// <param name="live">Adds 60 reports and as many kills, characters and a danger zone, a route and jump bridges, some of which change four times a second, and
+    /// every value of a lens, which change every second.</param>
+    /// <param name="overlays">Adds a region and the systems near Jita in separate windows, which show the same intel.</param>
     public static int Run(bool live, bool overlays = false)
     {
         (s_live, s_overlays) = (live, overlays);
@@ -55,7 +56,7 @@ internal static class Speed
     private static void Zoom(MapNavigator map, double time) =>
         Jump(map, s_fit * MathF.Pow(40, 0.5f - (0.5f * MathF.Cos((float)(time / Seconds * Math.Tau)))) / map.Camera.Scale);
 
-    // To the new scale at once, but drawn as a moving frame would be.
+    // Goes to the new scale at once, but is drawn like a frame in motion.
     private static void Jump(MapNavigator map, float factor)
     {
         map.ZoomBy(factor, new SKPoint(map.View.Width / 2, map.View.Height / 2));
@@ -192,7 +193,7 @@ internal static class Speed
                 (long At, FrameTimes Times)[] all;
                 lock (gate)
                 {
-                    // The first frames after a change of case are not the case.
+                    // The first frames after a change of case do not belong to the new case.
                     all = [.. frames.Skip(10)];
                 }
 

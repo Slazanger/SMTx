@@ -24,7 +24,7 @@
             <Button Classes="row" Command="{Binding Show}">
               <Border Classes="edge" BorderBrush="{Binding Colour, Converter={x:Static app:Converters.Brush}}">
                 <Panel>
-                  <!-- Who, in what and where: columns where there is room, otherwise below each other -->
+                  <!-- Who, in which ship and where: in columns if there is room, otherwise stacked -->
                   <Grid Classes="roomy" ColumnDefinitions="3*,2*,4*" ColumnSpacing="8">
                     <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                     <TextBlock Grid.Column="1" Classes="small" Text="{Binding Side}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />

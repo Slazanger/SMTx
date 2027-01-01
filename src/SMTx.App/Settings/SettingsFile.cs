@@ -6,13 +6,13 @@ using SMTx.App.Travel;
 
 namespace SMTx.App.Settings;
 
-/// <summary>Turns settings into the text of their file and back, also from the files of older versions.</summary>
+/// <summary>Converts settings to and from the text of their file, including files from older versions.</summary>
 internal static class SettingsFile
 {
-    /// <summary>The first version that keeps the layers of the maps together.</summary>
+    /// <summary>The first version that stores the map layers together.</summary>
     private const int WithLayers = 5;
 
-    /// <summary>What the player never changed is left out, so that a later version can still have another default for it.</summary>
+    /// <summary>Settings that the player never changed are left out, so that a later version can still change their defaults.</summary>
     private static readonly JsonTypeInfo<AppSettings> Type = (JsonTypeInfo<AppSettings>)new JsonSerializerOptions(SettingsJson.Default.Options)
     {
         TypeInfoResolver = SettingsJson.Default.WithAddedModifier(LeaveOutUsual(new AppSettings())).WithAddedModifier(LeaveOutUsual(new TravelSettings())),
@@ -20,8 +20,8 @@ internal static class SettingsFile
 
     public static byte[] Write(AppSettings settings) => JsonSerializer.SerializeToUtf8Bytes(settings, Type);
 
-    /// <summary>The settings as this version means them.</summary>
-    /// <exception cref="JsonException">It is no such file, or one of a newer version.</exception>
+    /// <summary>The settings, converted to this version.</summary>
+    /// <exception cref="JsonException">It is not a settings file, or it is from a newer version.</exception>
     public static AppSettings Read(ReadOnlySpan<byte> text)
     {
         JsonNode? file;
@@ -35,14 +35,14 @@ internal static class SettingsFile
         }
         catch (ArgumentException error)
         {
-            throw new JsonException(error.Message, error); // the same name twice
+            throw new JsonException(error.Message, error); // the same name appears twice
         }
 
         var settings = file.Deserialize(Type) ?? throw new JsonException("The file is empty.");
         return settings.Version > AppSettings.CurrentVersion ? throw new JsonException($"Version {settings.Version} is from a newer SMTx.") : settings.Converted();
     }
 
-    /// <summary>Up to version 4 each layer was with the settings of what it shows, and under another name in the workspaces.</summary>
+    /// <summary>Up to version 4, each layer was stored with the settings of what it shows, and under a different name in the workspaces.</summary>
     private static void GatherLayers(JsonObject file)
     {
         var (live, fleet, travel) = (file["live"] as JsonObject, file["fleet"] as JsonObject, file["travel"] as JsonObject);
@@ -79,8 +79,8 @@ internal static class SettingsFile
         }
     }
 
-    /// <summary>Only for groups of settings. Single ones are always written.</summary>
-    /// <param name="usual">What a new installation has.</param>
+    /// <summary>Only for groups of settings. Individual settings are always written.</summary>
+    /// <param name="usual">The defaults of a new installation.</param>
     private static Action<JsonTypeInfo> LeaveOutUsual<T>(T usual)
         where T : class => type =>
     {

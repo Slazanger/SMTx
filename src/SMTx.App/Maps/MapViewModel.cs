@@ -17,13 +17,13 @@ using SMTx.Map;
 
 namespace SMTx.App.Maps;
 
-/// <summary>A sign or colour of the map with its meaning.</summary>
+/// <summary>A marker or colour on the map, with its meaning.</summary>
 public sealed record LegendItem(string Name, IReadOnlyList<MarkerPicture> Icons);
 
-/// <summary>A subject and a ground that the player saved.</summary>
+/// <summary>A view: a value and a background that the player saved.</summary>
 public sealed record OwnLens(string Name, IRelayCommand Show, IRelayCommand Remove);
 
-/// <summary>One map panel: its layout and where it looks. What is selected is shared with the rest of the app.</summary>
+/// <summary>One map panel: its layout and camera position. The selection is shared with the rest of the app.</summary>
 public sealed partial class MapViewModel : PanelViewModel
 {
     private const float ZoomStep = 1.6f;
@@ -100,7 +100,7 @@ public sealed partial class MapViewModel : PanelViewModel
             }
         }
 
-        // Timers run out without any news.
+        // Timers run out even when no new data arrives.
         void OnTicked()
         {
             if (world.Now - _looked >= BetweenLooks)
@@ -176,7 +176,7 @@ public sealed partial class MapViewModel : PanelViewModel
 
     public MapNavigator Navigator { get; }
 
-    /// <summary>What can be done with the selected system. The right-click menu shows these.</summary>
+    /// <summary>The actions for the selected system, as shown in the right-click menu.</summary>
     public SystemActions Actions { get; }
 
     public MapTheme Theme => _maps.Theme;
@@ -193,13 +193,13 @@ public sealed partial class MapViewModel : PanelViewModel
         set => IsSchematic = !value;
     }
 
-    /// <summary>The two wars, by their names in the player's language.</summary>
+    /// <summary>The two warzones, with their names in the player's language.</summary>
     public static IReadOnlyList<Choice<Warzone>> Warzones => [new(Warzone.AmarrMinmatar, Strings.WarzoneMinmatar), new(Warzone.CaldariGallente, Strings.WarzoneCaldari)];
 
-    /// <summary>The whole map, the frontlines, and every region by its name.</summary>
+    /// <summary>The whole map, the Frontlines, and every region by name.</summary>
     public IReadOnlyList<Choice<MapPart>> RegionChoices { get; }
 
-    /// <summary>The only region that this map shows, with the systems beyond its gates beside them. The frontlines are one choice for both wars.</summary>
+    /// <summary>The only region that this map shows, along with the systems just beyond its gates. The Frontlines are a single choice for both warzones.</summary>
     public Choice<MapPart> OnlyRegion
     {
         get => RegionChoices.FirstOrDefault(choice => IsFrontlines ? choice.Value.Warzone is not null : choice.Value == Navigator.Scene.Part) ?? RegionChoices[0];
@@ -214,10 +214,10 @@ public sealed partial class MapViewModel : PanelViewModel
 
     public bool IsWhole => Navigator.Scene.Part.IsWhole;
 
-    /// <summary>It shows one of the two warzones, as EVE's website does.</summary>
+    /// <summary>Whether the map shows one of the two warzones, as EVE's website does.</summary>
     public bool IsFrontlines => Navigator.Scene.Warzone is not null;
 
-    // For the two buttons. One that goes up says nothing: the one that goes down does.
+    // For the two toggle buttons. The button that is released does nothing; the one that is pressed switches the map.
     public bool IsMinmatarWar
     {
         get => Navigator.Scene.Part.Warzone == Warzone.AmarrMinmatar;
@@ -238,27 +238,27 @@ public sealed partial class MapViewModel : PanelViewModel
         }
     }
 
-    /// <summary>How many systems of the warzone each side holds. Null for other maps, and until that is known.</summary>
+    /// <summary>How many of the warzone's systems each side holds. Null for other maps, and until the numbers are known.</summary>
     public string? WarControl => Navigator.Scene.Warzone is { } zone && _world.War is { } war
         ? string.Join(" · ", zone.Places.Where(place => place.IsInside).Select(place => war.Systems.GetValueOrDefault(place.System)).OfType<WarSystem>()
             .GroupBy(system => system.Occupier).OrderByDescending(side => side.Count()).ThenBy(side => side.Key.Value).Select(side => $"{_maps.Name(side.Key)}: {side.Count()}")) is { Length: > 0 } text ? text : null
         : null;
 
-    /// <summary>The region or war it shows, or New Eden for the whole map.</summary>
+    /// <summary>The region or warzone that the map shows, or New Eden for the whole map.</summary>
     public override string TabName => IsWhole ? Strings.NewEden : Navigator.Scene.Part.Warzone is { } zone ? Warzones.First(choice => choice.Value == zone).Name : OnlyRegion.Name;
 
     public string ShowAllText => IsWhole ? Strings.ShowAll : IsFrontlines ? Strings.ShowWarzone : Strings.ShowRegion;
 
-    /// <summary>How maps are drawn, everywhere.</summary>
+    /// <summary>Opens the options for how all maps are drawn.</summary>
     [RelayCommand]
     private void OpenOptions() => _navigation.ShowOptions(MapOptionsViewModel.PanelId);
 
-    /// <summary>What this workspace shows on its maps.</summary>
+    /// <summary>Opens the options for what this workspace shows on its maps.</summary>
     [RelayCommand]
     private void OpenLayers() => _navigation.ShowOptions(WorkspaceOptionsViewModel.PanelId);
 
-    /// <summary>Goes on to the region of a system beyond the region or warzone that is shown. Does nothing with any other system.</summary>
-    /// <param name="system">Its place in the scene, or -1.</param>
+    /// <summary>Moves on to the region of a system that lies beyond the region or warzone shown. Does nothing for any other system.</summary>
+    /// <param name="system">Its index in the scene, or -1.</param>
     public void GoBeyond(int system)
     {
         if (system >= 0 && Navigator.Scene.IsBeyond(system))
@@ -273,28 +273,28 @@ public sealed partial class MapViewModel : PanelViewModel
 
     public IReadOnlyList<Choice<GroundKind>> GroundChoices { get; } = Lenses.Grounds;
 
-    /// <summary>What the value on each system is about.</summary>
+    /// <summary>The value shown on each system.</summary>
     public Choice<LensKind> Lens
     {
         get => LensChoices.FirstOrDefault(choice => choice.Value == Look.Lens) ?? LensChoices[0];
         set => Look = value is null ? Look : Look with { Lens = value.Value };
     }
 
-    /// <summary>What the ground under the systems says.</summary>
+    /// <summary>The background behind the systems.</summary>
     public Choice<GroundKind> Ground
     {
         get => GroundChoices.FirstOrDefault(choice => choice.Value == Look.Ground) ?? GroundChoices[0];
         set => Look = value is null ? Look : Look with { Ground = value.Value };
     }
 
-    /// <summary>What the player saved, for all maps.</summary>
+    /// <summary>The player's saved views, shared by all maps.</summary>
     public IReadOnlyList<OwnLens> OwnLenses =>
     [
         .. (_settings.Current.Lenses ?? []).Select(lens => new OwnLens(
             lens.Name, new RelayCommand(() => Show(lens)), new RelayCommand(() => _settings.Change(s => s with { Lenses = [.. (s.Lenses ?? []).Where(other => other != lens)] })))),
     ];
 
-    /// <summary>The name for the lens that is saved next.</summary>
+    /// <summary>The name for the next view to be saved.</summary>
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(SaveLensCommand))]
     public partial string OwnName { get; set; } = "";
@@ -303,7 +303,7 @@ public sealed partial class MapViewModel : PanelViewModel
 
     public void Show(SavedLens lens) => Look = new(lens.Lens, lens.Ground);
 
-    /// <summary>Saves what this map shows. The same name again replaces it.</summary>
+    /// <summary>Saves the value and background of this map as a view. Reusing a name replaces the earlier view.</summary>
     [RelayCommand(CanExecute = nameof(HasOwnName))]
     private void SaveLens()
     {
@@ -311,23 +311,23 @@ public sealed partial class MapViewModel : PanelViewModel
         OwnName = "";
     }
 
-    /// <summary>What the values and the colours of the ground mean.</summary>
+    /// <summary>Explains the values and the background colours.</summary>
     public string LensHint => Lenses.HintOf(Look.Lens);
 
     public string GroundHint => Lenses.HintOf(Look.Ground);
 
-    /// <summary>The one owner that the map is about, if the player picked one.</summary>
+    /// <summary>The only owner whose systems the map colours, if the player picked one.</summary>
     public string? PickedOwner => Look.ShowsOwners && _maps.PickedOwner is { } owner
         ? Strings.Format(Strings.OnlyOwner, _maps.Data.Find(new FactionId((int)owner)) is not null ? _maps.NpcName(new((int)owner)) : _world.NameOf(owner) ?? Strings.UnknownName) : null;
 
-    /// <summary>What the active character thinks of that owner. Null without a standing.</summary>
+    /// <summary>The active character's standing towards that owner. Null without a standing.</summary>
     public NameMark? PickedOwnerMark => PickedOwner is not null && _maps.PickedOwner is { } owner && _maps.Data.Find(new FactionId((int)owner)) is null
         ? NameMark.Of(_situation, new AllianceId(owner), _world.NameOf(owner)) : null;
 
-    /// <summary>Whose the colours in view are. Empty unless the values or the ground are about owners.</summary>
+    /// <summary>The owners of the colours in view. Empty unless the values or the background show owners.</summary>
     public OwnerKey Owners { get; }
 
-    /// <summary>Closed, only its heading is left. The same for all maps.</summary>
+    /// <summary>Whether the key is open. When closed, only its heading is shown. Shared by all maps.</summary>
     public bool IsKeyOpen
     {
         get => _settings.Current.ShowsOwnerKey;
@@ -337,7 +337,7 @@ public sealed partial class MapViewModel : PanelViewModel
     [RelayCommand]
     private void ShowAllOwners() => _maps.PickOwner(null);
 
-    /// <summary>What the signs and colours on the map mean: the markers that are on, and the lines and live marks.</summary>
+    /// <summary>The meaning of the signs and colours on the map: the markers that are turned on, the lines and the live marks.</summary>
     public IReadOnlyList<LegendItem> Legend =>
     [
         .. MarkerChoice.All(_settings).Concat(MarkerChoice.OfCharacters(_settings)).Where(marker => marker.IsOn).Select(marker => new LegendItem(marker.Name, marker.Icons)),
@@ -348,10 +348,10 @@ public sealed partial class MapViewModel : PanelViewModel
 
     private static readonly string[] InLegend = ["gate", "constellationGate", "regionGate", "hostile", "clear", "character", "fleet", "kill", "route", "bridge", "wormhole", "reach", "dangerZone"];
 
-    /// <summary>Whose standings the values or the ground show. Null if neither does, or if there is only one character.</summary>
+    /// <summary>The character whose standings the values or the background show. Null if neither shows standings, or if there is only one character.</summary>
     public string? Whose => (Look.Lens == LensKind.Standings || Look.Ground == GroundKind.Standings) && Problem is null ? WorldText.Whose(_situation) : null;
 
-    /// <summary>Why something that was chosen is not there. Null if everything is.</summary>
+    /// <summary>Why something the player chose is missing. Null if nothing is.</summary>
     public string? Problem => _lenses.Problem(Look);
 
     private MapLook Look
@@ -377,17 +377,17 @@ public sealed partial class MapViewModel : PanelViewModel
         }
     }
 
-    /// <summary>The map moves along with the active character.</summary>
+    /// <summary>Whether the map moves along with the active character.</summary>
     public bool IsFollowing
     {
         get => Navigator.IsFollowing;
         set => Navigator.IsFollowing = value;
     }
 
-    /// <summary>Only where the app can know where a character is.</summary>
+    /// <summary>Only true where the app can know a character's location.</summary>
     public bool CanFollow { get; }
 
-    /// <summary>The player used this map last.</summary>
+    /// <summary>Whether this is the map that the player used last.</summary>
     public bool IsActive => _maps.Active == Id;
 
     /// <summary>Tells the app that this is the map the player is using.</summary>

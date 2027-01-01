@@ -5,24 +5,24 @@ using SMTx.Core.Maps;
 namespace SMTx.Core.Intel;
 
 /// <summary>
-/// Turns chat lines into reports and keeps those of the last hour. Several clients log the same line, and one player often needs several
-/// messages for one report. Not safe for several threads; the states it gives out are.
+/// Turns chat lines into reports and keeps those of the last hour. Several clients log the same line, and a player often needs several
+/// messages for one report. Not thread-safe, but the states it returns are.
 /// </summary>
 public sealed class IntelLog(IntelParser parser)
 {
     public static readonly TimeSpan Kept = TimeSpan.FromHours(1);
 
-    /// <summary>The same words from the same player within this time are one message, also in another channel.</summary>
+    /// <summary>The same text from the same player within this time counts as one message, even in another channel.</summary>
     private static readonly TimeSpan Repeat = TimeSpan.FromSeconds(5);
 
-    /// <summary>What a player adds this soon after their report belongs to it.</summary>
+    /// <summary>Anything a player adds to their report within this time belongs to it.</summary>
     private static readonly TimeSpan FollowUp = TimeSpan.FromSeconds(60);
 
     private long _lastId;
 
     public IntelState State { get; private set; } = IntelState.Empty;
 
-    /// <summary>Adds a line. Returns the report it became or was added to, or null if it was left out.</summary>
+    /// <summary>Adds a line. Returns the report that it started or was added to. Null if the line was ignored.</summary>
     public IntelReport? Add(ChatLine line, IntelFilters filters, Func<IReadOnlySet<SystemId>, SystemId?>? nearest = null)
     {
         if (line.Text.Length == 0 || filters.Ignores(line.Sender, line.Text) || IsRepeated(line))
@@ -50,7 +50,7 @@ public sealed class IntelLog(IntelParser parser)
         return report;
     }
 
-    /// <summary>Forgets what is older than an hour. Returns true if anything was.</summary>
+    /// <summary>Removes reports older than an hour. Returns true if there were any.</summary>
     public bool Forget(DateTimeOffset now)
     {
         if (!State.Reports.Any(report => now - report.Time > Kept))
@@ -97,13 +97,13 @@ public sealed class IntelLog(IntelParser parser)
                 return -1;
             }
 
-            // "Jita clear", then "3 sabres": they are somewhere else, or it is not clear any more. Either way it is news.
+            // "Jita clear", then "3 sabres": they are somewhere else, or the system is no longer clear. Either way it is news.
             if (report.IsClear && message.HasFacts && !message.Has(IntelPartKind.Clear))
             {
                 return -1;
             }
 
-            // "3 sabres", then "nv": more about the same place. Another system is another report, unless the first said no place.
+            // "3 sabres", then "nv": more about the same location. Another system means another report, unless the first message named no location.
             bool names = message.Has(IntelPartKind.System);
             bool adds = message.HasFacts || message.Has(IntelPartKind.Clear) || message.Has(IntelPartKind.Gate);
             bool belongs = names ? report.Places.Length == 0 && report.Latest.HasFacts : adds && report.Places.Length > 0;

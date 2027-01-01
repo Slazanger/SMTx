@@ -20,7 +20,7 @@ public sealed partial class SystemEntryView : UserControl
 
     private SystemEntry? Model => DataContext as SystemEntry;
 
-    // Whatever was typed and not taken is gone, so that the box never shows a system that the plan does not have.
+    // Text that was typed but not accepted is discarded, so that the box never shows a system that is not in the plan.
     private void OnLeft()
     {
         if (!IsKeyboardFocusWithin)

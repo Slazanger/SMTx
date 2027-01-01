@@ -80,7 +80,7 @@ public sealed class SettingsTests : IDisposable
         Assert.True(again.Current.Layers.ConstellationBorders);
     }
 
-    /// <summary>Up to version 2 the file said "no" for everybody who had never touched the option.</summary>
+    /// <summary>Up to version 2, the file said "no" for everyone who had never touched the option.</summary>
     [Fact]
     public void Three_security_colours_become_the_default_once_and_can_be_turned_off()
     {
@@ -97,7 +97,7 @@ public sealed class SettingsTests : IDisposable
         Assert.False(again.Current.SimpleSecurity);
     }
 
-    /// <summary>The file is one that version 4 wrote, with every layer changed.</summary>
+    /// <summary>Uses a file written by version 4, with every layer changed.</summary>
     [Fact]
     public void Layers_from_before_they_were_together_stay_as_the_player_left_them()
     {
@@ -122,7 +122,7 @@ public sealed class SettingsTests : IDisposable
             Assert.Equal(("Mine", "My own"), (mine.Id, mine.Name));
             Assert.Equal(new(ConstellationBorders: true, RegionNames: false, CharacterNames: false, OfflineCharacters: false, Bridges: false, Holes: false, Beacons: false, Range: true, Clones: true), mine.Content.Layers);
 
-            // What was beside them in the file is still there.
+            // The other settings in the file are still there.
             Assert.Equal((false, false, "Mine"), (now.TrueSecurity, now.SimpleSecurity, now.Workspace));
             Assert.Equal((45, false, true, 7), (now.Live.FreshSeconds, now.Live.FollowWindow, now.Fleet.Ships, now.Fleet.Names));
             Assert.Equal((true, 3, 30000142), (now.Travel.Zarzakh, now.Travel.Jumps.Skill, Assert.Single(now.Travel.Beacons!)));
@@ -183,7 +183,7 @@ public sealed class SettingsTests : IDisposable
     [Fact]
     public void Failing_to_save_is_reported()
     {
-        // A file where the folder should be.
+        // A file in place of the folder.
         System.IO.File.WriteAllText(_folder, "");
         using var settings = new SettingsService(_folder, TimeProvider.System);
         string? problem = null;
@@ -261,7 +261,7 @@ public sealed class SettingsTests : IDisposable
         Assert.All(other, text => Assert.False(string.IsNullOrWhiteSpace(text.Value), text.Key));
         Assert.All(english, text => Assert.Equal(Places(text.Value), Places(other[text.Key])));
         Strings.Culture = CultureInfo.GetCultureInfo(code);
-        Assert.Equal(other["PanelMap"], Strings.PanelMap); // the build includes them
+        Assert.Equal(other["PanelMap"], Strings.PanelMap); // the build includes the translations
         Strings.Culture = CultureInfo.GetCultureInfo("en");
 
         static Dictionary<string, string> Read(string name) =>

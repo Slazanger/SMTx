@@ -18,7 +18,9 @@ using SMTx.Map;
 
 namespace SMTx.App.Overlay;
 
-/// <summary>One overlay: a small map around a character and their route. It has a map of its own, cut out of the whole one, so that the main map does not get slower.</summary>
+/// <summary>
+/// One overlay: a small map around a character and their route. It has its own map, cut out of the full one, so that the main map does not slow down.
+/// </summary>
 public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 {
     private readonly string _key;
@@ -42,7 +44,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     private IDisposable? _use;
     private WorldParts _used;
 
-    /// <param name="key">The name of a character, or <see cref="OverlayService.Active"/>.</param>
+    /// <param name="key">A character's name, or <see cref="OverlayService.Active"/>.</param>
     public OverlayViewModel(string key, OverlayService service, MapWorkspace maps, LiveData live, WorldData world, Situation situation, TravelService travel, Navigation navigation, SettingsService settings)
     {
         (_key, _service, _maps, _live, _world, _situation, _travel, _navigation, _settings) = (key, service, maps, live, world, situation, travel, navigation, settings);
@@ -61,7 +63,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
         Refresh();
     }
 
-    /// <summary>The map to show. Null while nobody knows where the character is.</summary>
+    /// <summary>The map to show. Null while the character's location is unknown.</summary>
     [ObservableProperty]
     public partial MapNavigator? Navigator { get; private set; }
 
@@ -69,7 +71,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 
     public SKColor GroundColour => Theme.Background.WithAlpha((byte)Math.Round(Look.Ground * 255));
 
-    /// <summary>Behind texts, which have to be readable above anything.</summary>
+    /// <summary>The background behind texts, which have to be readable on top of anything.</summary>
     public SKColor TextGround => Theme.Background.WithAlpha(170);
 
     public SKColor TextColour => Theme.SystemName;
@@ -78,21 +80,21 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 
     public string Name => Who?.Name ?? (_key.Length > 0 ? _key : Strings.OverlayNobody);
 
-    /// <summary>Where they are, and that they left if they did.</summary>
+    /// <summary>The character's location, and a note if they have logged out.</summary>
     public string Place => Who is not { } who ? "" : $"{(who.System is { } system ? _maps.Name(system) : who.Place ?? Strings.PlaceUnknown)}{(who.IsOnline ? "" : $" · {Strings.Offline}")}";
 
-    /// <summary>For the list of windows, where every overlay has to be told from the others.</summary>
+    /// <summary>The title in the list of windows, where overlays have to be distinguishable from each other.</summary>
     public string Title => $"{Strings.PanelOverlay} · {Name}";
 
     /// <summary>Why there is no map. Null if there is one.</summary>
     public string? Message => Navigator is not null ? null : Who is null ? Strings.OverlayWaits : Strings.OverlayNoPlace;
 
-    /// <summary>What makes the overlay say less than it seems to, because a quiet map must never look the same as a broken one.</summary>
+    /// <summary>Why the overlay shows less than it seems to, because a quiet map must never look the same as a broken one.</summary>
     public string? Warning => _situation.Past is { } past ? Strings.Format(Strings.RewindShows, WorldText.Eve(past), WorldText.Length(_live.Now - past))
         : _live.Status.State != SourceState.Live ? SourcesViewModel.TextOf(_live.Status)
         : !_world.HasInternet ? Strings.LensNoInternet
         : _situation.HasKills && _world.StatusOf(WorldSource.Kills).State == SourceState.Unavailable ? Strings.LensKillsMissing
-        : IsHunter ? _lenses.Problem(LookOfHunter with { Ground = GroundKind.None }) : null; // the change is not known for the first hour, which would be a warning every day
+        : IsHunter ? _lenses.Problem(LookOfHunter with { Ground = GroundKind.None }) : null; // the change is unknown for the first hour, which would cause a warning every day
 
     public OverlayMode Mode => Saved.Mode;
 
@@ -100,21 +102,21 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 
     public string ModeText => TextOf(Mode);
 
-    /// <summary>The buttons can be used, because clicks do not go through.</summary>
+    /// <summary>Whether the buttons can be used, which is when clicks do not go through.</summary>
     public bool HasButtons => !_service.IsClickThrough;
 
     public bool CanClickThrough => _service.Support.ClickThrough;
 
-    /// <summary>How to get the buttons back. Null while they are there.</summary>
+    /// <summary>How to get the buttons back. Null while they are shown.</summary>
     public string? ThroughHint => HasButtons ? null : _service.HasHotkey ? Strings.OverlayBackByKeys : Strings.OverlayBackByPanel;
 
-    /// <summary>The route as dots, the next system first.</summary>
+    /// <summary>The route as dots, starting with the next system.</summary>
     public ImmutableArray<StripDot> Dots { get; private set; } = [];
 
-    /// <summary>The same in words. Null without a route.</summary>
+    /// <summary>The route in words. Null if there is none.</summary>
     public string? RouteLine { get; private set; }
 
-    /// <summary>What the menu is about. Not simply the selected system, because that can change while the menu is open.</summary>
+    /// <summary>The system that the menu applies to. This is not always the selected system, because the selection can change while the menu is open.</summary>
     public string SystemName => _aim is { } system ? _maps.Name(system) : "";
 
     public SavedOverlay Saved => _settings.Current.Overlay.Window(_key);
@@ -134,17 +136,17 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 
     public static string TextOf(OverlayMode mode) => mode == OverlayMode.Hunter ? Strings.OverlayHunter : Strings.OverlayGatherer;
 
-    /// <summary>The player put the window somewhere.</summary>
+    /// <summary>Called when the player has moved or resized the window.</summary>
     public void Remember(PixelPoint position, Size size) =>
         _service.Remember(_key, saved => saved with { X = position.X, Y = position.Y, Width = Math.Round(size.Width), Height = Math.Round(size.Height) });
 
-    /// <summary>The map has another size.</summary>
+    /// <summary>Called when the map's size changes.</summary>
     public void Resize(Size size)
     {
         double shape = size.Width / Math.Max(size.Height, 1);
         if (size is { Width: > 0, Height: > 0 } && Math.Abs((shape / _shape) - 1) > 0.15)
         {
-            // Hunter does not need it, but the player can switch.
+            // Hunter mode does not need the shape, but the player can switch modes.
             _shape = shape;
             Refresh();
             Fit();
@@ -157,15 +159,15 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 
     public void OnClickThrough() => Tell();
 
-    /// <summary>The player asked for the menu of a system.</summary>
+    /// <summary>Called when the player opens the menu for a system.</summary>
     public void Aim(SystemId system)
     {
         _aim = system;
         Tell();
     }
 
-    /// <summary>What is known about a system on this map, for the pointer. Null if it is on none.</summary>
-    /// <param name="index">In the scene of the map.</param>
+    /// <summary>The tooltip with everything known about a system on this map. Null if the pointer is not on a system.</summary>
+    /// <param name="index">The system's index in the map's scene.</param>
     public string? HintOf(int index)
     {
         if (index < 0 || Navigator is not { } navigator || index >= navigator.Scene.Systems.Length)
@@ -180,13 +182,13 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
             lines.Add(Strings.Format(Strings.NpcKillsCount, hour.NpcKills.ToString("N0", Strings.Culture)) + (_world.NpcChange?.GetValueOrDefault(system) is { } change ? $" ({WorldText.Signed(change)})" : ""));
         }
 
-        // Dangers are only looked for while somebody travels.
+        // Dangers are only tracked while there is a route.
         if (_travel.RouteOf(_key.Length > 0 ? _key : null).Jumps > 0 && TravelText.Of(_travel.Routes.Dangers.Of(system)) is { } danger)
         {
             lines.Add(danger);
         }
 
-        // What was said there last, if the map still shows it.
+        // The latest report about the system, if the map still shows it.
         if (_situation.Marks.Hostiles.Any(mark => mark.System == system)
             && _live.Intel.Reports.Where(report => report.Places.Any(place => place.System == system) && report.Time <= _situation.Moment).MaxBy(report => report.Time) is { } report)
         {
@@ -259,7 +261,9 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
         Tell();
     }
 
-    /// <summary>Cuts out another part of the map if the character or the player wants one. In the same region the map stays and only the character moves.</summary>
+    /// <summary>
+    /// Cuts out another part of the map if the character's location or the options call for it. Within the same region the map stays and only the character moves.
+    /// </summary>
     private void MakeMap()
     {
         var system = Who?.System is { } id ? _maps.Data.Find(id) : null;
@@ -278,7 +282,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
         {
             _made = key;
 
-            // Systems that are not on the map, such as in regions that nobody can visit, are left out here too.
+            // This also leaves out systems that are not on the map, such as those in regions that nobody can visit.
             _near = isWhole ? new Dictionary<SystemId, int>() : _jumps.Within(system.Id, Look.Jumps).Where(near => _maps.Scene.IndexOf(near.Key) >= 0).ToDictionary();
             var data = isWhole ? MapExtract.OfRegion(_maps.Data, system.Region, bridges) : IsHunter ? MapExtract.Of(_maps.Data, _near.Keys.ToHashSet(), bridges) : MapExtract.InRows(_maps.Data, _near, _shape);
             var navigator = new MapNavigator(new MapGeometrySet(new MapScene(data), new MapText(_maps.Language, _maps.Look.TextSize), _maps.Look.Options with { ConstellationBorders = IsHunter && _maps.Look.Options.ConstellationBorders }));
@@ -290,12 +294,12 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
         }
         else if (moved)
         {
-            // Back to where the character is, if the player looked somewhere else.
+            // Return to the character, in case the player had moved the map.
             Fit();
         }
     }
 
-    /// <summary>What can be shown close up. A gate can lead right across the map, and the system behind it has a label then.</summary>
+    /// <summary>The systems that can be shown together close up. A gate can lead right across the map, in which case the system behind it is shown as a label.</summary>
     private static HashSet<SystemId> Together(MapNavigator navigator, SystemId start)
     {
         var (scene, found) = (navigator.Scene, new HashSet<SystemId> { start });
@@ -342,7 +346,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
             : new LensView(LensKind.Distance, [.. _near.OrderBy(near => near.Key.Value).Select(near => new LensValue(
                 near.Key, near.Value.ToString(CultureInfo.InvariantCulture), LensColours.Of(LensKind.Distance, (double)near.Value / Look.Jumps), _maps.Place(near.Key)))], [], []);
 
-        // Only what is on this map. Each value would otherwise get its picture.
+        // Keep only the values on this map. Otherwise a picture would be made for every value.
         ImmutableArray<LensValue> values = [.. all.Values.Where(value => navigator.Scene.IndexOf(value.System) >= 0)];
         ImmutableArray<GroundMark> ground = [.. all.Ground.Where(mark => navigator.Scene.IndexOf(mark.System) >= 0)];
         var made = new LensView(all.Kind, before.Values.SequenceEqual(values) ? before.Values : values, [], before.Ground.SequenceEqual(ground) ? before.Ground : ground);
@@ -353,7 +357,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     {
         if (Navigator is { } navigator)
         {
-            // This one is the active one here, whoever is on the main map. The title has the name already, and on a small map it would often be cut off.
+            // This overlay's character is the active one here, whoever is active on the main map. Their name is already in the title, and would often be cut off on a small map.
             var marks = _situation.Marks;
             string name = _settings.Current.Layers.CharacterNames ? Who?.Name ?? "" : "";
             ImmutableArray<CharacterMark> characters = [.. marks.Characters.Select(mark => mark.System == _place && mark.Name == name ? mark with { IsActive = true, Name = "" } : mark with { IsActive = false })];
@@ -364,7 +368,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 
     private void ShowRoute()
     {
-        // Nobody's plan belongs to nobody's overlay.
+        // The overlay of the active character has no character of its own, and neither has the route it shows.
         string? who = _key.Length > 0 ? _key : null;
         if (Navigator is { } navigator)
         {
@@ -387,7 +391,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(RouteLine));
     }
 
-    /// <summary>A route that starts somewhere else is only a plan, and what is ahead on it is not ahead of the ship.</summary>
+    /// <summary>Names the start of a route that begins somewhere else. Such a route is only a plan, and dangers ahead on it are not ahead of the ship.</summary>
     private string StartText(string? who) =>
         (who is null ? _travel.Routes.HasOwnStart : _travel.Routes.IsOnlyPlan(who)) && _travel.RouteOf(who) is { Steps.Length: > 0 } route ? $"{Strings.Format(Strings.RouteFrom, _maps.Name(route.Steps[0].System))} · " : "";
 
@@ -426,7 +430,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
         }
     }
 
-    // Everything that is said here is worked out when it is asked for.
+    // All of these properties are computed when they are read.
     private void Tell()
     {
         OnPropertyChanged(string.Empty);
@@ -434,6 +438,6 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
         AddWaypointCommand.NotifyCanExecuteChanged();
     }
 
-    /// <summary>What a map was made for. It is made again when any of this changes.</summary>
+    /// <summary>Everything that a map was made for. The map is recreated when any of it changes.</summary>
     private sealed record MapKey(OverlayMode Mode, int Place, int Jumps, double Shape, NameLanguage Language, float TextSize, MapOptions Options, ImmutableArray<JumpBridge> Bridges);
 }

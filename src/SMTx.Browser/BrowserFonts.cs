@@ -9,8 +9,11 @@ using SMTx.Map;
 
 namespace SMTx.Browser;
 
-/// <summary>A browser does not give .NET any font, so they come with the app: Inter for most languages, and a large one for each East Asian language, which is only fetched for those who use it.</summary>
-/// <param name="family">The name inside the East Asian font. Null if there is none.</param>
+/// <summary>
+/// A browser gives .NET no fonts, so they come with the app: Inter for most languages, and a large font for each East Asian language,
+/// which is only downloaded for players who use that language.
+/// </summary>
+/// <param name="family">The family name inside the East Asian font. Null if there is none.</param>
 internal sealed class BrowserFonts(string? family, byte[]? regular, byte[]? bold)
 {
     private static readonly Uri Key = new("fonts:SMTx");
@@ -18,7 +21,7 @@ internal sealed class BrowserFonts(string? family, byte[]? regular, byte[]? bold
     public FontManagerOptions Options => family is null ? new() { DefaultFamilyName = "fonts:Inter#Inter" }
         : new() { DefaultFamilyName = "fonts:Inter#Inter", FontFallbacks = [new FontFallback { FontFamily = new FontFamily($"{Key}#{family}") }] };
 
-    /// <param name="page">Any page of the site. The fonts lie beside it.</param>
+    /// <param name="page">Any page of the site. The fonts are next to it.</param>
     public static async Task<BrowserFonts> LoadAsync(AppLanguage language, Uri page)
     {
         string? country = language.Names switch

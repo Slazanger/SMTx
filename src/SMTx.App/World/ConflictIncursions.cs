@@ -11,14 +11,14 @@ using SMTx.Map;
 
 namespace SMTx.App.World;
 
-/// <summary>Where Sansha invade, by constellation.</summary>
+/// <summary>Sansha incursions, by constellation.</summary>
 public sealed partial class ConflictIncursions(WorldData world, MapWorkspace maps, Navigation navigation) : ConflictPart(ConflictTab.Incursions, WorldParts.Incursions, world, maps, navigation)
 {
-    /// <summary>Those with the most influence first.</summary>
+    /// <summary>The incursions, highest influence first.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<IncursionItem> Items { get; private set; } = [];
 
-    /// <summary>Why there are none. Null if there are.</summary>
+    /// <summary>Why there are no incursions. Null if there are any.</summary>
     [ObservableProperty]
     public partial string? None { get; private set; }
 

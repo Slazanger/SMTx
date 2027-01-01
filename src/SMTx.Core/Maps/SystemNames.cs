@@ -3,7 +3,7 @@ using System.Collections.Immutable;
 
 namespace SMTx.Core.Maps;
 
-/// <summary>Finds systems by their name in any language, without regard to case or width.</summary>
+/// <summary>Finds systems by name in any language, ignoring case and character width.</summary>
 public sealed class SystemNames
 {
     private readonly FrozenDictionary<string, ImmutableArray<SystemId>> _byName;
@@ -22,13 +22,13 @@ public sealed class SystemNames
     /// <summary>The number of words in the longest name.</summary>
     public int MostWords { get; }
 
-    /// <summary>The systems with exactly this name. A few names mean two systems, in different languages.</summary>
+    /// <summary>The systems with exactly this name. A few names refer to two systems, in different languages.</summary>
     public ImmutableArray<SystemId> Named(string name) => _byName.GetValueOrDefault(Key(name), []);
 
     /// <summary>The system with exactly this name, or null if there is none or more than one.</summary>
     public SystemId? Find(string name) => Named(name) is [var only] ? only : null;
 
-    /// <summary>The systems whose name begins like this. Letters alone must be a whole group of the name: "HED" is HED-GP, "HE" is not.</summary>
+    /// <summary>The systems whose names start with this text. Letters alone must be a whole group of the name: "HED" matches HED-GP, "HE" does not.</summary>
     public IReadOnlySet<SystemId> StartingWith(string start)
     {
         string key = Key(start);
@@ -60,6 +60,6 @@ public sealed class SystemNames
         return found;
     }
 
-    /// <summary>One form for all ways to write a name. Clients in other languages put an asterisk after names dragged into chat.</summary>
+    /// <summary>One form for every way to write a name. Clients in other languages put an asterisk after names dragged into chat.</summary>
     internal static string Key(string name) => TextWidth.Fold(name).Trim().TrimEnd('*').TrimEnd().ToUpperInvariant();
 }

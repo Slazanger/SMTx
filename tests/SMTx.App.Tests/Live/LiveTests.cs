@@ -71,7 +71,7 @@ public sealed class LiveTests
         session.App.Time.Advance(1.1);
         Assert.Equal((FakeLogs.Other, true, Amarr), (session.Live.Active, map.IsFollowing, session.App.Navigation.Selected));
 
-        // Another program in front changes nothing.
+        // Nothing changes when another program is in front.
         session.Windows.Now = session.Windows.Now with { Focused = null };
         session.App.Time.Advance(1.1);
         Assert.Equal(FakeLogs.Other, session.Live.Active);
@@ -166,7 +166,7 @@ public sealed class LiveTests
         Assert.Empty(session.Notifier.Shown);
         Assert.True(pilot.HasWarning); // the map still shows it
 
-        session.Say("Amarr +3"); // where the other one is
+        session.Say("Amarr +3"); // where the other character is
         Assert.Single(session.Notifier.Shown);
         pilot.Alerts = true;
         session.App.Time.Advance(120);
@@ -208,7 +208,7 @@ public sealed class LiveTests
         Assert.Empty(session.Notifier.Shown);
         Assert.True(session.Live.Marks.Characters[0].HasWarning);
 
-        // In the same fight, but somewhere else.
+        // Still in the same fight, but in another system.
         session.Local.Arrive("Perimeter");
         session.App.Time.Advance(1);
         Assert.False(session.Live.Marks.Characters[0].HasWarning);
@@ -262,7 +262,7 @@ public sealed class LiveTests
         await setup.ChooseFolderCommand.ExecuteAsync(null);
         Assert.NotNull(setup.FolderProblem);
         Assert.Equal(session.Logs.Folder, session.Live.Folder);
-        session.App.Services.Folder = session.Logs.Chat; // one too deep
+        session.App.Services.Folder = session.Logs.Chat; // one folder too deep
         await setup.ChooseFolderCommand.ExecuteAsync(null);
         Assert.Null(setup.FolderProblem);
         Assert.Equal(session.Logs.Folder, session.App.Settings.Current.Logs.Folder);

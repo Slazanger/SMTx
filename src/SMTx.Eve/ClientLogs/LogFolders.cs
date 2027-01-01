@@ -9,12 +9,12 @@ public enum DesktopSystem
     Linux,
 }
 
-/// <summary>Finds EVE's "logs" folder. Names are matched without regard to case: guides say "Logs", some clients make "logs".</summary>
+/// <summary>Finds EVE's "logs" folder. Names are matched ignoring case: guides say "Logs", some clients create "logs".</summary>
 public static partial class LogFolders
 {
-    /// <summary>The folders where a client may have logged, the one used last first.</summary>
+    /// <summary>The folders where a client may have written logs, most recently used first.</summary>
     /// <param name="home">The player's home folder.</param>
-    /// <param name="documents">The Documents folder, which on Windows can be anywhere.</param>
+    /// <param name="documents">The Documents folder, which can be anywhere on Windows.</param>
     public static IReadOnlyList<string> Find(DesktopSystem system, string home, string documents)
     {
         var found = new List<(string Path, DateTimeOffset Used)>();
@@ -34,17 +34,19 @@ public static partial class LogFolders
         return [.. found.OrderByDescending(folder => folder.Used).Select(folder => folder.Path)];
     }
 
-    /// <summary>True for a folder that has chat or game logs in it.</summary>
+    /// <summary>True for a folder that contains chat or game logs.</summary>
     public static bool LooksRight(string folder) =>
         Quietly(() => Resolve(folder, "Chatlogs") ?? Resolve(folder, "Gamelogs")) is not null;
 
-    /// <summary>The "logs" folder that a player means who chose a folder: that one, the one it is in, or one just inside. Null if there are no logs in any.</summary>
+    /// <summary>
+    /// The "logs" folder that the player meant by choosing a folder: that folder, its parent, or one directly inside it. Null if none of them contains logs.
+    /// </summary>
     public static string? Meant(string chosen) => new[]
     {
         chosen, Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(chosen)), Quietly(() => Resolve(chosen, "logs")), Quietly(() => Resolve(chosen, "EVE", "logs")),
     }.FirstOrDefault(folder => folder is not null && LooksRight(folder));
 
-    /// <summary>The folder at a path whose parts can be written in another case, or null.</summary>
+    /// <summary>The folder at a path whose parts may differ in case, or null.</summary>
     internal static string? Resolve(params string[] parts)
     {
         string path = parts[0];
@@ -91,7 +93,7 @@ public static partial class LogFolders
 
     private static IEnumerable<string> WinePrefixes(string home)
     {
-        // 8500 is EVE's number on Steam.
+        // 8500 is EVE's app ID on Steam.
         foreach (string library in SteamLibraries(home).Distinct())
         {
             yield return Path.Combine(library, "steamapps", "compatdata", "8500", "pfx");
@@ -99,7 +101,7 @@ public static partial class LogFolders
 
         yield return Path.Combine(home, ".wine");
 
-        // Lutris makes a prefix for each game here.
+        // Lutris creates a prefix for each game here.
         foreach (string game in Quietly(() => Directory.GetDirectories(Path.Combine(home, "Games"))) ?? [])
         {
             yield return game;
@@ -129,7 +131,7 @@ public static partial class LogFolders
     /// <summary>The same place without any links in its path.</summary>
     internal static string RealPath(string path)
     {
-        // A link can be anywhere on the way.
+        // A link can be anywhere in the path.
         string real = Path.GetPathRoot(path) ?? "";
         foreach (string part in Path.GetRelativePath(real, path).Split(Path.DirectorySeparatorChar))
         {
@@ -143,7 +145,9 @@ public static partial class LogFolders
     private static DateTimeOffset LastUsed(string folder) =>
         Quietly(() => (object)ClientLogReader.Channels(folder).Select(channel => channel.LastStarted).FirstOrDefault()) is DateTimeOffset time ? time : default;
 
-    /// <summary>A folder that may not be read is no different from one that is not there: the player can still choose it, and is then told why it fails.</summary>
+    /// <summary>
+    /// Treats a folder that cannot be read like one that does not exist: the player can still choose it, and is then told why it fails.
+    /// </summary>
     private static T? Quietly<T>(Func<T?> look)
         where T : class
     {

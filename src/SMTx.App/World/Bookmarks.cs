@@ -8,9 +8,9 @@ using SMTx.Core.Maps;
 
 namespace SMTx.App.World;
 
-/// <summary>A system that the player marked.</summary>
+/// <summary>A system that the player bookmarked.</summary>
 /// <param name="Colour">"#RRGGBB".</param>
-/// <param name="Alerts">Tell the player about reports and kills there, as the rules for bookmarks say.</param>
+/// <param name="Alerts">Alert the player to reports and kills there, according to the rules for bookmarks.</param>
 public sealed record Bookmark(int System, string Colour = Bookmarks.UsualColour, string? Note = null, bool Alerts = false)
 {
     // Not saved, because it is only another form of the number.
@@ -23,7 +23,7 @@ public static class Bookmarks
 {
     public const string UsualColour = "#FFD84D";
 
-    /// <summary>Easy to tell apart, also for most colour-blind players.</summary>
+    /// <summary>Colours that are easy to tell apart, even for most colour-blind players.</summary>
     public static IReadOnlyList<Choice<string>> Colours =>
     [
         new(UsualColour, Strings.ColourYellow), new("#4CC76A", Strings.ColourGreen), new("#4DA6FF", Strings.ColourBlue), new("#FF6B6B", Strings.ColourRed),
@@ -34,7 +34,7 @@ public static class Bookmarks
 
     public static Bookmark? Find(this SettingsService settings, SystemId system) => settings.All().FirstOrDefault(bookmark => bookmark.System == system.Value);
 
-    /// <summary>Adds a bookmark, or puts it in the place of the one that the system has.</summary>
+    /// <summary>Adds a bookmark, replacing the system's existing one if there is one.</summary>
     public static void Put(this SettingsService settings, Bookmark bookmark)
     {
         var all = settings.All().ToImmutableArray();
@@ -53,7 +53,7 @@ public static class Bookmarks
         }
     }
 
-    /// <summary>The colour to draw with. A text that is none, which only a file can have, gives the usual one.</summary>
+    /// <summary>The colour to draw with. Text that is not a colour, which can only come from a file, gives the default one.</summary>
     public static SKColor ColourOf(this Bookmark bookmark) =>
         bookmark.Colour.Length == 7 && uint.TryParse(bookmark.Colour.AsSpan(1), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out uint rgb) ? new SKColor(rgb | 0xFF000000) : new(0xFFFFD84D);
 }

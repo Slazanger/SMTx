@@ -1,13 +1,13 @@
 namespace SMTx.Build;
 
 /// <summary>
-/// How packages are signed. Everything comes from environment variables and is handed on to vpk in others, never on a command line, because the output of a build can be public and
-/// some of it may be a password. docs/releasing.md says what to put in them.
+/// How packages are signed. Everything comes from environment variables and is passed on to vpk in other variables, never on a command line, because the output of
+/// a build can be public and some of the values may be passwords. docs/releasing.md says what to put in them.
 /// </summary>
 /// <param name="ForVpk">The variables that vpk reads.</param>
 internal sealed record Signing(IReadOnlyDictionary<string, string> ForVpk)
 {
-    // One of these is enough.
+    // Any one of these is enough.
     private static readonly (string Ours, string Vpk)[] Windows =
     [
         ("SMTX_SIGN_WINDOWS_PARAMS", "VPK_SIGN_PARAMS"),
@@ -15,7 +15,7 @@ internal sealed record Signing(IReadOnlyDictionary<string, string> ForVpk)
         ("SMTX_SIGN_WINDOWS_AZURE", "VPK_AZURE_TRUSTED_SIGN_FILE"),
     ];
 
-    // All of these are needed: macOS refuses a program that is signed but not notarised just like one without a signature.
+    // All of these are needed: macOS refuses a program that is signed but not notarised, just like an unsigned one.
     private static readonly (string Ours, string Vpk)[] Mac =
     [
         ("SMTX_SIGN_MAC_APP", "VPK_SIGN_APP_IDENTITY"),
@@ -25,11 +25,11 @@ internal sealed record Signing(IReadOnlyDictionary<string, string> ForVpk)
 
     private const string MacKeychain = "SMTX_SIGN_MAC_KEYCHAIN";
 
-    /// <summary>Added to the names of files that a system would warn about. Linux has no signatures for programs, so nothing is missing there.</summary>
+    /// <summary>Added to the names of files that a system would warn about. Linux does not use signatures for programs, so nothing is missing there.</summary>
     public static string Suffix(string rid, Signing? signing) => signing is null && !rid.StartsWith("linux-", StringComparison.Ordinal) ? "-unsigned" : "";
 
     /// <summary>Null if there is nothing to sign with.</summary>
-    /// <param name="read">Reads an environment variable. Empty is the same as missing, because that is what GitHub gives for a secret that does not exist.</param>
+    /// <param name="read">Reads an environment variable. Empty is the same as missing, because that is what GitHub returns for a secret that does not exist.</param>
     public static Signing? From(string rid, Func<string, string?> read)
     {
         if (rid.StartsWith("win-", StringComparison.Ordinal))

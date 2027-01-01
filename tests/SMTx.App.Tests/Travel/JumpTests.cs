@@ -61,21 +61,21 @@ public sealed class JumpTests
         int before = app.Travel.Jumps.Reach.Length;
 
         panel.HasOwn = true;
-        Assert.Equal(shared, panel.RangeText); // it starts as what it was
+        Assert.Equal(shared, panel.RangeText); // it starts with the shared values
         panel.Ship = panel.Ships.Single(ship => ship.Value == JumpClass.Industrial);
         panel.Skill = 4;
         Assert.NotEqual(shared, panel.RangeText);
         Assert.True(app.Travel.Jumps.Reach.Length > before);
         Assert.Equal([(true, JumpClass.Industrial, 4m), (false, JumpClass.Capital, 5m)], new[] { FakeLogs.Pilot, FakeLogs.Other }.Select(name => app.Characters.Single(item => item.Name == name)).Select(item => (item.HasOwnShip, item.Ship!.Value, item.Skill!.Value)));
 
-        // The other one still has what everybody shares, and changes that.
+        // The other character still uses the shared options, and changes them.
         app.Live.Activate(FakeLogs.Other);
         Assert.Equal((false, shared, $"Use {FakeLogs.Other}'s ship and skill"), (panel.HasOwn, panel.RangeText, panel.OwnText));
         panel.Ship = panel.Ships.Single(ship => ship.Value == JumpClass.BlackOps);
         panel.ShowRange = false;
         app.Live.Activate(FakeLogs.Pilot);
         Assert.Equal((JumpClass.Industrial, 4m, false), (panel.Ship!.Value, panel.Skill, panel.ShowRange));
-        panel.ShowRange = true; // for everybody, and the own ship stays
+        panel.ShowRange = true; // applies to everybody, and the character keeps their own ship
         Assert.Equal((JumpClass.Industrial, JumpClass.BlackOps), (panel.Ship!.Value, app.Settings.Current.Travel.Jumps!.Ship));
 
         panel.HasOwn = false;
@@ -117,7 +117,7 @@ public sealed class JumpTests
         Assert.Equal(TravelText.Amount(jumps.Isotopes.Value), panel.Metrics[^1].Value);
         Assert.EndsWith($"isotopes: {panel.Metrics[^1].Value}", panel.Summary, StringComparison.Ordinal);
 
-        // A character of their own has skills of their own.
+        // A character with their own ship also has their own skills.
         panel.HasOwn = true;
         panel.Ship = panel.Ships.Single(ship => ship.Value == JumpClass.Industrial);
         panel.Industrial = panel.Industrials.Single(ship => ship.Value == IndustrialShip.Nomad);
@@ -150,7 +150,7 @@ public sealed class JumpTests
         var route = app.Travel.Jumps.Route;
         Assert.Equal([$"{route.Jumps}", $"{route.Jumps - 1}", TravelText.LightYears(route.LightYears), TravelText.Time(route.Waits), TravelText.Amount(app.Travel.Jumps.Isotopes!.Value)], panel.Metrics.Select(metric => metric.Value));
 
-        // The start has no jump before it, and nothing is to be waited for before the first jump.
+        // There is no jump before the start, and no wait before the first jump.
         Assert.Equal(("START", null, null, null), (panel.Steps[0].Badge, panel.Steps[0].Distance, panel.Steps[0].Wait, panel.Steps[0].Fatigue));
         Assert.Equal((null, "0m", "DESTINATION"), (panel.Steps[1].Badge, panel.Steps[1].Wait, panel.Steps[^1].Badge));
         Assert.NotEqual("0m", panel.Steps[2].Wait);
@@ -229,13 +229,13 @@ public sealed class JumpTests
         var planned = Way();
         Assert.True(planned.Length > 4);
         Assert.False(panel.Steps[0].HasOthers || panel.Steps[^1].HasOthers);
-        Assert.True(panel.Steps[1].HasOthers && panel.Steps[2].HasOthers); // not every stop has others: some jumps are as long as the ship can
+        Assert.True(panel.Steps[1].HasOthers && panel.Steps[2].HasOthers); // not every midpoint has alternatives: some jumps are at the ship's maximum range
 
         var list = panel.Steps;
         panel.Steps[1].IsOpen = true;
         panel.Steps[2].IsOpen = true;
         Assert.Same(list, panel.Steps);
-        Assert.Equal((false, true), (panel.Steps[1].IsOpen, panel.Steps[2].IsOpen)); // one at a time
+        Assert.Equal((false, true), (panel.Steps[1].IsOpen, panel.Steps[2].IsOpen)); // only one is open at a time
         Assert.Equal(jumps.Instead(2), app.Maps.Map("map").Travel.Others);
         var other = panel.Steps[2].Others[^1];
         other.Use.Execute(null);
@@ -243,7 +243,7 @@ public sealed class JumpTests
         Assert.Equal(planned[..2], Way()[..2]);
         Assert.False(panel.Steps[1].IsPicked);
 
-        // The one that was chosen can be another one too, and the map can choose it.
+        // A chosen midpoint can be replaced again, also from the map.
         var third = jumps.Instead(2)[0];
         app.Navigation.Select(third);
         app.Panel<DetailsViewModel>("details").Actions.JumpThroughHereCommand.Execute(null);
@@ -269,12 +269,12 @@ public sealed class JumpTests
         var app = new TestApp();
         var (jumps, panel) = (app.Travel.Jumps, app.Panel<JumpsViewModel>("jumps"));
         SystemId amamake = new(30002537);
-        Type(panel.Next, "tama"); // before there is a way
+        Type(panel.Next, "tama"); // before there is a route
         Assert.Equal(("", true, false), (panel.Next.Text, panel.HasEnds, panel.HasPlan));
         jumps.SetStart(Hed);
         jumps.SetEnd(Delve);
         Type(panel.Next, "amamake");
-        Type(panel.Next, "amamake"); // once is enough
+        Type(panel.Next, "amamake"); // adding it twice has no effect
         Assert.Equal([Tama, amamake], jumps.Waypoints);
         Assert.Equal(["Tama", "Amamake"], panel.Waypoints.Select(item => item.Name));
         Assert.Equal("HED-GP → Tama → Amamake → 1DQ1-A", panel.WayText);
@@ -293,12 +293,12 @@ public sealed class JumpTests
         panel.SwapCommand.Execute(null);
         Assert.Equal([Tama, amamake], jumps.Waypoints);
 
-        jumps.SetEnd(amamake); // the end is no waypoint as well
+        jumps.SetEnd(amamake); // the end cannot also be a waypoint
         Assert.Equal([Tama], jumps.Waypoints);
         panel.Steps.Single(step => step.IsWaypoint).Remove.Execute(null);
         Assert.Equal((false, 0), (panel.HasWaypoints, jumps.Waypoints.Length));
 
-        // One that no ship can jump into says so and can go again.
+        // A waypoint that no ship can jump to is reported, and can be removed again.
         jumps.AddWaypoint(Jita);
         Assert.Equal(Strings.Format(Strings.RouteNoWay, "Jita"), panel.Problem);
         panel.Waypoints[0].Remove.Execute(null);
@@ -339,7 +339,7 @@ public sealed class JumpTests
         Assert.True(jumps.Route.Jumps < before);
         Assert.Contains(chosen, jumps.Route.Steps.Select(step => step.System));
 
-        // Something to avoid is gone around.
+        // The route goes around an avoided system.
         var mid = jumps.Route.Steps.First(step => !step.IsStop && step.LightYears > 0).System;
         app.Travel.Routes.Avoid(mid.Value, true);
         Assert.DoesNotContain(mid, jumps.Route.Steps.Select(step => step.System));
@@ -357,11 +357,11 @@ public sealed class JumpTests
         actions.JumpFromHereCommand.Execute(null);
         Assert.Empty(app.Maps.Map("map").Travel.Jumps);
         app.Navigation.Select(amamake);
-        Assert.False(actions.JumpThroughHereCommand.CanExecute(null)); // between what?
+        Assert.False(actions.JumpThroughHereCommand.CanExecute(null)); // there is no route to go through it yet
         actions.JumpToHereCommand.Execute(null);
         Assert.Equal([.. app.Travel.Jumps.Route.Steps.Select(step => step.System)], app.Maps.Map("map").Travel.Jumps);
         Assert.True(panel.CopyCommand.CanExecute(null));
-        Assert.False(actions.JumpThroughHereCommand.CanExecute(null)); // it is the end
+        Assert.False(actions.JumpThroughHereCommand.CanExecute(null)); // it is already the end
         app.Navigation.Select(Hed);
         actions.JumpThroughHereCommand.Execute(null);
         Assert.Contains(Hed, app.Travel.Jumps.Route.Steps.Select(step => step.System));
@@ -370,7 +370,7 @@ public sealed class JumpTests
         Assert.Equal((false, null, 0), (panel.HasWay, panel.Summary, panel.Metrics.Count));
         Assert.All(panel.Steps, step => Assert.False(step.IsEnd));
 
-        // A ship can start in high security, but only start.
+        // A ship can start in high security, but cannot jump into it.
         app.Navigation.Select(Jita);
         Assert.Equal((true, false, false), (actions.JumpFromHereCommand.CanExecute(null), actions.JumpToHereCommand.CanExecute(null), actions.JumpThroughHereCommand.CanExecute(null)));
         panel.ClearCommand.Execute(null);
@@ -433,7 +433,7 @@ public sealed class JumpTests
             app.Travel.Jumps.ShowFrom(system, true);
         }
 
-        // Delve is far from the two others, so nothing is in reach of all three.
+        // Delve is far from the other two, so no system is in range of all three.
         var shared = app.Travel.Jumps.Reach.Where(found => found.Count == 2).Select(found => found.System).ToList();
         Assert.NotEmpty(shared);
         Assert.Equal(shared, app.Maps.Map("map").Travel.Reach.Where(mark => mark.IsShared).Select(mark => mark.System));

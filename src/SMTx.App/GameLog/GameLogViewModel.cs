@@ -12,13 +12,13 @@ using SMTx.Core.Sources;
 
 namespace SMTx.App.GameLog;
 
-/// <param name="Name">Only events of this character. Null for all.</param>
+/// <param name="Name">Shows only this character's events. Null for all characters.</param>
 public sealed record LogCharacterChoice(string? Name, string Text);
 
-/// <param name="Category">Only events of this category. Null for all.</param>
+/// <param name="Category">Shows only events in this category. Null for all categories.</param>
 public sealed record LogCategoryChoice(GameLogCategory? Category, string Text);
 
-/// <summary>What the EVE clients wrote in their game logs, the newest first.</summary>
+/// <summary>The EVE clients' game log messages, newest first.</summary>
 public sealed partial class GameLogViewModel : PanelViewModel
 {
     public const string PanelId = "game-log";
@@ -31,10 +31,10 @@ public sealed partial class GameLogViewModel : PanelViewModel
     private readonly SystemActions _actions;
     private readonly GameLogFeed _feed = new();
 
-    /// <summary>Everything that is kept, in the order of <see cref="LiveData.GameLines"/>: the newest last.</summary>
+    /// <summary>All events that are kept, in the order of <see cref="LiveData.GameLines"/>: newest last.</summary>
     private readonly List<GameLogItem> _events = [];
 
-    /// <summary>What the player does not want to see until the app ends. Not saved, so that nothing is missing for a reason nobody remembers.</summary>
+    /// <summary>Messages that the player has hidden until the app closes. Not saved, so that nothing is missing for a reason nobody remembers.</summary>
     private readonly HashSet<string> _hidden = [];
 
     private GameLogRow? _selected;
@@ -42,7 +42,7 @@ public sealed partial class GameLogViewModel : PanelViewModel
     private int _messageFor;
     private bool _changing, _isAtNewest = true;
 
-    /// <param name="actions">For the clipboard.</param>
+    /// <param name="actions">Used for the clipboard.</param>
     public GameLogViewModel(string id, LiveData live, Navigation navigation, SettingsService settings, SystemActions actions)
         : base(id)
     {
@@ -67,16 +67,16 @@ public sealed partial class GameLogViewModel : PanelViewModel
         RefreshCharacters();
     }
 
-    /// <summary>The list has to go to its top.</summary>
+    /// <summary>Raised when the list should scroll to its top.</summary>
     public event Action? NewestWanted;
 
     public static PanelInfo Info(AppServices app, SystemActions actions) => new(
         PanelId, () => Strings.PanelGameLog, Icons.GameLog, id => new GameLogViewModel(id, app.Live, app.Navigation, app.Settings, actions), Capabilities.ClientLogs);
 
-    /// <summary>The events that the filters let through, the newest first. How they are shown makes no difference to them.</summary>
+    /// <summary>The events that pass the filters, newest first, regardless of how they are shown.</summary>
     public IReadOnlyList<GameLogItem> Items => [.. _events.Where(item => item.IsShown).Reverse()];
 
-    /// <summary>What the list shows: events and groups of them.</summary>
+    /// <summary>The contents of the list: events and groups of events.</summary>
     public ObservableCollection<GameLogRow> Rows => _feed.Rows;
 
     public GameLogRow? SelectedRow
@@ -84,7 +84,7 @@ public sealed partial class GameLogViewModel : PanelViewModel
         get => _selected;
         set
         {
-            // The list loses its selection for a moment when the row moves or becomes part of a group.
+            // The list briefly loses its selection when the row moves or becomes part of a group.
             if (!_changing && _selected != value)
             {
                 _selected = value;
@@ -107,17 +107,17 @@ public sealed partial class GameLogViewModel : PanelViewModel
         _ => StatusTone.Idle,
     };
 
-    /// <summary>How many events are kept, and how many of them the filters let through if that is not all.</summary>
+    /// <summary>The number of events kept, and how many of them pass the filters if not all do.</summary>
     public string Count => _events.Count(item => item.IsShown) is var shown && shown == _events.Count
         ? Strings.Format(Strings.EventCount, shown) : Strings.Format(Strings.EventCountOf, shown, _events.Count);
 
-    /// <summary>Why there is nothing to see. Null if there is something.</summary>
+    /// <summary>Why the list is empty. Null if it is not.</summary>
     public string? Empty => Rows.Count > 0 ? null
         : _events.Count > 0 ? Strings.GameLogAllHidden
         : _live.Status.State == SourceState.Live ? Strings.GameLogEmpty
         : Status;
 
-    /// <summary>What the game log has events of, and who else is known.</summary>
+    /// <summary>The characters with events in the game log, and any others that are known.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<LogCharacterChoice> Characters { get; private set; } = [new(null, Strings.AllCharacters)];
 
@@ -141,10 +141,10 @@ public sealed partial class GameLogViewModel : PanelViewModel
         set => Filter(ref field, value, nameof(Search));
     } = "";
 
-    /// <summary>The character or the category leaves something out. They are behind a button when there is no room.</summary>
+    /// <summary>Whether the character or category choice filters anything out. These choices are behind a button when there is no room.</summary>
     public bool HasChoices => Character?.Name is not null || Category?.Category is not null;
 
-    /// <summary>Something that <see cref="ClearFilters"/> takes away.</summary>
+    /// <summary>Whether there is anything for <see cref="ClearFilters"/> to clear.</summary>
     public bool HasFilters => HasChoices || Search.Length > 0 || HasHidden;
 
     public bool HasHidden => _hidden.Count > 0;
@@ -155,7 +155,7 @@ public sealed partial class GameLogViewModel : PanelViewModel
         set => Change(look => look with { Detailed = value });
     }
 
-    // For the two buttons. One that goes up says nothing: the one that goes down does.
+    // For the two buttons. A button being released is ignored: only the one being pressed counts.
     public bool IsCompact
     {
         get => !Detailed;
@@ -200,14 +200,14 @@ public sealed partial class GameLogViewModel : PanelViewModel
         }
     }
 
-    /// <summary>The list stays at the newest event. While the player reads further down, it waits.</summary>
+    /// <summary>Whether the list stays at the newest event. It waits while the player is reading further down.</summary>
     public bool Follow
     {
         get => Look.Follow;
         set => Change(look => look with { Follow = value });
     }
 
-    /// <summary>The newest event is in view. The list tells this.</summary>
+    /// <summary>Whether the newest event is in view. Set by the list.</summary>
     public bool IsAtNewest
     {
         get => _isAtNewest;
@@ -221,7 +221,7 @@ public sealed partial class GameLogViewModel : PanelViewModel
         }
     }
 
-    /// <summary>How many events came above those that the player reads.</summary>
+    /// <summary>The number of events that have arrived above the ones the player is reading.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNew), nameof(NewText))]
     public partial int NewCount { get; private set; }
@@ -230,7 +230,7 @@ public sealed partial class GameLogViewModel : PanelViewModel
 
     public string NewText => Strings.Format(Strings.NewEvents, NewCount);
 
-    /// <summary>What a command did, for a moment. Null for nothing.</summary>
+    /// <summary>The result of a command, shown briefly. Null for none.</summary>
     [ObservableProperty]
     public partial string? Message { get; private set; }
 
@@ -249,7 +249,7 @@ public sealed partial class GameLogViewModel : PanelViewModel
     [RelayCommand]
     private void OpenOptions() => _navigation.ShowOptions(GameLogOptionsViewModel.PanelId);
 
-    /// <summary>Empties the list. The files of EVE stay as they are.</summary>
+    /// <summary>Empties the list. EVE's files are not changed.</summary>
     [RelayCommand]
     private void Clear() => _live.ClearGameLines();
 
@@ -281,7 +281,7 @@ public sealed partial class GameLogViewModel : PanelViewModel
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private Task Copy() => CopyAsync(_selected!.Newest.Text);
 
-    /// <summary>All of a group, the oldest first, as in EVE's file.</summary>
+    /// <summary>Copies a whole group, oldest first, as in EVE's file.</summary>
     [RelayCommand(CanExecute = nameof(HasSelection))]
     private Task CopyWithTime() => CopyAsync(string.Join(Environment.NewLine, _selected is GameLogGroup group ? group.Items.Reverse().Select(item => item.WithTime) : [_selected!.Newest.WithTime]));
 
@@ -308,7 +308,7 @@ public sealed partial class GameLogViewModel : PanelViewModel
 
     private void Change(Func<GameLogSettings, GameLogSettings> change) => _settings.Change(s => change(LookOf(s)) is var look && look == LookOf(s) ? s : s with { GameLog = look });
 
-    /// <summary>Boxes give null for a moment when they get other choices. That is not the player.</summary>
+    /// <summary>Boxes briefly give null when their choices change. That is not the player's doing.</summary>
     private void Filter<T>(ref T field, T value, string name)
         where T : class
     {
@@ -322,7 +322,7 @@ public sealed partial class GameLogViewModel : PanelViewModel
 
     private bool IsWanted(GameLogItem item)
     {
-        // Who asks for one category wants it, whatever is usually left out.
+        // A player who asks for one category wants to see it, even if it is usually left out.
         bool category = Category?.Category is { } wanted ? item.Category == wanted
             : (item.Category != GameLogCategory.Combat || ShowCombat) && (item.Category != GameLogCategory.System || !Look.HideRoutine);
         return category && (Character?.Name is not { } name || item.Character == name) && (_hidden.Count == 0 || !_hidden.Contains(item.Pattern)) && HasText(item);
@@ -337,14 +337,14 @@ public sealed partial class GameLogViewModel : PanelViewModel
             CultureInfo.InvariantCulture.CompareInfo.IndexOf(where, text, CompareOptions.IgnoreCase | CompareOptions.IgnoreKanaType | CompareOptions.IgnoreWidth) >= 0;
     }
 
-    /// <summary>Takes over what is different: new lines are at the end, and the oldest may be gone.</summary>
+    /// <summary>Applies the differences: new lines are at the end, and the oldest may be gone.</summary>
     private void OnLinesChanged()
     {
         var lines = _live.GameLines;
         int gone = lines.IsEmpty ? _events.Count : _events.FindIndex(item => ReferenceEquals(item.Line, lines[0]));
         if (gone < 0 || gone == _events.Count)
         {
-            // Nothing is as it was, so there is no place to keep either.
+            // Everything has changed, so there is no scroll position to keep either.
             _events.Clear();
             _events.AddRange(lines.Select(Make));
             Rebuild();
@@ -379,7 +379,7 @@ public sealed partial class GameLogViewModel : PanelViewModel
         GameLogItem Make(Core.ClientLogs.GameLine line) => new(++_lastId, line, Look.EveTime);
     }
 
-    /// <summary>Another filter, or another way to group.</summary>
+    /// <summary>Called when the filter or the grouping changes.</summary>
     private void Rebuild()
     {
         Update(() =>
@@ -397,7 +397,7 @@ public sealed partial class GameLogViewModel : PanelViewModel
         ShowNewest();
     }
 
-    /// <summary>Changes the rows and finds the selected one again.</summary>
+    /// <summary>Changes the rows, then finds the selected one again.</summary>
     private void Update(Action change)
     {
         var (rows, selected) = (Rows, _selected);
@@ -427,7 +427,7 @@ public sealed partial class GameLogViewModel : PanelViewModel
         OnPropertyChanged(nameof(Empty));
     }
 
-    /// <summary>The row that shows an event now: its own, or that of its group.</summary>
+    /// <summary>The row that currently shows an event: its own, or its group's.</summary>
     private GameLogRow? RowOf(long id) =>
         _events.Find(item => item.Id == id) is not { IsShown: true } item ? null : item.Group is { IsExpanded: false } group ? group : item;
 
@@ -488,7 +488,7 @@ public sealed partial class GameLogViewModel : PanelViewModel
             }
         }
 
-        // The mode is up to the view, and following says nothing about what is in the list.
+        // The view handles the mode, and following does not affect the contents of the list.
         if (combat || was with { Detailed = now.Detailed, Follow = now.Follow } != now)
         {
             Rebuild();

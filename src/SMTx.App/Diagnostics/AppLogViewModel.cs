@@ -7,15 +7,15 @@ using SMTx.App.Resources;
 
 namespace SMTx.App.Diagnostics;
 
-/// <param name="Side">When, how bad and how often.</param>
+/// <param name="Side">The time, severity and number of repeats.</param>
 public sealed record AppLogItem(string Side, string Text, bool IsProblem);
 
-/// <summary>The log of the app itself, the newest first, and the ways to pass it on.</summary>
+/// <summary>The app's own log, newest first, and the ways to share it.</summary>
 public sealed partial class AppLogViewModel : PanelViewModel
 {
     public const string PanelId = "app-log";
 
-    /// <summary>GitHub takes 65,536 characters for a whole report.</summary>
+    /// <summary>GitHub accepts 65,536 characters for a whole report.</summary>
     private const int MostCopied = 40_000;
 
     private static readonly Uri Issues = new(PublicSite.Issues);
@@ -50,7 +50,7 @@ public sealed partial class AppLogViewModel : PanelViewModel
     /// <summary>Why there is no file. Null if there is one.</summary>
     public string? Problem => _log.Problem is { } problem ? Strings.Format(Strings.AppLogNotKept, problem) : null;
 
-    /// <summary>What came of the last click. Null if there is nothing to say.</summary>
+    /// <summary>The result of the last click. Null if there is nothing to say.</summary>
     [ObservableProperty]
     public partial string? Message { get; private set; }
 
@@ -58,7 +58,7 @@ public sealed partial class AppLogViewModel : PanelViewModel
 
     partial void OnOnlyProblemsChanged(bool value) => Refresh();
 
-    /// <summary>In a block of code, which GitHub and Discord show as it is.</summary>
+    /// <summary>Copies the log as a code block, which GitHub and Discord show unchanged.</summary>
     [RelayCommand]
     private async Task CopyAsync() => Message = await _services.CopyAsync($"```\n{_details}\n\n{_log.Tail(MostCopied).TrimEnd()}\n```") ? Strings.AboutCopied : Strings.Format(Strings.NotCopied, _log.Folder);
 
@@ -68,7 +68,7 @@ public sealed partial class AppLogViewModel : PanelViewModel
     [RelayCommand]
     private async Task ReportAsync() => Message = await _services.OpenAsync(Issues) ? null : Issues.AbsoluteUri;
 
-    /// <summary>Once a second at most: the log can be written to from any thread, and often.</summary>
+    /// <summary>Runs at most once a second: the log can be written to from any thread, and often.</summary>
     private void Look()
     {
         if (IsShown && _log.Changes != _seen)

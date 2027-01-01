@@ -4,7 +4,10 @@ using SMTx.App;
 
 namespace SMTx.Desktop;
 
-/// <summary>Windows above the game on Windows. Works above every window, and above a game that fills the screen as a window, but not above one that has the screen to itself.</summary>
+/// <summary>
+/// Windows above the game on Windows. Works above every window, including a game in full-screen windowed mode, but not above a game in exclusive
+/// full-screen mode.
+/// </summary>
 [SupportedOSPlatform("windows")]
 internal sealed partial class WindowsOverlays(uint modifiers = WindowsOverlays.ControlAltShift, uint key = 'T') : IOverlayPlatform
 {
@@ -18,13 +21,13 @@ internal sealed partial class WindowsOverlays(uint modifiers = WindowsOverlays.C
 
     public bool LetClicksThrough(nint window, bool through)
     {
-        // Not in the list of Alt+Tab either way: a tool window, like the overlay itself says by not being in the task bar.
+        // Never in the Alt+Tab list: this makes it a tool window, just as the overlay itself asks not to be shown in the taskbar.
         long style = GetWindowLongPtrW(window, ExtendedStyle) | ToolWindow;
         const long Through = Transparent | Layered | NoActivate;
         SetWindowLongPtrW(window, ExtendedStyle, (nint)(through ? style | Through : style & ~Through));
         if (through)
         {
-            // A layered window is not drawn at all until it is told how.
+            // A layered window is not drawn at all until its attributes are set.
             SetLayeredWindowAttributes(window, 0, 255, 2);
         }
 
@@ -37,7 +40,7 @@ internal sealed partial class WindowsOverlays(uint modifiers = WindowsOverlays.C
         return hotkey.IsTaken ? hotkey : null;
     }
 
-    /// <summary>Windows tells the thread that asked, so this has one of its own.</summary>
+    /// <summary>Windows notifies the thread that registered the hotkey, so this class has its own thread.</summary>
     private sealed class Hotkey : IDisposable
     {
         private readonly Thread _thread;
@@ -49,7 +52,7 @@ internal sealed partial class WindowsOverlays(uint modifiers = WindowsOverlays.C
             _thread = new Thread(() =>
             {
                 _id = GetCurrentThreadId();
-                PeekMessageW(out _, 0, 0, 0, 0); // from here on the thread can be sent messages
+                PeekMessageW(out _, 0, 0, 0, 0); // from here on, messages can be sent to the thread
                 IsTaken = RegisterHotKey(0, 1, modifiers | NoRepeat, key) != 0;
                 bool isTaken = IsTaken;
                 asked.Set();

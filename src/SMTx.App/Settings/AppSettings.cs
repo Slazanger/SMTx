@@ -17,49 +17,49 @@ using SMTx.Map;
 
 namespace SMTx.App.Settings;
 
-/// <summary>A colour scheme the player made. Colours are "#RRGGBB" by the names in <see cref="ThemeColours"/>. Missing ones keep their default.</summary>
+/// <summary>A colour scheme made by the player. Colours are "#RRGGBB", keyed by the names in <see cref="ThemeColours"/>. Missing ones keep their default.</summary>
 public sealed record SavedScheme(string Id, string Name, IReadOnlyDictionary<string, string> Colours);
 
-/// <summary>How one map panel was left. Without a scale it shows everything.</summary>
-/// <param name="Region">The ID of the only region it shows. 0 for the whole map.</param>
-/// <param name="Warzone">The warzone it shows instead, if it shows one.</param>
+/// <summary>The saved state of one map panel. Without a scale it shows everything.</summary>
+/// <param name="Region">The ID of the region on a region map. 0 for the whole map.</param>
+/// <param name="Warzone">The warzone shown instead, if there is one.</param>
 /// <param name="WarLook">What it shows on warzones. Null if the player never changed that.</param>
 public sealed record SavedMap(LayoutKind Layout, float X = 0, float Y = 0, float Scale = 0, bool Follow = false, LensKind Lens = LensKind.Security, GroundKind Ground = GroundKind.None,
     int Region = 0, Warzone? Warzone = null, MapLook? WarLook = null);
 
-/// <summary>What a map opens with whenever its workspace is picked. Without anything it is the whole map.</summary>
-/// <param name="Region">The ID of the only region. 0 for none.</param>
-/// <param name="WarLook">What it shows on that warzone. Null for the usual.</param>
+/// <summary>What a map opens with whenever its workspace is chosen. If nothing is set, it opens with the whole map.</summary>
+/// <param name="Region">The ID of the region on a region map. 0 for none.</param>
+/// <param name="WarLook">What it shows on that warzone. Null for the default.</param>
 public sealed record MapStart(int Region = 0, Warzone? Warzone = null, MapLook? WarLook = null)
 {
     [JsonIgnore]
     public MapPart Part => Warzone is { } zone ? zone : Region != 0 ? new RegionId(Region) : default(MapPart);
 }
 
-/// <summary>What a map shows, under a name that the player gave it.</summary>
+/// <summary>What a map shows, saved under a name given by the player.</summary>
 public sealed record SavedLens(string Name, LensKind Lens, GroundKind Ground = GroundKind.None);
 
-/// <summary>Size of the main window when it is not maximised.</summary>
+/// <summary>The size of the main window when it is not maximised.</summary>
 public sealed record SavedWindowSize(double Width, double Height, bool Maximised);
 
 /// <summary>How the main window behaves on a desktop.</summary>
-/// <param name="CloseToTray">Closing the window hides it. The app ends through "Quit".</param>
+/// <param name="CloseToTray">Closing the window hides it. The app is closed with "Quit".</param>
 public sealed record DesktopSettings(bool OnTop = false, bool MinimiseToTray = false, bool CloseToTray = false);
 
-/// <summary>Everything the player has chosen. Defaults are those of a new installation. Groups of settings can be left out, but are never null.</summary>
+/// <summary>Everything the player has chosen. The defaults are those of a new installation. Groups of settings can be left out, but are never null.</summary>
 /// <param name="Language">A code from <see cref="SMTx.App.Resources.AppLanguage"/>, or null to follow the operating system.</param>
 /// <param name="TextSize">1 is normal.</param>
 /// <param name="Scheme">The ID of a built-in or saved colour scheme.</param>
-/// <param name="Layout">Null for the layout the app comes with.</param>
-/// <param name="Characters">By name, because that is all the logs always say.</param>
-/// <param name="Workspace">The ID of the one in use. What belongs to it is in the other settings here.</param>
-/// <param name="OwnWorkspace">The player's own while another is in use. Null while it is in use itself.</param>
-/// <param name="ShowsOwnerKey">The key of owners is open on every map that has one.</param>
-/// <param name="Workspaces">Those that the player added, and those of the app that they changed.</param>
-/// <param name="WorkspaceBefore">The ID of the one that the player's own was made from by changing something.</param>
-/// <param name="LeftWorkspaces">By ID: how wide the panels were, and which were in front, when the player went to another one.</param>
-/// <param name="MapStarts">By the ID of the map: what the maps of the workspace in use open with. Others stay as they are.</param>
-/// <param name="MapsBefore">How the maps in <see cref="MapStarts"/> were before, to go back there in workspaces that say nothing about them.</param>
+/// <param name="Layout">Null for the app's default layout.</param>
+/// <param name="Characters">By name, because that is the only thing the logs always contain.</param>
+/// <param name="Workspace">The ID of the workspace in use. Its contents are in the other settings here.</param>
+/// <param name="OwnWorkspace">The player's own workspace while another is in use. Null while it is in use itself.</param>
+/// <param name="ShowsOwnerKey">The owner key is open on every map that has one.</param>
+/// <param name="Workspaces">Workspaces added by the player, and built-in ones that the player changed.</param>
+/// <param name="WorkspaceBefore">The ID of the workspace that the player changed to create their own.</param>
+/// <param name="LeftWorkspaces">By ID: the panel widths, and which panels were in front, when the player switched to another workspace.</param>
+/// <param name="MapStarts">By map ID: what the maps of the workspace in use open with. Other maps stay as they are.</param>
+/// <param name="MapsBefore">The earlier state of the maps in <see cref="MapStarts"/>, to restore in workspaces that do not specify them.</param>
 public sealed record AppSettings(
     int Version = AppSettings.CurrentVersion,
     string? Language = null,
@@ -102,12 +102,12 @@ public sealed record AppSettings(
     IReadOnlyDictionary<string, MapStart>? MapStarts = null,
     IReadOnlyDictionary<string, SavedMap>? MapsBefore = null)
 {
-    /// <summary>Goes up when an older file needs converting.</summary>
+    /// <summary>Increased when older files need converting.</summary>
     public const int CurrentVersion = 5;
 
     public const float SmallestText = 0.8f, LargestText = 2;
 
-    // Nobody who reads a group has to ask whether the player ever changed anything in it.
+    // Code that reads a group never has to check whether the player has changed anything in it.
     public MapLayers Layers { get; init; } = Layers ?? new();
 
     public LogSettings Logs { get; init; } = Logs ?? new();
@@ -144,7 +144,7 @@ public sealed record AppSettings(
 
     public GameLogSettings GameLog { get; init; } = GameLog ?? new();
 
-    /// <summary>How the app looks, also if nobody has chosen anything.</summary>
+    /// <summary>How the app looks, even if nothing has been chosen.</summary>
     [JsonIgnore]
     public AppearanceSettings Look => Appearance ?? new();
 
@@ -153,19 +153,19 @@ public sealed record AppSettings(
 
     public SavedMap Map(string id) => Maps?.GetValueOrDefault(id) ?? new SavedMap(LayoutKind.Schematic);
 
-    /// <summary>Settings from an older file, as this version means them. What had another place in the file is already where it belongs now.</summary>
+    /// <summary>Settings from an older file, converted to their meaning in this version. Anything that was stored elsewhere in the file has already been moved.</summary>
     public AppSettings Converted() => Version >= CurrentVersion ? this : this with
     {
         Version = CurrentVersion,
 
-        // Up to version 1 borders were on unless turned off, so a file cannot say whether anybody wanted them.
+        // Up to version 1, borders were on unless turned off, so a file cannot show whether the player wanted them.
         Layers = Version <= 1 ? Layers with { ConstellationBorders = false } : Layers,
         OwnWorkspace = Version <= 1 && OwnWorkspace is { } own ? own with { Layers = own.Layers with { ConstellationBorders = false } } : OwnWorkspace,
 
-        // Up to version 2 the same went for more than three security colours.
+        // Up to version 2, the same was true of showing more than three security colours.
         SimpleSecurity = Version <= 2 || SimpleSecurity,
 
-        // Up to version 3 the app was light or dark because the map was. It still looks the same, but the two can be chosen apart now.
+        // Up to version 3, the app was light or dark because the map was. It still looks the same, but the two can now be chosen separately.
         Appearance = Version <= 3 ? Appearance ?? new(Theme: ColourSchemes.IsLight(ColourSchemes.Current(this).Theme) ? "light-grey" : "graphite") : Appearance,
         Scheme = Version <= 3 && Scheme is ("dark" or "light") ? ColourSchemes.Default : Scheme,
     };

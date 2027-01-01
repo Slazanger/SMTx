@@ -15,9 +15,9 @@ public enum Vulnerability
     Now,
 }
 
-/// <summary>Who holds a system: an alliance, or one of EVE's own factions.</summary>
-/// <param name="Defence">The activity defence multiplier (ADM), from 1 to 6. The higher, the longer an attack takes.</param>
-/// <param name="VulnerableFrom">When the sovereignty hub can be attacked next.</param>
+/// <summary>The owner of a system: an alliance, or one of EVE's own factions.</summary>
+/// <param name="Defence">The activity defence multiplier (ADM), from 1 to 6. The higher it is, the longer an attack takes.</param>
+/// <param name="VulnerableFrom">When the Sovereignty Hub can next be attacked.</param>
 public sealed record SystemClaim(
     SystemId System,
     AllianceId? Alliance = null,
@@ -37,7 +37,7 @@ public sealed record SystemClaim(
     /// <summary>The ID of the alliance, or else of the faction. Null if nobody holds the system.</summary>
     public long? Owner => Alliance?.Value ?? Faction?.Value;
 
-    /// <summary>Whether it can be attacked at a time. A window that is over counts as no, until the server names the next one.</summary>
+    /// <summary>Whether the system can be attacked at a given time. A window that has ended counts as no, until the server announces the next one.</summary>
     public Vulnerability VulnerabilityAt(DateTimeOffset now) =>
         VulnerableFrom is not { } from || VulnerableUntil is not { } until || now >= until ? Vulnerability.No
         : now >= from ? Vulnerability.Now
@@ -59,17 +59,17 @@ public enum CampaignKind
     Other,
 }
 
-/// <summary>A fight over a structure: both sides capture nodes in the constellation until one has the whole score.</summary>
-/// <param name="AttackerScore">From 0 to 1. Null while the server does not say.</param>
+/// <summary>A fight over a structure: both sides capture nodes in the constellation until one side has the whole score.</summary>
+/// <param name="AttackerScore">From 0 to 1. Null while the server does not report it.</param>
 public sealed record Campaign(
     long Id, SystemId System, ConstellationId Constellation, CampaignKind Kind, DateTimeOffset Start, AllianceId? Defender, double? DefenderScore, double? AttackerScore)
 {
-    /// <summary>How much of the score one captured node moves.</summary>
+    /// <summary>How much the score moves for each captured node.</summary>
     private const double Node = 0.07;
 
     public bool HasStarted(DateTimeOffset now) => now >= Start;
 
-    /// <summary>About how many more nodes the attackers need, if the defender takes none. Null while the score is unknown.</summary>
+    /// <summary>About how many more nodes the attackers need if the defender captures none. Null while the score is unknown.</summary>
     public int? NodesToWin => Nodes(DefenderScore ?? 1 - AttackerScore);
 
     /// <summary>The same for the defender.</summary>

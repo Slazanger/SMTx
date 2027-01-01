@@ -5,10 +5,10 @@ using SMTx.Core.Maps;
 
 namespace SMTx.App.Alerts;
 
-/// <summary>What an alert says, in the player's language.</summary>
+/// <summary>The wording of an alert, in the player's language.</summary>
 /// <param name="Title">The most important thing: where, or who.</param>
 /// <param name="Text">The message or log line itself.</param>
-/// <param name="Speech">To be read out. Short, because the player is busy.</param>
+/// <param name="Speech">The text to read out. Short, because the player is busy.</param>
 public sealed record AlertText(string Title, string Text, string Speech)
 {
     public static AlertText Of(Alert alert, Func<SystemId, string> nameOf, Func<Kill, string> shipOf)

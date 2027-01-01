@@ -1,14 +1,16 @@
 namespace SMTx.Eve.ClientLogs;
 
-/// <summary>Log files that nobody needs any more.</summary>
-/// <param name="Before">All of them were last written before this.</param>
-/// <param name="Bytes">Their size together.</param>
+/// <summary>Log files that are no longer needed.</summary>
+/// <param name="Before">All of the files were last written before this time.</param>
+/// <param name="Bytes">Their total size.</param>
 public sealed record OldLogs(string Folder, DateTimeOffset Before, IReadOnlyList<string> Files, long Bytes)
 {
     /// <summary>EVE restarts every day, so a file this old is not in use.</summary>
     public static readonly TimeSpan YoungestAge = TimeSpan.FromDays(1);
 
-    /// <summary>Finds logs that were not written to for some time. Files with names that EVE does not use are left out, and so is everything in other folders.</summary>
+    /// <summary>
+    /// Finds logs that have not been written to for some time. Files with names that EVE does not use are left out, and so is everything in other folders.
+    /// </summary>
     public static OldLogs Find(string folder, TimeSpan age, DateTimeOffset now)
     {
         var before = now - (age > YoungestAge ? age : YoungestAge);
@@ -32,7 +34,7 @@ public sealed record OldLogs(string Folder, DateTimeOffset Before, IReadOnlyList
         return new OldLogs(folder, before, files, bytes);
     }
 
-    /// <summary>Deletes the files for good. A file that was written to since they were found is kept.</summary>
+    /// <summary>Permanently deletes the files. Files that have been written to since they were found are kept.</summary>
     /// <returns>How many were deleted, and why the first of the others was not.</returns>
     public (int Deleted, string? Problem) Delete(CancellationToken cancel)
     {

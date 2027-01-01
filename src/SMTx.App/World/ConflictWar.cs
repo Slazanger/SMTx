@@ -13,13 +13,13 @@ using SMTx.Map;
 
 namespace SMTx.App.World;
 
-/// <summary>How faction warfare stands: the four militias, and the systems they fight for.</summary>
+/// <summary>The state of faction warfare: the four militias, and the systems they are fighting for.</summary>
 public sealed partial class ConflictWar : ConflictPart
 {
     private readonly SettingsService _settings;
     private IReadOnlyList<ContestedItem> _contested = [];
 
-    // The filter lasts until the app ends.
+    // The filter lasts until the app is closed.
     private FactionId? _onlyFaction;
 
     public ConflictWar(WorldData world, MapWorkspace maps, Navigation navigation, SettingsService settings)
@@ -34,18 +34,18 @@ public sealed partial class ConflictWar : ConflictPart
         MakeFactionChoices();
     }
 
-    /// <summary>How the four militias stand, those with the most systems first.</summary>
+    /// <summary>The state of the four militias, most systems first.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<MilitiaItem> Militias { get; private set; } = [];
 
     [ObservableProperty]
     public partial string? None { get; private set; }
 
-    /// <summary>The systems that somebody fights for, as far as the filter lets them through and in the chosen order.</summary>
+    /// <summary>The contested systems that match the filter, in the chosen order.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<ContestedItem> Contested { get; private set; } = [];
 
-    /// <summary>Why no system is listed although there is a war. Null if some are.</summary>
+    /// <summary>Why no systems are listed even though there is a war. Null if any are listed.</summary>
     [ObservableProperty]
     public partial string? NoContested { get; private set; }
 
@@ -108,7 +108,7 @@ public sealed partial class ConflictWar : ConflictPart
         FilterContested();
     }
 
-    /// <summary>They are asked for as soon as the factions are known, so that changing the tab asks for nothing.</summary>
+    /// <summary>Logos are requested as soon as the factions are known, so that switching tabs requests nothing.</summary>
     private void FindLogos()
     {
         foreach (var militia in Militias)
@@ -145,7 +145,7 @@ public sealed partial class ConflictWar : ConflictPart
 
     private void FilterContested()
     {
-        // They come with the most contested first, and sorting keeps the order of those that are equal.
+        // The systems arrive sorted by most contested first, and the sort is stable.
         var shown = _contested.Where(system => _onlyFaction is null || system.War.Occupier == _onlyFaction);
         Contested = Lists.Keep(Contested, [.. Order.Value switch
         {

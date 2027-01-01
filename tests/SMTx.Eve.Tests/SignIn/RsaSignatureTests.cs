@@ -3,7 +3,7 @@ using SMTx.Eve.SignIn;
 
 namespace SMTx.Eve.Tests.SignIn;
 
-/// <summary>A browser has no RSA of its own, so the check by hand has to say the same as the one of the system.</summary>
+/// <summary>A browser has no RSA of its own, so our own check has to give the same result as the system's.</summary>
 public sealed class RsaSignatureTests
 {
     private readonly byte[] _text = "header.claims"u8.ToArray();

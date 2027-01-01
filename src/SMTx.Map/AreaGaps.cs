@@ -2,15 +2,15 @@ using SkiaSharp;
 
 namespace SMTx.Map;
 
-/// <summary>A blank place that areas of systems surround on all sides.</summary>
-/// <param name="Pieces">Triangles that fill it. None if it is tiny and an area covers it.</param>
-/// <param name="Sides">The sides of areas that look into it: the system, and the corner where the side begins.</param>
+/// <summary>A blank space that is completely surrounded by system areas.</summary>
+/// <param name="Pieces">Triangles that fill the gap. Empty if the gap is tiny and covered by an area.</param>
+/// <param name="Sides">The area sides that face the gap: the system, and the corner where the side begins.</param>
 public sealed record AreaGap(AreaCorner[][] Pieces, (int System, int Side)[] Sides);
 
-/// <summary>Finds the blank places between areas. Those that are open to the outside, or have a system in them, are none.</summary>
+/// <summary>Finds the blank spaces between areas. Spaces that are open to the outside, or contain a system, do not count.</summary>
 public static class AreaGaps
 {
-    // In squares of the usual distance between neighbours. Smaller ones can lie over an area, where three areas meet and the sides of two of them do not quite.
+    // In squares of the usual distance between neighbours. Smaller gaps can lie over an area, where three areas meet and the sides of two of them do not quite.
     private const float Small = 0.005f;
 
     /// <param name="areas">From <see cref="SystemAreas"/>.</param>
@@ -45,7 +45,7 @@ public static class AreaGaps
                     ring.RemoveAt(ring.Count - 1);
                 }
 
-                // Around the outside of areas the way goes in the direction of their corners, around a gap against it.
+                // The outline of a group of areas runs in the same direction as their corners; the outline of a gap runs the opposite way.
                 float turn = Turn(ring);
                 if (ring.Count < 3 || turn >= 0)
                 {
@@ -74,11 +74,11 @@ public static class AreaGaps
         }
     }
 
-    /// <summary>Whether nothing is behind a side. At the very end of a shared border, one area can know of the other and not the other way round.</summary>
+    /// <summary>Whether there is nothing beyond a side. At the very end of a shared border, one area can know about the other but not the other way round.</summary>
     private static bool IsOpen(AreaCorner[][] areas, int system, int side) =>
         areas[system][side].Beyond is var beyond && (beyond < 0 || !areas[beyond].Any(corner => corner.Beyond == system));
 
-    /// <summary>The next side along the edge: past every border with a neighbour, on the neighbour's side of it.</summary>
+    /// <summary>The next side along the edge, skipping every border with a neighbour and continuing on the neighbour's side of it.</summary>
     private static (int System, int Side) Next(AreaCorner[][] areas, (int System, int Side) at)
     {
         var (system, side) = (at.System, (at.Side + 1) % areas[at.System].Length);
@@ -122,8 +122,9 @@ public static class AreaGaps
     /// <summary>Triangles that fill an area, whatever its shape.</summary>
     internal static AreaCorner[][] Triangles(AreaCorner[] area, float slack) => Triangles([.. area.Select(corner => corner.Place)], slack);
 
-    /// <summary>Cuts off one corner after the other, where the triangle has no other corner in it.</summary>
-    /// <param name="slack">How far a corner may reach into a triangle, as the size it makes with a side. Corners that are almost on a side would stop everything otherwise.</param>
+    /// <summary>Cuts off one corner after another, wherever the triangle contains no other corner.</summary>
+    /// <param name="slack">How far a corner may reach into a triangle, as the size it makes with a side. Otherwise, corners that are almost on a side would block
+    /// everything.</param>
     private static AreaCorner[][] Triangles(List<SKPoint> ring, float slack)
     {
         var left = new List<SKPoint>(ring);

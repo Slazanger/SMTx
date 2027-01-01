@@ -2,33 +2,34 @@ using System.Diagnostics;
 
 namespace SMTx.Eve.SignIn;
 
-/// <summary>Where the browser goes when the player is done at EVE's page.</summary>
+/// <summary>Where the browser goes when the player has finished on EVE's page.</summary>
 internal interface ISignInCallback : IDisposable
 {
     string Address { get; }
 
-    /// <summary>The code that EVE gave the browser.</summary>
+    /// <summary>The code that EVE gave to the browser.</summary>
     Task<string> WaitAsync(CancellationToken cancel);
 }
 
 /// <summary>
-/// An address that belongs to the app itself, or a page beside it on the web. Phones stop an app that is behind the browser, so it cannot wait at a port there. Instead, the system opens the app with the address. Another app can
-/// claim the same address, but what it gets is worth nothing without the one-time code of this one. Safe for several threads.
+/// An address that belongs to the app itself, or a page next to it on the web. Phones suspend an app that is behind the browser, so it cannot listen on a port
+/// there. Instead, the system opens the app with the address. Another app can claim the same address, but what it receives is worthless without this app's
+/// one-time code. Thread-safe.
 /// </summary>
-/// <param name="address">Has to be registered for the app at developers.eveonline.com.</param>
-#pragma warning disable CA1001 // Whoever waits for the answer disposes of that.
+/// <param name="address">Must be registered for the app at developers.eveonline.com.</param>
+#pragma warning disable CA1001 // Whoever waits for the answer disposes of it.
 public sealed class AppCallback(string address)
 #pragma warning restore CA1001
 {
-    /// <summary>What Android and iOS use.</summary>
+    /// <summary>The address used on Android and iOS.</summary>
     public const string UsualAddress = "eveauth-smtx://callback/";
 
     private volatile Waiting? _waiting;
 
     public string Address => address;
 
-    /// <summary>The system opened the app with this address. Ignores everything that does not carry the secret of the sign-in that is waiting.</summary>
-    /// <returns>Whether EVE let the player in, and the app takes it from here.</returns>
+    /// <summary>The system opened the app with this address. Ignores any address that does not carry the secret of the pending sign-in.</summary>
+    /// <returns>Whether EVE let the player in and the app can take it from here.</returns>
     public bool Arrive(Uri page)
     {
         if (!page.AbsoluteUri.StartsWith(address, StringComparison.OrdinalIgnoreCase))
@@ -44,7 +45,7 @@ public sealed class AppCallback(string address)
 
         if (!isAwaited)
         {
-            // Such as when the system ended the app while the player was in the browser.
+            // For example, when the system closed the app while the player was in the browser.
             Trace.TraceWarning("The browser came back from EVE's sign-in, but nobody waits for it any more.");
         }
 

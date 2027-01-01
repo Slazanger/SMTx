@@ -4,7 +4,7 @@ using SMTx.Tests.Shared;
 
 namespace SMTx.Core.Tests.Characters;
 
-/// <summary>Checks <c>data/implants.json</c>, the file players get.</summary>
+/// <summary>Checks <c>data/implants.json</c>, the file that players get.</summary>
 public sealed class ImplantDataTests
 {
     private static readonly ImplantData Implants = ShippedMap.LoadImplants();

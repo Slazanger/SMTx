@@ -2,12 +2,12 @@ using System.Globalization;
 
 namespace SMTx.Build;
 
-/// <summary>Makes the package for Android: one file that a phone installs.</summary>
+/// <summary>Builds the Android package: a single file that is installed on a phone.</summary>
 internal static class AndroidPackage
 {
     public const string Project = "src/SMTx.Android/SMTx.Android.csproj";
 
-    /// <summary>Phones and tablets. The only one in a release.</summary>
+    /// <summary>Phones and tablets. The only Android package in a release.</summary>
     public const string Phones = "android-arm64";
 
     /// <summary>Phones and tablets, and emulators on a computer.</summary>
@@ -17,12 +17,14 @@ internal static class AndroidPackage
 
     private const string Alias = "SMTX_SIGN_ANDROID_ALIAS", Password = "SMTX_SIGN_ANDROID_PASSWORD";
 
-    /// <summary>Added to the name of a package that is not signed with our key. Android refuses one without any signature, so it has that of the computer it was made on.</summary>
+    /// <summary>Added to the name of a package that is not signed with our key. Android refuses packages without any signature, so it is signed with the key of the
+    /// computer that built it.</summary>
     public const string TestKeySuffix = "-test-key";
 
     public static string NameOf(string rid, string version, bool signed) => $"SMTx-{version}-{rid}{(signed ? "" : TestKeySuffix)}.apk";
 
-    /// <summary>The number by which Android tells the newer of two packages. Versions for testing have the same as the one they lead to, which can be installed over them.</summary>
+    /// <summary>The number Android uses to tell which of two packages is newer. Test versions have the same number as the release they lead to, which can be installed
+    /// over them.</summary>
     public static int NumberOf(string version)
     {
         if (!Packages.IsRelease(version))
@@ -34,8 +36,8 @@ internal static class AndroidPackage
         return parts is [< 2000, < 1000, < 1000] ? (parts[0] * 1_000_000) + (parts[1] * 1_000) + parts[2] : throw new BuildException($"Android cannot count to version {version}.");
     }
 
-    /// <summary>What tells the build to sign with our key. The password is only named here, never shown. Empty if there is no key, which a release is refused without:
-    /// who installs one with another key can never get an update.</summary>
+    /// <summary>The build arguments for signing with our key. The password is only referred to by name, never shown. Empty if there is no key, in which case a release
+    /// is refused: anyone who installs a release signed with another key can never get an update.</summary>
     /// <param name="read">Reads an environment variable. Empty is the same as missing.</param>
     public static string[] SigningArguments(string version, Func<string, string?> read)
     {

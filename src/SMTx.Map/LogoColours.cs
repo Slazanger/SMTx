@@ -2,29 +2,31 @@ using SkiaSharp;
 
 namespace SMTx.Map;
 
-/// <summary>Finds the colour that a logo is known by.</summary>
+/// <summary>Finds the colour that a logo is recognised by.</summary>
 public static class LogoColours
 {
     private const int Parts = 36;
 
-    /// <summary>Darker than this there is no telling one colour from another on the map, and lighter than this they all look white.</summary>
+    /// <summary>Any darker, and colours cannot be told apart on the map. Any lighter, and they all look white.</summary>
     private const float Darkest = 42, Lightest = 72;
 
-    /// <summary>The same for greys. Dark ones may stay dark, because there is no colour to tell.</summary>
+    /// <summary>The same for greys. Dark greys may stay dark, because there is no colour to recognise.</summary>
     private const float DarkestGrey = 46, LightestGrey = 80;
 
-    /// <summary>What is darker is the black behind a logo or around its lines, and says nothing about how light the logo looks.</summary>
+    /// <summary>Anything darker is the black behind a logo or around its lines, and says nothing about how light the logo looks.</summary>
     private const float Black = 0.2f;
 
-    /// <summary>Less than this is a shade of grey.</summary>
+    /// <summary>Anything less is a shade of grey.</summary>
     private const float LeastChroma = 0.14f;
 
-    /// <summary>A logo with less colour than this part of its area is black, white or grey, and what is left are the edges of its lines.</summary>
+    /// <summary>
+    /// If less than this share of a logo's area is coloured, the logo is black, white or grey, and the remaining colour comes from the edges of its lines.
+    /// </summary>
     private const float LeastShare = 0.08f;
 
-    /// <summary>The colour that most of a logo has. Strong colours count more than pale ones, and what is black or white counts only if there is nothing else.</summary>
+    /// <summary>A logo's most common colour. Strong colours count for more than pale ones, and black and white count only if there is nothing else.</summary>
     /// <param name="file">An image file.</param>
-    /// <returns>Light enough for the map. Null if the file cannot be read or shows nothing.</returns>
+    /// <returns>A colour light enough for the map. Null if the file cannot be read or shows nothing.</returns>
     public static SKColor? MainOf(byte[] file)
     {
         using var data = SKData.CreateCopy(file);
@@ -72,7 +74,7 @@ public static class LogoColours
             return SKColor.FromHsl(0, 0, Math.Clamp(light / Math.Max(lit, 1) * 100, DarkestGrey, LightestGrey));
         }
 
-        // Shades of one colour are often on both sides of a border between two parts.
+        // Shades of one colour often fall on both sides of the border between two parts.
         int best = 0;
         float most = -1;
         for (int i = 0; i < Parts; i++)

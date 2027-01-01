@@ -34,7 +34,7 @@ public sealed class UpdateTests
         updates.QuitRequested += () => quit = true;
         updates.Install(now: true);
         Assert.True(quit);
-        Assert.Null(_updater.Installed); // only when the app has saved everything
+        Assert.Null(_updater.Installed); // only once the app has saved everything
 
         updates.Dispose();
         Assert.Equal(("1.3.0", true), _updater.Installed);
@@ -111,7 +111,7 @@ public sealed class UpdateTests
         using var next = Start();
         Assert.Equal((UpdateState.Available, false), (next.State, next.IsOffered));
 
-        // Asking shows it all the same.
+        // Checking by hand shows it anyway.
         _ = next.CheckAsync();
         Assert.True(next.IsOffered);
     }

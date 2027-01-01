@@ -4,7 +4,7 @@
              x:Class="SMTx.App.World.TimerList"
              Name="Root">
   <UserControl.Styles>
-    <!-- Beside each other, or above each other where there is too little room -->
+    <!-- Side by side, or stacked if there is too little room -->
     <Style Selector="WrapPanel.when">
       <Setter Property="Orientation" Value="Vertical" />
       <Setter Property="ItemSpacing" Value="2" />
@@ -28,7 +28,7 @@
     </Style>
   </UserControl.Styles>
   <ItemsControl Name="Rows" ItemsSource="{Binding #Root.Items}">
-    <!-- Makes only the rows in view, by the scroll viewer around it -->
+    <!-- Only creates the rows in view, based on the surrounding scroll viewer -->
     <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
     <ItemsControl.ItemTemplate>
       <DataTemplate x:DataType="world:TimerItem">

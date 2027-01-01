@@ -14,46 +14,46 @@ using SMTx.Core.Universe;
 
 namespace SMTx.App.Details;
 
-/// <summary>What a piece of news is about, for the parts of the panel that have only some of it.</summary>
+/// <summary>The subject of a piece of news, for the parts of the panel that only show some of it.</summary>
 internal enum NewsKind
 {
     Other,
 
-    /// <summary>Kills and camps.</summary>
+    /// <summary>Kills and gatecamps.</summary>
     Recent,
 
-    /// <summary>Goes on now, for a while.</summary>
+    /// <summary>Something in progress that lasts for a while.</summary>
     Event,
 
-    /// <summary>A way out that is no gate.</summary>
+    /// <summary>A way out other than a gate.</summary>
     Way,
 
-    /// <summary>The player's characters have something there.</summary>
+    /// <summary>Something that the player's characters have there.</summary>
     Own,
 }
 
-/// <summary>What goes on in the system, as far as it is known.</summary>
+/// <summary>What is going on in the system, as far as is known.</summary>
 public sealed class SystemNews(MapWorkspace maps, LiveData live, WorldData world, Situation situation, TravelService travel, ScanService scans, Navigation navigation) : DetailsPart(maps, navigation)
 {
-    // Made once and used for every list below, until something is different.
+    // Built once and used for every list below, until something changes.
     private IReadOnlyList<(NewsKind Kind, Fact Fact)>? _news;
 
-    /// <summary>All of it.</summary>
+    /// <summary>All of the news.</summary>
     public IReadOnlyList<Fact> All => Keep(News.Select(news => news.Fact));
 
-    /// <summary>The part about kills and camps.</summary>
+    /// <summary>Only kills and gatecamps.</summary>
     public IReadOnlyList<Fact> Recent => Only(NewsKind.Recent);
 
-    /// <summary>What a pilot who flies there wants to know first: kills, camps, and what goes on for a while.</summary>
+    /// <summary>What a pilot flying there wants to know first: kills, gatecamps and longer-lasting events.</summary>
     public IReadOnlyList<Fact> Events => Only(NewsKind.Recent, NewsKind.Event);
 
-    /// <summary>Home stations and jump clones, as far as the map shows them.</summary>
+    /// <summary>Home stations and jump clones, if the map shows them.</summary>
     public IReadOnlyList<Fact> Own => Only(NewsKind.Own);
 
     /// <summary>Jump bridges and wormholes.</summary>
     public IReadOnlyList<Fact> Ways => Only(NewsKind.Way);
 
-    /// <summary>Kills are read one by one, so there is a list of them.</summary>
+    /// <summary>Whether individual kills are being read, so that there is a list of them.</summary>
     public bool HasKills => situation.HasKills;
 
     private IReadOnlyList<(NewsKind Kind, Fact Fact)> News => _news ??= System is { } system ? [.. NewsOf(system)] : [];
@@ -63,7 +63,7 @@ public sealed class SystemNews(MapWorkspace maps, LiveData live, WorldData world
     private IReadOnlyList<Fact> Only(NewsKind kind, NewsKind? other = null, [CallerMemberName] string name = "") =>
         Keep(News.Where(news => news.Kind == kind || news.Kind == other).Select(news => news.Fact), name);
 
-    /// <summary>What the active character thinks of the owner, and a line for each character who thinks otherwise. Empty if nobody is known to think anything.</summary>
+    /// <summary>The active character's standing towards the owner, and a line for each character whose standing differs. Empty if no standings are known.</summary>
     private string StandingsOf(SystemClaim claim)
     {
         var lines = new List<string>();

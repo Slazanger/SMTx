@@ -8,12 +8,12 @@ using System.Text.Json.Serialization.Metadata;
 namespace SMTx.Core.Maps;
 
 /// <summary>
-/// Reads and writes the map data that ships with the app (decision 0007). It is JSON with one record on each line, so that
+/// Reads and writes the map data that ships with the app (decision 0007). It is JSON with one record per line, so that
 /// a new export shows up in git as the systems that changed.
 /// </summary>
 public static class MapDataFile
 {
-    /// <summary>Goes up when an older app could no longer read the file correctly.</summary>
+    /// <summary>Increased when older apps could no longer read the file correctly.</summary>
     public const int FormatVersion = 1;
 
     public static MapData Read(Stream stream)
@@ -76,7 +76,7 @@ public static class MapDataFile
             .Select(g => new double[] { g.System.Value, g.Destination.Value, g.Position.X, g.Position.Y, g.Position.Z }), MapDataJson.Readable.DoubleArray);
         WriteList(writer, "factions", data.Factions.OrderBy(f => f.Id.Value)
             .Select(f => new NameRecord(f.Id.Value, f.Name.English, f.Name.Others)), MapDataJson.Readable.NameRecord);
-        // Each name once: owners and services get numbers of their own here.
+        // Each name is stored once: owners and services get numbers of their own here.
         var owners = Numbered(data.Stations.Select(s => s.Owner).Distinct().OrderBy(name => name.English, StringComparer.Ordinal));
         var operations = data.Stations.Select(s => s.Operation).DistinctBy(o => o.Id).OrderBy(o => o.Id).ToList();
         var services = Numbered(operations.SelectMany(o => o.Services).Distinct().OrderBy(name => name.English, StringComparer.Ordinal));
@@ -132,7 +132,7 @@ internal sealed record FileRecord(
 
 internal sealed record OperationRecord(int Id, string Name, Translations? Names, int[]? Services);
 
-/// <summary>A faction, a service, or a part of the names of stations.</summary>
+/// <summary>A faction, a service, or part of a station name.</summary>
 internal sealed record NameRecord(int Id, string Name, Translations? Names);
 
 internal sealed record RegionRecord(int Id, string Name, Translations? Names, bool Hidden, string? Faction, Translations? FactionNames);
@@ -165,7 +165,7 @@ internal sealed record PointRecord(int System, PointOfInterestKind Kind, string 
 [JsonSerializable(typeof(string))]
 internal sealed partial class MapDataJson : JsonSerializerContext
 {
-    /// <summary>Names stay readable in the file instead of turning into \u escapes.</summary>
+    /// <summary>Keeps names readable in the file instead of writing them as \u escapes.</summary>
     public static MapDataJson Readable =>
         field ??= new(new JsonSerializerOptions(Default.Options) { Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping });
 }

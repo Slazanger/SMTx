@@ -5,7 +5,7 @@ namespace SMTx.App.Characters;
 
 public sealed partial class CharacterPageView : EventPanelView
 {
-    // For text of the usual size.
+    // For normal-sized text.
     private const double SummaryFrom = 740, UsualText = 14;
 
     public CharacterPageView() => InitializeComponent();

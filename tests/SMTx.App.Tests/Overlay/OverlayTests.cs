@@ -43,10 +43,10 @@ public sealed class OverlayTests
         var model = Open(session, FakeLogs.Other);
         Assert.Equal((FakeLogs.Other, "Amarr"), (model.Name, model.Place));
 
-        // Its own character is the active one there, whoever is on the main map.
+        // The overlay's own character is the active one there, whoever is active on the main map.
         Assert.Equal(Amarr, model.Navigator!.Live.Characters.Single(mark => mark.IsActive).System);
         model.Aim(Dodixie);
-        session.App.Navigation.Select(Jita); // the menu stays about the system it was opened for
+        session.App.Navigation.Select(Jita); // the menu still applies to the system it was opened for
         model.SetDestinationCommand.Execute(null);
         Assert.Empty(session.App.Travel.Routes.Stops);
         Assert.Equal((Amarr, Dodixie), (session.App.Travel.RouteOf(FakeLogs.Other).Steps[0].System, session.App.Travel.RouteOf(FakeLogs.Other).Steps[^1].System));
@@ -64,7 +64,7 @@ public sealed class OverlayTests
         session.App.Time.Advance(1);
         Assert.Equal((null, Strings.OverlayNoPlace, "J123456"), (model.Navigator, model.Message, model.Place));
 
-        // The same system as before: SMT shows nothing then.
+        // Back in the same system as before. SMT shows nothing in this case.
         session.Local.Arrive("Jita");
         session.App.Time.Advance(1);
         Assert.Equal((true, null), (model.Navigator is not null, model.Message));
@@ -77,7 +77,7 @@ public sealed class OverlayTests
         app.Overlays!.Show(OverlayService.Active);
         var model = app.OverlayHost.Only.Model;
         Assert.Equal((Strings.OverlayNobody, Strings.OverlayWaits, ""), (model.Name, model.Message, model.Place));
-        Assert.NotNull(model.Warning); // and there are no logs
+        Assert.NotNull(model.Warning); // there are no logs either
         Assert.False(model.SetDestinationCommand.CanExecute(null));
     }
 
@@ -86,7 +86,7 @@ public sealed class OverlayTests
     {
         using var session = new LiveSession(FakeNewEden.Make());
         var model = Open(session);
-        session.App.Time.Advance(2); // the overlay itself asks for the kills
+        session.App.Time.Advance(2); // the overlay itself requests the kills
         Assert.Contains(model.Navigator!.Lens.Values, value => value.System == Jita);
         Assert.All(model.Navigator.Lens.Values, value => Assert.NotNull(model.Navigator.Scene.Data.Find(value.System)));
         Assert.Equal((OverlayMode.Hunter, Strings.OverlayHunter, LensKind.Ratting), (model.Mode, model.ModeText, model.Navigator!.Lens.Kind));
@@ -97,7 +97,7 @@ public sealed class OverlayTests
         Assert.Equal(near.Count, model.Navigator.Scene.Systems.Length);
         Assert.Equal("1", model.Navigator.Lens.Values.Single(value => value.System == Perimeter).Text);
 
-        // Each window has its own mode, which is still so after a start.
+        // Each window has its own mode, which is kept after a restart.
         session.App.Overlays!.Show(FakeLogs.Other);
         Assert.Equal(OverlayMode.Hunter, session.App.OverlayHost.Windows[^1].Model.Mode);
         Assert.Equal(OverlayMode.Gatherer, session.App.Settings.Current.Overlay.Window(OverlayService.Active).Mode);
@@ -204,7 +204,7 @@ public sealed class OverlayTests
     [InlineData(0, 300, 0, 0)]
     [InlineData(5, 300, 5, 18)]
     [InlineData(30, 300, 30, 10)]
-    [InlineData(100, 300, 33, 8)] // 100 do not fit, so there is room for how many more
+    [InlineData(100, 300, 33, 8)] // 100 do not fit, so space is left to say how many more there are
     [InlineData(5, 3, 0, 0)]
     public void Dots_get_closer_and_then_are_counted(int dots, double width, int shown, double step) => Assert.Equal((shown, step), RouteStrip.Arrange(dots, width, 30));
 
@@ -220,14 +220,14 @@ public sealed class OverlayTests
         session.Overlays.Press();
         Assert.Equal((true, true, false, Strings.OverlayBackByKeys), (overlays.IsClickThrough, session.App.OverlayHost.Only.IsThrough, model.HasButtons, model.ThroughHint));
 
-        // One that opens meanwhile is like the others.
+        // An overlay opened in the meantime behaves like the others.
         overlays.Show(FakeLogs.Other);
         Assert.All(session.App.OverlayHost.Windows, window => Assert.Equal((true, false), (window.IsThrough, window.Model.HasButtons)));
 
         session.Overlays.Press();
         Assert.All(session.App.OverlayHost.Windows, window => Assert.Equal((false, true), (window.IsThrough, window.Model.HasButtons)));
 
-        // The keys belong to others again once there is no overlay, and the next one takes clicks.
+        // Once no overlay is left, the hotkey is free for other programs again, and the next overlay takes clicks.
         overlays.SetClickThrough(true);
         overlays.Close(OverlayService.Active);
         overlays.Close(FakeLogs.Other);
@@ -248,7 +248,7 @@ public sealed class OverlayTests
         session.App.Shell.ToggleClickThroughCommand.Execute(null);
         Assert.False(panel.IsClickThrough);
 
-        // The other program let go of them.
+        // The other program has released the hotkey.
         session.Overlays.IsTaken = false;
         panel.IsClickThrough = true;
         Assert.Equal((Strings.OverlayKeys, Strings.OverlayBackByKeys), (panel.KeysText, model.ThroughHint));
@@ -263,7 +263,7 @@ public sealed class OverlayTests
         session.App.Overlays!.SetClickThrough(true);
         Assert.Equal((false, true, Strings.OverlayRefused), (session.App.Overlays.IsClickThrough, model.HasButtons, session.App.Shell.Notice));
 
-        // The same for a window that opens later.
+        // The same applies to a window that is opened later.
         session.App.OverlayHost.CanLetThrough = true;
         session.App.Overlays.SetClickThrough(true);
         session.App.OverlayHost.CanLetThrough = false;
@@ -316,7 +316,7 @@ public sealed class OverlayTests
         next.Overlays!.Restore();
         Assert.Equal([OverlayService.Active], next.Overlays.OpenKeys);
 
-        // Never like this from the start: the player may not know yet how to change it.
+        // Never click-through from the start: the player may not know yet how to turn it off.
         Assert.False(next.Overlays.IsClickThrough);
     }
 
@@ -334,7 +334,7 @@ public sealed class OverlayTests
         var open = panel.Items.Single(item => item.IsOpen);
         Assert.Equal((FakeLogs.Other, Strings.OverlayClose), (open.Name, open.ActionText));
 
-        // A window that the player closes some other way counts too.
+        // It also counts when the player closes the window some other way.
         session.App.OverlayHost.Only.Close();
         Assert.All(panel.Items, item => Assert.False(item.IsOpen));
         session.App.Shell.ToggleOverlayCommand.Execute(null);

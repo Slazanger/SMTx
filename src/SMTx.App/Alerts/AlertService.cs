@@ -12,14 +12,14 @@ using SMTx.Core.Maps;
 
 namespace SMTx.App.Alerts;
 
-/// <summary>Shows a message over other windows, also over a game in a window.</summary>
+/// <summary>Shows a message on top of other windows, including a game running in a window.</summary>
 public interface INotifier
 {
-    /// <param name="open">What to do when the player clicks it.</param>
+    /// <param name="open">Called when the player clicks the message.</param>
     void Notify(string title, string text, bool isUrgent, Action open);
 }
 
-/// <summary>Turns news into sounds, messages, flashing and speech, as the player's rules say. Use it on the UI thread.</summary>
+/// <summary>Turns events into sounds, messages, flashing and speech, according to the player's rules. Use it on the UI thread.</summary>
 public sealed class AlertService : IDisposable
 {
     private readonly LiveData _live;
@@ -33,8 +33,8 @@ public sealed class AlertService : IDisposable
     private readonly Func<nint> _window;
     private readonly AlertEngine _engine = new();
 
-    /// <param name="nameOf">The name of a system in the player's language.</param>
-    /// <param name="shipOf">What the victim flew, in the player's language.</param>
+    /// <param name="nameOf">A system's name in the player's language.</param>
+    /// <param name="shipOf">The victim's ship, in the player's language.</param>
     /// <param name="window">The main window, for flashing. 0 if there is none.</param>
     public AlertService(
         LiveData live, WorldData world, SettingsService settings, Platform platform, INotifier? notifier, Navigation navigation, Func<SystemId, string> nameOf, Func<Kill, string> shipOf, Func<nint> window)
@@ -45,14 +45,14 @@ public sealed class AlertService : IDisposable
         live.GameEvent += OnGameEvent;
     }
 
-    /// <summary>Raised for every alert, after it was carried out.</summary>
+    /// <summary>Raised for every alert, once its actions have been carried out.</summary>
     public event Action<Alert>? Alerted;
 
-    /// <summary>What this device can do. Actions that are missing here are not offered.</summary>
+    /// <summary>The actions this device supports. Any others are not offered.</summary>
     public AlertActions Possible => (_platform.Sounds is null ? 0 : AlertActions.Sound) | (_notifier is null ? 0 : AlertActions.Notification)
         | (_platform.Flasher is null ? 0 : AlertActions.Flash) | (_platform.Speaker is null ? 0 : AlertActions.Speech);
 
-    /// <summary>Whether it can ever happen here. All but kills come from EVE's logs, which a phone or a browser does not have.</summary>
+    /// <summary>Whether the trigger can ever occur on this device. All except kills come from EVE's logs, which phones and browsers do not have.</summary>
     public bool CanHappen(AlertTrigger trigger) => trigger == AlertTrigger.Kill || _platform.Device.HasFlag(Capabilities.ClientLogs);
 
     private AlertSettings Settings => _settings.Current.Alerts;
@@ -80,7 +80,7 @@ public sealed class AlertService : IDisposable
     private void OnGameEvent(GameLine line)
     {
         var alert = !_live.SettingsOf(line.Listener).Alerts ? null : _engine.On(line, Settings.ActiveRules, _live.Characters.FirstOrDefault(character => character.Name == line.Listener)?.System, _live.Now);
-        // The mark on the map does not wait for a rule: it is there when the player looks.
+        // The mark on the map does not depend on a rule: it is there whenever the player looks.
         if (!line.IsOld && AlertEngine.TriggerOf(line) is not null)
         {
             _live.Warn(line.Listener);
@@ -100,7 +100,7 @@ public sealed class AlertService : IDisposable
         bool aloud = !Settings.Muted && Settings.Volume > 0;
         bool spoken = aloud && alert.Actions.HasFlag(AlertActions.Speech) && _platform.Speaker?.Speak(text.Speech, Settings.Volume, Strings.Culture ?? CultureInfo.CurrentUICulture) == true;
 
-        // Where nothing can speak, a sound is better than silence.
+        // If speech is unavailable, a sound is better than silence.
         if (aloud && (alert.Actions.HasFlag(AlertActions.Sound) || (alert.Actions.HasFlag(AlertActions.Speech) && !spoken)))
         {
             PlaySound(alert.Sound);
@@ -126,7 +126,7 @@ public sealed class AlertService : IDisposable
     {
         if (alert.Line is { } line)
         {
-            // A pin is only moved by hand, so then the map goes there instead.
+            // Only the player moves a pin, so with one set, the map goes to the character's system instead.
             if (_live.Pinned is null)
             {
                 _live.Activate(line.Listener);

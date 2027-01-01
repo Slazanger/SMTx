@@ -3,31 +3,31 @@ using SMTx.Core.Sources;
 
 namespace SMTx.Eve.Web;
 
-/// <param name="Time">When the source made it.</param>
-/// <param name="Next">When there can be something new. It is not asked again before.</param>
+/// <param name="Time">When the source produced the value.</param>
+/// <param name="Next">The earliest time there can be something new. The source is not asked again before then.</param>
 public sealed record Loaded<T>(T Value, DateTimeOffset Time, DateTimeOffset Next);
 
-/// <summary>A <see cref="Poll{T}"/>, for those to whom it does not matter what is asked for.</summary>
+/// <summary>A <see cref="Poll{T}"/>, for callers that do not care what is being requested.</summary>
 public interface IPoll
 {
-    /// <summary>There is a new value, or the status is another. Comes from any thread.</summary>
+    /// <summary>There is a new value, or the status has changed. Can come from any thread.</summary>
     event Action? Changed;
 
     SourceStatus Status { get; }
 
-    /// <summary>There was a good answer at some time.</summary>
+    /// <summary>There has been a good answer at some point.</summary>
     bool HasValue { get; }
 
-    /// <summary>Starts or stops asking.</summary>
+    /// <summary>Starts or stops polling.</summary>
     void Want(bool wanted);
 
-    /// <summary>Asks as soon as the source allows, instead of waiting out a failure.</summary>
+    /// <summary>Asks as soon as the source allows, instead of waiting out the delay after a failure.</summary>
     void Hurry();
 }
 
 /// <summary>
-/// Asks one source for one thing again and again, but only while somebody wants it and never before it can have changed. After a failure it waits longer each
-/// time. The last good value stays. Its event comes from any thread.
+/// Polls one source for one thing, but only while somebody wants it and never before it can have changed. After each failure it waits longer. The last good value
+/// is kept. Its event can come from any thread.
 /// </summary>
 public sealed class Poll<T> : IPoll, IDisposable
     where T : class
@@ -45,7 +45,7 @@ public sealed class Poll<T> : IPoll, IDisposable
     private bool _busy;
     private int _failures;
 
-    /// <param name="staleAfter">Older than this, a value no longer says much, even if the source answers.</param>
+    /// <param name="staleAfter">The age at which a value is no longer of much use, even if the source is answering.</param>
     /// <param name="chance">From 0 to 1, so that many players do not all ask again at the same moment.</param>
     public Poll(Func<CancellationToken, Task<Loaded<T>>> load, TimeProvider time, TimeSpan staleAfter, Func<double>? chance = null)
     {
@@ -53,7 +53,7 @@ public sealed class Poll<T> : IPoll, IDisposable
         _timer = time.CreateTimer(_ => Start(), null, Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
     }
 
-    /// <summary>There is a new value, or the status is another.</summary>
+    /// <summary>There is a new value, or the status has changed.</summary>
     public event Action? Changed;
 
     /// <summary>The last good value. Null until there is one.</summary>
@@ -65,7 +65,7 @@ public sealed class Poll<T> : IPoll, IDisposable
 
     public SourceStatus Status { get; private set; } = new(SourceState.Off);
 
-    /// <summary>Starts or stops asking.</summary>
+    /// <summary>Starts or stops polling.</summary>
     public void Want(bool wanted)
     {
         lock (_lock)
@@ -92,7 +92,7 @@ public sealed class Poll<T> : IPoll, IDisposable
         Changed?.Invoke();
     }
 
-    /// <summary>Asks as soon as the source allows, instead of waiting out a failure.</summary>
+    /// <summary>Asks as soon as the source allows, instead of waiting out the delay after a failure.</summary>
     public void Hurry()
     {
         lock (_lock)
@@ -105,7 +105,7 @@ public sealed class Poll<T> : IPoll, IDisposable
         }
     }
 
-    /// <summary>Asks now if it is wanted, because something else says that there is news.</summary>
+    /// <summary>Asks now if the value is wanted, because something else has indicated that there is news.</summary>
     public void Ask()
     {
         lock (_lock)
@@ -176,7 +176,7 @@ public sealed class Poll<T> : IPoll, IDisposable
 
             if (cancel.IsCancellationRequested)
             {
-                // Stopped and wanted again meanwhile.
+                // Polling was stopped and wanted again in the meantime.
                 Schedule(_next);
                 return;
             }
@@ -199,7 +199,7 @@ public sealed class Poll<T> : IPoll, IDisposable
         }
         else if (problem is SourceException { IsPause: true } pause)
         {
-            // Holding back is no failure, as long as what is there is not too old.
+            // Holding back is not a failure, as long as the existing value is not too old.
             _next = pause.RetryAt ?? now + FirstRetry;
             Status = Status with { State = Last is null || now - Last.Time > _staleAfter ? SourceState.Stale : SourceState.Live, Problem = pause.Message };
         }
@@ -214,7 +214,7 @@ public sealed class Poll<T> : IPoll, IDisposable
                 _next = earliest;
             }
 
-            // One lost answer happens. The second time, or with nothing to show, the player has to know.
+            // A single lost answer is normal. The second time, or when there is nothing to show, the player has to know.
             if (_failures > 1 || Last is null || source?.IsRefusal == true)
             {
                 Status = new SourceStatus(SourceState.Unavailable, Last?.Time, problem?.Message);

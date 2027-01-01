@@ -10,10 +10,10 @@ using SMTx.Map;
 
 namespace SMTx.App.World;
 
-/// <summary>Who holds the region on the map. One of them can stand out there.</summary>
+/// <summary>Who holds the region on the map. One owner at a time can be highlighted there.</summary>
 public sealed partial class SovereigntyOwners : ObservableObject
 {
-    /// <summary>How many owners the overview has.</summary>
+    /// <summary>The number of owners in the overview.</summary>
     private const int MostInOverview = 5;
 
     private readonly WorldData _world;
@@ -23,7 +23,7 @@ public sealed partial class SovereigntyOwners : ObservableObject
     private readonly RegionOwners _owners;
     private RegionId? _region;
 
-    // The filter lasts until the app ends.
+    // The filter lasts until the app is closed.
     private StandingLevel? _onlyStanding;
     private long? _selected;
     private bool _isChangingOwners;
@@ -43,12 +43,12 @@ public sealed partial class SovereigntyOwners : ObservableObject
     [ObservableProperty]
     public partial string? RegionName { get; private set; }
 
-    /// <summary>Everybody who holds something in the region on the map, those with the most first. Empty while the map shows several regions.</summary>
+    /// <summary>Everybody who holds systems in the region on the map, most systems first. Empty while the map shows several regions.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasAny), nameof(AllText), nameof(AllianceText))]
     public partial IReadOnlyList<OwnerItem> All { get; private set; } = [];
 
-    /// <summary>Those that the filter lets through, in the chosen order.</summary>
+    /// <summary>The owners that match the filter, in the chosen order.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<OwnerItem> Shown { get; private set; } = [];
 
@@ -57,19 +57,19 @@ public sealed partial class SovereigntyOwners : ObservableObject
     [NotifyPropertyChangedFor(nameof(HasFilter))]
     public partial bool HasStandings { get; private set; }
 
-    /// <summary>Why nobody is listed. Null if somebody is, or if nobody holds anything.</summary>
+    /// <summary>Why no owners are listed. Null if any are, or if nobody holds anything.</summary>
     [ObservableProperty]
     public partial string? Missing { get; private set; }
 
-    /// <summary>That the filter leaves out everybody. Null if it does not.</summary>
+    /// <summary>Says that the filter hides all owners. Null if it does not.</summary>
     [ObservableProperty]
     public partial string? AllHidden { get; private set; }
 
-    /// <summary>How many systems have no known owner: nobody holds them, or the server does not say. Null if there are none.</summary>
+    /// <summary>The number of systems without a known owner: nobody holds them, or the server does not say. Null if there are none.</summary>
     [ObservableProperty]
     public partial string? Unclaimed { get; private set; }
 
-    /// <summary>Whose standings these are. Null if there are none.</summary>
+    /// <summary>Whose standings are shown. Null if there are none.</summary>
     [ObservableProperty]
     public partial string? Whose { get; private set; }
 
@@ -78,20 +78,20 @@ public sealed partial class SovereigntyOwners : ObservableObject
 
     public bool HasAny => All.Count > 0;
 
-    /// <summary>Those with the most, for the overview. They are the same ones as in <see cref="All"/>.</summary>
+    /// <summary>The owners with the most systems, for the overview. These are the same items as in <see cref="All"/>.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<OwnerItem> Top { get; private set; } = [];
 
-    /// <summary>How many systems of the region have a known owner.</summary>
+    /// <summary>The number of systems in the region with a known owner.</summary>
     [ObservableProperty]
     public partial string HeldText { get; private set; } = "";
 
     public string AllText => Strings.Format(Strings.ShowAllCount, All.Count);
 
-    /// <summary>Factions are no alliances.</summary>
+    /// <summary>Factions do not count as alliances.</summary>
     public string AllianceText => Strings.Format(Strings.AllianceCount, All.Count(owner => owner.HasOpen));
 
-    /// <summary>All systems of the region, also those that nobody holds.</summary>
+    /// <summary>The number of systems in the region, including those that nobody holds.</summary>
     [ObservableProperty]
     public partial string SystemText { get; private set; } = "";
 
@@ -130,13 +130,13 @@ public sealed partial class SovereigntyOwners : ObservableObject
 
     public bool HasFilter => HasStandings && _onlyStanding is not null;
 
-    /// <summary>The owner that stands out where the maps show owners. It stays the same one when the list changes.</summary>
+    /// <summary>The owner highlighted on maps that show owners. The selection is kept when the list changes.</summary>
     public OwnerItem? Selected
     {
         get => Shown.FirstOrDefault(owner => owner.Facts.Id == _selected);
         set
         {
-            // A list says null for a moment when it gets other rows.
+            // A list briefly sets null when its rows are replaced.
             if (!_isChangingOwners && value?.Facts.Id != _selected)
             {
                 Select(value?.Facts.Id);
@@ -144,7 +144,7 @@ public sealed partial class SovereigntyOwners : ObservableObject
         }
     }
 
-    /// <summary>The same one in the overview. Null too if they are not among the first.</summary>
+    /// <summary>The selected owner in the overview. Also null if they are not among the top owners.</summary>
     public OwnerItem? SelectedTop
     {
         get => Top.FirstOrDefault(owner => owner.Facts.Id == _selected);
@@ -178,7 +178,7 @@ public sealed partial class SovereigntyOwners : ObservableObject
         ShowOwners(_owners.Make(shown, All, ToggleHighlight));
     }
 
-    /// <summary>The panel came into view.</summary>
+    /// <summary>Called when the panel becomes visible.</summary>
     internal void Show()
     {
         if (_maps.HighlightedOwner is null)
@@ -191,7 +191,7 @@ public sealed partial class SovereigntyOwners : ObservableObject
         }
     }
 
-    /// <summary>The key of a map or another panel can choose somebody else.</summary>
+    /// <summary>Another owner may have been highlighted from a map's legend or another panel.</summary>
     internal void ForgetOther()
     {
         if (_selected is not null && _maps.HighlightedOwner != _selected)
@@ -210,7 +210,7 @@ public sealed partial class SovereigntyOwners : ObservableObject
         HasStandings = All.Any(owner => owner.Facts.Level is not null);
         FilterOwners();
 
-        // Whoever is not in this region does not stand out on the map either.
+        // An owner who is not in this region is not highlighted on the map either.
         if (_selected is not null && All.All(owner => owner.Facts.Id != _selected))
         {
             Select(null);
@@ -257,7 +257,7 @@ public sealed partial class SovereigntyOwners : ObservableObject
         }
     }
 
-    /// <summary>Nobody is selected here any more. Whoever stands out on the map was chosen elsewhere, and stays.</summary>
+    /// <summary>Clears the selection here. The owner highlighted on the map was chosen elsewhere, and stays highlighted.</summary>
     private void Forget()
     {
         _selected = null;
@@ -273,7 +273,7 @@ public sealed partial class SovereigntyOwners : ObservableObject
         }
     }
 
-    /// <summary>Makes sure that the map shows it, or ends it if it does so already.</summary>
+    /// <summary>Makes sure that the map highlights this owner, or turns the highlight off if it already does.</summary>
     private void ToggleHighlight(long owner)
     {
         if (_selected == owner && _maps.PickedOwner is null && _maps.LookOf(_maps.Active).ShowsOwners)

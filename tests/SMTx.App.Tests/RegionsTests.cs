@@ -15,7 +15,7 @@ using SMTx.Tests.Shared;
 
 namespace SMTx.App.Tests;
 
-/// <summary>The overview of all regions.</summary>
+/// <summary>The overview map of all regions.</summary>
 public sealed class RegionsTests
 {
     private readonly FakeWeb _web = FakeNewEden.Make();
@@ -44,7 +44,7 @@ public sealed class RegionsTests
         Assert.Equal((false, true), (delve.IsNear, delve.IsDim));
         Assert.All(panel.Links, link => Assert.Equal((link.A == forge || link.B == forge, link.A != forge && link.B != forge), (link.IsSelected, link.IsDim)));
 
-        // The one under the pointer comes on top of that, and goes again.
+        // Hovering over a region adds to the highlighting, until the pointer leaves.
         panel.PointTo(delve);
         var querious = Item(panel, "Querious");
         Assert.Equal((true, false, false), (querious.IsLinked, querious.IsDim, delve.IsDim));
@@ -97,10 +97,10 @@ public sealed class RegionsTests
         Assert.Equal("14,400", Item(panel, "The Forge").Detail);
         Choose(RegionOverlay.Sovereignty);
         Assert.Equal("Example Alliance", Item(panel, "Delve").Detail);
-        Assert.All(panel.Items, item => Assert.Null(item.Share)); // no count
+        Assert.All(panel.Items, item => Assert.Null(item.Share)); // it has the most, and Delve has none
         Choose(RegionOverlay.Incursions);
         Assert.Equal(("35%", null), (Item(panel, "The Forge").Value?.Replace(" ", "", StringComparison.Ordinal), panel.Time));
-        Assert.Null(Item(panel, "Delve").Detail); // no faction where it could be mistaken for the subject
+        Assert.Null(Item(panel, "Delve").Detail); // there is nothing to count
         Choose(RegionOverlay.Insurgencies);
         Assert.NotNull(Item(panel, "The Citadel").Detail);
         Choose(RegionOverlay.Intel);
@@ -137,7 +137,7 @@ public sealed class RegionsTests
             panel.PointTo(item);
             Assert.Contains(panel.Preview!.Facts, fact => fact.Label == Strings.ColumnSystems);
             panel.Selected = item;
-            Assert.Equal((item, null), (panel.Card?.Region, panel.Preview)); // the card says the same already
+            Assert.Equal((item, null), (panel.Card?.Region, panel.Preview)); // the faction is hidden where it could be mistaken for the value shown
         }
 
         app.Time.Advance(1);
@@ -162,7 +162,7 @@ public sealed class RegionsTests
         Assert.Contains(inspector.Neighbours, neighbour => neighbour.Name == "Lonetrek");
         var lists = (inspector.Summary, inspector.Security, inspector.Neighbours);
         app.Time.Advance(60);
-        Assert.Equal(lists, (inspector.Summary, inspector.Security, inspector.Neighbours)); // the same lists
+        Assert.Equal(lists, (inspector.Summary, inspector.Security, inspector.Neighbours)); // the card already says the same
 
         inspector.IsActivity = true;
         Assert.Equal(["Jumps: 14,400", "Ship losses: 12", "Pod losses: 3", "NPC kills: 40"], inspector.Metrics.Select(metric => metric.ToString()));
@@ -239,7 +239,7 @@ public sealed class RegionsTests
         window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
         Assert.Null(panel.Selected);
 
-        // The menu is about the region that it opens on.
+        // The menu is for the region it was opened on.
         var delve = Item(panel, "Delve");
         window.MouseDown(At(view, window, delve), MouseButton.Right);
         window.MouseUp(At(view, window, delve), MouseButton.Right);
@@ -305,7 +305,7 @@ public sealed class RegionsTests
         var now = At(view, window, item);
         Assert.True(Math.Abs(now.X - at.X) < 2 && Math.Abs(now.Y - at.Y) < 2, $"{at} became {now}");
 
-        // From a place without a box
+        // Dragging from a point that is not on a box
         var ground = Enumerable.Range(0, 400).Select(i => new Point(120 + (i * 2 % 700), 150 + (i / 10 * 10))).First(point => window.InputHitTest(point) == view.FindControl<Panel>("Ground"));
         var offset = scroller.Offset;
         window.MouseDown(ground, MouseButton.Left);

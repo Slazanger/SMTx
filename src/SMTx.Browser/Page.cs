@@ -2,10 +2,10 @@ using System.Runtime.InteropServices.JavaScript;
 
 namespace SMTx.Browser;
 
-/// <summary>What smtx.js does for the app. Each throws a <see cref="JSException"/> if the browser refuses.</summary>
+/// <summary>The functions that smtx.js provides to the app. Each throws a <see cref="JSException"/> if the browser refuses.</summary>
 internal static partial class Page
 {
-    public static Task LoadAsync() => JSHost.ImportAsync(Module, "../smtx.js"); // seen from the folder of .NET
+    public static Task LoadAsync() => JSHost.ImportAsync(Module, "../smtx.js"); // relative to the .NET folder
 
     private const string Module = "smtx";
 
@@ -36,7 +36,7 @@ internal static partial class Page
     [JSImport("callbackAddress", Module)]
     public static partial string CallbackAddress();
 
-    /// <param name="arrived">Gets the address that EVE sent the browser to, and gives the text to show there.</param>
+    /// <param name="arrived">Receives the address that EVE sent the browser to, and returns the text to show there.</param>
     [JSImport("listenForSignIn", Module)]
     public static partial void ListenForSignIn([JSMarshalAs<JSType.Function<JSType.String, JSType.String>>] Func<string, string> arrived);
 

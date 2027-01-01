@@ -8,7 +8,7 @@ using SMTx.Core.Ships;
 namespace SMTx.Core.Intel;
 
 /// <summary>
-/// Finds out what a chat message says. EVE puts two spaces between names that were dragged into chat, and clients in other languages put
+/// Works out what a chat message says. EVE puts two spaces between names that were dragged into chat, and clients in other languages add
 /// an asterisk after them. Both help to tell names from other words.
 /// </summary>
 public sealed partial class IntelParser(SystemNames systems, ShipNames ships)
@@ -17,7 +17,7 @@ public sealed partial class IntelParser(SystemNames systems, ShipNames ships)
     private static readonly SearchValues<char> DigitsAndHyphen = SearchValues.Create("0123456789-");
 
     /// <param name="nearest">
-    /// Picks one of several systems that a short form such as "1DQ" can mean, usually the one nearest to the player. Null if none is near.
+    /// Picks one of several systems that a short form such as "1DQ" can mean, usually the one nearest to the player. Null if none is nearby.
     /// </param>
     public IntelMessage Parse(string sender, string text, DateTimeOffset time, IntelFilters filters, Func<IReadOnlySet<SystemId>, SystemId?>? nearest = null)
     {
@@ -35,7 +35,7 @@ public sealed partial class IntelParser(SystemNames systems, ShipNames ships)
         parts.Sort((a, b) => a.Start.CompareTo(b.Start));
         return new IntelMessage(sender, text, time, WithText(text, parts), IsQuestion(text, parts));
 
-        // How many words it took.
+        // The number of words recognised.
         int Recognise(int i)
         {
             var word = words[i];
@@ -44,7 +44,7 @@ public sealed partial class IntelParser(SystemNames systems, ShipNames ships)
                 return Add(IntelPartKind.Link, 1);
             }
 
-            // The longest name first: "Caldari Navy Hookbill" before anything shorter.
+            // Longest name first: "Caldari Navy Hookbill" before anything shorter.
             for (int count = Math.Min(longest, words.Count - i); count > 0; count--)
             {
                 if (!AreTogether(i, count))
@@ -55,7 +55,7 @@ public sealed partial class IntelParser(SystemNames systems, ShipNames ships)
                 string name = text[word.Start..words[i + count - 1].End];
                 if (filters.ClearWords.Any(clear => string.Equals(clear.Trim(), name, StringComparison.OrdinalIgnoreCase)))
                 {
-                    // "Not clear" says the opposite.
+                    // "Not clear" means the opposite.
                     return i > 0 && IntelWords.Not.Contains(words[i - 1].Text) ? count : Add(IntelPartKind.Clear, count);
                 }
 
@@ -107,7 +107,7 @@ public sealed partial class IntelParser(SystemNames systems, ShipNames ships)
             }
         }
 
-        // One space between them, or nothing in Chinese and Japanese.
+        // Separated by one space, or by nothing in Chinese and Japanese.
         bool AreTogether(int first, int count)
         {
             for (int i = first; i < first + count - 1; i++)
@@ -174,13 +174,13 @@ public sealed partial class IntelParser(SystemNames systems, ShipNames ships)
                 return (count, true);
             }
 
-            // A bare number counts something only beside a word that can be counted, or at the end after a system.
+            // A bare number only counts something when it is next to a word that can be counted, or at the end after a system.
             bool counted = i + 1 < words.Count && (IntelWords.Hostiles.Contains(words[i + 1].Text) || ships.Find(words[i + 1].Text) is not null || ships.IsClass(words[i + 1].Text));
             bool last = i == words.Count - 1 && parts.Count > 0 && parts[^1] is { Kind: IntelPartKind.System } before && before.End == words[i - 1].End;
             return counted || last ? (count, false) : null;
         }
 
-        // Null-sec names are codes with a hyphen. Players write only their beginning.
+        // Null-sec names are codes with a hyphen. Players only write the beginning of them.
         SystemId? ShortForm(Word word)
         {
             if (word.Text.Length < 3 || !word.Text.Any(char.IsAsciiLetter) || IntelWords.NotShortForms.Contains(word.Text) || !word.Text.All(c => char.IsAsciiLetterOrDigit(c) || c == '-') || Quantity().IsMatch(word.Text))
@@ -210,7 +210,7 @@ public sealed partial class IntelParser(SystemNames systems, ShipNames ships)
                 continue;
             }
 
-            // Dots and the like belong to a name only in the middle of it.
+            // Dots and similar characters are only part of a name in the middle of it.
             var kept = match.ValueSpan.Trim(".:'=<>~|#");
             if (kept.Length > 0 && kept is not "-")
             {
@@ -221,7 +221,7 @@ public sealed partial class IntelParser(SystemNames systems, ShipNames ships)
 
         return words;
 
-        // Finds the names in "吉他有人", the longest first. The rest stays as it is.
+        // Finds the names in "吉他有人", longest first. The rest is left as it is.
         void AddWithoutSpaces(string run, int start)
         {
             int from = 0;
@@ -260,7 +260,7 @@ public sealed partial class IntelParser(SystemNames systems, ShipNames ships)
             || filters.ClearWords.Contains(part) || IntelWords.Gate.Contains(part);
     }
 
-    /// <summary>"Hostile in Jita on the Perimeter gate": the system before the word "gate" is where the gate leads.</summary>
+    /// <summary>"Hostile in Jita on the Perimeter gate": the system before the word "gate" is the gate's destination.</summary>
     private static void MarkGates(List<Word> words, List<IntelPart> parts)
     {
         for (int i = 0; i < parts.Count; i++)
@@ -291,7 +291,7 @@ public sealed partial class IntelParser(SystemNames systems, ShipNames ships)
             }
         }
 
-        // What stands between double spaces and is nothing else is a name. After the last one free text can follow.
+        // Text between double spaces that is nothing else is a name. Free text can follow the last one.
         void AddPilot(int from, int to)
         {
             var own = words.Where(word => word.Start >= from && word.End <= to && !parts.Any(part => word.Start >= part.Start && word.End <= part.End)).ToList();
@@ -304,7 +304,7 @@ public sealed partial class IntelParser(SystemNames systems, ShipNames ships)
             int first = own[0].Start, last = own[^1].End;
             string name = text[first..last];
 
-            // Between two double spaces it was dragged into the chat. Otherwise it has to look like a name, and say something with it.
+            // Text between two double spaces was dragged into the chat. Otherwise it has to look like a name, and appear in a context that makes sense for one.
             bool dragged = to < text.Length && known.Count == 0 && !(char.IsLower(name[0]) && own.Any(word => IntelWords.Common.Contains(word.Text)));
             bool looks = own.All(word => char.IsUpper(word.Text[0]) || char.IsAsciiDigit(word.Text[0])) || (own.Count == 1 && name.Any(char.IsAsciiDigit) && name.Any(char.IsAsciiLetter));
             bool alone = from == 0 && to == text.Length;
@@ -318,8 +318,8 @@ public sealed partial class IntelParser(SystemNames systems, ShipNames ships)
         }
     }
 
-    /// <summary>"Clear" is about the systems in the same part of the sentence, or, if it names none there, about all of them. But not about
-    /// those that hostiles were just reported in: "3 sabres in Perimeter, gate clear".</summary>
+    /// <summary>"Clear" applies to the systems in the same part of the sentence or, if none are named there, to all of them. It does not apply to
+    /// systems where hostiles were just reported: "3 sabres in Perimeter, gate clear".</summary>
     private static List<IntelPart> MarkClear(string text, List<Word> words, List<IntelPart> parts)
     {
         if (!parts.Any(part => part.Kind == IntelPartKind.Clear))
@@ -375,14 +375,14 @@ public sealed partial class IntelParser(SystemNames systems, ShipNames ships)
         public int End => Start + Text.Length;
     }
 
-    // Chinese and Japanese have no spaces, so a run of their characters is one word, apart from the Latin text around it.
+    // Chinese and Japanese have no spaces, so a run of their characters is one word, separate from the Latin text around it.
     [GeneratedRegex(@"(?<link>(?:https?://|www\.)\S+)|[\u2E80-\u9FFF\uF900-\uFAFF々ー・]+|[^\s,;!?()\[\]{}""“”„«»/\\*？！，。；、（）\u2E80-\u9FFF\uF900-\uFAFF]+", RegexOptions.IgnoreCase)]
     private static partial Regex WordPattern();
 
     [GeneratedRegex(@"^(?<plus>\+)(?<n>\d+)$|^(?<n>\d+)(?<plus>\+)$|^(?<times>x)(?<n>\d+)$|^(?<n>\d+)(?<times>x)$|^(?<n>\d+)$", RegexOptions.IgnoreCase)]
     private static partial Regex CountPattern();
 
-    /// <summary>"10km", "5min", "3rd": numbers with a unit, not the beginning of a name.</summary>
+    /// <summary>"10km", "5min", "3rd": numbers with a unit, not the start of a name.</summary>
     [GeneratedRegex(@"^\d+(k|km|m|mn|min|mins|s|sec|secs|h|hr|au|ly|st|nd|rd|th|x|b|bil|mil|j|jumps?)$", RegexOptions.IgnoreCase)]
     private static partial Regex Quantity();
 

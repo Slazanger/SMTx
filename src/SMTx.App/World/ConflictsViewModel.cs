@@ -11,7 +11,7 @@ using SMTx.Map;
 
 namespace SMTx.App.World;
 
-/// <summary>Where EVE itself makes trouble: incursions, insurgencies, storms and faction warfare. A summary with what is near, and a tab for each.</summary>
+/// <summary>Trouble caused by EVE itself: incursions, insurgencies, storms and faction warfare. A summary with conflicts nearby, and a tab for each kind.</summary>
 public sealed partial class ConflictsViewModel : PanelViewModel
 {
     public const string PanelId = "conflicts";
@@ -23,7 +23,7 @@ public sealed partial class ConflictsViewModel : PanelViewModel
     private readonly IReadOnlyList<ConflictPart> _kinds;
     private readonly WorldParts _sources;
 
-    // What the map showed before something here was highlighted on it.
+    // What the map showed before something from this panel was highlighted on it.
     private (string Map, MapLook Look)? _before;
 
     public ConflictsViewModel(string id, LiveData live, WorldData world, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions)
@@ -99,10 +99,10 @@ public sealed partial class ConflictsViewModel : PanelViewModel
 
     public ConflictsNearby Nearby { get; }
 
-    /// <summary>What can be done with the selected system.</summary>
+    /// <summary>The actions available for the selected system.</summary>
     public SystemActions Actions { get; }
 
-    /// <summary>The system that every panel has selected. A click on a conflict selects one.</summary>
+    /// <summary>The system that is selected in every panel. Clicking a conflict selects its system.</summary>
     public SystemId? SelectedSystem
     {
         get => _navigation.Selected;
@@ -111,14 +111,14 @@ public sealed partial class ConflictsViewModel : PanelViewModel
 
     public IReadOnlyList<Choice<ConflictTab>> Tabs { get; }
 
-    /// <summary>The same as <see cref="Tab"/>, for the list that narrow panels have instead of tabs.</summary>
+    /// <summary>The same as <see cref="Tab"/>, for the drop-down that narrow panels have instead of tabs.</summary>
     public Choice<ConflictTab> TabChoice
     {
         get => Tabs.FirstOrDefault(choice => choice.Value == Tab) ?? Tabs[0];
         set => Tab = value?.Value ?? Tab;
     }
 
-    /// <summary>The part on show. All parts are always up to date, so another one asks for nothing.</summary>
+    /// <summary>The visible tab. All tabs are always kept up to date, so switching requests nothing.</summary>
     public ConflictTab Tab
     {
         get => Saved.Tab;
@@ -135,7 +135,7 @@ public sealed partial class ConflictsViewModel : PanelViewModel
         }
     }
 
-    // For the five buttons. One that goes up says nothing: the one that goes down does.
+    // For the five tab buttons. A button that is released changes nothing: the one that is pressed does.
     public bool IsOverview
     {
         get => Tab == ConflictTab.Overview;
@@ -166,11 +166,11 @@ public sealed partial class ConflictsViewModel : PanelViewModel
         set => Tab = value ? ConflictTab.War : Tab;
     }
 
-    /// <summary>One for each kind of conflict.</summary>
+    /// <summary>One summary for each kind of conflict.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<ConflictSummary> Summaries { get; private set; } = [];
 
-    /// <summary>The map in use shows what the tab is about. To turn it off brings back what the map showed before.</summary>
+    /// <summary>The active map shows the conflicts of the current tab. Turning this off brings back what the map showed before.</summary>
     public bool IsHighlighted
     {
         get => Kind is { } kind && kind.Highlight(Look) == Look;
@@ -189,14 +189,14 @@ public sealed partial class ConflictsViewModel : PanelViewModel
                 return;
             }
 
-            // The player may have highlighted another tab as well.
+            // The player may have highlighted another tab too.
             var before = _before is { } known && known.Map == map && kind.Highlight(known.Look) != known.Look ? known.Look : new MapLook();
             _before = null;
             _maps.HighlightLook(map, kind.EndHighlight(Look, before));
         }
     }
 
-    /// <summary>What the tab is about. Null for the overview.</summary>
+    /// <summary>The kind of conflict on the current tab. Null for the overview.</summary>
     private ConflictPart? Kind => _kinds.FirstOrDefault(kind => kind.Tab == Tab);
 
     private MapLook Look => _maps.LookOf(_maps.Active);
@@ -218,7 +218,7 @@ public sealed partial class ConflictsViewModel : PanelViewModel
 
     private void Save(ConflictSettings settings) => _settings.Change(s => s with { Conflicts = settings });
 
-    /// <summary>Only what is new is made again.</summary>
+    /// <summary>Only rebuilds the parts that have changed.</summary>
     private void Refresh(WorldParts parts)
     {
         if (!IsShown)

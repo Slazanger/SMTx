@@ -6,22 +6,22 @@ using SMTx.Core.Sovereignty;
 
 namespace SMTx.App.World;
 
-/// <summary>The file with the upgrades of sovereignty hubs. Systems by ID.</summary>
+/// <summary>The file with the Sovereignty Hub upgrades. Systems by ID.</summary>
 internal sealed record HubFile(int Version, Dictionary<int, ImmutableArray<HubUpgrade>>? Systems)
 {
     public const int CurrentVersion = 1;
 }
 
 /// <summary>
-/// The upgrades of sovereignty hubs, as the player brought them. EVE tells only a corporation's own station managers what is in its hubs. Saved at once, in a file of
-/// their own. Use it on the UI thread.
+/// Sovereignty Hub upgrades, as supplied by the player. EVE only tells a corporation's own station managers what is in its hubs. Saved immediately, in a separate
+/// file. Only use it on the UI thread.
 /// </summary>
 public sealed class HubBook
 {
     private readonly SavedFile<HubFile> _file;
     private readonly Dictionary<SystemId, ImmutableArray<HubUpgrade>> _systems;
 
-    /// <param name="folder">Null keeps everything in memory.</param>
+    /// <param name="folder">Null to keep everything in memory.</param>
     public HubBook(string? folder)
     {
         _file = new(folder, "hubs.json", HubJson.Default.HubFile);
@@ -30,7 +30,7 @@ public sealed class HubBook
 
     public event Action? Changed;
 
-    /// <summary>Why the file could not be read or saved. Null if all is well.</summary>
+    /// <summary>Why the file could not be read or saved. Null if there is no problem.</summary>
     public string? Problem => _file.Problem;
 
     /// <summary>Every system with upgrades.</summary>
@@ -38,7 +38,7 @@ public sealed class HubBook
 
     public ImmutableArray<HubUpgrade> Of(SystemId system) => _systems.GetValueOrDefault(system, []);
 
-    /// <summary>Replaces the upgrades of these systems. None at all removes a system.</summary>
+    /// <summary>Replaces the upgrades of these systems. An empty list removes the system.</summary>
     public void Put(IEnumerable<KeyValuePair<SystemId, ImmutableArray<HubUpgrade>>> systems)
     {
         foreach (var (system, upgrades) in systems)

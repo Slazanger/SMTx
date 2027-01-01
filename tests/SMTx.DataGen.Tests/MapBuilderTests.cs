@@ -63,7 +63,7 @@ public sealed class MapBuilderTests
 
         Assert.Equal("frigate", Assert.Single(data.Ships).Icon);
         Assert.Equal([(35832, "medium"), (35833, "large"), (2233, null)], data.Others.Select(other => (other.Id.Value, other.Icon)));
-        Assert.Throws<DataGenException>(() => ShipBuilder.Build(SmallExport, authored)); // no such group
+        Assert.Throws<DataGenException>(() => ShipBuilder.Build(SmallExport, authored)); // there is no such group
 
         using var file = new MemoryStream();
         data.Write(file);

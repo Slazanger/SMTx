@@ -17,7 +17,7 @@ public sealed class IntelParserTests
     [Theory]
     [InlineData("Jita", "[Jita]")]
     [InlineData("hostiles in jita, going perimeter", "hostiles in [jita], going [perimeter]")]
-    [InlineData("the gate is camped", "the gate is camped")] // SMT finds Thebeka and Gateway
+    [InlineData("the gate is camped", "the gate is camped")] // SMT finds Thebeka and Gateway here
     [InlineData("New Caldari +3", "[New Caldari] #+3")]
     [InlineData("(Jita)", "([Jita])")]
     [InlineData("1DQ1-A nv", "[1DQ1-A] ~nv")]
@@ -26,7 +26,7 @@ public sealed class IntelParserTests
     [InlineData("Example Pilot  1DQ1-A clr", "<Example Pilot>  [1DQ1-A] !clr")]
     [InlineData("examplepilot  1DQ1-A", "<examplepilot>  [1DQ1-A]")]
     [InlineData("1DQ1-A  Raven Example  Sabre", "[1DQ1-A]  <Raven Example>  (Sabre)")]
-    [InlineData("1DQ1-A* Example Pilot sabre", "[1DQ1-A]* Example Pilot (sabre)")] // nothing says where the name ends
+    [InlineData("1DQ1-A* Example Pilot sabre", "[1DQ1-A]* Example Pilot (sabre)")] // nothing shows where the name ends
     [InlineData("i think they left  1DQ1-A", "i think they left  [1DQ1-A]")]
     [InlineData("1DQ1-A  coming fast", "[1DQ1-A]  coming fast")]
     [InlineData("Jita 5 neuts", "[Jita] #5 neuts")]
@@ -58,8 +58,8 @@ public sealed class IntelParserTests
     [InlineData("HED camped", "HED-GP")]
     [InlineData("hed camped", "HED-GP")]
     [InlineData("HE camped", null)] // too short
-    [InlineData("fat loot", null)] // FAT-6P is no reason to mark this
-    [InlineData("Jit", null)] // not a code
+    [InlineData("fat loot", null)] // FAT-6P is not a reason to mark this
+    [InlineData("Jit", null)] // not a system code
     public void Short_forms_are_for_null_sec_names_only_and_marked_as_guesses(string text, string? expected)
     {
         var message = Parse(text, "HED-GP");
@@ -75,7 +75,7 @@ public sealed class IntelParserTests
         Assert.Equal("HD-JVQ", Named("HD-", "HD-JVQ"));
         Assert.Equal("HD-AJ7", Named("HD-", "HD-AJ7"));
 
-        // Without a character nearby nobody can tell.
+        // Without a character nearby, the system cannot be determined.
         Assert.DoesNotContain(Parser.Parse("x", "HD-", default, IntelFilters.Default).Parts, part => part.Kind == IntelPartKind.System);
 
         static string Named(string text, string near) => Map[Parse(text, near).Parts.Single(part => part.Kind == IntelPartKind.System).System!.Value].Name.English;

@@ -12,16 +12,16 @@ using SMTx.Eve.Web;
 namespace SMTx.Eve.SignIn;
 
 /// <summary>
-/// Signs characters in on EVE's own website. The app never sees a password. It is a public client: instead of a client secret it proves with a one-time code
-/// (PKCE) that the one who asked is the one who gets the answer.
+/// Signs characters in on EVE's own website. The app never sees a password. It is a public client: instead of using a client secret, it proves with a one-time code
+/// (PKCE) that whoever receives the answer is the one who asked for it.
 /// </summary>
-/// <param name="port">Where the browser comes back to. EVE only accepts the callback that is registered for the app, so only tests use another one.</param>
-/// <param name="app">Where the browser comes back to instead, on phones.</param>
+/// <param name="port">The port that the browser comes back to. EVE only accepts the callback registered for the app, so only tests use another port.</param>
+/// <param name="app">Where the browser comes back to on phones instead.</param>
 public sealed class SsoClient(WebSender web, TimeProvider time, int port = SsoClient.UsualPort, AppCallback? app = null)
 {
     public const int UsualPort = CallbackListener.Port;
 
-    /// <summary>What the player has to register as the callback of the app on a computer.</summary>
+    /// <summary>The callback that the player has to register for the app on a computer.</summary>
     public const string Callback = "http://localhost:8763/callback/";
 
     private const string Metadata = "https://login.eveonline.com/.well-known/oauth-authorization-server";
@@ -29,9 +29,9 @@ public sealed class SsoClient(WebSender web, TimeProvider time, int port = SsoCl
     private MetadataRecord? _metadata;
     private KeysRecord? _keys;
 
-    /// <summary>Opens the sign-in page and waits until the player is done there.</summary>
+    /// <summary>Opens the sign-in page and waits until the player has finished there.</summary>
     /// <param name="open">Shows a page in the player's browser.</param>
-    /// <exception cref="SourceException">It did not work, or the player said no.</exception>
+    /// <exception cref="SourceException">Sign-in failed, or the player declined.</exception>
     public async Task<SsoTokens> SignInAsync(string clientId, IReadOnlyCollection<string> scopes, Func<Uri, Task> open, SignInPages pages, CancellationToken cancel)
     {
         var metadata = await MetadataAsync(cancel).ConfigureAwait(false);
@@ -42,7 +42,7 @@ public sealed class SsoClient(WebSender web, TimeProvider time, int port = SsoCl
         return await AskAsync(clientId, new() { ["grant_type"] = "authorization_code", ["code"] = code, ["client_id"] = clientId, ["code_verifier"] = verifier }, null, cancel).ConfigureAwait(false);
     }
 
-    /// <summary>Gets a new access token. The refresh token in the answer can be another one, and then the old one is worth nothing.</summary>
+    /// <summary>Gets a new access token. The answer may contain a different refresh token, in which case the old one is no longer valid.</summary>
     public Task<SsoTokens> RefreshAsync(string clientId, string refreshToken, CancellationToken cancel) =>
         AskAsync(clientId, new() { ["grant_type"] = "refresh_token", ["refresh_token"] = refreshToken, ["client_id"] = clientId }, refreshToken, cancel);
 
@@ -74,7 +74,7 @@ public sealed class SsoClient(WebSender web, TimeProvider time, int port = SsoCl
         return await CheckAsync(tokens.AccessToken, tokens.RefreshToken ?? refreshToken ?? throw Bad("no refresh token"), clientId, cancel).ConfigureAwait(false);
     }
 
-    /// <summary>Makes sure that EVE made the token, for this app, and that it still holds.</summary>
+    /// <summary>Checks that the token was issued by EVE, is meant for this app and is still valid.</summary>
     private async Task<SsoTokens> CheckAsync(string token, string refreshToken, string clientId, CancellationToken cancel)
     {
         string[] parts = token.Split('.');
@@ -176,7 +176,7 @@ public sealed class SsoClient(WebSender web, TimeProvider time, int port = SsoCl
             return answer;
         }
 
-        // Only the short code: nothing that could repeat what was sent.
+        // Only the short code, nothing that could repeat what was sent.
         string? code = null;
         try
         {
@@ -184,7 +184,7 @@ public sealed class SsoClient(WebSender web, TimeProvider time, int port = SsoCl
         }
         catch (JsonException)
         {
-            // Not from the sign-in service itself, but from something in front of it. The status has to do.
+            // The answer came not from the sign-in service itself but from something in front of it. The status has to do.
         }
 
         throw new SourceException($"EVE sign-in: {(int)answer.Status} {code ?? answer.Status.ToString()}", answer.Status, answer.RetryAfter(time.GetUtcNow())) { Code = code };
@@ -198,7 +198,7 @@ public sealed class SsoClient(WebSender web, TimeProvider time, int port = SsoCl
         }
         catch (JsonException)
         {
-            // The error of the reader can quote what it read, and that can be a token.
+            // The parser's error can quote what it read, and that could be a token.
             throw new SourceException("EVE sign-in: the answer cannot be read.");
         }
     }

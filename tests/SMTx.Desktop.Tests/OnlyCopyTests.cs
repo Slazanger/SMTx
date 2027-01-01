@@ -108,6 +108,6 @@ public sealed class OnlyCopyTests : IDisposable
         Assert.Equal(OperatingSystem.IsWindows(), OnlyCopy.PipeName(_folder.ToUpperInvariant()) == OnlyCopy.PipeName(_folder.ToLowerInvariant()));
     }
 
-    // The lock without the pipe, as in a copy that hangs or has all but ended.
+    // Holds the lock without the pipe, like a copy that has frozen or has almost exited.
     private FileStream Hold() => new(Path.Combine(_folder, "running.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
 }

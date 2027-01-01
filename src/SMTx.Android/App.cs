@@ -15,7 +15,7 @@ using BuildInfo = Android.OS.Build;
 
 namespace SMTx.Android;
 
-/// <summary>Starts the app. It lives as long as its process, while Android can throw the activity away and make another one.</summary>
+/// <summary>Starts the app. It lives as long as its process, whereas Android can discard the activity and create another one.</summary>
 [Application]
 public sealed class App(nint handle, JniHandleOwnership ownership) : AvaloniaAndroidApplication<SmtxApplication>(handle, ownership)
 {
@@ -28,10 +28,10 @@ public sealed class App(nint handle, JniHandleOwnership ownership) : AvaloniaAnd
         return AppBuilder.Configure(() => new SmtxApplication(folder, platform)).UseAndroid().LogToTrace();
     }
 
-    /// <summary>Compiled in by the project file, if whoever built this had one. Never write it to a log.</summary>
+    /// <summary>Compiled in by the project file, if whoever built the app had one. Never write it to a log.</summary>
     private static string? EveClientId => typeof(App).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(data => data.Key == "EveClientId")?.Value;
 
-    /// <summary>Keeps everything that is written with Trace, and what ends the app or is lost in the background.</summary>
+    /// <summary>Logs everything written with Trace, as well as errors that end the app or go unnoticed in the background.</summary>
     private static AppLog StartLog(string folder)
     {
         var log = new AppLog(TimeProvider.System, LogPrivacy.ForThisComputer());
@@ -44,7 +44,8 @@ public sealed class App(nint handle, JniHandleOwnership ownership) : AvaloniaAnd
     }
 }
 
-/// <summary>The only screen. It stays when the phone is turned, but Android makes it again when everything on it gets another size. It is the one that EVE's sign-in page comes back to.</summary>
+/// <summary>The only screen. It survives rotating the phone, but Android recreates it when everything on it changes size. EVE's sign-in page returns to this
+/// activity.</summary>
 [Activity(Theme = "@style/SMTx", MainLauncher = true, Exported = true, LaunchMode = LaunchMode.SingleTask,
     ConfigurationChanges = ConfigChanges.Orientation | ConfigChanges.ScreenSize | ConfigChanges.SmallestScreenSize | ConfigChanges.ScreenLayout | ConfigChanges.UiMode
         | ConfigChanges.Keyboard | ConfigChanges.KeyboardHidden | ConfigChanges.Navigation)]

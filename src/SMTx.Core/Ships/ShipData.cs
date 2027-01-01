@@ -7,20 +7,23 @@ using SMTx.Core.Maps;
 
 namespace SMTx.Core.Ships;
 
-/// <summary>The game's type ID of a ship, or of something else that can be destroyed.</summary>
+/// <summary>The game's type ID for a ship, or for something else that can be destroyed.</summary>
 public readonly record struct ShipId(int Value);
 
-/// <param name="Class">What kind of ship it is, such as "Heavy Interdiction Cruiser".</param>
-/// <param name="Nicknames">What players call it in chat.</param>
-/// <param name="Icon">The name of its icon in the game's overview. Null if nobody has looked it up yet.</param>
+/// <param name="Class">The kind of ship, such as "Heavy Interdiction Cruiser".</param>
+/// <param name="Nicknames">What players call the ship in chat.</param>
+/// <param name="Icon">The name of the ship's icon in the game's overview. Null if nobody has looked it up yet.</param>
 public sealed record Ship(ShipId Id, LocalizedName Name, LocalizedName Class, ImmutableArray<string> Nicknames, string? Icon = null);
 
-/// <summary>Every ship that players can meet, for recognising their names in chat. Shipped as <c>data/ships.json</c>, made like the map data.</summary>
+/// <summary>Every ship that players can encounter, for recognising ship names in chat. Shipped as <c>data/ships.json</c>, made like the map data.</summary>
 /// <param name="Smartbombs">The type IDs of the weapons that hit everything around a ship.</param>
-/// <param name="Others">What else can be lost in a kill, such as structures and fighters. Apart from the ships, because their names in chat do not mean that somebody flies one.</param>
+/// <param name="Others">
+/// Other things that can be lost in a kill, such as structures and fighters. Kept separate from the ships, because their names in chat do not mean that
+/// somebody is flying one.
+/// </param>
 public sealed record ShipData(MapDataSource Source, ImmutableArray<Ship> Ships, ImmutableArray<int> Smartbombs, ImmutableArray<Ship> Others)
 {
-    /// <summary>Goes up when an older app could no longer read the file correctly.</summary>
+    /// <summary>Increased when older apps could no longer read the file correctly.</summary>
     public const int FormatVersion = 1;
 
     public static ShipData Read(Stream stream)
@@ -37,7 +40,7 @@ public sealed record ShipData(MapDataSource Source, ImmutableArray<Ship> Ships, 
         Ship Made(ShipRecord s) => new(new(s.Id), new(s.Name, s.Names), classes[s.Class], [.. s.Nicknames ?? []], s.Icon);
     }
 
-    /// <summary>One record on each line, so that git shows which ships changed.</summary>
+    /// <summary>Writes one record per line, so that git shows which ships changed.</summary>
     public void Write(Stream stream)
     {
         using var writer = new StreamWriter(stream, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false), leaveOpen: true) { NewLine = "\n" };

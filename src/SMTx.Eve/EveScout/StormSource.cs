@@ -6,12 +6,12 @@ using SMTx.Eve.Web;
 
 namespace SMTx.Eve.EveScout;
 
-/// <summary>The metaliminal storms that the EVE-Scout pilots saw, from their public service. The names of the pilots are not read.</summary>
+/// <summary>Metaliminal storms reported by EVE-Scout pilots, from their public service. The pilots' names are not read.</summary>
 public sealed class StormSource(WebSender web, JumpMap jumps, TimeProvider time)
 {
     private const string Address = "https://api.eve-scout.com/v2/public/observations";
 
-    // What the service itself says its answers are good for.
+    // How long the service itself says its answers stay valid.
     private static readonly TimeSpan Between = TimeSpan.FromHours(1);
 
     private string? _etag;
@@ -42,7 +42,7 @@ public sealed class StormSource(WebSender web, JumpMap jumps, TimeProvider time)
 
         try
         {
-            // There are other things on the list as well, such as places to visit.
+            // The list also contains other things, such as places to visit.
             var records = JsonSerializer.Deserialize(answer.Body, StormJson.Default.ObservationRecordArray) ?? [];
             _last = StormList.Create(now, records.Where(record => record?.ObservationCategory == "storm" && record.SystemId > 0)
                 .Select(record => (Kind: KindOf(record.ObservationType), Record: record)).Where(storm => storm.Kind is not null)
@@ -56,7 +56,7 @@ public sealed class StormSource(WebSender web, JumpMap jumps, TimeProvider time)
         }
     }
 
-    /// <summary>There are two of each kind, told apart by a letter at the end that says nothing about the storm.</summary>
+    /// <summary>There are two storms of each kind, told apart by a letter at the end that says nothing about the storm.</summary>
     private static StormKind? KindOf(string? type) => type?.Split('_')[0] switch
     {
         "electric" => StormKind.Electric,

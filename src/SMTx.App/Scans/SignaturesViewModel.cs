@@ -11,7 +11,7 @@ using SMTx.Core.Scans;
 
 namespace SMTx.App.Scans;
 
-/// <summary>The signatures of one system, from the probe scanner of the game.</summary>
+/// <summary>The signatures of one system, from the game's probe scanner.</summary>
 public sealed partial class SignaturesViewModel : PanelViewModel
 {
     public const string PanelId = "signatures";
@@ -46,14 +46,14 @@ public sealed partial class SignaturesViewModel : PanelViewModel
     public static PanelInfo Info(AppServices app, SystemActions actions) => new(
         PanelId, () => Strings.PanelSignatures, Icons.Signatures, id => new SignaturesViewModel(id, app.Scans, app.Live, app.Maps, app.Navigation, actions));
 
-    /// <summary>Whose signatures these are. Pasted ones go there, so it is said at the top.</summary>
+    /// <summary>The system these signatures belong to. Pasted signatures are added to it, so it is shown at the top.</summary>
     [ObservableProperty]
     public partial string Title { get; private set; } = "";
 
     [ObservableProperty]
     public partial string? News { get; private set; }
 
-    /// <summary>The active character is in another system than the one shown. Null otherwise.</summary>
+    /// <summary>Says that the active character is in a different system from the one shown. Null otherwise.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsElsewhere))]
     public partial string? Elsewhere { get; private set; }
@@ -63,7 +63,7 @@ public sealed partial class SignaturesViewModel : PanelViewModel
     [ObservableProperty]
     public partial IReadOnlyList<Row> Items { get; private set; } = [];
 
-    /// <summary>What to do while there is nothing.</summary>
+    /// <summary>Shows what to do while there are no signatures.</summary>
     [ObservableProperty]
     public partial bool IsEmpty { get; private set; }
 
@@ -73,7 +73,7 @@ public sealed partial class SignaturesViewModel : PanelViewModel
 
     public bool HasGone => Gone is not null;
 
-    /// <summary>The other systems with signatures.</summary>
+    /// <summary>Other systems that have signatures.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasOthers))]
     public partial IReadOnlyList<Row> Others { get; private set; } = [];
@@ -144,7 +144,7 @@ public sealed partial class SignaturesViewModel : PanelViewModel
 
     private string Ago(DateTimeOffset time) => Strings.Format(Strings.TimeAgo, WorldText.Length(_live.Now - time));
 
-    /// <summary>The colours of SMT, a little stronger. The text says the same.</summary>
+    /// <summary>SMT's colours, slightly stronger. The text gives the same information.</summary>
     internal static SKColor ColourOf(SignatureKind kind) => kind switch
     {
         SignatureKind.Wormhole => new(0xFF2FB7FF),

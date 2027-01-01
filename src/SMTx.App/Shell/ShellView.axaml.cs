@@ -11,13 +11,13 @@ public sealed partial class ShellView : UserControl
 {
     public ShellView() => InitializeComponent();
 
-    /// <summary>The windows with panels that were pulled out of this one.</summary>
+    /// <summary>The windows holding panels that were pulled out of this one.</summary>
     public IReadOnlyList<Window> PanelWindows => Layout.PanelWindows;
 
     /// <summary>Remembers where every panel is.</summary>
     public void SaveLayout() => Layout.Save();
 
-    // Whatever a button in a flyout does, the flyout is done. Its command runs after this, and needs the data that goes with the flyout.
+    // Whatever a button in a flyout does, the flyout can then close. Its command runs after this, and needs the data that goes with the flyout.
     private void OnPicked(object? sender, RoutedEventArgs e)
     {
         if (e.Source is Button and not ToggleButton && (sender as Control)?.FindLogicalAncestorOfType<Popup>() is { } popup)

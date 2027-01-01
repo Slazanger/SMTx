@@ -15,12 +15,13 @@ using SMTx.Map;
 
 namespace SMTx.App;
 
-/// <summary>What the services stand on. The app and the tests each give their own, and whoever makes it keeps it: <see cref="AppServices"/> disposes of none of it.</summary>
+/// <summary>The environment the services depend on. The app and the tests each supply their own, and whoever creates it owns it: <see cref="AppServices"/>
+/// does not dispose of any of it.</summary>
 /// <param name="OnUiThread">Runs something on the UI thread, soon.</param>
 /// <param name="Window">The main window, for flashing. Null if there is none.</param>
-/// <param name="Http">The way to the internet. Null for none.</param>
-/// <param name="OverlayHost">Makes the windows above the game. Null where there are none.</param>
-/// <param name="SignInPort">Where the browser comes back to. Only tests use another one.</param>
+/// <param name="Http">Internet access. Null for none.</param>
+/// <param name="OverlayHost">Creates the windows above the game. Null where they are not supported.</param>
+/// <param name="SignInPort">The port the browser returns to. Only tests use a different one.</param>
 public sealed record AppSurroundings(
     string Version,
     SettingsService Settings,
@@ -35,7 +36,8 @@ public sealed record AppSurroundings(
     int SignInPort = SsoClient.UsualPort);
 
 /// <summary>
-/// Makes every service that outlives the shell, joins them, and disposes of them. This is the only place that does, for the app and for its tests. It is for putting the app
+/// Creates, connects and disposes of every service that outlives the shell. This is the only place that does so, for both the app and its tests. It is only
+/// for putting the app
 /// together: services and view models still ask for what they need in their own constructors.
 /// </summary>
 public sealed class AppServices : IDisposable
@@ -52,7 +54,7 @@ public sealed class AppServices : IDisposable
         Live = new LiveData(Maps.Data, ships, settings, platform, time, onUiThread);
         Situation = new Situation(Live, World, settings);
         Situation.MarksChanged += () => Maps.Show(Situation.Marks);
-        Maps.Show(Situation.Marks); // the bookmarks are there at once
+        Maps.Show(Situation.Marks); // show the bookmarks immediately
         Live.CharactersChanged += () => Maps.Follow(Live.ActiveCharacter?.System);
         Alerts = new AlertService(
             Live, World, settings, platform, around.Notifier, navigation, system => Maps.Data.Find(system)?.Name.In(Maps.Language) ?? "", kill => WorldText.Ship(kill, Maps, World), around.Window ?? (() => 0));
@@ -67,7 +69,7 @@ public sealed class AppServices : IDisposable
 
     public SettingsService Settings { get; }
 
-    /// <summary>What the app asks of the operating system.</summary>
+    /// <summary>What the app needs from the operating system.</summary>
     public ISystemServices System { get; }
 
     public Platform Platform { get; }
@@ -92,10 +94,10 @@ public sealed class AppServices : IDisposable
 
     public ScanService Scans { get; }
 
-    /// <summary>Null where there are no windows above the game.</summary>
+    /// <summary>Null where windows above the game are not supported.</summary>
     public OverlayService? Overlays { get; }
 
-    /// <summary>The last one made goes first, because each uses those before it.</summary>
+    /// <summary>Disposes in reverse order of creation, because each service uses the ones before it.</summary>
     public void Dispose()
     {
         Overlays?.Dispose();

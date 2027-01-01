@@ -2,8 +2,8 @@ using SkiaSharp;
 
 namespace SMTx.Map;
 
-/// <summary>Everything one frame is drawn from. Never changes once made, so the render thread can read it safely.</summary>
-/// <param name="PixelScale">Physical pixels for each device-independent one.</param>
+/// <summary>Everything that one frame is drawn from. Immutable, so the render thread can read it safely.</summary>
+/// <param name="PixelScale">Physical pixels per device-independent pixel.</param>
 /// <param name="Zooming">The scale is still changing, so sharp text matters less than smooth movement.</param>
 public sealed record MapFrame(
     MapGeometrySet Geometries, LayoutKind Layout, MapTheme Theme, MapCamera Camera, float PixelScale, bool Zooming = false, int Selected = -1, int Hovered = -1)
@@ -14,17 +14,17 @@ public sealed record MapFrame(
 
     public TravelMarks Travel { get; init; } = TravelMarks.None;
 
-    /// <summary>There is something behind the map that shows through, so no background is drawn.</summary>
+    /// <summary>Something behind the map shows through, so no background is drawn.</summary>
     public bool IsSeeThrough { get; init; }
 
-    /// <summary>How far running dots are along their lines, from 0 to 1.</summary>
+    /// <summary>How far the running dots are along their lines, from 0 to 1.</summary>
     public float Phase { get; init; }
 
     public MapGeometry Geometry => Geometries[Layout];
 }
 
 /// <summary>
-/// One kind of mark with its own meshes. <see cref="NeedsItems"/> says when they have to be made again; in between only
+/// One kind of mark with its own meshes. <see cref="NeedsItems"/> says when they have to be recreated; in between, only
 /// their positions follow the zoom.
 /// </summary>
 internal abstract class MapLayer : IDisposable
@@ -32,7 +32,7 @@ internal abstract class MapLayer : IDisposable
     private (float Scale, bool Snap) _builtFor;
     private MapFrame? _madeFrom;
 
-    /// <summary>How often the items were made and the positions rebuilt, for tests.</summary>
+    /// <summary>How often the items were created and the positions rebuilt, for tests.</summary>
     public int ItemsMade { get; private set; }
 
     public int Rebuilt { get; private set; }
@@ -58,17 +58,17 @@ internal abstract class MapLayer : IDisposable
         _madeFrom = frame;
     }
 
-    /// <summary>Draws what lies under every system.</summary>
+    /// <summary>Draws whatever lies beneath all systems.</summary>
     public virtual void DrawGround(SKCanvas canvas, SKPaint atlas, SKPaint plain)
     {
     }
 
-    /// <summary>Draws what is somewhere else in every frame, over the ground. Must not make any objects.</summary>
+    /// <summary>Draws whatever moves from frame to frame, above the ground. Must not allocate any objects.</summary>
     public virtual void DrawMotion(SKCanvas canvas, MapFrame frame)
     {
     }
 
-    /// <summary>Draws marks beside systems without text of their own, which names of any system may cover.</summary>
+    /// <summary>Draws marks next to systems that have no text of their own, and that any system's name may cover.</summary>
     public virtual void DrawUnderNames(SKCanvas canvas, SKPaint atlas)
     {
     }
@@ -97,7 +97,7 @@ internal abstract class MapLayer : IDisposable
         SKRect.Create(box.MidX - (size.Width / 2), box.MidY - (size.Height / 2), size.Width, size.Height);
 }
 
-/// <summary>Stargates. Gates that leave a constellation or region differ in width as well as colour.</summary>
+/// <summary>Stargates. Gates that leave a constellation or region differ in width as well as in colour.</summary>
 internal sealed class GateLayer : MapLayer
 {
     private LineMesh? _mesh;
@@ -108,7 +108,7 @@ internal sealed class GateLayer : MapLayer
         var gates = geometry.Scene.Gates;
         var lines = new List<Line>(gates.Length);
 
-        // The long lines between regions go first, under the others.
+        // The long lines between regions are drawn first, beneath the others.
         foreach (var kind in new[] { GateKind.Jove, GateKind.BetweenRegions, GateKind.BetweenConstellations, GateKind.WithinConstellation })
         {
             foreach (var gate in gates)
@@ -126,7 +126,7 @@ internal sealed class GateLayer : MapLayer
 
                 if (geometry.Scene.IsBeyond(gate.A) && geometry.Scene.IsBeyond(gate.B))
                 {
-                    // Only says that the two are joined. It would otherwise look like a part of the region.
+                    // Only shows that the two are connected. Otherwise the line would look like part of the region.
                     lines.Add(new(points[gate.A], points[gate.B], theme.RegionGate.WithAlpha(70), 0.9f));
                     continue;
                 }
@@ -149,11 +149,11 @@ internal sealed class GateLayer : MapLayer
 
     protected override void Build(MapFrame frame, bool snap) => _mesh!.Build(frame.Camera.Scale, frame.PixelScale, FarStrength(frame), Growth(frame));
 
-    /// <summary>Thin on the whole map, where thousands of lines are close together, and thicker up to where a region fills the screen.</summary>
+    /// <summary>Thin on the whole map, where thousands of lines are close together, growing thicker until a region fills the screen.</summary>
     private static float Growth(MapFrame frame) =>
         1 + (0.6f * Math.Clamp(frame.Camera.Scale / DetailLevels.StartOf(DetailLevel.Region, frame.Geometry.Layout), 0, 1));
 
-    // Labels at the systems take over from the long lines, which would only cross other regions.
+    // Labels next to the systems take over from the long lines, which would only cross other regions.
     private static float FarStrength(MapFrame frame)
     {
         float region = DetailLevels.StartOf(DetailLevel.Region, frame.Geometry.Layout);
@@ -163,7 +163,7 @@ internal sealed class GateLayer : MapLayer
     protected override void DisposeMeshes() => _mesh?.Dispose();
 }
 
-/// <summary>The borders of constellations, and the selected one picked out. Under everything else.</summary>
+/// <summary>Constellation borders, with the selected constellation highlighted. Beneath everything else.</summary>
 internal sealed class ConstellationLayer : MapLayer
 {
     private LineMesh? _borders, _highlight;
@@ -173,7 +173,7 @@ internal sealed class ConstellationLayer : MapLayer
         ? [.. geometry.Borders.Select(piece => new Line(piece.A, piece.B, theme.ConstellationBorder, 1))]
         : [];
 
-    /// <summary>The border of the selected system's constellation, and its gates, which is all the geographic layout has.</summary>
+    /// <summary>The border of the selected system's constellation, and its gates, which are all that the geographic layout has.</summary>
     public static Line[] Highlight(MapGeometry geometry, MapTheme theme, int selected)
     {
         if (selected < 0)
@@ -224,7 +224,7 @@ internal sealed class ConstellationLayer : MapLayer
 
     protected override void Build(MapFrame frame, bool snap)
     {
-        // On the whole map they would be a grey mush, and the most expensive thing on it.
+        // On the whole map the borders would be a grey mush, and the most expensive thing to draw.
         _bordersShown = frame.Camera.Scale >= DetailLevels.StartOf(DetailLevel.WideRegion, frame.Geometry.Layout);
         if (_bordersShown)
         {
@@ -243,7 +243,7 @@ internal sealed class ConstellationLayer : MapLayer
     private static int Chosen(MapFrame frame) => frame.Selected < 0 ? -1 : frame.Geometry.ConstellationOf[frame.Selected];
 }
 
-/// <summary>The cards of systems, for what every lens has: the ground and the name. The value goes on top of it.</summary>
+/// <summary>The parts of system cards that are the same for every lens: the card's background and the name. The value goes on top.</summary>
 internal sealed class CardLayer : MapLayer
 {
     private SpriteMesh? _cards;
@@ -276,7 +276,7 @@ internal sealed class CardLayer : MapLayer
     protected override void DisposeMeshes() => _cards?.Dispose();
 }
 
-/// <summary>Permanent things on the bottom edge of systems.</summary>
+/// <summary>Markers for permanent things, on the bottom edge of systems.</summary>
 internal sealed class IconLayer : MapLayer
 {
     private SpriteMesh? _icons;
@@ -303,7 +303,7 @@ internal sealed class IconLayer : MapLayer
 
     private static void AddIcons(List<Sprite> marks, MapGeometry geometry, MapTheme theme, SpriteAtlas atlas, SKPoint place, MarkerIcon[] icons, Mark body)
     {
-        // At most three. With more, the third place says how many are left.
+        // At most three. If there are more, the third space shows how many are left.
         int shown = Math.Min(icons.Length, MapGeometry.MostIcons), pictures = icons.Length > shown ? shown - 1 : shown;
         for (int i = 0; i < shown; i++)
         {
@@ -322,7 +322,7 @@ internal sealed class IconLayer : MapLayer
     }
 }
 
-/// <summary>Names of systems, constellations and regions, each at the zoom level where it helps.</summary>
+/// <summary>Names of systems, constellations and regions, each at the zoom levels where they are useful.</summary>
 internal sealed class NameLayer : MapLayer
 {
     private SpriteMesh? _mesh;
@@ -342,7 +342,7 @@ internal sealed class NameLayer : MapLayer
                 continue;
             }
 
-            // Two lines in the box: the name, and the region it is in.
+            // The box has two lines: the name, and the system's region.
             string region = geometry.RegionOf(i);
             var (upper, lower) = (geometry.Text.Measure(name, TextStyle.SystemName), geometry.Text.Measure(region, TextStyle.CardDetail));
             sprites.Add(TextSprite(atlas, points[i], Line(mark.Box, mark.Box.Top, upper), name, TextStyle.SystemName, theme.ExitText, mark.From, mark.Until));
@@ -379,7 +379,7 @@ internal sealed class NameLayer : MapLayer
 
         return [.. sprites];
 
-        // Towards the system if the box is beside it, and otherwise in the middle.
+        // Aligned towards the system if the box is beside it, otherwise centred.
         static SKRect Line(SKRect box, float top, SKSize size) =>
             SKRect.Create(box.Left > 0 ? box.Left : box.Right < 0 ? box.Right - size.Width : box.MidX - (size.Width / 2), top, size.Width, size.Height);
     }

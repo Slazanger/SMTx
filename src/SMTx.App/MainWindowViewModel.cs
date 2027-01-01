@@ -13,7 +13,7 @@ using SMTx.Core.Maps;
 
 namespace SMTx.App;
 
-/// <summary>Starts the app: reads the map, then makes the shell. Makes a new shell when the language changes.</summary>
+/// <summary>Starts the app: reads the map, then creates the shell. Creates a new shell when the language changes.</summary>
 public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 {
     private readonly AppSurroundings _around;
@@ -23,9 +23,9 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     private readonly UpdateService _updates;
     private AppServices? _app;
 
-    /// <param name="onUiThread">Runs something on the UI thread, soon.</param>
-    /// <param name="http">The way to the internet. Null for none.</param>
-    /// <param name="overlayHost">Makes the windows above the game. Null where there are none.</param>
+    /// <param name="onUiThread">Queues an action to run soon on the UI thread.</param>
+    /// <param name="http">The handler for internet access. Null for none.</param>
+    /// <param name="overlayHost">Creates the windows above the game. Null where they are not supported.</param>
     public MainWindowViewModel(string version, SettingsService settings, ISystemServices services, Platform platform, Action<Action> onUiThread, INotifier? notifier = null, Func<nint>? window = null, HttpMessageInvoker? http = null, IOverlayHost? overlayHost = null)
     {
         (Version, _settings) = (version, settings);
@@ -40,7 +40,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial ShellViewModel? Shell { get; private set; }
 
-    /// <summary>What to say while there is no map.</summary>
+    /// <summary>The message to show while there is no map.</summary>
     [ObservableProperty]
     public partial string Message { get; private set; }
 
@@ -48,11 +48,11 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 
     public string Title => $"{Strings.AppName} {Version}";
 
-    /// <summary>The app's version without the commit, which the SDK appends as "+&lt;commit&gt;" and is too long to show.</summary>
+    /// <summary>The app's version without the commit, which the SDK appends as "+&lt;commit&gt;" and which is too long to show.</summary>
     public static string ReadVersion() =>
         (typeof(MainWindowViewModel).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "").Split('+')[0];
 
-    /// <summary>Reads the map and places every name, away from the UI thread.</summary>
+    /// <summary>Reads the map and positions every name, off the UI thread.</summary>
     public async Task LoadAsync(Func<MapData> load, CancellationToken cancel)
     {
         try
@@ -68,7 +68,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
             app.Overlays?.Restore();
             _updates.Start();
 
-            // In case something was changed while loading.
+            // In case a setting was changed while loading.
             await app.Maps.ApplyAsync(Names);
         }
         catch (Exception error) when (error is InvalidDataException or System.Text.Json.JsonException)
@@ -78,7 +78,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>The new version waits for the app to end.</summary>
+    /// <summary>Raised when a new version is waiting for the app to quit.</summary>
     public event Action? QuitRequested
     {
         add => _updates.QuitRequested += value;
@@ -93,17 +93,20 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Remembers what every map shows. Call it before the app closes.</summary>
+    /// <summary>Saves what every map shows. Call it before the app closes.</summary>
     public void SaveViews() => _app?.Maps.SaveViews();
 
-    /// <summary>Closes the overlays, which open again with the next start. Call it when the main window closes, because the app runs until its last window is gone.</summary>
+    /// <summary>
+    /// Closes the overlays, which open again the next time the app starts. Call it when the main window closes, because the app runs until its last window is
+    /// gone.
+    /// </summary>
     public void CloseOverlays() => _app?.Overlays?.Dispose();
 
     public void Dispose()
     {
         _app?.Dispose();
         _around.Http?.Dispose();
-        _updates.Dispose(); // last, because it may install the new version as soon as the app is gone
+        _updates.Dispose(); // last, because it may install the new version as soon as the app has quit
     }
 
     private NameLanguage Names => AppLanguage.Choose(_settings.Current.Language, _systemLanguage).Names;
@@ -127,7 +130,7 @@ public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
         await app.Maps.ApplyAsync(Names);
         if (languageChanged && Shell is { } old)
         {
-            // The texts of a view are read once, so make all of them again.
+            // A view reads its texts only once, so recreate all views.
             old.SaveLayout();
             var shell = new ShellViewModel(app, _updates);
             shell.Notice = old.Notice;

@@ -8,10 +8,12 @@ namespace SMTx.Eve.Esi;
 
 public sealed record AffiliationList(FrozenDictionary<CharacterId, Affiliation> Characters);
 
-/// <summary>The corporation and alliance of the player's own characters. ESI tells this about everybody, so nobody has to be signed in. Safe for several threads.</summary>
+/// <summary>
+/// The corporation and alliance of the player's own characters. This information is public in ESI, so nobody has to be signed in. Thread-safe.
+/// </summary>
 public sealed class OwnAffiliations : IDisposable
 {
-    // ESI keeps the answer that long.
+    // ESI caches the answer for this long.
     private static readonly TimeSpan Between = TimeSpan.FromHours(1);
 
     private readonly EsiClient _esi;
@@ -24,7 +26,7 @@ public sealed class OwnAffiliations : IDisposable
         (_esi, _time) = (esi, time);
         Poll = new(LoadAsync, time, TimeSpan.FromHours(24));
 
-        // Somebody can have come in while the last request was on its way.
+        // Characters may have been added while the last request was in progress.
         Poll.Changed += AskForMissing;
     }
 
@@ -36,7 +38,7 @@ public sealed class OwnAffiliations : IDisposable
         AskForMissing();
     }
 
-    /// <summary>Names the player's characters. Those that are new are asked for at once.</summary>
+    /// <summary>Sets the player's characters. New ones are requested at once.</summary>
     public void Know(IEnumerable<CharacterId> characters)
     {
         lock (_lock)
@@ -100,7 +102,7 @@ public sealed class OwnAffiliations : IDisposable
         }
         catch (SourceException error) when (error.Status is HttpStatusCode.NotFound or HttpStatusCode.BadRequest)
         {
-            // ESI refuses all of them if one is wrong, such as a character that was deleted and left its logs behind. Smaller and smaller parts find that one.
+            // ESI rejects the whole batch if one ID is wrong, such as a deleted character whose logs are still there. Smaller and smaller batches find that ID.
             if (ids.Length == 1)
             {
                 Forget(ids);

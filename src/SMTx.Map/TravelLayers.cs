@@ -3,7 +3,7 @@ using SMTx.Core.Maps;
 
 namespace SMTx.Map;
 
-/// <summary>Dots that run along lines, for the direction of travel. Drawn one by one, because they are in another place in every frame and there are few.</summary>
+/// <summary>Dots that run along lines to show the direction of travel. Drawn one by one, because they move in every frame and there are only a few.</summary>
 internal sealed class RunningDots : IDisposable
 {
     private readonly SKPaint _paint = new() { IsAntialias = true };
@@ -11,7 +11,7 @@ internal sealed class RunningDots : IDisposable
 
     public void Set(IReadOnlyList<Line> lines, SKColor colour) => (_from, _to, _paint.Color) = ([.. lines.Select(line => line.A)], [.. lines.Select(line => line.B)], colour);
 
-    /// <param name="phase">How far along each line, from 0 to 1.</param>
+    /// <param name="phase">How far the dots are along each line, from 0 to 1.</param>
     public void Draw(SKCanvas canvas, MapFrame frame, float phase, float radius)
     {
         float place = frame.Camera.Scale * frame.PixelScale;
@@ -25,7 +25,9 @@ internal sealed class RunningDots : IDisposable
     public void Dispose() => _paint.Dispose();
 }
 
-/// <summary>The route: a strong line, dashed where it does not lead through a stargate, and a numbered pin above each stop and each planned jump. At every zoom level.</summary>
+/// <summary>
+/// The route: a strong line, dashed where it does not use a stargate, and a numbered pin above each stop and each planned jump. Shown at every zoom level.
+/// </summary>
 internal sealed class RouteLayer : MapLayer
 {
     private readonly RunningDots _dots = new();
@@ -59,11 +61,11 @@ internal sealed class RouteLayer : MapLayer
         var pins = new List<Sprite>();
         var numbers = travel.Stops.Select((stop, index) => (System: geometry.Scene.IndexOf(stop), Number: index + 1)).Where(stop => stop.System >= 0);
 
-        // A system that the route comes through twice has the number of the next time.
+        // A system that the route passes through twice shows the number of the next visit.
         var taken = numbers.DistinctBy(stop => stop.System).Reverse().ToList();
         taken.ForEach(stop => Pin(stop.System, stop.Number, theme.Route));
 
-        // The jumps of a ship are numbered in the same way, except where the route has a pin already. The start has none.
+        // A ship's jumps are numbered in the same way, except where the route already has a pin. The start has none.
         var there = taken.Select(stop => stop.System).ToHashSet();
         foreach (var (system, number) in travel.Jumps.Select((stop, index) => (System: geometry.Scene.IndexOf(stop), Number: index)).Skip(1).Where(stop => stop.System >= 0 && !there.Contains(stop.System)).DistinctBy(stop => stop.System))
         {
@@ -176,7 +178,7 @@ internal sealed class BridgeLayer : MapLayer
     {
         if (frame.Travel.MovesBridges)
         {
-            // There and back, because a bridge leads both ways.
+            // Back and forth, because a bridge leads both ways.
             _dots.Draw(canvas, frame, 1 - Math.Abs(1 - (frame.Phase * 2)), 2.5f);
         }
     }
@@ -211,8 +213,9 @@ internal sealed class BridgeLayer : MapLayer
     }
 }
 
-/// <summary>Corners around every system that a jump drive reaches, and a whole frame around where it starts. Never a circle: in most layouts that would be wrong.
-/// The planned jumps are dotted lines between whole frames. What could take the place of one has corners in the colour of the route.</summary>
+/// <summary>Corners around every system within jump range, and a full frame around the system the range starts from. Never a circle, which would be wrong in
+/// most layouts.
+/// The planned jumps are dotted lines between full frames. Possible replacements for a jump's system have corners in the route's colour.</summary>
 internal sealed class ReachLayer : MapLayer
 {
     private const float Space = 4;
@@ -237,7 +240,7 @@ internal sealed class ReachLayer : MapLayer
     public static Sprite[] Items(MapGeometry geometry, MapTheme theme, SpriteAtlas atlas, TravelMarks travel)
     {
         var frames = new List<Sprite>();
-        // A system has one pair of corners. Which system to choose matters more than what is in reach.
+        // A system has only one set of corners. Showing the alternatives matters more than showing what is in range.
         var others = travel.Others.ToHashSet();
         foreach (var other in travel.Others)
         {
@@ -307,7 +310,7 @@ internal sealed class ReachLayer : MapLayer
 
 internal static class Dashes
 {
-    /// <param name="step">A dash is as long as <paramref name="dash"/>, and starts after this many times its length.</param>
+    /// <param name="step">A dash is as long as <paramref name="dash"/>, and a new one starts every time this many dash lengths have passed.</param>
     public static void Add(List<Line> lines, SKPoint a, SKPoint b, SKColor colour, float dash, float width, int step = 2, bool far = false)
     {
         int count = Math.Max((int)(SKPoint.Distance(a, b) / dash) | 1, 1);

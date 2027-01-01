@@ -1,21 +1,21 @@
 namespace SMTx.Core.Alerts;
 
-/// <summary>What an alert is about.</summary>
+/// <summary>What triggers an alert.</summary>
 public enum AlertTrigger
 {
-    /// <summary>Somebody reported hostiles. Never for questions and "clear".</summary>
+    /// <summary>Hostiles were reported. Never for questions or "clear".</summary>
     Report,
 
-    /// <summary>A mobile observatory ended a character's cloak.</summary>
+    /// <summary>A mobile observatory decloaked a character.</summary>
     DecloakedByObservatory,
 
-    /// <summary>A stargate was too near for a cloak.</summary>
+    /// <summary>A character was decloaked by being too close to a stargate.</summary>
     DecloakedByGate,
 
-    /// <summary>Anything else ended a character's cloak.</summary>
+    /// <summary>A character was decloaked by anything else.</summary>
     Decloaked,
 
-    /// <summary>A character takes damage. Once for each fight.</summary>
+    /// <summary>A character is taking damage. Once per fight.</summary>
     UnderAttack,
 
     /// <summary>A ship was destroyed.</summary>
@@ -29,10 +29,10 @@ public enum AlertArea
     /// <summary>Within a number of gate jumps of a character.</summary>
     Jumps,
 
-    /// <summary>In the danger zone of a character, which has its own size for each.</summary>
+    /// <summary>In a character's danger zone, whose size is set for each character.</summary>
     DangerZone,
 
-    /// <summary>In a system that the player marked, and wants to hear about.</summary>
+    /// <summary>In a bookmarked system that the player wants alerts about.</summary>
     Bookmarks,
 }
 
@@ -48,14 +48,14 @@ public enum AlertActions
 
 /// <summary>When to alert the player, and how.</summary>
 /// <param name="Id">Stays the same when the rule is changed.</param>
-/// <param name="Texts">Only messages with one of these texts in them or in the name of the sender. Empty for all.</param>
+/// <param name="Texts">Only messages that contain one of these texts, or whose sender's name does. Empty for all.</param>
 /// <param name="Characters">Only for these characters, by name. Empty for all.</param>
 /// <param name="Jumps">For <see cref="AlertArea.Jumps"/>.</param>
-/// <param name="AlsoUnknown">Alert as well when it is not known how far away it is, because no system was recognised or nobody is online.</param>
+/// <param name="AlsoUnknown">Also alert when the distance is unknown, because no system was recognised or nobody is online.</param>
 /// <param name="Sound">The name of one of the app's sounds.</param>
 /// <param name="QuietSeconds">
-/// Do not repeat the alert for the same system or character until this has passed. For attacks it counts from the last hit, which makes it the
-/// time after which a new fight begins.
+/// Do not repeat the alert for the same system or character until this much time has passed. For attacks it is counted from the last hit,
+/// so it is also the time after which a new fight begins.
 /// </param>
 public sealed record AlertRule(
     string Id,
@@ -70,7 +70,7 @@ public sealed record AlertRule(
     string Sound = "woop",
     int QuietSeconds = 5)
 {
-    /// <summary>What a new installation has. Close to SMT's defaults, but SMT also flashes its window when a report names no known system.</summary>
+    /// <summary>The rules of a new installation. Close to SMT's defaults, but SMT also flashes its window when a report names no known system.</summary>
     public static IReadOnlyList<AlertRule> Defaults { get; } =
     [
         new("report", AlertTrigger.Report),
@@ -81,7 +81,7 @@ public sealed record AlertRule(
         .. ForBookmarks,
     ];
 
-    /// <summary>Those that came with bookmarks. They say nothing until the player asks for alerts at one.</summary>
+    /// <summary>The rules that were added along with bookmarks. They do nothing until the player turns on alerts for a bookmark.</summary>
     public static IReadOnlyList<AlertRule> ForBookmarks =>
     [
         new("bookmark-report", AlertTrigger.Report, Actions: AlertActions.Sound | AlertActions.Notification, Area: AlertArea.Bookmarks, AlsoUnknown: false),

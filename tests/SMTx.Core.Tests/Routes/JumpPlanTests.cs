@@ -15,14 +15,14 @@ public sealed class JumpPlanTests
     private static readonly JumpPlan Plan = new(Start, End);
 
     [Fact]
-    public void A_light_year_is_as_long_as_in_the_game() => Assert.Equal(9.46e15, SpacePosition.MetresPerLightYear); // as in SMT, not the real 9.4607e15
+    public void A_light_year_is_as_long_as_in_the_game() => Assert.Equal(9.46e15, SpacePosition.MetresPerLightYear); // as in SMT, not the real value of 9.4607e15
 
     [Fact]
     public void Another_stop_keeps_the_jumps_before_it_and_the_rest_is_the_best_way_from_there()
     {
         var route = Find(Plan);
         Assert.True(route.Jumps > 4);
-        int[] steps = [.. Enumerable.Range(1, route.Jumps - 1).Where(step => Others(route, step).Length > 0)]; // some jumps are as long as the ship can
+        int[] steps = [.. Enumerable.Range(1, route.Jumps - 1).Where(step => Others(route, step).Length > 0)]; // some jumps are at the ship's maximum range
         Assert.True(steps.Length > 2);
         foreach (int step in steps)
         {
@@ -53,7 +53,7 @@ public sealed class JumpPlanTests
         Assert.Equal([first, second, last], Picked(plan, route).Select(step => route.Steps[step].System));
         Assert.Equal(first, Way(route)[1]);
 
-        // One that was chosen gives way to another in the same place.
+        // A chosen midpoint is replaced by another one in the same place.
         SystemId instead = Others(route, 1)[0];
         plan = plan.Use(route, 1, instead);
         route = Find(plan);
@@ -83,7 +83,7 @@ public sealed class JumpPlanTests
         route = Find(plan);
         Assert.Contains(Id("Tama"), Way(route));
 
-        // Right beside the end, so it comes after the other one. Right beside the start, so it comes first.
+        // The first is right beside the end, so it comes after the others. The second is right beside the start, so it comes first.
         SystemId nearEnd = Planner.Within(End, 3)[0].System, nearStart = Planner.Within(Start, 3)[0].System;
         plan = plan.Through(route, nearEnd, Planner);
         plan = plan.Through(Find(plan), nearStart, Planner);
@@ -91,7 +91,7 @@ public sealed class JumpPlanTests
         Assert.Equal([nearStart, Id("Tama"), nearEnd], plan.Picks.Select(pick => pick.System));
         Assert.Same(plan, plan.Through(route, nearEnd, Planner));
 
-        // One that is on the way already is only kept.
+        // A system that is already on the route is simply kept.
         route = Find(Plan);
         Assert.Equal(Way(route), Way(Find(Plan.Through(route, Way(route)[2], Planner))));
     }
@@ -107,7 +107,7 @@ public sealed class JumpPlanTests
         Assert.Equal([tama, amamake], Picked(plan, route).Select(step => route.Steps[step].System));
         Assert.Equal(End, route.Steps[^1].System);
 
-        // A stop before the first and one between the two.
+        // One midpoint before the first waypoint, and one between the two.
         plan = plan.Use(route, 1, Others(route, 1)[0]);
         route = Find(plan);
         int first = Way(route).IndexOf(tama);

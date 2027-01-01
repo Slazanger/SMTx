@@ -4,13 +4,13 @@ using SMTx.App;
 
 namespace SMTx.Desktop;
 
-/// <summary>Windows above the game on macOS. There are no keys: an app that is not in front has to be allowed to watch the keyboard by the player.</summary>
+/// <summary>Windows above the game on macOS. There are no hotkeys: the player would have to allow an app that is not in front to monitor the keyboard.</summary>
 [SupportedOSPlatform("macos")]
 internal sealed partial class MacOverlays : IOverlayPlatform
 {
     private const string Library = "/usr/lib/libobjc.A.dylib";
 
-    // Above usual windows, on every desktop, and beside apps that fill the screen.
+    // Above normal windows, on every desktop, and alongside full-screen apps.
     private const long StatusWindowLevel = 25, OnAllDesktops = 1 << 0, Stationary = 1 << 4, BesideFullScreen = 1 << 8;
 
     public OverlaySupport Support { get; } = new(ClickThrough: true, Hotkey: false, StaysOnTop: true);

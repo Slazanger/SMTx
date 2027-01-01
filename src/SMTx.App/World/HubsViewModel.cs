@@ -11,7 +11,7 @@ using SMTx.Map;
 
 namespace SMTx.App.World;
 
-/// <summary>The upgrades of sovereignty hubs that the player collected, and the list of one system to change by hand.</summary>
+/// <summary>The Sovereignty Hub upgrades that the player collected, and the list for one system to edit by hand.</summary>
 public sealed partial class HubsViewModel : PanelViewModel
 {
     public const string PanelId = "hubs";
@@ -51,7 +51,7 @@ public sealed partial class HubsViewModel : PanelViewModel
     [ObservableProperty]
     public partial string? News { get; private set; }
 
-    /// <summary>The upgrades of the selected system, one on each line, to change by hand.</summary>
+    /// <summary>The selected system's upgrades, one per line, to edit by hand.</summary>
     [ObservableProperty]
     public partial string Text { get; set; } = "";
 
@@ -64,7 +64,7 @@ public sealed partial class HubsViewModel : PanelViewModel
     [RelayCommand]
     private Task Paste() => _scans.PasteAsync();
 
-    /// <summary>Takes over what the player wrote.</summary>
+    /// <summary>Saves what the player typed.</summary>
     [RelayCommand]
     private void Save()
     {
@@ -91,7 +91,7 @@ public sealed partial class HubsViewModel : PanelViewModel
     [RelayCommand]
     private void ClearAll() => _world.Hubs.Put([.. _world.Hubs.Systems.Keys.Select(system => new KeyValuePair<SystemId, System.Collections.Immutable.ImmutableArray<HubUpgrade>>(system, []))]);
 
-    /// <summary>Those that are on the map.</summary>
+    /// <summary>The systems with upgrades that are on the map.</summary>
     private IEnumerable<KeyValuePair<SystemId, System.Collections.Immutable.ImmutableArray<HubUpgrade>>> Known => _world.Hubs.Systems.Where(system => _maps.Data.Find(system.Key) is not null);
 
     private void OnHubsChanged()

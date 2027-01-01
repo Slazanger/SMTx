@@ -44,7 +44,7 @@ public sealed class JumpBridgeTests
         bridges = bridges.With(new(Delve, Next, null)).With(new(Next, Delve, Second)).With(new(Delve, Next, First)).With(new(Delve, Next, null));
         Assert.Equal(new JumpBridge(Delve, Next, First, Second), Assert.Single(bridges));
 
-        // One that is switched off stays so, until it leads somewhere else.
+        // A bridge that is turned off stays off until it leads somewhere else.
         bridges = [bridges[0] with { IsOff = true }];
         Assert.Equal(bridges, bridges.With(new(Next, Delve, Second)));
         Assert.Empty(bridges.Links());
@@ -65,10 +65,10 @@ public sealed class JumpBridgeTests
         Assert.Equal([new TravelLink(Delve, Next, LinkKind.Ansiblex, First)], bridges.Links(rights));
         Assert.Equal([false, true], bridges.Select(rights.Refuses));
 
-        // Who is in no alliance may use none, even before it is known who holds what.
+        // A character without an alliance cannot use any bridge, even before it is known who holds which system.
         Assert.Empty(bridges.Links(new BridgeRights(new Affiliation(new(98000001), null), null)));
 
-        // What is not known is used.
+        // Bridges with unknown access are used.
         foreach (var unknown in new[] { BridgeRights.Unknown, rights with { Pilot = null }, rights with { Holders = null } })
         {
             Assert.Equal((BridgeAccess.Unknown, 4), (unknown.From(Delve), bridges.Links(unknown).Count()));

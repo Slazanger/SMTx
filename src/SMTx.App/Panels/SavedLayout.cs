@@ -7,7 +7,7 @@ public enum AreaKind
     /// <summary>Areas side by side.</summary>
     Row,
 
-    /// <summary>Areas above each other.</summary>
+    /// <summary>Areas stacked vertically.</summary>
     Column,
 
     /// <summary>One or more panels, one in front of the others.</summary>
@@ -15,8 +15,8 @@ public enum AreaKind
 }
 
 /// <summary>Part of a window. A row or column has <see cref="Areas"/>; tabs have <see cref="Panels"/>.</summary>
-/// <param name="Share">How much of the row or column it takes, from 0 to 1.</param>
-/// <param name="IsMain">Where maps go.</param>
+/// <param name="Share">The fraction of the row or column that it takes up, from 0 to 1.</param>
+/// <param name="IsMain">Whether this is the area for maps.</param>
 /// <param name="Front">The ID of the panel in front.</param>
 public sealed record SavedArea(
     AreaKind Kind,
@@ -26,7 +26,7 @@ public sealed record SavedArea(
     string? Front = null,
     bool IsMain = false);
 
-/// <summary>A window of its own, in screen coordinates.</summary>
+/// <summary>A separate window, in screen coordinates.</summary>
 public sealed record SavedPanelWindow(double X, double Y, double Width, double Height, SavedArea Area);
 
 public enum WindowEdge
@@ -40,7 +40,7 @@ public enum WindowEdge
 /// <summary>A panel folded away at the edge of the main window.</summary>
 public sealed record SavedFold(string Panel, WindowEdge Edge);
 
-/// <summary>Where every panel is, in the app's own terms: nothing in it depends on the docking library.</summary>
+/// <summary>The position of every panel, in the app's own terms: nothing in it depends on the docking library.</summary>
 public sealed record SavedLayout(SavedArea Main, IReadOnlyList<SavedPanelWindow>? Windows = null, IReadOnlyList<SavedFold>? Folded = null)
 {
     /// <summary>The layout of a new installation.</summary>
@@ -54,11 +54,11 @@ public sealed record SavedLayout(SavedArea Main, IReadOnlyList<SavedPanelWindow>
         ]),
     ]));
 
-    /// <summary>The IDs of all open panels, also those in other windows and those folded away.</summary>
+    /// <summary>The IDs of all open panels, including those in other windows and those folded away.</summary>
     [JsonIgnore]
     public IEnumerable<string> Panels => [.. PanelsOf(Main), .. (Windows ?? []).SelectMany(window => PanelsOf(window.Area)), .. (Folded ?? []).Select(fold => fold.Panel)];
 
-    /// <summary>Which panels are open and how they lie to each other. Not their sizes, and not which one is in front: those change all the time while using them.</summary>
+    /// <summary>Which panels are open and how they are arranged. Sizes and the panel in front are left out, because they change all the time during use.</summary>
     [JsonIgnore]
     public string Arrangement
     {
@@ -70,9 +70,9 @@ public sealed record SavedLayout(SavedArea Main, IReadOnlyList<SavedPanelWindow>
         }
     }
 
-    /// <summary>With one more panel, where panels of its kind go.</summary>
-    /// <param name="isMain">It goes beside the maps.</param>
-    /// <param name="inFront">Before the others in the same place.</param>
+    /// <summary>Returns the layout with one more panel, placed where panels of its kind go.</summary>
+    /// <param name="isMain">Whether it goes beside the maps.</param>
+    /// <param name="inFront">Whether it goes in front of the other panels in the same area.</param>
     public SavedLayout With(string panel, bool isMain, bool inFront = false)
     {
         if (Panels.Contains(panel))
@@ -111,22 +111,22 @@ public sealed record SavedLayout(SavedArea Main, IReadOnlyList<SavedPanelWindow>
         }
     }
 
-    /// <summary>Without a panel. The others take its room.</summary>
+    /// <summary>Returns the layout without a panel. The others take up its space.</summary>
     public SavedLayout Without(string panel) => this with
     {
-        // The place for maps stays, also when it is empty.
+        // The area for maps stays, even when it is empty.
         Main = DropEmpty(Remove(Main, panel) ?? new SavedArea(AreaKind.Tabs, Panels: [], IsMain: true)),
         Windows = Windows is null ? null : [.. Windows.Select(window => (window, Area: Remove(window.Area, panel))).Where(left => left.Area is not null).Select(left => left.window with { Area = left.Area! })],
         Folded = Folded is null ? null : [.. Folded.Where(fold => fold.Panel != panel)],
     };
 
-    /// <summary>The groups of tabs in the main window, in the order that <see cref="MoveTo"/> counts them.</summary>
+    /// <summary>The tab groups in the main window, in the order used by <see cref="MoveTo"/>.</summary>
     [JsonIgnore]
     public IReadOnlyList<SavedArea> Groups => [.. GroupsOf(Main)];
 
-    /// <summary>With an open panel as a tab of a group in the main window.</summary>
-    /// <param name="group">Its index in <see cref="Groups"/>.</param>
-    /// <param name="at">Before which of the tabs that are there now. Null for the end, if it is from another group.</param>
+    /// <summary>Returns the layout with an open panel moved into a tab group in the main window.</summary>
+    /// <param name="group">The group's index in <see cref="Groups"/>.</param>
+    /// <param name="at">The index of the current tab to insert it before. Null for the end, if the panel comes from another group.</param>
     public SavedLayout MoveTo(string panel, int group, int? at = null)
     {
         int index = -1;
@@ -143,10 +143,10 @@ public sealed record SavedLayout(SavedArea Main, IReadOnlyList<SavedPanelWindow>
         })!);
     }
 
-    /// <summary>With an open panel in a new group beside a part of the main window, which makes room for it.</summary>
-    /// <param name="path">Which of the areas to go into, from the outermost one. Empty for the whole window.</param>
-    /// <param name="isMain">It is for the place where maps go.</param>
-    /// <param name="share">How much of that part it takes.</param>
+    /// <summary>Returns the layout with an open panel moved into a new group beside a part of the main window, which makes room for it.</summary>
+    /// <param name="path">The index of the area to enter at each level, starting from the outermost. Empty for the whole window.</param>
+    /// <param name="isMain">Whether the new group is the area for maps.</param>
+    /// <param name="share">The fraction of that part that the new group takes up.</param>
     public SavedLayout MoveBeside(string panel, IReadOnlyList<int> path, WindowEdge edge, bool isMain, double share = 0.5)
     {
         return Moving(panel, At(Main, 0));
@@ -164,8 +164,10 @@ public sealed record SavedLayout(SavedArea Main, IReadOnlyList<SavedPanelWindow>
         }
     }
 
-    /// <summary>With a panel in a new group, beside the one it was a tab of. Both are of the same size. A panel without others in its group stays.</summary>
-    /// <param name="isMain">It is for the place where maps go.</param>
+    /// <summary>
+    /// Returns the layout with a panel split off into a new group beside its old one. Both groups get the same size. A panel that is alone in its group stays.
+    /// </summary>
+    /// <param name="isMain">Whether the new group is the area for maps.</param>
     public SavedLayout SplitOff(string panel, WindowEdge edge, bool isMain) => Moving(panel, Change(Main, area =>
     {
         if (!Has(area, panel) || area.Panels!.Count < 2)
@@ -178,7 +180,7 @@ public sealed record SavedLayout(SavedArea Main, IReadOnlyList<SavedPanelWindow>
         return new SavedArea(edge is WindowEdge.Left or WindowEdge.Right ? AreaKind.Row : AreaKind.Column, area.Share, edge is WindowEdge.Left or WindowEdge.Top ? [split, old] : [old, split]);
     })!);
 
-    /// <summary>With a tab further to the front or back of its group.</summary>
+    /// <summary>Returns the layout with a tab moved towards the front or back of its group.</summary>
     public SavedLayout Shift(string panel, int by) => this with
     {
         Main = Change(Main, area =>
@@ -196,12 +198,12 @@ public sealed record SavedLayout(SavedArea Main, IReadOnlyList<SavedPanelWindow>
         })!,
     };
 
-    /// <summary>With a panel before the others of its group.</summary>
+    /// <summary>Returns the layout with a panel brought to the front of its group.</summary>
     public SavedLayout InFront(string panel) => this with { Main = Change(Main, area => Has(area, panel) ? area with { Front = panel } : area)! };
 
-    /// <summary>With other sizes in one row or column.</summary>
-    /// <param name="path">Which of the areas to go into, from the outermost one.</param>
-    /// <param name="sizes">Of each area in it, in any unit.</param>
+    /// <summary>Returns the layout with new sizes in one row or column.</summary>
+    /// <param name="path">The index of the area to enter at each level, starting from the outermost.</param>
+    /// <param name="sizes">The size of each area in it, in any unit.</param>
     public SavedLayout Resize(IReadOnlyList<int> path, IReadOnlyList<double> sizes)
     {
         return this with { Main = At(Main, 0) };
@@ -214,17 +216,17 @@ public sealed record SavedLayout(SavedArea Main, IReadOnlyList<SavedPanelWindow>
                 return area with { Areas = [.. inside.Select((child, i) => i == path[depth] ? At(child, depth + 1) : child)] };
             }
 
-            // Nothing gets so small that it cannot be found again.
+            // Nothing may get so small that it cannot be found again.
             double sum = sizes.Sum();
             double[] shares = sum > 0 ? [.. sizes.Select(size => Math.Max(size / sum, 0.05))] : [];
             return shares.Length != inside.Count ? area : area with { Areas = [.. inside.Select((child, i) => child with { Share = Math.Round(shares[i] / shares.Sum(), 4) })] };
         }
     }
 
-    /// <summary>What a panel is called while it is in its old place and in the new one.</summary>
+    /// <summary>A placeholder ID for a panel's new place while the panel is also still in its old one.</summary>
     private const string Moved = "\0";
 
-    /// <param name="main">The main window with <see cref="Moved"/> where the panel goes.</param>
+    /// <param name="main">The main window, with <see cref="Moved"/> where the panel goes.</param>
     private SavedLayout Moving(string panel, SavedArea main)
     {
         var placed = this with { Main = main };
@@ -245,7 +247,7 @@ public sealed record SavedLayout(SavedArea Main, IReadOnlyList<SavedPanelWindow>
 
     private static IEnumerable<SavedArea> GroupsOf(SavedArea area) => area.Kind == AreaKind.Tabs ? [area] : (area.Areas ?? []).SelectMany(GroupsOf);
 
-    /// <summary>Only one place for maps stays when it is empty, and only if there is no other.</summary>
+    /// <summary>Drops empty groups. An empty area for maps is only kept if there is no other.</summary>
     private static SavedArea DropEmpty(SavedArea main) =>
         GroupsOf(main).Any(area => area.IsMain && area.Panels is { Count: > 0 }) ? Change(main, area => area.Panels is { Count: > 0 } ? area : null) ?? main : main;
 
@@ -257,7 +259,7 @@ public sealed record SavedLayout(SavedArea Main, IReadOnlyList<SavedPanelWindow>
         return left.Length == 0 && !tabs.IsMain ? null : tabs with { Panels = left, Front = tabs.Front == panel ? left.FirstOrDefault() : tabs.Front };
     });
 
-    /// <summary>Changes each group of tabs, or leaves it out. Rows in rows and columns in columns become one.</summary>
+    /// <summary>Changes or removes each tab group. Rows within rows and columns within columns are merged.</summary>
     private static SavedArea? Change(SavedArea area, Func<SavedArea, SavedArea?> change)
     {
         if (area.Kind == AreaKind.Tabs)

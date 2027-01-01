@@ -14,29 +14,29 @@ using SMTx.Map;
 
 namespace SMTx.App.Details;
 
-/// <param name="Services">What it offers, the most telling first.</param>
+/// <param name="Services">The station's services, the most significant first.</param>
 public sealed record StationItem(string Name, string Services);
 
 /// <summary>A system one gate away.</summary>
-/// <param name="Region">Only when it is in another region.</param>
-/// <param name="Select">Makes it the selected system and leaves the map where it is.</param>
-/// <param name="Show">Brings the map there too.</param>
+/// <param name="Region">Only set if it is in another region.</param>
+/// <param name="Select">Selects the system without moving the map.</param>
+/// <param name="Show">Also moves the map there.</param>
 public sealed record Neighbour(string Name, string Security, SKColor Colour, SKColor TextColour, string? Region, IRelayCommand Select, IRelayCommand Show)
 {
     public string Summary => $"{Security} {Name}{(Region is null ? "" : $" · {Region}")}";
 }
 
-/// <summary>What the system is: where it lies, who holds it, its stations and its neighbours.</summary>
+/// <summary>Facts about the system: its location, its owner, its stations and its neighbours.</summary>
 public sealed class SystemFacts(MapWorkspace maps, WorldData world, Situation situation, Navigation navigation, SettingsService settings) : DetailsPart(maps, navigation)
 {
     private (SystemId System, MapOptions Options, IReadOnlyList<Neighbour> List)? _neighbours;
 
-    /// <summary>Who holds the system. Null while nobody is known to.</summary>
+    /// <summary>The system's owner. Null while none is known.</summary>
     public string? Owner => WorldText.Owner(Claim, Maps, world) is { } owner ? $"{Strings.GroundOwner}: {owner}" : null;
 
     public NameMark? OwnerMark => NameMark.Of(situation, Claim?.Alliance, world.NameOf(Claim?.Alliance));
 
-    /// <summary>What the overview says about the system. It has the same rows for every system.</summary>
+    /// <summary>The system's facts for the overview. Every system has the same rows.</summary>
     public IReadOnlyList<Fact> Summary => System is { } system ? Keep(SummaryOf(system)) : [];
 
     /// <summary>The NPC stations, from the star outwards.</summary>
@@ -44,7 +44,7 @@ public sealed class SystemFacts(MapWorkspace maps, WorldData world, Situation si
         ? Keep(Maps.Data.StationsIn(system.Id).Select(station => new StationItem(station.NameIn(Maps.Language, system.Name), string.Join(" · ", station.Operation.Services.Select(Text)))))
         : [];
 
-    /// <summary>All properties of the system.</summary>
+    /// <summary>All of the system's properties.</summary>
     public IReadOnlyList<Fact> All => System is { } system ? Keep(FactsOf(system)) : [];
 
     public IReadOnlyList<Neighbour> Neighbours
@@ -95,7 +95,7 @@ public sealed class SystemFacts(MapWorkspace maps, WorldData world, Situation si
         yield return new(Strings.Radius, Strings.Format(Strings.RadiusValue, system.RadiusAu));
     }
 
-    /// <summary>Who holds the system, or why nobody is named.</summary>
+    /// <summary>The system's owner, or why none is named.</summary>
     private string OwnerText() => world.Sovereignty is null ? WorldText.WhyUnknown(world)
         : WorldText.Owner(Claim, Maps, world) is { } owner ? owner + (Claim!.IsCapital ? $"\n{Strings.OwnerCapital}" : "")
         : Strings.OwnerNotKnown;

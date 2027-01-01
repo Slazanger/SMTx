@@ -10,7 +10,7 @@ using SMTx.Core.Characters;
 
 namespace SMTx.App.Characters;
 
-/// <summary>Who is in the fleet, where and in what, and how they look on the map.</summary>
+/// <summary>Who is in the fleet, where they are and what they are flying, and how they are shown on the map.</summary>
 public sealed partial class FleetViewModel : PanelViewModel
 {
     public const string PanelId = "fleet";
@@ -39,11 +39,11 @@ public sealed partial class FleetViewModel : PanelViewModel
 
     public override string? TabName => Counted(Strings.PanelFleet, Items.Count);
 
-    /// <summary>How many there are, or why there is no list.</summary>
+    /// <summary>The number of members, or why there is no list.</summary>
     [ObservableProperty]
     public partial string News { get; private set; } = "";
 
-    /// <summary>The player can do something about it where characters sign in.</summary>
+    /// <summary>Whether the player can fix this on the sign-in page.</summary>
     [ObservableProperty]
     public partial bool NeedsSignIn { get; private set; }
 

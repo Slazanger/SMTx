@@ -7,44 +7,44 @@ using SMTx.Core.Kills;
 
 namespace SMTx.App.Events;
 
-/// <summary>How a list shows its events. Saved, so never rename one.</summary>
+/// <summary>How a list shows its events. Saved in the settings, so never rename one.</summary>
 public enum EventMode
 {
-    /// <summary>One line for each, in columns.</summary>
+    /// <summary>One line per event, in columns.</summary>
     Compact,
 
-    /// <summary>Everything that is known about each.</summary>
+    /// <summary>Everything that is known about each event.</summary>
     Feed,
 
-    /// <summary>Under the system they are about.</summary>
+    /// <summary>Grouped under the system they are about.</summary>
     Grouped,
 }
 
-/// <summary>What sort of thing happened. Saved, so never rename one.</summary>
+/// <summary>The kind of event. Saved in the settings, so never rename one.</summary>
 public enum EventKind
 {
     ShipLost,
     PodLost,
 
-    /// <summary>A report that somebody is there.</summary>
+    /// <summary>A report of hostiles.</summary>
     Hostile,
 
-    /// <summary>Something was said, but not about a known system or a number of hostiles.</summary>
+    /// <summary>A message that does not mention a known system or a number of hostiles.</summary>
     Activity,
 
-    /// <summary>A report that nobody is there.</summary>
+    /// <summary>A report that a system is clear.</summary>
     Clear,
     Question,
 
-    /// <summary>Kills at a gate that look like somebody waits there. Only a guess, as is the next.</summary>
+    /// <summary>Kills at a gate that suggest somebody is waiting there. Only a guess, like the next one.</summary>
     Camp,
 
-    /// <summary>The same pilots killed in several systems.</summary>
+    /// <summary>Kills by the same pilots in several systems.</summary>
     Gang,
 }
 
 /// <summary>
-/// Gives a control the look of a kind of event: a class for the colour, which the theme knows, and the picture if it is an icon.
+/// Styles a control for a kind of event: a class for the colour, which the theme defines, and the picture if it is an icon.
 /// </summary>
 public static class EventLook
 {
@@ -67,7 +67,7 @@ public static class EventLook
         }
     });
 
-    /// <summary>Those that the intel panel has.</summary>
+    /// <summary>The kinds shown in the intel panel.</summary>
     public static IReadOnlyList<EventKind> InIntel { get; } = [EventKind.ShipLost, EventKind.PodLost, EventKind.Hostile, EventKind.Activity, EventKind.Clear, EventKind.Question];
 
     public static EventKind? GetKind(Control control) => control.GetValue(KindProperty);
@@ -94,7 +94,8 @@ public static class EventLook
         _ => Strings.IntelQuestion,
     };
 
-    /// <summary>Null for losses: they have pictures from the game's overview, which are in the theme. In a list, <see cref="OverviewIcons"/> shows what was lost instead.</summary>
+    /// <summary>Null for losses: they use pictures from the game's overview, which are in the theme. In a list, <see cref="OverviewIcons"/> shows what was lost
+    /// instead.</summary>
     private static string? IconOf(EventKind kind) => kind switch
     {
         EventKind.ShipLost or EventKind.PodLost => null,

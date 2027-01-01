@@ -6,7 +6,7 @@ using SMTx.Core.Sovereignty;
 
 namespace SMTx.App.Tests.Scans;
 
-/// <summary>What the player pasted must survive other programs and odd files.</summary>
+/// <summary>Pasted data must survive other programs and malformed files.</summary>
 public sealed class SavedFileTests : IDisposable
 {
     private readonly string _folder = Directory.CreateTempSubdirectory("smtx-saved").FullName;

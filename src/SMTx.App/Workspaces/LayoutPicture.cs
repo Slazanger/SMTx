@@ -15,7 +15,10 @@ using SMTx.App.Resources;
 
 namespace SMTx.App.Workspaces;
 
-/// <summary>A small picture of the main window: each group of tabs as a box with its panels, which can be chosen or dragged elsewhere, and lines between them, which can be dragged too.</summary>
+/// <summary>
+/// A small picture of the main window. Each group of tabs is a box with its panels, which can be selected or dragged elsewhere.
+/// The lines between groups can be dragged too.
+/// </summary>
 public sealed class LayoutPicture : UserControl
 {
     private const double Line = 6, FarEnough = 5;
@@ -31,7 +34,7 @@ public sealed class LayoutPicture : UserControl
 
     public LayoutPicture()
     {
-        // Before the buttons, which keep a press for themselves.
+        // Handle the press before the buttons do, because they do not pass it on.
         AddHandler(PointerPressedEvent, OnPressed, RoutingStrategies.Tunnel);
         AddHandler(PointerMovedEvent, OnMoved, RoutingStrategies.Tunnel);
         AddHandler(PointerReleasedEvent, OnReleased, RoutingStrategies.Tunnel);
@@ -93,7 +96,7 @@ public sealed class LayoutPicture : UserControl
                 return;
             }
 
-            // The button lets go, so this is not a click any more.
+            // Capturing the pointer takes it from the button, so this no longer counts as a click.
             _isDragging = true;
             e.Pointer.Capture(this);
             Cursor = new Cursor(StandardCursorType.DragMove);
@@ -127,7 +130,7 @@ public sealed class LayoutPicture : UserControl
         Cursor = null;
     }
 
-    /// <summary>Marks where the panel would go, and shows its name beside the pointer.</summary>
+    /// <summary>Marks where the panel would go, and shows its name next to the pointer.</summary>
     private void ShowDrop(Point point, string id)
     {
         _above.Children.Clear();
@@ -143,7 +146,7 @@ public sealed class LayoutPicture : UserControl
         name[!Border.BorderBrushProperty] = new DynamicResourceExtension("AccentPrimary");
         Put(name, default);
 
-        // Beside the pointer, but never cut off.
+        // Next to the pointer, but never cut off.
         name.Measure(Size.Infinity);
         Canvas.SetLeft(name, Math.Clamp(point.X + 12, 0, Math.Max(_main.Bounds.Width - name.DesiredSize.Width, 0)));
         Canvas.SetTop(name, Math.Clamp(point.Y + 12, 0, Math.Max(_main.Bounds.Height - name.DesiredSize.Height, 0)));
@@ -179,7 +182,7 @@ public sealed class LayoutPicture : UserControl
             Make();
             if (hadKeyboard)
             {
-                // The button that was pressed is gone.
+                // The button that was pressed no longer exists.
                 Chips().FirstOrDefault(chip => (string?)chip.Tag == _places.Chosen)?.Focus();
             }
         }
@@ -290,7 +293,7 @@ public sealed class LayoutPicture : UserControl
         ToolTip.SetTip(moveHere, Strings.PlacesMoveHere);
         var ids = _places!.PanelsIn(group.Panels ?? []);
 
-        // A screen reader says which of them it is.
+        // Tells screen reader users which group this is.
         AutomationProperties.SetName(moveHere, $"{Strings.PlacesMoveHere}: {(ids.Count > 0 ? string.Join(", ", ids.Select(panel => panel.Name)) : (index + 1).ToString(CultureInfo.InvariantCulture))}");
         moveHere.Click += (_, _) => _places?.MoveTo(index);
         _targets.Add((group, moveHere));
@@ -310,7 +313,7 @@ public sealed class LayoutPicture : UserControl
         var row = new WrapPanel { ItemSpacing = 4, LineSpacing = 4, Margin = new Thickness(4), VerticalAlignment = VerticalAlignment.Top };
         if (moveHere is not null)
         {
-            // First, so that it is in view however many panels there are.
+            // First, so that it is visible however many panels there are.
             row.Children.Add(moveHere);
         }
 
@@ -321,7 +324,7 @@ public sealed class LayoutPicture : UserControl
 
     private ToggleButton Chip(PlacedPanel panel, bool isFront)
     {
-        // The name gives way where the group is narrow. The icon stays.
+        // In a narrow group the name is shortened, but the icon stays.
         var name = new TextBlock { Text = panel.Name, TextTrimming = TextTrimming.CharacterEllipsis, FontWeight = isFront ? FontWeight.Bold : FontWeight.Normal };
         Grid.SetColumn(name, 1);
         var chip = new ToggleButton

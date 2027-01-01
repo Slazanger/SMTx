@@ -3,7 +3,7 @@
                     xmlns:app="using:SMTx.App"
                     xmlns:chars="using:SMTx.App.Characters"
                     xmlns:live="using:SMTx.App.Live">
-  <!-- One source in full, for whoever cannot hover or has no room for all in the bar -->
+  <!-- One source in full, for when hovering is not possible or the bar has no room for all of them -->
   <DataTemplate x:Key="SourceRow" x:DataType="live:SourceItem">
     <DockPanel HorizontalSpacing="8" Margin="0,3">
       <PathIcon DockPanel.Dock="Left" Classes="status" chars:StatusLook.Tone="{Binding Tone}" VerticalAlignment="Top" Margin="0,3,0,0" Data="{Binding Icon, Converter={x:Static app:Converters.Icon}}" />

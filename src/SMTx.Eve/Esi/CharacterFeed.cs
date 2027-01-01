@@ -15,7 +15,7 @@ public sealed record CharacterPlace(SystemId System);
 
 public sealed record CharacterPresence(bool IsOnline);
 
-/// <summary>What ESI tells about one signed-in character.</summary>
+/// <summary>ESI's data about one signed-in character.</summary>
 public sealed class CharacterFeed : IDisposable
 {
     private static readonly TimeSpan BetweenPresence = TimeSpan.FromMinutes(1), OnTheMove = TimeSpan.FromSeconds(5), WithLogs = TimeSpan.FromSeconds(30), WhileOffline = TimeSpan.FromMinutes(10),
@@ -26,10 +26,10 @@ public sealed class CharacterFeed : IDisposable
     private readonly TimeProvider _time;
     private readonly Func<bool> _hasLogs;
 
-    // Only the poll of the clones uses it, which never runs twice at once.
+    // Only used by the poll for clones, which never runs twice at once.
     private readonly Dictionary<long, (ClonePlace Place, DateTimeOffset Until)> _structures = [];
 
-    /// <param name="hasLogs">Whether the logs already tell where this character is. Then ESI is asked less often. Called from any thread.</param>
+    /// <param name="hasLogs">Whether the logs already show this character's location. If so, ESI is asked less often. Called from any thread.</param>
     public CharacterFeed(EsiClient esi, EsiSession session, TimeProvider time, Func<bool> hasLogs)
     {
         (_esi, Session, _time, _hasLogs) = (esi, session, time, hasLogs);
@@ -40,7 +40,7 @@ public sealed class CharacterFeed : IDisposable
         Clones = new(LoadClonesAsync, time, TimeSpan.FromHours(1));
         Presence.Changed += () =>
         {
-            // Somebody who has just logged in may be anywhere.
+            // A character who has just logged in may be anywhere.
             if (Presence.Value is { IsOnline: true } && !_wasOnline)
             {
                 Location.Ask();
@@ -89,7 +89,7 @@ public sealed class CharacterFeed : IDisposable
     private async Task<Loaded<CharacterPresence>> LoadPresenceAsync(CancellationToken cancel)
     {
         var answer = await _esi.GetAsync($"{Path}/online", EsiJson.Default.OnlineRecord, cancel, Session).ConfigureAwait(false);
-        // It holds from now on. ESI may keep the time of the last change, and an hour later the character would seem to be gone.
+        // Counts from now. ESI may report the time of the last change, and an hour later the character would seem to be gone.
         return new(new CharacterPresence(answer.Value.Online), _time.GetUtcNow(), Later(answer.Expires, _time.GetUtcNow() + BetweenPresence));
     }
 
@@ -101,7 +101,7 @@ public sealed class CharacterFeed : IDisposable
             return Make(new(FleetState.None, []), BetweenFleets);
         }
 
-        // Only the boss may ask for the members, and that can have become somebody else a moment ago.
+        // Only the fleet boss may ask for the members, and the boss may have changed a moment ago.
         var members = fleet.FleetBossId != Session.Character.Value ? null
             : await FindAsync($"/fleets/{fleet.FleetId.ToString(CultureInfo.InvariantCulture)}/members", EsiJson.Default.FleetMemberRecordArray).ConfigureAwait(false);
         return members is null ? Make(new(FleetState.NotBoss, []), BetweenFleets)
@@ -166,11 +166,11 @@ public sealed class CharacterFeed : IDisposable
         }
         catch (SourceException error) when (error.Status is HttpStatusCode.Forbidden or HttpStatusCode.NotFound)
         {
-            // The character may no longer dock there, or it is gone. ESI counts such refusals, so it is not asked again soon.
+            // The character may no longer be able to dock there, or the structure is gone. ESI counts such refusals, so do not ask again soon.
         }
         catch (SourceException error)
         {
-            // The clones are worth showing without the name, or with the one from before. The next time asks again.
+            // The clones are worth showing without the name, or with the previous one. The next poll asks again.
             Trace.TraceWarning(error.Message);
             return known.Place ?? place;
         }
@@ -213,7 +213,7 @@ public sealed class CharacterFeed : IDisposable
         }
         catch (SourceException error) when (error.Status == HttpStatusCode.Forbidden)
         {
-            // Changed the corporation a moment ago, or did not allow it. The other lists still count.
+            // The character changed corporation a moment ago, or did not give permission. The other lists still count.
             Trace.TraceWarning(error.Message);
         }
 

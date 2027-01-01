@@ -13,12 +13,12 @@ using SMTx.Eve.Web;
 namespace SMTx.App.Characters;
 
 /// <summary>
-/// The characters that the player signed in, and what EVE tells about them. It outlives the shell. Use it on the UI thread. Tokens go only to EVE and to the
+/// The player's signed-in characters, and the data EVE provides about them. It outlives the shell. Use it on the UI thread. Tokens are only sent to EVE and to the
 /// operating system's credential store.
 /// </summary>
 public sealed class SignInService : IDisposable
 {
-    /// <summary>After this, nobody comes back from the browser any more.</summary>
+    /// <summary>After this long, nobody is expected to return from the browser.</summary>
     private static readonly TimeSpan Patience = TimeSpan.FromMinutes(10);
 
     private static readonly TimeSpan FleetHolds = TimeSpan.FromMinutes(1.5);
@@ -38,11 +38,11 @@ public sealed class SignInService : IDisposable
     private CancellationTokenSource? _signingIn;
     private bool _disposed;
 
-    /// <param name="store">Null if this computer has none. Then the player signs in again after each start.</param>
+    /// <param name="store">Null if this computer has none. The player then has to sign in again after each start.</param>
     /// <param name="onUiThread">Runs something on the UI thread, soon.</param>
-    /// <param name="builtInClient">The client ID that this build came with. It goes before one that the player entered.</param>
-    /// <param name="port">Where the browser comes back to. Only tests use another one.</param>
-    /// <param name="callback">Where it comes back to instead, on phones.</param>
+    /// <param name="builtInClient">The client ID included in this build. Takes precedence over one entered by the player.</param>
+    /// <param name="port">The port the browser returns to. Only tests use a different one.</param>
+    /// <param name="callback">The address the browser returns to instead, on phones.</param>
     public SignInService(
         MapData map, LiveData live, WorldData world, Situation situation, SettingsService settings, ISystemServices services, ITokenStore? store, TimeProvider time, Action<Action> onUiThread,
         string? builtInClient = null, int port = SsoClient.UsualPort, AppCallback? callback = null)
@@ -60,27 +60,27 @@ public sealed class SignInService : IDisposable
         }
     }
 
-    /// <summary>Somebody signed in or out, or something went wrong or right again.</summary>
+    /// <summary>Raised when a character signs in or out, or when something fails or recovers.</summary>
     public event Action? Changed;
 
-    /// <summary>What has to be registered at EVE as the place that the browser comes back to.</summary>
+    /// <summary>The callback address that must be registered at EVE, which the browser returns to.</summary>
     public string Callback { get; }
 
     public bool HasInternet => _sso is not null;
 
-    /// <summary>The player is in the browser now.</summary>
+    /// <summary>Whether the player is currently signing in in the browser.</summary>
     public bool IsWaiting => _signingIn is not null;
 
-    /// <summary>What went wrong with the last thing the player asked for. Null if nothing did.</summary>
+    /// <summary>What went wrong with the player's last request. Null if nothing did.</summary>
     public string? Problem { get; private set; }
 
-    /// <summary>Whether EVE knows an application to sign in to.</summary>
+    /// <summary>Whether there is an EVE application to sign in to.</summary>
     public bool HasClient => Client is not null;
 
-    /// <summary>Whether this build came with a client ID, so that the player needs none.</summary>
+    /// <summary>Whether this build includes a client ID, so that the player does not need one.</summary>
     public bool HasBuiltInClient => _builtInClient is not null;
 
-    /// <summary>How EVE answers about these characters: as badly as for the worst of them.</summary>
+    /// <summary>The status of EVE's responses for these characters: that of the worst one.</summary>
     public SourceStatus Status
     {
         get
@@ -102,51 +102,51 @@ public sealed class SignInService : IDisposable
 
     public bool IsSignedIn(CharacterId? id) => id is { } character && _characters.ContainsKey(character);
 
-    /// <summary>Characters that allowed the app to do something, and the way to do it for them.</summary>
+    /// <summary>The characters that granted the app a permission, each with the session to use it.</summary>
     internal IEnumerable<(string Name, EsiSession Session)> Allowing(string scope) => _characters.Values
         .Where(character => !character.IsLost && character.Feed?.Session.Allowed?.Contains(scope) == true).Select(character => (character.Name, character.Feed!.Session));
 
-    /// <summary>A character is signed in, and EVE still accepts it.</summary>
+    /// <summary>Whether a character is signed in and EVE still accepts the sign-in.</summary>
     internal bool Works(string name) => _characters.Values.Any(character => character.Name == name && !character.IsLost);
 
-    /// <summary>A character did not allow the app something. False while that is not known yet.</summary>
+    /// <summary>Whether a character has not granted the app a permission. False while that is unknown.</summary>
     internal bool Refuses(string name, string scope) => _characters.Values.Any(character => character.Name == name && character.Feed?.Session.Allowed?.Contains(scope) == false);
 
-    /// <summary>Everything a character allowed the app. Null while that is not known.</summary>
+    /// <summary>All permissions a character has granted the app. Null while they are unknown.</summary>
     internal IReadOnlyCollection<string>? PermissionsOf(CharacterId id) => _characters.GetValueOrDefault(id)?.Feed?.Session.Allowed;
 
-    /// <summary>EVE said lately whether the client of a character runs.</summary>
+    /// <summary>Whether EVE has recently reported if a character's client is running.</summary>
     internal bool KnowsPresenceOf(CharacterId id) => _characters.GetValueOrDefault(id)?.Feed?.Presence is { Status.State: SourceState.Live, Last: not null };
 
-    /// <summary>A character is signed in, but EVE cannot be asked about them now.</summary>
+    /// <summary>Whether a character is signed in, but EVE cannot currently be asked about them.</summary>
     internal bool IsUnanswered(CharacterId id) => _characters.TryGetValue(id, out var character) && !character.IsLost
         && (!HasInternet || character.Feed is { Presence.Status.State: SourceState.Unavailable } or { Location.Status.State: SourceState.Unavailable });
 
-    /// <summary>The clones of a character as EVE last told them. Null if it never did.</summary>
+    /// <summary>A character's clones, as last reported by EVE. Null if never reported.</summary>
     internal CloneState? ClonesOf(CharacterId id) => _characters.GetValueOrDefault(id)?.Feed?.Clones.Value;
 
     internal SourceStatus CloneStatusOf(CharacterId id) => _characters.GetValueOrDefault(id)?.Feed?.Clones.Status ?? new(SourceState.Off);
 
-    /// <summary>For when EVE last said where a character is. Null if it never did.</summary>
+    /// <summary>The time of a character's last location reported by EVE. Null if never reported.</summary>
     internal DateTimeOffset? LocatedAt(CharacterId id) => _characters.GetValueOrDefault(id)?.Feed?.Location.Last?.Time;
 
-    /// <summary>Some character is signed in and allowed the app to read its fleet.</summary>
+    /// <summary>Whether any signed-in character has allowed the app to read their fleet.</summary>
     public bool MayReadFleet => Allowing(Scopes.Fleet).Any();
 
-    /// <summary>The fleet of the active character, or of another one that knows its members. Null while nothing is known.</summary>
+    /// <summary>The active character's fleet, or that of another character who can see its members. Null while nothing is known.</summary>
     public Fleet? Fleet { get; private set; }
 
-    /// <summary>The settings may want something else now.</summary>
+    /// <summary>Called when the settings may require something different.</summary>
     public void Look()
     {
         Refresh();
         Tell();
     }
 
-    /// <summary>EVE no longer accepts the sign-in, or it could not be read, so the player has to do it again.</summary>
+    /// <summary>EVE no longer accepts the sign-in, or it could not be read, so the player has to sign in again.</summary>
     public bool IsLost(CharacterId? id) => id is { } character && _characters.TryGetValue(character, out var found) && found.IsLost;
 
-    /// <summary>Sends the player to EVE's page, and waits until they come back.</summary>
+    /// <summary>Sends the player to EVE's sign-in page, and waits for them to return.</summary>
     public async Task SignInAsync()
     {
         if (_sso is null || Client is not { } client || IsWaiting || _disposed)
@@ -154,7 +154,7 @@ public sealed class SignInService : IDisposable
             return;
         }
 
-        // Clones can be in structures, and those have a name only for whoever may read them.
+        // Clones can be in structures, whose names are only available to characters with permission to read them.
         string[] scopes =
         [
             .. new[]
@@ -174,7 +174,7 @@ public sealed class SignInService : IDisposable
         }
         catch (OperationCanceledException)
         {
-            // The player, or the end of the patience.
+            // Cancelled by the player, or timed out.
         }
         catch (SourceException error)
         {
@@ -193,7 +193,7 @@ public sealed class SignInService : IDisposable
 
     public void Cancel() => _signingIn?.Cancel();
 
-    /// <summary>Forgets a character here and at EVE.</summary>
+    /// <summary>Removes a character's sign-in, both here and at EVE.</summary>
     public async Task SignOutAsync(CharacterId id)
     {
         if (!_characters.Remove(id, out var character))
@@ -259,7 +259,7 @@ public sealed class SignInService : IDisposable
         }
     }
 
-    /// <summary>The browser has to be opened on the UI thread, and this is asked from another.</summary>
+    /// <summary>The browser has to be opened on the UI thread, but this is called from another.</summary>
     private Task OpenAsync(Uri page)
     {
         var opened = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -303,7 +303,7 @@ public sealed class SignInService : IDisposable
         Trace.TraceInformation("A character signed in.");
     }
 
-    /// <summary>Goes on with a character from an earlier start.</summary>
+    /// <summary>Resumes a character's sign-in from an earlier session.</summary>
     private async void Restore(SavedSignIn saved)
     {
         var id = new CharacterId(saved.Id);
@@ -342,7 +342,7 @@ public sealed class SignInService : IDisposable
     {
         var feed = character.Feed = new CharacterFeed(_world.Esi!, session, _time, () => _live.HasLogsOf(character.Id));
 
-        // At once and not on the UI thread: this can be the only refresh token that still works.
+        // Save immediately, and not on the UI thread: this may be the only refresh token that still works.
         session.Renewed += token => _ = SaveAsync(character, token);
         session.Lost += () => OnUi(() =>
         {
@@ -386,14 +386,15 @@ public sealed class SignInService : IDisposable
     {
         if (character.Feed?.Location.Last is { } location)
         {
-            // Wormholes and the like are not on the map, but they have a name.
+            // Wormhole systems and the like are not on the map, but they do have names.
             var system = location.Value.System;
             bool isOnMap = _map.Find(system) is not null;
             _live.Located(character.Id, isOnMap ? system : null, isOnMap ? _map[system].Name.English : _world.NameOf(system.Value), location.Time);
         }
     }
 
-    /// <summary>Contacts are asked for while something shows standings, for everybody, because characters can disagree. Fleets are asked for all who are in the game, because the boss can be any of them. Clones are asked for while the window of the characters is open, or while they are on the map.</summary>
+    /// <summary>Contacts are requested for all characters while something shows standings, because characters can disagree. Fleets are requested for all
+    /// characters in the game, because any of them can be the boss. Clones are requested while the characters window is open, or while they are shown on the map.</summary>
     private void Refresh()
     {
         if (_disposed)
@@ -412,7 +413,7 @@ public sealed class SignInService : IDisposable
             character.Feed?.Clones.Want(clones && !character.IsLost && character.Feed.Session.Allowed is { } allowed && Scopes.Clones.All(allowed.Contains));
         }
 
-        // Where they were a while ago says nothing.
+        // Fleet data from a while ago is no longer meaningful.
         var fleets = _characters.Values.Where(character => character.Feed?.Fleet is { Status.State: not SourceState.Off, Last: { } last } && _time.GetUtcNow() - last.Time <= FleetHolds)
             .OrderByDescending(character => character.Feed!.Fleet.Value!.State == FleetState.Boss).ThenByDescending(character => character == active);
         Fleet = fleets.FirstOrDefault()?.Feed!.Fleet.Value;
@@ -481,7 +482,7 @@ public sealed class SignInService : IDisposable
 
         public bool IsLost { get; set; }
 
-        /// <summary>Signed out, or signed in once more. Nothing may be saved for it any longer.</summary>
+        /// <summary>Whether the character has signed out, or signed in again. Nothing may be saved for this sign-in any longer.</summary>
         public bool IsGone
         {
             get => _isGone;

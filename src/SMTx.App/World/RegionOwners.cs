@@ -8,17 +8,17 @@ using SMTx.Core.Sovereignty;
 
 namespace SMTx.App.World;
 
-/// <summary>Who holds the systems of each region. Counted once for each answer of the server, whoever asks.</summary>
+/// <summary>Who holds the systems of each region. Counted only once per server response, however many callers ask.</summary>
 public sealed class RegionOwners(WorldData world, MapWorkspace maps, Situation situation, Navigation navigation, ISystemServices services)
 {
     private readonly Dictionary<RegionId, int> _systems = maps.Data.Systems.CountBy(system => system.Region).ToDictionary();
     private Dictionary<RegionId, IReadOnlyList<IReadOnlyList<SystemClaim>>> _claims = [];
     private SovereigntyMap? _counted;
 
-    /// <summary>All systems of a region, also those that nobody holds.</summary>
+    /// <summary>The number of systems in a region, including those that nobody holds.</summary>
     public int SystemsIn(RegionId region) => _systems.GetValueOrDefault(region);
 
-    /// <summary>The claims of each owner in a region, those with the most first. Empty while nothing is known.</summary>
+    /// <summary>Each owner's claims in a region, most systems first. Empty while nothing is known.</summary>
     public IReadOnlyList<IReadOnlyList<SystemClaim>> ClaimsIn(RegionId region)
     {
         if (!ReferenceEquals(_counted, world.Sovereignty))
@@ -37,19 +37,19 @@ public sealed class RegionOwners(WorldData world, MapWorkspace maps, Situation s
         return _claims.GetValueOrDefault(region) ?? [];
     }
 
-    /// <summary>How many systems of a region have a known owner.</summary>
+    /// <summary>The number of systems in a region with a known owner, as text.</summary>
     public string HeldText(RegionId region) => Strings.Format(Strings.SystemsHeld, Held(region), SystemsIn(region));
 
-    /// <summary>How many have none: nobody holds them, or the server does not say. Null if there are none, or if nothing is known.</summary>
+    /// <summary>The number of systems without a known owner: nobody holds them, or the server does not say. Null if there are none, or if nothing is known.</summary>
     public string? Unclaimed(RegionId region)
     {
         int systems = SystemsIn(region), free = systems - Held(region);
         return world.Sovereignty is not null && free > 0 ? Strings.Format(Strings.SystemsUnclaimed, free, WorldText.Percent((double)free / systems)) : null;
     }
 
-    /// <summary>Everybody who holds something in a region, those with the most first.</summary>
-    /// <param name="before">The last list. Those that say the same stay, so that nobody draws them again.</param>
-    /// <param name="highlight">What the button for it does.</param>
+    /// <summary>Everybody who holds systems in a region, most systems first.</summary>
+    /// <param name="before">The previous list. Items whose content is the same are reused, so that they are not redrawn.</param>
+    /// <param name="highlight">The action of the highlight button.</param>
     public IReadOnlyList<OwnerItem> Make(RegionId region, IEnumerable<OwnerItem> before, Action<long> highlight)
     {
         var known = before.ToDictionary(owner => owner.Facts);
@@ -60,7 +60,7 @@ public sealed class RegionOwners(WorldData world, MapWorkspace maps, Situation s
 
     private OwnerItem Make(IReadOnlyList<SystemClaim> claims, int systems, Dictionary<OwnerFacts, OwnerItem> before, Action<long> highlight)
     {
-        // The capital, or else the system that comes first by name.
+        // The capital, or otherwise the first system by name.
         var first = claims.FirstOrDefault(claim => claim.IsCapital) ?? claims.MinBy(claim => maps.Name(claim.System), StringComparer.Ordinal)!;
         long owner = first.Owner!.Value;
         var standings = first.Alliance is null ? null : situation.Standings;
@@ -73,7 +73,7 @@ public sealed class RegionOwners(WorldData world, MapWorkspace maps, Situation s
             standing, standings is null ? null : Standings.LevelOf(standing), others.Length > 0 ? others : null,
             NameMark.Of(situation, first.Alliance, OwnerItem.NameOf(ticker, name)));
 
-        // The capital can move while the rest stays the same.
+        // The capital can move while everything else stays the same.
         var item = before.GetValueOrDefault(facts) is { } same && same.System == first.System ? same : new OwnerItem(facts, first.System)
         {
             Show = new RelayCommand(() => navigation.ShowSystem(first.System)),

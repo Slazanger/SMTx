@@ -3,27 +3,27 @@ using System.Text;
 namespace SMTx.Eve.ClientLogs;
 
 /// <summary>
-/// Reads what EVE appends to one file, which it keeps open. The file is asked for its length through an open handle: on Windows,
-/// folder listings and <see cref="FileSystemWatcher"/> do not see new text until EVE closes the file.
+/// Reads new text from a file that EVE keeps open and appends to. The file's length is read through an open handle: on Windows,
+/// folder listings and <see cref="FileSystemWatcher"/> do not notice new text until EVE closes the file.
 /// </summary>
 internal sealed class LogTail(string path) : IDisposable
 {
     private const int BlockSize = 16 * 1024;
 
-    // No buffer of its own: a buffer would remember the old end of the file.
+    // No buffer: it would remember the old end of the file.
     private readonly FileStream _stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1);
     private readonly StringBuilder _partial = new();
     private Decoder? _decoder;
 
     public string Path { get; } = path;
 
-    /// <summary>Adds the whole lines that are new. A line that is still being written waits for the next time.</summary>
+    /// <summary>Adds the new lines that are complete. A line that is still being written is left for the next time.</summary>
     /// <returns>True if the file has grown.</returns>
     public bool ReadNewLines(List<string> lines)
     {
         if (_stream.Length < _stream.Position)
         {
-            // Emptied or replaced. EVE does not do that, but a player with an editor can.
+            // The file was emptied or replaced. EVE does not do that, but a player with an editor can.
             _stream.Position = 0;
             _partial.Clear();
             _decoder = null;
@@ -38,7 +38,7 @@ internal sealed class LogTail(string path) : IDisposable
         char[] chars = new char[BlockSize + 2];
         for (int read; (read = _stream.Read(bytes)) > 0;)
         {
-            // The decoder keeps half a character for the next read.
+            // The decoder keeps an incomplete character for the next read.
             var text = chars.AsSpan(0, _decoder!.GetChars(bytes, 0, read, chars, 0));
             for (int end; (end = text.IndexOf('\n')) >= 0; text = text[(end + 1)..])
             {
@@ -55,7 +55,7 @@ internal sealed class LogTail(string path) : IDisposable
 
     public void Dispose() => _stream.Dispose();
 
-    /// <summary>Chat logs are UTF-16 and game logs UTF-8, but the first bytes decide, not the folder.</summary>
+    /// <summary>Chat logs are UTF-16 and game logs are UTF-8, but the first bytes decide, not the folder.</summary>
     private bool FindEncoding()
     {
         if (_stream.Length < 3)

@@ -22,7 +22,7 @@ using SMTx.Map;
 using SMTx.Tests.Shared;
 
 [assembly: AvaloniaTestApplication(typeof(TestAppBuilder))]
-[assembly: CollectionBehavior(DisableTestParallelization = true)] // the language of the texts is shared
+[assembly: CollectionBehavior(DisableTestParallelization = true)] // the display language is shared
 
 namespace SMTx.App.Tests;
 
@@ -33,8 +33,8 @@ public static class TestAppBuilder
 }
 
 /// <summary>
-/// Runs what the app's timers and downloads bring on the UI thread of one test, and ends the app with the test. Otherwise its timers go on in later tests, when their own UI
-/// thread is gone, and that ends the whole run.
+/// Runs the work of the app's timers and downloads on the UI thread of a single test, and shuts the app down with that test. Otherwise its timers would keep
+/// running in later tests, when their own UI thread is gone, and that would end the whole test run.
 /// </summary>
 internal sealed class TestUi : IDisposable
 {
@@ -42,8 +42,8 @@ internal sealed class TestUi : IDisposable
     private readonly List<(Dispatcher Thread, MainWindowViewModel Main)> _open = [];
     private bool _ended;
 
-    /// <summary>To be called in a test, not while its class is made.</summary>
-    /// <param name="make">Gets what runs something on the UI thread.</param>
+    /// <summary>Call this in a test, not while its class is being constructed.</summary>
+    /// <param name="make">Receives a function that runs an action on the UI thread.</param>
     public MainWindowViewModel Start(Func<Action<Action>, MainWindowViewModel> make)
     {
         var thread = Dispatcher.UIThread;
@@ -97,17 +97,17 @@ internal sealed class FakeServices : ISystemServices
         return Task.FromResult(CanCopy);
     }
 
-    /// <summary>What the player copied in the game.</summary>
+    /// <summary>The text the player copied in the game.</summary>
     public string? Clipboard { get; set; }
 
     public Task<string?> ReadClipboardAsync() => Task.FromResult(Clipboard);
 
-    /// <summary>What the player chooses.</summary>
+    /// <summary>The folder the player chooses.</summary>
     public string? Folder { get; set; }
 
     public Task<string?> PickFolderAsync(string title, string? start) => Task.FromResult(Folder);
 
-    /// <summary>What is in the file that the player chooses, or what was saved to one.</summary>
+    /// <summary>The contents of the file the player chooses, or of the file that was saved.</summary>
     public string? File { get; set; }
 
     public Task<string?> OpenFileAsync(string title, int most) => Task.FromResult(File);
@@ -136,7 +136,7 @@ internal sealed class FakeServices : ISystemServices
 /// <summary>The app without a window, on the real map.</summary>
 internal sealed class TestApp
 {
-    /// <summary>Not the usual one, because the tests of SMTx.Eve use that at the same time.</summary>
+    /// <summary>Not the usual port, because the tests of SMTx.Eve use that at the same time.</summary>
     public const int CallbackPort = 8764;
 
     private static readonly MapGeometrySet Geometries = MapWorkspace.Prepare(ShippedMapData.Load(), new AppSettings(), NameLanguage.English);
@@ -163,7 +163,7 @@ internal sealed class TestApp
 
     public static SystemId Jita { get; } = new(30000142);
 
-    /// <summary>Put together as in the app itself.</summary>
+    /// <summary>Put together in the same way as in the real app.</summary>
     public AppServices App { get; }
 
     public SettingsService Settings { get; }
@@ -194,20 +194,20 @@ internal sealed class TestApp
 
     public FakeOverlayHost OverlayHost { get; } = new();
 
-    /// <summary>Null unless the platform has them.</summary>
+    /// <summary>Null unless the platform supports overlays.</summary>
     public OverlayService? Overlays => App.Overlays;
 
     public MapWorkspace Maps => App.Maps;
 
     public ShellViewModel Shell { get; }
 
-    /// <summary>Everybody who has a page in the window of the characters.</summary>
+    /// <summary>Every character with a page in the Characters window.</summary>
     public IReadOnlyList<CharacterItem> Characters => [.. Shell.Characters.Characters];
 
     public T Panel<T>(string id)
         where T : PanelViewModel => (T)Shell.Panels.Find(id)!.Content;
 
-    /// <summary>One tab of the options.</summary>
+    /// <summary>A single tab of the options.</summary>
     public T Options<T>(string id)
         where T : PanelViewModel => (T)Shell.Options.Find(id)!;
 }

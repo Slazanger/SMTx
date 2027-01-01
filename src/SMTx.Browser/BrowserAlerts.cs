@@ -8,7 +8,7 @@ internal sealed class BrowserSoundPlayer : ISoundPlayer
     public void Play(byte[] wav) => Page.Play(wav);
 }
 
-/// <summary>Speaks with the voices that the browser has.</summary>
+/// <summary>Speaks with the browser's voices.</summary>
 internal sealed class BrowserSpeaker : ISpeaker
 {
     public bool Speak(string text, double volume, CultureInfo language) => Page.Speak(text, volume, language.Name);

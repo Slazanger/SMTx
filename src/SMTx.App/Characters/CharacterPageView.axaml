@@ -12,7 +12,7 @@
   <UserControl.Resources>
     <ResourceDictionary>
       <ResourceDictionary.MergedDictionaries><MergeResourceInclude Source="avares://SMTx.App/Characters/CharacterParts.axaml" /></ResourceDictionary.MergedDictionaries>
-      <!-- The value goes below its label where there is no room beside it. -->
+      <!-- The value goes below its label when there is no room beside it. -->
       <DataTemplate x:Key="FactRow" x:DataType="details:Fact">
         <DockPanel Margin="12,2" HorizontalSpacing="6">
           <Button DockPanel.Dock="Right" Classes="tool in-row" VerticalAlignment="Top" IsVisible="{Binding Copy, Converter={x:Static ObjectConverters.IsNotNull}}"
@@ -26,7 +26,7 @@
           </WrapPanel>
         </DockPanel>
       </DataTemplate>
-      <!-- As in the game: icons that say their name, and an arrow for all names, which also works without a mouse. -->
+      <!-- As in the game: icons that show their name, and an arrow that shows all the names, which also works without a mouse. -->
       <DataTemplate x:Key="Implants" x:DataType="chars:ImplantSet">
         <StackPanel Spacing="4">
           <TextBlock Classes="secondary" Text="{x:Static res:Strings.ImplantsNone}" TextWrapping="Wrap" IsVisible="{Binding IsEmpty}" />
@@ -73,7 +73,7 @@
     </ResourceDictionary>
   </UserControl.Resources>
   <UserControl.Styles>
-    <!-- The summary is beside the page where there is room, and its settings are in the overview where there is not. The code sets the class. -->
+    <!-- The summary sits beside the page if there is room; otherwise its settings are in the overview. The code sets the class. -->
     <Style Selector="chars|CharacterPageView:not(.with-summary) Border#SummaryPart"><Setter Property="IsVisible" Value="False" /></Style>
     <Style Selector="chars|CharacterPageView.with-summary StackPanel#InUsePart"><Setter Property="IsVisible" Value="False" /></Style>
     <Style Selector="StackPanel.fields">
@@ -331,7 +331,7 @@
                 <RadioButton Name="OwnWayButton" IsChecked="{Binding IsOwnWay}"><TextBlock Text="{Binding OwnWayText}" TextWrapping="Wrap" /></RadioButton>
               </StackPanel>
               <TextBlock Name="WayText" Text="{Binding WayInUse}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,4" />
-              <!-- While everybody's options count these show them, and cannot be changed. -->
+              <!-- While the shared options apply, these show them and cannot be changed. -->
               <StackPanel Name="WayPart" Spacing="4" IsEnabled="{Binding HasOwnWay}">
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="360" /></Grid.ColumnDefinitions>

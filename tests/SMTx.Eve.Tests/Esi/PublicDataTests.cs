@@ -11,7 +11,7 @@ using SMTx.Tests.Shared;
 
 namespace SMTx.Eve.Tests.Esi;
 
-/// <summary>With answers in the form that ESI gave on 23 December 2026, shortened.</summary>
+/// <summary>Uses answers in the format that ESI gave on 23 December 2026, shortened.</summary>
 public sealed class PublicDataTests : IDisposable
 {
     private readonly ManualTime _time = new();
@@ -156,7 +156,7 @@ public sealed class PublicDataTests : IDisposable
         Assert.Null(names.FindTicker(99000001));
         _time.Advance(5);
         Assert.Equal("EXMPL", names.FindTicker(99000001));
-        Assert.Equal(2, _web.Requests.Count); // the one without a name is not asked again
+        Assert.Equal(2, _web.Requests.Count); // the alliance without a name is not requested again
 
         using var next = new NameService(_esi, _time);
         next.Remember(names.Known);

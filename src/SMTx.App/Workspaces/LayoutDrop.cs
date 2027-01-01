@@ -4,21 +4,21 @@ using WindowEdge = SMTx.App.Panels.WindowEdge;
 
 namespace SMTx.App.Workspaces;
 
-/// <summary>Where a panel goes that is dropped in the picture of a layout.</summary>
-/// <param name="Preview">The place it takes, in the picture.</param>
+/// <summary>Where a panel ends up when it is dropped in the picture of a layout.</summary>
+/// <param name="Preview">The area it will take up in the picture.</param>
 public sealed record LayoutDrop(Rect Preview, Func<SavedLayout, SavedLayout> Apply)
 {
-    /// <summary>At the edge of a group, each row and column that ends there too has a strip as wide as this, the outermost one first.</summary>
+    /// <summary>The width of a drop strip. At the edge of a group, each row and column that also ends there has one strip, outermost first.</summary>
     private const double Strip = 8;
 
-    /// <summary>How much a panel takes of a whole row or column.</summary>
+    /// <summary>The share of a whole row or column that a dropped panel takes up.</summary>
     private const double OuterShare = 0.3;
 
-    /// <param name="panel">The one that is dragged.</param>
-    /// <param name="isMain">It is for the place where maps go, and no tab anywhere else.</param>
-    /// <param name="areas">Every area of the layout by its path, where the picture has it.</param>
+    /// <param name="panel">The panel being dragged.</param>
+    /// <param name="isMain">The panel belongs in the main area, where maps go, and cannot be a tab anywhere else.</param>
+    /// <param name="areas">Every area of the layout by its path, with its position in the picture.</param>
     /// <param name="tabs">Every panel in the picture.</param>
-    /// <returns>Null where dropping it changes nothing.</returns>
+    /// <returns>Null where dropping the panel would change nothing.</returns>
     public static LayoutDrop? At(Point point, string panel, bool isMain, SavedLayout layout, IReadOnlyList<(int[] Path, Rect Box)> areas, IReadOnlyList<(string Id, Rect Box)> tabs)
     {
         var groups = areas.Where(area => AreaAt(layout.Main, area.Path).Kind == AreaKind.Tabs).ToList();
@@ -42,7 +42,7 @@ public sealed record LayoutDrop(Rect Preview, Func<SavedLayout, SavedLayout> App
         bool isAcross = edge is WindowEdge.Left or WindowEdge.Right;
         double size = isAcross ? box.Width : box.Height;
 
-        // The rows and columns that end at the same edge, but are longer there.
+        // Rows and columns that end at the same edge but extend further along it.
         var outer = new List<(int[] Path, Rect Box)>();
         double length = isAcross ? box.Height : box.Width;
         for (int depth = path.Length - 1; depth >= 0; depth--)
@@ -68,7 +68,7 @@ public sealed record LayoutDrop(Rect Preview, Func<SavedLayout, SavedLayout> App
             return new(Half(all, edge, OuterShare), before => before.MoveBeside(panel, wide, edge, isMain, OuterShare));
         }
 
-        // Beside one of the tabs. They fill narrow groups, so they go before the edge of the group itself.
+        // Next to one of the tabs. Tabs fill narrow groups, so they take priority over the edge of the group itself.
         if (canBeTab && tabs.FirstOrDefault(tab => ids.Contains(tab.Id) && tab.Box.Contains(point)) is { Id: { } beside, Box: var tabBox })
         {
             bool isAfter = point.X > tabBox.Center.X;

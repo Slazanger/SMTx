@@ -5,23 +5,23 @@ using SMTx.App.World;
 
 namespace SMTx.App.Characters;
 
-// How a character is doing, for the list, the heading of the page and the summary.
+// A character's status, for the list, the page heading and the summary.
 public sealed partial class CharacterItem
 {
     private (bool IsFollowed, string? Update) _looked;
 
-    /// <summary>Only where they are.</summary>
+    /// <summary>Only the character's location.</summary>
     public string Location => _now.SystemIn(maps);
 
-    /// <summary>The system and its region.</summary>
+    /// <summary>The character's system and its region.</summary>
     public string Whereabouts => _now.System is { } system ? $"{Location} · {maps.Data[maps.Data[system].Region].Name.In(maps.Language)}" : Location;
 
-    /// <summary>They are somewhere that a map can show.</summary>
+    /// <summary>Whether the character is somewhere that can be shown on a map.</summary>
     public bool HasLocation => _now.System is not null;
 
     public SignInState SignIn => !IsSignedIn ? SignInState.None : IsLost ? SignInState.Expired : signIn.IsUnanswered(_now.Id!.Value) ? SignInState.Unavailable : SignInState.SignedIn;
 
-    /// <summary>Somebody who only signed in may play on another computer. Then only EVE can say that their client is closed.</summary>
+    /// <summary>A character who is only signed in may be playing on another computer, so only EVE can say that their client is closed.</summary>
     public ClientState Client => _now.IsOnline ? ClientState.Running
         : _now.LastSeen == default && !(_now.Id is { } id && signIn.KnowsPresenceOf(id)) ? ClientState.Unknown : ClientState.Closed;
 
@@ -50,10 +50,10 @@ public sealed partial class CharacterItem
 
     public Status DangerStatus => Status.Switch(DangerZone) with { Text = DangerZone ? Strings.Format(Strings.JumpsCount, Settings.DangerJumps) : Strings.SwitchedOff };
 
-    /// <summary>Everything the row in the list shows with icons.</summary>
+    /// <summary>Everything the list row shows with icons, as text.</summary>
     public string Summary => string.Join("\n", new[] { Name, Location, SignInStatus.Text, ClientStatus.Text, TrackingStatus.Text, HasWarning ? Strings.CharacterWarned : null }.OfType<string>());
 
-    /// <summary>The map on show moves along with them. Turning it off leaves them the active one.</summary>
+    /// <summary>Whether the visible map follows the character. Turning this off leaves them active.</summary>
     public bool IsFollowed
     {
         get => IsActive && maps.Map(maps.Active).IsFollowing;
@@ -77,7 +77,7 @@ public sealed partial class CharacterItem
         }
     }
 
-    /// <summary>When the logs or EVE last told something about them. Null if they never did.</summary>
+    /// <summary>When the logs or EVE last reported something about the character. Null if they never have.</summary>
     public string? LastUpdate
     {
         get
@@ -92,16 +92,16 @@ public sealed partial class CharacterItem
         }
     }
 
-    /// <summary>Something here is for the player to do.</summary>
+    /// <summary>Whether something here needs the player's attention.</summary>
     public bool NeedsAttention => HasWarning || SignIn is SignInState.Expired or SignInState.Unavailable;
 
-    /// <summary>What that is. Null if there is nothing.</summary>
+    /// <summary>What needs the player's attention. Null if nothing does.</summary>
     public string? Attention => SignIn is SignInState.Expired or SignInState.Unavailable ? SignInStatus.Text : HasWarning ? Strings.CharacterWarned : null;
 
-    /// <summary>Another sign-in would help.</summary>
+    /// <summary>Whether signing in again would help.</summary>
     public bool CanSignInAgain => IsLost && signIn.HasInternet;
 
-    /// <summary>How they find their way, and whether that is their own.</summary>
+    /// <summary>The character's route options, and whether they are their own.</summary>
     public string WayInUse => HasOwnWay ? Strings.Format(Strings.OwnValue, Mode?.Name) : SharedWayText;
 
     public string ShipInUse => HasOwnShip ? Strings.Format(Strings.OwnValue, Strings.Format(Strings.ShipAndSkill, Ship?.Name, Jumps.Skill)) : SharedShipText;
@@ -110,14 +110,14 @@ public sealed partial class CharacterItem
 
     public bool HasSelectedSystem => navigation.Selected is not null;
 
-    // The system is the one that every panel has selected.
+    // This is the system selected in every panel.
     public string DestinationText => HasSelectedSystem ? $"{Strings.SetDestination}: {actions.Name}" : Strings.SetDestination;
 
     public string WaypointText => HasSelectedSystem ? $"{Strings.AddWaypoint}: {actions.Name}" : Strings.AddWaypoint;
 
     public bool HasRoute => travel.Routes.HasStops(Name);
 
-    /// <summary>The part of the page on show, which is the same for every character. All parts read the same data, so another one asks for nothing.</summary>
+    /// <summary>The visible part of the page, which is the same for every character. All parts read the same data, so switching requests nothing.</summary>
     public CharacterTab Tab
     {
         get => settings.Current.CharacterWindow.Tab;
@@ -134,7 +134,7 @@ public sealed partial class CharacterItem
         }
     }
 
-    // For the buttons. One that goes up says nothing: the one that goes down does.
+    // For the buttons. A button being released is ignored: only the one being pressed counts.
     public bool IsOverview
     {
         get => Tab == CharacterTab.Overview;
@@ -165,10 +165,10 @@ public sealed partial class CharacterItem
         set => Tab = value ? CharacterTab.Permissions : Tab;
     }
 
-    /// <summary>What a screen reader says.</summary>
+    /// <summary>The text read by a screen reader.</summary>
     public override string ToString() => Name;
 
-    /// <summary>Nobody tells when the player moves the map away, or when a minute has passed.</summary>
+    /// <summary>There is no event for the player moving the map away, or for a minute passing.</summary>
     internal void Look()
     {
         var now = (IsFollowed, LastUpdate);
@@ -182,7 +182,7 @@ public sealed partial class CharacterItem
         }
     }
 
-    /// <summary>Another system is selected.</summary>
+    /// <summary>Called when a different system is selected.</summary>
     internal void LookAtSelection()
     {
         OnPropertyChanged(nameof(HasSelectedSystem));

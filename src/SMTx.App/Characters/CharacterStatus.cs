@@ -5,28 +5,28 @@ using SMTx.App.Resources;
 
 namespace SMTx.App.Characters;
 
-/// <summary>The parts of a character's page. Saved, so never rename one.</summary>
+/// <summary>The parts of a character's page. Saved in the settings, so never rename one.</summary>
 public enum CharacterTab
 {
     Overview,
 
-    /// <summary>What the map, the alerts and the overlay do for them.</summary>
+    /// <summary>The character's map, alert and overlay options.</summary>
     Map,
 
-    /// <summary>How they travel.</summary>
+    /// <summary>How the character travels.</summary>
     Navigation,
 
-    /// <summary>What they allowed the app at EVE.</summary>
+    /// <summary>The permissions the character has granted the app at EVE.</summary>
     Permissions,
 
-    /// <summary>Their clones, implants and home station.</summary>
+    /// <summary>The character's clones, implants and home station.</summary>
     Clones,
 }
 
-/// <summary>How the window of the characters was left.</summary>
+/// <summary>The state in which the characters window was left.</summary>
 public sealed record CharacterWindowSettings(CharacterTab Tab = CharacterTab.Overview);
 
-/// <summary>Which characters the window lists.</summary>
+/// <summary>Which characters are listed in the window.</summary>
 public enum CharacterFilter
 {
     All,
@@ -35,7 +35,7 @@ public enum CharacterFilter
     Attention,
 }
 
-/// <summary>Whether EVE lets the app ask about a character. It says nothing about their client.</summary>
+/// <summary>Whether EVE lets the app request a character's data. Says nothing about their client.</summary>
 public enum SignInState
 {
     None,
@@ -44,11 +44,11 @@ public enum SignInState
     /// <summary>EVE no longer accepts the sign-in.</summary>
     Expired,
 
-    /// <summary>The sign-in is there, but EVE does not answer.</summary>
+    /// <summary>The character is signed in, but EVE is not responding.</summary>
     Unavailable,
 }
 
-/// <summary>Whether the EVE client of a character runs.</summary>
+/// <summary>Whether a character's EVE client is running.</summary>
 public enum ClientState
 {
     Unknown,
@@ -61,10 +61,10 @@ public enum PermissionState
     Allowed,
     Missing,
 
-    /// <summary>It was allowed, but the whole sign-in no longer counts.</summary>
+    /// <summary>The permission was granted, but the sign-in as a whole is no longer valid.</summary>
     Expired,
 
-    /// <summary>EVE has not said since the app started.</summary>
+    /// <summary>EVE has not reported this since the app started.</summary>
     Unknown,
 }
 
@@ -73,20 +73,20 @@ public enum StatusTone
     Idle,
     Good,
 
-    /// <summary>It is on its way.</summary>
+    /// <summary>An update is on its way.</summary>
     Updating,
     Attention,
     Error,
 }
 
-/// <summary>How something is doing: in words, with an icon of its own, and only then with a colour.</summary>
+/// <summary>A status, shown in words and with its own icon, and only then with a colour.</summary>
 public sealed record Status(string Text, string Icon, StatusTone Tone)
 {
     public static Status Switch(bool isOn) => isOn ? new(Strings.SwitchedOn, Icons.Clear, StatusTone.Good) : new(Strings.SwitchedOff, Icons.Avoid, StatusTone.Idle);
 }
 
-/// <summary>Something that a character can allow the app.</summary>
-/// <param name="About">What it is for.</param>
+/// <summary>A permission that a character can grant the app.</summary>
+/// <param name="About">What the permission is for.</param>
 public sealed record CharacterPermission(string Name, string About, PermissionState State)
 {
     public Status Status { get; } = State switch
@@ -98,7 +98,7 @@ public sealed record CharacterPermission(string Name, string About, PermissionSt
     };
 }
 
-/// <summary>Gives a control the class for the tone of a status.</summary>
+/// <summary>Gives a control the style class for a status's tone.</summary>
 public static class StatusLook
 {
     public static readonly AttachedProperty<StatusTone?> ToneProperty = AvaloniaProperty.RegisterAttached<Control, StatusTone?>("Tone", typeof(StatusLook));

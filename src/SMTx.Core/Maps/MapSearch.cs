@@ -12,7 +12,7 @@ public enum PlaceKind
 /// <param name="Id">The system, constellation or region ID, depending on the kind.</param>
 public readonly record struct Place(PlaceKind Kind, int Id, LocalizedName Name);
 
-/// <summary>Finds systems, constellations and regions by part of their name, in either language whichever one is shown.</summary>
+/// <summary>Finds systems, constellations and regions by part of their name, in either language, whichever one is shown.</summary>
 public sealed class MapSearch
 {
     private readonly Place[] _places;
@@ -28,7 +28,7 @@ public sealed class MapSearch
         ];
     }
 
-    /// <summary>The best matches first: the whole name, then names that start with the text, then a word in the name, then any part.</summary>
+    /// <summary>Best matches first: the whole name, then names that start with the text, then a word within the name, then any part.</summary>
     public IReadOnlyList<Place> Find(string text, int most)
     {
         text = text.Trim();
@@ -47,7 +47,7 @@ public sealed class MapSearch
 
     private const int NoMatch = 4;
 
-    // Every language, whatever the app is shown in: players paste names from chats and sites in other languages.
+    // Every language, whichever one the app is shown in: players paste names from chats and sites in other languages.
     private static readonly NameLanguage[] Languages = Enum.GetValues<NameLanguage>();
 
     private static int Rank(string? name, string text)

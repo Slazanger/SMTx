@@ -37,7 +37,7 @@ public sealed class MapRendererTests : IDisposable
 
         Assert.True(shader.IsAlive);
 
-        // Not inlined, so that nothing here holds the shader.
+        // Not inlined, so that nothing here keeps a reference to the shader.
         [MethodImpl(MethodImplOptions.NoInlining)]
         static WeakReference Make(SpriteAtlas atlas) => new(atlas.CreateShader(null));
     }
@@ -63,7 +63,7 @@ public sealed class MapRendererTests : IDisposable
     [Fact]
     public void Systems_are_drawn_in_their_security_colour_where_the_layout_puts_them()
     {
-        // The Forge just misses the scale where values begin in a view this small.
+        // In a view this small, the scale for The Forge is just below the one where values appear.
         _navigator.ZoomBy(1.2f, new(View.Width / 2, View.Height / 2));
         _navigator.Advance(TimeSpan.Zero);
         _navigator.Advance(TimeSpan.FromSeconds(5));
@@ -89,7 +89,7 @@ public sealed class MapRendererTests : IDisposable
         var text = geometry.Text.Measure(value, TextStyle.Value);
         var box = geometry.ValueBox(text);
 
-        // The corners of the digits, which are lower than their line.
+        // The corners of the digits, which are not as tall as their line.
         float x = box.Width / 2, y = box.Height * 0.3f;
         Assert.InRange(MathF.Sqrt((x * x) + (y * y)), 0, (geometry.PillSize.Width / 2) - 1.1f);
         Assert.Equal(text.Width / text.Height, box.Width / box.Height, 0.01f);
@@ -101,7 +101,7 @@ public sealed class MapRendererTests : IDisposable
         int jita = Shared.Scene.IndexOf(new(30000142)), perimeter = Shared.Scene.IndexOf(new(30000144));
         var points = _navigator.Geometry.Layout.Points;
 
-        // Close enough to see the gate between the two boxes with any font.
+        // Close enough to see the gate between the two boxes, whatever the font.
         _navigator.ZoomBy(2, new(View.Width / 2, View.Height / 2));
         _navigator.Advance(TimeSpan.Zero);
         _navigator.Advance(TimeSpan.FromSeconds(1));
@@ -150,7 +150,7 @@ public sealed class MapRendererTests : IDisposable
         Assert.Empty(Shared.Geometry(LayoutKind.Geographic).Borders);
         Assert.All(schematic.Borders, piece => Assert.NotEqual(piece.Own, piece.Other));
 
-        // Every point of a border is as near to its own constellation as to any other.
+        // Every point on a border is as close to its own constellation as to any other.
         foreach (var piece in schematic.Borders.Where(p => p.Other >= 0).Take(500))
         {
             var middle = new SKPoint((piece.A.X + piece.B.X) / 2, (piece.A.Y + piece.B.Y) / 2);
@@ -177,7 +177,7 @@ public sealed class MapRendererTests : IDisposable
     [InlineData(0.3, false, 0xFFCE440F)]
     [InlineData(0.0, false, 0xFF8D3264)]
     [InlineData(-1.0, false, 0xFF1C0A14)]
-    [InlineData(-1.0, true, 0xFF8D3264)] // SMT darkens it here too
+    [InlineData(-1.0, true, 0xFF8D3264)] // SMT also darkens it here
     public void Security_colours_are_those_of_SMT(double security, bool simple, uint colour) =>
         Assert.Equal(new SKColor(colour), MapTheme.Of(new SecurityStatus(security), new MapOptions(SimpleSecurity: simple)));
 

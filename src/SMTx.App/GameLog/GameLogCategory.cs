@@ -7,28 +7,28 @@ using SMTx.Core.ClientLogs;
 
 namespace SMTx.App.GameLog;
 
-/// <summary>What an event in the game log is about.</summary>
+/// <summary>The subject of an event in the game log.</summary>
 public enum GameLogCategory
 {
-    /// <summary>Routine of the client: joining channels and quitting.</summary>
+    /// <summary>Routine client messages: joining channels and quitting.</summary>
     System,
     Market,
     Combat,
     Navigation,
     Warning,
 
-    /// <summary>Everything that is not known for certain to be one of the others.</summary>
+    /// <summary>Everything that does not clearly belong to one of the others.</summary>
     Other,
 }
 
 /// <summary>
-/// Sorts events, and gives a control the look of their category: a class for the colour, which the theme knows, and the picture if it is an icon.
+/// Categorises events, and styles a control for a category: a class for the colour, which the theme defines, and the picture if it is an icon.
 /// </summary>
 public static class GameLogLook
 {
     public static readonly AttachedProperty<GameLogCategory?> CategoryProperty = AvaloniaProperty.RegisterAttached<Control, GameLogCategory?>("Category", typeof(GameLogLook));
 
-    // How EVE's own messages start, in English. In other languages only the kind that EVE writes in brackets tells something.
+    // The start of EVE's own messages, in English. In other languages, only the kind that EVE writes in brackets is of any use.
     private static readonly string[] Routine = ["Attempting to join a channel", "Are you sure you want to quit the game"];
 
     private static readonly string[] Market = ["The price you have chosen is"];
@@ -58,7 +58,7 @@ public static class GameLogLook
 
     public static void SetCategory(Control control, GameLogCategory? category) => control.SetValue(CategoryProperty, category);
 
-    /// <summary>EVE's price warnings have the kind "warning", so the words are looked at first.</summary>
+    /// <summary>EVE's price warnings have the kind "warning", so the text is checked first.</summary>
     public static GameLogCategory Of(GameLine line)
     {
         return IsKind("combat") ? GameLogCategory.Combat

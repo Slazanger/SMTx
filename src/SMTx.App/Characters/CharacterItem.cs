@@ -17,8 +17,9 @@ using SMTx.Eve.SignIn;
 namespace SMTx.App.Characters;
 
 /// <summary>
-/// What the boxes of a character's page offer. All characters have the same lists: when the page changes to somebody else, a box with a new list keeps its place in it
-/// for a moment, and would write that to the settings of that character.
+/// The choices in the boxes on a character's page. All characters share the same lists: when the page switches to another character, a box with a new list
+/// briefly keeps its position in it,
+/// and would write that to that character's settings.
 /// </summary>
 public sealed class CharacterChoices
 {
@@ -29,7 +30,7 @@ public sealed class CharacterChoices
     public IReadOnlyList<Choice<HoleSize>> Sizes { get; } = TravelText.Sizes;
 }
 
-/// <summary>One of the player's characters: what is known about them, and what the player chose for them.</summary>
+/// <summary>One of the player's characters: what is known about them, and the player's settings for them.</summary>
 public sealed partial class CharacterItem(
     Character character, LiveData live, WorldData world, Situation situation, SignInService signIn, TravelService travel, OverlayService? overlays, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions,
     CharacterChoices choices) : ObservableObject
@@ -40,10 +41,10 @@ public sealed partial class CharacterItem(
 
     public string Name => _now.Name;
 
-    /// <summary>Where they are, and whether their client runs.</summary>
+    /// <summary>The character's location, and whether their client is running.</summary>
     public string Place => _now.PlaceIn(maps);
 
-    /// <summary>Null while there is none, or for somebody whose number is not known.</summary>
+    /// <summary>Null while there is none, or if the character's ID is unknown.</summary>
     public byte[]? Portrait => _now.Id is { } id ? world.PortraitOf(id) : null;
 
     public bool IsSignedIn => signIn.IsSignedIn(_now.Id);
@@ -53,7 +54,7 @@ public sealed partial class CharacterItem(
 
     public string SignInText => IsLost ? Strings.SignInAgain : Strings.SignedIn;
 
-    /// <summary>What the player can do at the sign-in: sign them in, or choose what they allow. Null without the internet.</summary>
+    /// <summary>The available sign-in action: sign the character in, or change their permissions. Null without internet access.</summary>
     public string? SignInAction => !signIn.HasInternet ? null : IsSignedIn && !IsLost ? Strings.ChangePermissions : Strings.SignIn;
 
     public bool IsActive => live.Active == Name;
@@ -62,15 +63,15 @@ public sealed partial class CharacterItem(
 
     public bool HasWarning => live.HasWarning(Name);
 
-    /// <summary>What is known about them. The same list as before while nothing in it changed, so that the view stays as it is.</summary>
+    /// <summary>What is known about the character. The same list as before if nothing in it has changed, so that the view stays as it is.</summary>
     public ImmutableArray<Fact> Facts => _facts = Keep(_facts, FindFacts());
 
-    /// <summary>What they allowed the app at the sign-in. Empty for somebody who is not signed in.</summary>
+    /// <summary>The permissions the character granted at sign-in. Empty if they are not signed in.</summary>
     public ImmutableArray<CharacterPermission> Permissions => _permissions = Keep(_permissions, FindPermissions());
 
     public bool HasPermissions => !Permissions.IsEmpty;
 
-    /// <summary>They stay the active one.</summary>
+    /// <summary>Whether this character stays active.</summary>
     public bool IsPinned
     {
         get => live.Pinned == Name;
@@ -91,7 +92,7 @@ public sealed partial class CharacterItem(
         set => Change(Settings with { DangerZone = value });
     }
 
-    // A number box gives null while it is empty.
+    // A number box gives null when it is empty.
     public decimal? DangerJumps
     {
         get => Settings.DangerJumps;
@@ -104,21 +105,21 @@ public sealed partial class CharacterItem(
         }
     }
 
-    /// <summary>Whether alerts may be about this character.</summary>
+    /// <summary>Whether this character can trigger alerts.</summary>
     public bool Alerts
     {
         get => Settings.Alerts;
         set => Change(Settings with { Alerts = value });
     }
 
-    /// <summary>They have a ship and a skill for jumps of their own. At first those are what everybody shares, later what the player chose before.</summary>
+    /// <summary>Whether the character has their own jump ship and skill. These start as the shared values; after that, the player's earlier choice is restored.</summary>
     public bool HasOwnShip
     {
         get => Settings.Jumps is not null;
         set => Change(Settings.WithOwnJumps(value, SharedJumps));
     }
 
-    // For two buttons. One that goes up says nothing: it also does when the page changes to another character.
+    // For two buttons. A button being released is ignored: that also happens when the page switches to another character.
     public bool IsSharedShip
     {
         get => !HasOwnShip;
@@ -142,7 +143,7 @@ public sealed partial class CharacterItem(
         get => Ships.First(choice => choice.Value == Jumps.Ship);
         set
         {
-            // A box sets null while it goes away. That is not a choice.
+            // A box sets null when it is removed. That is not a choice by the player.
             if (value is not null && HasOwnShip)
             {
                 Change(Settings with { Jumps = Jumps with { Ship = value.Value } });
@@ -162,14 +163,14 @@ public sealed partial class CharacterItem(
         }
     }
 
-    /// <summary>The same for route options.</summary>
+    /// <summary>The same, for route options.</summary>
     public bool HasOwnWay
     {
         get => Settings.Way is not null;
         set => Change(Settings.WithOwnWay(value, SharedWay));
     }
 
-    // For two buttons. One that goes up says nothing: it also does when the page changes to another character.
+    // For two buttons. A button being released is ignored: that also happens when the page switches to another character.
     public bool IsSharedWay
     {
         get => !HasOwnWay;
@@ -202,7 +203,7 @@ public sealed partial class CharacterItem(
 
     public IReadOnlyList<Choice<HoleSize>> Sizes => choices.Sizes;
 
-    /// <summary>What has to fit through a wormhole.</summary>
+    /// <summary>The size of ship that must fit through a wormhole.</summary>
     public Choice<HoleSize>? Size
     {
         get => Sizes.First(choice => choice.Value == Way.Ship);
@@ -247,7 +248,7 @@ public sealed partial class CharacterItem(
 
     public bool HasOverlays => overlays is not null;
 
-    /// <summary>The overlay that stays with this character is open.</summary>
+    /// <summary>Whether the overlay tied to this character is open.</summary>
     public bool HasOverlay
     {
         get => overlays?.IsOpen(Name) == true;
@@ -282,14 +283,14 @@ public sealed partial class CharacterItem(
         OnPropertyChanged(string.Empty);
     }
 
-    /// <summary>Their route may be another.</summary>
+    /// <summary>Called when the character's route may have changed.</summary>
     internal void LookAtRoute()
     {
         OnPropertyChanged(nameof(Facts));
         OnPropertyChanged(nameof(HasRoute));
     }
 
-    /// <summary>Makes this the active character, and the map follow it from now on.</summary>
+    /// <summary>Makes this the active character, and has the map follow them from now on.</summary>
     [RelayCommand]
     private void Follow()
     {

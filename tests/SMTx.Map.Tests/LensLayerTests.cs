@@ -58,13 +58,13 @@ public sealed class LensLayerTests : IDisposable
         using var own = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, lens, 1);
         var (_, _, texts) = ValueLayer.Items(_geometry, MapTheme.Dark, _atlas, lens, own);
 
-        // What is no picture is left out.
+        // Data that is not a picture is left out.
         var sprite = Assert.Single(texts);
         var card = _geometry.Cards[Shared.Scene.IndexOf(Jita)];
         Assert.Equal((own!.Logo(logo)!.Value, card.From, card.Until), (sprite.Picture, sprite.From, sprite.Until));
         Assert.True((card.Box with { Right = card.Box.Left + _geometry.CardBar }).Contains(sprite.Box));
 
-        // A number comes first.
+        // A number takes priority over a logo.
         var numbers = Lens(new LensValue(Jita, "5", Colour, Logo: logo));
         using var other = ValueLayer.AtlasFor(_geometry, MapTheme.Dark, numbers, 1);
         Assert.Null(other!.Logo(logo));
@@ -103,7 +103,7 @@ public sealed class LensLayerTests : IDisposable
     {
         var (joined, places) = GroundLayer.Items(_geometry, _atlas, Ground(Colour, Colour));
         Assert.Single(joined);
-        Assert.Equal(6, places.Length); // three zoom levels each
+        Assert.Equal(6, places.Length); // one for each of three zoom levels
         Assert.Empty(GroundLayer.Items(_geometry, _atlas, Ground(Colour, SKColors.Red)).Gates);
         Assert.Empty(GroundLayer.Items(_geometry, _atlas, LensView.Security).Places);
 
@@ -117,7 +117,7 @@ public sealed class LensLayerTests : IDisposable
         int all = one.Edges.Length;
         Assert.Equal(_geometry.Areas[Shared.Scene.IndexOf(Jita)].Length, all);
 
-        // Any neighbour in the layout will do. Whether there is a gate does not matter here.
+        // Any neighbour in the layout will do. It does not matter whether there is a gate.
         var next = Shared.Scene.Systems[_geometry.Areas[Shared.Scene.IndexOf(Jita)].First(corner => corner.Beyond >= 0).Beyond].Id;
         int others = GroundLayer.Filled(_geometry, Of((next, Colour))).Edges.Length;
         var (areas, joined) = GroundLayer.Filled(_geometry, Of((Jita, Colour), (next, Colour)));
@@ -160,7 +160,7 @@ public sealed class LensLayerTests : IDisposable
         var geometry = Shared.Geometry(layout);
         int jita = Shared.Scene.IndexOf(Jita);
 
-        // Half way to a corner of the area, zoomed in so far that this is well away from the card.
+        // Halfway to a corner of the area, zoomed in so far that this is well away from the card.
         const float Scale = 1000;
         var place = geometry.Layout.Points[jita];
         var corner = _geometry.Areas[jita][0].Place - _geometry.Layout.Points[jita];
@@ -185,7 +185,7 @@ public sealed class LensLayerTests : IDisposable
             Assert.True(theme.Ground(Colour.WithAlpha(25)).Alpha < theme.Ground(weak).Alpha);
         }
 
-        // One renderer for all, so that another scheme has to make the ground again.
+        // One renderer for all schemes, so that it has to recreate the background for each.
         using var renderer = new MapRenderer();
         var expected = MapTheme.Mix(MapTheme.Dark.Background, SKColors.Red, MapTheme.Dark.Ground(SKColors.Red.WithAlpha(55)).Alpha / 255f);
         Assert.InRange(RedOf(MapTheme.Light), MapTheme.Light.Background.Red - 1, 255);
@@ -288,7 +288,7 @@ public sealed class LensLayerTests : IDisposable
                 },
                 box => Assert.False(box.IntersectsWith(name), $"{Shared.Scene.Systems[i].Name.English}: {box} covers {name}"));
             var shared = SKRect.Intersect(geometry.GangBox(i, body, signs: 2), geometry.SignBox(i, body, 1));
-            Assert.True(Math.Min(shared.Width, shared.Height) < 2, // at most the corners touch
+            Assert.True(Math.Min(shared.Width, shared.Height) < 2, // at most, the corners touch
                 $"{Shared.Scene.Systems[i].Name.English}: the gang covers {shared} of a sign");
         }
     }
@@ -323,13 +323,13 @@ public sealed class LensLayerTests : IDisposable
         var (ways, glows, camps, badges) = KillLayer.Items(_geometry, MapTheme.Dark, _atlas, marks, TravelMarks.None, showCounts: true);
         Assert.Single(ways);
         Assert.Single(glows);
-        Assert.Equal(4 + 4, badges.Length); // the count and the size on pill and card, with their numbers
+        Assert.Equal(4 + 4, badges.Length); // the count and the size on the pill and the card, with their numbers
         foreach (float scale in new[] { 0.5f, 1, 3, 100 }.Select(times => times * DetailLevels.StartOf(DetailLevel.Region, _geometry.Layout)))
         {
             Assert.Single(camps, camp => scale >= camp.From && scale < camp.Until);
         }
 
-        // Where the value of the systems is the number of kills, it is not said twice.
+        // Where the systems' value is already the number of kills, the count is not repeated.
         Assert.Equal(4, KillLayer.Items(_geometry, MapTheme.Dark, _atlas, marks, TravelMarks.None, showCounts: false).Badges.Length);
     }
 
@@ -353,7 +353,7 @@ public sealed class LensLayerTests : IDisposable
             shown.Select(sprite => new[] { SpriteAtlas.Shapes.Flag, SpriteAtlas.Shapes.Home, SpriteAtlas.Shapes.Clone }.Single(shape => _atlas.Shape(shape) == sprite.Picture)));
         Assert.All(shown[1..], sprite => Assert.Equal(MapTheme.Dark.Character, sprite.Tint));
         Assert.True(shown[0].Box.Right <= shown[1].Box.Left && shown[1].Box.Right <= shown[2].Box.Left);
-        Assert.Equal(_geometry.FlagBox(Shared.Scene.IndexOf(Perimeter), _geometry.BodyAt(Shared.Scene.IndexOf(Perimeter), scale)), shown[3].Box); // no gap where there is no bookmark
+        Assert.Equal(_geometry.FlagBox(Shared.Scene.IndexOf(Perimeter), _geometry.BodyAt(Shared.Scene.IndexOf(Perimeter), scale)), shown[3].Box); // no gap is left where there is no bookmark
     }
 
     [Fact]

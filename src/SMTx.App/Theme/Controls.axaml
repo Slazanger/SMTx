@@ -1,6 +1,6 @@
-<!-- What panels, lists of events and toolbars are made of, in the colours of Tokens.axaml and the sizes of LookOfApp. A control gets them through its class. -->
+<!-- The building blocks of panels, event lists and toolbars, with colours from Tokens.axaml and sizes from LookOfApp. A control gets its style through its class. -->
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:app="using:SMTx.App" xmlns:events="using:SMTx.App.Events">
-  <!-- Panels with events, and what they leave out when they are narrow -->
+  <!-- Event panels, and what they leave out when they are narrow -->
   <Style Selector=":is(events|EventPanelView)">
     <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
     <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
@@ -25,7 +25,7 @@
     <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
   </Style>
 
-  <!-- What kind of event it is. EventLook.Kind sets the class. -->
+  <!-- The kind of event. EventLook.Kind sets the class. -->
   <Style Selector=":is(TemplatedControl).event-ship-lost"><Setter Property="Foreground" Value="{DynamicResource EventShipLost}" /></Style>
   <Style Selector=":is(TemplatedControl).event-pod-lost"><Setter Property="Foreground" Value="{DynamicResource EventPodLost}" /></Style>
   <Style Selector=":is(TemplatedControl).event-hostile"><Setter Property="Foreground" Value="{DynamicResource EventHostile}" /></Style>
@@ -42,7 +42,7 @@
     <Setter Property="Width" Value="14" />
     <Setter Property="Height" Value="14" />
   </Style>
-  <!-- Losses have the pictures of EVE's overview, in their own colours -->
+  <!-- Losses use the icons from EVE's overview, in their own colours -->
   <Style Selector="PathIcon.event.event-ship-lost">
     <Setter Property="Width" Value="16" />
     <Setter Property="Height" Value="16" />
@@ -88,7 +88,7 @@
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
-  <!-- Only for fingers: 0 otherwise. First, so that what follows can say otherwise. -->
+  <!-- Only for touch, otherwise 0. Comes first, so that later styles can override it. -->
   <Style Selector="Button"><Setter Property="MinHeight" Value="{DynamicResource ButtonHeight}" /></Style>
   <Style Selector="ComboBoxItem"><Setter Property="MinHeight" Value="{DynamicResource MenuItemHeight}" /><Setter Property="VerticalContentAlignment" Value="Center" /></Style>
 
@@ -103,7 +103,7 @@
     <Setter Property="HorizontalContentAlignment" Value="Center" />
     <Setter Property="VerticalContentAlignment" Value="Center" />
   </Style>
-  <!-- With words instead of an icon -->
+  <!-- With text instead of an icon -->
   <Style Selector=":is(Button).tool.text">
     <Setter Property="Padding" Value="8,2" />
     <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
@@ -222,12 +222,12 @@
     <Setter Property="Background" Value="{DynamicResource DefaultBorder}" />
     <Setter Property="Margin" Value="0,2" />
   </Style>
-  <!-- What the menu is about. It is disabled, so that neither the pointer nor the keys stop there. -->
+  <!-- The subject of the menu. It is disabled, so that neither the pointer nor the keyboard stops on it. -->
   <Style Selector="MenuFlyoutPresenter.themed MenuItem.heading">
     <Setter Property="Padding" Value="10,5" />
     <Setter Property="Margin" Value="0,0,0,2" />
   </Style>
-  <!-- It has no arrow, so it can use the room for that -->
+  <!-- It has no arrow, so it can use that space -->
   <Style Selector="MenuFlyoutPresenter.themed MenuItem.heading /template/ ContentPresenter#PART_HeaderPresenter"><Setter Property="Grid.ColumnSpan" Value="3" /></Style>
   <Style Selector="MenuFlyoutPresenter.themed MenuItem.heading:disabled /template/ Border#PART_LayoutRoot"><Setter Property="Background" Value="{DynamicResource ElevatedSurface}" /></Style>
   <Style Selector="MenuFlyoutPresenter.themed MenuItem.heading:disabled /template/ ContentPresenter#PART_HeaderPresenter"><Setter Property="Foreground" Value="{DynamicResource PrimaryText}" /></Style>
@@ -246,7 +246,7 @@
     <Setter Property="HorizontalAlignment" Value="Stretch" />
   </Style>
 
-  <!-- A box to type what to look for in a list -->
+  <!-- A box for searching a list -->
   <Style Selector="TextBox.find">
     <Setter Property="FontSize" Value="{DynamicResource SmallFontSize}" />
     <Setter Property="MinHeight" Value="{DynamicResource BoxHeight}" />
@@ -254,7 +254,7 @@
     <Setter Property="Padding" Value="8,5" />
   </Style>
 
-  <!-- A list of events: rows close together, thin lines between them -->
+  <!-- A list of events: closely spaced rows with thin lines between them -->
   <Style Selector="ListBox.events">
     <Setter Property="Background" Value="{DynamicResource WindowBackground}" />
     <Setter Property="BorderThickness" Value="0" />
@@ -276,7 +276,7 @@
   <Style Selector="ListBox.events > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource ControlSelected}" /></Style>
   <Style Selector="ListBox.events > ListBoxItem:selected TextBlock.muted"><Setter Property="Foreground" Value="{DynamicResource SecondaryText}" /></Style>
 
-  <!-- Tabs inside a panel: a light ground and a thin line under the chosen one -->
+  <!-- Tabs inside a panel: a light background and a thin line under the selected tab -->
   <Style Selector="Border.toolbar.tabs"><Setter Property="Padding" Value="0,0,4,0" /></Style>
   <Style Selector="RadioButton.tab">
     <Setter Property="Background" Value="Transparent" />
@@ -303,7 +303,7 @@
     <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
   </Style>
 
-  <!-- Parts of a summary: its title, the heads of its sections, and a button that leads on -->
+  <!-- Parts of a summary: its title, its section headers, and a button that leads to more -->
   <Style Selector="TextBlock.title">
     <Setter Property="FontSize" Value="{DynamicResource LargeFontSize}" />
     <Setter Property="FontWeight" Value="SemiBold" />
@@ -328,7 +328,7 @@
     <Setter Property="Foreground" Value="{DynamicResource PrimaryText}" />
   </Style>
 
-  <!-- A command with its name, flat and close to the next one. "fill" is for commands in columns, "active" for what is on now. -->
+  <!-- A command with its name, flat and close to the next one. "fill" is for commands in columns, "active" for commands that are currently on. -->
   <Style Selector="Button.action">
     <Setter Property="Background" Value="{DynamicResource ElevatedSurface}" />
     <Setter Property="BorderBrush" Value="{DynamicResource DefaultBorder}" />
@@ -358,7 +358,7 @@
   <Style Selector="Button.action.active PathIcon"><Setter Property="Foreground" Value="{DynamicResource AccentPrimary}" /></Style>
   <Style Selector="Button.action:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
 
-  <!-- The head of a section that opens and closes -->
+  <!-- The header of a section that opens and closes -->
   <Style Selector="ToggleButton.section">
     <Setter Property="Background" Value="{DynamicResource PanelBackground}" />
     <Setter Property="BorderBrush" Value="{DynamicResource WindowBackground}" />
@@ -414,7 +414,7 @@
     <Setter Property="HorizontalContentAlignment" Value="Stretch" />
   </Style>
   <Style Selector="Button.row /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.row /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Foreground" Value="{DynamicResource PrimaryText}" /></Style>
-  <!-- Open is seen by the arrow -->
+  <!-- The arrow shows that it is open -->
   <Style Selector="ToggleButton.row:checked /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
     <Setter Property="BorderBrush" Value="{DynamicResource PanelBackground}" />
@@ -459,7 +459,7 @@
   <Style Selector="Border.timer-imminent"><Setter Property="BorderBrush" Value="{DynamicResource TimerImminent}" /></Style>
   <Style Selector="Border.timer-active"><Setter Property="BorderBrush" Value="{DynamicResource TimerActive}" /></Style>
 
-  <!-- What a conflict is about. ConflictLook.Class sets the class. -->
+  <!-- The kind of conflict. ConflictLook.Class sets the class. -->
   <Style Selector=":is(TemplatedControl).conflict-incursion"><Setter Property="Foreground" Value="{DynamicResource ConflictIncursion}" /></Style>
   <Style Selector=":is(TemplatedControl).conflict-insurgency"><Setter Property="Foreground" Value="{DynamicResource ConflictInsurgency}" /></Style>
   <Style Selector=":is(TemplatedControl).conflict-suppression"><Setter Property="Foreground" Value="{DynamicResource ConflictStorm}" /></Style>
@@ -482,7 +482,7 @@
   <Style Selector="Border.storm-gamma"><Setter Property="BorderBrush" Value="{DynamicResource StormGamma}" /></Style>
   <Style Selector="Border.storm-plasma"><Setter Property="BorderBrush" Value="{DynamicResource StormPlasma}" /></Style>
 
-  <!-- What an event in the game log is about. GameLogLook.Category sets the class. -->
+  <!-- The category of a game log event. GameLogLook.Category sets the class. -->
   <Style Selector=":is(TemplatedControl).log-neutral"><Setter Property="Foreground" Value="{DynamicResource EventNeutral}" /></Style>
   <Style Selector=":is(TemplatedControl).log-market"><Setter Property="Foreground" Value="{DynamicResource EventHostile}" /></Style>
   <Style Selector=":is(TemplatedControl).log-combat"><Setter Property="Foreground" Value="{DynamicResource EventShipLost}" /></Style>
@@ -494,7 +494,7 @@
   <Style Selector="Border.log-navigation"><Setter Property="BorderBrush" Value="{DynamicResource EventActivity}" /></Style>
   <Style Selector="Border.log-warning"><Setter Property="BorderBrush" Value="{DynamicResource TimerSoon}" /></Style>
 
-  <!-- How something is doing. StatusLook.Tone sets the class. The icon and the text say it too. -->
+  <!-- The status of something. StatusLook.Tone sets the class. The icon and the text show it too. -->
   <Style Selector="PathIcon.status">
     <Setter Property="Width" Value="13" />
     <Setter Property="Height" Value="13" />
@@ -506,7 +506,7 @@
   <Style Selector="PathIcon.status.status-error"><Setter Property="Foreground" Value="{DynamicResource StatusError}" /></Style>
   <Style Selector="PathIcon.status.status-idle"><Setter Property="Foreground" Value="{DynamicResource StatusIdle}" /></Style>
 
-  <!-- Characters and how they are doing, which the player looks for at a glance: brighter icons, and small text as bright as the rest -->
+  <!-- Characters and their status, which the player checks at a glance: brighter icons, and small text as bright as the rest -->
   <Style Selector=":is(Control).vivid PathIcon.status.status-good"><Setter Property="Foreground" Value="{DynamicResource VividGood}" /></Style>
   <Style Selector=":is(Control).vivid PathIcon.status.status-updating"><Setter Property="Foreground" Value="{DynamicResource VividUpdating}" /></Style>
   <Style Selector=":is(Control).vivid PathIcon.status.status-attention"><Setter Property="Foreground" Value="{DynamicResource VividAttention}" /></Style>

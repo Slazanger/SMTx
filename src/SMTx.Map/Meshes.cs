@@ -2,22 +2,22 @@ using SkiaSharp;
 
 namespace SMTx.Map;
 
-/// <summary>One picture from the atlas, at a fixed size on screen beside a place on the map.</summary>
-/// <param name="Box">In device-independent pixels around the place.</param>
-/// <param name="Picture">Where it is in the atlas.</param>
+/// <summary>One picture from the atlas, at a fixed size on screen beside a point on the map.</summary>
+/// <param name="Box">In device-independent pixels around the point.</param>
+/// <param name="Picture">Its position in the atlas.</param>
 /// <param name="Tint">Multiplied with the picture.</param>
 internal readonly record struct Sprite(SKPoint Place, SKRect Box, SKRect Picture, SKColor Tint, float From, float Until);
 
-/// <summary>A straight line between two places. The width is in device-independent pixels from the middle to the edge.</summary>
-/// <param name="Far">Fades as the map comes closer, when labels take over.</param>
+/// <summary>A straight line between two points. The width is in device-independent pixels from the middle to the edge.</summary>
+/// <param name="Far">Fades as the map zooms in, when labels take over.</param>
 internal readonly record struct Line(SKPoint A, SKPoint B, SKColor Colour, float Width, bool Far = false);
 
 internal static class Fade
 {
-    /// <summary>Marks come and go over a few per cent of zoom instead of popping.</summary>
+    /// <summary>Marks fade in and out over a few per cent of zoom instead of popping.</summary>
     private const float Length = 1.08f;
 
-    /// <param name="resting">Standing still, a mark is either there or not: a faint name would look like it means something.</param>
+    /// <param name="resting">When the zoom is at rest, a mark is either there or not: a faint name would look as if it meant something.</param>
     public static float At(float scale, float from, float until, bool resting)
     {
         if (resting)
@@ -37,8 +37,8 @@ internal static class Fade
 }
 
 /// <summary>
-/// Many sprites as one mesh. Positions are in physical pixels at the scale it was built for, so panning only moves the canvas
-/// and a new scale rebuilds it. The arrays are reused.
+/// Many sprites as one mesh. Positions are in physical pixels at the scale the mesh was built for, so panning only moves the canvas
+/// and a new scale rebuilds the mesh. The arrays are reused.
 /// </summary>
 internal sealed class SpriteMesh(Sprite[] sprites) : IDisposable
 {
@@ -47,8 +47,8 @@ internal sealed class SpriteMesh(Sprite[] sprites) : IDisposable
     private readonly SKColor[] _colours = new SKColor[sprites.Length * 6];
     private SKVertices? _vertices;
 
-    /// <param name="scale">Device-independent pixels for each unit of the layout.</param>
-    /// <param name="snap">Put every sprite on whole pixels, which keeps text sharp. Not while zooming: it would tremble.</param>
+    /// <param name="scale">Device-independent pixels per layout unit.</param>
+    /// <param name="snap">Put every sprite on whole pixels, which keeps text sharp. Not while zooming, as the text would tremble.</param>
     /// <param name="resting">The zoom has stopped.</param>
     public void Build(float scale, float pixelScale, bool snap, bool resting, float growth = 1)
     {
@@ -113,12 +113,12 @@ internal sealed class SpriteMesh(Sprite[] sprites) : IDisposable
     }
 }
 
-/// <summary>Areas of one colour each, as one mesh. It is in units of the layout and the canvas scales it, so zooming costs nothing.</summary>
+/// <summary>Areas of a single colour each, as one mesh. The mesh is in layout units and the canvas scales it, so zooming costs nothing.</summary>
 internal sealed class AreaMesh : IDisposable
 {
     private readonly SKVertices? _vertices;
 
-    /// <param name="areas">Convex ones.</param>
+    /// <param name="areas">Must be convex.</param>
     public AreaMesh((AreaCorner[] Corners, SKColor Colour)[] areas)
     {
         var points = new List<SKPoint>();
@@ -135,7 +135,7 @@ internal sealed class AreaMesh : IDisposable
         _vertices = points.Count > 0 ? SKVertices.CreateCopy(SKVertexMode.Triangles, [.. points], null, [.. colours]) : null;
     }
 
-    /// <param name="scale">Physical pixels for each unit of the layout.</param>
+    /// <param name="scale">Physical pixels per layout unit.</param>
     public void Draw(SKCanvas canvas, SKPaint plain, float scale)
     {
         if (_vertices is not null)
@@ -150,7 +150,7 @@ internal sealed class AreaMesh : IDisposable
     public void Dispose() => _vertices?.Dispose();
 }
 
-/// <summary>Many straight lines as one mesh, with soft edges made from vertex colours.</summary>
+/// <summary>Many straight lines as one mesh, with soft edges created by vertex colours.</summary>
 internal sealed class LineMesh : IDisposable
 {
     private readonly Line[] _lines;
@@ -172,7 +172,7 @@ internal sealed class LineMesh : IDisposable
         }
     }
 
-    /// <param name="farStrength">How visible lines that go far are, from 0 to 1.</param>
+    /// <param name="farStrength">How visible long-distance lines are, from 0 to 1.</param>
     public void Build(float scale, float pixelScale, float farStrength = 1, float growth = 1)
     {
         float place = scale * pixelScale;
@@ -187,7 +187,7 @@ internal sealed class LineMesh : IDisposable
             var clear = colour.WithAlpha(0);
             for (int s = 0; s < 2; s++, side = new(-side.X, -side.Y))
             {
-                // Solid along the middle, fading out to each side.
+                // Solid along the middle, fading out towards each side.
                 (_points[v], _colours[v++]) = (a, colour);
                 (_points[v], _colours[v++]) = (b, colour);
                 (_points[v], _colours[v++]) = (a + side, clear);

@@ -112,7 +112,7 @@ public sealed class ClientLogReaderTests : IDisposable
         _reader.Poll();
         using var intel = _logs.Join("Example Intel");
         intel.Say("Example One", "Jita");
-        Assert.Empty(_reader.Poll().Entries); // the folder is listed once a second
+        Assert.Empty(_reader.Poll().Entries); // the folder is only listed once a second
         _time.Advance(1);
         Assert.False(Assert.Single(_reader.Poll().Entries).IsOld);
     }

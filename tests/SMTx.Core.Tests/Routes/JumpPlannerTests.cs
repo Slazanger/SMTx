@@ -37,7 +37,7 @@ public sealed class JumpPlannerTests
         Assert.Empty(different.Select(route => route.Text));
     }
 
-    /// <summary>From SMT's own tests: every other system within reach that is not in high security, Pochven or Zarzakh.</summary>
+    /// <summary>From SMT's own tests: every other system in range that is not in high security, Pochven or Zarzakh.</summary>
     [Fact]
     public void Within_finds_exactly_the_systems_a_capital_can_jump_into()
     {
@@ -57,7 +57,7 @@ public sealed class JumpPlannerTests
         Assert.Equal((Id("Jita"), Id("Amamake")), (route.Unreachable!.Value, route.Steps[^1].System));
         Assert.Empty(Planner.Plan(new SystemId(31000001), [Id("Tama")], JumpDrive.Of(JumpClass.Capital, 5), Nothing).Steps);
 
-        // Out of high security is no problem.
+        // Jumping out of high security is allowed.
         Assert.Null(Planner.Plan(Id("Jita"), [Id("Amamake")], JumpDrive.Of(JumpClass.Industrial, 5), Nothing).Unreachable);
     }
 
@@ -74,7 +74,7 @@ public sealed class JumpPlannerTests
         Assert.Equal(others.OrderBy(other => other.LightYears), others);
     }
 
-    /// <summary>The example of the EVE University wiki: a carrier that jumps 5 light years twice, as soon as it can.</summary>
+    /// <summary>The example from the EVE University wiki: a carrier that jumps 5 light years twice, as soon as it can.</summary>
     [Fact]
     public void Fatigue_grows_with_every_jump_up_to_five_hours()
     {
@@ -86,13 +86,13 @@ public sealed class JumpPlannerTests
         Assert.Equal(TimeSpan.FromMinutes(29.4), second.After(second.Cooldown).Jump(5, drive).Cooldown);
         Assert.Equal(TimeSpan.FromMinutes(30), new JumpFatigue(default, TimeSpan.FromMinutes(300)).Jump(5, drive).Cooldown);
 
-        // A jump freighter counts a tenth of the way, black ops a quarter.
+        // Only a tenth of the distance counts for a jump freighter, and a quarter for black ops.
         Assert.Equal(new JumpFatigue(TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(20)), default(JumpFatigue).Jump(10, JumpDrive.Of(JumpClass.Industrial, 5)));
         Assert.Equal(TimeSpan.FromMinutes(3), default(JumpFatigue).Jump(8, JumpDrive.Of(JumpClass.BlackOps, 5)).Cooldown);
         Assert.Equal(default, second.After(TimeSpan.FromHours(6)));
     }
 
-    /// <summary>The Rhea is the example of the EVE University wiki. The Jump Freighters skill counts for nothing else.</summary>
+    /// <summary>The Rhea is the example from the EVE University wiki. The Jump Freighters skill has no effect on other ships.</summary>
     [Theory]
     [InlineData(JumpClass.Industrial, IndustrialShip.Rhea, 0, 0, 10_000)]
     [InlineData(JumpClass.Industrial, IndustrialShip.Rhea, 4, 4, 3600)]
@@ -120,11 +120,11 @@ public sealed class JumpPlannerTests
     public void The_plan_waits_until_the_drive_is_ready()
     {
         var route = Planner.Plan(Id("Tama"), [Id("Amamake")], JumpDrive.Of(JumpClass.Supercapital, 5), Nothing);
-        Assert.Equal((4, 0), (route.Jumps, route.Steps[1].Wait.Ticks)); // nothing to wait for before the first
+        Assert.Equal((4, 0), (route.Jumps, route.Steps[1].Wait.Ticks)); // there is no wait before the first jump
         Assert.All(route.Steps.Zip(route.Steps.Skip(1)), pair => Assert.Equal(pair.First.Tired.Cooldown, pair.Second.Wait));
         Assert.Equal(route.Steps.Sum(step => step.Wait.Ticks), route.Waits.Ticks);
 
-        // Somebody who is already tired waits before the first jump, and longer after it.
+        // A pilot who already has jump fatigue waits before the first jump, and longer after it.
         var tired = Planner.Plan(Id("Tama"), [Id("Amamake")], JumpDrive.Of(JumpClass.Supercapital, 5), Nothing, new JumpFatigue(TimeSpan.FromMinutes(4), TimeSpan.FromMinutes(100)));
         Assert.Equal(TimeSpan.FromMinutes(4), tired.Steps[1].Wait);
         Assert.Equal(TimeSpan.FromMinutes(9.6), tired.Steps[2].Wait);

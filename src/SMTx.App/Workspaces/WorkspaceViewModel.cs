@@ -10,16 +10,17 @@ using SMTx.Map;
 
 namespace SMTx.App.Workspaces;
 
-/// <param name="Hint">What it is for.</param>
+/// <param name="Hint">What the workspace is for.</param>
 public sealed record WorkspaceChoice(string Id, string Name, string Hint)
 {
-    /// <summary>What a screen reader says.</summary>
+    /// <summary>The text that a screen reader reads out.</summary>
     public override string ToString() => Name;
 }
 
 /// <summary>
-/// Which workspace is in use, and what is in each. A saved one only changes where the player edits it, in the options: a change on the screen makes what is there
-/// "Custom". The one in use lives in the ordinary settings, so nothing else has to know about workspaces; Custom waits in <see cref="AppSettings.OwnWorkspace"/>.
+/// Which workspace is in use, and what each one contains. A saved workspace only changes when the player edits it in the options: a change on the screen turns
+/// the current state into "Custom". The workspace in use lives in the ordinary settings, so nothing else has to know about workspaces. Meanwhile, Custom
+/// is kept in <see cref="AppSettings.OwnWorkspace"/>.
 /// </summary>
 public sealed class WorkspaceViewModel : ObservableObject, IDisposable
 {
@@ -29,8 +30,8 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
     private readonly Action _loadLayout;
     private bool _isSwitching, _isTelling;
 
-    /// <param name="saveLayout">Puts the places of the panels into the settings.</param>
-    /// <param name="loadLayout">Puts the panels where the settings say.</param>
+    /// <param name="saveLayout">Saves the positions of the panels to the settings.</param>
+    /// <param name="loadLayout">Arranges the panels as the settings say.</param>
     public WorkspaceViewModel(SettingsService settings, MapWorkspace maps, Action saveLayout, Action loadLayout)
     {
         (_settings, _maps, _saveLayout, _loadLayout) = (settings, maps, saveLayout, loadLayout);
@@ -38,7 +39,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         maps.LookChosen += MakeOwn;
     }
 
-    /// <summary>What is in a workspace may have changed, or which one is in use.</summary>
+    /// <summary>The contents of a workspace, or the choice of workspace, may have changed.</summary>
     public event Action? Changed;
 
     public IReadOnlyList<WorkspaceChoice> Choices =>
@@ -58,7 +59,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         get => Choices.FirstOrDefault(choice => choice.Id == _settings.Current.Workspace) ?? Choices[^1];
         set
         {
-            // While its items change, a box sets null or what it had before. That is not a choice.
+            // While its items change, a drop-down sets null or its previous value. That is not a choice by the player.
             if (!_isTelling && value is not null && value.Id != _settings.Current.Workspace)
             {
                 Switch(value.Id);
@@ -66,36 +67,39 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>The layout that the workspace in use has. Null for that of a new installation.</summary>
+    /// <summary>The saved layout of the workspace in use. Null for the layout of a new installation.</summary>
     public SavedLayout? UsualLayout => SavedAs(_settings.Current.Workspace).Layout;
 
     private IReadOnlyList<StoredWorkspace> Stored => _settings.Current.Workspaces ?? [];
 
-    /// <summary>The workspace that Custom was made from by changing something, to save the changes there. Null while another is in use, or if it was deleted since.</summary>
+    /// <summary>
+    /// The workspace that became Custom when the player changed something, so that the changes can be saved to it.
+    /// Null while another workspace is in use, or if it has since been deleted.
+    /// </summary>
     public WorkspaceChoice? Before => _settings.Current is { Workspace: WorkspaceIds.Custom, WorkspaceBefore: { } id } ? Choices.FirstOrDefault(choice => choice.Id == id) : null;
 
-    /// <summary>The player added it, so it can have another name and be deleted.</summary>
+    /// <summary>The player added this workspace, so it can be renamed and deleted.</summary>
     public bool IsOwn(string id) => Stored.Any(own => own.Id == id && own.Name is not null);
 
-    /// <summary>It came with the app, and the player changed it.</summary>
+    /// <summary>This workspace came with the app, and the player changed it.</summary>
     public bool IsChanged(string id) => Stored.Any(own => own.Id == id && own.Name is null);
 
-    /// <summary>What is in a workspace.</summary>
+    /// <summary>The contents of a workspace.</summary>
     public SavedWorkspace ContentOf(string id)
     {
         var now = _settings.Current;
         return now.Workspace != id ? SavedAs(id)
             : id == WorkspaceIds.Custom ? SavedWorkspace.Of(now, _maps.Looks)
 
-            // The screen knows the sizes of the panels better.
+            // The sizes of the panels on the screen are more up to date.
             : SavedAs(id) with { Layout = now.Layout };
     }
 
-    /// <summary>What a map is about in a workspace. One that the workspace says nothing about stays as it is.</summary>
+    /// <summary>What a map shows in a workspace. A map that the workspace does not mention stays as it is.</summary>
     public MapLook LookIn(SavedWorkspace content, string map) =>
         content.Looks is null ? map == MapWorkspace.PanelId ? new() : _maps.OwnLookOf(map) : content.Looks.TryGetValue(map, out var look) ? look : _maps.OwnLookOf(map);
 
-    /// <summary>Everything that a map can open with. Null for where the player left it.</summary>
+    /// <summary>Everything that a map can open with. Null for wherever the player left it.</summary>
     public IReadOnlyList<Choice<MapPart?>> StartChoices =>
     [
         new(null, Strings.MapStartLeft),
@@ -105,10 +109,10 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
             .OrderBy(choice => choice.Name, StringComparer.Create(Strings.Culture, ignoreCase: true)),
     ];
 
-    /// <summary>Changes what is in a workspace. If it is in use, the screen follows.</summary>
+    /// <summary>Changes the contents of a workspace. If it is in use, the screen is updated too.</summary>
     public void Edit(string id, Func<SavedWorkspace, SavedWorkspace> change)
     {
-        // A panel that was moved a moment ago makes this Custom.
+        // If a panel was moved a moment ago, this turns the workspace into Custom.
         _saveLayout();
         var before = ContentOf(id);
         var after = change(before);
@@ -120,20 +124,20 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Makes a workspace that comes with the app as it came, with the usual sizes of its panels.</summary>
+    /// <summary>Resets a workspace that comes with the app to its original state, including the sizes of its panels.</summary>
     public void Reset(string id)
     {
         if (id != WorkspaceIds.Custom && !IsOwn(id))
         {
-            // A panel that was moved a moment ago makes this Custom.
+            // If a panel was moved a moment ago, this turns the workspace into Custom.
             _saveLayout();
             Keep(id, ContentOf(id), WorkspacePresets.Of(id), settings => Forget(settings with { Workspaces = Without(settings, id) }, id));
         }
     }
 
-    /// <summary>Saves what is in a workspace as another one. A copy of the one in use takes its place, as both look the same.</summary>
-    /// <param name="name">Null for a usual one.</param>
-    /// <returns>The ID of the new one.</returns>
+    /// <summary>Saves the contents of a workspace as a new one. A copy of the workspace in use replaces it on the screen, as both look the same.</summary>
+    /// <param name="name">Null for a default name.</param>
+    /// <returns>The ID of the new workspace.</returns>
     public string Copy(string id, string? name = null)
     {
         _saveLayout();
@@ -144,7 +148,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         return copy;
     }
 
-    /// <summary>Puts what is on the screen into a workspace, which is then in use.</summary>
+    /// <summary>Saves what is on the screen to a workspace, and switches to that workspace.</summary>
     public void TakeScreen(string id)
     {
         _saveLayout();
@@ -156,7 +160,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Gives another name to a workspace that the player added.</summary>
+    /// <summary>Renames a workspace that the player added.</summary>
     public void Rename(string id, string name)
     {
         if (IsOwn(id) && name.Trim() is { Length: > 0 } wanted && wanted != NameOf(id))
@@ -167,7 +171,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         }
     }
 
-    /// <summary>Deletes a workspace that the player added. If it is in use, Custom comes back.</summary>
+    /// <summary>Deletes a workspace that the player added. If it is in use, the app goes back to Custom.</summary>
     public void Delete(string id)
     {
         if (!IsOwn(id))
@@ -185,7 +189,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         TellAll();
     }
 
-    /// <summary>The player changed something that belongs to a workspace, so what is on the screen is Custom now.</summary>
+    /// <summary>The player changed something that belongs to a workspace, so the screen now shows Custom.</summary>
     public void MakeOwn()
     {
         if (!_isSwitching && _settings.Current.Workspace != WorkspaceIds.Custom)
@@ -225,7 +229,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
 
     private void Switch(string id)
     {
-        // A panel that was moved a moment ago makes this Custom.
+        // If a panel was moved a moment ago, this turns the workspace into Custom.
         _saveLayout();
         if (_settings.Current.Workspace != id)
         {
@@ -241,18 +245,18 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         Changed?.Invoke();
     }
 
-    /// <summary>What was saved as a workspace, or what it comes with.</summary>
+    /// <summary>A workspace as it was saved, or as it came with the app.</summary>
     private SavedWorkspace SavedAs(string id) =>
         (id == WorkspaceIds.Custom ? _settings.Current.OwnWorkspace : Stored.FirstOrDefault(own => own.Id == id)?.Content) ?? WorkspacePresets.Of(id);
 
-    /// <summary>The same, with the sizes and tabs that the player left there, unless its panels are others now.</summary>
+    /// <summary>The saved workspace with the sizes and tabs as the player left them, unless its panels have changed since.</summary>
     private SavedWorkspace AsLeft(string id)
     {
         var saved = SavedAs(id);
         return saved.Layout is { } layout && _settings.Current.LeftWorkspaces?.GetValueOrDefault(id) is { } left && left.Of == layout.Arrangement ? saved with { Layout = left.Layout } : saved;
     }
 
-    /// <summary>Remembers the sizes and tabs of the workspace in use. Custom has them anyway.</summary>
+    /// <summary>Remembers the sizes and tabs of the workspace in use. Custom keeps them anyway.</summary>
     private AppSettings Leave(AppSettings settings) => settings.Workspace != WorkspaceIds.Custom && settings.Layout is { } layout && SavedAs(settings.Workspace).Layout is { } usual
         ? settings with { LeftWorkspaces = new Dictionary<string, LeftWorkspace>(settings.LeftWorkspaces ?? new Dictionary<string, LeftWorkspace>()) { [settings.Workspace] = new(usual.Arrangement, layout) } }
         : settings;
@@ -260,14 +264,14 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
     private static AppSettings Forget(AppSettings settings, string id) => settings.LeftWorkspaces?.ContainsKey(id) != true ? settings
         : settings with { LeftWorkspaces = settings.LeftWorkspaces.Where(left => left.Key != id).ToDictionary() };
 
-    /// <summary>Settings that say another workspace is in use, with Custom set aside or taken back.</summary>
+    /// <summary>The settings with another workspace in use, and with Custom set aside or taken back.</summary>
     private AppSettings Using(string id, AppSettings settings) => settings with
     {
         Workspace = id,
         OwnWorkspace = id == WorkspaceIds.Custom ? null : settings.Workspace == WorkspaceIds.Custom ? SavedWorkspace.Of(settings, _maps.Looks) : settings.OwnWorkspace,
     };
 
-    /// <summary>Saves a changed workspace, and shows it if it is in use.</summary>
+    /// <summary>Saves a changed workspace, and updates the screen if it is in use.</summary>
     private void Keep(string id, SavedWorkspace before, SavedWorkspace after, Func<AppSettings, AppSettings> save)
     {
         bool isInUse = _settings.Current.Workspace == id;
@@ -292,11 +296,11 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
             _loadLayout();
         }
 
-        // Otherwise a crash would leave the looks of one workspace in another.
+        // Otherwise a crash would leave one workspace with the looks of another.
         _maps.SaveViews();
     }
 
-    /// <summary>Does something that is no change by the player on the screen.</summary>
+    /// <summary>Makes a change that does not count as the player changing something on the screen.</summary>
     private void Quietly(Action change)
     {
         bool before = _isSwitching;

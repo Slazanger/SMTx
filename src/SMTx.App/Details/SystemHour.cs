@@ -7,24 +7,24 @@ using SMTx.Core.Universe;
 
 namespace SMTx.App.Details;
 
-/// <summary>One number of the hour that EVE counted last.</summary>
-/// <param name="Change">How it was different an hour before. Null if that is not known.</param>
+/// <summary>One number from the last hour reported by EVE.</summary>
+/// <param name="Change">The difference from the hour before. Null if that is unknown.</param>
 public sealed record Metric(string Name, string Value, string? Change = null)
 {
-    /// <summary>What a screen reader says.</summary>
+    /// <summary>The text read by a screen reader.</summary>
     public override string ToString() => $"{Name}: {Value}{(Change is null ? "" : $" ({Change})")}";
 }
 
-/// <summary>What EVE counted in the system in one hour.</summary>
+/// <summary>EVE's activity figures for the system over one hour.</summary>
 public sealed class SystemHour(MapWorkspace maps, WorldData world, Navigation navigation) : DetailsPart(maps, navigation)
 {
-    /// <summary>What EVE counted in one hour. Empty while that is not known.</summary>
+    /// <summary>EVE's activity figures for one hour. Empty while they are unknown.</summary>
     public IReadOnlyList<Metric> Metrics => System is { } system && world.Activity is { } activity ? Keep(MetricsOf(system, activity[system.Id])) : [];
 
-    /// <summary>Which hour that was.</summary>
+    /// <summary>The hour that the figures are for.</summary>
     public string? Time => world.Activity is { } activity ? Strings.Format(Strings.CountedAt, WorldText.Eve(activity.Time)) : null;
 
-    /// <summary>Why there are no numbers. Null if there are.</summary>
+    /// <summary>Why there are no figures. Null if there are.</summary>
     public string? Missing => world.Activity is null ? WorldText.WhyUnknown(world) : null;
 
     private IEnumerable<Metric> MetricsOf(SolarSystem system, SystemActivity hour)

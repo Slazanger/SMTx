@@ -3,10 +3,10 @@ using System.Security.Cryptography;
 
 namespace SMTx.Eve.SignIn;
 
-/// <summary>Checks signatures of the kind "RS256", which EVE puts on its tokens.</summary>
+/// <summary>Checks "RS256" signatures, which EVE uses for its tokens.</summary>
 internal static class RsaSignature
 {
-    // Says that what follows is a SHA-256 hash (RFC 8017, 9.2).
+    // States that a SHA-256 hash follows (RFC 8017, 9.2).
     private static readonly byte[] HashIsSha256 = [0x30, 0x31, 0x30, 0x0d, 0x06, 0x09, 0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01, 0x05, 0x00, 0x04, 0x20];
 
     public static bool IsValid(byte[] signed, byte[] signature, byte[] modulus, byte[] exponent)
@@ -22,12 +22,13 @@ internal static class RsaSignature
         }
         catch (CryptographicException)
         {
-            return false; // macOS says it this way when a signature has the wrong length
+            return false; // how macOS reports a signature of the wrong length
         }
     }
 
-    /// <summary>The same with nothing but arithmetic. Everything in it is public, so it does not matter how long it takes. It compares all of the text, as RFC 8017 (8.2.2) wants,
-    /// instead of searching for the hash in it, which has let forgeries through elsewhere.</summary>
+    /// <summary>The same check using only arithmetic. All of the data is public, so it does not matter how long this takes. It compares the whole text, as RFC
+    /// 8017 (8.2.2) requires,
+    /// instead of searching it for the hash, which has let forgeries through elsewhere.</summary>
     internal static bool IsValidByHand(byte[] signed, byte[] signature, byte[] modulus, byte[] exponent)
     {
         BigInteger n = Read(modulus), s = Read(signature);

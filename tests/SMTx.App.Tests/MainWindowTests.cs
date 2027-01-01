@@ -98,14 +98,14 @@ public sealed class MainWindowTests : IDisposable
         Assert.Equal(preset, Layout(window).OpenPanels.Order());
         Assert.True(((MapViewModel)shell.Panels.Find("map")!.Content).IsActive);
 
-        // Another tab in front is no change.
+        // Bringing another tab to the front does not count as a change.
         shell.Navigation.ShowPanel("conflicts");
         Layout(window).Save();
         box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Id == WorkspaceIds.Custom);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(["camps", "details", "kills", "map", "map-2", "regions"], Layout(window).OpenPanels.Order());
 
-        // One more panel is, also if the player goes on to another workspace at once.
+        // Opening another panel does, even if the player switches to another workspace straight away.
         box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Id == WorkspaceIds.Strategic);
         Dispatcher.UIThread.RunJobs();
         shell.Navigation.ShowPanel("route");
@@ -149,7 +149,7 @@ public sealed class MainWindowTests : IDisposable
         Assert.Equal("Row(Tabs(map,regions),Column(Tabs(route),Row(Tabs(jumps,connections),Tabs(details))))", _settings.Current.Layout!.Arrangement);
         Assert.Equal(WorkspaceIds.Travel, _settings.Current.Workspace);
 
-        // Panels are dragged: below the whole right side, beside another tab, and next to the maps.
+        // Panels are dragged below the whole right side, beside another tab, and next to the maps.
         Drag("route", Area(Chip("details")).BottomRight + new Point(-20, -12));
         Assert.Equal("Row(Tabs(map,regions),Column(Row(Tabs(jumps,connections),Tabs(details)),Tabs(route)))", Arrangement());
         var beside = RectOf(Chip("connections"));
@@ -158,7 +158,7 @@ public sealed class MainWindowTests : IDisposable
         Drag("regions", Area(Chip("map")).Center + new Point(0, 150));
         Assert.Equal("Row(Column(Tabs(map),Tabs(regions)),Tabs(jumps,route,connections),Tabs(details))", Arrangement());
 
-        // Maps are no tabs beside other panels, and a place outside changes nothing.
+        // Maps cannot become tabs beside other panels, and dropping a panel outside changes nothing.
         Drag("map", Area(Chip("details")).Center);
         Assert.Equal(2, _settings.Current.Layout.Groups.Count(group => group.IsMain));
         string last = Arrangement();
@@ -166,7 +166,7 @@ public sealed class MainWindowTests : IDisposable
         Assert.Equal(last, Arrangement());
         Assert.DoesNotContain(Chips(), chip => chip.IsChecked == true && (string?)chip.Tag != "details");
 
-        // The line beside the maps, dragged to the left.
+        // The divider beside the maps is dragged to the left.
         var line = picture.GetVisualDescendants().OfType<GridSplitter>().First(line => line.ResizeDirection == GridResizeDirection.Columns);
         line.BringIntoView();
         Dispatcher.UIThread.RunJobs();
@@ -237,7 +237,7 @@ public sealed class MainWindowTests : IDisposable
         Assert.Equal(["bookmarks", "camps", "conflicts", "connections", "details", "fleet", "jumps", "kills", "map", "regions", "signatures"], Layout(window).OpenPanels.Order());
         Assert.Equal(WorkspaceIds.Travel, _settings.Current.Workspace);
 
-        // A name that was just typed counts, also if the window is closed at once.
+        // A name that has just been typed is saved, even if the window is closed straight away.
         model.CopyCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
         var box = window.GetVisualDescendants().OfType<ComboBox>().Single(box => box.Name == "WorkspaceBox");
@@ -294,7 +294,7 @@ public sealed class MainWindowTests : IDisposable
         await WaitAsync(() => main.Shell != before);
         Dispatcher.UIThread.RunJobs();
 
-        // What is on screen, not only what is behind it.
+        // Checks what is on screen, not only the model behind it.
         Assert.Contains("查找", window.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
         Assert.DoesNotContain("Find", window.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
         Assert.Contains("显示整个新伊甸", window.GetVisualDescendants().OfType<Button>().Select(button => ToolTip.GetTip(button)));
@@ -324,7 +324,7 @@ public sealed class MainWindowTests : IDisposable
         var (window, main) = Open();
         await LoadAsync(main);
 
-        // It takes on another theme with the main window, and stays the same window.
+        // It changes theme along with the main window, and stays the same window.
         var app = (SmtxApplication)Avalonia.Application.Current!;
         var floating = Assert.Single(opened, other => other != window);
         app.ApplyLook(new AppSettings { Appearance = new("light-grey") });
@@ -546,7 +546,7 @@ public sealed class MainWindowTests : IDisposable
         Assert.Equal(("kills", "Optionen - SMTx"), (main.Shell!.Options.Selected.Id, options.Title));
         Assert.Contains("Allgemein", options.GetVisualDescendants().OfType<TextBlock>().Select(text => text.Text));
 
-        // Closed, they do not come back with the next language.
+        // Once closed, the options do not come back after the next change of language.
         options.Close();
         Assert.False(main.Shell.Options.IsOpen);
         main.Shell.OpenOptionsCommand.Execute(null);
@@ -628,7 +628,7 @@ public sealed class MainWindowTests : IDisposable
             jumps.ShowsOptions = true;
         }
 
-        Assert.Equal(id != "overlay", panel.Info.SuitsSmallScreen); // phones have no overlays, but the panel can be as narrow in a dock
+        Assert.Equal(id != "overlay", panel.Info.SuitsSmallScreen); // phones have no overlays, but the panel can be just as narrow in a dock
         var phone = new Window { Width = 360, Height = 640, Content = panel.Content };
         phone.Show();
         Dispatcher.UIThread.RunJobs();
@@ -652,7 +652,7 @@ public sealed class MainWindowTests : IDisposable
         Assert.Equal(Strings.OverlayWaits, overlay.FindControl<TextBlock>("MessageText")!.Text);
         Assert.True(overlay.FindControl<StackPanel>("Buttons")!.IsVisible);
 
-        // Another language makes it again, with its texts.
+        // Changing the language recreates it with the translated texts.
         _settings.Change(s => s with { Language = "de" });
         await WaitAsync(() => _windows.Open.SingleOrDefault() is { } now && now != overlay);
         Assert.Equal("Jäger", _windows.Open[0].FindControl<Button>("ModeButton")!.Content);
@@ -753,7 +753,7 @@ public sealed class MainWindowTests : IDisposable
         return (window, main);
     }
 
-    /// <summary>The overlays as the app makes them, for a look at them.</summary>
+    /// <summary>The app's real overlay windows, for looking at them.</summary>
     private sealed class RealWindows(IOverlayPlatform platform) : IOverlayHost
     {
         private readonly OverlayWindows _host = new(platform);
