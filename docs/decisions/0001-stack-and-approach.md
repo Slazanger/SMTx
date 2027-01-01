@@ -24,7 +24,7 @@ is coming at them.
 1. **Avalonia 12**, targeting **.NET 10**.
 2. **One Skia map renderer** used on every platform, drawing from a scene that knows nothing about Avalonia.
 3. **Desktop first.** Windows, macOS and Linux are built and tested from the first commit. Mobile and browser come after the
-   desktop app is useful, but shared code must stay able to run there.
+   desktop app is useful, but shared code must always be able to run there.
 4. **Finished slices.** Each phase ends with something a player can use with real data.
 5. **Static map data is one read-only file format** on all platforms, produced by `DataGen`.
 6. **New core library** instead of reusing `EVEData`. It is built around a global singleton, identifies systems by name and holds
@@ -32,7 +32,7 @@ is coming at them.
 
 ## Alternatives
 
-- **.NET 11.** Installed on the dev machine, and it reaches end of support on the same day as .NET 10 (14 November 2028).
+- **.NET 11.** It is installed on the dev machine, and reaches end of support on the same day as .NET 10 (14 November 2028).
   Avalonia 12 recommends .NET 10 and requires it for Android and iOS, so .NET 11 gains little and risks the mobile goal.
 - **.NET MAUI.** Microsoft does not support Linux with it, and EVE players do use Linux.
 - **Uno Platform.** Covers the same platforms. Both earlier attempts and the maintainer's experience are in Avalonia, and the closest
@@ -53,7 +53,7 @@ window on Windows with a Radeon RX 7900 XTX and a 60 Hz screen. One run each of 
 | Skia `DrawPoints` and text blobs | 52 fps | 30 fps | 25 fps |
 | Cached mesh and texture atlas | 60 fps, 0.7 ms | 60 fps, 1.0 ms | 60 fps, 1.1 ms |
 
-With ten times the systems and gates, the mesh still held 60 fps (8.3 ms). Without a GPU it managed 50 fps, or 40 with names.
+With ten times the systems and gates, the mesh still held 60 fps (8.3 ms). Without a GPU, it managed 50 fps, or 40 with names.
 Not tested: macOS, Linux, integrated graphics, the browser, phones, or continuous zooming, which has to refresh line edges and text sharpness.
 
 ## Consequences

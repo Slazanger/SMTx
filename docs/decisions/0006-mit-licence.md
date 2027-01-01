@@ -12,14 +12,14 @@ copyright notice kept, so it could not be placed here under CC0.
 
 SMTx is under the MIT licence, the same as SMT.
 
-- SMT code may be copied when that beats writing it again. [Decision 0001](0001-stack-and-approach.md) still applies: port rules and tests, not structure.
+- SMT code may be copied where that is better than rewriting it. [Decision 0001](0001-stack-and-approach.md) still applies: port rules and tests, not structure.
 - The first change that copies SMT code also adds SMT's notice, `Copyright (c) 2023 Slazanger`, to `LICENSE`. Its commit message says which SMT file and commit
   the code came from.
 
 ## Alternatives
 
 - **Stay with CC0.** No SMT code could ever be copied without asking each contributor.
-- **GPL.** Would keep changed versions open, but is stricter than SMT has been with its own users and contributors.
+- **GPL.** Would keep modified versions open, but is stricter than SMT has been with its own users and contributors.
 
 ## Consequences
 

@@ -9,17 +9,17 @@ paths:
 
 # Terminology: what things in EVE are called
 
-Players read this app beside the game, so it speaks as the game and its players do. This holds for all text: the app, docs, release notes, commit messages.
+Players read this app beside the game, so it uses the same words as the game and its players. This applies to all text: the app, docs, release notes, commit messages.
 How to write is in `language.md`. Words that could mean two things, and the app's own concepts, are in `glossary.md`.
 
 1. **A thing in the game has CCP's name**: items, ships, structures, skills, sites, places, mechanics. Look it up in `types.jsonl` or `groups.jsonl` of
    the export (`artifacts/sde/<release>/`), never from memory. CCP renames things.
-2. **Where all players use an unofficial word, prefer it** in labels and hints. The column "Write" decides.
-3. **Never describe a term instead of using it.** Not "how well a system is defended" where "ADM" is meant. If newcomers need help, put the
+2. **Where all players use an unofficial word, prefer it** in labels and hints. The "Write" column has the final say.
+3. **Never describe a term instead of using it.** Do not write "how well a system is defended" when you mean "ADM". If newcomers need help, put the
    explanation after the term, in a hint.
-4. **Do not invent a term.** If neither the export, CCP's pages nor the [EVE University wiki](https://wiki.eveuniversity.org/) has it, ask the user. When
+4. **Do not invent a term.** If neither the export, CCP's pages nor the [EVE University wiki](https://wiki.eveuniversity.org/) has a name for it, ask the user. When
    a new term is settled, add it here.
-5. No slang, jokes or insults only to sound like a player.
+5. Do not use slang, jokes or insults just to sound like a player.
 
 ## Official and unofficial names
 
@@ -64,9 +64,9 @@ How to write is in `language.md`. Words that could mean two things, and the app'
 
 ## Other languages
 
-- Use the name the export has in that language. Where it has only the English one, the client shows English too: keep it, do not translate it.
-- For unofficial words, use what players of that language write. If unsure, keep the English one.
+- Use the export's name in that language. Where the export only has the English name, the client shows English too: keep it, do not translate it.
+- For unofficial words, use what players write in that language. If unsure, keep the English one.
 
 ## Not covered
 
-Names in code, resource keys, and words the intel parser reads. The parser accepts every spelling that players use.
+Names in code, resource keys, and words that the intel parser reads. The parser accepts every spelling that players use.

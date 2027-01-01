@@ -16,7 +16,7 @@ The same panels are shown by three layouts:
 |---|---|---|
 | Docking | Windows, macOS, Linux | Drag, float, save and reset, using Dock.Avalonia |
 | Two-pane | Tablets, browser | Map plus one side panel that can be switched or hidden |
-| Single-pane | Phones | Full-screen map, tabs along the bottom, details of the selected system in a panel dragged up from the bottom |
+| Single-pane | Phones | Full-screen map, tabs along the bottom, and the selected system's details in a panel dragged up from the bottom |
 
 - **Panels do not know where they are.** Each declares an ID, name, icon, the capabilities it needs (such as client logs) and whether it suits a small
   screen. The layout decides where it goes and leaves out what the device cannot support.
@@ -31,14 +31,14 @@ Phone tabs: Map, Route, Kills, More. More holds the remaining panels and setting
 
 - **Docking everywhere.** One layout to build, but poor on touch screens.
 - **Fixed layouts everywhere.** Simpler, but takes away something SMT players rely on.
-- **Separate panels for mobile.** Best fit for each device, but every feature is built twice and the two drift apart.
+- **Separate panels for mobile.** The best fit for each device, but every feature would be built twice and the two versions would drift apart.
 
 ## Consequences
 
 - The panel rules apply from phase 1, though only the docking layout is built then. The smaller layouts come in phase 8.
 - Panels are checked at phone and tablet width in a resized desktop window before then.
 - Avalonia 12 has tabs, page navigation, side drawers and styles that respond to width. No ready-made drag-up panel was found, so we expect to build it.
-- Built on 27 December 2026 in `src/SMTx.App/Companion`. Both layouts are one view with one page, which goes beside the map, over it or in its place. Two panes start at a width of 700, more with larger text.
+- Built on 27 December 2026 in `src/SMTx.App/Companion`. Both layouts use the same view with a single page, shown beside the map, over it or in place of it. The two-pane layout starts at a width of 700, or wider with larger text.
 - None of this has been tried on a device yet.
 - `SMTAvalonia` created and arranged its panels inside its docking code, which is what these rules avoid.
 

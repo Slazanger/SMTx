@@ -7,8 +7,8 @@ It shows where your characters are, warns you when somebody reports hostiles nea
 - [Installing](docs/installing.md), with the known limits of the beta and how to report a problem
 
 
-Building, install the .NET SDK in [global.json](global.json) and run `dotnet run --project src/SMTx.Desktop`.
+To build it, install the .NET SDK version named in [global.json](global.json) and run `dotnet run --project src/SMTx.Desktop`.
 
 ## Licence
 
-[MIT](LICENSE). The licences of the libraries inside are in [licences](licences), in every package, and in the app under "About and licences".
+[MIT](LICENSE). The licences of the libraries it uses are in [licences](licences), in every package, and in the app under "About and licences".

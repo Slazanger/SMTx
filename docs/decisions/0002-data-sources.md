@@ -1,6 +1,6 @@
 # 0002: Built-in map data, separate live sources, CCP's positions
 
-Status: Accepted. [Decision 0015](0015-a-region-on-its-own.md) adds a map of one region to the zoomed universe map, and [decision 0025](0025-frontlines.md) adds maps of the two warzones
+Status: Accepted. [Decision 0015](0015-a-region-on-its-own.md) adds a map of a single region alongside the zoomed universe map, and [decision 0025](0025-frontlines.md) adds maps of the two warzones
 Date: 2026-12-23
 
 ## Context
@@ -58,7 +58,7 @@ the area in view. Every map layer works in both.
 | Layout corrections | Authored: a list of systems to move. Starts empty |
 | Yasna Zakh map | Authored |
 
-DataGen fails on an ID it does not recognise. SMT's data still says Arzad, which the SDE now calls Starkman; matching by name breaks on that.
+DataGen fails on an ID it does not recognise. SMT's data still says Arzad, which the SDE now calls Starkman; matching by name would fail there.
 
 ## Evidence for the layouts
 
@@ -73,8 +73,8 @@ Delve and Aridia were also drawn side by side and are plainly the same style of 
 ## Alternatives
 
 - **Schematic layout only.** Simpler, but loses the real distances SMT's universe view shows today.
-- **Keep SMT's layouts.** Familiar, but 65 files to maintain, missing Exordium, and started from Dotlan's maps.
-- **One project per source.** Stronger separation, but more overhead than four small folders need. Revisit if one grows its own dependencies.
+- **Keep SMT's layouts.** Familiar, but there are 65 files to maintain, Exordium is missing, and they started from Dotlan's maps.
+- **One project per source.** Stronger separation, but more overhead than four small folders justify. Revisit if one of them gains its own dependencies.
 - **zKillboard's MCP server as a source.** It only serves API documentation. It is set up in `.mcp.json` as a development aid; the app calls the normal API.
 
 ## Consequences

@@ -5,7 +5,7 @@ Date: 2026-12-23
 
 ## Context
 
-Every build must be possible both on a developer's own machine and through GitHub Actions. If the two are written separately they drift apart, and a broken
+Every build must be possible both on a developer's own machine and through GitHub Actions. If the two are written separately, they drift apart, and a broken
 release can only be investigated by pushing commits.
 
 ## Decision
@@ -58,11 +58,11 @@ receive secrets.
 ## Alternatives
 
 - **Logic in the workflow files.** Quick to start, but cannot be run locally.
-- **PowerShell or shell scripts.** Fine for a few lines, but one of the two is awkward on every system.
-- **Nuke or Cake.** Capable, but another framework to learn and keep updated for a handful of steps.
+- **PowerShell or shell scripts.** Fine for a few lines, but each system has one of the two that is awkward to use.
+- **Nuke or Cake.** Capable, but yet another framework to learn and keep updated, for only a handful of steps.
 
 ## Consequences
 
 - Without a Mac, macOS and iOS packages can only come from GitHub Actions.
-- A package made on another system still has to be tested on its own.
+- A package made on another system still has to be tested on the system it is for.
 - The tool and the Check and Package workflows are part of phase 0, so every later phase can be tried on all three systems.

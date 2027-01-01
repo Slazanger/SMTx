@@ -1,18 +1,18 @@
-# 0008: The docked layout is saved in our own form
+# 0008: The docked layout is saved in our own format
 
 Status: Accepted
 Date: 2026-12-23
 
 ## Context
 
-Players arrange panels themselves, and expect to find them again after a restart and after an update. Dock.Avalonia has its own serializers, which write its
+Players arrange panels themselves, and expect to find them again after a restart and after an update. Dock.Avalonia has its own serializers, which save its
 view model classes. The other layouts of [decision 0003](0003-app-layouts.md) do not use Dock.
 
 ## Decision
 
-- The settings file holds the layout as rows, columns and tab groups of panel IDs, with windows and folded panels beside them. `Docking/DockTree.cs` turns that
-  into Dock's classes and back. No other folder refers to Dock.
-- Panels that are not known, or listed twice, are left out. If nothing is left, the app starts with the layout it comes with.
+- The settings file holds the layout as rows, columns and tab groups of panel IDs, along with windows and folded panels. `Docking/DockTree.cs` turns that
+  into Dock's classes and back. No other folder references Dock.
+- Unknown or duplicate panels are left out. If nothing is left, the app starts with its default layout.
 - All settings are in one versioned JSON file. A file that cannot be read is kept under another name, and the player is told.
 
 ## Alternatives
@@ -23,4 +23,4 @@ view model classes. The other layouts of [decision 0003](0003-app-layouts.md) do
 ## Consequences
 
 - An update of Dock, or a change to another library, does not lose anyone's layout.
-- What Dock can do and our form cannot describe, such as pinned previews, is not remembered.
+- Dock features that our format cannot describe, such as pinned previews, are not remembered.

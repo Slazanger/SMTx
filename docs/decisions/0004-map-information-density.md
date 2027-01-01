@@ -23,8 +23,8 @@ the background colour around each system. Lenses are set per map panel, and play
 | Ratting | NPC kills | Change since last hour |
 | Sovereignty | ADM | Owner, timers |
 | Travel | Jumps | Route, bridges, wormholes, jump range |
-| Standings (added on 2026-12-26) | What the active character thinks of the owner, as a colour without a number | Owner |
-| Sov owner (added on 2026-12-30) | The colour of the owner, without a number. The key on the map has the names | Ticker of the alliance, and the logo on the left bar of the card |
+| Standings (added on 2026-12-26) | The active character's standing towards the owner, as a colour without a number | Owner |
+| Sov owner (added on 2026-12-30) | The owner's colour, without a number. The key on the map lists the names | The alliance's ticker, and its logo on the left bar of the card |
 
 **2. Detail follows zoom.**
 
@@ -35,24 +35,24 @@ the background colour around each system. Lenses are set per map panel, and play
 | Region | System names, each with one value |
 | Close | A small card per system |
 
-**Added on 2027-01-01.** Systems change from dot to value, and from value to card, all at the same zoom: when the last of them has room. Before, each changed by itself, and the few dots between
-values looked as if they meant something. Systems that are much too close to a neighbour still change later: many in the geographic layout, and a few on maps of one region or warzone. Waiting for
-them would hold back the whole map. With larger text, values need more room, so they all come later.
+**Added on 2027-01-01.** All systems change from dot to value, and from value to card, at the same zoom: once there is room for every one of them. Previously each changed on its own, and the few dots left among
+the values looked as if they meant something. Systems that are much too close to a neighbour still change later: many in the geographic layout, and a few on maps of one region or warzone. Waiting for
+them would hold back the whole map. With larger text, values need more room, so they all appear later.
 
-**Also added on 2027-01-01.** Closer than the level "Universe", the whole map shows the names of regions large and faint behind the systems. Before, only a small text above the map said which region was in view.
-They keep their place among the systems and grow with the zoom. Names that followed the view were tried first, but it was distracting that they moved against the systems. Labels at the edges that point to the
-neighbours were considered too, but they cover systems and move a lot. The names are a layer that can be turned off. Overlays and maps of one region or warzone do not have them.
+**Also added on 2027-01-01.** When zoomed in closer than the "Universe" level, the whole map shows region names in large, faint text behind the systems. Previously, only a small text above the map said which region was in view.
+The names stay in place among the systems and grow with the zoom. Names that followed the view were tried first, but their movement relative to the systems was distracting. Labels at the edges pointing to
+neighbouring regions were also considered, but they cover systems and move a lot. The names are a layer that can be turned off. Overlays and maps of one region or warzone do not have them.
 
 **3. Each kind of mark has a fixed place.** Left bar: lens value. Top right: hostiles. Outline: the player's characters. Bottom edge: permanent features such
 as Jove observatories. At most three small icons, then "+2".
-Next to a system with its name outside, marks give way to the name: kills, gangs, flags and signs use the sides it is not on, and a camp
-moves along its gate line past the name once there is room. The places depend only on where the name is, so nothing moves when a report comes in.
+Next to a system with its name outside, marks make room for the name: kills, gangs, flags and signs use the other sides, and a camp
+moves along its gate line past the name once there is room. Their places depend only on where the name is, so nothing moves when a report comes in.
 
-**Added on 2026-12-29.** Bottom right is for what belongs to the player: the flag of a bookmark, then a house for a home station and a clone for a jump clone, in one row and without gaps.
-The last two have the colour of the characters. Names would not fit, so the details say whose they are.
+**Added on 2026-12-29.** The bottom right is for things that belong to the player: a flag for a bookmark, then a house for a home station and a clone for a jump clone, in one row without gaps.
+The last two use the characters' colours. Names would not fit, so the details say whose they are.
 
-**Added on 2026-12-26.** Square corners mean NPC stations at every level, from dot to card. Since 2026-12-29 the value stands in a circle or a square, not in a wider capsule. Cards
-of systems without stations are rounder than before, and no card says how many stations there are: the details list them.
+**Added on 2026-12-26.** Square corners mean NPC stations at every level, from dot to card. Since 2026-12-29 the value is shown in a circle or a square instead of a wider capsule. Cards
+for systems without stations are rounder than before, and cards no longer say how many stations there are: the details list them.
 
 **4. Supporting rules.**
 
@@ -71,12 +71,12 @@ A simple outline was drawn around each of the 764 constellations. It enclosed an
 in the geographic one. So borders are drawn only in the schematic layout, built from each system's own area. The geographic layout has names and the highlight.
 
 **Changed on 2026-12-26.** With all borders on, the map was cluttered, so they are off unless the player turns them on. The selected constellation keeps its
-border. The areas now carry the background instead: in the schematic layout it fills the whole area of each system, with a line where the colour changes. The
-geographic layout and overlays keep a patch around each system, because areas do not work in the first and would hide the game under the second. Settings files
-from before this have borders turned off once, because they cannot say whether the player had chosen them.
+border. The areas are now used for the background instead: in the schematic layout it fills each system's whole area, with a line where the colour changes. The
+geographic layout and overlays keep a patch around each system, because areas do not work in the former and would hide the game under the latter. In older settings files,
+borders are turned off once, because there is no way to tell whether the player had chosen them.
 
-The danger zone uses the areas in the same places, as a line around its systems with almost no colour inside, and thin lines along gates that join its
-separate parts. It has to show over any background.
+The danger zone uses the areas in the same layouts, as a line around its systems with almost no colour inside, and thin lines along gates that join its
+separate parts. It has to be visible over any background.
 
 ## Alternatives
 

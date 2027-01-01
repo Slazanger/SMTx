@@ -18,13 +18,13 @@ Most Avalonia examples online are for version 11. When unsure, check the
 - One view model per panel. `SMTx_old` put sign-in, camera, characters and tabs into one 1,100-line class.
 - Services raise changes on any thread; view models marshal to the UI thread. Batch bursts (intel, kills).
 - Every string the user sees comes from resources, in every language of `AppLanguage`: add it to `Strings.resx` and to each `Strings.<code>.resx`. The build makes the property of `Strings`, and a test fails
-  if one is missing. Its words follow `eve-terms.md`, `language.md` and `glossary.md`.
+  if one is missing. The wording follows `eve-terms.md`, `language.md` and `glossary.md`.
 - German and Russian texts are long, and text goes up to twice its size: let it wrap.
 - `Strings` are read when a view is made. A language change makes a new `ShellViewModel`, so nothing in it may outlive it: a
   panel that listens to `Navigation`, `MapWorkspace` or `SettingsService` stops doing so through `OnDispose`.
 - Never signal something by colour alone.
-- Colours of the app come from `Theme/Tokens.axaml` through `DynamicResource`, and heights that a finger or a dense list changes from `LookOfApp`. No colour of its own in a view. What EVE's facts mean,
-  such as security and standings, keeps its colour in every theme.
+- Colours of the app come from `Theme/Tokens.axaml` through `DynamicResource`, and heights that differ for touch or compact lists come from `LookOfApp`. A view never defines its own colours. Colours that carry meaning in EVE,
+  such as security and standings, stay the same in every theme.
 
 ## Panels and layouts
 

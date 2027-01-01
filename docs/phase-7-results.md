@@ -5,69 +5,69 @@ Measured on 24 December 2026 on the computer of [phase 1](phase-1-results.md), w
 ## What there is now
 
 - **Packages**: `package <system>` makes an installer and a portable zip for Windows, an AppImage for Linux, and a `.pkg` and a zip for macOS, with checksums ([decision 0013](decisions/0013-velopack-and-github-releases.md)).
-- **Updates**: the app looks at the start and once a day, and says so in a bar. It downloads and installs only after a click each, at once or when the player quits.
-- **Signing**: from certificates in the environment. Without them the names say `-unsigned`.
-- **Licences**: in every package and in the options, under "Licences". A package with a library that has no notice is refused.
-- **Release workflow**: a version tag makes all packages and a draft release, which a person publishes. A tagged version without the client ID for EVE is refused.
-- **One running copy**: starting SMTx again shows the window that is open already, also from the tray.
-- **For the beta**: [how to install it, known limits and how to report a problem](installing.md), [how to make a release](releasing.md), and forms for reports.
+- **Updates**: the app checks at startup and once a day, and shows a bar if there is a new version. Downloading and installing each need a click, and installing happens right away or when the player quits.
+- **Signing**: uses certificates from the environment. Without them, the file names include `-unsigned`.
+- **Licences**: in every package and in the options, under "Licences". Packaging fails if a library has no notice.
+- **Release workflow**: a version tag makes all packages and a draft release, which a person publishes. The workflow fails for a tagged version without the client ID for EVE.
+- **One running copy**: starting SMTx again shows the window that is already open, even if it is hidden in the tray.
+- **For the beta**: [how to install it, known limits and how to report a problem](installing.md), [how to make a release](releasing.md), and report forms.
 
 ## Tried on Windows
 
-With the real installer, in a folder of its own, with settings of its own and updates from a folder on the disk.
+With the real installer, in a separate folder, with separate settings and updates from a local folder.
 
 | Step | Result |
 |---|---|
 | Build a package | 8 to 9 s. Setup 58 MB, zip and update 51 MB each |
-| Install 0.0.1 | 3.4 s, 169 MB on the disk, no administrator. Shortcuts on the desktop and in the start menu |
-| Start it, with 0.0.2 to be had | The bar offers it. Nothing was downloaded until the click |
-| Download, then "Install and restart now" | 2.6 s until the window of 0.0.2, with the same settings folder |
-| Setup of 0.0.3 over 0.0.2 | Works |
+| Install 0.0.1 | 3.4 s, 169 MB on disk, no administrator rights needed. Shortcuts on the desktop and in the start menu |
+| Start it, with 0.0.2 available | The bar offers it. Nothing was downloaded until the click |
+| Download, then "Install and restart now" | 2.6 s until the 0.0.2 window appears, with the same settings folder |
+| Run the 0.0.3 setup over 0.0.2 | Works |
 | Download 0.0.4, "Install when I quit", change a setting, quit | 0.0.4 is installed and not started. The change is saved |
-| Remove it | Folder, shortcuts and entry in Windows' list are gone. The settings stay, byte for byte |
-| Start a second copy, the first one hidden in the tray | The second ends after 94 ms, the first is in front |
+| Uninstall it | The folder, shortcuts and entry in Windows' app list are gone. The settings are kept, byte for byte |
+| Start a second copy while the first is hidden in the tray | The second exits after 94 ms, and the first comes to the front |
 
-The maintainer's own settings were the same bytes before and after.
+The maintainer's own settings were byte-for-byte identical before and after.
 
-**A fault found on the way:** the updater of Velopack 1.2.161 is told to wait for the app to end, but its wait failed at once ("Access is denied"), and it goes on to end whatever still runs. The app used to start it before saving. Now
-everything is saved first and the installer comes last.
+**A fault found on the way:** the updater of Velopack 1.2.161 is told to wait for the app to end, but its wait failed immediately ("Access is denied"), and it then closes whatever is still running. The app used to start it before saving. Now
+everything is saved first and the installer starts last.
 
-A second fault: `vpk` refuses versions below 0.0.1, and builds without a tag were called `0.0.0-dev`. They are `0.0.1-dev` now, which is still below every release.
+A second fault: `vpk` refuses versions below 0.0.1, and builds without a tag were called `0.0.0-dev`. They are now `0.0.1-dev`, which is still lower than every release.
 
 ## Tried on Linux
 
-- The AppImage is made on Windows (13 to 14 s, 50 MB). In WSL it starts, both with FUSE and with `--appimage-extract-and-run`, until it needs a screen.
-- Its updater replaced an AppImage of 0.0.1 by 0.0.4, the same bytes as the new package. That was started by hand, not by a click in the app.
+- The AppImage is built on Windows (13 to 14 s, 50 MB). In WSL it starts, both with FUSE and with `--appimage-extract-and-run`, until it needs a screen.
+- Its updater replaced a 0.0.1 AppImage with 0.0.4, byte-for-byte identical to the new package. The updater was started by hand, not by a click in the app.
 
 ## Signing
 
-A stand-in for the signing program was called for 45 files, among them the app and the setup. `signtool` got its parameters, and the setting for Azure was read. None of them was shown, but `signtool` may repeat one when it complains
-about it. No file was really signed.
+A stand-in for the signing program was called for 45 files, among them the app and the setup. `signtool` got its parameters, and the setting for Azure was read. None of these values were displayed, but `signtool` may repeat one in an error
+message about it. No file was actually signed.
 
 ## Tests
 
-765 on Windows, with 5 skipped that belong to other systems or need a tray; 765 on Linux in WSL, with 6 skipped. The format check is clean.
+765 on Windows, with 5 skipped because they are for other operating systems or need a tray; 765 on Linux in WSL, with 6 skipped. The format check is clean.
 
 ## Not checked
 
 - **macOS**: packages, installer, updates, signing and notarisation. They need a Mac or a run of the Package workflow.
-- **The Release workflow**, and with it GitHub's part of updates: only made-up answers were read, because there is no published release yet. On 28 December 2026 it made all four packages on GitHub, but not the draft.
+- **The Release workflow**, and with it the GitHub side of updates: only made-up answers were read, because there is no published release yet. On 28 December 2026 it made all four packages on GitHub, but not the draft.
 - **Signing with real certificates.** `release --check` was only tried with test files, which it refused, as it should.
-- **Linux on a real desktop**: the window, the menu entry and an update by a click.
-- **The warnings of Windows and macOS** for unsigned files, which only appear for files from the internet.
+- **Linux on a real desktop**: the window, the menu entry and updating with a click.
+- **The Windows and macOS warnings** for unsigned files, which only appear for files from the internet.
 - **Staying signed in across an update.** Sign-ins are in the credential store, which the installer does not touch, but nobody has signed in with a real character yet.
-- **Two packages at a time** on one computer do not work: `vpk` uses one temporary folder. On GitHub each has a computer of its own.
+- **Building two packages at once** on one computer does not work: `vpk` uses a single temporary folder. On GitHub, each package is built on its own machine.
 
 ## Licences: what is still open
 
-- **The updater that Velopack adds** (`Update.exe`) has code of others too, and Velopack lists none for it.
-- **The AppImage runtime** contains libfuse, which is under the LGPL. The notice names it with links. Whether that is enough for a program that contains it, the project does not say.
+- **The updater that Velopack adds** (`Update.exe`) also contains third-party code, and Velopack does not list any for it.
+- **The AppImage runtime** contains libfuse, which is under the LGPL. The notice names it and includes links. The project does not say whether that is enough for a program that contains it.
 
-The code and the releases are in one public repository since 28 December 2026 ([decision 0023](decisions/0023-everything-in-one-public-repository.md)).
+The code and the releases have been in one public repository since 28 December 2026 ([decision 0023](decisions/0023-everything-in-one-public-repository.md)).
 
-The beta begins without signatures (decided on 24 December 2026). [What certificates there are and what they cost](releasing.md#what-there-is-to-get), for later.
+The beta starts without signatures (decided on 24 December 2026). For later: [which certificates are available and what they cost](releasing.md#available-certificates).
 
-The setup keeps putting a shortcut on the desktop as well as in the start menu (decided on 24 December 2026).
+The setup will continue to put a shortcut on the desktop as well as in the start menu (decided on 24 December 2026).
 
 ## Questions
 
