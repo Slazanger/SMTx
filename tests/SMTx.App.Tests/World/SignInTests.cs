@@ -434,7 +434,7 @@ public sealed class SignInTests
 
         Assert.Equal([Other], app.Live.Characters.Select(character => character.Name));
         Assert.Equal([FakeLogs.OtherId], _store.Tokens.Keys.Select(id => id.Value));
-        Assert.Equal([FakeLogs.OtherId], app.Settings.Current.SignIn!.Characters!.Select(saved => saved.Id));
+        Assert.Equal([FakeLogs.OtherId], app.Settings.Current.SignIn.Characters!.Select(saved => saved.Id));
         Assert.Contains("token=refresh-1&", Assert.Single(_web.Requests, request => request.Address.EndsWith("/revoke", StringComparison.Ordinal)).Body, StringComparison.Ordinal);
         Assert.StartsWith("Signed out here, but EVE could not be told", app.SignIn.Problem, StringComparison.Ordinal); // this one has no such page
         int asked = _web.Count("/characters/90000001/");
@@ -553,7 +553,7 @@ public sealed class SignInTests
 
         Assert.Equal((false, null), (panel.IsWaiting, app.SignIn.Problem));
         Assert.Equal("refresh-9", _store.Tokens[new(FakeLogs.PilotId)]);
-        Assert.Equal(new SavedSignIn(FakeLogs.PilotId, Pilot, FakeSso.Client), Assert.Single(app.Settings.Current.SignIn!.Characters!));
+        Assert.Equal(new SavedSignIn(FakeLogs.PilotId, Pilot, FakeSso.Client), Assert.Single(app.Settings.Current.SignIn.Characters!));
         app.Time.Advance(2);
         Assert.Equal("Jita · client running", Assert.Single(app.Characters).Place);
         string saved = System.Text.Json.JsonSerializer.Serialize(app.Settings.Current, SettingsJson.Default.AppSettings);
@@ -637,7 +637,7 @@ public sealed class SignInTests
 
         // The tokens are checked against the clock, which every fake starts at the same moment.
         _eve = new FakeSso(_web, new ManualTime());
-        var settings = new AppSettings { SignIn = characters.Length > 0 ? new SignInSettings(FakeSso.Client, true, characters) : null };
+        var settings = new AppSettings { SignIn = characters.Length > 0 ? new SignInSettings(FakeSso.Client, true, characters) : new() };
         _eve.Allowed = allowed is null ? _eve.Allowed : $"""["{FakeSso.Location}","{FakeSso.Online}","{allowed}"]""";
         _eve.Know(known ?? [("refresh-1", FakeLogs.PilotId, Pilot), ("refresh-2", FakeLogs.OtherId, Other)]);
         session = logs ? new LiveSession(_web, settings, _store) : null;

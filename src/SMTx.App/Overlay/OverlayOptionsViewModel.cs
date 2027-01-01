@@ -78,7 +78,7 @@ public sealed class OverlayOptionsViewModel : PanelViewModel
         set => Change(Look with { Strip = value });
     }
 
-    private OverlaySettings Look => (_settings.Current.Overlay ?? new()).Checked;
+    private OverlaySettings Look => _settings.Current.Overlay.Checked;
 
     private void Change(OverlaySettings changed)
     {

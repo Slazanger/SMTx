@@ -50,6 +50,9 @@ public sealed class SettingsService : IDisposable
         }
     }
 
+    /// <summary>Changes what is on the maps.</summary>
+    public void ChangeLayers(Func<MapLayers, MapLayers> change) => Change(s => s with { Layers = change(s.Layers) });
+
     /// <summary>Writes the settings now, if they changed. Goes through a second file, so that a crash never leaves half of one.</summary>
     public void Save()
     {
@@ -65,7 +68,7 @@ public sealed class SettingsService : IDisposable
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
                 string next = _path + ".new";
-                File.WriteAllBytes(next, JsonSerializer.SerializeToUtf8Bytes(settings, SettingsJson.Default.AppSettings));
+                File.WriteAllBytes(next, SettingsFile.Write(settings));
                 File.Move(next, _path, overwrite: true);
                 _saved = settings;
             }
@@ -92,14 +95,8 @@ public sealed class SettingsService : IDisposable
 
         try
         {
-            var settings = JsonSerializer.Deserialize(ReadPatiently(_path), SettingsJson.Default.AppSettings)
-                ?? throw new JsonException("The file is empty.");
-            if (settings.Version > AppSettings.CurrentVersion)
-            {
-                throw new JsonException($"Version {settings.Version} is from a newer SMTx.");
-            }
-
-            return settings.Converted() with { TextSize = Math.Clamp(settings.TextSize, AppSettings.SmallestText, AppSettings.LargestText) };
+            var settings = SettingsFile.Read(ReadPatiently(_path));
+            return settings with { TextSize = Math.Clamp(settings.TextSize, AppSettings.SmallestText, AppSettings.LargestText) };
         }
         catch (Exception error) when (error is JsonException or IOException or UnauthorizedAccessException)
         {

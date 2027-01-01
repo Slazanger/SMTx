@@ -120,12 +120,12 @@ public sealed partial class MapViewModel : PanelViewModel
                 OnPropertyChanged(nameof(IsKeyOpen));
             }
 
-            if (before.Sovereignty?.HidesNpcOwners != settings.Current.Sovereignty?.HidesNpcOwners)
+            if (before.Sovereignty.HidesNpcOwners != settings.Current.Sovereignty.HidesNpcOwners)
             {
                 Refresh();
             }
 
-            if (before.Markers != settings.Current.Markers || before.Live != settings.Current.Live)
+            if (before.Layers != settings.Current.Layers || before.Live != settings.Current.Live)
             {
                 OnPropertyChanged(nameof(Legend));
             }

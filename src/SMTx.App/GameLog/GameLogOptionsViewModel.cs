@@ -33,8 +33,8 @@ public sealed class GameLogOptionsViewModel : PanelViewModel
     /// <summary>In a fight, every shot is a line.</summary>
     public bool ShowCombat
     {
-        get => (_settings.Current.Feed ?? new()).ShowCombat;
-        set => _settings.Change(s => s with { Feed = (s.Feed ?? new()) with { ShowCombat = value } });
+        get => _settings.Current.Feed.ShowCombat;
+        set => _settings.Change(s => s with { Feed = s.Feed with { ShowCombat = value } });
     }
 
     /// <summary>Not only the routine of the client.</summary>
@@ -63,7 +63,7 @@ public sealed class GameLogOptionsViewModel : PanelViewModel
         }
     }
 
-    private GameLogSettings Look => _settings.Current.GameLog ?? new();
+    private GameLogSettings Look => _settings.Current.GameLog;
 
     private void Change(GameLogSettings look) => _settings.Change(s => s with { GameLog = look });
 }

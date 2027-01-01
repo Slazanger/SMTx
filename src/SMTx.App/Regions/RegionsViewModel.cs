@@ -306,7 +306,7 @@ public sealed partial class RegionsViewModel : PanelViewModel
 
     public bool FoundNothing => Results.Count == 0 && SearchText.Trim().Length > 0;
 
-    private RegionsSettings Saved => _settings.Current.Regions ?? new();
+    private RegionsSettings Saved => _settings.Current.Regions;
 
     public RegionItem? Find(RegionId region) => _byId.GetValueOrDefault(region);
 
@@ -414,7 +414,7 @@ public sealed partial class RegionsViewModel : PanelViewModel
         .. _maps.Search.Find(value, int.MaxValue).Where(place => place.Kind == PlaceKind.Region).Select(place => Find(new RegionId(place.Id))).OfType<RegionItem>().Take(MostFound),
     ];
 
-    private void Save(Func<RegionsSettings, RegionsSettings> change) => _settings.Change(s => s with { Regions = change(s.Regions ?? new()) });
+    private void Save(Func<RegionsSettings, RegionsSettings> change) => _settings.Change(s => s with { Regions = change(s.Regions) });
 
     private void TellAvoided()
     {

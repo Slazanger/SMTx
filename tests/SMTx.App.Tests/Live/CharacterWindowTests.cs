@@ -63,7 +63,7 @@ public sealed class CharacterWindowTests
         // What everybody shares cannot be changed from here.
         page.Bridges = false;
         page.Skill = 1;
-        Assert.Null(app.Settings.Current.Travel);
+        Assert.Equal(new(), app.Settings.Current.Travel);
 
         (page.HasOwnWay, page.HasOwnShip) = (true, true);
         page.Mode = page.Modes.Single(mode => mode.Value == RouteMode.Safest);
@@ -159,7 +159,7 @@ public sealed class CharacterWindowTests
         page.ShowPermissionsCommand.Execute(null);
         page.IsPermissions = false; // the button that goes up
         Assert.True(app.Shell.Characters.Characters[0].IsPermissions);
-        Assert.Equal(CharacterTab.Permissions, app.Settings.Current.CharacterWindow!.Tab);
+        Assert.Equal(CharacterTab.Permissions, app.Settings.Current.CharacterWindow.Tab);
 
         app.Navigation.Select(FakeNewEden.Tama);
         Assert.Equal((true, "Set destination: Tama"), (page.HasSelectedSystem, page.DestinationText));

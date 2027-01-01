@@ -78,7 +78,7 @@ public sealed class BookmarkTests
         Assert.Equal(["own", "bookmark-report", "bookmark-kill"], panel.Rules.Select(item => item.Rule.Id));
         Assert.Equal((true, false, true), (panel.Rules[2].HasPlace, panel.Rules[2].HasTexts, panel.Rules[2].HasArea));
         panel.Rules[2].RemoveCommand.Execute(null);
-        Assert.Equal(["own", "bookmark-report"], app.Settings.Current.Alerts!.ActiveRules.Select(rule => rule.Id));
+        Assert.Equal(["own", "bookmark-report"], app.Settings.Current.Alerts.ActiveRules.Select(rule => rule.Id));
     }
 
     [Fact]

@@ -16,7 +16,7 @@ public sealed class JumpService : IDisposable
     private readonly JumpPlanner _planner;
     private SystemId? _place;
     private ImmutableArray<SystemId> _waiting = [];
-    private (string? Pilot, bool HasSeveral, JumpSettings Settings) _used;
+    private (string? Pilot, bool HasSeveral, JumpSettings Settings, bool ShowsRange) _used;
 
     public JumpService(MapData map, LiveData live, RouteService routes, SettingsService settings)
     {
@@ -24,7 +24,7 @@ public sealed class JumpService : IDisposable
         live.CharactersChanged += OnCharactersChanged;
         settings.Changed += OnSettingsChanged;
         _place = live.ActiveCharacter?.System;
-        _used = (Pilot, HasSeveral, Settings);
+        _used = (Pilot, HasSeveral, Settings, ShowsRange);
         FindReach();
     }
 
@@ -54,7 +54,10 @@ public sealed class JumpService : IDisposable
         }
     }
 
-    private JumpSettings Shared => _settings.Current.Travel?.Jumps ?? new();
+    private JumpSettings Shared => _settings.Current.Travel.Jumps;
+
+    /// <summary>The maps show what the ship reaches from where the active character is.</summary>
+    public bool ShowsRange => _settings.Current.Layers.Range;
 
     private OwnJumps? Own => Pilot is { } pilot ? _live.SettingsOf(pilot).Jumps : null;
 
@@ -105,16 +108,11 @@ public sealed class JumpService : IDisposable
         }
     }
 
-    /// <summary>Changes the ship and the skill of whoever they belong to now, and the rest for everybody.</summary>
+    /// <summary>Changes the ship and the skill of whoever they belong to now.</summary>
     public void Change(JumpSettings changed)
     {
         if (HasOwn)
         {
-            if (changed.ShowRange != Shared.ShowRange)
-            {
-                _routes.ChangeSettings(s => s with { Jumps = Shared with { ShowRange = changed.ShowRange } });
-            }
-
             if ((changed.Ship, changed.Skill, changed.Fuel) != (Settings.Ship, Settings.Skill, Settings.Fuel))
             {
                 _settings.ChangeCharacter(Pilot!, s => s with { Jumps = new(changed.Ship, changed.Skill, changed.Fuel) });
@@ -316,7 +314,7 @@ public sealed class JumpService : IDisposable
 
     private void FindReach()
     {
-        AllOrigins = [.. Settings.ShowRange && _place is { } place && !Origins.Contains(place) ? Origins.Add(place) : Origins];
+        AllOrigins = [.. ShowsRange && _place is { } place && !Origins.Contains(place) ? Origins.Add(place) : Origins];
         Reach = [.. AllOrigins.SelectMany(origin => _planner.Within(origin, Drive.Range)).GroupBy(found => found.System).Select(group => (group.Key, group.Count())).OrderBy(found => found.Item1.Value)];
     }
 
@@ -334,7 +332,7 @@ public sealed class JumpService : IDisposable
 
     private void OnSettingsChanged(AppSettings before)
     {
-        if (!Renew() && before.Travel?.Avoided != _settings.Current.Travel?.Avoided)
+        if (!Renew() && before.Travel.Avoided != _settings.Current.Travel.Avoided)
         {
             Plan = Plan?.Loose();
             FindReach();
@@ -345,7 +343,7 @@ public sealed class JumpService : IDisposable
     /// <summary>Works everything out again if somebody else jumps now, or with something else.</summary>
     private bool Renew()
     {
-        var now = (Pilot, HasSeveral, Settings);
+        var now = (Pilot, HasSeveral, Settings, ShowsRange);
         if (now == _used)
         {
             return false;
@@ -362,7 +360,7 @@ public sealed class JumpService : IDisposable
         }
         else
         {
-            Changed?.Invoke(); // only the name or the fuel
+            Changed?.Invoke(); // only the name, the fuel or what is shown
         }
 
         return true;

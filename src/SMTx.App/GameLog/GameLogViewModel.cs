@@ -181,7 +181,7 @@ public sealed partial class GameLogViewModel : PanelViewModel
     public bool ShowCombat
     {
         get => ShowsCombat(_settings.Current);
-        set => _settings.Change(s => s with { Feed = (s.Feed ?? new()) with { ShowCombat = value } });
+        set => _settings.Change(s => s with { Feed = s.Feed with { ShowCombat = value } });
     }
 
     public IReadOnlyList<string> Clocks { get; } = [Strings.TimeLocal, Strings.TimeEve];
@@ -240,9 +240,9 @@ public sealed partial class GameLogViewModel : PanelViewModel
 
     public void Toggle(GameLogGroup group) => Update(() => _feed.Toggle(group));
 
-    private static GameLogSettings LookOf(AppSettings settings) => settings.GameLog ?? new();
+    private static GameLogSettings LookOf(AppSettings settings) => settings.GameLog;
 
-    private static bool ShowsCombat(AppSettings settings) => (settings.Feed ?? new()).ShowCombat;
+    private static bool ShowsCombat(AppSettings settings) => settings.Feed.ShowCombat;
 
     [RelayCommand]
     private void OpenOptions() => _navigation.ShowOptions(GameLogOptionsViewModel.PanelId);

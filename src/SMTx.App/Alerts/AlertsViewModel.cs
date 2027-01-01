@@ -217,7 +217,7 @@ public sealed partial class AlertsViewModel : PanelViewModel
         set => _settings.Change(s => s with { Alerts = Settings with { Muted = value } });
     }
 
-    private AlertSettings Settings => _settings.Current.Alerts ?? new();
+    private AlertSettings Settings => _settings.Current.Alerts;
 
     [RelayCommand]
     private void AddRule()

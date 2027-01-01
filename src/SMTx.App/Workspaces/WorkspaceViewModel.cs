@@ -213,7 +213,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
             return;
         }
 
-        if (SavedWorkspace.LayersOf(before) != SavedWorkspace.LayersOf(_settings.Current))
+        if (before.Layers != _settings.Current.Layers)
         {
             MakeOwn();
         }

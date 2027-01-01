@@ -76,7 +76,7 @@ public sealed class JumpTests
         app.Live.Activate(FakeLogs.Pilot);
         Assert.Equal((JumpClass.Industrial, 4m, false), (panel.Ship!.Value, panel.Skill, panel.ShowRange));
         panel.ShowRange = true; // for everybody, and the own ship stays
-        Assert.Equal((JumpClass.Industrial, JumpClass.BlackOps), (panel.Ship!.Value, app.Settings.Current.Travel!.Jumps!.Ship));
+        Assert.Equal((JumpClass.Industrial, JumpClass.BlackOps), (panel.Ship!.Value, app.Settings.Current.Travel.Jumps!.Ship));
 
         panel.HasOwn = false;
         Assert.Equal((JumpClass.BlackOps, 5m), (panel.Ship!.Value, panel.Skill));

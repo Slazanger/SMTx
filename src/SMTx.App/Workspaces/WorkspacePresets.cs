@@ -15,19 +15,19 @@ public static class WorkspacePresets
         // The map itself, and what there is to find.
         WorkspaceIds.Explore => new(
             Beside(new(0.3882, ["details"]), new(0.3882, ["intel", "game-log", "signatures", "connections"]), new(0.2236, ["route", "bookmarks"], Front: "bookmarks")),
-            Look(LensKind.Security), SystemMarkers.PointsOfInterest | SystemMarkers.JoveObservatories | SystemMarkers.BlueStars | SystemMarkers.IceBelts,
-            OfflineCharacters: false, Homes: true, Clones: true),
+            Look(LensKind.Security), new(
+                SystemMarkers.PointsOfInterest | SystemMarkers.JoveObservatories | SystemMarkers.BlueStars | SystemMarkers.IceBelts, OfflineCharacters: false, Homes: true, Clones: true)),
 
         // Where players die, and who is hostile there.
         WorkspaceIds.Hunt => new(
             Beside(new(0.45, ["camps", "intel"]), new(0.55, ["kills", "route", "details"])),
-            Look(LensKind.Intel, GroundKind.Standings), SystemMarkers.PointsOfInterest | SystemMarkers.JoveObservatories | SystemMarkers.IceBelts,
-            OfflineCharacters: false, Beacons: false, Homes: true, Clones: true),
+            Look(LensKind.Intel, GroundKind.Standings), new(
+                SystemMarkers.PointsOfInterest | SystemMarkers.JoveObservatories | SystemMarkers.IceBelts, OfflineCharacters: false, Beacons: false, Homes: true, Clones: true)),
 
         // All characters, wherever they are.
         WorkspaceIds.Intel => new(
             Beside(new(0.5549, ["intel", "game-log", "kills", "camps", "conflicts"]), new(0.2459, ["fleet", "details"]), new(0.1992, ["bookmarks"])),
-            Look(LensKind.Intel, GroundKind.Standings), Beacons: false, Homes: true, Clones: true),
+            Look(LensKind.Intel, GroundKind.Standings), new(Beacons: false, Homes: true, Clones: true)),
 
         // The regions and their owners are always in view, at the left of the map.
         WorkspaceIds.Strategic => new(
@@ -41,17 +41,17 @@ public static class WorkspacePresets
                 new SavedArea(AreaKind.Tabs, 0.4498, Panels: [MapWorkspace.PanelId], Front: MapWorkspace.PanelId, IsMain: true),
                 Column(0.2304, [new(0.6981, ["details", "conflicts"]), new(0.3019, ["bookmarks"])]),
             ])),
-            Look(LensKind.Sovereignty, GroundKind.Owner), SystemMarkers.None, OfflineCharacters: false, Holes: false, Beacons: false),
+            Look(LensKind.Sovereignty, GroundKind.Owner), new(SystemMarkers.None, OfflineCharacters: false, Holes: false, Beacons: false)),
 
         WorkspaceIds.Travel => new(
             Beside(new(0.4085, ["route", "intel", "kills", "camps", "signatures"]), new(0.4228, ["jumps", "details", "connections", "conflicts"]), new(0.1687, ["bookmarks"])),
-            Look(LensKind.Intel, GroundKind.Storms), OfflineCharacters: false, Homes: true, Clones: true),
+            Look(LensKind.Intel, GroundKind.Storms), new(OfflineCharacters: false, Homes: true, Clones: true)),
 
         // A map for each of the two warzones. Whoever leaves one finds the same colours on the universe.
         WorkspaceIds.FactionWarfare => new(
             MapsBeside([MapWorkspace.PanelId, OtherMap, "regions"], new(0.45, ["conflicts", "details"]), new(0.35, ["kills", "camps", "intel", "route"]), new(0.2, ["bookmarks"])),
             new Dictionary<string, MapLook> { [MapWorkspace.PanelId] = MapWorkspace.WarLook, [OtherMap] = MapWorkspace.WarLook },
-            SystemMarkers.PointsOfInterest, OfflineCharacters: false, Beacons: false, Homes: true, Clones: true,
+            new(SystemMarkers.PointsOfInterest, OfflineCharacters: false, Beacons: false, Homes: true, Clones: true),
             Starts: new Dictionary<string, MapStart> { [MapWorkspace.PanelId] = new(Warzone: Warzone.AmarrMinmatar), [OtherMap] = new(Warzone: Warzone.CaldariGallente) }),
 
         _ => new(),

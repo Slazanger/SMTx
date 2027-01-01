@@ -89,7 +89,7 @@ public sealed class UpdateService : IDisposable
         set => _settings.Change(s => s with { Updates = Choices with { TestVersions = value } });
     }
 
-    private UpdateSettings Choices => _settings.Current.Updates ?? new();
+    private UpdateSettings Choices => _settings.Current.Updates;
 
     /// <summary>Starts to look now and then.</summary>
     public void Start()

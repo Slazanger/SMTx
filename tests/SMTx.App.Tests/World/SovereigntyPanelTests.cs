@@ -47,7 +47,7 @@ public sealed class SovereigntyPanelTests
 
         panel.IsTimers = true;
         panel.IsOverview = false; // what the button that goes up says
-        Assert.Equal((SovereigntyTab.Timers, SovereigntyTab.Timers), (panel.Tab, app.Settings.Current.Sovereignty!.Tab));
+        Assert.Equal((SovereigntyTab.Timers, SovereigntyTab.Timers), (panel.Tab, app.Settings.Current.Sovereignty.Tab));
         Assert.Equal((asked, 0), (_web.Count(""), parts.Count));
 
         var again = new TestApp(app.Settings.Current, web: _web);
@@ -126,7 +126,7 @@ public sealed class SovereigntyPanelTests
         Assert.Equal([1, 4, 2, 3], In(TimerOrder.Latest));
         Assert.Equal([1, 3, 2, 4], In(TimerOrder.Defender));
         Assert.Equal([3, 2, 4, 1], In(TimerOrder.Structure));
-        Assert.Equal(TimerOrder.Structure, app.Settings.Current.Sovereignty!.Order);
+        Assert.Equal(TimerOrder.Structure, app.Settings.Current.Sovereignty.Order);
         In(TimerOrder.Soonest);
 
         panel.Time = panel.Times.Single(choice => choice.Value == 6);
@@ -237,7 +237,7 @@ public sealed class SovereigntyPanelTests
         Assert.Equal([99000003, 99000002, 99000001], In(OwnerOrder.FewestSystems));
         Assert.Equal([99000001, 99000002, 99000003], In(OwnerOrder.Name)); // the last one is "unknown"
         Assert.Equal([99000002, 99000003, 99000001], In(OwnerOrder.Standings)); // good, no contact, terrible
-        Assert.Equal(OwnerOrder.Standings, app.Settings.Current.Sovereignty!.Owners);
+        Assert.Equal(OwnerOrder.Standings, app.Settings.Current.Sovereignty.Owners);
         Assert.Equal([99000001, 99000002, 99000003], panel.TopOwners.Select(owner => owner.Facts.Id)); // the overview has an order of its own
         Assert.Equal([true, false, true], panel.ShownOwners.Select(owner => owner.HasStandingColour));
 

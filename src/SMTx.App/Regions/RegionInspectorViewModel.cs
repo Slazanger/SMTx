@@ -64,7 +64,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
         {
             if (value != Tab)
             {
-                _settings.Change(s => s with { Regions = (s.Regions ?? new()) with { Tab = value } });
+                _settings.Change(s => s with { Regions = s.Regions with { Tab = value } });
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(IsOverview));
                 OnPropertyChanged(nameof(IsActivity));
@@ -151,7 +151,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
 
     public string OpenRouteText => Strings.Format(Strings.OpenPanelNamed, Strings.PanelRoute);
 
-    private RegionsSettings Saved => _settings.Current.Regions ?? new();
+    private RegionsSettings Saved => _settings.Current.Regions;
 
     private string WhyUnknown => _world.HasInternet ? Strings.LensWaiting : Strings.LensNoInternet;
 
@@ -274,7 +274,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
         var kills = _situation.Kills.Systems.Where(system => IsIn(system.Key, region)).Select(system => system.Value).ToList();
         if (kills.Count > 0)
         {
-            int minutes = Math.Clamp((_settings.Current.World ?? new()).KillMinutes, WorldSettings.FewestMinutes, WorldSettings.MostMinutes);
+            int minutes = Math.Clamp(_settings.Current.World.KillMinutes, WorldSettings.FewestMinutes, WorldSettings.MostMinutes);
             yield return new($"{Strings.LensIntel} · {Strings.Format(Strings.LastMinutes, minutes)}", Strings.Format(Strings.ShipsAndPods, kills.Sum(system => system.Ships), kills.Sum(system => system.Pods)));
         }
 

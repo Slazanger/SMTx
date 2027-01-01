@@ -107,7 +107,7 @@ public sealed class FrontlinesTests
     public async Task The_war_stays_when_options_change()
     {
         var map = Open(_app);
-        _app.Settings.Change(s => s with { Markers = SystemMarkers.None });
+        _app.Settings.Change(s => s with { Layers = s.Layers with { Markers = SystemMarkers.None } });
         await _app.Maps.ApplyAsync(NameLanguage.English);
         Assert.True(map.IsMinmatarWar);
         Assert.All(map.Navigator.Geometry.Icons, Assert.Empty);

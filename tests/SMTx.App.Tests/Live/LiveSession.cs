@@ -25,7 +25,7 @@ internal sealed class LiveSession : IDisposable
     public LiveSession(FakeWeb? web, AppSettings? settings, ITokenStore? tokens, params AlertRule[] rules)
     {
         // The app makes its own clock, so the logs have to use that one.
-        var alerts = rules.Length > 0 ? new AlertSettings(Rules: rules) : null;
+        var alerts = rules.Length > 0 ? new AlertSettings(Rules: rules) : new();
         App = new TestApp((settings ?? new AppSettings()) with { Alerts = alerts }, new Platform(Capabilities.ClientLogs, null, Windows, Sounds, Speaker, Flasher, null, Overlays), Notifier, web, tokens);
         Logs = new FakeLogs(App.Time);
         Local = Logs.Join("Local");
@@ -35,7 +35,7 @@ internal sealed class LiveSession : IDisposable
         Local.Arrive("Jita");
         SecondLocal.Arrive("Amarr");
         Windows.Now = new EveWindows(new HashSet<string> { FakeLogs.Pilot, FakeLogs.Other }, FakeLogs.Pilot);
-        App.Settings.Change(s => s with { Logs = (s.Logs ?? new()) with { Folder = Logs.Folder } });
+        App.Settings.Change(s => s with { Logs = s.Logs with { Folder = Logs.Folder } });
         App.Time.Advance(1.5);
     }
 

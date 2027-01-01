@@ -36,12 +36,12 @@ public sealed record SharedSetup(
 
     public static SharedSetup Of(AppSettings settings, bool lenses, bool rules, bool channels, bool bookmarks)
     {
-        var logs = settings.Logs ?? new();
+        var logs = settings.Logs;
         return new(ThisKind, CurrentVersion,
             lenses ? settings.Lenses ?? [] : null,
 
             // Rules for some characters only name them, and mean nothing to anybody else.
-            rules ? [.. (settings.Alerts ?? new()).ActiveRules.Where(rule => rule.Characters is not { Count: > 0 })] : null,
+            rules ? [.. settings.Alerts.ActiveRules.Where(rule => rule.Characters is not { Count: > 0 })] : null,
             channels ? [.. logs.ToFilters().Channels] : null, channels ? [.. logs.ToFilters().ClearWords] : null, channels ? [.. logs.ToFilters().Ignored] : null,
             bookmarks ? settings.Bookmarks ?? [] : null);
     }
@@ -97,14 +97,14 @@ internal static class Merging
     /// <summary>One with the same ID is replaced.</summary>
     public static AppSettings WithRules(this AppSettings settings, IReadOnlyList<AlertRule> rules)
     {
-        var alerts = settings.Alerts ?? new();
+        var alerts = settings.Alerts;
         return settings with { Alerts = alerts with { Rules = Merge(alerts.ActiveRules, rules, rule => rule.Id), Version = AlertSettings.CurrentVersion } };
     }
 
     /// <summary>What the player never changed is replaced, because the usual words are only a guess.</summary>
     public static AppSettings WithWords(this AppSettings settings, IReadOnlyList<string> channels, IReadOnlyList<string> clear, IReadOnlyList<string> ignored)
     {
-        var logs = settings.Logs ?? new();
+        var logs = settings.Logs;
         return settings with { Logs = logs with { Channels = Words(logs.Channels, channels), ClearWords = Words(logs.ClearWords, clear), Ignored = Words(logs.Ignored, ignored) } };
 
         static IReadOnlyList<string>? Words(IReadOnlyList<string>? before, IReadOnlyList<string> more) => more.Count == 0 ? before : [.. (before ?? []).Concat(more).Distinct(StringComparer.OrdinalIgnoreCase)];

@@ -109,7 +109,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
                 IsCompanion),
             navigation);
         Companion = IsCompanion ? new CompanionViewModel(this) : null;
-        NeedsSetup = hasLogs && settings.Current.Logs?.IsSetUp != true;
+        NeedsSetup = hasLogs && !settings.Current.Logs.IsSetUp;
         PanelMenu = [.. Panels.Available.Select(panel => new PanelMenuItem(panel.Name(), panel.Icon, new RelayCommand(() => navigation.ShowPanel(panel.Id))))];
         Find = new FindViewModel(maps, navigation, () =>
         [
@@ -367,7 +367,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private void SkipSetup()
     {
         NeedsSetup = false;
-        _settings.Change(s => s with { Logs = (s.Logs ?? new()) with { IsSetUp = true } });
+        _settings.Change(s => s with { Logs = s.Logs with { IsSetUp = true } });
     }
 
     [RelayCommand]

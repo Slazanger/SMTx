@@ -121,7 +121,7 @@ public sealed class KillTests
 
         // The place is the same choice as for the kills, but the mode is its own.
         camps.List.IsFeed = true;
-        Assert.Equal((EventMode.Feed, EventMode.Compact), (app.Settings.Current.Feed!.CampMode, app.Settings.Current.Feed.KillMode));
+        Assert.Equal((EventMode.Feed, EventMode.Compact), (app.Settings.Current.Feed.CampMode, app.Settings.Current.Feed.KillMode));
     }
 
     [Fact]
@@ -321,7 +321,7 @@ public sealed class KillTests
 
         kills.List.IsGrouped = true;
         Assert.Equal([("Jita", 2), ("Perimeter", 1)], kills.List.Rows.Cast<EventGroup>().Select(group => (group.Name, group.Count)));
-        Assert.Equal((EventMode.Grouped, EventMode.Compact), (app.Settings.Current.Feed!.KillMode, app.Settings.Current.Feed.Mode));
+        Assert.Equal((EventMode.Grouped, EventMode.Compact), (app.Settings.Current.Feed.KillMode, app.Settings.Current.Feed.Mode));
 
         kills.List.IsFeed = true;
         kills.ShowPods = false;

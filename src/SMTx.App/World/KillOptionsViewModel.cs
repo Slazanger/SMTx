@@ -74,7 +74,7 @@ public sealed class KillOptionsViewModel : PanelViewModel
 
     public static decimal MostMinutes => WorldSettings.MostMinutes;
 
-    private WorldSettings Settings => _settings.Current.World ?? new();
+    private WorldSettings Settings => _settings.Current.World;
 
     private void Change(WorldSettings settings)
     {

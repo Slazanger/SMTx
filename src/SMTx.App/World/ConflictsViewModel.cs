@@ -360,7 +360,7 @@ public sealed partial class ConflictsViewModel : PanelViewModel
 
     private MapLook Look => _maps.LookOf(_maps.Active);
 
-    private ConflictSettings Saved => _settings.Current.Conflicts ?? new();
+    private ConflictSettings Saved => _settings.Current.Conflicts;
 
     protected override void OnShown()
     {

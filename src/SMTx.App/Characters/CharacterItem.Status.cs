@@ -120,12 +120,12 @@ public sealed partial class CharacterItem
     /// <summary>The part of the page on show, which is the same for every character. All parts read the same data, so another one asks for nothing.</summary>
     public CharacterTab Tab
     {
-        get => (settings.Current.CharacterWindow ?? new()).Tab;
+        get => settings.Current.CharacterWindow.Tab;
         set
         {
             if (value != Tab)
             {
-                settings.Change(s => s with { CharacterWindow = (s.CharacterWindow ?? new()) with { Tab = value } });
+                settings.Change(s => s with { CharacterWindow = s.CharacterWindow with { Tab = value } });
                 foreach (string name in new[] { nameof(Tab), nameof(IsOverview), nameof(IsMap), nameof(IsNavigation), nameof(IsClones), nameof(IsPermissions) })
                 {
                     OnPropertyChanged(name);

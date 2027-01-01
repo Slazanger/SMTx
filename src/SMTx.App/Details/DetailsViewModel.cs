@@ -388,7 +388,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
 
     private string WhyUnknown => _world.HasInternet ? Strings.LensWaiting : Strings.LensNoInternet;
 
-    private DetailsSettings Saved => _settings.Current.Details ?? new();
+    private DetailsSettings Saved => _settings.Current.Details;
 
     public static string InvasionText(InvasionOutcome outcome) => outcome switch
     {
@@ -418,7 +418,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
         }
     }
 
-    private void Save(Func<DetailsSettings, DetailsSettings> change) => _settings.Change(s => s with { Details = change(s.Details ?? new()) });
+    private void Save(Func<DetailsSettings, DetailsSettings> change) => _settings.Change(s => s with { Details = change(s.Details) });
 
     /// <summary>The list that a property gave last if it says the same.</summary>
     private IReadOnlyList<T> Keep<T>(IEnumerable<T> items, [CallerMemberName] string name = "")

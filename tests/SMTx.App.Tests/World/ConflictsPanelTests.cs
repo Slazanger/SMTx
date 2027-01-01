@@ -34,7 +34,7 @@ public sealed class ConflictsPanelTests
 
         panel.IsStorms = true;
         panel.IsOverview = false; // what the button that goes up says
-        Assert.Equal((ConflictTab.Storms, ConflictTab.Storms), (panel.Tab, app.Settings.Current.Conflicts!.Tab));
+        Assert.Equal((ConflictTab.Storms, ConflictTab.Storms), (panel.Tab, app.Settings.Current.Conflicts.Tab));
         panel.TabChoice = panel.Tabs.Single(choice => choice.Value == ConflictTab.War);
         Assert.Equal((true, false), (panel.IsWar, panel.IsStorms));
         Assert.Equal(asked, _web.Count(""));
@@ -87,7 +87,7 @@ public sealed class ConflictsPanelTests
         Assert.Equal(4, In(NearbyArea.TenJumps));
         Assert.Equal(tama <= 5 ? 4 : 2, In(NearbyArea.FiveJumps));
         Assert.Equal(2, In(NearbyArea.Region));
-        Assert.Equal(NearbyArea.Region, session.App.Settings.Current.Conflicts!.Nearby);
+        Assert.Equal(NearbyArea.Region, session.App.Settings.Current.Conflicts.Nearby);
 
         // The other character is in Amarr. The rows stay, only the distances change.
         var storm = panel.Storms[0];

@@ -171,7 +171,7 @@ public sealed partial class IntelViewModel : PanelViewModel
     /// <summary>One of the filters behind the button leaves something out.</summary>
     public bool HasFilters => Feed is not { HideQuiet: false, Kills: true, Kind: null, Minutes: null };
 
-    private FeedSettings Feed => _settings.Current.Feed ?? new();
+    private FeedSettings Feed => _settings.Current.Feed;
 
     /// <summary>What to say about a report in a word or two.</summary>
     public static string StateOf(IntelReport report) =>

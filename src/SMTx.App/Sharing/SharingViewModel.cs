@@ -211,7 +211,7 @@ public sealed partial class SharingViewModel : PanelViewModel
 
         if (smt.Config.GetValueOrDefault("CustomEveLogFolderLocation") is { Length: > 0 } logs && Directory.Exists(logs))
         {
-            yield return Part(Strings.PanelSetup, logs, s => s with { Logs = (s.Logs ?? new()) with { Folder = logs } });
+            yield return Part(Strings.PanelSetup, logs, s => s with { Logs = s.Logs with { Folder = logs } });
         }
 
         if ((smt.Channels ?? []).Concat(smt.ClearWords ?? []).Concat(smt.Ignored ?? []).ToList() is { Count: > 0 } words)

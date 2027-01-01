@@ -117,12 +117,12 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     /// <summary>What the menu is about. Not simply the selected system, because that can change while the menu is open.</summary>
     public string SystemName => _aim is { } system ? _maps.Name(system) : "";
 
-    public SavedOverlay Saved => (_settings.Current.Overlay ?? new()).Window(_key);
+    public SavedOverlay Saved => _settings.Current.Overlay.Window(_key);
 
     /// <summary>How many other overlays are open.</summary>
     public int Others => _service.OpenKeys.Count(key => key != _key);
 
-    private OverlaySettings Look => (_settings.Current.Overlay ?? new()).Checked;
+    private OverlaySettings Look => _settings.Current.Overlay.Checked;
 
     private MapLook LookOfHunter => new(Look.NpcKills ? LensKind.Ratting : LensKind.Security, Look.NpcChange ? GroundKind.NpcChange : GroundKind.None);
 
@@ -355,7 +355,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
         {
             // This one is the active one here, whoever is on the main map. The title has the name already, and on a small map it would often be cut off.
             var marks = _situation.Marks;
-            string name = (_settings.Current.Live ?? new()).CharacterNames ? Who?.Name ?? "" : "";
+            string name = _settings.Current.Layers.CharacterNames ? Who?.Name ?? "" : "";
             ImmutableArray<CharacterMark> characters = [.. marks.Characters.Select(mark => mark.System == _place && mark.Name == name ? mark with { IsActive = true, Name = "" } : mark with { IsActive = false })];
             marks = marks with { Characters = navigator.Live.Characters.SequenceEqual(characters) ? navigator.Live.Characters : characters };
             navigator.Live = marks == navigator.Live ? navigator.Live : marks;
@@ -420,7 +420,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
 
     private void OnSettingsChanged(AppSettings before)
     {
-        if (before.Overlay != _settings.Current.Overlay || before.Live != _settings.Current.Live)
+        if (before.Overlay != _settings.Current.Overlay || before.Live != _settings.Current.Live || before.Layers != _settings.Current.Layers)
         {
             Refresh();
         }

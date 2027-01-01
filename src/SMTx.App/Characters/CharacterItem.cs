@@ -266,9 +266,9 @@ public sealed partial class CharacterItem(
 
     private CharacterSettings Settings => live.SettingsOf(Name);
 
-    private TravelSettings Shared => settings.Current.Travel ?? new();
+    private TravelSettings Shared => settings.Current.Travel;
 
-    private OwnJumps SharedJumps => Shared.Jumps is { } jumps ? new(jumps.Ship, jumps.Skill, jumps.Fuel) : new(new JumpSettings().Ship, new JumpSettings().Skill);
+    private OwnJumps SharedJumps => new(Shared.Jumps.Ship, Shared.Jumps.Skill, Shared.Jumps.Fuel);
 
     private OwnJumps Jumps => Settings.Jumps ?? SharedJumps;
 

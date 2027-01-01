@@ -1,10 +1,6 @@
-using SMTx.App.Characters;
-using SMTx.App.Live;
 using SMTx.App.Panels;
 using SMTx.App.Settings;
-using SMTx.App.Travel;
 using SMTx.App.World;
-using SMTx.Map;
 
 namespace SMTx.App.Workspaces;
 
@@ -38,50 +34,17 @@ public sealed record LeftWorkspace(string Of, SavedLayout Layout);
 /// <param name="Layout">Null for the layout the app comes with.</param>
 /// <param name="Looks">By the ID of the map panel. A map that is not in it stays as it is.</param>
 /// <param name="Starts">By the ID of the map panel: what it opens with. A map that is not in it stays where the player left it.</param>
-/// <param name="Range">Mark what the ship of the active character reaches.</param>
-/// <param name="RegionNames">The large ones behind the systems.</param>
 public sealed record SavedWorkspace(
     SavedLayout? Layout = null,
     IReadOnlyDictionary<string, MapLook>? Looks = null,
-    SystemMarkers Markers = SystemMarkers.All,
-    bool ConstellationBorders = false,
-    bool CharacterNames = true,
-    bool OfflineCharacters = true,
-    bool Fleet = true,
-    bool Bridges = true,
-    bool Holes = true,
-    bool Beacons = true,
-    bool Range = false,
-    bool Homes = false,
-    bool Clones = false,
-    IReadOnlyDictionary<string, MapStart>? Starts = null,
-    bool RegionNames = true)
+    MapLayers? Layers = null,
+    IReadOnlyDictionary<string, MapStart>? Starts = null)
 {
-    /// <summary>What the player sees now.</summary>
-    public static SavedWorkspace Of(AppSettings settings, IReadOnlyDictionary<string, MapLook> looks)
-    {
-        var (live, travel) = (settings.Live ?? new(), settings.Travel ?? new());
-        return new(settings.Layout, looks, settings.Markers, settings.ConstellationBorders, live.CharacterNames, live.OfflineCharacters, (settings.Fleet ?? new()).OnMap,
-            travel.ShowBridges, travel.ShowHoles, travel.ShowBeacons, (travel.Jumps ?? new()).ShowRange, live.Homes, live.Clones, settings.MapStarts, settings.RegionNames);
-    }
+    public MapLayers Layers { get; init; } = Layers ?? new();
 
-    /// <summary>Only which layers are on, to compare.</summary>
-    public static SavedWorkspace LayersOf(AppSettings settings) => Of(settings with { Layout = null, MapStarts = null }, new Dictionary<string, MapLook>()) with { Looks = null };
+    /// <summary>What the player sees now.</summary>
+    public static SavedWorkspace Of(AppSettings settings, IReadOnlyDictionary<string, MapLook> looks) => new(settings.Layout, looks, settings.Layers, settings.MapStarts);
 
     /// <summary>The settings with this workspace in them. The looks of the maps are not in the settings while the app runs.</summary>
-    public AppSettings In(AppSettings settings)
-    {
-        var travel = settings.Travel ?? new();
-        return settings with
-        {
-            Layout = Layout,
-            MapStarts = Starts,
-            Markers = Markers,
-            ConstellationBorders = ConstellationBorders,
-            RegionNames = RegionNames,
-            Live = (settings.Live ?? new()) with { CharacterNames = CharacterNames, OfflineCharacters = OfflineCharacters, Homes = Homes, Clones = Clones },
-            Fleet = (settings.Fleet ?? new()) with { OnMap = Fleet },
-            Travel = travel with { ShowBridges = Bridges, ShowHoles = Holes, ShowBeacons = Beacons, Jumps = (travel.Jumps ?? new()) with { ShowRange = Range } },
-        };
-    }
+    public AppSettings In(AppSettings settings) => settings with { Layout = Layout, MapStarts = Starts, Layers = Layers };
 }

@@ -24,14 +24,14 @@ public sealed class SettingsTests : IDisposable
         var layout = new SavedLayout(new SavedArea(AreaKind.Tabs, Panels: ["map"], IsMain: true), [], [new SavedFold("details", WindowEdge.Left)]);
         using (var settings = new SettingsService(_folder, TimeProvider.System))
         {
-            settings.Change(s => (s with { Language = "zh-Hans", TextSize = 1.25f, Markers = SystemMarkers.IceBelts | SystemMarkers.Invasion, Layout = layout })
+            settings.Change(s => (s with { Language = "zh-Hans", TextSize = 1.25f, Layers = new(SystemMarkers.IceBelts | SystemMarkers.Invasion), Layout = layout })
                 .WithMap("map-2", new SavedMap(LayoutKind.Geographic, 1.5f, -2, 3)));
         }
 
         using var again = new SettingsService(_folder, TimeProvider.System);
 
         Assert.Null(again.LoadProblem);
-        Assert.Equal(("zh-Hans", 1.25f, SystemMarkers.IceBelts | SystemMarkers.Invasion), (again.Current.Language, again.Current.TextSize, again.Current.Markers));
+        Assert.Equal(("zh-Hans", 1.25f, SystemMarkers.IceBelts | SystemMarkers.Invasion), (again.Current.Language, again.Current.TextSize, again.Current.Layers.Markers));
         Assert.Equal(new SavedMap(LayoutKind.Geographic, 1.5f, -2, 3), again.Current.Map("map-2"));
         Assert.Equal("details", again.Current.Layout?.Folded?[0].Panel);
         Assert.Equal(["settings.json"], Directory.GetFiles(_folder).Select(Path.GetFileName));
@@ -54,8 +54,8 @@ public sealed class SettingsTests : IDisposable
         using (var settings = new SettingsService(_folder, TimeProvider.System))
         {
             Assert.True(settings.Current.MapOptions.RegionNames);
-            Assert.True(settings.Current.OwnWorkspace!.RegionNames);
-            settings.Change(s => s with { RegionNames = false });
+            Assert.True(settings.Current.OwnWorkspace!.Layers.RegionNames);
+            settings.Change(s => s with { Layers = s.Layers with { RegionNames = false } });
         }
 
         using var again = new SettingsService(_folder, TimeProvider.System);
@@ -69,15 +69,15 @@ public sealed class SettingsTests : IDisposable
         using (var settings = new SettingsService(_folder, TimeProvider.System))
         {
             Assert.Null(settings.LoadProblem);
-            Assert.False(settings.Current.ConstellationBorders);
-            Assert.False(settings.Current.OwnWorkspace!.ConstellationBorders);
-            Assert.True(settings.Current.OwnWorkspace.Range);
+            Assert.False(settings.Current.Layers.ConstellationBorders);
+            Assert.False(settings.Current.OwnWorkspace!.Layers.ConstellationBorders);
+            Assert.True(settings.Current.OwnWorkspace.Layers.Range);
             Assert.Equal(1.5f, settings.Current.TextSize);
-            settings.Change(s => s with { ConstellationBorders = true });
+            settings.Change(s => s with { Layers = s.Layers with { ConstellationBorders = true } });
         }
 
         using var again = new SettingsService(_folder, TimeProvider.System);
-        Assert.True(again.Current.ConstellationBorders);
+        Assert.True(again.Current.Layers.ConstellationBorders);
     }
 
     /// <summary>Up to version 2 the file said "no" for everybody who had never touched the option.</summary>
@@ -88,8 +88,8 @@ public sealed class SettingsTests : IDisposable
         using (var settings = new SettingsService(_folder, TimeProvider.System))
         {
             Assert.True(settings.Current.SimpleSecurity);
-            Assert.True(settings.Current.ConstellationBorders);
-            Assert.True(settings.Current.OwnWorkspace!.ConstellationBorders);
+            Assert.True(settings.Current.Layers.ConstellationBorders);
+            Assert.True(settings.Current.OwnWorkspace!.Layers.ConstellationBorders);
             settings.Change(s => s with { SimpleSecurity = false });
         }
 
@@ -97,7 +97,57 @@ public sealed class SettingsTests : IDisposable
         Assert.False(again.Current.SimpleSecurity);
     }
 
+    /// <summary>The file is one that version 4 wrote, with every layer changed.</summary>
+    [Fact]
+    public void Layers_from_before_they_were_together_stay_as_the_player_left_them()
+    {
+        Write(System.IO.File.ReadAllText(Path.Combine(ProjectFile.FindRoot(), "tests", "SMTx.App.Tests", "OldSettings", "version-4.json")));
+        var all = new MapLayers(SystemMarkers.IceBelts | SystemMarkers.BlueStars, true, false, false, false, false, false, false, false, true, true, true);
+        using (var settings = new SettingsService(_folder, TimeProvider.System))
+        {
+            Assert.Null(settings.LoadProblem);
+            Check(settings.Current);
+            settings.Change(s => s with { TextSize = 1.5f });
+        }
+
+        using var again = new SettingsService(_folder, TimeProvider.System);
+        Assert.Equal(1.5f, again.Current.TextSize);
+        Check(again.Current);
+
+        void Check(AppSettings now)
+        {
+            Assert.Equal(all, now.Layers);
+            Assert.Equal(new(SystemMarkers.Invasion, Fleet: false, Homes: true), now.OwnWorkspace!.Layers);
+            var mine = Assert.Single(now.Workspaces!);
+            Assert.Equal(("Mine", "My own"), (mine.Id, mine.Name));
+            Assert.Equal(new(ConstellationBorders: true, RegionNames: false, CharacterNames: false, OfflineCharacters: false, Bridges: false, Holes: false, Beacons: false, Range: true, Clones: true), mine.Content.Layers);
+
+            // What was beside them in the file is still there.
+            Assert.Equal((false, false, "Mine"), (now.TrueSecurity, now.SimpleSecurity, now.Workspace));
+            Assert.Equal((45, false, true, 7), (now.Live.FreshSeconds, now.Live.FollowWindow, now.Fleet.Ships, now.Fleet.Names));
+            Assert.Equal((true, 3, 30000142), (now.Travel.Zarzakh, now.Travel.Jumps.Skill, Assert.Single(now.Travel.Beacons!)));
+        }
+    }
+
+    [Fact]
+    public void Groups_that_nobody_changed_are_not_in_the_file_so_that_their_defaults_can_change()
+    {
+        using (var settings = new SettingsService(_folder, TimeProvider.System))
+        {
+            settings.Change(s => s with { Travel = s.Travel with { Zarzakh = true } });
+        }
+
+        using var file = JsonDocument.Parse(System.IO.File.ReadAllText(File));
+        var names = file.RootElement.EnumerateObject().Where(entry => entry.Value.ValueKind == JsonValueKind.Object).Select(entry => entry.Name);
+        Assert.Equal(["travel"], names);
+        Assert.False(file.RootElement.GetProperty("travel").TryGetProperty("jumps", out _));
+    }
+
     [Theory]
+    [InlineData("""{"textSize":1,"live":{"homes":true},"live":{}}""")]
+    [InlineData("""{"version":4,"live":5}""")]
+    [InlineData("""{"version":"x"}""")]
+    [InlineData("[]")]
     [InlineData("{ not json")]
     [InlineData("null")]
     [InlineData("""{"version":99}""")]

@@ -118,7 +118,7 @@ public sealed partial class SetupViewModel : PanelViewModel
     [NotifyCanExecuteChangedFor(nameof(DeleteOldLogsCommand))]
     public partial bool IsAsking { get; private set; }
 
-    private LogSettings Logs => _settings.Current.Logs ?? new();
+    private LogSettings Logs => _settings.Current.Logs;
 
     [RelayCommand]
     private async Task ChooseFolder()

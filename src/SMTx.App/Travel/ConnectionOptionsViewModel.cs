@@ -23,8 +23,8 @@ public sealed class ConnectionOptionsViewModel : PanelViewModel
 
     public bool ShowBridges
     {
-        get => _routes.Settings.ShowBridges;
-        set => _routes.ChangeSettings(s => s with { ShowBridges = value });
+        get => _routes.Layers.Bridges;
+        set => _routes.ChangeLayers(layers => layers with { Bridges = value });
     }
 
     public bool AnimateBridges
@@ -35,8 +35,8 @@ public sealed class ConnectionOptionsViewModel : PanelViewModel
 
     public bool ShowHoles
     {
-        get => _routes.Settings.ShowHoles;
-        set => _routes.ChangeSettings(s => s with { ShowHoles = value });
+        get => _routes.Layers.Holes;
+        set => _routes.ChangeLayers(layers => layers with { Holes = value });
     }
 
     private void Refresh() => OnPropertyChanged(string.Empty);

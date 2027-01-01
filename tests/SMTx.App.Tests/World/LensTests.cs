@@ -162,7 +162,7 @@ public sealed class LensTests
         var app = new TestApp(web: _web);
         var map = app.Panel<MapViewModel>("map");
         Assert.Contains(map.Legend, item => item.Name == Strings.MarkerIce);
-        app.Settings.Change(settings => settings with { Markers = SystemMarkers.All & ~SystemMarkers.IceBelts });
+        app.Settings.Change(settings => settings with { Layers = settings.Layers with { Markers = SystemMarkers.All & ~SystemMarkers.IceBelts } });
         Assert.DoesNotContain(map.Legend, item => item.Name == Strings.MarkerIce);
         Assert.Contains(map.Legend, item => item.Name == Strings.ColourHostile);
     }

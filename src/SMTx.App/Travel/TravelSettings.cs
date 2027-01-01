@@ -21,9 +21,11 @@ public sealed record SavedBridge(int A, int B, long? AtA = null, long? AtB = nul
 /// <param name="AnimateBridges">Off, because bridges are always in view and the map could then never rest.</param>
 public sealed record TravelSettings(
     RouteMode Mode = RouteMode.Shortest, bool Bridges = true, bool Thera = false, bool Turnur = false, bool Zarzakh = false, HoleSize Ship = HoleSize.Medium, bool AroundDanger = false,
-    IReadOnlyList<int>? Avoided = null, bool InGame = true, bool EverySystem = false, bool AnimateRoute = true, bool AnimateBridges = false, bool ShowBridges = true, bool ShowHoles = true,
-    IReadOnlyList<SavedBridge>? Network = null, IReadOnlyList<int>? Beacons = null, JumpSettings? Jumps = null, bool ShowBeacons = true)
+    IReadOnlyList<int>? Avoided = null, bool InGame = true, bool EverySystem = false, bool AnimateRoute = true, bool AnimateBridges = false,
+    IReadOnlyList<SavedBridge>? Network = null, IReadOnlyList<int>? Beacons = null, JumpSettings? Jumps = null)
 {
+    public JumpSettings Jumps { get; init; } = Jumps ?? new();
+
     /// <summary>The part that a character can have for themselves.</summary>
     internal OwnWay Own => new(Mode, Bridges, Thera, Turnur, Zarzakh, Ship, AroundDanger);
 
@@ -39,13 +41,12 @@ public sealed record TravelSettings(
     };
 
     /// <summary>The same without what only changes the look, so that two can be compared for the way they give.</summary>
-    internal TravelSettings Way => this with { InGame = true, AnimateRoute = true, AnimateBridges = false, ShowBridges = true, ShowHoles = true, ShowBeacons = true, Beacons = null, Jumps = null };
+    internal TravelSettings Way => this with { InGame = true, AnimateRoute = true, AnimateBridges = false, Beacons = null, Jumps = new() };
 }
 
 /// <param name="Skill">The level of Jump Drive Calibration.</param>
-/// <param name="ShowRange">Mark what the ship reaches from where the active character is.</param>
 /// <param name="Fuel">Null for what nobody changed yet.</param>
-public sealed record JumpSettings(JumpClass Ship = JumpClass.Capital, int Skill = JumpDrive.BestSkill, bool ShowRange = false, JumpFuel? Fuel = null);
+public sealed record JumpSettings(JumpClass Ship = JumpClass.Capital, int Skill = JumpDrive.BestSkill, JumpFuel? Fuel = null);
 
 /// <summary>Turns what is saved into what the rest of the app works with.</summary>
 internal static class SavedTravel

@@ -103,7 +103,7 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
 
         void OnSettingsChanged(AppSettings before)
         {
-            if (before.World?.FightsInRegion != settings.Current.World?.FightsInRegion)
+            if (before.World.FightsInRegion != settings.Current.World.FightsInRegion)
             {
                 OnPropertyChanged(nameof(Region));
                 OnPropertyChanged(nameof(HasFilters));
@@ -400,9 +400,9 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
 
     private bool HasOwnFilters => (!IsRegionOnly && _onlyRegion is not null) || _onlyStructure is not null || _onlyDefender is not null || _onlyHours is not null;
 
-    private SovereigntySettings Saved => _settings.Current.Sovereignty ?? new();
+    private SovereigntySettings Saved => _settings.Current.Sovereignty;
 
-    private bool IsRegionOnly => _settings.Current.World?.FightsInRegion == true;
+    private bool IsRegionOnly => _settings.Current.World.FightsInRegion;
 
     private RegionId? RegionInView => _maps.Map(_maps.Active) is var map ? map.Scene.Region ?? map.RegionInView : null;
 
@@ -456,7 +456,7 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
     {
         if (value != IsRegionOnly)
         {
-            _settings.Change(s => s with { World = (s.World ?? new()) with { FightsInRegion = value } });
+            _settings.Change(s => s with { World = s.World with { FightsInRegion = value } });
         }
     }
 

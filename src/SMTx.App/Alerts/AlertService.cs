@@ -55,7 +55,7 @@ public sealed class AlertService : IDisposable
     /// <summary>Whether it can ever happen here. All but kills come from EVE's logs, which a phone or a browser does not have.</summary>
     public bool CanHappen(AlertTrigger trigger) => trigger == AlertTrigger.Kill || _platform.Device.HasFlag(Capabilities.ClientLogs);
 
-    private AlertSettings Settings => _settings.Current.Alerts ?? new();
+    private AlertSettings Settings => _settings.Current.Alerts;
 
     public void PlaySound(string sound) => _platform.Sounds?.Play(Sounds.Make(sound, Settings.Volume));
 

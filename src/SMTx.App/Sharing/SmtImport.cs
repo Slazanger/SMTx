@@ -30,21 +30,27 @@ internal static class SmtImport
 
     public static AppSettings WithLook(this AppSettings settings, SmtFolder smt)
     {
-        var (live, world, desktop, fleet, travel) = (settings.Live ?? new(), settings.World ?? new(), settings.Desktop ?? new(), settings.Fleet ?? new(), settings.Travel ?? new());
-        var markers = Marker(Marker(settings.Markers, SystemMarkers.JoveObservatories, "ShowJoveObservatories"), SystemMarkers.Invasion, "ShowTrigInvasions");
+        var (layers, live, world, desktop, fleet, travel) = (settings.Layers, settings.Live, settings.World, settings.Desktop, settings.Fleet, settings.Travel);
+        var markers = Marker(Marker(layers.Markers, SystemMarkers.JoveObservatories, "ShowJoveObservatories"), SystemMarkers.Invasion, "ShowTrigInvasions");
         return settings with
         {
             TrueSecurity = smt.Flag("ShowTrueSec") ?? settings.TrueSecurity,
             SimpleSecurity = smt.Flag("ShowSimpleSecurityView") ?? settings.SimpleSecurity,
-            Markers = markers,
+            Layers = layers with
+            {
+                Markers = markers,
+                CharacterNames = smt.Flag("ShowCharacterNamesOnMap") ?? layers.CharacterNames,
+                OfflineCharacters = smt.Flag("ShowOfflineCharactersOnMap") ?? layers.OfflineCharacters,
+                Fleet = smt.Flag("FleetShowOnMap") ?? layers.Fleet,
+                Bridges = smt.Flag("ToolBox_ShowJumpBridges") ?? layers.Bridges,
+                Beacons = smt.Flag("ShowCynoBeacons") ?? layers.Beacons,
+            },
             Desktop = new(smt.Flag("AlwaysOnTop") ?? desktop.OnTop, smt.Flag("MinimizeToTray") ?? desktop.MinimiseToTray, smt.Flag("CloseToTray") ?? desktop.CloseToTray),
             Live = live with
             {
                 FreshSeconds = Seconds("IntelFreshTime") ?? live.FreshSeconds,
                 StaleSeconds = Seconds("IntelStaleTime") ?? live.StaleSeconds,
                 HistoricSeconds = Seconds("IntelHistoricTime") ?? live.HistoricSeconds,
-                CharacterNames = smt.Flag("ShowCharacterNamesOnMap") ?? live.CharacterNames,
-                OfflineCharacters = smt.Flag("ShowOfflineCharactersOnMap") ?? live.OfflineCharacters,
                 FollowWindow = smt.Flag("SyncActiveCharacterBasedOnActiveEVEClient") ?? live.FollowWindow,
             },
             World = world with
@@ -52,14 +58,12 @@ internal static class SmtImport
                 Kills = smt.Flag("ShowZKillData") ?? world.Kills,
                 KillMinutes = Whole("ZkillExpireTimeMinutes", WorldSettings.FewestMinutes, WorldSettings.MostMinutes) ?? world.KillMinutes,
             },
-            Fleet = new(smt.Flag("FleetShowOnMap") ?? fleet.OnMap, smt.Flag("FleetShowShipType") ?? fleet.Ships, Whole("FleetMaxMembersPerSystem", FleetSettings.FewestNames, FleetSettings.MostNames) ?? fleet.Names),
+            Fleet = new(smt.Flag("FleetShowShipType") ?? fleet.Ships, Whole("FleetMaxMembersPerSystem", FleetSettings.FewestNames, FleetSettings.MostNames) ?? fleet.Names),
             Travel = travel with
             {
                 // SMT saves what is off.
                 AnimateRoute = !smt.Flag("DisableRoutePathAnimation") ?? travel.AnimateRoute,
                 AnimateBridges = !smt.Flag("DisableJumpBridgesPathAnimation") ?? travel.AnimateBridges,
-                ShowBridges = smt.Flag("ToolBox_ShowJumpBridges") ?? travel.ShowBridges,
-                ShowBeacons = smt.Flag("ShowCynoBeacons") ?? travel.ShowBeacons,
             },
         };
 
@@ -77,7 +81,7 @@ internal static class SmtImport
 
     public static AppSettings WithOverlay(this AppSettings settings, SmtFolder smt)
     {
-        var overlay = settings.Overlay ?? new();
+        var overlay = settings.Overlay;
         var window = overlay.Window("");
         return settings with
         {
@@ -119,7 +123,7 @@ internal static class SmtImport
         }
 
         // From the last time, if SMT was changed since.
-        var alerts = settings.Alerts ?? new();
+        var alerts = settings.Alerts;
         var merged = (settings with { Alerts = alerts with { Rules = [.. alerts.ActiveRules.Where(rule => rule.Id is not (TextRule or FlashRule))], Version = AlertSettings.CurrentVersion } }).WithRules(rules);
         return smt.Number("IntelSoundVolume") is { } volume ? merged with { Alerts = merged.Alerts! with { Volume = Math.Clamp(volume, 0, 1) } } : merged;
 
@@ -146,13 +150,13 @@ internal static class SmtImport
 
     public static AppSettings WithBridges(this AppSettings settings, SmtFolder smt, MapData map)
     {
-        var travel = settings.Travel ?? new();
+        var travel = settings.Travel;
         return settings with { Travel = travel with { Network = smt.Bridges.Aggregate(travel.Network.Read(map), (bridges, end) => bridges.With(end)).Save() } };
     }
 
     public static AppSettings WithBeacons(this AppSettings settings, SmtFolder smt)
     {
-        var travel = settings.Travel ?? new();
+        var travel = settings.Travel;
         return settings with { Travel = travel with { Beacons = [.. (travel.Beacons ?? []).Concat(smt.Beacons.Select(system => system.Value)).Distinct()] } };
     }
 }

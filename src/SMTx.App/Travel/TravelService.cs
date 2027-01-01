@@ -40,7 +40,7 @@ public sealed class TravelService : IDisposable
     public Recipients Recipients { get; } = new();
 
     /// <summary>Systems with a beacon that the player's ships can jump to.</summary>
-    public ImmutableArray<SystemId> Beacons => [.. (_settings.Current.Travel?.Beacons ?? []).Select(id => new SystemId(id)).Where(id => _maps.Data.Find(id) is not null)];
+    public ImmutableArray<SystemId> Beacons => [.. (_settings.Current.Travel.Beacons ?? []).Select(id => new SystemId(id)).Where(id => _maps.Data.Find(id) is not null)];
 
     /// <summary>What a map shows that belongs to one character: their route, and what is there for everybody. Nothing runs along it, so that the map can rest.</summary>
     /// <param name="character">Null for whoever is active.</param>
@@ -80,7 +80,7 @@ public sealed class TravelService : IDisposable
 
     private void Show()
     {
-        var (s, now) = (Routes.Settings, _marks);
+        var (s, layers, now) = (Routes.Settings, Routes.Layers, _marks);
         var marks = new TravelMarks
         {
             Route = Keep(now.Route, Lines(Routes.Route)),
@@ -88,9 +88,9 @@ public sealed class TravelService : IDisposable
             Bridges = Keep(now.Bridges, BridgesFor(Routes.Traveller)),
             Gateways = Keep(now.Gateways,
             [
-                .. (s.ShowHoles ? Routes.Holes : []).Select(hole => new GatewayMark(hole.System, hole.Hub == RouteFinder.Thera ? GatewayKind.Thera : GatewayKind.Turnur)).Distinct()
+                .. (layers.Holes ? Routes.Holes : []).Select(hole => new GatewayMark(hole.System, hole.Hub == RouteFinder.Thera ? GatewayKind.Thera : GatewayKind.Turnur)).Distinct()
                     .Where(mark => _maps.Data.Find(mark.System) is not null),
-                .. (s.ShowBeacons ? Beacons : []).Select(system => new GatewayMark(system, GatewayKind.Cyno)),
+                .. (layers.Beacons ? Beacons : []).Select(system => new GatewayMark(system, GatewayKind.Cyno)),
             ]),
             Reach = Keep(now.Reach, [.. Jumps.Reach.Select(found => new ReachMark(found.System, found.Count >= Math.Min(Jumps.AllOrigins.Length, 2)))]),
             Origins = Keep(now.Origins, Jumps.AllOrigins),
@@ -111,7 +111,7 @@ public sealed class TravelService : IDisposable
     private ImmutableArray<BridgeMark> BridgesFor(string? character)
     {
         var rights = Routes.RightsOf(character);
-        return Routes.Settings.ShowBridges ? [.. Routes.Bridges.Select(bridge => new BridgeMark(bridge.A, bridge.B, bridge.IsOff || rights.Refuses(bridge)))] : [];
+        return Routes.Layers.Bridges ? [.. Routes.Bridges.Select(bridge => new BridgeMark(bridge.A, bridge.B, bridge.IsOff || rights.Refuses(bridge)))] : [];
     }
 
     private static ImmutableArray<SystemId> StopsOf(Route route) => [.. route.Steps.Skip(1).Where(step => step.IsStop).Select(step => step.System)];

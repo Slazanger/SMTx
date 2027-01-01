@@ -25,11 +25,10 @@ public sealed class MarkerChoice(string name, Func<IReadOnlyList<MarkerPicture>>
     {
         return
         [
-            new(Strings.HomesOnMap, () => Icon(MarkerShapes.Home), () => Live().Homes, isOn => settings.Change(s => s with { Live = Live() with { Homes = isOn } })),
-            new(Strings.ClonesOnMap, () => Icon(MarkerShapes.Clone), () => Live().Clones, isOn => settings.Change(s => s with { Live = Live() with { Clones = isOn } })),
+            new(Strings.HomesOnMap, () => Icon(MarkerShapes.Home), () => settings.Current.Layers.Homes, isOn => settings.ChangeLayers(layers => layers with { Homes = isOn })),
+            new(Strings.ClonesOnMap, () => Icon(MarkerShapes.Clone), () => settings.Current.Layers.Clones, isOn => settings.ChangeLayers(layers => layers with { Clones = isOn })),
         ];
 
-        LiveMapSettings Live() => settings.Current.Live ?? new();
         IReadOnlyList<MarkerPicture> Icon(string path) => [new(path, ColourSchemes.Current(settings.Current).Theme.Character)];
     }
 
@@ -48,7 +47,7 @@ public sealed class MarkerChoice(string name, Func<IReadOnlyList<MarkerPicture>>
     private static MarkerChoice Permanent(SettingsService settings, SystemMarkers marker, string name, params MarkerIcon[] icons)
     {
         MarkerPicture[] pictures = [.. icons.Select(icon => new MarkerPicture(MarkerShapes.PathOf(icon), MapTheme.Of(icon)))];
-        return new(name, () => pictures, () => settings.Current.Markers.HasFlag(marker), isOn => settings.Change(s => s with { Markers = isOn ? s.Markers | marker : s.Markers & ~marker }));
+        return new(name, () => pictures, () => settings.Current.Layers.Markers.HasFlag(marker), isOn => settings.ChangeLayers(layers => layers.With(marker, isOn)));
     }
 }
 
@@ -72,7 +71,7 @@ public sealed class MapOptionsViewModel : PanelViewModel
         // Another workspace changes them too.
         void OnSettingsChanged(AppSettings before)
         {
-            if (before.MapOptions != settings.Current.MapOptions || before.Live != settings.Current.Live || before.Scheme != settings.Current.Scheme || before.Schemes != settings.Current.Schemes)
+            if (before.MapOptions != settings.Current.MapOptions || before.Layers != settings.Current.Layers || before.Live != settings.Current.Live || before.Scheme != settings.Current.Scheme || before.Schemes != settings.Current.Schemes)
             {
                 OnPropertyChanged(string.Empty);
                 foreach (var marker in Markers.Concat(CharacterMarkers))
@@ -93,14 +92,14 @@ public sealed class MapOptionsViewModel : PanelViewModel
     /// <summary>The large ones behind the systems.</summary>
     public bool RegionNames
     {
-        get => _settings.Current.RegionNames;
-        set => _settings.Change(s => s with { RegionNames = value });
+        get => _settings.Current.Layers.RegionNames;
+        set => _settings.ChangeLayers(layers => layers with { RegionNames = value });
     }
 
     public bool ConstellationBorders
     {
-        get => _settings.Current.ConstellationBorders;
-        set => _settings.Change(s => s with { ConstellationBorders = value });
+        get => _settings.Current.Layers.ConstellationBorders;
+        set => _settings.ChangeLayers(layers => layers with { ConstellationBorders = value });
     }
 
     public bool TrueSecurity
@@ -140,17 +139,17 @@ public sealed class MapOptionsViewModel : PanelViewModel
 
     public bool CharacterNames
     {
-        get => Live.CharacterNames;
-        set => _settings.Change(s => s with { Live = Live with { CharacterNames = value } });
+        get => _settings.Current.Layers.CharacterNames;
+        set => _settings.ChangeLayers(layers => layers with { CharacterNames = value });
     }
 
     public bool OfflineCharacters
     {
-        get => Live.OfflineCharacters;
-        set => _settings.Change(s => s with { Live = Live with { OfflineCharacters = value } });
+        get => _settings.Current.Layers.OfflineCharacters;
+        set => _settings.ChangeLayers(layers => layers with { OfflineCharacters = value });
     }
 
-    private LiveMapSettings Live => _settings.Current.Live ?? new();
+    private LiveMapSettings Live => _settings.Current.Live;
 
     // A number box gives null while it is empty.
     private void ChangeLive(decimal? value, Func<LiveMapSettings, int, LiveMapSettings> change)

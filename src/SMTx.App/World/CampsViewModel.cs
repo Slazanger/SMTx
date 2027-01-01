@@ -18,7 +18,7 @@ public sealed partial class CampsViewModel : KillPanelViewModel
         : base(id, live, world, situation, maps, navigation, settings)
     {
         _situation = situation;
-        List = new EventRows(live, maps, navigation, actions, (settings.Current.Feed ?? new()).CampMode, mode => settings.Change(s => s with { Feed = (s.Feed ?? new()) with { CampMode = mode } }));
+        List = new EventRows(live, maps, navigation, actions, settings.Current.Feed.CampMode, mode => settings.Change(s => s with { Feed = s.Feed with { CampMode = mode } }));
         situation.StandingsChanged += Refresh;
         OnDispose(() => situation.StandingsChanged -= Refresh);
     }

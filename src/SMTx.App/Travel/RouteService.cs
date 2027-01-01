@@ -217,7 +217,12 @@ public sealed class RouteService : IDisposable
     }
 
     /// <summary>Changes what everybody shares.</summary>
-    public void ChangeSettings(Func<TravelSettings, TravelSettings> change) => _settings.Change(s => s with { Travel = change(s.Travel ?? new()) });
+    public void ChangeSettings(Func<TravelSettings, TravelSettings> change) => _settings.Change(s => s with { Travel = change(s.Travel) });
+
+    /// <summary>What is on the maps.</summary>
+    public MapLayers Layers => _settings.Current.Layers;
+
+    public void ChangeLayers(Func<MapLayers, MapLayers> change) => _settings.ChangeLayers(change);
 
     public void Dispose()
     {
@@ -235,7 +240,7 @@ public sealed class RouteService : IDisposable
 
     private TravelSettings SettingsOf(string character) => SettingsOf(_settings.Current, character);
 
-    private static TravelSettings SettingsOf(AppSettings settings, string character) => (settings.Travel ?? new()).With(settings.Characters?.GetValueOrDefault(character)?.Way);
+    private static TravelSettings SettingsOf(AppSettings settings, string character) => settings.Travel.With(settings.Characters?.GetValueOrDefault(character)?.Way);
 
     private void Save(IEnumerable<JumpBridge> bridges)
     {
@@ -367,10 +372,10 @@ public sealed class RouteService : IDisposable
 
     private void OnSettingsChanged(AppSettings before)
     {
-        var (old, now) = (before.Travel ?? new(), _settings.Current.Travel ?? new());
+        var (old, now) = (before.Travel, _settings.Current.Travel);
         var others = _plans.Keys.Append(Key).Distinct().Where(character => SettingsOf(before, character).Way != SettingsOf(character).Way).ToList();
-        if (old != now || others.Count > 0 || before.Characters?.GetValueOrDefault(Key)?.Way != _live.SettingsOf(Key).Way
-            || (before.World ?? new()) != (_settings.Current.World ?? new()))
+        if (old != now || before.Layers != Layers || others.Count > 0 || before.Characters?.GetValueOrDefault(Key)?.Way != _live.SettingsOf(Key).Way
+            || before.World != _settings.Current.World)
         {
             if (old.Network != now.Network)
             {
@@ -402,8 +407,8 @@ public sealed class RouteService : IDisposable
 
         var plan = Current;
         bool travels = AnybodyTravels;
-        Use(ref _holesUse, WorldParts.Wormholes, Settings.ShowHoles || _plans.Keys.Where(HasStops).Select(SettingsOf).Any(s => s.Thera || s.Turnur));
-        Use(ref _bridgesUse, WorldParts.Sovereignty | WorldParts.Affiliations, !Bridges.IsEmpty && (Settings.ShowBridges || _plans.Keys.Append(Key).Any(character => SettingsOf(character).Bridges)));
+        Use(ref _holesUse, WorldParts.Wormholes, Layers.Holes || _plans.Keys.Where(HasStops).Select(SettingsOf).Any(s => s.Thera || s.Turnur));
+        Use(ref _bridgesUse, WorldParts.Sovereignty | WorldParts.Affiliations, !Bridges.IsEmpty && (Layers.Bridges || _plans.Keys.Append(Key).Any(character => SettingsOf(character).Bridges)));
         Use(ref _activityUse, WorldParts.Activity, travels && !_situation.HasKills);
         _openHoles = Holes.Length;
         _hostiles = Hostiles();

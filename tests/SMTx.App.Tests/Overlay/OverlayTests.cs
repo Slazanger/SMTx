@@ -100,7 +100,7 @@ public sealed class OverlayTests
         // Each window has its own mode, which is still so after a start.
         session.App.Overlays!.Show(FakeLogs.Other);
         Assert.Equal(OverlayMode.Hunter, session.App.OverlayHost.Windows[^1].Model.Mode);
-        Assert.Equal(OverlayMode.Gatherer, session.App.Settings.Current.Overlay!.Window(OverlayService.Active).Mode);
+        Assert.Equal(OverlayMode.Gatherer, session.App.Settings.Current.Overlay.Window(OverlayService.Active).Mode);
     }
 
     [Fact]
@@ -311,7 +311,7 @@ public sealed class OverlayTests
         Assert.All(session.App.OverlayHost.Windows, window => Assert.True(window.IsClosed));
 
         var saved = session.App.Settings.Current;
-        Assert.Equal(new SavedOverlay(10, 20, 300, 200, OverlayMode.Hunter, IsOpen: true), saved.Overlay!.Window(OverlayService.Active));
+        Assert.Equal(new SavedOverlay(10, 20, 300, 200, OverlayMode.Hunter, IsOpen: true), saved.Overlay.Window(OverlayService.Active));
         var next = new TestApp(saved, new Platform(Overlays: new FakeOverlayPlatform()));
         next.Overlays!.Restore();
         Assert.Equal([OverlayService.Active], next.Overlays.OpenKeys);
@@ -351,7 +351,7 @@ public sealed class OverlayTests
         panel.Strength = 1;
         panel.Jumps = null;
         Assert.Equal((128, OverlaySettings.Faintest), (model.GroundColour.Alpha, model.Strength));
-        Assert.Equal((0.5, 10), (session.App.Settings.Current.Overlay!.Ground, session.App.Settings.Current.Overlay.Jumps));
+        Assert.Equal((0.5, 10), (session.App.Settings.Current.Overlay.Ground, session.App.Settings.Current.Overlay.Jumps));
     }
 
     private static OverlayViewModel Open(LiveSession session, string key = OverlayService.Active)

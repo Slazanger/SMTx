@@ -100,7 +100,7 @@ public sealed class RegionMapTests
     public async Task The_region_is_kept_for_the_next_start_and_when_options_change()
     {
         var map = Open(_app, TheForge);
-        _app.Settings.Change(s => s with { Markers = SystemMarkers.None });
+        _app.Settings.Change(s => s with { Layers = s.Layers with { Markers = SystemMarkers.None } });
         await _app.Maps.ApplyAsync(NameLanguage.English);
         Assert.Equal(TheForge, map.OnlyRegion.Value.Region);
         Assert.All(map.Navigator.Geometry.Icons, Assert.Empty);

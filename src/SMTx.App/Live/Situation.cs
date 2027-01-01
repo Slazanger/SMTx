@@ -145,7 +145,7 @@ public sealed class Situation : IDisposable
     /// <summary>Kills come from zKillboard. Otherwise only the counts of EVE itself are known.</summary>
     public bool HasKills => World.Kills && _world.HasInternet;
 
-    private WorldSettings World => _settings.Current.World ?? new();
+    private WorldSettings World => _settings.Current.World;
 
     /// <summary>Shows how it was some time ago. Zero or less goes back to now.</summary>
     public void LookBack(TimeSpan ago)
@@ -219,7 +219,7 @@ public sealed class Situation : IDisposable
             LookAtKills();
 
             // The maps use other data then, even if the list was empty before and after.
-            if ((before.World ?? new()).Kills != World.Kills)
+            if (before.World.Kills != World.Kills)
             {
                 KillsChanged?.Invoke();
             }

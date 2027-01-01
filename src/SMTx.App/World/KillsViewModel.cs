@@ -26,7 +26,7 @@ public sealed partial class KillsViewModel : KillPanelViewModel
         : base(id, live, world, situation, maps, navigation, settings)
     {
         (_situation, _services) = (situation, services);
-        List = new EventRows(live, maps, navigation, actions, (settings.Current.Feed ?? new()).KillMode, mode => settings.Change(s => s with { Feed = (s.Feed ?? new()) with { KillMode = mode } }));
+        List = new EventRows(live, maps, navigation, actions, settings.Current.Feed.KillMode, mode => settings.Change(s => s with { Feed = s.Feed with { KillMode = mode } }));
         situation.StandingsChanged += Refresh;
         OnDispose(() => situation.StandingsChanged -= Refresh);
     }

@@ -35,7 +35,7 @@ public sealed class FleetService : IDisposable
     /// <summary>Null while nothing is known.</summary>
     public Fleet? Fleet => _signIn.Fleet;
 
-    public FleetSettings Look => _settings.Current.Fleet ?? new();
+    public FleetSettings Look => _settings.Current.Fleet;
 
     public string NameOf(FleetMember member) => _world.NameOf(member.Id.Value) ?? Strings.UnknownName;
 
@@ -59,7 +59,7 @@ public sealed class FleetService : IDisposable
 
     private void OnSettingsChanged(AppSettings before)
     {
-        if (before.Fleet != _settings.Current.Fleet)
+        if (before.Fleet != _settings.Current.Fleet || before.Layers.Fleet != _settings.Current.Layers.Fleet)
         {
             _signIn.Look();
             Refresh();
@@ -70,7 +70,7 @@ public sealed class FleetService : IDisposable
     {
         // The player's own characters have marks of their own.
         var own = _live.Characters.Select(character => character.Id).OfType<CharacterId>().ToHashSet();
-        ImmutableArray<FleetMark> marks = !Look.OnMap ? [] :
+        ImmutableArray<FleetMark> marks = !_settings.Current.Layers.Fleet ? [] :
         [
             .. (Fleet?.Members ?? []).Where(member => !own.Contains(member.Id) && _maps.Data.Find(member.System) is not null).GroupBy(member => member.System).OrderBy(system => system.Key.Value).Select(system =>
             {

@@ -279,14 +279,14 @@ public sealed partial class JumpsViewModel : PanelViewModel
 
     public bool ShowRange
     {
-        get => Settings.ShowRange;
-        set => Change(Settings with { ShowRange = value });
+        get => _jumps.ShowsRange;
+        set => _travel.Routes.ChangeLayers(layers => layers with { Range = value });
     }
 
     public bool ShowBeacons
     {
-        get => _travel.Routes.Settings.ShowBeacons;
-        set => _travel.Routes.ChangeSettings(s => s with { ShowBeacons = value });
+        get => _travel.Routes.Layers.Beacons;
+        set => _travel.Routes.ChangeLayers(layers => layers with { Beacons = value });
     }
 
     public bool HasOrigins => Origins.Count > 0;

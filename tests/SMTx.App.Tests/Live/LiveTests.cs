@@ -233,13 +233,13 @@ public sealed class LiveTests
         mine.Texts = "titan\n\n dread ";
         mine.Area = mine.Areas.Single(area => area.Value == AlertArea.DangerZone);
         mine.Speaks = true;
-        var saved = session.App.Settings.Current.Alerts!.Rules![^1];
+        var saved = session.App.Settings.Current.Alerts.Rules![^1];
         Assert.Equal(["titan", "dread"], saved.Texts);
         Assert.Equal((AlertArea.DangerZone, AlertActions.Sound | AlertActions.Speech), (saved.Area, saved.Actions));
         mine.RemoveCommand.Execute(null);
         Assert.Equal(AlertRule.Defaults.Count, panel.Rules.Length);
         panel.ResetRulesCommand.Execute(null);
-        Assert.Null(session.App.Settings.Current.Alerts!.Rules);
+        Assert.Null(session.App.Settings.Current.Alerts.Rules);
     }
 
     [AvaloniaFact]
@@ -255,7 +255,7 @@ public sealed class LiveTests
 
         Assert.True(setup.Channels.Single(channel => channel.Name == "Example Intel").IsRead);
         setup.Channels.Single(channel => channel.Name == "Example Trade").Add.Execute(null);
-        Assert.Equal(["Int", "Example Trade"], session.App.Settings.Current.Logs!.Channels);
+        Assert.Equal(["Int", "Example Trade"], session.App.Settings.Current.Logs.Channels);
         Assert.True(setup.Channels.Single(channel => channel.Name == "Example Trade").IsRead);
 
         session.App.Services.Folder = Path.GetTempPath();
@@ -265,7 +265,7 @@ public sealed class LiveTests
         session.App.Services.Folder = session.Logs.Chat; // one too deep
         await setup.ChooseFolderCommand.ExecuteAsync(null);
         Assert.Null(setup.FolderProblem);
-        Assert.Equal(session.Logs.Folder, session.App.Settings.Current.Logs!.Folder);
+        Assert.Equal(session.Logs.Folder, session.App.Settings.Current.Logs.Folder);
     }
 
     [AvaloniaFact]
@@ -296,13 +296,13 @@ public sealed class LiveTests
     public void Every_live_setting_is_saved()
     {
         var settings = new AppSettings(
-            Logs: new LogSettings("folder", ["a"], ["b"], ["c"], true), Live: new LiveMapSettings(1, 2, 3, false, false, false, Homes: true, Clones: true), Feed: new FeedSettings(5, true, true, false, false, EventMode.Grouped, EventKind.PodLost, 15, EventMode.Feed, EventMode.Grouped),
+            Logs: new LogSettings("folder", ["a"], ["b"], ["c"], true), Live: new LiveMapSettings(1, 2, 3, false), Layers: new(CharacterNames: false, OfflineCharacters: false, Homes: true, Clones: true), Feed: new FeedSettings(5, true, true, false, false, EventMode.Grouped, EventKind.PodLost, 15, EventMode.Feed, EventMode.Grouped),
             Characters: new Dictionary<string, CharacterSettings> { [FakeLogs.Pilot] = new(true, 3) }, Alerts: new AlertSettings(0.25, true, AlertRule.Defaults));
         string json = System.Text.Json.JsonSerializer.Serialize(settings, SettingsJson.Default.AppSettings);
         var read = System.Text.Json.JsonSerializer.Deserialize(json, SettingsJson.Default.AppSettings)!;
         Assert.Equal(json, System.Text.Json.JsonSerializer.Serialize(read, SettingsJson.Default.AppSettings));
         Assert.Equal((settings.Live, settings.Feed, new CharacterSettings(true, 3)), (read.Live, read.Feed, read.Characters![FakeLogs.Pilot]));
-        Assert.Equal(AlertRule.Defaults, read.Alerts!.Rules);
+        Assert.Equal(AlertRule.Defaults, read.Alerts.Rules);
     }
 
     [AvaloniaTheory]

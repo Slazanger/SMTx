@@ -37,7 +37,7 @@ public sealed class IntelPanelTests
         intel.List.IsGrouped = true;
         Assert.Same(items, intel.Items);
 
-        Assert.Equal(EventMode.Grouped, session.App.Settings.Current.Feed!.Mode);
+        Assert.Equal(EventMode.Grouped, session.App.Settings.Current.Feed.Mode);
         Assert.Equal(EventMode.Grouped, new TestApp(session.App.Settings.Current, new Platform(SMTx.App.Panels.Capabilities.ClientLogs, null)).Panel<IntelViewModel>("intel").List.Mode);
     }
 

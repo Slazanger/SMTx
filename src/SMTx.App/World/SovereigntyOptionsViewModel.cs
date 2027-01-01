@@ -33,12 +33,12 @@ public sealed class SovereigntyOptionsViewModel : PanelViewModel
     /// <summary>Lists the fights of the region on the map only.</summary>
     public bool IsRegionOnly
     {
-        get => _settings.Current.World?.FightsInRegion == true;
+        get => _settings.Current.World.FightsInRegion;
         set
         {
             if (value != IsRegionOnly)
             {
-                _settings.Change(s => s with { World = (s.World ?? new()) with { FightsInRegion = value } });
+                _settings.Change(s => s with { World = s.World with { FightsInRegion = value } });
             }
         }
     }
@@ -46,12 +46,12 @@ public sealed class SovereigntyOptionsViewModel : PanelViewModel
     /// <summary>Maps show only the systems of alliances where they show owners.</summary>
     public bool HidesNpcOwners
     {
-        get => _settings.Current.Sovereignty?.HidesNpcOwners == true;
+        get => _settings.Current.Sovereignty.HidesNpcOwners;
         set
         {
             if (value != HidesNpcOwners)
             {
-                _settings.Change(s => s with { Sovereignty = (s.Sovereignty ?? new()) with { HidesNpcOwners = value } });
+                _settings.Change(s => s with { Sovereignty = s.Sovereignty with { HidesNpcOwners = value } });
             }
         }
     }

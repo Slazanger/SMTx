@@ -1,4 +1,3 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
 using SMTx.App.Alerts;
 using SMTx.App.Characters;
@@ -47,7 +46,7 @@ public sealed record SavedWindowSize(double Width, double Height, bool Maximised
 /// <param name="CloseToTray">Closing the window hides it. The app ends through "Quit".</param>
 public sealed record DesktopSettings(bool OnTop = false, bool MinimiseToTray = false, bool CloseToTray = false);
 
-/// <summary>Everything the player has chosen. Defaults are those of a new installation.</summary>
+/// <summary>Everything the player has chosen. Defaults are those of a new installation. Groups of settings can be left out, but are never null.</summary>
 /// <param name="Language">A code from <see cref="SMTx.App.Resources.AppLanguage"/>, or null to follow the operating system.</param>
 /// <param name="TextSize">1 is normal.</param>
 /// <param name="Scheme">The ID of a built-in or saved colour scheme.</param>
@@ -61,15 +60,13 @@ public sealed record DesktopSettings(bool OnTop = false, bool MinimiseToTray = f
 /// <param name="LeftWorkspaces">By ID: how wide the panels were, and which were in front, when the player went to another one.</param>
 /// <param name="MapStarts">By the ID of the map: what the maps of the workspace in use open with. Others stay as they are.</param>
 /// <param name="MapsBefore">How the maps in <see cref="MapStarts"/> were before, to go back there in workspaces that say nothing about them.</param>
-/// <param name="RegionNames">The large ones behind the systems.</param>
 public sealed record AppSettings(
     int Version = AppSettings.CurrentVersion,
     string? Language = null,
     float TextSize = 1,
-    SystemMarkers Markers = SystemMarkers.All,
     bool TrueSecurity = true,
     bool SimpleSecurity = true,
-    bool ConstellationBorders = false,
+    MapLayers? Layers = null,
     string Scheme = ColourSchemes.Default,
     IReadOnlyList<SavedScheme>? Schemes = null,
     IReadOnlyDictionary<string, SavedMap>? Maps = null,
@@ -103,38 +100,74 @@ public sealed record AppSettings(
     IReadOnlyDictionary<string, LeftWorkspace>? LeftWorkspaces = null,
     AppearanceSettings? Appearance = null,
     IReadOnlyDictionary<string, MapStart>? MapStarts = null,
-    IReadOnlyDictionary<string, SavedMap>? MapsBefore = null,
-    bool RegionNames = true)
+    IReadOnlyDictionary<string, SavedMap>? MapsBefore = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
-    public const int CurrentVersion = 4;
+    public const int CurrentVersion = 5;
 
     public const float SmallestText = 0.8f, LargestText = 2;
+
+    // Nobody who reads a group has to ask whether the player ever changed anything in it.
+    public MapLayers Layers { get; init; } = Layers ?? new();
+
+    public LogSettings Logs { get; init; } = Logs ?? new();
+
+    public LiveMapSettings Live { get; init; } = Live ?? new();
+
+    public AlertSettings Alerts { get; init; } = Alerts ?? new();
+
+    public FeedSettings Feed { get; init; } = Feed ?? new();
+
+    public WorldSettings World { get; init; } = World ?? new();
+
+    public SignInSettings SignIn { get; init; } = SignIn ?? new();
+
+    public TravelSettings Travel { get; init; } = Travel ?? new();
+
+    public OverlaySettings Overlay { get; init; } = Overlay ?? new();
+
+    public DesktopSettings Desktop { get; init; } = Desktop ?? new();
+
+    public FleetSettings Fleet { get; init; } = Fleet ?? new();
+
+    public UpdateSettings Updates { get; init; } = Updates ?? new();
+
+    public SovereigntySettings Sovereignty { get; init; } = Sovereignty ?? new();
+
+    public ConflictSettings Conflicts { get; init; } = Conflicts ?? new();
+
+    public DetailsSettings Details { get; init; } = Details ?? new();
+
+    public RegionsSettings Regions { get; init; } = Regions ?? new();
+
+    public CharacterWindowSettings CharacterWindow { get; init; } = CharacterWindow ?? new();
+
+    public GameLogSettings GameLog { get; init; } = GameLog ?? new();
 
     /// <summary>How the app looks, also if nobody has chosen anything.</summary>
     [JsonIgnore]
     public AppearanceSettings Look => Appearance ?? new();
 
     [JsonIgnore]
-    public MapOptions MapOptions => new(Markers, TrueSecurity, SimpleSecurity, ConstellationBorders, RegionNames);
+    public MapOptions MapOptions => new(Layers.Markers, TrueSecurity, SimpleSecurity, Layers.ConstellationBorders, Layers.RegionNames);
 
     public SavedMap Map(string id) => Maps?.GetValueOrDefault(id) ?? new SavedMap(LayoutKind.Schematic);
 
-    /// <summary>Settings from an older file, as this version means them.</summary>
+    /// <summary>Settings from an older file, as this version means them. What had another place in the file is already where it belongs now.</summary>
     public AppSettings Converted() => Version >= CurrentVersion ? this : this with
     {
         Version = CurrentVersion,
 
         // Up to version 1 borders were on unless turned off, so a file cannot say whether anybody wanted them.
-        ConstellationBorders = Version > 1 && ConstellationBorders,
-        OwnWorkspace = Version <= 1 && OwnWorkspace is { } own ? own with { ConstellationBorders = false } : OwnWorkspace,
+        Layers = Version <= 1 ? Layers with { ConstellationBorders = false } : Layers,
+        OwnWorkspace = Version <= 1 && OwnWorkspace is { } own ? own with { Layers = own.Layers with { ConstellationBorders = false } } : OwnWorkspace,
 
         // Up to version 2 the same went for more than three security colours.
         SimpleSecurity = Version <= 2 || SimpleSecurity,
 
         // Up to version 3 the app was light or dark because the map was. It still looks the same, but the two can be chosen apart now.
-        Appearance = Appearance ?? new(Theme: ColourSchemes.IsLight(ColourSchemes.Current(this).Theme) ? "light-grey" : "graphite"),
-        Scheme = Scheme is "dark" or "light" ? ColourSchemes.Default : Scheme,
+        Appearance = Version <= 3 ? Appearance ?? new(Theme: ColourSchemes.IsLight(ColourSchemes.Current(this).Theme) ? "light-grey" : "graphite") : Appearance,
+        Scheme = Version <= 3 && Scheme is ("dark" or "light") ? ColourSchemes.Default : Scheme,
     };
 
     public AppSettings WithMap(string id, SavedMap map) => this with
@@ -142,11 +175,3 @@ public sealed record AppSettings(
         Maps = new Dictionary<string, SavedMap>(Maps ?? new Dictionary<string, SavedMap>()) { [id] = map },
     };
 }
-
-[JsonSourceGenerationOptions(
-    PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
-    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-    UseStringEnumConverter = true,
-    WriteIndented = true)]
-[JsonSerializable(typeof(AppSettings))]
-internal sealed partial class SettingsJson : JsonSerializerContext;

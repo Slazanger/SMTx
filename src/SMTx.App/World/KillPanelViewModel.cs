@@ -105,7 +105,7 @@ public abstract partial class KillPanelViewModel : PanelViewModel
 
     protected EventCache Made { get; } = new();
 
-    protected WorldSettings Settings => _settings.Current.World ?? new();
+    protected WorldSettings Settings => _settings.Current.World;
 
     private RegionId? RegionInView => Maps.Map(Maps.Active).RegionInView;
 

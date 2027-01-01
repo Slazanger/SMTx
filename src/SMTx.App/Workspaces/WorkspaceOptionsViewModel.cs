@@ -126,20 +126,20 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
             Marker(SystemMarkers.JoveObservatories, Strings.MarkerObservatories),
             Marker(SystemMarkers.BlueStars, Strings.MarkerBlueStars),
             Marker(SystemMarkers.IceBelts, Strings.MarkerIce),
-            Layer(Strings.ShowRegionNames, w => w.RegionNames, (w, isOn) => w with { RegionNames = isOn }),
-            Layer(Strings.ShowConstellationBorders, w => w.ConstellationBorders, (w, isOn) => w with { ConstellationBorders = isOn }),
+            Layer(Strings.ShowRegionNames, l => l.RegionNames, (l, isOn) => l with { RegionNames = isOn }),
+            Layer(Strings.ShowConstellationBorders, l => l.ConstellationBorders, (l, isOn) => l with { ConstellationBorders = isOn }),
             .. !hasLogs ? Array.Empty<WorkspacePart>() :
             [
-                Layer(Strings.CharacterNames, w => w.CharacterNames, (w, isOn) => w with { CharacterNames = isOn }),
-                Layer(Strings.OfflineCharacters, w => w.OfflineCharacters, (w, isOn) => w with { OfflineCharacters = isOn }),
+                Layer(Strings.CharacterNames, l => l.CharacterNames, (l, isOn) => l with { CharacterNames = isOn }),
+                Layer(Strings.OfflineCharacters, l => l.OfflineCharacters, (l, isOn) => l with { OfflineCharacters = isOn }),
             ],
-            Layer(Strings.PanelFleet, w => w.Fleet, (w, isOn) => w with { Fleet = isOn }),
-            Layer(Strings.HomesOnMap, w => w.Homes, (w, isOn) => w with { Homes = isOn }),
-            Layer(Strings.ClonesOnMap, w => w.Clones, (w, isOn) => w with { Clones = isOn }),
-            Layer(Strings.BridgesTitle, w => w.Bridges, (w, isOn) => w with { Bridges = isOn }),
-            Layer(Strings.HolesTitle, w => w.Holes, (w, isOn) => w with { Holes = isOn }),
-            Layer(Strings.BeaconsTitle, w => w.Beacons, (w, isOn) => w with { Beacons = isOn }),
-            Layer(Strings.WorkspaceRange, w => w.Range, (w, isOn) => w with { Range = isOn }),
+            Layer(Strings.PanelFleet, l => l.Fleet, (l, isOn) => l with { Fleet = isOn }),
+            Layer(Strings.HomesOnMap, l => l.Homes, (l, isOn) => l with { Homes = isOn }),
+            Layer(Strings.ClonesOnMap, l => l.Clones, (l, isOn) => l with { Clones = isOn }),
+            Layer(Strings.BridgesTitle, l => l.Bridges, (l, isOn) => l with { Bridges = isOn }),
+            Layer(Strings.HolesTitle, l => l.Holes, (l, isOn) => l with { Holes = isOn }),
+            Layer(Strings.BeaconsTitle, l => l.Beacons, (l, isOn) => l with { Beacons = isOn }),
+            Layer(Strings.WorkspaceRange, l => l.Range, (l, isOn) => l with { Range = isOn }),
         ];
         _starts = workspaces.StartChoices;
         Places = new(() => Layout, Arrange, panels, id => StartOf(id) is { } start ? _starts.FirstOrDefault(choice => choice.Value == start.Part)?.Name : null);
@@ -331,8 +331,8 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
         new(workspace.Looks ?? new Dictionary<string, MapLook> { [MapWorkspace.PanelId] = new() }) { [id] = look };
 
     private WorkspacePart Marker(SystemMarkers marker, string name) =>
-        Layer(name, w => w.Markers.HasFlag(marker), (w, isOn) => w with { Markers = isOn ? w.Markers | marker : w.Markers & ~marker });
+        Layer(name, l => l.Markers.HasFlag(marker), (l, isOn) => l.With(marker, isOn));
 
-    private WorkspacePart Layer(string name, Func<SavedWorkspace, bool> get, Func<SavedWorkspace, bool, SavedWorkspace> set) =>
-        new(name, () => get(Content), isOn => _workspaces.Edit(Selected.Id, w => set(w, isOn)));
+    private WorkspacePart Layer(string name, Func<MapLayers, bool> get, Func<MapLayers, bool, MapLayers> set) =>
+        new(name, () => get(Content.Layers), isOn => _workspaces.Edit(Selected.Id, w => w with { Layers = set(w.Layers, isOn) }));
 }

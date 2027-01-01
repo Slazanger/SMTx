@@ -106,7 +106,7 @@ public sealed class OverlayService : IDisposable
     /// <summary>Opens what was open when the app was closed.</summary>
     public void Restore()
     {
-        foreach (string key in (_settings.Current.Overlay?.Windows ?? new Dictionary<string, SavedOverlay>()).Where(window => window.Value.IsOpen).Select(window => window.Key).ToList())
+        foreach (string key in (_settings.Current.Overlay.Windows ?? new Dictionary<string, SavedOverlay>()).Where(window => window.Value.IsOpen).Select(window => window.Key).ToList())
         {
             Show(key);
         }
@@ -175,7 +175,7 @@ public sealed class OverlayService : IDisposable
 
     internal void Remember(string key, Func<SavedOverlay, SavedOverlay> change) => _settings.Change(s =>
     {
-        var overlay = s.Overlay ?? new();
+        var overlay = s.Overlay;
         var (before, after) = (overlay.Window(key), change(overlay.Window(key)));
         return before == after ? s : s with { Overlay = overlay.With(key, after) };
     });

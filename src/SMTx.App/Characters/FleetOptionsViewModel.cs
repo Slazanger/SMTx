@@ -20,7 +20,7 @@ public sealed class FleetOptionsViewModel : PanelViewModel
 
         void OnSettingsChanged(AppSettings before)
         {
-            if (before.Fleet != settings.Current.Fleet)
+            if (before.Fleet != settings.Current.Fleet || before.Layers.Fleet != settings.Current.Layers.Fleet)
             {
                 OnPropertyChanged(string.Empty);
             }
@@ -32,8 +32,8 @@ public sealed class FleetOptionsViewModel : PanelViewModel
 
     public bool OnMap
     {
-        get => Look.OnMap;
-        set => Change(Look with { OnMap = value });
+        get => _settings.Current.Layers.Fleet;
+        set => _settings.ChangeLayers(layers => layers with { Fleet = value });
     }
 
     public bool Ships
@@ -59,7 +59,7 @@ public sealed class FleetOptionsViewModel : PanelViewModel
 
     public static decimal MostNames => FleetSettings.MostNames;
 
-    private FleetSettings Look => _settings.Current.Fleet ?? new();
+    private FleetSettings Look => _settings.Current.Fleet;
 
     private void Change(FleetSettings look)
     {

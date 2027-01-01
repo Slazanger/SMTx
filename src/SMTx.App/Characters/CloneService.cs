@@ -31,7 +31,7 @@ public sealed class CloneService : IDisposable
         Refresh();
     }
 
-    private LiveMapSettings Look => _settings.Current.Live ?? new();
+    private MapLayers Layers => _settings.Current.Layers;
 
     public void Dispose()
     {
@@ -42,8 +42,7 @@ public sealed class CloneService : IDisposable
 
     private void OnSettingsChanged(AppSettings before)
     {
-        var look = before.Live ?? new();
-        if ((look.Homes, look.Clones) != (Look.Homes, Look.Clones))
+        if ((before.Layers.Homes, before.Layers.Clones) != (Layers.Homes, Layers.Clones))
         {
             _signIn.Look();
             Refresh();
@@ -52,7 +51,7 @@ public sealed class CloneService : IDisposable
 
     private void Refresh()
     {
-        ImmutableArray<CloneHere> clones = !Look.Homes && !Look.Clones ? [] :
+        ImmutableArray<CloneHere> clones = !Layers.Homes && !Layers.Clones ? [] :
         [
             .. _live.Characters.Where(character => character.Id is not null).OrderBy(character => character.Name, StringComparer.CurrentCultureIgnoreCase)
                 .SelectMany(character => _signIn.ClonesOf(character.Id!.Value) is { } state ? Of(character.Name, state) : []),
@@ -62,12 +61,12 @@ public sealed class CloneService : IDisposable
 
     private IEnumerable<CloneHere> Of(string character, CloneState state)
     {
-        if (Look.Homes && state.Home is { } home && _maps.SystemOf(home) is { } system)
+        if (Layers.Homes && state.Home is { } home && _maps.SystemOf(home) is { } system)
         {
             yield return new(system, true, character, home);
         }
 
-        foreach (var clone in Look.Clones ? state.Jumps : [])
+        foreach (var clone in Layers.Clones ? state.Jumps : [])
         {
             if (_maps.SystemOf(clone.Place) is { } there)
             {

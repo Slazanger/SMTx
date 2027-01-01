@@ -98,7 +98,7 @@ public sealed class SignInService : IDisposable
 
     private string? Client => _builtInClient ?? (string.IsNullOrWhiteSpace(Settings.Client) ? null : Settings.Client.Trim());
 
-    private SignInSettings Settings => _settings.Current.SignIn ?? new();
+    private SignInSettings Settings => _settings.Current.SignIn;
 
     public bool IsSignedIn(CharacterId? id) => id is { } character && _characters.ContainsKey(character);
 
@@ -203,7 +203,7 @@ public sealed class SignInService : IDisposable
 
         character.IsGone = true;
         Problem = null;
-        _settings.Change(s => s with { SignIn = (s.SignIn ?? new()) with { Characters = [.. (s.SignIn?.Characters ?? []).Where(saved => saved.Id != id.Value)] } });
+        _settings.Change(s => s with { SignIn = s.SignIn with { Characters = [.. (s.SignIn.Characters ?? []).Where(saved => saved.Id != id.Value)] } });
         _live.SignedIn(character.Name, id, false);
         Refresh();
         Tell();
@@ -298,7 +298,7 @@ public sealed class SignInService : IDisposable
         _live.SignedIn(name, id, true);
         Start(character, EsiSession.Start(_sso!, _time, client, tokens));
         var saved = new SavedSignIn(id.Value, name, client);
-        _settings.Change(s => s with { SignIn = (s.SignIn ?? new()) with { Characters = [.. (s.SignIn?.Characters ?? []).Where(other => other.Id != id.Value), saved] } });
+        _settings.Change(s => s with { SignIn = s.SignIn with { Characters = [.. (s.SignIn.Characters ?? []).Where(other => other.Id != id.Value), saved] } });
         _ = SaveAsync(character, tokens.RefreshToken);
         Trace.TraceInformation("A character signed in.");
     }
@@ -403,8 +403,8 @@ public sealed class SignInService : IDisposable
 
         var active = _live.ActiveCharacter?.Id is { } id ? _characters.GetValueOrDefault(id) : null;
         bool wanted = _world.IsUsed(WorldParts.Standings);
-        bool clones = _world.IsUsed(WorldParts.Clones) || _settings.Current.Live is { Homes: true } or { Clones: true };
-        bool fleet = (_settings.Current.Fleet ?? new()).OnMap || _world.IsUsed(WorldParts.Fleet);
+        bool clones = _world.IsUsed(WorldParts.Clones) || _settings.Current.Layers is { Homes: true } or { Clones: true };
+        bool fleet = _settings.Current.Layers.Fleet || _world.IsUsed(WorldParts.Fleet);
         foreach (var character in _characters.Values)
         {
             character.Feed?.Standings.Want(wanted && !character.IsLost);

@@ -63,7 +63,7 @@ public sealed class GeneralOptionsViewModel : PanelViewModel
         set => _settings.Change(s => s with { Desktop = Desktop with { CloseToTray = value } });
     }
 
-    private DesktopSettings Desktop => _settings.Current.Desktop ?? new();
+    private DesktopSettings Desktop => _settings.Current.Desktop;
 
     // A list box sets null while its items change. That is not a choice.
     private void Change(object? value, Func<AppSettings, AppSettings> change)

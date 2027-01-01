@@ -66,7 +66,7 @@ public sealed partial class MainWindow : Window
     /// <summary>Opens the find box: Ctrl+K, or Cmd+K on a Mac.</summary>
     public KeyGesture FindGesture => new(Key.K, this.GetPlatformSettings()?.HotkeyConfiguration.CommandModifiers ?? KeyModifiers.Control);
 
-    private DesktopSettings Behaviour => _settings.Current.Desktop ?? new();
+    private DesktopSettings Behaviour => _settings.Current.Desktop;
 
     /// <summary>Shows the window again, from the tray or minimised, as it was before.</summary>
     public void ComeBack()

@@ -41,7 +41,7 @@ public sealed class CharacterOptionsViewModel : PanelViewModel
     /// <summary>The character whose EVE window is used becomes the active one.</summary>
     public bool FollowWindow
     {
-        get => (_settings.Current.Live ?? new()).FollowWindow;
-        set => _settings.Change(s => s with { Live = (s.Live ?? new()) with { FollowWindow = value } });
+        get => _settings.Current.Live.FollowWindow;
+        set => _settings.Change(s => s with { Live = s.Live with { FollowWindow = value } });
     }
 }

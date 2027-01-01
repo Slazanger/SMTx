@@ -108,9 +108,9 @@ public sealed class LiveData : IDisposable
 
     public DateTimeOffset Now => _time.GetUtcNow();
 
-    private LogSettings Logs => _settings.Current.Logs ?? new();
+    private LogSettings Logs => _settings.Current.Logs;
 
-    private LiveMapSettings Look => _settings.Current.Live ?? new();
+    private LiveMapSettings Look => _settings.Current.Live;
 
     public CharacterSettings SettingsOf(string character) => _settings.Current.Characters?.GetValueOrDefault(character) ?? new();
 
@@ -149,7 +149,7 @@ public sealed class LiveData : IDisposable
     }
 
     /// <summary>Keeps a character the active one. Null lets it change again.</summary>
-    public void Pin(string? character) => _settings.Change(s => s with { Live = (s.Live ?? new()) with { Pinned = character } });
+    public void Pin(string? character) => _settings.Change(s => s with { Live = s.Live with { Pinned = character } });
 
     /// <summary>The player signed a character in, or out.</summary>
     public void SignedIn(string name, CharacterId id, bool isSignedIn) => Update(() => _characters.SignedIn(name, id, isSignedIn));
@@ -403,7 +403,7 @@ public sealed class LiveData : IDisposable
 
     private void OnSettingsChanged(AppSettings before)
     {
-        var (was, now) = (before.Logs ?? new(), Logs);
+        var (was, now) = (before.Logs, Logs);
         if (was != now)
         {
             _filters = now.ToFilters();
@@ -424,7 +424,7 @@ public sealed class LiveData : IDisposable
             }
         }
 
-        if ((before.Live ?? new()).Pinned != Pinned)
+        if (before.Live.Pinned != Pinned)
         {
             Update(() => { });
         }
@@ -466,7 +466,7 @@ public sealed class LiveData : IDisposable
     /// <summary>Makes the marks of the map again, but keeps every part that is still the same, so that it is not drawn again.</summary>
     private void MakeMarks()
     {
-        var (ages, now, look) = (Look.ToAges(), _moment ?? Now, Look);
+        var (ages, now, layers) = (Look.ToAges(), _moment ?? Now, _settings.Current.Layers);
         ImmutableArray<HostileMark> hostiles =
         [
             .. (_moment is { } past ? Intel.At(past) : Intel).Systems.Select(intel => (Intel: intel, Age: ages.Of(now - intel.Time))).Where(system => system.Age is not null)
@@ -474,9 +474,9 @@ public sealed class LiveData : IDisposable
         ];
         ImmutableArray<CharacterMark> characters =
         [
-            .. _characters.All.Where(character => character.System is not null && (character.IsOnline || look.OfflineCharacters))
+            .. _characters.All.Where(character => character.System is not null && (character.IsOnline || layers.OfflineCharacters))
                 .Select(character => new CharacterMark(
-                    character.System!.Value, look.CharacterNames ? character.Name : "", character.IsOnline, character.Name == Active, _warnings.Contains(character.Name))),
+                    character.System!.Value, layers.CharacterNames ? character.Name : "", character.IsOnline, character.Name == Active, _warnings.Contains(character.Name))),
         ];
         var danger = new SortedSet<SystemId>(Comparer<SystemId>.Create((a, b) => a.Value.CompareTo(b.Value)));
         foreach (var character in _characters.All)

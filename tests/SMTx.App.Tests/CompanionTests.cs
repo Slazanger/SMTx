@@ -71,7 +71,7 @@ public sealed class CompanionTests : IDisposable
 
         panel.AddRuleCommand.Execute(null);
         Assert.Equal([AlertTrigger.Kill], panel.Rules[^1].Triggers.Select(choice => choice.Value));
-        Assert.Equal(all + 1, app.Settings.Current.Alerts!.ActiveRules.Count);
+        Assert.Equal(all + 1, app.Settings.Current.Alerts.ActiveRules.Count);
     }
 
     [AvaloniaFact]

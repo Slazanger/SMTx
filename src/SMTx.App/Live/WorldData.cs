@@ -214,7 +214,7 @@ public sealed class WorldData : IDisposable
     /// <summary>Of the last two hours, the newest last.</summary>
     public ImmutableArray<Kill> Kills => _kills.All;
 
-    private WorldSettings Settings => _settings.Current.World ?? new();
+    private WorldSettings Settings => _settings.Current.World;
 
     /// <summary>The name of an alliance, corporation or character, or null while it is not known.</summary>
     public string? NameOf(long id) => _names?.Find(id);
@@ -403,7 +403,7 @@ public sealed class WorldData : IDisposable
 
     private void OnSettingsChanged(AppSettings before)
     {
-        if ((before.World ?? new()) != Settings)
+        if (before.World != Settings)
         {
             Want(WorldParts.Kills, _uses.GetValueOrDefault(WorldParts.Kills) > 0);
             if (!Settings.Kills)

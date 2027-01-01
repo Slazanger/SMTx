@@ -65,14 +65,14 @@ public sealed class SharingTests : IDisposable
         var take = to.Options<SharingViewModel>("sharing");
         take.OpenCommand.Execute(null);
         Assert.Equal([Strings.OwnLenses, Strings.SharingRules, Strings.SharingChannels, Strings.PanelBookmarks], take.Parts.Select(part => part.Name));
-        Assert.Equal(["Other"], to.Settings.Current.Logs!.Channels!); // nothing before the player says so
+        Assert.Equal(["Other"], to.Settings.Current.Logs.Channels!); // nothing before the player says so
         take.Parts[3].IsOn = false;
         take.TakeCommand.Execute(null);
 
         var now = to.Settings.Current;
         Assert.Equal([new("Roaming", LensKind.Travel), new SavedLens("Mine", LensKind.War)], now.Lenses!);
-        Assert.Equal(["Other", "Example Intel"], now.Logs!.Channels!);
-        Assert.Equal(["Tama"], now.Alerts!.ActiveRules.Single(rule => rule.Id == "mine").Texts!);
+        Assert.Equal(["Other", "Example Intel"], now.Logs.Channels!);
+        Assert.Equal(["Tama"], now.Alerts.ActiveRules.Single(rule => rule.Id == "mine").Texts!);
         Assert.Contains(now.Alerts.ActiveRules, rule => rule.Id == "report"); // the player's own stay
         Assert.Equal(FakeNewEden.Tama.Value, Assert.Single(now.Bookmarks!).System);
         Assert.False(take.HasParts);
@@ -156,13 +156,13 @@ public sealed class SharingTests : IDisposable
         var now = app.Settings.Current;
         Assert.NotEqual(before, now);
 
-        Assert.Equal((true, true, false), (now.Desktop!.OnTop, now.Desktop.CloseToTray, now.Desktop.MinimiseToTray));
-        Assert.Equal((false, SystemMarkers.All & ~SystemMarkers.JoveObservatories), (now.TrueSecurity, now.Markers));
-        Assert.Equal((45, 120, 3600, 60, 9), (now.Live!.FreshSeconds, now.Live.StaleSeconds, now.Live.HistoricSeconds, now.World!.KillMinutes, now.Fleet!.Names));
-        Assert.Equal((false, null), (now.Travel!.AnimateRoute, now.Travel.Jumps)); // SMT never sets the ship
-        Assert.Equal((0.7, 0.35, 8, OverlayMode.Gatherer), (now.Overlay!.Strength, now.Overlay.Ground, now.Overlay.Jumps, now.Overlay.Window("").Mode));
+        Assert.Equal((true, true, false), (now.Desktop.OnTop, now.Desktop.CloseToTray, now.Desktop.MinimiseToTray));
+        Assert.Equal((false, SystemMarkers.All & ~SystemMarkers.JoveObservatories), (now.TrueSecurity, now.Layers.Markers));
+        Assert.Equal((45, 120, 3600, 60, 9), (now.Live.FreshSeconds, now.Live.StaleSeconds, now.Live.HistoricSeconds, now.World.KillMinutes, now.Fleet.Names));
+        Assert.Equal((false, new()), (now.Travel.AnimateRoute, now.Travel.Jumps)); // SMT never sets the ship
+        Assert.Equal((0.7, 0.35, 8, OverlayMode.Gatherer), (now.Overlay.Strength, now.Overlay.Ground, now.Overlay.Jumps, now.Overlay.Window("").Mode));
 
-        var rules = now.Alerts!.ActiveRules;
+        var rules = now.Alerts.ActiveRules;
         Assert.Equal((0.25, AlertActions.Sound, AlertArea.DangerZone), (now.Alerts.Volume, rules.Single(rule => rule.Id == "report").Actions, rules.Single(rule => rule.Id == "report").Area));
         Assert.Equal((AlertActions.Flash, AlertArea.Anywhere), rules.Single(rule => rule.Id == "smt-flash") is var flash ? (flash.Actions, flash.Area) : default);
         Assert.Equal(["Tama"], rules.Single(rule => rule.Id == "smt-texts").Texts!);
@@ -171,17 +171,17 @@ public sealed class SharingTests : IDisposable
         Assert.Equal((new(1, 2, 3), MapTheme.Classic.Gate), (theme.Hostile, theme.Gate));
         Assert.Equal((30004759, 1022734985679, null), Assert.Single(now.Travel.Network!) is var bridge ? (bridge.A, bridge.AtA, bridge.AtB) : default);
         Assert.Equal([30004759], now.Travel.Beacons!);
-        Assert.Equal(["Example Intel"], now.Logs!.Channels!);
+        Assert.Equal(["Example Intel"], now.Logs.Channels!);
         Assert.Equal(["Blue"], now.Logs.Ignored!);
         Assert.Equal("Cynosural Suppression", Assert.Single(Assert.Single(app.World.Hubs.Systems).Value).Name);
         Assert.Equal("ABC-123", Assert.Single(app.Scans.Signatures.Of(FakeNewEden.Jita).Signatures).Id);
-        Assert.Null(now.SignIn);
+        Assert.Equal(new(), now.SignIn);
 
         // Once more, after a change in SMT.
         Write("MapConfig_05.dat", "<MapConfig><PlayIntelSound>true</PlayIntelSound></MapConfig>");
         await panel.LookAtSmtCommand.ExecuteAsync(null);
         panel.TakeCommand.Execute(null);
-        Assert.DoesNotContain(app.Settings.Current.Alerts!.ActiveRules, rule => rule.Id.StartsWith("smt-", StringComparison.Ordinal));
+        Assert.DoesNotContain(app.Settings.Current.Alerts.ActiveRules, rule => rule.Id.StartsWith("smt-", StringComparison.Ordinal));
     }
 
     [Fact]

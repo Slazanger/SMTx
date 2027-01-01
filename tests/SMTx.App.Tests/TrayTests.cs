@@ -92,7 +92,7 @@ public sealed class TrayTests : IDisposable
         Assert.True(closed);
         Assert.False(_tray.HasPicture);
         Assert.All(_overlays.Windows, open => Assert.True(open.IsClosed));
-        Assert.True(_settings.Current.Overlay!.Window(OverlayService.Active).IsOpen); // it opens with the next start
+        Assert.True(_settings.Current.Overlay.Window(OverlayService.Active).IsOpen); // it opens with the next start
     }
 
     [AvaloniaFact]

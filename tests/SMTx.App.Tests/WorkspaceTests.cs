@@ -37,7 +37,7 @@ public sealed class WorkspaceTests
         Assert.Equal((LensKind.Sovereignty, GroundKind.Owner), (map.Lens.Value, map.Ground.Value));
         Assert.Contains(nameof(MapViewModel.Lens), told);
         var now = app.Settings.Current;
-        Assert.Equal((SystemMarkers.None, false, true), (now.Markers, now.Travel!.ShowHoles, now.Travel.ShowBridges));
+        Assert.Equal((SystemMarkers.None, false, true), (now.Layers.Markers, now.Layers.Holes, now.Layers.Bridges));
         Assert.Contains("sovereignty", PanelsOf(now.Layout!.Main));
         Assert.Equal((1.5f, false, true, false), (now.TextSize, now.TrueSecurity, now.Travel.Zarzakh, now.Travel.AnimateRoute));
         Assert.Equal(camera, map.Navigator.Camera);
@@ -50,7 +50,7 @@ public sealed class WorkspaceTests
         try
         {
             var mine = new SavedLayout(new SavedArea(AreaKind.Tabs, Panels: ["map"], Front: "map", IsMain: true));
-            var app = new TestApp(new AppSettings(Markers: SystemMarkers.IceBelts, Layout: mine));
+            var app = new TestApp(new AppSettings(Layers: new(SystemMarkers.IceBelts), Layout: mine));
             Choose(app, "map", LensKind.War);
             Choose(app, "map-2", LensKind.Ratting);
             Pick(app, WorkspaceIds.Hunt);
@@ -68,7 +68,7 @@ public sealed class WorkspaceTests
             Assert.Equal(LensKind.Security, again.Panel<MapViewModel>("map").Lens.Value);
 
             Pick(again, WorkspaceIds.Custom);
-            Assert.Equal((SystemMarkers.IceBelts, LensKind.War), (again.Settings.Current.Markers, again.Panel<MapViewModel>("map").Lens.Value));
+            Assert.Equal((SystemMarkers.IceBelts, LensKind.War), (again.Settings.Current.Layers.Markers, again.Panel<MapViewModel>("map").Lens.Value));
             Assert.Equal(LensKind.Ratting, again.Panel<MapViewModel>("map-2").Lens.Value);
             Assert.Equal(["map"], PanelsOf(again.Settings.Current.Layout!.Main));
         }
@@ -81,27 +81,27 @@ public sealed class WorkspaceTests
     [Fact]
     public void Changing_a_layer_or_a_map_makes_what_is_shown_the_own_workspace_and_leaves_the_preset_alone()
     {
-        var app = new TestApp(new AppSettings(Markers: SystemMarkers.IceBelts));
+        var app = new TestApp(new AppSettings(Layers: new(SystemMarkers.IceBelts)));
         bool told = false;
         app.Shell.Workspaces.PropertyChanged += (_, _) => told = true;
         Pick(app, WorkspaceIds.Travel);
         told = false;
 
-        app.Travel.Routes.ChangeSettings(s => s with { ShowBridges = false });
+        app.Travel.Routes.ChangeLayers(s => s with { Bridges = false });
 
         Assert.True(told);
         Assert.Equal(WorkspaceIds.Custom, app.Shell.Workspaces.Current.Id);
         Assert.Equal(LensKind.Intel, app.Panel<MapViewModel>("map").Lens.Value);
 
         Pick(app, WorkspaceIds.Travel);
-        Assert.True(app.Settings.Current.Travel!.ShowBridges);
+        Assert.True(app.Settings.Current.Layers.Bridges);
         Choose(app, "map", LensKind.War);
         Assert.Equal(WorkspaceIds.Custom, app.Shell.Workspaces.Current.Id);
 
         Pick(app, WorkspaceIds.Travel);
         Assert.Equal(LensKind.Intel, app.Panel<MapViewModel>("map").Lens.Value);
         Pick(app, WorkspaceIds.Custom);
-        Assert.Equal((LensKind.War, SystemMarkers.All), (app.Panel<MapViewModel>("map").Lens.Value, app.Settings.Current.Markers));
+        Assert.Equal((LensKind.War, SystemMarkers.All), (app.Panel<MapViewModel>("map").Lens.Value, app.Settings.Current.Layers.Markers));
     }
 
     [Fact]
@@ -127,9 +127,9 @@ public sealed class WorkspaceTests
         options.RegionNames = false;
 
         Assert.False(app.Settings.Current.MapOptions.RegionNames);
-        var saved = SavedWorkspace.LayersOf(app.Settings.Current);
-        Assert.False(saved.RegionNames);
-        Assert.False(saved.In(new AppSettings()).RegionNames);
+        var saved = SavedWorkspace.Of(app.Settings.Current, new Dictionary<string, MapLook>());
+        Assert.False(saved.Layers.RegionNames);
+        Assert.False(saved.In(new AppSettings()).Layers.RegionNames);
         Pick(app, WorkspaceIds.Strategic);
         Assert.True(options.RegionNames);
     }
@@ -180,7 +180,7 @@ public sealed class WorkspaceTests
         Assert.Equal(2, loaded);
         Assert.Equal(WorkspaceIds.Hunt, app.Shell.Workspaces.Current.Id);
         Assert.True(page.IsChanged);
-        Assert.True(app.Settings.Current.Markers.HasFlag(SystemMarkers.BlueStars));
+        Assert.True(app.Settings.Current.Layers.Markers.HasFlag(SystemMarkers.BlueStars));
         Assert.Equal(LensKind.War, app.Panel<MapViewModel>("map").Lens.Value);
 
         Pick(app, WorkspaceIds.Travel);
@@ -192,7 +192,7 @@ public sealed class WorkspaceTests
         page.ResetCommand.Execute(null);
         Assert.False(page.IsChanged);
         Assert.Equal(LensKind.Intel, app.Panel<MapViewModel>("map").Lens.Value);
-        Assert.False(app.Settings.Current.Markers.HasFlag(SystemMarkers.BlueStars));
+        Assert.False(app.Settings.Current.Layers.Markers.HasFlag(SystemMarkers.BlueStars));
         Assert.Contains("kills", app.Settings.Current.Layout!.Panels);
         Assert.Equal(WorkspaceIds.Hunt, app.Shell.Workspaces.Current.Id);
     }
@@ -211,15 +211,15 @@ public sealed class WorkspaceTests
         Assert.Equal(before, app.Settings.Current with { Workspaces = null });
         Assert.False(page.Layers.Single(layer => layer.Name == Strings.BridgesTitle).IsOn);
         Pick(app, WorkspaceIds.Travel);
-        Assert.False(app.Settings.Current.Travel!.ShowBridges);
+        Assert.False(app.Settings.Current.Layers.Bridges);
 
         // Custom, while it waits.
         page.Selected = page.Choices.Single(choice => choice.Id == WorkspaceIds.Custom);
         page.Layers.Single(layer => layer.Name == Strings.MarkerIce).IsOn = false;
         Pick(app, WorkspaceIds.Custom);
-        Assert.False(app.Settings.Current.Markers.HasFlag(SystemMarkers.IceBelts));
-        Assert.True(app.Settings.Current.Markers.HasFlag(SystemMarkers.BlueStars));
-        Assert.True(app.Settings.Current.Travel!.ShowBridges);
+        Assert.False(app.Settings.Current.Layers.Markers.HasFlag(SystemMarkers.IceBelts));
+        Assert.True(app.Settings.Current.Layers.Markers.HasFlag(SystemMarkers.BlueStars));
+        Assert.True(app.Settings.Current.Layers.Bridges);
     }
 
     [Fact]
@@ -228,7 +228,7 @@ public sealed class WorkspaceTests
         string folder = Directory.CreateTempSubdirectory("smtx-workspaces").FullName;
         try
         {
-            var app = new TestApp(new AppSettings(Markers: SystemMarkers.IceBelts));
+            var app = new TestApp(new AppSettings(Layers: new(SystemMarkers.IceBelts)));
             var page = Page(app);
             page.CopyCommand.Execute(null);
 
@@ -254,7 +254,7 @@ public sealed class WorkspaceTests
             Assert.Null(read.LoadProblem);
             var again = new TestApp(read.Current);
             Assert.Equal((id, "Roams"), (again.Shell.Workspaces.Current.Id, again.Shell.Workspaces.Current.Name));
-            Assert.Equal(SystemMarkers.IceBelts | SystemMarkers.BlueStars, again.Settings.Current.Markers);
+            Assert.Equal(SystemMarkers.IceBelts | SystemMarkers.BlueStars, again.Settings.Current.Layers.Markers);
 
             // A change on the screen does not touch it.
             Choose(again, "map", LensKind.War);
@@ -470,7 +470,7 @@ public sealed class WorkspaceTests
         // Going elsewhere on the screen does not change the workspace, also if something else makes it Custom.
         map.OnlyRegion = map.RegionChoices[0];
         Assert.Equal(WorkspaceIds.Travel, app.Shell.Workspaces.Current.Id);
-        app.Travel.Routes.ChangeSettings(s => s with { ShowBridges = false });
+        app.Travel.Routes.ChangeLayers(s => s with { Bridges = false });
         Assert.Equal((WorkspaceIds.Custom, 2), (app.Shell.Workspaces.Current.Id, app.Shell.Workspaces.ContentOf(WorkspaceIds.Custom).Starts!.Count));
 
         // Where the player had it, also after a restart.
