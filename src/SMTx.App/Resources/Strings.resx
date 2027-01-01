@@ -2581,7 +2581,7 @@
     <value>Use what is on the screen</value>
   </data>
   <data name="WorkspaceReset" xml:space="preserve">
-    <value>Back to the original</value>
+    <value>Reset to defaults</value>
   </data>
   <data name="WorkspaceChanged" xml:space="preserve">
     <value>You have changed this workspace</value>
