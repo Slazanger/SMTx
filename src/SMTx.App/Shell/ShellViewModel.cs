@@ -40,8 +40,12 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     private readonly OverlayService? _overlays;
     private bool _saidTaken;
 
-    public ShellViewModel(MapWorkspace maps, LiveData live, WorldData world, Situation situation, AlertService alerts, SignInService signIn, FleetService fleet, TravelService travel, ScanService scans, OverlayService? overlays, Navigation navigation, SettingsService settings, ISystemServices services, Platform platform, UpdateService updates)
+    /// <param name="updates">Apart from the services, because it is there before them and ends after them.</param>
+    public ShellViewModel(AppServices app, UpdateService updates)
     {
+        var (maps, live, world, situation, travel, scans) = (app.Maps, app.Live, app.World, app.Situation, app.Travel, app.Scans);
+        var (alerts, signIn, fleet, overlays) = (app.Alerts, app.SignIn, app.Fleet, app.Overlays);
+        var (navigation, settings, services, platform) = (app.Navigation, app.Settings, app.System, app.Platform);
         (_settings, _overlays) = (settings, overlays);
         Navigation = navigation;
         Update = new UpdateViewModel(updates, services);

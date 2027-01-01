@@ -18,7 +18,7 @@ Examples use invented characters: **Ada**, a main in alliance North; **Bo**, a s
 | Area | Works for | How the player can tell | Goes wrong when | Where |
 |---|---|---|---|---|
 | **Which character is active** | One. On Windows, whoever's EVE window was used last. Otherwise "Follow on the map" in the Characters panel, or a click on a decloak or attack notification. Without either, the online one seen last | The word "Active" in the Characters panel, and a filled mark on the map. Nothing in the main window's bar | The panel is closed. It cannot be fixed to one character without turning off "Make the character active whose EVE window I use" for good. Not remembered over a restart | `LiveData.cs:368-382`, `CharactersViewModel.cs:71`, `AlertService.cs:122` |
-| **Map follows** | Active | "Follow character" on the map | Two maps cannot follow two characters. Overlays can | `MainWindowViewModel.cs:88` |
+| **Map follows** | Active | "Follow character" on the map | Two maps cannot follow two characters. Overlays can | `AppServices.cs` |
 | **Positions** | Each | Names on the map | – | `LiveData.cs:456` |
 | **Danger zone** | Each: on or off, 0 to 10 jumps. Off at first | Characters panel | The map draws all zones as one area, and does not say whose | `LiveSettings.cs:51`, `LiveData.cs:462` |
 | **Alert range** | Each rule has one range, for all online characters or for those whose names the player types in | The alert names the nearest character | A docked Cy raises alerts like Ada does. Different ranges need a copy of the rule for each | `AlertRule.cs:52`, `AlertEngine.cs:95` |

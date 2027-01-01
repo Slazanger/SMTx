@@ -148,32 +148,25 @@ internal sealed class TestApp
     public TestApp(AppSettings? settings = null, Platform? platform = null, INotifier? notifier = null, FakeWeb? web = null, ITokenStore? tokens = null, string? folder = null)
     {
         Strings.Culture = CultureInfo.GetCultureInfo("en");
+        Settings = new SettingsService(folder, Time);
         if (settings is not null)
         {
             Settings.Change(_ => settings);
         }
 
-        Maps = new MapWorkspace(Geometries, Settings, Navigation);
-        World = new WorldData(Maps.Data, Ships, Implants, Settings, Time, run => run(), web is null ? null : new HttpMessageInvoker(web), "1.2.3", folder);
-        Live = new LiveData(Maps.Data, Ships, Settings, platform ?? Platform.Nothing, Time, run => run());
-        Situation = new Situation(Live, World, Settings);
-        Situation.MarksChanged += () => Maps.Show(Situation.Marks);
-        Maps.Show(Situation.Marks);
-        Live.CharactersChanged += () => Maps.Follow(Live.ActiveCharacter?.System);
-        Alerts = new AlertService(Live, World, Settings, platform ?? Platform.Nothing, notifier, Navigation, system => Maps.Data[system].Name.English, kill => App.World.WorldText.Ship(kill, Maps, World), () => 1);
-        SignIn = new SignInService(Maps.Data, Live, World, Situation, Settings, Services, tokens, Time, run => run(), platform?.EveClientId, CallbackPort);
-        Fleet = new FleetService(Maps, Live, World, Situation, SignIn, Settings);
-        _ = new CloneService(Maps, Live, Situation, SignIn, Settings);
-        Travel = new TravelService(Maps, Live, World, Situation, SignIn, Settings, Time, run => run());
-        Overlays = platform?.Overlays is { } overlays ? new OverlayService(overlays, OverlayHost, Maps, Live, World, Situation, Travel, Navigation, Settings, run => run()) : null;
-        Scans = new ScanService(Maps.Data, Live, World, Navigation, Services, folder);
-        Updates = new UpdateService(platform?.Updater, "1.2.3", Settings, Time, run => run());
-        Shell = new ShellViewModel(Maps, Live, World, Situation, Alerts, SignIn, Fleet, Travel, Scans, Overlays, Navigation, Settings, Services, platform ?? Platform.Nothing, Updates);
+        var around = new AppSurroundings(
+            "1.2.3", Settings, Services, (platform ?? Platform.Nothing) with { Tokens = tokens ?? platform?.Tokens }, Time, run => run(), notifier, () => 1, web is null ? null : new HttpMessageInvoker(web), OverlayHost, CallbackPort);
+        App = new AppServices(around, Navigation, Geometries, Ships, Implants);
+        Updates = new UpdateService(around.Platform.Updater, around.Version, Settings, Time, run => run());
+        Shell = new ShellViewModel(App, Updates);
     }
 
     public static SystemId Jita { get; } = new(30000142);
 
-    public SettingsService Settings { get; } = new(null, TimeProvider.System);
+    /// <summary>Put together as in the app itself.</summary>
+    public AppServices App { get; }
+
+    public SettingsService Settings { get; }
 
     public Navigation Navigation { get; } = new();
 
@@ -181,30 +174,30 @@ internal sealed class TestApp
 
     public ManualTime Time { get; } = new();
 
-    public LiveData Live { get; }
+    public LiveData Live => App.Live;
 
-    public WorldData World { get; }
+    public WorldData World => App.World;
 
-    public Situation Situation { get; }
+    public Situation Situation => App.Situation;
 
-    public AlertService Alerts { get; }
+    public AlertService Alerts => App.Alerts;
 
-    public SignInService SignIn { get; }
+    public SignInService SignIn => App.SignIn;
 
-    public FleetService Fleet { get; }
+    public FleetService Fleet => App.Fleet;
 
-    public TravelService Travel { get; }
+    public TravelService Travel => App.Travel;
 
-    public ScanService Scans { get; }
+    public ScanService Scans => App.Scans;
 
     public UpdateService Updates { get; }
 
     public FakeOverlayHost OverlayHost { get; } = new();
 
     /// <summary>Null unless the platform has them.</summary>
-    public OverlayService? Overlays { get; }
+    public OverlayService? Overlays => App.Overlays;
 
-    public MapWorkspace Maps { get; }
+    public MapWorkspace Maps => App.Maps;
 
     public ShellViewModel Shell { get; }
 

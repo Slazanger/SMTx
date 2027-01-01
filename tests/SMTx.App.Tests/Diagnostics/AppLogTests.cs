@@ -225,8 +225,7 @@ public sealed class AppLogTests : IDisposable
         Trace.Listeners.Add(log);
         try
         {
-            var app = new TestApp();
-            using var sources = new SourceLog(app.Live, app.World, app.SignIn, log.Privacy);
+            var app = new TestApp(platform: new Platform(Log: log));
             Assert.DoesNotContain(log.Entries, entry => entry.Text.StartsWith("ESI", StringComparison.Ordinal));
 
             app.Live.SignedIn("Some Pilot", new(90000001), true);
