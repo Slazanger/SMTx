@@ -2,6 +2,7 @@ using System.Net;
 using SMTx.App.Live;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
+using SMTx.Core.Sources;
 using SMTx.Tests.Shared;
 
 namespace SMTx.App.Tests.World;
@@ -9,6 +10,29 @@ namespace SMTx.App.Tests.World;
 public sealed class WorldTests
 {
     private const string Status = """{"players":23456,"server_version":"3001","start_time":"2026-12-23T11:01:00Z"}""";
+
+    [Fact]
+    public void Every_source_has_a_name_to_show()
+    {
+        _ = new TestApp();
+
+        Assert.All(Enum.GetValues<WorldSource>(), source =>
+        {
+            var (name, label) = SourcesViewModel.NameOf(source);
+            Assert.False(string.IsNullOrEmpty(name) || string.IsNullOrEmpty(label));
+        });
+    }
+
+    [Fact]
+    public void A_source_that_a_web_page_cannot_ask_is_off_and_never_answers()
+    {
+        var app = new TestApp(platform: new Platform(IsWebPage: true), web: new FakeWeb());
+        using var use = app.World.Use(WorldParts.Insurgencies);
+
+        Assert.Equal(SourceState.Off, app.World.StatusOf(WorldSource.Insurgencies).State);
+        Assert.True(app.World.WaitsFor(WorldParts.Insurgencies));
+        Assert.False(app.World.WaitsFor(WorldParts.Hubs | WorldParts.Kills));
+    }
 
     [Fact]
     public void The_status_bar_shows_the_server_and_the_time_in_EVE()

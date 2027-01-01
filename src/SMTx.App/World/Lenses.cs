@@ -75,15 +75,12 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
     {
         var needs = Needs(look);
         return (needs & ~WorldParts.Hubs) != WorldParts.None && !world.HasInternet ? Strings.LensNoInternet
-            : (needs.HasFlag(WorldParts.Activity) && world.Activity is null) || (needs.HasFlag(WorldParts.Sovereignty) && world.Sovereignty is null)
-            || (needs.HasFlag(WorldParts.Campaigns) && world.Campaigns is null) || (needs.HasFlag(WorldParts.War) && world.War is null)
-            || (needs.HasFlag(WorldParts.Incursions) && world.Incursions is null) || (needs.HasFlag(WorldParts.Insurgencies) && world.Insurgencies is null)
-            || (needs.HasFlag(WorldParts.Storms) && world.Storms is null) ? Strings.LensWaiting
+            : world.WaitsFor(needs) ? Strings.LensWaiting
             : look.Lens == LensKind.Upgrades && world.Hubs.Systems.Count == 0 ? Strings.LensNoUpgrades
             : needs.HasFlag(WorldParts.Standings) && situation.Standings is null ? situation.OpinionOf(situation.Judge) is not null ? Strings.LensWaiting
                 : situation.Judge is { } judge ? Strings.Format(Strings.StandingsUnknown, judge) : Strings.LensNeedsSignIn
             : look.Ground == GroundKind.NpcChange && world.NpcChange is null ? Strings.LensNeedsHour
-            : look.Lens == LensKind.Intel && situation.HasKills && world.KillStatus.State == SourceState.Unavailable ? Strings.LensKillsMissing
+            : look.Lens == LensKind.Intel && situation.HasKills && world.StatusOf(WorldSource.Kills).State == SourceState.Unavailable ? Strings.LensKillsMissing
             : null;
     }
 

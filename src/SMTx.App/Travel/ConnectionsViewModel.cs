@@ -115,7 +115,7 @@ public sealed partial class ConnectionsViewModel : PanelViewModel
 
     /// <summary>Why the list of wormholes is empty. Null if it is not.</summary>
     public string? NoHoles => Holes.Count > 0 ? null
-        : _world.WormholeStatus is { State: SourceState.Unavailable } status ? Strings.Format(Strings.HolesFailed, status.Problem)
+        : _world.StatusOf(WorldSource.Wormholes) is { State: SourceState.Unavailable } status ? Strings.Format(Strings.HolesFailed, status.Problem)
         : _world.Wormholes is null ? Strings.HolesNotYet : Strings.HolesNone;
 
     private bool HasPasted => !string.IsNullOrWhiteSpace(Pasted);

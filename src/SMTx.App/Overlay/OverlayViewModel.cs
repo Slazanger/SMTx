@@ -91,7 +91,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     public string? Warning => _situation.Past is { } past ? Strings.Format(Strings.RewindShows, WorldText.Eve(past), WorldText.Length(_live.Now - past))
         : _live.Status.State != SourceState.Live ? SourcesViewModel.TextOf(_live.Status)
         : !_world.HasInternet ? Strings.LensNoInternet
-        : _situation.HasKills && _world.KillStatus.State == SourceState.Unavailable ? Strings.LensKillsMissing
+        : _situation.HasKills && _world.StatusOf(WorldSource.Kills).State == SourceState.Unavailable ? Strings.LensKillsMissing
         : IsHunter ? _lenses.Problem(LookOfHunter with { Ground = GroundKind.None }) : null; // the change is not known for the first hour, which would be a warning every day
 
     public OverlayMode Mode => Saved.Mode;

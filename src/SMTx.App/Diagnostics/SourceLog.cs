@@ -46,11 +46,11 @@ internal sealed class SourceLog : IDisposable
         }
 
         Look("EVE's log files", _live.Status);
-        Look("ESI", _world.EsiStatus);
-        Look("zKillboard", _world.KillStatus);
-        Look("Insurgencies", _world.InsurgencyStatus);
-        Look("Wormholes", _world.WormholeStatus);
-        Look("Storms", _world.StormStatus);
+        foreach (var source in Enum.GetValues<WorldSource>())
+        {
+            Look(source switch { WorldSource.Esi => "ESI", WorldSource.Kills => "zKillboard", _ => source.ToString() }, _world.StatusOf(source));
+        }
+
         Look("Signed-in characters", _signIn.Status);
     }
 

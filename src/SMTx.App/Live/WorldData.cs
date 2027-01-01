@@ -65,6 +65,16 @@ public enum WorldParts
     All = 65535,
 }
 
+/// <summary>Whom the app asks on the internet, in the order in which the player sees them. Each works or fails on its own.</summary>
+public enum WorldSource
+{
+    Esi,
+    Kills,
+    Insurgencies,
+    Wormholes,
+    Storms,
+}
+
 /// <summary>
 /// Everything that comes from the internet for everybody. It outlives the shell. Use it on the UI thread; the requests run on others, and each source can fail
 /// without the others.
@@ -80,6 +90,10 @@ public sealed class WorldData : IDisposable
     private readonly KillLog _kills = new();
     private readonly NpcKillHistory _npcKills = new();
     private readonly Dictionary<WorldParts, int> _uses = [];
+
+    // Without internet there are none.
+    private readonly List<Asked> _asked = [];
+    private readonly List<IDisposable> _owned = [];
     private readonly PublicData? _public;
     private readonly Poll<InsurgencyList>? _insurgencies;
     private readonly Poll<WormholeList>? _wormholes;
@@ -109,29 +123,34 @@ public sealed class WorldData : IDisposable
         {
             Web = new WebSender(http, version, time);
             Esi = new EsiClient(Web, time);
-            _public = new PublicData(Esi, map, time);
-            _insurgencies = isWebPage ? null : new InsurgencySource(Web, time).CreatePoll();
-            _wormholes = new EveScoutSource(Web, time).CreatePoll();
-            _storms = new StormSource(Web, new JumpMap(map), time).CreatePoll();
-            _feed = new KillFeed(Web, map, Ships, time);
-            _names = new NameService(Esi, time);
-            _affiliations = new OwnAffiliations(Esi, time);
-            _pictures = new PictureSource(Web, time);
+            _public = Own(new PublicData(Esi, map, time));
+            _insurgencies = isWebPage ? null : Own(new InsurgencySource(Web, time).CreatePoll());
+            _wormholes = Own(new EveScoutSource(Web, time).CreatePoll());
+            _storms = Own(new StormSource(Web, new JumpMap(map), time).CreatePoll());
+            _feed = Own(new KillFeed(Web, map, Ships, time));
+            _names = Own(new NameService(Esi, time));
+            _affiliations = Own(new OwnAffiliations(Esi, time));
+            _pictures = Own(new PictureSource(Web, time));
             Remember();
-            _pictures.Changed += () => Tell(WorldParts.Names);
-            _public.Server.Changed += () => Tell(WorldParts.Server);
-            _public.Activity.Changed += () => Tell(WorldParts.Activity);
-            _public.Sovereignty.Changed += () => Tell(WorldParts.Sovereignty);
-            _public.Campaigns.Changed += () => Tell(WorldParts.Campaigns);
-            _public.War.Changed += () => Tell(WorldParts.War);
-            _public.Incursions.Changed += () => Tell(WorldParts.Incursions);
-            _insurgencies?.Changed += () => Tell(WorldParts.Insurgencies);
-            _wormholes.Changed += () => Tell(WorldParts.Wormholes);
-            _storms.Changed += () => Tell(WorldParts.Storms);
-            _names.Changed += () => Tell(WorldParts.Names);
-            _affiliations.Poll.Changed += () => Tell(WorldParts.Affiliations);
+
+            // A new source needs only a line here, its value below, and its name where the player and the log read it.
+            Ask(WorldParts.Server, WorldSource.Esi, _public.Server);
+            Ask(WorldParts.Activity, WorldSource.Esi, _public.Activity);
+            Ask(WorldParts.Sovereignty, WorldSource.Esi, _public.Sovereignty);
+            Ask(WorldParts.Campaigns, WorldSource.Esi, _public.Campaigns);
+            Ask(WorldParts.War, WorldSource.Esi, _public.War);
+            Ask(WorldParts.Incursions, WorldSource.Esi, _public.Incursions);
+            Ask(WorldParts.Affiliations, WorldSource.Esi, _affiliations.Poll, _affiliations.Want);
+            Ask(WorldParts.Insurgencies, WorldSource.Insurgencies, _insurgencies);
+            Ask(WorldParts.Wormholes, WorldSource.Wormholes, _wormholes);
+            Ask(WorldParts.Storms, WorldSource.Storms, _storms);
+
+            // Kills come one by one, so there is no value to wait for.
+            _asked.Add(new(WorldParts.Kills, WorldSource.Kills, () => _feed.Status, wanted => _feed.Want(wanted && Settings.Kills), () => { }, () => true));
             _feed.StatusChanged += () => _onUiThread(() => StatusChanged?.Invoke());
             _feed.Arrived += kills => _onUiThread(() => Take(kills));
+            _names.Changed += () => Tell(WorldParts.Names);
+            _pictures.Changed += () => Tell(WorldParts.Names);
         }
 
         settings.Changed += OnSettingsChanged;
@@ -207,23 +226,22 @@ public sealed class WorldData : IDisposable
 
     public string? TickerOf(AllianceId alliance) => _names?.FindTicker(alliance.Value);
 
-    /// <summary>How ESI is doing: as badly as the worst part that is in use.</summary>
-    public SourceStatus EsiStatus => _public is null ? new(SourceState.Off)
-        : Worst(_public.Server.Status, _public.Activity.Status, _public.Sovereignty.Status, _public.Campaigns.Status, _public.War.Status, _public.Incursions.Status, _affiliations!.Poll.Status);
+    /// <summary>How a source is doing: as badly as the worst part of it that is in use. Off without internet, and where it cannot be asked.</summary>
+    public SourceStatus StatusOf(WorldSource source) => _asked.Where(asked => asked.Source == source).Select(asked => asked.Status()).ToList() switch
+    {
+        [] => new(SourceState.Off),
+        [var only] => only,
+        var several => Worst(several),
+    };
+
+    /// <summary>Some of these parts are asked for on the internet, but there was no answer yet.</summary>
+    public bool WaitsFor(WorldParts parts) => _asked.Any(asked => parts.HasFlag(asked.Part) && !asked.HasValue());
 
     /// <summary>The corporation and alliance of one of the player's characters. Null while it is not known.</summary>
     public Affiliation? AffiliationOf(CharacterId character) => _affiliations?.Poll.Value?.Characters.GetValueOrDefault(character);
 
     /// <summary>Names the player's characters, for <see cref="AffiliationOf"/>.</summary>
     public void Know(IEnumerable<CharacterId> own) => _affiliations?.Know(own);
-
-    public SourceStatus KillStatus => _feed?.Status ?? new(SourceState.Off);
-
-    public SourceStatus InsurgencyStatus => _insurgencies?.Status ?? new(SourceState.Off);
-
-    public SourceStatus WormholeStatus => _wormholes?.Status ?? new(SourceState.Off);
-
-    public SourceStatus StormStatus => _storms?.Status ?? new(SourceState.Off);
 
     public bool IsUsed(WorldParts part) => _uses.GetValueOrDefault(part) > 0;
 
@@ -251,16 +269,7 @@ public sealed class WorldData : IDisposable
     /// <summary>Tries again now what failed.</summary>
     public void Hurry()
     {
-        _public?.Server.Hurry();
-        _public?.Activity.Hurry();
-        _public?.Sovereignty.Hurry();
-        _public?.Campaigns.Hurry();
-        _public?.War.Hurry();
-        _public?.Incursions.Hurry();
-        _affiliations?.Poll.Hurry();
-        _insurgencies?.Hurry();
-        _wormholes?.Hurry();
-        _storms?.Hurry();
+        _asked.ForEach(asked => asked.Hurry());
     }
 
     public void Dispose()
@@ -278,14 +287,7 @@ public sealed class WorldData : IDisposable
             _cache.Save(Snapshot());
         }
 
-        _public?.Dispose();
-        _insurgencies?.Dispose();
-        _wormholes?.Dispose();
-        _storms?.Dispose();
-        _feed?.Dispose();
-        _names?.Dispose();
-        _affiliations?.Dispose();
-        _pictures?.Dispose();
+        _owned.ForEach(owned => owned.Dispose());
     }
 
     internal static SourceStatus Worst(params IReadOnlyList<SourceStatus> all)
@@ -315,47 +317,32 @@ public sealed class WorldData : IDisposable
 
     private void Want(WorldParts part, bool wanted)
     {
-        if (_public is null || _disposed)
+        if (_disposed)
         {
             return;
         }
 
-        switch (part)
+        foreach (var asked in _asked.Where(asked => asked.Part == part))
         {
-            case WorldParts.Server:
-                _public.Server.Want(wanted);
-                break;
-            case WorldParts.Activity:
-                _public.Activity.Want(wanted);
-                break;
-            case WorldParts.Sovereignty:
-                _public.Sovereignty.Want(wanted);
-                break;
-            case WorldParts.Campaigns:
-                _public.Campaigns.Want(wanted);
-                break;
-            case WorldParts.War:
-                _public.War.Want(wanted);
-                break;
-            case WorldParts.Incursions:
-                _public.Incursions.Want(wanted);
-                break;
-            case WorldParts.Insurgencies:
-                _insurgencies?.Want(wanted);
-                break;
-            case WorldParts.Wormholes:
-                _wormholes!.Want(wanted);
-                break;
-            case WorldParts.Storms:
-                _storms!.Want(wanted);
-                break;
-            case WorldParts.Affiliations:
-                _affiliations!.Want(wanted);
-                break;
-            case WorldParts.Kills:
-                _feed!.Want(wanted && Settings.Kills);
-                break;
+            asked.Want(wanted);
         }
+    }
+
+    private T Own<T>(T made)
+        where T : IDisposable
+    {
+        _owned.Add(made);
+        return made;
+    }
+
+    /// <param name="poll">Null for a source that cannot be asked here.</param>
+    /// <param name="want">If starting and stopping takes more than the poll does by itself.</param>
+    private void Ask(WorldParts part, WorldSource source, IPoll? poll, Action<bool>? want = null)
+    {
+        _asked.Add(poll is null
+            ? new(part, source, () => new(SourceState.Off), _ => { }, () => { }, () => false)
+            : new(part, source, () => poll.Status, want ?? poll.Want, poll.Hurry, () => poll.HasValue));
+        poll?.Changed += () => Tell(part);
     }
 
     private void Tell(WorldParts part) => _onUiThread(() =>
@@ -449,6 +436,9 @@ public sealed class WorldData : IDisposable
     private WorldCache Snapshot() => new(
         WorldCache.CurrentVersion, _names!.Known.ToDictionary(), [.. _npcKills.Samples.Select(sample => new SavedNpcKills(sample.Time, sample.Kills.ToDictionary(system => system.Key.Value, system => system.Value)))],
         _feed!.Safe, _kills.All, _colours.Known);
+
+    /// <summary>One part that is asked for on the internet.</summary>
+    private sealed record Asked(WorldParts Part, WorldSource Source, Func<SourceStatus> Status, Action<bool> Want, Action Hurry, Func<bool> HasValue);
 
     private sealed class Usage(Action release) : IDisposable
     {

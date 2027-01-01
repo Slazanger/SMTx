@@ -7,11 +7,29 @@ namespace SMTx.Eve.Web;
 /// <param name="Next">When there can be something new. It is not asked again before.</param>
 public sealed record Loaded<T>(T Value, DateTimeOffset Time, DateTimeOffset Next);
 
+/// <summary>A <see cref="Poll{T}"/>, for those to whom it does not matter what is asked for.</summary>
+public interface IPoll
+{
+    /// <summary>There is a new value, or the status is another. Comes from any thread.</summary>
+    event Action? Changed;
+
+    SourceStatus Status { get; }
+
+    /// <summary>There was a good answer at some time.</summary>
+    bool HasValue { get; }
+
+    /// <summary>Starts or stops asking.</summary>
+    void Want(bool wanted);
+
+    /// <summary>Asks as soon as the source allows, instead of waiting out a failure.</summary>
+    void Hurry();
+}
+
 /// <summary>
 /// Asks one source for one thing again and again, but only while somebody wants it and never before it can have changed. After a failure it waits longer each
 /// time. The last good value stays. Its event comes from any thread.
 /// </summary>
-public sealed class Poll<T> : IDisposable
+public sealed class Poll<T> : IPoll, IDisposable
     where T : class
 {
     private static readonly TimeSpan FirstRetry = TimeSpan.FromSeconds(10), LastRetry = TimeSpan.FromMinutes(10), AfterRefusal = TimeSpan.FromMinutes(15);
@@ -42,6 +60,8 @@ public sealed class Poll<T> : IDisposable
     public Loaded<T>? Last { get; private set; }
 
     public T? Value => Last?.Value;
+
+    public bool HasValue => Last is not null;
 
     public SourceStatus Status { get; private set; } = new(SourceState.Off);
 

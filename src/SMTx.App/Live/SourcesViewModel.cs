@@ -69,13 +69,15 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
     /// <summary>EVE's clock, which is UTC.</summary>
     public string EveTime => Strings.Format(Strings.EveTime, _time);
 
+    private SourceStatus Esi => _world.StatusOf(WorldSource.Esi);
+
     /// <summary>Null while nothing is known, because there is no internet to ask.</summary>
-    public string? Server => _world.EsiStatus.State == SourceState.Off ? null
-        : _world.Server is not { } server ? _world.EsiStatus.State == SourceState.Unavailable ? Strings.ServerUnknown : null
+    public string? Server => Esi.State == SourceState.Off ? null
+        : _world.Server is not { } server ? Esi.State == SourceState.Unavailable ? Strings.ServerUnknown : null
         : server.IsVip ? Strings.ServerVip
         : Strings.Format(Strings.ServerPlayers, server.Players.ToString("N0", Strings.Culture));
 
-    public string? ServerHint => _world.Server is { } server ? Strings.Format(Strings.ServerHint, server.Version, server.Start.UtcDateTime.ToString("t", Strings.Culture)) : _world.EsiStatus.Problem;
+    public string? ServerHint => _world.Server is { } server ? Strings.Format(Strings.ServerHint, server.Version, server.Start.UtcDateTime.ToString("t", Strings.Culture)) : Esi.Problem;
 
     public static string TextOf(SourceStatus status) => status.State switch
     {
@@ -83,6 +85,17 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
         SourceState.Stale => Strings.LogsStale,
         SourceState.Unavailable => Strings.LogsUnavailable,
         _ => Strings.LogsOff,
+    };
+
+    /// <summary>What the player calls a source, and the same in fewer words for the bar.</summary>
+    internal static (string Name, string Label) NameOf(WorldSource source) => source switch
+    {
+        WorldSource.Esi => (Strings.SourceEsi, Strings.SourceEsiShort),
+        WorldSource.Kills => (Strings.SourceKills, Strings.SourceKills),
+        WorldSource.Insurgencies => (Strings.SourceInsurgencies, Strings.SourceInsurgenciesShort),
+        WorldSource.Wormholes => (Strings.SourceWormholes, Strings.SourceWormholesShort),
+        WorldSource.Storms => (Strings.SourceStorms, Strings.SourceStorms),
+        _ => throw new ArgumentOutOfRangeException(nameof(source), source, null),
     };
 
     public void Dispose()
@@ -103,18 +116,21 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
             items.Add(Make(TextOf(_live.Status), _live.Status.State == SourceState.Live ? Strings.SourceLogsShort : TextOf(_live.Status), _live.Status, _live.Folder, _openSetup));
         }
 
-        if (_world is { HasInternet: true, EsiStatus.State: SourceState.Off })
+        if (_world.HasInternet && Esi.State == SourceState.Off)
         {
             // It is asked for as long as the app runs, so the first answer is on its way.
             string text = Strings.Format(Strings.SourceSays, Strings.SourceEsi, Strings.SourceStateUpdating);
-            items.Add(Make(text, Strings.Format(Strings.SourceSays, Strings.SourceEsiShort, Strings.SourceStateUpdating), _world.EsiStatus, text, null) with { Icon = Icons.Again, Tone = StatusTone.Updating });
+            items.Add(Make(text, Strings.Format(Strings.SourceSays, Strings.SourceEsiShort, Strings.SourceStateUpdating), Esi, text, null) with { Icon = Icons.Again, Tone = StatusTone.Updating });
         }
 
-        Add(Strings.SourceEsi, Strings.SourceEsiShort, _world.EsiStatus, hideOff: true);
-        Add(Strings.SourceKills, Strings.SourceKills, _world.KillStatus, hideOff: !_world.HasInternet);
-        Add(Strings.SourceInsurgencies, Strings.SourceInsurgenciesShort, _world.InsurgencyStatus, hideOff: true);
-        Add(Strings.SourceWormholes, Strings.SourceWormholesShort, _world.WormholeStatus, hideOff: true);
-        Add(Strings.SourceStorms, Strings.SourceStorms, _world.StormStatus, hideOff: true);
+        foreach (var source in Enum.GetValues<WorldSource>())
+        {
+            var (name, label) = NameOf(source);
+
+            // The player can turn kills off, and then sees that they are.
+            Add(name, label, _world.StatusOf(source), hideOff: source != WorldSource.Kills || !_world.HasInternet);
+        }
+
         if (Add(Strings.SourceSignIn, Strings.SourceCharactersShort, _signIn.Status, hideOff: true, _openCharacters) is { } about)
         {
             CharacterItem[] affected = [.. _characters.Items.Where(item => item.SignIn is SignInState.Expired or SignInState.Unavailable)];
