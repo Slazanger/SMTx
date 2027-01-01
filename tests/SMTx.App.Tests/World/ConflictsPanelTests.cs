@@ -30,7 +30,7 @@ public sealed class ConflictsPanelTests
         var panel = Open(app);
         Assert.Equal((ConflictTab.Overview, true), (panel.Tab, panel.IsOverview));
         int asked = _web.Count("");
-        var (incursions, storms) = (panel.Incursions, panel.Storms);
+        var (incursions, storms) = (panel.Incursions.Items, panel.Storms.Items);
 
         panel.IsStorms = true;
         panel.IsOverview = false; // what the button that goes up says
@@ -38,8 +38,8 @@ public sealed class ConflictsPanelTests
         panel.TabChoice = panel.Tabs.Single(choice => choice.Value == ConflictTab.War);
         Assert.Equal((true, false), (panel.IsWar, panel.IsStorms));
         Assert.Equal(asked, _web.Count(""));
-        Assert.Same(incursions, panel.Incursions);
-        Assert.Same(storms, panel.Storms);
+        Assert.Same(incursions, panel.Incursions.Items);
+        Assert.Same(storms, panel.Storms.Items);
 
         Assert.True(new TestApp(app.Settings.Current, web: _web).Panel<ConflictsViewModel>("conflicts").IsWar);
         string json = System.Text.Json.JsonSerializer.Serialize(app.Settings.Current, SettingsJson.Default.AppSettings);
@@ -63,12 +63,12 @@ public sealed class ConflictsPanelTests
 
         _web.Put("/incursions", "[]");
         app.Time.Advance(400);
-        Assert.Equal(("0", Strings.NothingNow, Strings.NothingNow), (panel.Summaries[0].Count, panel.Summaries[0].Text, panel.NoIncursions));
+        Assert.Equal(("0", Strings.NothingNow, Strings.NothingNow), (panel.Summaries[0].Count, panel.Summaries[0].Text, panel.Incursions.None));
 
         var offline = new TestApp();
         var alone = Open(offline);
         Assert.All(alone.Summaries, summary => Assert.Equal(("–", Strings.LensNoInternet), (summary.Count, summary.Text)));
-        Assert.Equal(Strings.LensNoInternet, alone.NoNearby);
+        Assert.Equal(Strings.LensNoInternet, alone.Nearby.None);
     }
 
     [Fact]
@@ -81,26 +81,26 @@ public sealed class ConflictsPanelTests
         Assert.True(tama <= 10 && delve > 10);
 
         // An incursion is as near as the nearest of its systems, not as its staging system.
-        Assert.Equal((0, 1, tama, tama, delve), (panel.Incursions[0].Jumps, panel.Storms.Single(storm => storm.System == FakeNewEden.Perimeter).Jumps, panel.Insurgencies[0].Jumps, panel.Contested[0].Jumps, panel.Nearby[^1].Jumps));
-        Assert.Equal(5, panel.Nearby.Count);
-        Assert.Equal(panel.Nearby.Select(item => item.Jumps).Order(), panel.Nearby.Select(item => item.Jumps));
+        Assert.Equal((0, 1, tama, tama, delve), (panel.Incursions.Items[0].Jumps, panel.Storms.Items.Single(storm => storm.System == FakeNewEden.Perimeter).Jumps, panel.Insurgencies.Items[0].Jumps, panel.War.Contested[0].Jumps, panel.Nearby.Items[^1].Jumps));
+        Assert.Equal(5, panel.Nearby.Items.Count);
+        Assert.Equal(panel.Nearby.Items.Select(item => item.Jumps).Order(), panel.Nearby.Items.Select(item => item.Jumps));
         Assert.Equal(4, In(NearbyArea.TenJumps));
         Assert.Equal(tama <= 5 ? 4 : 2, In(NearbyArea.FiveJumps));
         Assert.Equal(2, In(NearbyArea.Region));
         Assert.Equal(NearbyArea.Region, session.App.Settings.Current.Conflicts.Nearby);
 
         // The other character is in Amarr. The rows stay, only the distances change.
-        var storm = panel.Storms[0];
+        var storm = panel.Storms.Items[0];
         int? before = storm.Jumps;
         session.Live.Activate(FakeLogs.Other);
-        Assert.Same(storm, panel.Storms[0]);
+        Assert.Same(storm, panel.Storms.Items[0]);
         Assert.NotEqual(before, storm.Jumps);
-        Assert.Equal((0, Strings.NearbyNone), (panel.Nearby.Count, panel.NoNearby));
+        Assert.Equal((0, Strings.NearbyNone), (panel.Nearby.Items.Count, panel.Nearby.None));
 
         int In(NearbyArea area)
         {
-            panel.Area = panel.Areas.Single(choice => choice.Value == area);
-            return panel.Nearby.Count;
+            panel.Nearby.Area = panel.Nearby.Areas.Single(choice => choice.Value == area);
+            return panel.Nearby.Items.Count;
         }
     }
 
@@ -109,8 +109,8 @@ public sealed class ConflictsPanelTests
     {
         var app = new TestApp(new AppSettings { Conflicts = new(Nearby: NearbyArea.FiveJumps) }, web: _web);
         var panel = Open(app);
-        Assert.Equal((false, 3), (panel.HasPlace, panel.Nearby.Count));
-        Assert.All(panel.Nearby, item => Assert.Equal((null, null), (item.Jumps, item.Distance)));
+        Assert.Equal((false, 3), (panel.Nearby.HasPlace, panel.Nearby.Items.Count));
+        Assert.All(panel.Nearby.Items, item => Assert.Equal((null, null), (item.Jumps, item.Distance)));
     }
 
     [Fact]
@@ -118,11 +118,11 @@ public sealed class ConflictsPanelTests
     {
         var app = new TestApp(web: _web);
         var panel = Open(app);
-        var incursion = panel.Incursions[0];
+        var incursion = panel.Incursions.Items[0];
         Assert.Equal(("Mobilising", 0.35, WorldText.Percent(0.35), "Staging: Perimeter", true), (incursion.State, incursion.Influence, incursion.InfluenceText, incursion.Staging, incursion.HasBoss));
         Assert.Equal("Kimotoro · The Forge\nMobilising · influence 35% · staging in Perimeter · the boss is there", incursion.Summary.Replace("35 %", "35%", StringComparison.Ordinal));
 
-        var insurgency = panel.Insurgencies[0];
+        var insurgency = panel.Insurgencies.Items[0];
         Assert.Equal((new InsurgencyProgress(0, 3), new InsurgencyProgress(0, 4)), (insurgency.Corruption, insurgency.Suppression));
         Assert.Equal("0 / 3 systems", insurgency.Corruption.Text);
 
@@ -133,8 +133,8 @@ public sealed class ConflictsPanelTests
             """;
         _web.Put("https://www.eveonline.com/api/warzone/insurgency", At(5, 3));
         app.Time.Advance(3600);
-        Assert.Equal((2, 3, 2.0 / 3), (panel.Insurgencies[0].Corruption.Count, panel.Insurgencies[0].Corruption.Goal, panel.Insurgencies[0].Corruption.Part));
-        Assert.Contains("Fully corrupted: 2 of 3 needed", panel.Insurgencies[0].Summary, StringComparison.Ordinal);
+        Assert.Equal((2, 3, 2.0 / 3), (panel.Insurgencies.Items[0].Corruption.Count, panel.Insurgencies.Items[0].Corruption.Goal, panel.Insurgencies.Items[0].Corruption.Part));
+        Assert.Contains("Fully corrupted: 2 of 3 needed", panel.Insurgencies.Items[0].Summary, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -158,10 +158,10 @@ public sealed class ConflictsPanelTests
         Assert.Equal([FakeNewEden.Next, FakeNewEden.Jita, FakeNewEden.Tama, FakeNewEden.Claimed], In(StormOrder.Newest));
         Assert.Equal([FakeNewEden.Claimed, FakeNewEden.Next, FakeNewEden.Tama, FakeNewEden.Jita], In(StormOrder.Region)); // Delve, The Citadel, The Forge
         Assert.Equal([FakeNewEden.Jita, FakeNewEden.Next, FakeNewEden.Claimed, FakeNewEden.Tama], In(StormOrder.Kind));
-        Assert.Equal(panel.Storms.Select(storm => storm.Name).Order(StringComparer.CurrentCultureIgnoreCase), In(StormOrder.System).Select(system => app.Maps.Name(system)));
+        Assert.Equal(panel.Storms.Items.Select(storm => storm.Name).Order(StringComparer.CurrentCultureIgnoreCase), In(StormOrder.System).Select(system => app.Maps.Name(system)));
         In(StormOrder.Longest);
 
-        var (list, jita) = (panel.Storms, panel.Storms[2]);
+        var (list, jita) = (panel.Storms.Items, panel.Storms.Items[2]);
         Assert.Equal("1 h 30 min", jita.Length);
         int told = 0;
         jita.PropertyChanged += (_, e) => told += e.PropertyName == nameof(StormItem.Length) ? 1 : 0;
@@ -169,25 +169,25 @@ public sealed class ConflictsPanelTests
         Assert.Equal(("1 h 32 min", 2), (jita.Length, told)); // not once a second
         app.Time.Advance(3 * 3600);
         Assert.Equal("4 h 32 min", jita.Length);
-        Assert.Same(list, panel.Storms);
+        Assert.Same(list, panel.Storms.Items);
 
-        panel.StormKind = panel.StormKinds.Single(choice => choice.Value == StormKind.Electric);
+        panel.Storms.Kind = panel.Storms.Kinds.Single(choice => choice.Value == StormKind.Electric);
         Assert.Equal([FakeNewEden.Jita, FakeNewEden.Next], Shown());
-        panel.StormRegion = panel.StormRegions.Single(choice => choice.Name == "Delve");
+        panel.Storms.Region = panel.Storms.Regions.Single(choice => choice.Name == "Delve");
         Assert.Equal([FakeNewEden.Next], Shown());
-        panel.StormKind = panel.StormKinds.Single(choice => choice.Value == StormKind.Plasma);
-        Assert.Equal((0, Strings.ConflictsAllHidden, true), (panel.Storms.Count, panel.NoStorms, panel.HasStormFilters));
+        panel.Storms.Kind = panel.Storms.Kinds.Single(choice => choice.Value == StormKind.Plasma);
+        Assert.Equal((0, Strings.ConflictsAllHidden, true), (panel.Storms.Items.Count, panel.Storms.None, panel.Storms.HasFilters));
         Assert.Equal("4", panel.Summaries[2].Count); // the overview has no filters
-        panel.ClearStormFiltersCommand.Execute(null);
-        Assert.Equal((4, null, false, Strings.AnyRegion), (panel.Storms.Count, panel.NoStorms, panel.HasStormFilters, panel.StormRegion.Name));
+        panel.Storms.ClearFiltersCommand.Execute(null);
+        Assert.Equal((4, null, false, Strings.AnyRegion), (panel.Storms.Items.Count, panel.Storms.None, panel.Storms.HasFilters, panel.Storms.Region.Name));
 
         SystemId[] In(StormOrder order)
         {
-            panel.StormsBy = panel.StormOrders.Single(choice => choice.Value == order);
+            panel.Storms.Order = panel.Storms.Orders.Single(choice => choice.Value == order);
             return Shown();
         }
 
-        SystemId[] Shown() => [.. panel.Storms.Select(storm => storm.System)];
+        SystemId[] Shown() => [.. panel.Storms.Items.Select(storm => storm.System)];
     }
 
     [Fact]
@@ -196,27 +196,27 @@ public sealed class ConflictsPanelTests
         var app = new TestApp(web: _web);
         PutWar(app, 40);
         var panel = Open(app);
-        Assert.Equal((2, 39), (panel.Militias.Count, panel.Contested.Count)); // one has no points
-        Assert.Equal(40, panel.Militias.Sum(militia => militia.Facts.Count));
-        Assert.Equal(panel.Contested.Select(system => system.Progress).OrderDescending(), panel.Contested.Select(system => system.Progress));
-        Assert.Equal((true, 1.0), (panel.Contested[0].IsVulnerable, panel.Contested[0].Progress));
+        Assert.Equal((2, 39), (panel.War.Militias.Count, panel.War.Contested.Count)); // one has no points
+        Assert.Equal(40, panel.War.Militias.Sum(militia => militia.Facts.Count));
+        Assert.Equal(panel.War.Contested.Select(system => system.Progress).OrderDescending(), panel.War.Contested.Select(system => system.Progress));
+        Assert.Equal((true, 1.0), (panel.War.Contested[0].IsVulnerable, panel.War.Contested[0].Progress));
         In(ContestedOrder.LeastContested);
-        Assert.Equal(panel.Contested.Select(system => system.Progress).Order(), panel.Contested.Select(system => system.Progress));
+        Assert.Equal(panel.War.Contested.Select(system => system.Progress).Order(), panel.War.Contested.Select(system => system.Progress));
         In(ContestedOrder.Faction);
-        Assert.Equal([FactionWar.Caldari, FactionWar.Gallente], panel.Contested.Select(system => system.War.Occupier).Distinct());
+        Assert.Equal([FactionWar.Caldari, FactionWar.Gallente], panel.War.Contested.Select(system => system.War.Occupier).Distinct());
 
-        panel.Faction = panel.Factions.Single(choice => choice.Value == FactionWar.Gallente);
-        Assert.All(panel.Contested, system => Assert.Equal(FactionWar.Gallente, system.War.Occupier));
-        Assert.Equal(19, panel.Contested.Count);
+        panel.War.Faction = panel.War.Factions.Single(choice => choice.Value == FactionWar.Gallente);
+        Assert.All(panel.War.Contested, system => Assert.Equal(FactionWar.Gallente, system.War.Occupier));
+        Assert.Equal(19, panel.War.Contested.Count);
 
         // Only the system that changed is made again.
-        var before = panel.Contested;
+        var before = panel.War.Contested;
         PutWar(app, 40, changed: 1);
         app.Time.Advance(3600);
-        Assert.Single(panel.Contested.Except(before));
-        Assert.Equal(FactionWar.Gallente, panel.Faction.Value);
+        Assert.Single(panel.War.Contested.Except(before));
+        Assert.Equal(FactionWar.Gallente, panel.War.Faction.Value);
 
-        void In(ContestedOrder order) => panel.ContestedBy = panel.ContestedOrders.Single(choice => choice.Value == order);
+        void In(ContestedOrder order) => panel.War.Order = panel.War.Orders.Single(choice => choice.Value == order);
     }
 
     [AvaloniaFact]
@@ -228,18 +228,18 @@ public sealed class ConflictsPanelTests
         string address = $"/corporations/{FactionWar.Gallente}/logo";
         _web.Put(address + "?size=64", _ => new(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(flag) });
         var panel = Open(app);
-        var before = panel.Militias;
+        var before = panel.War.Militias;
         app.Time.Advance(2);
-        Assert.Same(before, panel.Militias);
+        Assert.Same(before, panel.War.Militias);
         Assert.Equal(1, _web.Count(address));
-        Assert.All(panel.Militias, militia => Assert.Equal(militia.Facts.Faction == FactionWar.Gallente ? flag : null, militia.Logo));
+        Assert.All(panel.War.Militias, militia => Assert.Equal(militia.Facts.Faction == FactionWar.Gallente ? flag : null, militia.Logo));
 
         panel.Tab = ConflictTab.War;
         var window = new Window { Width = 420, Height = 400, Content = new ConflictsView { DataContext = panel } };
         window.Show();
         Dispatcher.UIThread.RunJobs();
         var images = window.GetVisualDescendants().OfType<Image>().Where(image => image.IsEffectivelyVisible).ToList();
-        Assert.Equal(panel.Militias.Select(militia => militia.Logo is not null), images.Select(image => image.Source is not null));
+        Assert.Equal(panel.War.Militias.Select(militia => militia.Logo is not null), images.Select(image => image.Source is not null));
         window.Close();
     }
 
@@ -249,16 +249,16 @@ public sealed class ConflictsPanelTests
         var app = new TestApp(web: _web);
         PutStorms(app, ("plasma_a", FakeNewEden.Tama, 30));
         var panel = Open(app);
-        var told = new List<string?>();
-        panel.PropertyChanged += (_, e) => told.Add(e.PropertyName);
+        var told = new List<string>();
+        foreach (var kind in new ConflictPart[] { panel.Incursions, panel.Insurgencies, panel.Storms, panel.War })
+        {
+            kind.PropertyChanged += (_, _) => told.Add(kind.GetType().Name);
+        }
+
         _web.Put("/incursions", """[{"constellation_id":20000020,"faction_id":500019,"has_boss":false,"infested_solar_systems":[30000142,30000144],"influence":0.5,"staging_solar_system_id":30000144,"state":"established","type":"Incursion"}]""");
         app.Time.Advance(400);
-        Assert.Equal((0.5, false), (panel.Incursions[0].Influence, panel.Incursions[0].HasBoss));
-        Assert.Contains(nameof(panel.Incursions), told);
-        Assert.DoesNotContain(nameof(panel.Insurgencies), told);
-        Assert.DoesNotContain(nameof(panel.Storms), told);
-        Assert.DoesNotContain(nameof(panel.Militias), told);
-        Assert.DoesNotContain(nameof(panel.Contested), told);
+        Assert.Equal((0.5, false), (panel.Incursions.Items[0].Influence, panel.Incursions.Items[0].HasBoss));
+        Assert.Equal([nameof(ConflictIncursions)], told.Distinct());
     }
 
     [Fact]
@@ -270,12 +270,12 @@ public sealed class ConflictsPanelTests
         app.Navigation.ConstellationRequested += constellation => asked.Add(constellation);
         app.Navigation.RegionRequested += region => asked.Add(region);
         var panel = Open(app);
-        var incursion = panel.Incursions[0];
+        var incursion = panel.Incursions.Items[0];
         incursion.Show.Execute(null);
         incursion.ShowStaging.Execute(null);
         incursion.ShowRegion.Execute(null);
-        panel.Insurgencies[0].Show.Execute(null);
-        panel.Militias[0].Show.Execute(null);
+        panel.Insurgencies.Items[0].Show.Execute(null);
+        panel.War.Militias[0].Show.Execute(null);
         var jita = app.Maps.Data[FakeNewEden.Jita];
         Assert.Equal([jita.Constellation, FakeNewEden.Perimeter, jita.Region, FakeNewEden.Tama, FakeNewEden.Tama], asked);
     }
@@ -339,7 +339,7 @@ public sealed class ConflictsPanelTests
         Assert.Equal((-1, false), (list.SelectedIndex, effect.IsEffectivelyVisible));
 
         // Another order or filter selects nothing by itself.
-        panel.StormsBy = panel.StormOrders.Single(choice => choice.Value == StormOrder.Newest);
+        panel.Storms.Order = panel.Storms.Orders.Single(choice => choice.Value == StormOrder.Newest);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal(FakeNewEden.Claimed, app.Navigation.Selected);
 
@@ -406,7 +406,7 @@ public sealed class ConflictsPanelTests
             panel.Appear(true);
             app.Time.Advance(4);
             app.Navigation.Select(FakeNewEden.Jita);
-            Assert.True(panel is { Incursions.Count: 1, Insurgencies.Count: 1, Storms.Count: 2, HasPlace: true } && panel.Contested.Count > 10);
+            Assert.True(panel is { Incursions.Items.Count: 1, Insurgencies.Items.Count: 1, Storms.Items.Count: 2, Nearby.HasPlace: true } && panel.War.Contested.Count > 10);
             var window = new Window { Width = 240, Height = 500, Content = new ConflictsView { DataContext = panel }, FontSize = 14 * textSize };
             window.Show();
             foreach (int width in new[] { 240, 320, 420, 600, 1000 })

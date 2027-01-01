@@ -295,12 +295,12 @@ public sealed class KillTests
         var panel = app.Panel<ConflictsViewModel>("conflicts");
         panel.Appear(true);
         app.Time.Advance(1);
-        var incursion = Assert.Single(panel.Incursions);
+        var incursion = Assert.Single(panel.Incursions.Items);
         Assert.Equal(("Kimotoro", "The Forge", true), (incursion.Name, incursion.Region, incursion.HasBoss));
-        Assert.Contains("Tama", Assert.Single(panel.Insurgencies).Origin, StringComparison.Ordinal);
-        Assert.Contains("Systems: 1, on the frontline: 0, taken from the enemy: 1", Assert.Single(panel.Militias).Summary, StringComparison.Ordinal);
-        Assert.Equal(0.45, Assert.Single(panel.Contested).Progress);
-        Assert.Equal((null, null, null), (panel.NoIncursions, panel.NoInsurgencies, panel.NoWar));
+        Assert.Contains("Tama", Assert.Single(panel.Insurgencies.Items).Origin, StringComparison.Ordinal);
+        Assert.Contains("Systems: 1, on the frontline: 0, taken from the enemy: 1", Assert.Single(panel.War.Militias).Summary, StringComparison.Ordinal);
+        Assert.Equal(0.45, Assert.Single(panel.War.Contested).Progress);
+        Assert.Equal((null, null, null), (panel.Incursions.None, panel.Insurgencies.None, panel.War.None));
     }
 
     [Fact]
