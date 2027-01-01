@@ -38,7 +38,7 @@ public sealed partial class MapViewModel : PanelViewModel
     public MapViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, Situation situation, SystemActions actions, SettingsService settings, Navigation navigation, bool canFollow)
         : base(id)
     {
-        (_maps, _world, _settings, _navigation, _situation, _lenses) = (maps, world, settings, navigation, situation, new Lenses(maps, world, situation));
+        (_maps, _world, _settings, _navigation, _situation, _lenses) = (maps, world, settings, navigation, situation, new Lenses(maps, world, situation, settings));
         Actions = actions;
         CanFollow = canFollow;
         Navigator = maps.Map(id);
@@ -118,6 +118,11 @@ public sealed partial class MapViewModel : PanelViewModel
             if (before.ShowsOwnerKey != settings.Current.ShowsOwnerKey)
             {
                 OnPropertyChanged(nameof(IsKeyOpen));
+            }
+
+            if (before.Sovereignty?.HidesNpcOwners != settings.Current.Sovereignty?.HidesNpcOwners)
+            {
+                Refresh();
             }
 
             if (before.Markers != settings.Current.Markers || before.Live != settings.Current.Live)

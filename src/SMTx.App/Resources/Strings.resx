@@ -1308,6 +1308,12 @@
   <data name="FightsInRegion" xml:space="preserve">
     <value>Only sov campaigns in the region on the map</value>
   </data>
+  <data name="OnlyPlayerSov" xml:space="preserve">
+    <value>Only show player-owned sov on the map</value>
+  </data>
+  <data name="OnlyPlayerSovHint" xml:space="preserve">
+    <value>For maps with “{0}” as the value or background</value>
+  </data>
   <data name="FightsElsewhere" xml:space="preserve">
     <value>There are sov campaigns, but none in this region</value>
   </data>

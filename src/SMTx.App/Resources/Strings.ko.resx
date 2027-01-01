@@ -1308,6 +1308,12 @@
   <data name="FightsInRegion" xml:space="preserve">
     <value>지도에 있는 지역의 소버린티 캠페인만</value>
   </data>
+  <data name="OnlyPlayerSov" xml:space="preserve">
+    <value>지도에 플레이어 소버린티만 표시</value>
+  </data>
+  <data name="OnlyPlayerSovHint" xml:space="preserve">
+    <value>주제나 배경이 “{0}”인 지도에 적용</value>
+  </data>
   <data name="FightsElsewhere" xml:space="preserve">
     <value>소버린티 캠페인이 있지만 이 지역에는 없습니다</value>
   </data>

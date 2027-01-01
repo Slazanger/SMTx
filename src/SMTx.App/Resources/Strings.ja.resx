@@ -1308,6 +1308,12 @@
   <data name="FightsInRegion" xml:space="preserve">
     <value>マップ上のリージョンの攻防戦のみ</value>
   </data>
+  <data name="OnlyPlayerSov" xml:space="preserve">
+    <value>プレイヤーの領有権のみをマップに表示</value>
+  </data>
+  <data name="OnlyPlayerSovHint" xml:space="preserve">
+    <value>主題または背景が「{0}」のマップが対象</value>
+  </data>
   <data name="FightsElsewhere" xml:space="preserve">
     <value>攻防戦はありますが、このリージョンにはありません</value>
   </data>

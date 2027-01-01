@@ -943,6 +943,10 @@ public static class Strings
 
     public static string FightsInRegion => Get();
 
+    public static string OnlyPlayerSov => Get();
+
+    public static string OnlyPlayerSovHint => Get();
+
     public static string FightsElsewhere => Get();
 
     public static string LensKillsMissing => Get();

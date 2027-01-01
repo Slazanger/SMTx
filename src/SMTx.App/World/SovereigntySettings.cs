@@ -33,5 +33,7 @@ public enum OwnerOrder
     Standings,
 }
 
-/// <summary>How the sovereignty panel was left. Apart from <see cref="Live.WorldSettings"/>, because a change there looks at all kills again.</summary>
-public sealed record SovereigntySettings(SovereigntyTab Tab = SovereigntyTab.Overview, TimerOrder Order = TimerOrder.Soonest, OwnerOrder Owners = OwnerOrder.MostSystems);
+/// <summary>How the sovereignty panel was left, and how maps show owners. Apart from <see cref="Live.WorldSettings"/>, because a change there looks at all kills again.</summary>
+/// <param name="HidesNpcOwners">Maps show only the systems of alliances where they show owners, not those of NPC factions.</param>
+public sealed record SovereigntySettings(
+    SovereigntyTab Tab = SovereigntyTab.Overview, TimerOrder Order = TimerOrder.Soonest, OwnerOrder Owners = OwnerOrder.MostSystems, bool HidesNpcOwners = false);

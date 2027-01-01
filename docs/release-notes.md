@@ -11,6 +11,10 @@ SMTx is a live map and intel companion for EVE Online, for Windows, Linux and An
 | Linux | `SMTx-…-linux-x64….AppImage` |
 | Android 9 and newer | `SMTx-…-android-arm64.apk` |
 
+**v0.0.1-beta.7**
+
+- New: maps with "Sov owner" can show player-owned sov only, without NPC factions. Turn on "Only show player-owned sov on the map" under Options > Sovereignty.
+
 **v0.0.1-beta.6**
 
 - New: maps of the two faction warfare warzones, using the layout from the Official EVE's FW website. Pick "Frontlines" in the list of regions.

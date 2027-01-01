@@ -1308,6 +1308,12 @@
   <data name="FightsInRegion" xml:space="preserve">
     <value>Nur Sov-Kampagnen in der Region auf der Karte</value>
   </data>
+  <data name="OnlyPlayerSov" xml:space="preserve">
+    <value>Nur Sov von Spielern auf der Karte zeigen</value>
+  </data>
+  <data name="OnlyPlayerSovHint" xml:space="preserve">
+    <value>Für Karten mit „{0}“ als Thema oder Hintergrund</value>
+  </data>
   <data name="FightsElsewhere" xml:space="preserve">
     <value>Es gibt Sov-Kampagnen, aber keine in dieser Region</value>
   </data>

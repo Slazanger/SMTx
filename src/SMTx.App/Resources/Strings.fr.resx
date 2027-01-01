@@ -1308,6 +1308,12 @@
   <data name="FightsInRegion" xml:space="preserve">
     <value>Seulement les campagnes de souveraineté de la région affichée</value>
   </data>
+  <data name="OnlyPlayerSov" xml:space="preserve">
+    <value>Afficher seulement la souveraineté des joueurs sur la carte</value>
+  </data>
+  <data name="OnlyPlayerSovHint" xml:space="preserve">
+    <value>Pour les cartes avec « {0} » comme sujet ou fond</value>
+  </data>
   <data name="FightsElsewhere" xml:space="preserve">
     <value>Il y a des campagnes de souveraineté, mais aucune dans cette région</value>
   </data>

@@ -136,6 +136,32 @@ public sealed class OwnerKeyTests
     }
 
     [Fact]
+    public void Only_the_owners_who_are_players_can_be_shown()
+    {
+        var app = new TestApp(web: _web);
+        var map = Show(app);
+        Assert.Contains(map.Navigator.Lens.Ground, mark => mark.System == FakeNewEden.Jita);
+
+        var options = app.Options<SovereigntyOptionsViewModel>("sovereignty");
+        options.HidesNpcOwners = true;
+        Assert.Equal(new[] { FakeNewEden.Claimed, FakeNewEden.Next }.ToHashSet(), map.Navigator.Lens.Ground.Select(mark => mark.System).ToHashSet());
+        Assert.Equal(["Example Alliance", "Other Alliance"], map.Owners.Items.Select(item => item.Name).Order(StringComparer.Ordinal));
+
+        // The same where the systems have the colour.
+        map.Lens = map.LensChoices.Single(choice => choice.Value == LensKind.Owner);
+        Assert.DoesNotContain(map.Navigator.Lens.Values, value => value.System == FakeNewEden.Jita);
+
+        // Whoever the player asks for is there all the same.
+        app.Maps.HighlightOwner(500001);
+        Assert.Contains(map.Navigator.Lens.Ground, mark => mark.System == FakeNewEden.Jita);
+        app.Maps.HighlightOwner(null);
+        Assert.DoesNotContain(map.Navigator.Lens.Ground, mark => mark.System == FakeNewEden.Jita);
+
+        options.HidesNpcOwners = false;
+        Assert.Contains(map.Navigator.Lens.Ground, mark => mark.System == FakeNewEden.Jita);
+    }
+
+    [Fact]
     public void The_systems_can_have_the_colours_of_their_owners()
     {
         PutLogo(1, Grey);

@@ -1308,6 +1308,12 @@
   <data name="FightsInRegion" xml:space="preserve">
     <value>仅显示地图所示星域的主权战役</value>
   </data>
+  <data name="OnlyPlayerSov" xml:space="preserve">
+    <value>地图上仅显示玩家主权</value>
+  </data>
+  <data name="OnlyPlayerSovHint" xml:space="preserve">
+    <value>适用于主题或背景为“{0}”的地图</value>
+  </data>
   <data name="FightsElsewhere" xml:space="preserve">
     <value>有主权战役，但不在此星域</value>
   </data>

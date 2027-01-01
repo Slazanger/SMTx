@@ -1308,6 +1308,12 @@
   <data name="FightsInRegion" xml:space="preserve">
     <value>Только кампании за суверенитет в регионе на карте</value>
   </data>
+  <data name="OnlyPlayerSov" xml:space="preserve">
+    <value>Показывать на карте только суверенитет игроков</value>
+  </data>
+  <data name="OnlyPlayerSovHint" xml:space="preserve">
+    <value>Для карт с темой или фоном «{0}»</value>
+  </data>
   <data name="FightsElsewhere" xml:space="preserve">
     <value>Кампании за суверенитет есть, но не в этом регионе</value>
   </data>

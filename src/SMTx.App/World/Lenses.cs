@@ -6,6 +6,7 @@ using System.Text.Json.Serialization;
 using SMTx.App.Live;
 using SMTx.App.Maps;
 using SMTx.App.Resources;
+using SMTx.App.Settings;
 using SMTx.Core.Factions;
 using SMTx.Core.Maps;
 using SMTx.Core.Organisations;
@@ -24,7 +25,8 @@ public readonly record struct MapLook(LensKind Lens = LensKind.Security, GroundK
 }
 
 /// <summary>Works out what a map shows for a subject, from what is known now.</summary>
-public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situation)
+/// <param name="settings">Says whether NPC factions count as owners. They do without it.</param>
+public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situation, SettingsService? settings = null)
 {
     /// <summary>Muted, so that names and marks stay readable on it.</summary>
     private const byte Weak = 55, Strong = 100;
@@ -210,8 +212,9 @@ public sealed class Lenses(MapWorkspace maps, WorldData world, Situation situati
         };
     }
 
-    /// <summary>Every system that has a colour where the map is about owners.</summary>
-    public IEnumerable<SystemClaim> Owned() => (world.Sovereignty?.Claims.Values ?? []).Where(claim => claim.Owner is { } owner && (maps.PickedOwner is null || owner == maps.PickedOwner));
+    /// <summary>Every system that has a colour where the map is about owners. A faction that the player asked to see is there even if factions are hidden.</summary>
+    public IEnumerable<SystemClaim> Owned() => (world.Sovereignty?.Claims.Values ?? []).Where(claim => claim.Owner is { } owner && (maps.PickedOwner is null || owner == maps.PickedOwner)
+        && (claim.Alliance is not null || settings?.Current.Sovereignty?.HidesNpcOwners != true || owner == maps.PickedOwner || owner == maps.HighlightedOwner));
 
     /// <summary>The filter comes first: with only one owner on the map there is nobody to stand out from.</summary>
     private byte OwnerAlpha(long owner) => maps.PickedOwner is not null ? Strong : maps.HighlightedOwner is not { } highlighted ? Weak : owner == highlighted ? Highlighted : Faint;

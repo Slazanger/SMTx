@@ -4,7 +4,7 @@ using SMTx.App.Settings;
 
 namespace SMTx.App.World;
 
-/// <summary>Which fights over sovereignty are listed.</summary>
+/// <summary>Which fights over sovereignty are listed, and how maps show owners.</summary>
 public sealed class SovereigntyOptionsViewModel : PanelViewModel
 {
     public const string PanelId = "sovereignty";
@@ -20,7 +20,7 @@ public sealed class SovereigntyOptionsViewModel : PanelViewModel
 
         void OnSettingsChanged(AppSettings before)
         {
-            if (before.World != settings.Current.World)
+            if (before.World != settings.Current.World || before.Sovereignty != settings.Current.Sovereignty)
             {
                 OnPropertyChanged(string.Empty);
             }
@@ -42,4 +42,19 @@ public sealed class SovereigntyOptionsViewModel : PanelViewModel
             }
         }
     }
+
+    /// <summary>Maps show only the systems of alliances where they show owners.</summary>
+    public bool HidesNpcOwners
+    {
+        get => _settings.Current.Sovereignty?.HidesNpcOwners == true;
+        set
+        {
+            if (value != HidesNpcOwners)
+            {
+                _settings.Change(s => s with { Sovereignty = (s.Sovereignty ?? new()) with { HidesNpcOwners = value } });
+            }
+        }
+    }
+
+    public string PlayerSovHint { get; } = Strings.Format(Strings.OnlyPlayerSovHint, Strings.GroundOwner);
 }
