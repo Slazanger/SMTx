@@ -182,15 +182,18 @@
   </data>
   <data name="NewEden" xml:space="preserve">
     <value>New Eden</value>
+    <comment>On the tab of a map that shows everything.</comment>
   </data>
   <data name="WholeMap" xml:space="preserve">
     <value>Universe</value>
+    <comment>In the list of regions.</comment>
   </data>
   <data name="OnlyRegionHint" xml:space="preserve">
     <value>Show a single region on its own, with the connecting systems of other regions. Double-click one of those to change to its region.</value>
   </data>
   <data name="Frontlines" xml:space="preserve">
     <value>Frontlines</value>
+    <comment>In the list of regions: the maps of the two warzones.</comment>
   </data>
   <data name="FrontlinesHint" xml:space="preserve">
     <value>A warzone of faction warfare, laid out as on EVE's website</value>

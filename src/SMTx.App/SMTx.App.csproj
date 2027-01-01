@@ -29,6 +29,34 @@
     <ProjectReference Include="../SMTx.Map/SMTx.Map.csproj" />
   </ItemGroup>
 
+  <!-- The properties of Strings, one for each text in Strings.resx. -->
+  <PropertyGroup>
+    <TextNamesSource>Resources/Strings.resx</TextNamesSource>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="$(IntermediateOutputPath)Strings.g.cs" Visible="false" />
+  </ItemGroup>
+
+  <Target Name="MakeTextNames" BeforeTargets="BeforeCompile;CoreCompile" Inputs="$(TextNamesSource);$(MSBuildProjectFullPath)" Outputs="$(IntermediateOutputPath)Strings.g.cs">
+    <XmlPeek XmlInputPath="$(TextNamesSource)" Query="/root/data/@name">
+      <Output TaskParameter="Result" ItemName="TextName" />
+    </XmlPeek>
+    <ItemGroup>
+      <TextLine Include="// &lt;auto-generated&gt;Made from $(TextNamesSource) by SMTx.App.csproj.&lt;/auto-generated&gt;" />
+      <TextLine Include="#nullable enable" />
+      <TextLine Include="namespace SMTx.App.Resources%3B" />
+      <TextLine Include="public static partial class Strings" />
+      <TextLine Include="{" />
+      <TextLine Include="@(TextName->'    public static string %(Identity) => Get()%3B')" />
+      <TextLine Include="}" />
+    </ItemGroup>
+    <WriteLinesToFile File="$(IntermediateOutputPath)Strings.g.cs" Lines="@(TextLine)" Overwrite="true" />
+    <ItemGroup>
+      <FileWrites Include="$(IntermediateOutputPath)Strings.g.cs" />
+    </ItemGroup>
+  </Target>
+
   <ItemGroup>
     <InternalsVisibleTo Include="SMTx.App.Tests" />
   </ItemGroup>
