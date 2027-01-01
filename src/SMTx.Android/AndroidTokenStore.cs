@@ -4,6 +4,7 @@ using Java.Security;
 using Javax.Crypto;
 using Javax.Crypto.Spec;
 using SMTx.App;
+using SMTx.App.Settings;
 using SMTx.Core.Characters;
 
 namespace SMTx.Android;
@@ -62,9 +63,7 @@ internal sealed class AndroidTokenStore(string folder) : ITokenStore
         using var cipher = Cipher.GetInstance(Lock)!;
         cipher.Init(CipherMode.EncryptMode, Key(make: true));
         byte[] start = cipher.GetIV()!, text = cipher.DoFinal(Encoding.UTF8.GetBytes(token))!;
-        Directory.CreateDirectory(folder);
-        File.WriteAllBytes(path + ".new", [(byte)start.Length, .. start, .. text]);
-        File.Move(path + ".new", path, overwrite: true);
+        SafeFile.Write(path, file => file.Write([(byte)start.Length, .. start, .. text]));
         return true;
     }
 

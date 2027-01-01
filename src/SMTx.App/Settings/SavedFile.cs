@@ -79,14 +79,7 @@ internal sealed class SavedFile<T>(string? folder, string name, JsonTypeInfo<T> 
 
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            string next = _path + ".new";
-            using (var file = File.Create(next))
-            {
-                JsonSerializer.Serialize(file, value, type);
-            }
-
-            File.Move(next, _path, overwrite: true);
+            SafeFile.Write(_path, file => JsonSerializer.Serialize(file, value, type));
             Problem = null;
         }
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)

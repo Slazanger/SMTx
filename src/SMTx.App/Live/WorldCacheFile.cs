@@ -2,6 +2,7 @@ using System.Collections.Immutable;
 using System.Diagnostics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using SMTx.App.Settings;
 using SMTx.Core.Kills;
 using SMTx.Eve.Esi;
 using SMTx.Eve.ZKillboard;
@@ -55,14 +56,7 @@ internal sealed class WorldCacheFile(string? folder)
         {
             try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-                string next = _path + ".new";
-                using (var file = File.Create(next))
-                {
-                    JsonSerializer.Serialize(file, cache, CacheJson.Default.WorldCache);
-                }
-
-                File.Move(next, _path, overwrite: true);
+                SafeFile.Write(_path, file => JsonSerializer.Serialize(file, cache, CacheJson.Default.WorldCache));
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
             {

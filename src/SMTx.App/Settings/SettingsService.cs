@@ -53,7 +53,7 @@ public sealed class SettingsService : IDisposable
     /// <summary>Changes what is on the maps.</summary>
     public void ChangeLayers(Func<MapLayers, MapLayers> change) => Change(s => s with { Layers = change(s.Layers) });
 
-    /// <summary>Writes the settings now, if they changed. Goes through a second file, so that a crash never leaves half of one.</summary>
+    /// <summary>Writes the settings now, if they changed.</summary>
     public void Save()
     {
         lock (_saving)
@@ -66,10 +66,8 @@ public sealed class SettingsService : IDisposable
 
             try
             {
-                Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-                string next = _path + ".new";
-                File.WriteAllBytes(next, SettingsFile.Write(settings));
-                File.Move(next, _path, overwrite: true);
+                byte[] text = SettingsFile.Write(settings);
+                SafeFile.Write(_path, file => file.Write(text));
                 _saved = settings;
             }
             catch (Exception error) when (error is IOException or UnauthorizedAccessException)
