@@ -247,7 +247,7 @@ public sealed class MapNavigator
             return;
         }
 
-        float readable = DetailLevels.StartOf(DetailLevel.Region, Geometry.Layout) * 1.6f;
+        float readable = Math.Max(DetailLevels.StartOf(DetailLevel.Region, Geometry.Layout) * 1.6f, Geometry.ValuesFrom);
         GoTo(new MapCamera(Geometry.Layout.Points[index], Math.Clamp(Math.Max(Camera.Scale, readable), SmallestScale, LargestScale)), TravelSeconds);
     }
 
@@ -265,7 +265,7 @@ public sealed class MapNavigator
 
         if (index >= 0 && !WaitForSize(() => Follow(system)))
         {
-            float readable = DetailLevels.StartOf(DetailLevel.Region, Geometry.Layout) * 1.2f;
+            float readable = Math.Max(DetailLevels.StartOf(DetailLevel.Region, Geometry.Layout) * 1.2f, Geometry.ValuesFrom);
             GoTo(new MapCamera(Geometry.Layout.Points[index], Math.Clamp(Math.Max(_target.Scale, readable), SmallestScale, LargestScale)), TravelSeconds);
         }
     }
@@ -442,9 +442,9 @@ public sealed class MapNavigator
     private float FitScale(SKRect area) =>
         Math.Min(Math.Max(View.Width - (2 * Margin), 50) / Math.Max(area.Width, 1), Math.Max(View.Height - (2 * Margin), 50) / Math.Max(area.Height, 1));
 
-    /// <summary>A region on its own that only just misses the scale where names begin is shown with them, and its edges a little closer to those of the view.</summary>
+    /// <summary>A region on its own that only just misses the scale where values begin is shown with them, and its edges a little closer to those of the view.</summary>
     private float ReadableScale(float scale) =>
-        !Scene.Part.IsWhole && DetailLevels.StartOf(DetailLevel.Region, Geometry.Layout) is var names && scale < names && scale > names * 0.85f ? names : scale;
+        !Scene.Part.IsWhole && Geometry.ValuesFrom is var values && scale < values && scale > values * 0.85f ? values : scale;
 
     private bool IsInView(SKPoint place)
     {

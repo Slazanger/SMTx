@@ -14,6 +14,7 @@ SMTx is a live map and intel companion for EVE Online, for Windows, Linux and An
 **v0.0.1-beta.7**
 
 - New: maps with "Sov owner" can show player-owned sov only, without NPC factions. Turn on "Only show player-owned sov on the map" under Options > Sovereignty.
+- Improvement: when you zoom in, all systems on the map change from dots to values at the same time. In the geographic layout, systems that are very close together still change later.
 
 **v0.0.1-beta.6**
 

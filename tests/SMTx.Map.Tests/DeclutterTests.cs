@@ -61,6 +61,27 @@ public sealed class DeclutterTests
         }
     }
 
+    [Theory]
+    [InlineData(1)]
+    [InlineData(2)]
+    public void All_systems_change_to_values_and_cards_at_the_same_scale(float textSize)
+    {
+        var geometry = textSize == 1 ? Shared.Geometry(LayoutKind.Schematic) : new MapGeometry(Shared.Scene, LayoutKind.Schematic, new MapText(NameLanguage.English, textSize), new MapOptions());
+
+        Assert.Equal([geometry.ValuesFrom], geometry.Pills.Select(pill => pill.From).Distinct());
+        Assert.Single(geometry.Cards.Select(card => card.From).Distinct());
+    }
+
+    [Fact]
+    public void Close_pairs_do_not_hold_back_the_others()
+    {
+        var geometry = Shared.Geometry(LayoutKind.Geographic);
+
+        int late = geometry.Pills.Count(pill => pill.From > geometry.ValuesFrom);
+        Assert.InRange(late, 1, geometry.Pills.Length / 4);
+        Assert.InRange(geometry.ValuesFrom, DetailLevels.StartOf(DetailLevel.Region, geometry.Layout), DetailLevels.StartOf(DetailLevel.Region, geometry.Layout) * 1.1f);
+    }
+
     // The done test of phase 1: every region SMT shows is readable in the schematic layout. The map uses the font of the system, and
     // the limits were measured with the one of Windows. Others are wider, which Domain feels most: it
     // leaves out up to 16% on macOS and 13% on Ubuntu. See docs/phase-1-results.md.

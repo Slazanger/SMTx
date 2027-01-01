@@ -46,6 +46,9 @@ public sealed class MapGeometry
     internal const float PinSize = 21, SignSize = 11, CampSize = 13;
     private const float FarGate = 4, IconSize = 10;
 
+    // How much later than the first systems all of them may change at once. Enough for EVE's grid. Any more, and the map of Domain on its own opens without values.
+    private const float Soon = 1.1f;
+
     private readonly List<int> _near = [];
 
     public MapGeometry(MapScene scene, LayoutKind kind, MapText text, MapOptions options)
@@ -84,16 +87,27 @@ public sealed class MapGeometry
         var cards = new Declutter(Layout, close, reach);
         var beside = new Declutter(Layout, region, reach);
         var badges = new Declutter(Layout, region, reach);
+        float[] pillsFrom = new float[count], cardsFrom = new float[count];
         foreach (int i in order)
         {
-            float cardFrom = cards.Place(i, card).From, pillFrom = Math.Min(pills.Place(i, pill).From, cardFrom);
-            Cards[i] = new Mark(card, cardFrom, float.PositiveInfinity);
-            Pills[i] = new Mark(pill, pillFrom, cardFrom);
-            Dots[i] = new Mark(dot, 0, pillFrom);
+            pillsFrom[i] = pills.Place(i, pill).From;
+            cardsFrom[i] = cards.Place(i, card).From;
             beside.Add(i, RoomOf(i, pill), 0);
 
             // Always kept free, so that nothing moves when a report comes in.
-            cards.Add(i, BadgeBox(i, card), cardFrom);
+            cards.Add(i, BadgeBox(i, card), cardsFrom[i]);
+        }
+
+        // A few dots between values look as if they meant something.
+        float larger = Math.Max(text.Size, 1) * Soon;
+        ValuesFrom = ChangeTogether(pillsFrom, region * larger);
+        ChangeTogether(cardsFrom, close * larger);
+        for (int i = 0; i < count; i++)
+        {
+            float pillFrom = Math.Min(pillsFrom[i], cardsFrom[i]);
+            Cards[i] = new Mark(card, cardsFrom[i], float.PositiveInfinity);
+            Pills[i] = new Mark(pill, pillFrom, cardsFrom[i]);
+            Dots[i] = new Mark(dot, 0, pillFrom);
         }
 
         foreach (int i in order)
@@ -170,6 +184,9 @@ public sealed class MapGeometry
     public MapOptions Options { get; }
 
     public SKSize PillSize { get; }
+
+    /// <summary>The scale from which systems show their values, except for those that have no room yet.</summary>
+    public float ValuesFrom { get; }
 
     /// <summary>The box of a value in the middle of a pill. Smaller than the text if that would reach over the edge of the circle, as with wide fonts.</summary>
     public SKRect ValueBox(SKSize text)
@@ -361,6 +378,22 @@ public sealed class MapGeometry
         }
 
         SKRect At(float distance) => SKRect.Create((x * distance) - (CampSize / 2), (y * distance) - (CampSize / 2), CampSize, CampSize);
+    }
+
+    /// <summary>
+    /// Lets systems change at the same scale: when the last of them has room. Those without room at <paramref name="latest"/> do not count and change later, each by itself.
+    /// There are many in the geographic layout, where one close pair would hold back the whole map, and a few on maps of one region or warzone.
+    /// </summary>
+    /// <returns>The scale at which they change.</returns>
+    private static float ChangeTogether(float[] from, float latest)
+    {
+        float together = from.Where(scale => scale <= latest).DefaultIfEmpty(latest).Max();
+        for (int i = 0; i < from.Length; i++)
+        {
+            from[i] = Math.Max(from[i], together);
+        }
+
+        return together;
     }
 
     /// <summary>The boxes that stand for a system, each with the scales at which it does.</summary>

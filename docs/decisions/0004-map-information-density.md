@@ -35,6 +35,10 @@ the background colour around each system. Lenses are set per map panel, and play
 | Region | System names, each with one value |
 | Close | A small card per system |
 
+**Added on 2027-01-01.** Systems change from dot to value, and from value to card, all at the same zoom: when the last of them has room. Before, each changed by itself, and the few dots between
+values looked as if they meant something. Systems that are much too close to a neighbour still change later: many in the geographic layout, and a few on maps of one region or warzone. Waiting for
+them would hold back the whole map. With larger text, values need more room, so they all come later.
+
 **3. Each kind of mark has a fixed place.** Left bar: lens value. Top right: hostiles. Outline: the player's characters. Bottom edge: permanent features such
 as Jove observatories. At most three small icons, then "+2".
 Next to a system with its name outside, marks give way to the name: kills, gangs, flags and signs use the sides it is not on, and a camp

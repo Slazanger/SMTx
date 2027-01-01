@@ -63,6 +63,10 @@ public sealed class MapRendererTests : IDisposable
     [Fact]
     public void Systems_are_drawn_in_their_security_colour_where_the_layout_puts_them()
     {
+        // The Forge just misses the scale where values begin in a view this small.
+        _navigator.ZoomBy(1.2f, new(View.Width / 2, View.Height / 2));
+        _navigator.Advance(TimeSpan.Zero);
+        _navigator.Advance(TimeSpan.FromSeconds(5));
         Draw();
         using var image = _surface.Snapshot();
         using var pixels = image.PeekPixels();
