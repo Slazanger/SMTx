@@ -16,6 +16,7 @@ SMTx is a live map and intel companion for EVE Online, for Windows, Linux and An
 - New: the jump planner shows how many isotopes a route takes. Choose your levels of Jump Fuel Conservation and Jump Freighters, and which jump freighter you fly, under the ship.
 - New: open a jump route in Dotlan from the jump planner.
 - New: maps with "Sov owner" can show player-owned sov only, without NPC factions. Turn on "Only show player-owned sov on the map" under Options > Sovereignty.
+- New: when you zoom in, the map shows the names of regions large and faint behind the systems. Turn off "Large region names" in the options of the map to hide them.
 - Improvement: when you zoom in, all systems on the map change from dots to values at the same time. In the geographic layout, systems that are very close together still change later.
 
 **v0.0.1-beta.6**
