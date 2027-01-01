@@ -208,7 +208,7 @@
                     </DataTemplate>
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <ItemsControl Name="WayList" Margin="0,4" ItemsSource="{Binding News.Ways}" ItemTemplate="{StaticResource FactRow}" IsVisible="{Binding !!News.Ways.Count}" />
+                <ItemsControl Name="WayList" Margin="0,4" ItemsSource="{Binding News.Connections}" ItemTemplate="{StaticResource FactRow}" IsVisible="{Binding !!News.Connections.Count}" />
               </StackPanel>
             </Grid>
             <Border Classes="section">

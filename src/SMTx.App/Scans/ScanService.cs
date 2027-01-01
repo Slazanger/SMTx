@@ -24,7 +24,7 @@ public sealed class ScanService
         (_live, _world, _navigation, _services) = (live, world, navigation, services);
         Names = new SystemNames(map);
         Signatures = new SignatureBook(folder);
-        Signatures.Changed += Tell;
+        Signatures.Changed += RaiseChanged;
     }
 
     public event Action? Changed;
@@ -45,7 +45,7 @@ public sealed class ScanService
         string? text = await _services.ReadClipboardAsync();
         if (string.IsNullOrWhiteSpace(text))
         {
-            Say(Strings.PasteEmpty);
+            SetMessage(Strings.PasteEmpty);
             return;
         }
 
@@ -60,7 +60,7 @@ public sealed class ScanService
         }
         else
         {
-            Say(Strings.PasteUnknown);
+            SetMessage(Strings.PasteUnknown);
         }
     }
 
@@ -70,11 +70,11 @@ public sealed class ScanService
         if (lines.IsEmpty)
         {
             // Do not treat this as a new list: everything the player has would appear to be gone.
-            Say(Strings.PasteOnlyAnomalies);
+            SetMessage(Strings.PasteOnlyAnomalies);
         }
         else if (System is not { } system)
         {
-            Say(Strings.PasteNoSystem);
+            SetMessage(Strings.PasteNoSystem);
         }
         else
         {
@@ -92,7 +92,7 @@ public sealed class ScanService
         {
             if (System is not { } system)
             {
-                Say(Strings.HubsNoSystem);
+                SetMessage(Strings.HubsNoSystem);
                 return;
             }
 
@@ -100,14 +100,14 @@ public sealed class ScanService
         }
 
         _world.Hubs.Put(systems);
-        Say(hubs.Unknown.IsEmpty ? Strings.Format(Strings.HubsPasted, systems.Count) : $"{Strings.Format(Strings.HubsPasted, systems.Count)}\n{Strings.Format(Strings.HubsNotRead, string.Join(", ", hubs.Unknown))}");
+        SetMessage(hubs.Unknown.IsEmpty ? Strings.Format(Strings.HubsPasted, systems.Count) : $"{Strings.Format(Strings.HubsPasted, systems.Count)}\n{Strings.Format(Strings.HubsNotRead, string.Join(", ", hubs.Unknown))}");
     }
 
-    private void Say(string? news)
+    private void SetMessage(string? news)
     {
         News = news;
-        Tell();
+        RaiseChanged();
     }
 
-    private void Tell() => Changed?.Invoke();
+    private void RaiseChanged() => Changed?.Invoke();
 }

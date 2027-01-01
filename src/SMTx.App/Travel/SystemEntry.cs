@@ -12,7 +12,7 @@ public sealed record SystemMatch(SystemId System, string Name, string Place);
 /// <summary>A box for choosing one system. The player types part of its name and picks a match, or uses the system selected on the map.</summary>
 public sealed partial class SystemEntry : ObservableObject
 {
-    private const int Most = 6, MostPlaces = 30;
+    private const int MaxMatches = 6, MaxPlaces = 30;
 
     private readonly MapWorkspace _maps;
     private readonly Navigation _navigation;
@@ -33,7 +33,7 @@ public sealed partial class SystemEntry : ObservableObject
     public partial string Text { get; set; } = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasMatches), nameof(FoundNothing))]
+    [NotifyPropertyChangedFor(nameof(HasMatches), nameof(HasNoResults))]
     public partial IReadOnlyList<SystemMatch> Matches { get; private set; } = [];
 
     [ObservableProperty]
@@ -41,7 +41,7 @@ public sealed partial class SystemEntry : ObservableObject
 
     public bool HasMatches => Matches.Count > 0;
 
-    public bool FoundNothing => Matches.Count == 0 && Text.Trim().Length > 0 && Text != NameOfShown;
+    public bool HasNoResults => Matches.Count == 0 && Text.Trim().Length > 0 && Text != NameOfShown;
 
     /// <summary>The system's security and region. Null without one.</summary>
     public SystemLook? Look => _shown is { } system ? _maps.LookOf(system) : null;
@@ -82,7 +82,7 @@ public sealed partial class SystemEntry : ObservableObject
         Text = NameOfShown;
         _isTyping = true;
         (Matches, Chosen) = ([], null);
-        OnPropertyChanged(nameof(FoundNothing));
+        OnPropertyChanged(nameof(HasNoResults));
     }
 
     /// <summary>Shows the system if it has changed. Otherwise the player's typing is left alone.</summary>
@@ -96,7 +96,7 @@ public sealed partial class SystemEntry : ObservableObject
         }
     }
 
-    internal void TellSelected()
+    internal void NotifySelectedChanged()
     {
         OnPropertyChanged(nameof(SelectedText));
         TakeSelectedCommand.NotifyCanExecuteChanged();
@@ -109,9 +109,9 @@ public sealed partial class SystemEntry : ObservableObject
     {
         if (_isTyping)
         {
-            Matches = [.. _maps.Search.Find(value, MostPlaces).Where(place => place.Kind == PlaceKind.System).Take(Most).Select(place => new SystemId(place.Id)).Select(system => new SystemMatch(system, _maps.Name(system), _maps.Place(system)))];
+            Matches = [.. _maps.Search.Find(value, MaxPlaces).Where(place => place.Kind == PlaceKind.System).Take(MaxMatches).Select(place => new SystemId(place.Id)).Select(system => new SystemMatch(system, _maps.Name(system), _maps.Place(system)))];
             Chosen = HasMatches ? Matches[0] : null;
-            OnPropertyChanged(nameof(FoundNothing));
+            OnPropertyChanged(nameof(HasNoResults));
         }
     }
 

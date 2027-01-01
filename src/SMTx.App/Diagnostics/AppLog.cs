@@ -26,7 +26,7 @@ public sealed class AppLog(TimeProvider time, LogPrivacy privacy, long most = 10
 
     internal const string EndMark = "SMTx ended.";
 
-    private const int MostEntries = 1000, LongestText = 8000;
+    private const int MaxEntries = 1000, LongestText = 8000;
 
     private readonly Lock _lock = new();
     private readonly List<LogEntry> _entries = [];
@@ -104,7 +104,7 @@ public sealed class AppLog(TimeProvider time, LogPrivacy privacy, long most = 10
     {
         lock (_lock)
         {
-            TellRepeats();
+            SaveRepeats();
             if (_isFirst)
             {
                 Write(LogLevel.Information, EndMark);
@@ -249,11 +249,11 @@ public sealed class AppLog(TimeProvider time, LogPrivacy privacy, long most = 10
                 return;
             }
 
-            TellRepeats();
+            SaveRepeats();
             _entries.Add(entry);
-            if (_entries.Count > MostEntries)
+            if (_entries.Count > MaxEntries)
             {
-                _entries.RemoveRange(0, MostEntries / 10);
+                _entries.RemoveRange(0, MaxEntries / 10);
             }
 
             Save(Format(entry));
@@ -264,7 +264,7 @@ public sealed class AppLog(TimeProvider time, LogPrivacy privacy, long most = 10
         }
     }
 
-    private void TellRepeats()
+    private void SaveRepeats()
     {
         if (_repeats > 0)
         {

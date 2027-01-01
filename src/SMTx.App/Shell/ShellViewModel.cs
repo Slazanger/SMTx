@@ -278,7 +278,7 @@ public sealed partial class ShellViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>This workspace's default layout. Null for that of a new installation.</summary>
-    public SavedLayout? UsualLayout => Workspaces.UsualLayout;
+    public SavedLayout? DefaultLayout => Workspaces.DefaultLayout;
 
     public void SaveLayout() => LayoutSaveRequested?.Invoke();
 

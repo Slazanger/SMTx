@@ -29,11 +29,11 @@ public sealed class SystemHour(MapWorkspace maps, WorldData world, Navigation na
 
     private IEnumerable<Metric> MetricsOf(SolarSystem system, SystemActivity hour)
     {
-        yield return new(Strings.LensTravel, Say(hour.Jumps));
-        yield return new(Strings.ShipLosses, Say(hour.ShipKills));
-        yield return new(Strings.PodLosses, Say(hour.PodKills));
-        yield return new(Strings.LensRatting, Say(hour.NpcKills), world.NpcChange?.GetValueOrDefault(system.Id) is { } change ? Strings.Format(Strings.ChangeShort, WorldText.Signed(change)) : null);
+        yield return new(Strings.LensTravel, FormatNumber(hour.Jumps));
+        yield return new(Strings.ShipLosses, FormatNumber(hour.ShipKills));
+        yield return new(Strings.PodLosses, FormatNumber(hour.PodKills));
+        yield return new(Strings.LensRatting, FormatNumber(hour.NpcKills), world.NpcChange?.GetValueOrDefault(system.Id) is { } change ? Strings.Format(Strings.ChangeShort, WorldText.Signed(change)) : null);
 
-        static string Say(int number) => number.ToString("N0", Strings.Culture);
+        static string FormatNumber(int number) => number.ToString("N0", Strings.Culture);
     }
 }

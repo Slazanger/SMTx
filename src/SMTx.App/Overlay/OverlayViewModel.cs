@@ -28,7 +28,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     private readonly MapWorkspace _maps;
     private readonly LiveData _live;
     private readonly WorldData _world;
-    private readonly Situation _situation;
+    private readonly LiveSituation _situation;
     private readonly TravelService _travel;
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
@@ -45,18 +45,18 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     private WorldParts _used;
 
     /// <param name="key">A character's name, or <see cref="OverlayService.Active"/>.</param>
-    public OverlayViewModel(string key, OverlayService service, MapWorkspace maps, LiveData live, WorldData world, Situation situation, TravelService travel, Navigation navigation, SettingsService settings)
+    public OverlayViewModel(string key, OverlayService service, MapWorkspace maps, LiveData live, WorldData world, LiveSituation situation, TravelService travel, Navigation navigation, SettingsService settings)
     {
         (_key, _service, _maps, _live, _world, _situation, _travel, _navigation, _settings) = (key, service, maps, live, world, situation, travel, navigation, settings);
         (_lenses, _jumps) = (new Lenses(maps, world, situation), new JumpMap(maps.Data));
         live.CharactersChanged += Refresh;
-        live.StatusChanged += Tell;
+        live.StatusChanged += NotifyAllChanged;
         situation.MarksChanged += ShowMarks;
-        situation.RewindChanged += Tell;
+        situation.RewindChanged += NotifyAllChanged;
         travel.Changed += OnTravelChanged;
-        world.StatusChanged += Tell;
+        world.StatusChanged += NotifyAllChanged;
         world.Changed += OnWorldChanged;
-        maps.ThemeChanged += Tell;
+        maps.ThemeChanged += NotifyAllChanged;
         maps.Replaced += Refresh;
         navigation.SelectionChanged += OnSelectionChanged;
         settings.Changed += OnSettingsChanged;
@@ -157,13 +157,13 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
         }
     }
 
-    public void OnClickThrough() => Tell();
+    public void OnClickThrough() => NotifyAllChanged();
 
     /// <summary>Called when the player opens the menu for a system.</summary>
     public void Aim(SystemId system)
     {
         _aim = system;
-        Tell();
+        NotifyAllChanged();
     }
 
     /// <summary>The tooltip with everything known about a system on this map. Null if the pointer is not on a system.</summary>
@@ -195,20 +195,20 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
             lines.AddRange(report.Messages.Select(message => $"{WorldText.Eve(message.Time)} {message.Sender}: {message.Text}"));
         }
 
-        lines.AddRange(_travel.Routes.Ways(system, _maps, _live.Now, Who?.Name).Select(way => $"{way.Label} {way.Text}"));
+        lines.AddRange(_travel.Routes.Connections(system, _maps, _live.Now, Who?.Name).Select(way => $"{way.Label} {way.Text}"));
         return string.Join('\n', lines);
     }
 
     public void Dispose()
     {
         _live.CharactersChanged -= Refresh;
-        _live.StatusChanged -= Tell;
+        _live.StatusChanged -= NotifyAllChanged;
         _situation.MarksChanged -= ShowMarks;
-        _situation.RewindChanged -= Tell;
+        _situation.RewindChanged -= NotifyAllChanged;
         _travel.Changed -= OnTravelChanged;
-        _world.StatusChanged -= Tell;
+        _world.StatusChanged -= NotifyAllChanged;
         _world.Changed -= OnWorldChanged;
-        _maps.ThemeChanged -= Tell;
+        _maps.ThemeChanged -= NotifyAllChanged;
         _maps.Replaced -= Refresh;
         _navigation.SelectionChanged -= OnSelectionChanged;
         _settings.Changed -= OnSettingsChanged;
@@ -258,7 +258,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
         ShowLens();
         ShowMarks();
         ShowRoute();
-        Tell();
+        NotifyAllChanged();
     }
 
     /// <summary>
@@ -413,7 +413,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
         if ((parts & _used) != 0)
         {
             ShowLens();
-            Tell();
+            NotifyAllChanged();
         }
     }
 
@@ -431,7 +431,7 @@ public sealed partial class OverlayViewModel : ObservableObject, IDisposable
     }
 
     // All of these properties are computed when they are read.
-    private void Tell()
+    private void NotifyAllChanged()
     {
         OnPropertyChanged(string.Empty);
         SetDestinationCommand.NotifyCanExecuteChanged();

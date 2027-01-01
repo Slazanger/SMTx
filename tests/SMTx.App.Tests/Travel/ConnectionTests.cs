@@ -242,12 +242,12 @@ public sealed class ConnectionTests
         Assert.Single(Set());
         Assert.False(panel.HasStops); // the active character was not chosen
         Assert.Contains("Character is offline", Item(FakeLogs.Other).Game, StringComparison.Ordinal);
-        Assert.Equal((null, null), (Item(FakeLogs.Pilot).Way, Item(FakeLogs.Pilot).Game));
+        Assert.Equal((null, null), (Item(FakeLogs.Pilot).Destination, Item(FakeLogs.Pilot).Game));
 
         Item(FakeLogs.Pilot).IsPicked = true;
         choice.SetDestinationCommand.Execute(null);
         app.Time.Advance(3);
-        Assert.StartsWith($"To {app.Maps.Name(Star)} · Jumps: ", Item(FakeLogs.Pilot).Way, StringComparison.Ordinal);
+        Assert.StartsWith($"To {app.Maps.Name(Star)} · Jumps: ", Item(FakeLogs.Pilot).Destination, StringComparison.Ordinal);
         Assert.Equal($"Set in game for {FakeLogs.Pilot}", Item(FakeLogs.Pilot).Game);
         Assert.Null(panel.News); // the list already says it
         choice.IsOpen = false;
@@ -257,7 +257,7 @@ public sealed class ConnectionTests
 
         panel.InGame = false;
         choice.ClearCommand.Execute(null);
-        Assert.Equal((null, null, null), (Item(FakeLogs.Pilot).Way, Item(FakeLogs.Other).Way, app.Travel.Game.RouteNews));
+        Assert.Equal((null, null, null), (Item(FakeLogs.Pilot).Destination, Item(FakeLogs.Other).Destination, app.Travel.Game.RouteNews));
         Assert.Equal($"Routes are not sent to the game: {Strings.ReasonTurnedOff}", Item(FakeLogs.Pilot).Game);
 
         RecipientItem Item(string name) => choice.Items.Single(item => item.Name == name);

@@ -24,7 +24,7 @@ public sealed record ChannelItem(string Name, string LastUsed, bool IsRead, IRel
 public sealed partial class SetupViewModel : PanelViewModel
 {
     public const string PanelId = "eve-logs";
-    private const int MostChannels = 30;
+    private const int MaxChannels = 30;
 
     private readonly LiveData _live;
     private readonly SettingsService _settings;
@@ -128,7 +128,7 @@ public sealed partial class SetupViewModel : PanelViewModel
             return;
         }
 
-        string? meant = await Task.Run(() => LogFolders.Meant(chosen));
+        string? meant = await Task.Run(() => LogFolders.FindLogsFolder(chosen));
         FolderProblem = meant is null ? Strings.Format(Strings.FolderWithoutLogs, chosen) : null;
         if (meant is not null)
         {
@@ -210,7 +210,7 @@ public sealed partial class SetupViewModel : PanelViewModel
         var filters = Logs.ToFilters();
         Channels =
         [
-            .. _logged.Take(MostChannels).Select(channel => new ChannelItem(
+            .. _logged.Take(MaxChannels).Select(channel => new ChannelItem(
                 channel.Name, channel.LastStarted.ToLocalTime().ToString("d", Strings.Culture), filters.WantsChannel(channel.Name),
                 new RelayCommand(() => ChannelTexts = $"{ChannelTexts}\n{channel.Name}"))),
         ];

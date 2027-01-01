@@ -93,7 +93,7 @@ public sealed class MapScene
     public int IndexOf(SystemId id) => _indexes.GetValueOrDefault(id, -1);
 
     /// <summary>Whether a system is only next to the region or warzone that the scene is about.</summary>
-    public bool IsBeyond(int system) => Region is { } region ? Systems[system].Region != region : Warzone is not null && !_fought.Contains(Systems[system].Id);
+    public bool IsOutside(int system) => Region is { } region ? Systems[system].Region != region : Warzone is not null && !_fought.Contains(Systems[system].Id);
 
     private SceneGate ToScene(Gate gate)
     {

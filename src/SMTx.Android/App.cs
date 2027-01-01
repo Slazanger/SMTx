@@ -24,7 +24,7 @@ public sealed class App(nint handle, JniHandleOwnership ownership) : AvaloniaAnd
         string folder = FilesDir!.AbsolutePath;
         var log = StartLog(folder);
         var platform = new Platform(Sounds: new AndroidSoundPlayer(), Speaker: new AndroidSpeaker(this), Tokens: new AndroidTokenStore(Path.Combine(NoBackupFilesDir!.AbsolutePath, "sign-ins")),
-            EveClientId: EveClientId, Log: log, IsCompanion: true, SignInCallback: new AppCallback(AppCallback.UsualAddress));
+            EveClientId: EveClientId, Log: log, IsCompanion: true, SignInCallback: new AppCallback(AppCallback.DefaultAddress));
         return AppBuilder.Configure(() => new SmtxApplication(folder, platform)).UseAndroid().LogToTrace();
     }
 

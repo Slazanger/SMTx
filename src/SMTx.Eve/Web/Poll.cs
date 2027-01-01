@@ -22,7 +22,7 @@ public interface IPoll
     void Want(bool wanted);
 
     /// <summary>Asks as soon as the source allows, instead of waiting out the delay after a failure.</summary>
-    void Hurry();
+    void RetryNow();
 }
 
 /// <summary>
@@ -93,7 +93,7 @@ public sealed class Poll<T> : IPoll, IDisposable
     }
 
     /// <summary>Asks as soon as the source allows, instead of waiting out the delay after a failure.</summary>
-    public void Hurry()
+    public void RetryNow()
     {
         lock (_lock)
         {

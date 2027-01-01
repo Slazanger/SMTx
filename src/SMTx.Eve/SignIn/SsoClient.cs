@@ -17,9 +17,9 @@ namespace SMTx.Eve.SignIn;
 /// </summary>
 /// <param name="port">The port that the browser comes back to. EVE only accepts the callback registered for the app, so only tests use another port.</param>
 /// <param name="app">Where the browser comes back to on phones instead.</param>
-public sealed class SsoClient(WebSender web, TimeProvider time, int port = SsoClient.UsualPort, AppCallback? app = null)
+public sealed class SsoClient(WebSender web, TimeProvider time, int port = SsoClient.DefaultPort, AppCallback? app = null)
 {
-    public const int UsualPort = CallbackListener.Port;
+    public const int DefaultPort = CallbackListener.Port;
 
     /// <summary>The callback that the player has to register for the app on a computer.</summary>
     public const string Callback = "http://localhost:8763/callback/";

@@ -92,7 +92,7 @@ internal static class Pictures
         foreach (var region in data.Regions.Where(r => !r.Hidden && (names.Length == 0 || names.Contains(r.Name.English))))
         {
             var start = Stopwatch.GetTimestamp();
-            var cut = RegionCut.Of(data, region.Id, whole.Schematic.Spacing);
+            var cut = RegionMapBuilder.Of(data, region.Id, whole.Schematic.Spacing);
             double placed = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
             var navigator = new MapNavigator(new MapGeometrySet(new MapScene(cut, region.Id), new MapText(NameLanguage.English, 1), new MapOptions()));
             double made = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
@@ -101,7 +101,7 @@ internal static class Pictures
             var (scene, scale) = (navigator.Scene, navigator.Camera.Scale);
             int unnamed = Enumerable.Range(0, scene.Systems.Length).Count(i => !navigator.Geometry.Names[i].IsShownAt(scale) && !navigator.Geometry.Cards[i].IsShownAt(scale));
             Console.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                $"{region.Name.English,-22} {navigator.Level,-10} {scene.Systems.Length,4} systems, {Enumerable.Range(0, scene.Systems.Length).Count(scene.IsBeyond),3} beyond, {unnamed,3} without a name. Placed in {placed:0} ms, made in {made:0} ms"));
+                $"{region.Name.English,-22} {navigator.Level,-10} {scene.Systems.Length,4} systems, {Enumerable.Range(0, scene.Systems.Length).Count(scene.IsOutside),3} beyond, {unnamed,3} without a name. Placed in {placed:0} ms, made in {made:0} ms"));
         }
 
         Console.WriteLine($"Pictures are in {Path.GetFullPath(folder)}");

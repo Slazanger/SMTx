@@ -174,7 +174,7 @@ public sealed class JumpPlanTests
         SystemId other = Others(route, 3)[0];
         var plan = Plan.Use(route, 3, other);
         Assert.Equal(4, plan.Stops.Count());
-        Assert.Equal([other, End], plan.Loose().Stops);
+        Assert.Equal([other, End], plan.KeepOnlyPicks().Stops);
     }
 
     private static JumpRoute Find(JumpPlan plan) => Planner.Plan(plan, Drive, Nothing);

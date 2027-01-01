@@ -9,7 +9,7 @@ using SMTx.Core.Sovereignty;
 namespace SMTx.App.World;
 
 /// <summary>Who holds the systems of each region. Counted only once per server response, however many callers ask.</summary>
-public sealed class RegionOwners(WorldData world, MapWorkspace maps, Situation situation, Navigation navigation, ISystemServices services)
+public sealed class RegionOwners(WorldData world, MapWorkspace maps, LiveSituation situation, Navigation navigation, ISystemServices services)
 {
     private readonly Dictionary<RegionId, int> _systems = maps.Data.Systems.CountBy(system => system.Region).ToDictionary();
     private Dictionary<RegionId, IReadOnlyList<IReadOnlyList<SystemClaim>>> _claims = [];

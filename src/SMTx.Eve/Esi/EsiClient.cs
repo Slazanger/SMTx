@@ -143,7 +143,7 @@ public sealed partial class EsiClient(WebSender web, TimeProvider time)
 
             if (answer.Status == HttpStatusCode.Unauthorized)
             {
-                session?.Distrust();
+                session?.DiscardTokens();
             }
 
             if (answer.Status != HttpStatusCode.NotFound)

@@ -6,7 +6,7 @@ namespace SMTx.Core.Kills;
 public sealed class KillLog
 {
     /// <summary>One hour to look back over, plus the kills that were recent at that time.</summary>
-    public static readonly TimeSpan Kept = TimeSpan.FromHours(2);
+    public static readonly TimeSpan RetentionPeriod = TimeSpan.FromHours(2);
 
     private readonly HashSet<long> _known = [];
 
@@ -16,7 +16,7 @@ public sealed class KillLog
     /// <summary>Returns the kills that are new and recent enough. Old kills can be submitted days later.</summary>
     public IReadOnlyList<Kill> Add(IEnumerable<Kill> kills, DateTimeOffset now)
     {
-        var added = kills.Where(kill => now - kill.Time < Kept && _known.Add(kill.Id)).ToList();
+        var added = kills.Where(kill => now - kill.Time < RetentionPeriod && _known.Add(kill.Id)).ToList();
         if (added.Count > 0)
         {
             All = [.. All.Concat(added).OrderBy(kill => kill.Time).ThenBy(kill => kill.Id)];
@@ -28,12 +28,12 @@ public sealed class KillLog
     /// <summary>Drops kills that are too old. Returns true if there were any.</summary>
     public bool Forget(DateTimeOffset now)
     {
-        if (All.IsEmpty || now - All[0].Time < Kept)
+        if (All.IsEmpty || now - All[0].Time < RetentionPeriod)
         {
             return false;
         }
 
-        All = [.. All.Where(kill => now - kill.Time < Kept)];
+        All = [.. All.Where(kill => now - kill.Time < RetentionPeriod)];
         _known.IntersectWith(All.Select(kill => kill.Id));
         return true;
     }

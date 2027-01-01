@@ -16,7 +16,7 @@ public sealed partial class AppLogViewModel : PanelViewModel
     public const string PanelId = "app-log";
 
     /// <summary>GitHub accepts 65,536 characters for a whole report.</summary>
-    private const int MostCopied = 40_000;
+    private const int MaxCopied = 40_000;
 
     private static readonly Uri Issues = new(PublicSite.Issues);
 
@@ -60,7 +60,7 @@ public sealed partial class AppLogViewModel : PanelViewModel
 
     /// <summary>Copies the log as a code block, which GitHub and Discord show unchanged.</summary>
     [RelayCommand]
-    private async Task CopyAsync() => Message = await _services.CopyAsync($"```\n{_details}\n\n{_log.Tail(MostCopied).TrimEnd()}\n```") ? Strings.AboutCopied : Strings.Format(Strings.NotCopied, _log.Folder);
+    private async Task CopyAsync() => Message = await _services.CopyAsync($"```\n{_details}\n\n{_log.Tail(MaxCopied).TrimEnd()}\n```") ? Strings.AboutCopied : Strings.Format(Strings.NotCopied, _log.Folder);
 
     [RelayCommand]
     private async Task OpenFolderAsync() => Message = _log.Folder is { } folder && !await _services.OpenFolderAsync(folder) ? folder : null;

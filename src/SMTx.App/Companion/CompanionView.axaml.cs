@@ -19,10 +19,10 @@ namespace SMTx.App.Companion;
 public sealed partial class CompanionView : UserControl
 {
     // For normal-sized text.
-    private const double TwoPanesFrom = 700, NarrowestPage = 340, WidestPage = 460, UsualText = 14;
+    private const double TwoPanesFrom = 700, NarrowestPage = 340, WidestPage = 460, DefaultTextSize = 14;
 
     /// <summary>How much of the map the sheet covers when small and when large. It closes when dragged below the minimum.</summary>
-    internal const double SmallSheet = 0.45, LargeSheet = 0.92, LeastSheet = 0.25;
+    internal const double SmallSheet = 0.45, LargeSheet = 0.92, MinSheet = 0.25;
 
     private CompanionViewModel? _model;
     private object? _shown;
@@ -81,7 +81,7 @@ public sealed partial class CompanionView : UserControl
             return;
         }
 
-        double scale = FontSize / UsualText;
+        double scale = FontSize / DefaultTextSize;
         _model!.IsWide = Bounds.Width >= TwoPanesFrom * scale;
         PageFrame.Width = _model.Place == PagePlace.Beside ? Math.Clamp(Bounds.Width * 0.4, NarrowestPage * scale, WidestPage * scale) : double.NaN;
         SizeSheet();
@@ -119,7 +119,7 @@ public sealed partial class CompanionView : UserControl
         Measure();
         if (place == PagePlace.Sheet)
         {
-            Uncover();
+            KeepSelectionVisible();
         }
     }
 
@@ -139,11 +139,11 @@ public sealed partial class CompanionView : UserControl
     }
 
     /// <summary>Keeps the tapped system visible above its own details.</summary>
-    private void Uncover()
+    private void KeepSelectionVisible()
     {
         if (_model?.Map is MapViewModel map && MapHost.FindDescendantOfType<MapControl>() is { } control && control.TranslatePoint(default, Body) is { } corner)
         {
-            map.Navigator.Uncover((float)((Body.Bounds.Height * (1 - _sheet)) - corner.Y));
+            map.Navigator.KeepSelectionVisible((float)((Body.Bounds.Height * (1 - _sheet)) - corner.Y));
         }
     }
 
@@ -194,7 +194,7 @@ public sealed partial class CompanionView : UserControl
         {
             Resize(_sheet < LargeSheet ? LargeSheet : SmallSheet);
         }
-        else if (_sheet < LeastSheet)
+        else if (_sheet < MinSheet)
         {
             _model?.Show(null);
         }

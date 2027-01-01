@@ -146,7 +146,7 @@ public sealed class JumpTests
         Assert.Equal(("HED-GP", "1DQ1-A"), (panel.From.Text, panel.To.Text));
         Assert.False(panel.To.HasMatches);
         Assert.StartsWith($"Jumps: {app.Travel.Jumps.Route.Jumps}, midpoints: {app.Travel.Jumps.Route.Jumps - 1}", panel.Summary, StringComparison.Ordinal);
-        Assert.Equal(("HED-GP → 1DQ1-A", true, null), (panel.WayText, panel.HasWay, panel.Problem));
+        Assert.Equal(("HED-GP → 1DQ1-A", true, null), (panel.StopsText, panel.HasRoute, panel.Problem));
         var route = app.Travel.Jumps.Route;
         Assert.Equal([$"{route.Jumps}", $"{route.Jumps - 1}", TravelText.LightYears(route.LightYears), TravelText.Time(route.Waits), TravelText.Amount(app.Travel.Jumps.Isotopes!.Value)], panel.Metrics.Select(metric => metric.Value));
 
@@ -197,10 +197,10 @@ public sealed class JumpTests
         app.Travel.Jumps.Tired = TimeSpan.FromMinutes(5); // a change elsewhere does not disturb the player
         Assert.Equal("Ama", panel.From.Text);
         panel.From.Text = "no such system";
-        Assert.True(panel.From.FoundNothing);
+        Assert.True(panel.From.HasNoResults);
         panel.From.Take();
         panel.From.Revert();
-        Assert.Equal(("Tama", false, false, Tama), (panel.From.Text, panel.From.FoundNothing, panel.From.HasMatches, app.Travel.Jumps.Start));
+        Assert.Equal(("Tama", false, false, Tama), (panel.From.Text, panel.From.HasNoResults, panel.From.HasMatches, app.Travel.Jumps.Start));
     }
 
     [Fact]
@@ -277,7 +277,7 @@ public sealed class JumpTests
         Type(panel.Next, "amamake"); // adding it twice has no effect
         Assert.Equal([Tama, amamake], jumps.Waypoints);
         Assert.Equal(["Tama", "Amamake"], panel.Waypoints.Select(item => item.Name));
-        Assert.Equal("HED-GP → Tama → Amamake → 1DQ1-A", panel.WayText);
+        Assert.Equal("HED-GP → Tama → Amamake → 1DQ1-A", panel.StopsText);
         Assert.Equal(["Tama", "Amamake"], panel.Steps.Where(step => step.IsWaypoint).Select(step => step.Look.Name));
         Assert.All(panel.Steps.Where(step => step.IsWaypoint), step => Assert.Equal(("WAYPOINT", false, false), (step.Badge, step.HasOthers, step.IsPicked)));
         Assert.False(panel.HasPicks);
@@ -302,7 +302,7 @@ public sealed class JumpTests
         jumps.AddWaypoint(Jita);
         Assert.Equal(Strings.Format(Strings.RouteNoWay, "Jita"), panel.Problem);
         panel.Waypoints[0].Remove.Execute(null);
-        Assert.True(panel.HasWay);
+        Assert.True(panel.HasRoute);
         jumps.AddWaypoint(Tama);
         panel.ClearCommand.Execute(null);
         Assert.Equal((false, 0), (panel.HasEnds, jumps.Waypoints.Length));
@@ -367,7 +367,7 @@ public sealed class JumpTests
         Assert.Contains(Hed, app.Travel.Jumps.Route.Steps.Select(step => step.System));
         app.Travel.Jumps.SetEnd(Jita);
         Assert.Equal((false, false, Strings.Format(Strings.RouteNoWay, "Jita")), (panel.CopyCommand.CanExecute(null), panel.OpenDotlanCommand.CanExecute(null), panel.Problem));
-        Assert.Equal((false, null, 0), (panel.HasWay, panel.Summary, panel.Metrics.Count));
+        Assert.Equal((false, null, 0), (panel.HasRoute, panel.Summary, panel.Metrics.Count));
         Assert.All(panel.Steps, step => Assert.False(step.IsEnd));
 
         // A ship can start in high security, but cannot jump into it.

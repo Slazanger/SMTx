@@ -11,7 +11,7 @@
       <TextBlock Text="{x:Static res:Strings.RuleWhere}" TextWrapping="Wrap" />
       <ComboBox Name="ScopeBox" ItemsSource="{Binding Scopes}" SelectedItem="{Binding Scope}" HorizontalAlignment="Stretch" AutomationProperties.Name="{x:Static res:Strings.RuleWhere}" />
       <TextBlock Text="{x:Static res:Strings.KillMinutes}" TextWrapping="Wrap" />
-      <NumericUpDown Value="{Binding Minutes}" Minimum="{x:Static local:KillOptionsViewModel.FewestMinutes}" Maximum="{x:Static local:KillOptionsViewModel.MostMinutes}" Increment="5" FormatString="0"
+      <NumericUpDown Value="{Binding Minutes}" Minimum="{x:Static local:KillOptionsViewModel.MinMinutes}" Maximum="{x:Static local:KillOptionsViewModel.MaxMinutes}" Increment="5" FormatString="0"
                      HorizontalAlignment="Left" MinWidth="140" AutomationProperties.Name="{x:Static res:Strings.KillMinutes}" />
     </StackPanel>
   </ScrollViewer>

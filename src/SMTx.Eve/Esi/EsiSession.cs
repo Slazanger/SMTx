@@ -73,7 +73,7 @@ public sealed class EsiSession(SsoClient sso, TimeProvider time, string clientId
     }
 
     /// <summary>ESI rejected the token, so the next request gets a new one.</summary>
-    internal void Distrust() => _tokens = null;
+    internal void DiscardTokens() => _tokens = null;
 
     /// <summary>Signs out: EVE revokes this app's access to the character.</summary>
     public Task RevokeAsync(CancellationToken cancel) => sso.RevokeAsync(clientId, _refreshToken, cancel);

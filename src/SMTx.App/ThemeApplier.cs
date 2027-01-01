@@ -13,7 +13,7 @@ namespace SMTx.App;
 /// Applies the theme, sizes and density to the app. The brushes in Theme/Tokens.axaml stay the same objects and only change colour, so everything drawn with them
 /// updates at once and no view, panel or window has to be recreated.
 /// </summary>
-internal sealed class LookOfApp(Application app)
+internal sealed class ThemeApplier(Application app)
 {
     // The colours from Tokens.axaml, which each theme starts from.
     private readonly Dictionary<SolidColorBrush, Color> _original = [];

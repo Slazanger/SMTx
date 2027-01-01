@@ -30,12 +30,12 @@ public enum KillScope
 public abstract partial class KillPanelViewModel : PanelViewModel
 {
     private readonly LiveData _live;
-    private readonly Situation _situation;
+    private readonly LiveSituation _situation;
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
     private RegionId? _region;
 
-    protected KillPanelViewModel(string id, LiveData live, WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings)
+    protected KillPanelViewModel(string id, LiveData live, WorldData world, LiveSituation situation, MapWorkspace maps, Navigation navigation, SettingsService settings)
         : base(id)
     {
         (_live, World, _situation, Maps, _navigation, _settings) = (live, world, situation, maps, navigation, settings);

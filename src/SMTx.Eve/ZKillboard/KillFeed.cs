@@ -21,7 +21,7 @@ public sealed record FeedPosition(long Sequence, DateTimeOffset Time);
 public sealed class KillFeed : IDisposable
 {
     private const string Address = "https://r2z2.zkillboard.com/ephemeral/";
-    private const int MostBack = 800;
+    private const int MaxBacklog = 800;
 
     /// <summary>zKillboard allows 15 requests a second.</summary>
     private static readonly TimeSpan Between = TimeSpan.FromMilliseconds(200);
@@ -182,7 +182,7 @@ public sealed class KillFeed : IDisposable
 
             if (!cancel.IsCancellationRequested)
             {
-                Judge(problem);
+                UpdateStatus(problem);
             }
 
             Schedule();
@@ -239,7 +239,7 @@ public sealed class KillFeed : IDisposable
         {
             var answer = await AskAsync(back.ToString(CultureInfo.InvariantCulture), cancel).ConfigureAwait(false);
             var read = answer is null ? null : ReadKill(answer);
-            _back = answer is null || back <= _floor || ++_backRead >= MostBack || read?.Uploaded < _started - Before ? null : back - 1;
+            _back = answer is null || back <= _floor || ++_backRead >= MaxBacklog || read?.Uploaded < _started - Before ? null : back - 1;
             return read?.Kill;
         }
 
@@ -287,7 +287,7 @@ public sealed class KillFeed : IDisposable
         };
     }
 
-    private void Judge(Exception? problem)
+    private void UpdateStatus(Exception? problem)
     {
         var now = _time.GetUtcNow();
         _allAt = now + Between;

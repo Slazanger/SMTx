@@ -14,9 +14,9 @@ public sealed partial class CampsViewModel : KillPanelViewModel
 {
     public const string PanelId = "camps";
 
-    private readonly Situation _situation;
+    private readonly LiveSituation _situation;
 
-    public CampsViewModel(string id, LiveData live, WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions)
+    public CampsViewModel(string id, LiveData live, WorldData world, LiveSituation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions)
         : base(id, live, world, situation, maps, navigation, settings)
     {
         _situation = situation;

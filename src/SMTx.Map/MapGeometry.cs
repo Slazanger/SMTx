@@ -30,7 +30,7 @@ public readonly record struct RegionExit(int From, int To, int Direction, string
 public sealed class MapGeometry
 {
     public const float DotRadius = 4;
-    public const int MostIcons = 3;
+    public const int MaxIcons = 3;
 
     /// <summary>The space for the arrow at the start of an exit label. The arrow is drawn as a shape, because not every system font has arrows.</summary>
     public const float ExitArrow = 12;
@@ -152,7 +152,7 @@ public sealed class MapGeometry
         }
 
         Borders = ConstellationBorders.Find(Areas, ConstellationOf);
-        int[] own = [.. Enumerable.Range(0, count).Where(i => !scene.IsBeyond(i))];
+        int[] own = [.. Enumerable.Range(0, count).Where(i => !scene.IsOutside(i))];
         if (!scene.Part.IsWhole)
         {
             // Only some systems of the neighbouring constellations are on the map, so their borders and names would be misleading.
@@ -360,7 +360,7 @@ public sealed class MapGeometry
         var icons = SKRect.Empty;
         if (Icons[system].Length > 0 && body.Box.Width > DotRadius * 2)
         {
-            int shown = Math.Min(Icons[system].Length, MostIcons);
+            int shown = Math.Min(Icons[system].Length, MaxIcons);
             icons = SKRect.Union(IconBox(body.Box, 0, shown), IconBox(body.Box, shown - 1, shown));
         }
 
@@ -592,7 +592,7 @@ public sealed class MapGeometry
     private SKRect[] NamePlaces(int system, SKRect body)
     {
         var size = Text.Measure(Scene.Systems[system].Name.In(Text.Language), TextStyle.SystemName);
-        if (Scene.IsBeyond(system))
+        if (Scene.IsOutside(system))
         {
             var region = Text.Measure(RegionOf(system), TextStyle.CardDetail);
             size = new SKSize(Math.Max(size.Width, region.Width), size.Height + region.Height);

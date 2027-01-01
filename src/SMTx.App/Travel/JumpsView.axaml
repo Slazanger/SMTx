@@ -86,7 +86,7 @@
               <PathIcon Data="{Binding Source={x:Static panels:Icons.Collapse}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding ShowsSetup}" />
               <PathIcon Data="{Binding Source={x:Static panels:Icons.Expand}, Converter={x:Static app:Converters.Icon}}" IsVisible="{Binding !ShowsSetup}" />
             </Panel>
-            <TextBlock Name="WayText" Text="{Binding WayText}" TextWrapping="Wrap" />
+            <TextBlock Name="WayText" Text="{Binding StopsText}" TextWrapping="Wrap" />
           </DockPanel>
         </ToggleButton>
       </DockPanel>
@@ -129,7 +129,7 @@
     <!-- Stays in view while the timeline scrolls. -->
     <Border DockPanel.Dock="Top" Padding="12,6" BorderBrush="{DynamicResource DefaultBorder}" BorderThickness="0,1" IsVisible="{Binding HasPlan}">
       <Panel>
-        <Panel IsVisible="{Binding HasWay}">
+        <Panel IsVisible="{Binding HasRoute}">
           <details:MetricTiles Name="Tiles" Classes="roomy" Items="{Binding Metrics}" />
           <TextBlock Name="SummaryText" Classes="only-narrow" Text="{Binding Summary}" TextWrapping="Wrap" />
         </Panel>
@@ -213,7 +213,7 @@
                         <Style Selector="ListBoxItem"><Setter Property="Padding" Value="0" /><Setter Property="Focusable" Value="False" /></Style>
                       </ListBox.Styles>
                       <ListBox.ItemTemplate>
-                        <DataTemplate x:DataType="travel:OtherMid">
+                        <DataTemplate x:DataType="travel:AlternativeMidpoint">
                           <Button Classes="row" Command="{Binding Use}" AutomationProperties.Name="{Binding}">
                             <WrapPanel ItemSpacing="6" LineSpacing="2" Margin="8,6">
                               <TextBlock Text="{Binding Look.Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
@@ -254,7 +254,7 @@
           <Button Name="ReleaseAllButton" Classes="action" Margin="0,4,0,0" Command="{Binding ReleaseAllCommand}" IsVisible="{Binding HasPicks}"><TextBlock Text="{x:Static res:Strings.JumpReleaseAll}" TextWrapping="Wrap" /></Button>
           <WrapPanel ItemSpacing="8" LineSpacing="4" Margin="0,4,0,0">
             <TextBlock Text="{x:Static res:Strings.JumpTiredNow}" TextWrapping="Wrap" VerticalAlignment="Center" />
-            <NumericUpDown Name="TiredBox" Value="{Binding Tired}" Minimum="0" Maximum="{x:Static travel:JumpsViewModel.MostTired}" Increment="10" FormatString="0" MinWidth="110" AutomationProperties.Name="{x:Static res:Strings.JumpTiredNow}" />
+            <NumericUpDown Name="TiredBox" Value="{Binding Tired}" Minimum="0" Maximum="{x:Static travel:JumpsViewModel.MaxFatigue}" Increment="10" FormatString="0" MinWidth="110" AutomationProperties.Name="{x:Static res:Strings.JumpTiredNow}" />
           </WrapPanel>
           <TextBlock Classes="secondary small" FontWeight="SemiBold" Text="{x:Static res:Strings.RouteAvoided}" TextWrapping="Wrap" Margin="0,8,0,0" />
           <travel:StopList Name="AvoidedList" Items="{Binding Avoided}" />

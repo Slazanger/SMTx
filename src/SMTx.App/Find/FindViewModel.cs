@@ -16,23 +16,23 @@ public sealed record FindResult(string Name, string Detail, string Icon, Action 
 /// <param name="commands">The commands currently available. They change with the selected system and the player's own lenses.</param>
 public sealed partial class FindViewModel(MapWorkspace maps, Navigation navigation, Func<IEnumerable<AppCommand>> commands) : ObservableObject
 {
-    private const int Most = 30;
+    private const int MaxResults = 30;
 
     [ObservableProperty]
     public partial bool IsOpen { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(FoundNothing))]
+    [NotifyPropertyChangedFor(nameof(HasNoResults))]
     public partial string Text { get; set; } = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(FoundNothing))]
+    [NotifyPropertyChangedFor(nameof(HasNoResults))]
     public partial IReadOnlyList<FindResult> Results { get; private set; } = [];
 
     [ObservableProperty]
     public partial FindResult? Chosen { get; set; }
 
-    public bool FoundNothing => Results.Count == 0 && Text.Trim().Length > 0;
+    public bool HasNoResults => Results.Count == 0 && Text.Trim().Length > 0;
 
     [RelayCommand]
     public void Open()
@@ -75,7 +75,7 @@ public sealed partial class FindViewModel(MapWorkspace maps, Navigation navigati
 
         // A command typed in full is what the player means, even if places match as well.
         var exact = matching.ToLookup(command => string.Equals(command.Name, text, StringComparison.CurrentCultureIgnoreCase));
-        Results = [.. exact[true], .. maps.Search.Find(text, Most).Select(Result), .. exact[false]];
+        Results = [.. exact[true], .. maps.Search.Find(text, MaxResults).Select(Result), .. exact[false]];
         Chosen = Results.Count > 0 ? Results[0] : null;
     }
 

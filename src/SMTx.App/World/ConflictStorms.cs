@@ -75,7 +75,7 @@ public sealed partial class ConflictStorms : ConflictPart
             if (value is not null && value.Value != _onlyRegion)
             {
                 _onlyRegion = value.Value;
-                TellFilters();
+                OnFiltersChanged();
             }
         }
     }
@@ -90,7 +90,7 @@ public sealed partial class ConflictStorms : ConflictPart
             if (value is not null && value.Value != _onlyKind)
             {
                 _onlyKind = value.Value;
-                TellFilters();
+                OnFiltersChanged();
             }
         }
     }
@@ -106,12 +106,12 @@ public sealed partial class ConflictStorms : ConflictPart
     public override void Refresh()
     {
         _all = KeepItems(_all, (World.Storms?.Storms ?? []).Select(Make));
-        TellTime();
+        UpdateTime();
         MakeChoices();
         Filter();
     }
 
-    public override void TellTime()
+    public override void UpdateTime()
     {
         var now = World.Now;
         foreach (var storm in _all)
@@ -121,7 +121,7 @@ public sealed partial class ConflictStorms : ConflictPart
     }
 
     /// <summary>Called when another system is selected.</summary>
-    public void TellSelected() => OnPropertyChanged(nameof(Selected));
+    public void NotifySelectedChanged() => OnPropertyChanged(nameof(Selected));
 
     public override ConflictSummary Summarise() => Summarise(Strings.Storms, Icons.Storm, "conflict-storm", _all.Count, _all.Count > 0 ? null : Missing,
         Counts(_all.CountBy(storm => storm.Storm.Kind).OrderBy(kind => kind.Key).Select(kind => (WorldText.NameOf(kind.Key), kind.Value))));
@@ -134,10 +134,10 @@ public sealed partial class ConflictStorms : ConflictPart
     private void ClearFilters()
     {
         (_onlyRegion, _onlyKind) = (null, null);
-        TellFilters();
+        OnFiltersChanged();
     }
 
-    private void TellFilters()
+    private void OnFiltersChanged()
     {
         OnPropertyChanged(nameof(Region));
         OnPropertyChanged(nameof(Kind));

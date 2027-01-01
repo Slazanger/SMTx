@@ -12,7 +12,7 @@ public sealed class RouteTextTests
     private static readonly SystemId Jita = Id("Jita"), Tama = Id("Tama"), Delve = Id("1DQ1-A"), Next = Id("HED-GP");
 
     /// <summary>By gate to Tama, through Thera to 1DQ1-A, then over a bridge to HED-GP. 1DQ1-A is a waypoint with a bridge, and SMT leaves out its line.</summary>
-    private static readonly Route Way = new RouteFinder(Map).Plan(Jita, [Tama, Delve, Next], RouteRules.Usual with
+    private static readonly Route Way = new RouteFinder(Map).Plan(Jita, [Tama, Delve, Next], RouteRules.Default with
     {
         Links =
         [

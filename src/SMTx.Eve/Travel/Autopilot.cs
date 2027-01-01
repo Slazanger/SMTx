@@ -12,7 +12,7 @@ public sealed class Autopilot(EsiClient esi, TimeProvider time)
     private static readonly TimeSpan Between = TimeSpan.FromMilliseconds(200);
 
     // ESI blocks clients that cause many errors.
-    private const int MostErrors = 3;
+    private const int MaxErrors = 3;
 
     /// <summary>Replaces the route in the game, or adds to its end. The IDs are those of systems, stations or structures, in order.</summary>
     /// <param name="clear">The first waypoint replaces the whole existing route.</param>
@@ -37,7 +37,7 @@ public sealed class Autopilot(EsiClient esi, TimeProvider time)
             catch (SourceException error)
             {
                 problem ??= error;
-                if (!error.IsRefusal || ++errors == MostErrors)
+                if (!error.IsRefusal || ++errors == MaxErrors)
                 {
                     break;
                 }

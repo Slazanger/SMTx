@@ -14,7 +14,7 @@ namespace SMTx.App.Travel;
 /// <summary>A step on the jump route: the start, a system in between, or the destination.</summary>
 /// <param name="end">Whether the route ends there. The last step of an incomplete route is not its end.</param>
 /// <param name="others">Alternative systems for this step.</param>
-public sealed class JumpItem(JumpService jumps, Navigation navigation, int number, bool end, JumpStep step, SystemLook look, IRelayCommand show, IRelayCommand copy, IReadOnlyList<SystemId> others, Func<SystemId, OtherMid> make)
+public sealed class JumpItem(JumpService jumps, Navigation navigation, int number, bool end, JumpStep step, SystemLook look, IRelayCommand show, IRelayCommand copy, IReadOnlyList<SystemId> others, Func<SystemId, AlternativeMidpoint> make)
     : ObservableObject
 {
     public SystemLook Look => look;
@@ -94,17 +94,17 @@ public sealed class JumpItem(JumpService jumps, Navigation navigation, int numbe
     }
 
     /// <summary>Only created when the player looks at them: there can be hundreds for every step.</summary>
-    public IReadOnlyList<OtherMid> Others => IsOpen ? field ??= [.. others.Select(make)] : [];
+    public IReadOnlyList<AlternativeMidpoint> Others => IsOpen ? field ??= [.. others.Select(make)] : [];
 
     private string? Kind => IsStart ? Strings.JumpStart : end ? Strings.JumpDestination : IsWaypoint ? Strings.Waypoint : IsPicked ? Strings.JumpManual : null;
 
-    internal void Tell() => OnPropertyChanged(string.Empty);
+    internal void NotifyAllChanged() => OnPropertyChanged(string.Empty);
 
-    internal void TellSelected() => OnPropertyChanged(nameof(IsSelected));
+    internal void NotifySelectedChanged() => OnPropertyChanged(nameof(IsSelected));
 }
 
 /// <param name="Distance">The distance of the jump to it and the next one.</param>
-public sealed record OtherMid(SystemLook Look, string Distance, IRelayCommand Use)
+public sealed record AlternativeMidpoint(SystemLook Look, string Distance, IRelayCommand Use)
 {
     /// <summary>The text for screen readers.</summary>
     public override string ToString() => $"{Look}, {Distance}";
@@ -246,7 +246,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
         }
     }
 
-    public static decimal MostTired => 300;
+    public static decimal MaxFatigue => 300;
 
     /// <summary>The pilot's fatigue before the first jump, in minutes. A number box gives null while it is empty.</summary>
     public decimal? Tired
@@ -256,7 +256,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
         {
             if (value is { } minutes)
             {
-                _jumps.Tired = TimeSpan.FromMinutes((double)Math.Clamp(minutes, 0, MostTired));
+                _jumps.Tired = TimeSpan.FromMinutes((double)Math.Clamp(minutes, 0, MaxFatigue));
             }
         }
     }
@@ -332,7 +332,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
     public partial bool ShowsOptions { get; set; }
 
     /// <summary>The start, waypoints and destination in one line, or what the panel is for.</summary>
-    public string WayText => _jumps is { Start: { } start, End: { } end } ? string.Join(" → ", _jumps.Waypoints.Prepend(start).Append(end).Select(system => _maps.Name(system))) : Strings.JumpPlanTitle;
+    public string StopsText => _jumps is { Start: { } start, End: { } end } ? string.Join(" → ", _jumps.Waypoints.Prepend(start).Append(end).Select(system => _maps.Name(system))) : Strings.JumpPlanTitle;
 
     /// <summary>This route has been copied. Reset when the route changes.</summary>
     [ObservableProperty]
@@ -342,7 +342,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
     public string CopyText => IsCopied ? Strings.Copied : Strings.RouteCopy;
 
     /// <summary>There is a route, and it reaches the destination.</summary>
-    public bool HasWay => _jumps.Route is { Unreachable: null, Jumps: > 0 };
+    public bool HasRoute => _jumps.Route is { Unreachable: null, Jumps: > 0 };
 
     /// <summary>The key figures of the route.</summary>
     public IReadOnlyList<Metric> Metrics { get; private set; } = [];
@@ -355,7 +355,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
     public bool HasAvoided => Avoided.Count > 0;
 
     /// <summary>The same in one sentence, for places with less room. Null without a route.</summary>
-    public string? Summary => !HasWay ? null
+    public string? Summary => !HasRoute ? null
         : _jumps.Isotopes is { } isotopes ? Strings.Format(Strings.JumpSummaryFuel, _jumps.Route.Jumps, _jumps.Route.Jumps - 1, TravelText.LightYears(_jumps.Route.LightYears), TravelText.Time(_jumps.Route.Waits), TravelText.Amount(isotopes))
         : Strings.Format(Strings.JumpSummary, _jumps.Route.Jumps, _jumps.Route.Jumps - 1, TravelText.LightYears(_jumps.Route.LightYears), TravelText.Time(_jumps.Route.Waits));
 
@@ -373,7 +373,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
     private SolarSystem? Selected => _navigation.Selected is { } id ? _maps.Data.Find(id) : null;
 
     // An incomplete route is no use to anybody who does not know that it is incomplete.
-    private bool CanShare => HasWay;
+    private bool CanShare => HasRoute;
 
     private bool HasSelected => Selected is not null;
 
@@ -437,13 +437,13 @@ public sealed partial class JumpsViewModel : PanelViewModel
     private void OnSelectionChanged()
     {
         OnPropertyChanged(nameof(ShowFromText));
-        From.TellSelected();
-        To.TellSelected();
-        Next.TellSelected();
+        From.NotifySelectedChanged();
+        To.NotifySelectedChanged();
+        Next.NotifySelectedChanged();
         ShowFromCommand.NotifyCanExecuteChanged();
         foreach (var step in Steps)
         {
-            step.TellSelected();
+            step.NotifySelectedChanged();
         }
     }
 
@@ -466,7 +466,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
             _shown = (_jumps.Route, Fuel);
             IsCopied = false;
             Steps = [.. _jumps.Route.Steps.Select(Make)];
-            Metrics = !HasWay ? [] :
+            Metrics = !HasRoute ? [] :
             [
                 new(Strings.JumpTileJumps, _jumps.Route.Jumps.ToString(Strings.Culture)),
                 new(Strings.JumpTileStops, (_jumps.Route.Jumps - 1).ToString(Strings.Culture)),
@@ -480,7 +480,7 @@ public sealed partial class JumpsViewModel : PanelViewModel
             // The list is kept while the player only opens part of it, so that it does not lose its place.
             foreach (var step in Steps)
             {
-                step.Tell();
+                step.NotifyAllChanged();
             }
         }
 
@@ -506,11 +506,11 @@ public sealed partial class JumpsViewModel : PanelViewModel
             }
         }
 
-        OtherMid MakeOther(SystemId system)
+        AlternativeMidpoint MakeOther(SystemId system)
         {
             var steps = _jumps.Route.Steps;
             string distance = $"{TravelText.LightYears(_jumps.Distance(steps[number - 1].System, system))} + {TravelText.LightYears(_jumps.Distance(system, steps[number + 1].System))}";
-            return new OtherMid(_maps.LookOf(system), distance, new RelayCommand(() => _jumps.Use(system, number)));
+            return new AlternativeMidpoint(_maps.LookOf(system), distance, new RelayCommand(() => _jumps.Use(system, number)));
         }
     }
 }

@@ -72,7 +72,7 @@
   <Application.Styles>
     <FluentTheme>
       <FluentTheme.Palettes>
-        <!-- For controls that do not have one of our classes. LookOfApp gives them the theme's colours. -->
+        <!-- For controls that do not have one of our classes. ThemeApplier gives them the theme's colours. -->
         <ColorPaletteResources x:Key="Dark" Accent="#7D9DB5" RegionColor="#17191C" AltHigh="#17191C" AltMediumHigh="#1E2125" AltMedium="#1E2125" AltMediumLow="#1E2125" AltLow="#1E2125" BaseHigh="#E6E8EB"
                                BaseMediumLow="#5B636B" ChromeMedium="#25292E" ChromeMediumLow="#25292E" ChromeLow="#25292E" />
         <ColorPaletteResources x:Key="Light" Accent="#3F6685" RegionColor="#F7F8F9" BaseHigh="#1E2226" ChromeMediumLow="#ECEEF1" />

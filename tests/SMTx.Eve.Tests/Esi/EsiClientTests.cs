@@ -180,7 +180,7 @@ public sealed class PollTests
         _time.Advance(3600);
         Assert.Equal(6, _asked - slow); // every ten minutes
 
-        _poll.Hurry();
+        _poll.RetryNow();
         _time.Advance(0);
         Assert.Equal(slow + 7, _asked);
     }

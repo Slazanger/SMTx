@@ -9,11 +9,11 @@ namespace SMTx.App.GameLog;
 /// <param name="EveTime">Shows times in EVE time instead of the player's local time.</param>
 /// <param name="Follow">Stays at the newest event, unless the player is reading further down.</param>
 public sealed record GameLogSettings(
-    bool Detailed = false, bool Group = true, bool GroupAll = false, int GroupSeconds = GameLogSettings.UsualSeconds, bool HideRoutine = false, bool EveTime = false, bool Follow = true)
+    bool Detailed = false, bool Group = true, bool GroupAll = false, int GroupSeconds = GameLogSettings.DefaultSeconds, bool HideRoutine = false, bool EveTime = false, bool Follow = true)
 {
-    public const int UsualSeconds = 10, FewestSeconds = 1, MostSeconds = 600;
+    public const int DefaultSeconds = 10, MinSeconds = 1, MaxSeconds = 600;
 
     /// <summary>How long after the last message another one still belongs to the group. Null for a category that is never grouped.</summary>
     public TimeSpan? WindowOf(GameLogCategory category) =>
-        Group && (GroupAll || category == GameLogCategory.System) ? TimeSpan.FromSeconds(Math.Clamp(GroupSeconds, FewestSeconds, MostSeconds)) : null;
+        Group && (GroupAll || category == GameLogCategory.System) ? TimeSpan.FromSeconds(Math.Clamp(GroupSeconds, MinSeconds, MaxSeconds)) : null;
 }

@@ -330,7 +330,7 @@ public sealed class RegionsTests
         panel.Selected = Item(panel, "Delve");
         panel.ShowInspectorCommand.Execute(null);
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal((RegionsSettings.UsualWidth, false), (side.Bounds.Width, view.FindControl<Border>("SelectedCard")!.IsVisible));
+        Assert.Equal((RegionsSettings.DefaultWidth, false), (side.Bounds.Width, view.FindControl<Border>("SelectedCard")!.IsVisible));
         Assert.True(side.Bounds.X > 700);
         window.Width = 380;
         Dispatcher.UIThread.RunJobs();
@@ -376,7 +376,7 @@ public sealed class RegionsTests
         var area = view.FindControl<Panel>("Area")!;
         Assert.True(new Rect(area.Bounds.Size).Contains(BoxOf(view, panel.Selected!).TranslatePoint(new Point(80, 20), area)!.Value));
         panel.SearchText = "nowhere at all";
-        Assert.True(panel.FoundNothing);
+        Assert.True(panel.HasNoResults);
         window.Close();
     }
 

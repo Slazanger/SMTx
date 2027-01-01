@@ -11,7 +11,7 @@ the systems beyond its gates placed next to it, so that intel and characters jus
 ## Decision
 
 - Each map panel can show the whole map, as before and by default, or one region. The panel remembers which.
-- The region's systems stay where CCP put them. Every system one gate away, and the far end of every jump bridge out of the region, gets a free spot next to the system it is reached from. `RegionCut` works these positions
+- The region's systems stay where CCP put them. Every system one gate away, and the far end of every jump bridge out of the region, gets a free spot next to the system it is reached from. `RegionMapBuilder` works these positions
   out when the region is opened, and always arrives at the same ones.
 - It is always schematic, so there is no choice of layout while a region is shown. The whole map keeps the layout the player chose for it. Real positions are not changed, and distances are only calculated from those.
 - It is drawn by the same renderer from a smaller scene. Systems outside the region have the colour of region exits, with their region below the name.

@@ -22,7 +22,7 @@ namespace SMTx.App;
 /// <param name="Http">Internet access. Null for none.</param>
 /// <param name="OverlayHost">Creates the windows above the game. Null where they are not supported.</param>
 /// <param name="SignInPort">The port the browser returns to. Only tests use a different one.</param>
-public sealed record AppSurroundings(
+public sealed record AppEnvironment(
     string Version,
     SettingsService Settings,
     ISystemServices System,
@@ -33,7 +33,7 @@ public sealed record AppSurroundings(
     Func<nint>? Window = null,
     HttpMessageInvoker? Http = null,
     IOverlayHost? OverlayHost = null,
-    int SignInPort = SsoClient.UsualPort);
+    int SignInPort = SsoClient.DefaultPort);
 
 /// <summary>
 /// Creates, connects and disposes of every service that outlives the shell. This is the only place that does so, for both the app and its tests. It is only
@@ -45,14 +45,14 @@ public sealed class AppServices : IDisposable
     private readonly CloneService _clones;
     private readonly SourceLog _sourceLog;
 
-    public AppServices(AppSurroundings around, Navigation navigation, MapGeometrySet geometries, ShipData ships, ImplantData implants)
+    public AppServices(AppEnvironment around, Navigation navigation, MapGeometrySet geometries, ShipData ships, ImplantData implants)
     {
         var (settings, platform, time, onUiThread) = (around.Settings, around.Platform, around.Time, around.OnUiThread);
         (Settings, System, Platform, Navigation) = (settings, around.System, platform, navigation);
         Maps = new MapWorkspace(geometries, settings, navigation);
         World = new WorldData(Maps.Data, ships, implants, settings, time, onUiThread, around.Http, around.Version, settings.Folder, platform.IsWebPage);
         Live = new LiveData(Maps.Data, ships, settings, platform, time, onUiThread);
-        Situation = new Situation(Live, World, settings);
+        Situation = new LiveSituation(Live, World, settings);
         Situation.MarksChanged += () => Maps.Show(Situation.Marks);
         Maps.Show(Situation.Marks); // show the bookmarks immediately
         Live.CharactersChanged += () => Maps.Follow(Live.ActiveCharacter?.System);
@@ -82,7 +82,7 @@ public sealed class AppServices : IDisposable
 
     public LiveData Live { get; }
 
-    public Situation Situation { get; }
+    public LiveSituation Situation { get; }
 
     public AlertService Alerts { get; }
 

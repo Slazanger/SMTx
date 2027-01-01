@@ -16,11 +16,11 @@ public sealed class SystemNames
             .ToArray();
         _byName = names.GroupBy(pair => pair.Name).ToFrozenDictionary(group => group.Key, group => group.Select(pair => pair.Id).ToImmutableArray());
         _sorted = [.. names.OrderBy(pair => pair.Name, StringComparer.Ordinal)];
-        MostWords = _byName.Keys.Max(name => name.Count(c => c == ' ') + 1);
+        MaxWords = _byName.Keys.Max(name => name.Count(c => c == ' ') + 1);
     }
 
     /// <summary>The number of words in the longest name.</summary>
-    public int MostWords { get; }
+    public int MaxWords { get; }
 
     /// <summary>The systems with exactly this name. A few names refer to two systems, in different languages.</summary>
     public ImmutableArray<SystemId> Named(string name) => _byName.GetValueOrDefault(Key(name), []);

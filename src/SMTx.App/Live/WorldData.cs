@@ -81,7 +81,7 @@ public enum WorldSource
 /// </summary>
 public sealed class WorldData : IDisposable
 {
-    private static readonly TimeSpan BetweenSaves = TimeSpan.FromMinutes(5), BetweenLooks = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan BetweenSaves = TimeSpan.FromMinutes(5), CheckInterval = TimeSpan.FromSeconds(10);
 
     private readonly SettingsService _settings;
     private readonly TimeProvider _time;
@@ -118,7 +118,7 @@ public sealed class WorldData : IDisposable
         Implants = implants;
         Hubs = new HubBook(folder);
         _colours = new OwnerColours(LogoOf, LogoOf, time);
-        Hubs.Changed += () => Tell(WorldParts.Hubs);
+        Hubs.Changed += () => RaiseChanged(WorldParts.Hubs);
         if (http is not null)
         {
             Web = new WebSender(http, version, time);
@@ -149,12 +149,12 @@ public sealed class WorldData : IDisposable
             _asked.Add(new(WorldParts.Kills, WorldSource.Kills, () => _feed.Status, wanted => _feed.Want(wanted && Settings.Kills), () => { }, () => true));
             _feed.StatusChanged += () => _onUiThread(() => StatusChanged?.Invoke());
             _feed.Arrived += kills => _onUiThread(() => Take(kills));
-            _names.Changed += () => Tell(WorldParts.Names);
-            _pictures.Changed += () => Tell(WorldParts.Names);
+            _names.Changed += () => RaiseChanged(WorldParts.Names);
+            _pictures.Changed += () => RaiseChanged(WorldParts.Names);
         }
 
         settings.Changed += OnSettingsChanged;
-        _timer = time.CreateTimer(_ => _onUiThread(Tick), null, BetweenLooks, BetweenLooks);
+        _timer = time.CreateTimer(_ => _onUiThread(Tick), null, CheckInterval, CheckInterval);
     }
 
     /// <summary>Raised when one or more parts have new data. Also raised when a part becomes unavailable.</summary>
@@ -270,9 +270,9 @@ public sealed class WorldData : IDisposable
     }
 
     /// <summary>Retries failed requests now.</summary>
-    public void Hurry()
+    public void RetryNow()
     {
-        _asked.ForEach(asked => asked.Hurry());
+        _asked.ForEach(asked => asked.RetryNow());
     }
 
     public void Dispose()
@@ -344,11 +344,11 @@ public sealed class WorldData : IDisposable
     {
         _asked.Add(poll is null
             ? new(part, source, () => new(SourceState.Off), _ => { }, () => { }, () => false)
-            : new(part, source, () => poll.Status, want ?? poll.Want, poll.Hurry, () => poll.HasValue));
-        poll?.Changed += () => Tell(part);
+            : new(part, source, () => poll.Status, want ?? poll.Want, poll.RetryNow, () => poll.HasValue));
+        poll?.Changed += () => RaiseChanged(part);
     }
 
-    private void Tell(WorldParts part) => _onUiThread(() =>
+    private void RaiseChanged(WorldParts part) => _onUiThread(() =>
     {
         if (_disposed)
         {
@@ -441,7 +441,7 @@ public sealed class WorldData : IDisposable
         _feed!.Safe, _kills.All, _colours.Known);
 
     /// <summary>One part that is requested from the internet.</summary>
-    private sealed record Asked(WorldParts Part, WorldSource Source, Func<SourceStatus> Status, Action<bool> Want, Action Hurry, Func<bool> HasValue);
+    private sealed record Asked(WorldParts Part, WorldSource Source, Func<SourceStatus> Status, Action<bool> Want, Action RetryNow, Func<bool> HasValue);
 
     private sealed class Usage(Action release) : IDisposable
     {

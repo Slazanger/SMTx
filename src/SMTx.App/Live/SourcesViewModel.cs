@@ -17,7 +17,7 @@ namespace SMTx.App.Live;
 public record SourceItem(string Text, string Label, string Hint, string Icon, StatusTone Tone, IRelayCommand Open)
 {
     /// <summary>Whether the player should be told, because something is out of date or missing.</summary>
-    public bool IsTrouble => Tone is StatusTone.Attention or StatusTone.Error;
+    public bool NeedsAttention => Tone is StatusTone.Attention or StatusTone.Error;
 }
 
 /// <summary>The state of ESI's data about the signed-in characters, with the characters it no longer reports on.</summary>
@@ -58,11 +58,11 @@ public sealed class SourcesViewModel : ObservableObject, IDisposable
 
     public ImmutableArray<SourceItem> Items { get; private set; } = [];
 
-    private int Troubles => Items.Count(item => item.IsTrouble);
+    private int ProblemCount => Items.Count(item => item.NeedsAttention);
 
     /// <summary>The state of all sources in a few words, for places without room to name each one.</summary>
-    public Status Summary => Items.FirstOrDefault(item => item.Tone == StatusTone.Error) is { } error ? new(Strings.Format(Strings.SourcesTrouble, Troubles), error.Icon, error.Tone)
-        : Items.FirstOrDefault(item => item.IsTrouble) is { } stale ? new(Strings.Format(Strings.SourcesTrouble, Troubles), stale.Icon, stale.Tone)
+    public Status Summary => Items.FirstOrDefault(item => item.Tone == StatusTone.Error) is { } error ? new(Strings.Format(Strings.SourcesTrouble, ProblemCount), error.Icon, error.Tone)
+        : Items.FirstOrDefault(item => item.NeedsAttention) is { } stale ? new(Strings.Format(Strings.SourcesTrouble, ProblemCount), stale.Icon, stale.Tone)
         : Items.Any(item => item.Tone == StatusTone.Good) ? new(Strings.SourcesFine, Icons.SourceLive, StatusTone.Good)
         : new(Strings.SourcesTitle, Icons.SourceOff, StatusTone.Idle);
 

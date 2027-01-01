@@ -30,7 +30,7 @@ public sealed class RouteStrip : Control
 
     public static readonly StyledProperty<double> FontSizeProperty = TextBlock.FontSizeProperty.AddOwner<RouteStrip>();
 
-    private const double Tall = 20, Widest = 18, Closest = 8, Danger = 5.5, Usual = 3;
+    private const double Tall = 20, Widest = 18, Closest = 8, Danger = 5.5, DefaultRadius = 3;
 
     static RouteStrip() => AffectsRender<RouteStrip>(DotsProperty, MapThemeProperty, FontSizeProperty);
 
@@ -88,10 +88,10 @@ public sealed class RouteStrip : Control
                     context.DrawGeometry(high, null, Diamond(place));
                     break;
                 case DangerLevel.Some:
-                    context.DrawEllipse(Brush(MapTheme.Background), new ImmutablePen(some.ToImmutable(), 2), place, Usual + 0.5, Usual + 0.5);
+                    context.DrawEllipse(Brush(MapTheme.Background), new ImmutablePen(some.ToImmutable(), 2), place, DefaultRadius + 0.5, DefaultRadius + 0.5);
                     break;
                 default:
-                    context.DrawEllipse(usual, null, place, Usual, Usual);
+                    context.DrawEllipse(usual, null, place, DefaultRadius, DefaultRadius);
                     break;
             }
 

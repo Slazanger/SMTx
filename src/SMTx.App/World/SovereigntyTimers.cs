@@ -21,10 +21,10 @@ public readonly record struct TimerRegion(bool IsOnMap, RegionId? Id);
 public sealed partial class SovereigntyTimers : ObservableObject
 {
     /// <summary>The number of timers in the overview: the least and the most, whatever the room, and the default until the view has measured it.</summary>
-    private const int FewestNext = 3, MostNext = 12, UsualNext = 5;
+    private const int MinNext = 3, MaxNext = 12, DefaultNext = 5;
 
     private readonly WorldData _world;
-    private readonly Situation _situation;
+    private readonly LiveSituation _situation;
     private readonly MapWorkspace _maps;
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
@@ -39,9 +39,9 @@ public sealed partial class SovereigntyTimers : ObservableObject
     private AllianceId? _onlyDefender;
     private int? _onlyHours;
 
-    private int _nextCount = UsualNext;
+    private int _nextCount = DefaultNext;
 
-    internal SovereigntyTimers(WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings)
+    internal SovereigntyTimers(WorldData world, LiveSituation situation, MapWorkspace maps, Navigation navigation, SettingsService settings)
     {
         (_world, _situation, _maps, _navigation, _settings) = (world, situation, maps, navigation, settings);
         Orders =
@@ -77,7 +77,7 @@ public sealed partial class SovereigntyTimers : ObservableObject
         get => _nextCount;
         set
         {
-            int count = Math.Clamp(value, FewestNext, MostNext);
+            int count = Math.Clamp(value, MinNext, MaxNext);
             if (count != _nextCount)
             {
                 _nextCount = count;
@@ -123,7 +123,7 @@ public sealed partial class SovereigntyTimers : ObservableObject
             {
                 _onlyRegion = value.Value.Id;
                 SetRegionOnly(value.Value.IsOnMap);
-                TellFilters();
+                OnFiltersChanged();
             }
         }
     }
@@ -136,7 +136,7 @@ public sealed partial class SovereigntyTimers : ObservableObject
             if (value is not null && value.Value != _onlyStructure)
             {
                 _onlyStructure = value.Value;
-                TellFilters();
+                OnFiltersChanged();
             }
         }
     }
@@ -149,7 +149,7 @@ public sealed partial class SovereigntyTimers : ObservableObject
             if (value is not null && value.Value != _onlyDefender)
             {
                 _onlyDefender = value.Value;
-                TellFilters();
+                OnFiltersChanged();
             }
         }
     }
@@ -163,7 +163,7 @@ public sealed partial class SovereigntyTimers : ObservableObject
             if (value is not null && value.Value != _onlyHours)
             {
                 _onlyHours = value.Value;
-                TellFilters();
+                OnFiltersChanged();
             }
         }
     }
@@ -186,13 +186,13 @@ public sealed partial class SovereigntyTimers : ObservableObject
             .. (_world.Campaigns?.Campaigns ?? []).OrderBy(campaign => campaign.Start).ThenBy(campaign => campaign.Id).Select(FactsOf)
                 .Select(facts => before.GetValueOrDefault(facts) ?? new TimerItem(facts, new RelayCommand(() => _navigation.ShowSystem(facts.Campaign.System)), _world.Now)),
         ];
-        TellTime();
+        UpdateTime();
         MakeChoices();
         Filter();
     }
 
     /// <summary>Called when the option for the region on the map has changed.</summary>
-    internal void TellRegion()
+    internal void NotifyRegionChanged()
     {
         OnPropertyChanged(nameof(Region));
         OnPropertyChanged(nameof(HasFilters));
@@ -202,7 +202,7 @@ public sealed partial class SovereigntyTimers : ObservableObject
     internal void ForgetFilters()
     {
         (_onlyRegion, _onlyStructure, _onlyDefender, _onlyHours) = (null, null, null, null);
-        TellFilters();
+        OnFiltersChanged();
     }
 
     [RelayCommand]
@@ -210,7 +210,7 @@ public sealed partial class SovereigntyTimers : ObservableObject
     {
         (_onlyRegion, _onlyStructure, _onlyDefender, _onlyHours) = (null, null, null, null);
         SetRegionOnly(false);
-        TellFilters();
+        OnFiltersChanged();
     }
 
     private void SetRegionOnly(bool value)
@@ -221,7 +221,7 @@ public sealed partial class SovereigntyTimers : ObservableObject
         }
     }
 
-    private void TellFilters()
+    private void OnFiltersChanged()
     {
         OnPropertyChanged(nameof(Region));
         OnPropertyChanged(nameof(Structure));
@@ -231,7 +231,7 @@ public sealed partial class SovereigntyTimers : ObservableObject
         Filter();
     }
 
-    internal void TellTime()
+    internal void UpdateTime()
     {
         var now = _world.Now;
         foreach (var timer in _all)

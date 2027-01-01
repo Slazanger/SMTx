@@ -28,7 +28,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
     private readonly MapWorkspace _maps;
     private readonly Action _saveLayout;
     private readonly Action _loadLayout;
-    private bool _isSwitching, _isTelling;
+    private bool _isSwitching, _isNotifying;
 
     /// <param name="saveLayout">Saves the positions of the panels to the settings.</param>
     /// <param name="loadLayout">Arranges the panels as the settings say.</param>
@@ -60,7 +60,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         set
         {
             // While its items change, a drop-down sets null or its previous value. That is not a choice by the player.
-            if (!_isTelling && value is not null && value.Id != _settings.Current.Workspace)
+            if (!_isNotifying && value is not null && value.Id != _settings.Current.Workspace)
             {
                 Switch(value.Id);
             }
@@ -68,7 +68,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
     }
 
     /// <summary>The saved layout of the workspace in use. Null for the layout of a new installation.</summary>
-    public SavedLayout? UsualLayout => SavedAs(_settings.Current.Workspace).Layout;
+    public SavedLayout? DefaultLayout => SavedAs(_settings.Current.Workspace).Layout;
 
     private IReadOnlyList<StoredWorkspace> Stored => _settings.Current.Workspaces ?? [];
 
@@ -144,19 +144,19 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         string copy = Guid.NewGuid().ToString("N");
         var added = new StoredWorkspace(copy, ContentOf(id), Free(name?.Trim() is { Length: > 0 } wanted ? wanted : Strings.WorkspaceNewName, copy));
         Quietly(() => _settings.Change(s => s.Workspace == id ? Using(copy, s) with { Workspaces = With(s, added) } : s with { Workspaces = With(s, added) }));
-        TellAll();
+        NotifyChanged();
         return copy;
     }
 
     /// <summary>Saves what is on the screen to a workspace, and switches to that workspace.</summary>
-    public void TakeScreen(string id)
+    public void SaveScreenToWorkspace(string id)
     {
         _saveLayout();
         if (id != WorkspaceIds.Custom && id != _settings.Current.Workspace)
         {
             var taken = new StoredWorkspace(id, SavedWorkspace.Of(_settings.Current, _maps.Looks), NameOf(id));
             Quietly(() => _settings.Change(s => Forget(Using(id, s) with { Workspaces = With(s, taken) }, id)));
-            TellAll();
+            NotifyChanged();
         }
     }
 
@@ -167,7 +167,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         {
             string free = Free(wanted, id);
             _settings.Change(s => s with { Workspaces = [.. (s.Workspaces ?? []).Select(own => own.Id == id ? own with { Name = free } : own)] });
-            TellAll();
+            NotifyChanged();
         }
     }
 
@@ -186,7 +186,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         }
 
         _settings.Change(s => Forget(s with { Workspaces = Without(s, id) }, id));
-        TellAll();
+        NotifyChanged();
     }
 
     /// <summary>The player changed something that belongs to a workspace, so the screen now shows Custom.</summary>
@@ -315,11 +315,11 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void TellAll()
+    private void NotifyChanged()
     {
-        _isTelling = true;
+        _isNotifying = true;
         OnPropertyChanged(nameof(Choices));
-        _isTelling = false;
+        _isNotifying = false;
         OnPropertyChanged(nameof(Current));
         Changed?.Invoke();
     }

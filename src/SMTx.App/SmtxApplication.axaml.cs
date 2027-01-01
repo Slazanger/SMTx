@@ -24,7 +24,7 @@ namespace SMTx.App;
 /// <param name="refusal">Why the app cannot run at the moment, shown in place of everything else. Null if it can.</param>
 public sealed partial class SmtxApplication(string? settingsFolder, Platform platform, Func<string>? refusal = null) : Application
 {
-    private LookOfApp? _look;
+    private ThemeApplier? _look;
 
     // For the previewer and for tests, which create their own windows.
     public SmtxApplication()
@@ -74,7 +74,7 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
             desktop.MainWindow = window;
             window.Opened += Load;
 
-            platform.OnlyCopy?.WhenCalled(() => Dispatcher.UIThread.Post(window.ComeBack));
+            platform.SingleInstance?.WhenCalled(() => Dispatcher.UIThread.Post(window.ComeBack));
 
             // The app's icon was clicked in the Dock on a Mac.
             if (this.TryGetFeature<IActivatableLifetime>() is { } activation)
@@ -183,5 +183,5 @@ public sealed partial class SmtxApplication(string? settingsFolder, Platform pla
     }
 
     /// <summary>The parts of the settings that every window follows: theme, text size and density.</summary>
-    public void ApplyLook(AppSettings settings) => (_look ??= new LookOfApp(this)).Apply(settings);
+    public void ApplyLook(AppSettings settings) => (_look ??= new ThemeApplier(this)).Apply(settings);
 }

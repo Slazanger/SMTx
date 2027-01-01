@@ -18,7 +18,7 @@ public sealed partial class GameLogView : EventPanelView
     public static readonly StyledProperty<double> CategoryWidthProperty = AvaloniaProperty.Register<GameLogView, double>(nameof(CategoryWidth));
 
     // For normal-sized text.
-    private const double UsualText = 14, ShortTime = 54, LongTime = 76, CharacterRoom = 120, CategoryRoom = 92;
+    private const double DefaultTextSize = 14, ShortTime = 54, LongTime = 76, CharacterRoom = 120, CategoryRoom = 92;
 
     private GameLogViewModel? _model;
 
@@ -34,7 +34,7 @@ public sealed partial class GameLogView : EventPanelView
                 place.LetGo(row);
             }
         };
-        List.LayoutUpdated += (_, _) => TellPlace();
+        List.LayoutUpdated += (_, _) => UpdateIsAtNewest();
         List.Tapped += OnTapped;
         List.DoubleTapped += OnDoubleTapped;
         List.AddHandler(ContextRequestedEvent, OnContextRequested, RoutingStrategies.Tunnel);
@@ -84,7 +84,7 @@ public sealed partial class GameLogView : EventPanelView
         base.OnPropertyChanged(change);
         if (change.Property == BoundsProperty || change.Property == FontSizeProperty)
         {
-            double unit = FontSize / UsualText;
+            double unit = FontSize / DefaultTextSize;
             TimeWidth = unit * (Strings.Culture.DateTimeFormat.LongTimePattern.Contains('t', StringComparison.Ordinal) ? LongTime : ShortTime);
             NameWidth = unit * CharacterRoom;
             CategoryWidth = unit * CategoryRoom;
@@ -116,7 +116,7 @@ public sealed partial class GameLogView : EventPanelView
     }
 
     /// <summary>Runs after every layout, and so also after the player has scrolled and after the rows have been moved back into place.</summary>
-    private void TellPlace()
+    private void UpdateIsAtNewest()
     {
         if (_model is not null && List.Scroll is { } scroll)
         {

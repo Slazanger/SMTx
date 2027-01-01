@@ -47,7 +47,7 @@ public sealed record KillPicture(
     public static readonly TimeSpan GangWindow = TimeSpan.FromHours(1);
 
     /// <summary>After this long without a kill, nobody knows where a gang went.</summary>
-    public static readonly TimeSpan GangGone = TimeSpan.FromMinutes(20);
+    public static readonly TimeSpan GangExpiry = TimeSpan.FromMinutes(20);
 
     public static KillPicture Empty { get; } = new([], FrozenDictionary<SystemId, SystemKills>.Empty, [], []);
 
@@ -110,7 +110,7 @@ public sealed record KillPicture(
                 }
             }
 
-            if (path.Count > 1 && now - theirs[^1].Time <= GangGone)
+            if (path.Count > 1 && now - theirs[^1].Time <= GangExpiry)
             {
                 gangs.Add(new Gang([.. path], pilots.Count, theirs.Count, theirs[^1].Time, theirs[^1].FinalBlow));
             }

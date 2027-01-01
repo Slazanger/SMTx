@@ -14,10 +14,10 @@ namespace SMTx.App.World;
 public sealed partial class SovereigntyOwners : ObservableObject
 {
     /// <summary>The number of owners in the overview.</summary>
-    private const int MostInOverview = 5;
+    private const int MaxInOverview = 5;
 
     private readonly WorldData _world;
-    private readonly Situation _situation;
+    private readonly LiveSituation _situation;
     private readonly MapWorkspace _maps;
     private readonly SettingsService _settings;
     private readonly RegionOwners _owners;
@@ -28,7 +28,7 @@ public sealed partial class SovereigntyOwners : ObservableObject
     private long? _selected;
     private bool _isChangingOwners;
 
-    internal SovereigntyOwners(WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services)
+    internal SovereigntyOwners(WorldData world, LiveSituation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services)
     {
         (_world, _situation, _maps, _settings, _owners) = (world, situation, maps, settings, new RegionOwners(world, maps, situation, navigation, services));
         Orders =
@@ -161,7 +161,7 @@ public sealed partial class SovereigntyOwners : ObservableObject
 
     internal void Refresh(RegionId? region)
     {
-        Whose = WorldText.Whose(_situation) ?? (_situation is { Judge: { } judge, Standings: not null } ? Strings.Format(Strings.StandingsOf, judge) : null);
+        Whose = WorldText.Whose(_situation) ?? (_situation is { StandingsCharacter: { } judge, Standings: not null } ? Strings.Format(Strings.StandingsOf, judge) : null);
         _region = region;
         if (region is not { } shown)
         {
@@ -204,7 +204,7 @@ public sealed partial class SovereigntyOwners : ObservableObject
     {
         All = Lists.Keep(All, owners);
         _isChangingOwners = true;
-        Top = Lists.Keep(Top, [.. All.Take(MostInOverview)]);
+        Top = Lists.Keep(Top, [.. All.Take(MaxInOverview)]);
         _isChangingOwners = false;
         OnPropertyChanged(nameof(SelectedTop));
         HasStandings = All.Any(owner => owner.Facts.Level is not null);

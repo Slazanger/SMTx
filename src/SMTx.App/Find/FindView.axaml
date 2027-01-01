@@ -12,7 +12,7 @@
             Background="{DynamicResource PanelBackground}" BorderThickness="1" BorderBrush="{DynamicResource DefaultBorder}">
       <DockPanel>
         <TextBox Name="Input" DockPanel.Dock="Top" Text="{Binding Text}" PlaceholderText="{x:Static res:Strings.FindHint}" />
-        <TextBlock DockPanel.Dock="Top" Classes="secondary" Margin="8,12" Text="{x:Static res:Strings.FindNothing}" IsVisible="{Binding FoundNothing}" />
+        <TextBlock DockPanel.Dock="Top" Classes="secondary" Margin="8,12" Text="{x:Static res:Strings.FindNothing}" IsVisible="{Binding HasNoResults}" />
         <ListBox Name="List" Classes="events" ItemsSource="{Binding Results}" SelectedItem="{Binding Chosen}" MaxHeight="440" Margin="0,8,0,0" Focusable="False">
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="find:FindResult">

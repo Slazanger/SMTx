@@ -25,7 +25,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
 {
     public const WorldParts Parts = WorldParts.Activity | WorldParts.Sovereignty | WorldParts.Standings | WorldParts.Incursions | WorldParts.Insurgencies | WorldParts.Storms;
 
-    private const int MostReports = 20;
+    private const int MaxReports = 20;
 
     private readonly RegionsViewModel _regions;
     private readonly RegionGraph _graph;
@@ -34,7 +34,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
     private readonly MapWorkspace _maps;
     private readonly LiveData _live;
     private readonly WorldData _world;
-    private readonly Situation _situation;
+    private readonly LiveSituation _situation;
     private readonly RouteService _routes;
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
@@ -43,7 +43,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
     private long? _highlighted;
     private RegionItem? _neighboursOf;
 
-    internal RegionInspectorViewModel(RegionsViewModel regions, RegionGraph graph, RegionFacts facts, RegionOwners owners, MapWorkspace maps, LiveData live, WorldData world, Situation situation, RouteService routes, Navigation navigation, SettingsService settings) =>
+    internal RegionInspectorViewModel(RegionsViewModel regions, RegionGraph graph, RegionFacts facts, RegionOwners owners, MapWorkspace maps, LiveData live, WorldData world, LiveSituation situation, RouteService routes, Navigation navigation, SettingsService settings) =>
         (_regions, _graph, _facts, _owners, _maps, _live, _world, _situation, _routes, _navigation, _settings) = (regions, graph, facts, owners, maps, live, world, situation, routes, navigation, settings);
 
     /// <summary>The selected region. Null for none.</summary>
@@ -218,8 +218,8 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
 
     private IEnumerable<Fact> SummaryOf(RegionItem region)
     {
-        yield return new(Strings.ColumnSystems, RegionFacts.Say(_owners.SystemsIn(region.Id)));
-        yield return new(Strings.Stations, RegionFacts.Say(_maps.Data.Systems.Where(system => system.Region == region.Id).Sum(system => system.NpcStations)));
+        yield return new(Strings.ColumnSystems, RegionFacts.FormatNumber(_owners.SystemsIn(region.Id)));
+        yield return new(Strings.Stations, RegionFacts.FormatNumber(_maps.Data.Systems.Where(system => system.Region == region.Id).Sum(system => system.NpcStations)));
         yield return new(Strings.Faction, region.Faction ?? Strings.FactionNone);
         yield return new(Strings.LargestOwner, _world.Sovereignty is null ? WhyUnknown : _facts.LargestOwner(region.Id, asks: true) ?? Strings.OwnerNotKnown) { Mark = _facts.LargestOwnerMark(region.Id) };
         if (region.Standing is { } standing)
@@ -241,7 +241,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
         Security =
         [
             .. _maps.Data.Systems.Where(system => system.Region == region.Id).CountBy(system => system.Security.Class).OrderBy(kind => kind.Key)
-                .Select(kind => new Fact(WorldText.Of(kind.Key), $"{RegionFacts.Say(kind.Value)} ({WorldText.Percent((double)kind.Value / all)})")),
+                .Select(kind => new Fact(WorldText.Of(kind.Key), $"{RegionFacts.FormatNumber(kind.Value)} ({WorldText.Percent((double)kind.Value / all)})")),
         ];
         Neighbours =
         [
@@ -254,14 +254,14 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
     {
         Metrics = Lists.Keep(Metrics, _facts.ActivityIn(region) is not { } hour ? [] :
         [
-            new(Strings.LensTravel, RegionFacts.Say(hour.Jumps)), new(Strings.ShipLosses, RegionFacts.Say(hour.ShipKills)),
-            new(Strings.PodLosses, RegionFacts.Say(hour.PodKills)), new(Strings.LensRatting, RegionFacts.Say(hour.NpcKills)),
+            new(Strings.LensTravel, RegionFacts.FormatNumber(hour.Jumps)), new(Strings.ShipLosses, RegionFacts.FormatNumber(hour.ShipKills)),
+            new(Strings.PodLosses, RegionFacts.FormatNumber(hour.PodKills)), new(Strings.LensRatting, RegionFacts.FormatNumber(hour.NpcKills)),
         ]);
         (MetricsTime, NoMetrics) = (_facts.ActivityTime, _world.Activity is null ? WhyUnknown : null);
         Events = Lists.Keep(Events, [.. EventsOf(region)]);
         Reports = Lists.Keep(Reports,
         [
-            .. _live.Intel.Reports.Where(report => report.Places.Any(place => place.System is { } system && IsIn(system, region))).Reverse().Take(MostReports)
+            .. _live.Intel.Reports.Where(report => report.Places.Any(place => place.System is { } system && IsIn(system, region))).Reverse().Take(MaxReports)
                 .Select(report => new Fact($"{report.Time.ToLocalTime().ToString("t", Strings.Culture)} · {IntelViewModel.StateOf(report)}", string.Join("\n", report.Messages.Select(message => message.Text)))),
         ]);
     }
@@ -271,7 +271,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
         var kills = _situation.Kills.Systems.Where(system => IsIn(system.Key, region)).Select(system => system.Value).ToList();
         if (kills.Count > 0)
         {
-            int minutes = Math.Clamp(_settings.Current.World.KillMinutes, WorldSettings.FewestMinutes, WorldSettings.MostMinutes);
+            int minutes = Math.Clamp(_settings.Current.World.KillMinutes, WorldSettings.MinMinutes, WorldSettings.MaxMinutes);
             yield return new($"{Strings.LensIntel} · {Strings.Format(Strings.LastMinutes, minutes)}", Strings.Format(Strings.ShipsAndPods, kills.Sum(system => system.Ships), kills.Sum(system => system.Pods)));
         }
 
@@ -314,7 +314,7 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
         if (_routes.Stops is [.., var last])
         {
             yield return new(Strings.CharacterDestination, _maps.Name(last));
-            yield return new(Strings.RouteInRegion, RegionFacts.Say(_routes.Route.Steps.Count(step => IsIn(step.System, region))));
+            yield return new(Strings.RouteInRegion, RegionFacts.FormatNumber(_routes.Route.Steps.Count(step => IsIn(step.System, region))));
         }
         else
         {

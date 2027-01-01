@@ -10,7 +10,7 @@ namespace SMTx.App.Alerts;
 /// </summary>
 public sealed class ToastNotifier(Func<Window?> owner, TimeProvider time) : INotifier, IDisposable
 {
-    private const int Most = 4, Gap = 8;
+    private const int MaxToasts = 4, Gap = 8;
     private static readonly TimeSpan ShownFor = TimeSpan.FromSeconds(8);
 
     // Oldest first.
@@ -20,7 +20,7 @@ public sealed class ToastNotifier(Func<Window?> owner, TimeProvider time) : INot
 
     public void Notify(string title, string text, bool isUrgent, Action open)
     {
-        while (_shown.Count >= Most)
+        while (_shown.Count >= MaxToasts)
         {
             _shown[0].Close();
         }

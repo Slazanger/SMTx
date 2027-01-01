@@ -168,7 +168,7 @@ public sealed class PanelTests
         Assert.True(_app.Panel<MapViewModel>("map").IsGeographic);
 
         find.Text = "zzzz";
-        Assert.True(find.FoundNothing);
+        Assert.True(find.HasNoResults);
         find.RunCommand.Execute(null);
         find.Move(1);
         Assert.Null(find.Chosen);

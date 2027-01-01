@@ -53,9 +53,9 @@ public sealed record LiveMapSettings(
 /// <param name="Scope">Which kills are in the list.</param>
 /// <param name="Pods">Include escape pods in the list.</param>
 /// <param name="FightsInRegion">Only list sovereignty fights in the region shown on the map.</param>
-public sealed record WorldSettings(bool Kills = true, int KillMinutes = WorldSettings.UsualMinutes, KillScope Scope = KillScope.Region, bool Pods = true, bool FightsInRegion = false)
+public sealed record WorldSettings(bool Kills = true, int KillMinutes = WorldSettings.DefaultMinutes, KillScope Scope = KillScope.Region, bool Pods = true, bool FightsInRegion = false)
 {
-    public const int UsualMinutes = 30, FewestMinutes = 5, MostMinutes = 60;
+    public const int DefaultMinutes = 30, MinMinutes = 5, MaxMinutes = 60;
 }
 
 /// <summary>The player's choices for one character.</summary>
@@ -63,13 +63,13 @@ public sealed record WorldSettings(bool Kills = true, int KillMinutes = WorldSet
 /// <param name="DangerJumps">The radius of the danger zone, in gate jumps.</param>
 /// <param name="Alerts">Whether this character can trigger alerts.</param>
 /// <param name="Jumps">Null to use the shared ship and skill.</param>
-/// <param name="Way">Null to use the shared route options.</param>
+/// <param name="RouteOptions">Null to use the shared route options.</param>
 /// <param name="EarlierJumps">The value of <paramref name="Jumps"/> before the player went back to the shared one. It has no effect until they want their own again.</param>
-/// <param name="EarlierWay">The same for <paramref name="Way"/>.</param>
+/// <param name="EarlierRouteOptions">The same for <paramref name="RouteOptions"/>.</param>
 public sealed record CharacterSettings(
-    bool DangerZone = false, int DangerJumps = CharacterSettings.UsualJumps, bool Alerts = true, OwnJumps? Jumps = null, OwnWay? Way = null, OwnJumps? EarlierJumps = null, OwnWay? EarlierWay = null)
+    bool DangerZone = false, int DangerJumps = CharacterSettings.DefaultJumps, bool Alerts = true, OwnJumps? Jumps = null, RouteOptions? RouteOptions = null, OwnJumps? EarlierJumps = null, RouteOptions? EarlierRouteOptions = null)
 {
-    public const int UsualJumps = 5, MostJumps = 10;
+    public const int DefaultJumps = 5, MaxJumps = 10;
 
     /// <summary>Turns the character's own ship and skill on or off. Turning them on brings back the player's earlier choice.</summary>
     /// <param name="first">The initial values if the player has never chosen any.</param>
@@ -77,8 +77,8 @@ public sealed record CharacterSettings(
         : own ? this with { Jumps = EarlierJumps ?? first, EarlierJumps = null } : this with { Jumps = null, EarlierJumps = Jumps };
 
     /// <summary>The same for route options.</summary>
-    internal CharacterSettings WithOwnWay(bool own, OwnWay first) => own == Way is not null ? this
-        : own ? this with { Way = EarlierWay ?? first, EarlierWay = null } : this with { Way = null, EarlierWay = Way };
+    internal CharacterSettings WithOwnRouteOptions(bool own, RouteOptions first) => own == RouteOptions is not null ? this
+        : own ? this with { RouteOptions = EarlierRouteOptions ?? first, EarlierRouteOptions = null } : this with { RouteOptions = null, EarlierRouteOptions = RouteOptions };
 }
 
 /// <summary>The ship, skill and fuel for one character's jumps.</summary>
@@ -87,7 +87,7 @@ public sealed record CharacterSettings(
 public sealed record OwnJumps(JumpClass Ship, int Skill, JumpFuel? Fuel = null);
 
 /// <summary>How one character's routes are found. Each part means the same as in <see cref="TravelSettings"/>.</summary>
-public sealed record OwnWay(RouteMode Mode, bool Bridges, bool Thera, bool Turnur, bool Zarzakh, HoleSize Ship, bool AroundDanger);
+public sealed record RouteOptions(RouteMode Mode, bool Bridges, bool Thera, bool Turnur, bool Zarzakh, HoleSize Ship, bool AroundDanger);
 
 internal static class SavedCharacters
 {

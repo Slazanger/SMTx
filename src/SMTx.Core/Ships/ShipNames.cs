@@ -21,10 +21,10 @@ public sealed class ShipNames
             .DistinctBy(pair => pair.Name).ToFrozenDictionary(pair => pair.Name, pair => pair.Ship);
         _classes = data.Ships.Select(ship => ship.Class).Distinct().SelectMany(name => languages.Select(language => SystemNames.Key(name.In(language))))
             .Concat(Kinds.Select(SystemNames.Key)).SelectMany(name => new[] { name, name + "S" }).ToFrozenSet();
-        MostWords = _ships.Keys.Concat(_classes).Max(name => name.Count(c => c == ' ') + 1);
+        MaxWords = _ships.Keys.Concat(_classes).Max(name => name.Count(c => c == ' ') + 1);
     }
 
-    public int MostWords { get; }
+    public int MaxWords { get; }
 
     /// <summary>Also finds "Rifters".</summary>
     public Ship? Find(string name)

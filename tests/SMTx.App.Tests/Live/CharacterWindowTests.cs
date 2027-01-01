@@ -58,14 +58,14 @@ public sealed class CharacterWindowTests
         app.Live.Pin(FakeLogs.Pilot);
         app.Navigation.ShowCharacters(FakeLogs.Other);
         var page = (CharacterItem)app.Shell.Characters.Selected;
-        Assert.Equal((false, false, $"Default for all: {Strings.RouteShortest}", $"Default for all: {Strings.ShipCapital}, skill level 5"), (page.HasOwnWay, page.HasOwnShip, page.SharedWayText, page.SharedShipText));
+        Assert.Equal((false, false, $"Default for all: {Strings.RouteShortest}", $"Default for all: {Strings.ShipCapital}, skill level 5"), (page.HasOwnRouteOptions, page.HasOwnShip, page.SharedRouteOptionsText, page.SharedShipText));
 
         // The shared options cannot be changed from here.
         page.Bridges = false;
         page.Skill = 1;
         Assert.Equal(new(), app.Settings.Current.Travel);
 
-        (page.HasOwnWay, page.HasOwnShip) = (true, true);
+        (page.HasOwnRouteOptions, page.HasOwnShip) = (true, true);
         page.Mode = page.Modes.Single(mode => mode.Value == RouteMode.Safest);
         page.Size = page.Sizes.Single(size => size.Value == HoleSize.Large);
         page.Bridges = false;
@@ -73,23 +73,23 @@ public sealed class CharacterWindowTests
         page.Skill = 9;
         (page.DangerZone, page.DangerJumps, page.Alerts) = (true, 3, false);
         var saved = app.Settings.Current.Characters![FakeLogs.Other];
-        Assert.Equal((RouteMode.Safest, HoleSize.Large, false), (saved.Way!.Mode, saved.Way.Ship, saved.Way.Bridges));
+        Assert.Equal((RouteMode.Safest, HoleSize.Large, false), (saved.RouteOptions!.Mode, saved.RouteOptions.Ship, saved.RouteOptions.Bridges));
         Assert.Equal((JumpClass.BlackOps, JumpDrive.BestSkill, true, 3, false), (saved.Jumps!.Ship, saved.Jumps.Skill, saved.DangerZone, saved.DangerJumps, saved.Alerts));
         Assert.Equal((RouteMode.Shortest, FakeLogs.Pilot), (routes.Settings.Mode, app.Live.Active));
         Assert.False(app.Settings.Current.Characters.ContainsKey(FakeLogs.Pilot));
 
-        (page.HasOwnWay, page.HasOwnShip) = (false, false);
+        (page.HasOwnRouteOptions, page.HasOwnShip) = (false, false);
         saved = app.Settings.Current.Characters[FakeLogs.Other];
-        Assert.Equal((null, null), (saved.Way, saved.Jumps));
+        Assert.Equal((null, null), (saved.RouteOptions, saved.Jumps));
 
         // Their own options come back, whether turned on here or in the panels.
-        (page.HasOwnWay, page.HasOwnShip) = (true, true);
+        (page.HasOwnRouteOptions, page.HasOwnShip) = (true, true);
         Assert.Equal((RouteMode.Safest, false, JumpClass.BlackOps), (page.Mode!.Value, page.Bridges, page.Ship!.Value));
         app.Live.Activate(FakeLogs.Other);
         app.Live.Pin(FakeLogs.Other);
-        (routes.HasOwnWay, app.Travel.Jumps.HasOwn) = (false, false);
-        Assert.Equal((RouteMode.Shortest, true, true), (page.Mode!.Value, page.IsSharedWay, page.IsSharedShip));
-        (routes.HasOwnWay, app.Travel.Jumps.HasOwn) = (true, true);
+        (routes.HasOwnRouteOptions, app.Travel.Jumps.HasOwn) = (false, false);
+        Assert.Equal((RouteMode.Shortest, true, true), (page.Mode!.Value, page.UsesSharedRouteOptions, page.IsSharedShip));
+        (routes.HasOwnRouteOptions, app.Travel.Jumps.HasOwn) = (true, true);
         Assert.Equal((RouteMode.Safest, JumpClass.BlackOps), (page.Mode!.Value, page.Ship!.Value));
     }
 
@@ -179,7 +179,7 @@ public sealed class CharacterWindowTests
         var model = session.App.Shell.Characters;
         session.App.Navigation.ShowCharacters(FakeLogs.Other);
         var (first, second) = (model.Characters[0], model.Characters[1]);
-        (first.HasOwnWay, first.HasOwnShip, first.DangerZone, first.DangerJumps) = (true, true, true, 3);
+        (first.HasOwnRouteOptions, first.HasOwnShip, first.DangerZone, first.DangerJumps) = (true, true, true, 3);
         first.Mode = first.Modes.Single(mode => mode.Value == RouteMode.Safest);
         first.Ship = first.Ships.Single(ship => ship.Value == JumpClass.BlackOps);
         first.Tab = CharacterTab.Navigation;
@@ -199,7 +199,7 @@ public sealed class CharacterWindowTests
         Assert.Same(saved, session.App.Settings.Current.Characters);
 
         // Both have their own options, and they differ.
-        (second.HasOwnWay, second.HasOwnShip, second.Bridges, second.DangerJumps, second.Skill) = (true, true, false, 7, 2);
+        (second.HasOwnRouteOptions, second.HasOwnShip, second.Bridges, second.DangerJumps, second.Skill) = (true, true, false, 7, 2);
         second.Size = second.Sizes[^1];
         saved = session.App.Settings.Current.Characters;
         foreach (var shown in new[] { second, first, second, first })
@@ -210,7 +210,7 @@ public sealed class CharacterWindowTests
 
         Assert.Same(saved, session.App.Settings.Current.Characters);
         window.GetVisualDescendants().OfType<RadioButton>().Single(button => button.Name == "SharedWayButton").IsChecked = true;
-        Assert.False(first.HasOwnWay);
+        Assert.False(first.HasOwnRouteOptions);
         window.Close();
     }
 
@@ -285,7 +285,7 @@ public sealed class CharacterWindowTests
         var model = session.App.Shell.Characters;
         session.App.Navigation.ShowCharacters(FakeLogs.Pilot);
         var page = (CharacterItem)model.Selected;
-        (page.HasOwnShip, page.HasOwnWay) = (true, true);
+        (page.HasOwnShip, page.HasOwnRouteOptions) = (true, true);
         var window = new CharacterWindow { DataContext = model };
         window.Width = window.MinWidth;
         window.Show();

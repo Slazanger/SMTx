@@ -32,7 +32,7 @@ public sealed record SystemClaim(
     DateTimeOffset? VulnerableFrom = null,
     DateTimeOffset? VulnerableUntil = null)
 {
-    public static readonly TimeSpan SoonIs = TimeSpan.FromMinutes(30);
+    public static readonly TimeSpan SoonThreshold = TimeSpan.FromMinutes(30);
 
     /// <summary>The ID of the alliance, or else of the faction. Null if nobody holds the system.</summary>
     public long? Owner => Alliance?.Value ?? Faction?.Value;
@@ -41,7 +41,7 @@ public sealed record SystemClaim(
     public Vulnerability VulnerabilityAt(DateTimeOffset now) =>
         VulnerableFrom is not { } from || VulnerableUntil is not { } until || now >= until ? Vulnerability.No
         : now >= from ? Vulnerability.Now
-        : from - now <= SoonIs ? Vulnerability.Soon
+        : from - now <= SoonThreshold ? Vulnerability.Soon
         : Vulnerability.No;
 }
 

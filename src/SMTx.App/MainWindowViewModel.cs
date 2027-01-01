@@ -16,7 +16,7 @@ namespace SMTx.App;
 /// <summary>Starts the app: reads the map, then creates the shell. Creates a new shell when the language changes.</summary>
 public sealed partial class MainWindowViewModel : ObservableObject, IDisposable
 {
-    private readonly AppSurroundings _around;
+    private readonly AppEnvironment _around;
     private readonly SettingsService _settings;
     private readonly CultureInfo _systemLanguage = CultureInfo.CurrentUICulture;
     private readonly Navigation _navigation = new();

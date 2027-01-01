@@ -21,7 +21,7 @@ public sealed partial class MapView : UserControl
         {
             if (DataContext is MapViewModel model && e.GetPosition(Map) is var at)
             {
-                model.GoBeyond(model.Navigator.SystemAt(new SKPoint((float)at.X, (float)at.Y)));
+                model.OpenNeighbour(model.Navigator.SystemAt(new SKPoint((float)at.X, (float)at.Y)));
             }
         };
         AddHandler(PointerPressedEvent, (_, _) => (DataContext as MapViewModel)?.Activate(), RoutingStrategies.Tunnel);

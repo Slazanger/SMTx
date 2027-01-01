@@ -26,14 +26,14 @@ internal enum NewsKind
     Event,
 
     /// <summary>A way out other than a gate.</summary>
-    Way,
+    Connection,
 
     /// <summary>Something that the player's characters have there.</summary>
     Own,
 }
 
 /// <summary>What is going on in the system, as far as is known.</summary>
-public sealed class SystemNews(MapWorkspace maps, LiveData live, WorldData world, Situation situation, TravelService travel, ScanService scans, Navigation navigation) : DetailsPart(maps, navigation)
+public sealed class SystemNews(MapWorkspace maps, LiveData live, WorldData world, LiveSituation situation, TravelService travel, ScanService scans, Navigation navigation) : DetailsPart(maps, navigation)
 {
     // Built once and used for every list below, until something changes.
     private IReadOnlyList<(NewsKind Kind, Fact Fact)>? _news;
@@ -51,7 +51,7 @@ public sealed class SystemNews(MapWorkspace maps, LiveData live, WorldData world
     public IReadOnlyList<Fact> Own => Only(NewsKind.Own);
 
     /// <summary>Jump bridges and wormholes.</summary>
-    public IReadOnlyList<Fact> Ways => Only(NewsKind.Way);
+    public IReadOnlyList<Fact> Connections => Only(NewsKind.Connection);
 
     /// <summary>Whether individual kills are being read, so that there is a list of them.</summary>
     public bool HasKills => situation.HasKills;
@@ -69,14 +69,14 @@ public sealed class SystemNews(MapWorkspace maps, LiveData live, WorldData world
         var lines = new List<string>();
         if (situation.Standings is { } own)
         {
-            string text = Say(own.Of(claim.Alliance, claim.Corporation));
-            lines.Add(situation.HasSeveral ? $"{situation.Judge}: {text}" : text);
+            string text = FormatStanding(own.Of(claim.Alliance, claim.Corporation));
+            lines.Add(situation.HasSeveral ? $"{situation.StandingsCharacter}: {text}" : text);
         }
 
-        lines.AddRange(situation.Disagreeing(claim.Alliance, claim.Corporation).Select(other => $"{other.Name}: {Say(other.Standing)}"));
+        lines.AddRange(situation.Disagreeing(claim.Alliance, claim.Corporation).Select(other => $"{other.Name}: {FormatStanding(other.Standing)}"));
         return string.Join('\n', lines);
 
-        static string Say(double? standing) => $"{WorldText.Of(Standings.LevelOf(standing))}{(standing is { } value ? $" ({value.ToString("+0.#;−0.#;0", Strings.Culture)})" : "")}";
+        static string FormatStanding(double? standing) => $"{WorldText.Of(Standings.LevelOf(standing))}{(standing is { } value ? $" ({value.ToString("+0.#;−0.#;0", Strings.Culture)})" : "")}";
     }
 
     private IEnumerable<(NewsKind Kind, Fact Fact)> NewsOf(SolarSystem system)
@@ -93,9 +93,9 @@ public sealed class SystemNews(MapWorkspace maps, LiveData live, WorldData world
                 string.Join(" · ", new[] { clone.Character, clone.Name, Maps.NameOf(clone.Place, world) }.OfType<string>())))));
         }
 
-        foreach (var (label, text) in travel.Routes.Ways(system.Id, Maps, live.Now, travel.Routes.Traveller))
+        foreach (var (label, text) in travel.Routes.Connections(system.Id, Maps, live.Now, travel.Routes.Traveller))
         {
-            yield return (NewsKind.Way, new(label, text));
+            yield return (NewsKind.Connection, new(label, text));
         }
 
         if (situation.Kills.Systems.TryGetValue(system.Id, out var kills))

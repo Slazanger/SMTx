@@ -58,7 +58,7 @@ public sealed class GameLogOptionsViewModel : PanelViewModel
         {
             if (value is { } seconds)
             {
-                Change(Look with { GroupSeconds = (int)Math.Clamp(seconds, GameLogSettings.FewestSeconds, GameLogSettings.MostSeconds) });
+                Change(Look with { GroupSeconds = (int)Math.Clamp(seconds, GameLogSettings.MinSeconds, GameLogSettings.MaxSeconds) });
             }
         }
     }

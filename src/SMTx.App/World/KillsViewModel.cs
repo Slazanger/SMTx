@@ -19,12 +19,12 @@ public sealed partial class KillsViewModel : KillPanelViewModel
 {
     public const string PanelId = "kills";
 
-    private const int Most = 100;
+    private const int MaxKills = 100;
 
-    private readonly Situation _situation;
+    private readonly LiveSituation _situation;
     private readonly ISystemServices _services;
 
-    public KillsViewModel(string id, LiveData live, WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services, SystemActions actions)
+    public KillsViewModel(string id, LiveData live, WorldData world, LiveSituation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services, SystemActions actions)
         : base(id, live, world, situation, maps, navigation, settings)
     {
         (_situation, _services) = (situation, services);
@@ -40,7 +40,7 @@ public sealed partial class KillsViewModel : KillPanelViewModel
     [NotifyPropertyChangedFor(nameof(TabName))]
     public partial IReadOnlyList<EventItem> Items { get; private set; } = [];
 
-    public override string? TabName => Counted(Strings.PanelKills, Items.Count, Most);
+    public override string? TabName => Counted(Strings.PanelKills, Items.Count, MaxKills);
 
     public EventRows List { get; }
 
@@ -60,7 +60,7 @@ public sealed partial class KillsViewModel : KillPanelViewModel
 
     protected override void Fill(KillPicture picture)
     {
-        Items = [.. picture.Kills.Where(kill => (Settings.Pods || !kill.IsPod) && IsInScope(kill.System)).Take(Most).Select(Make)];
+        Items = [.. picture.Kills.Where(kill => (Settings.Pods || !kill.IsPod) && IsInScope(kill.System)).Take(MaxKills).Select(Make)];
         List.Show(Items);
         Whose = Items.Count > 0 ? WorldText.Whose(_situation) : null;
         Empty = Items.Count > 0 ? null : WhyNoKills(picture) ?? Strings.KillsAllHidden;

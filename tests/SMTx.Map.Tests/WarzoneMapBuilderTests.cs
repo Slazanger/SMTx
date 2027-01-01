@@ -3,7 +3,7 @@ using SMTx.Core.Maps;
 
 namespace SMTx.Map.Tests;
 
-public sealed class WarzoneCutTests
+public sealed class WarzoneMapBuilderTests
 {
     private static readonly MapData Map = Shared.Scene.Data;
     private static readonly SystemId Amamake = new(30002537), Jita = new(30000142);
@@ -16,7 +16,7 @@ public sealed class WarzoneCutTests
     {
         var geometry = Geometry(zone);
         var scene = geometry.Scene;
-        int[] inside = [.. Enumerable.Range(0, scene.Systems.Length).Where(i => !scene.IsBeyond(i))];
+        int[] inside = [.. Enumerable.Range(0, scene.Systems.Length).Where(i => !scene.IsOutside(i))];
 
         Assert.Equal(count, inside.Length);
         Assert.Equal(inside, Enumerable.Range(0, scene.Systems.Length).Where(i => geometry.Areas[i].Length > 0));
@@ -58,15 +58,15 @@ public sealed class WarzoneCutTests
     {
         var geometry = Geometry(Warzone.AmarrMinmatar);
         var scene = geometry.Scene;
-        int beyond = Enumerable.Range(0, scene.Systems.Length).First(scene.IsBeyond);
+        int beyond = Enumerable.Range(0, scene.Systems.Length).First(scene.IsOutside);
 
         Assert.Equal((new MapPart(Warzone: Warzone.AmarrMinmatar), null), (scene.Part, scene.Region));
-        Assert.False(scene.IsBeyond(scene.IndexOf(Amamake)));
+        Assert.False(scene.IsOutside(scene.IndexOf(Amamake)));
         Assert.Equal(-1, scene.IndexOf(Jita));
         Assert.Empty(geometry.AreaPieces[beyond]);
         Assert.Empty(geometry.Gaps);
         Assert.Contains(geometry.RegionNames, name => name.Text == "Heimatar");
-        var known = scene.Systems.Where((_, i) => !scene.IsBeyond(i)).Select(system => system.Constellation).ToHashSet();
+        var known = scene.Systems.Where((_, i) => !scene.IsOutside(i)).Select(system => system.Constellation).ToHashSet();
         Assert.All(geometry.ConstellationNames, name => Assert.Contains(name.Constellation!.Value, known));
     }
 
@@ -74,7 +74,7 @@ public sealed class WarzoneCutTests
     public void Systems_are_the_same_as_on_the_whole_map_but_for_their_place()
     {
         var warzone = Map.Find(Warzone.CaldariGallente)!;
-        var cut = WarzoneCut.Of(Map, warzone);
+        var cut = WarzoneMapBuilder.Of(Map, warzone);
 
         Assert.Equal(warzone.Places.Length, cut.Systems.Length);
         Assert.All(warzone.Places, place => Assert.Equal(Map[place.System] with { Schematic = place.Place }, cut[place.System]));
@@ -82,10 +82,10 @@ public sealed class WarzoneCutTests
 
     [Fact]
     public void A_warzone_without_a_map_is_refused() =>
-        Assert.Throws<ArgumentException>(() => new MapScene(RegionCut.Of(Map, new(10000060), Shared.Scene.Schematic.Spacing), Warzone.AmarrMinmatar));
+        Assert.Throws<ArgumentException>(() => new MapScene(RegionMapBuilder.Of(Map, new(10000060), Shared.Scene.Schematic.Spacing), Warzone.AmarrMinmatar));
 
     private static MapGeometry Geometry(Warzone zone) =>
-        new(new MapScene(WarzoneCut.Of(Map, Map.Find(zone)!), zone), LayoutKind.Schematic, Shared.Text, new MapOptions());
+        new(new MapScene(WarzoneMapBuilder.Of(Map, Map.Find(zone)!), zone), LayoutKind.Schematic, Shared.Text, new MapOptions());
 
     private static double Size(AreaCorner[] corners) => corners.Select((corner, i) =>
     {

@@ -43,7 +43,7 @@ public abstract class ConflictPart(ConflictTab tab, WorldParts source, WorldData
     }
 
     /// <summary>Called as time passes.</summary>
-    public virtual void TellTime()
+    public virtual void UpdateTime()
     {
     }
 

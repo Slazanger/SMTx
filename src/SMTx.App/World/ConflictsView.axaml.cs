@@ -15,7 +15,7 @@ public sealed partial class ConflictsView : EventPanelView
     public static readonly StyledProperty<int> PairColumnsProperty = AvaloniaProperty.Register<ConflictsView, int>(nameof(PairColumns), 1);
 
     // The minimum width of a summary and the padding of a tab, at the default text size.
-    private const double TileWidth = 150, PairWidth = 420, TabPadding = 16, UsualText = 14;
+    private const double TileWidth = 150, PairWidth = 420, TabPadding = 16, DefaultTextSize = 14;
 
     public ConflictsView()
     {
@@ -51,7 +51,7 @@ public sealed partial class ConflictsView : EventPanelView
             return;
         }
 
-        double width = Bounds.Width, scale = FontSize / UsualText;
+        double width = Bounds.Width, scale = FontSize / DefaultTextSize;
         SetCurrentValue(TileColumnsProperty, width >= 4 * TileWidth * scale ? 4 : width >= 2 * TileWidth * scale ? 2 : 1);
         SetCurrentValue(PairColumnsProperty, width >= PairWidth * scale ? 2 : 1);
 

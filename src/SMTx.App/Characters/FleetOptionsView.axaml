@@ -10,7 +10,7 @@
       <StackPanel Spacing="8" IsVisible="{Binding OnMap}">
         <CheckBox IsChecked="{Binding Ships}"><TextBlock Text="{x:Static res:Strings.FleetShips}" TextWrapping="Wrap" /></CheckBox>
         <TextBlock Text="{x:Static res:Strings.FleetNames}" TextWrapping="Wrap" />
-        <NumericUpDown Value="{Binding Names}" Minimum="{x:Static local:FleetOptionsViewModel.FewestNames}" Maximum="{x:Static local:FleetOptionsViewModel.MostNames}" FormatString="0"
+        <NumericUpDown Value="{Binding Names}" Minimum="{x:Static local:FleetOptionsViewModel.MinNames}" Maximum="{x:Static local:FleetOptionsViewModel.MaxNames}" FormatString="0"
                        HorizontalAlignment="Left" MinWidth="140" AutomationProperties.Name="{x:Static res:Strings.FleetNames}" />
       </StackPanel>
     </StackPanel>

@@ -22,7 +22,7 @@
       <TextBlock Text="{x:Static res:Strings.WorkspaceChanged}" TextWrapping="Wrap" IsVisible="{Binding IsChanged}" />
       <WrapPanel ItemSpacing="6" LineSpacing="6">
         <Button Name="CopyButton" Command="{Binding CopyCommand}"><TextBlock Text="{x:Static res:Strings.WorkspaceNew}" TextWrapping="Wrap" /></Button>
-        <Button Name="TakeButton" Command="{Binding TakeScreenCommand}" IsVisible="{Binding CanTakeScreen}"><TextBlock Text="{x:Static res:Strings.WorkspaceTake}" TextWrapping="Wrap" /></Button>
+        <Button Name="TakeButton" Command="{Binding SaveScreenToWorkspaceCommand}" IsVisible="{Binding CanSaveScreen}"><TextBlock Text="{x:Static res:Strings.WorkspaceTake}" TextWrapping="Wrap" /></Button>
         <Button Name="ResetButton" Command="{Binding ResetCommand}" IsVisible="{Binding IsChanged}"><TextBlock Text="{x:Static res:Strings.WorkspaceReset}" TextWrapping="Wrap" /></Button>
         <Button Name="DeleteButton" Command="{Binding DeleteCommand}" IsVisible="{Binding IsOwn}"><TextBlock Text="{x:Static res:Strings.SchemeDelete}" TextWrapping="Wrap" /></Button>
       </WrapPanel>

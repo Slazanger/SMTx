@@ -114,7 +114,7 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
     private readonly IReadOnlyList<Choice<MapPart?>> _starts;
     private string _selected;
     private (WorkspaceChoice Selected, WorkspaceChoice[] Choices)? _told;
-    private bool _isTelling;
+    private bool _isNotifying;
 
     public WorkspaceOptionsViewModel(string id, WorkspaceViewModel workspaces, PanelSet panels, Platform platform)
         : base(id)
@@ -162,7 +162,7 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
         set
         {
             // While its items change, a drop-down sets null or its previous value. That is not a choice by the player.
-            if (!_isTelling && value is not null && value.Id != _selected)
+            if (!_isNotifying && value is not null && value.Id != _selected)
             {
                 Select(value.Id);
             }
@@ -191,7 +191,7 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
     public bool IsCustom => Selected.Id == WorkspaceIds.Custom;
 
     /// <summary>The screen shows another workspace, whose contents can be copied into this one.</summary>
-    public bool CanTakeScreen => !IsCustom && Selected.Id != _workspaces.Current.Id;
+    public bool CanSaveScreen => !IsCustom && Selected.Id != _workspaces.Current.Id;
 
     public static string ArrangeHint => Strings.Format(Strings.WorkspaceArrange, Strings.WorkspaceTake);
 
@@ -217,7 +217,7 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
     private void Copy() => Select(_workspaces.Copy(Selected.Id));
 
     [RelayCommand]
-    private void TakeScreen() => _workspaces.TakeScreen(Selected.Id);
+    private void SaveScreenToWorkspace() => _workspaces.SaveScreenToWorkspace(Selected.Id);
 
     [RelayCommand]
     private void Reset() => _workspaces.Reset(Selected.Id);
@@ -242,14 +242,14 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
         if (_told is not { } told || told.Selected != now.Selected || !told.Choices.SequenceEqual(now.Choices))
         {
             _told = now;
-            _isTelling = true;
+            _isNotifying = true;
             OnPropertyChanged(nameof(Choices));
-            _isTelling = false;
+            _isNotifying = false;
             OnPropertyChanged(nameof(Selected));
             OnPropertyChanged(nameof(Name));
         }
 
-        foreach (string name in new[] { nameof(IsOwn), nameof(IsChanged), nameof(IsCustom), nameof(CanTakeScreen) })
+        foreach (string name in new[] { nameof(IsOwn), nameof(IsChanged), nameof(IsCustom), nameof(CanSaveScreen) })
         {
             OnPropertyChanged(name);
         }

@@ -37,7 +37,7 @@ public sealed class RouteDangers
     /// <summary>A system with at least this many kills is a danger.</summary>
     public const int ManyKills = 5;
 
-    private const int CampWeight = 30, CampNearbyWeight = 5, GangWeight = 15, HostilesWeight = 15, MostKillsWeight = 15;
+    private const int CampWeight = 30, CampNearbyWeight = 5, GangWeight = 15, HostilesWeight = 15, MaxKillsWeight = 15;
 
     private readonly FrozenDictionary<SystemId, Danger> _systems;
     private readonly FrozenSet<(SystemId System, SystemId Gate)> _camps;
@@ -70,7 +70,7 @@ public sealed class RouteDangers
         {
             if (count >= ManyKills)
             {
-                Add(system, DangerKinds.Kills, Math.Min(count, MostKillsWeight));
+                Add(system, DangerKinds.Kills, Math.Min(count, MaxKillsWeight));
             }
 
             if (count > 0)

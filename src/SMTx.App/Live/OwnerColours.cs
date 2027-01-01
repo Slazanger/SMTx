@@ -22,7 +22,7 @@ internal sealed class OwnerColours(Func<AllianceId, byte[]?> logoOf, Func<Factio
     /// <summary>No alliance has this ID. The server answers with the default logo that every alliance has until it submits its own, which many never do.</summary>
     internal static readonly AllianceId Nobody = new(1);
 
-    private static readonly TimeSpan KeptFor = TimeSpan.FromDays(30);
+    private static readonly TimeSpan RetentionPeriod = TimeSpan.FromDays(30);
     private readonly Dictionary<long, SavedColour> _known = [];
 
     /// <summary>The colours to save.</summary>
@@ -62,13 +62,13 @@ internal sealed class OwnerColours(Func<AllianceId, byte[]?> logoOf, Func<Factio
             return known is null ? LensColours.OfOwner(id) : new SKColor(known.Colour);
         }
 
-        var colour = found.IsOwn && LogoColours.MainOf(found.Logo) is { } main ? Told(main, id) : LensColours.OfOwner(id);
+        var colour = found.IsOwn && LogoColours.MainOf(found.Logo) is { } main ? Distinguish(main, id) : LensColours.OfOwner(id);
         _known[id] = new SavedColour((uint)colour, time.GetUtcNow());
         return colour;
     }
 
     /// <summary>Many logos are black and white. Neighbours with nearly the same grey would look like one owner, so some greys are made slightly lighter.</summary>
-    private static SKColor Told(SKColor colour, long id)
+    private static SKColor Distinguish(SKColor colour, long id)
     {
         if (colour.Red != colour.Green || colour.Green != colour.Blue)
         {
@@ -79,5 +79,5 @@ internal sealed class OwnerColours(Func<AllianceId, byte[]?> logoOf, Func<Factio
         return new SKColor(grey, grey, grey);
     }
 
-    private bool IsFresh(SavedColour colour) => time.GetUtcNow() - colour.Seen < KeptFor;
+    private bool IsFresh(SavedColour colour) => time.GetUtcNow() - colour.Seen < RetentionPeriod;
 }

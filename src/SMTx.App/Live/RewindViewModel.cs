@@ -8,16 +8,16 @@ namespace SMTx.App.Live;
 /// <summary>Looks back at the last hour of reports and kills. It always says when it is doing so, because an old map must never pass for the current one.</summary>
 public sealed partial class RewindViewModel : ObservableObject, IDisposable
 {
-    private readonly Situation _situation;
+    private readonly LiveSituation _situation;
     private readonly LiveData _live;
 
-    public RewindViewModel(Situation situation, LiveData live)
+    public RewindViewModel(LiveSituation situation, LiveData live)
     {
         (_situation, _live) = (situation, live);
         situation.RewindChanged += Refresh;
     }
 
-    public double Shortest { get; } = -Situation.Furthest.TotalMinutes;
+    public double Shortest { get; } = -LiveSituation.Furthest.TotalMinutes;
 
     /// <summary>Whether the bar is shown.</summary>
     [ObservableProperty]

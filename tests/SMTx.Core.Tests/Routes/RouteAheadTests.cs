@@ -13,7 +13,7 @@ public sealed class RouteAheadTests
     [Fact]
     public void Says_after_how_many_jumps_the_danger_comes()
     {
-        var route = new RouteFinder(Map).Plan(Jita, [Tama, Dodixie], RouteRules.Usual with { Mode = RouteMode.Shortest });
+        var route = new RouteFinder(Map).Plan(Jita, [Tama, Dodixie], RouteRules.Default with { Mode = RouteMode.Shortest });
         var dangers = RouteDangers.Create(KillPicture.Empty, [Tama]);
 
         var ahead = RouteAhead.Of(route, dangers);

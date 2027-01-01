@@ -71,9 +71,9 @@
         <Button Content="{x:Static res:Strings.SchemeDelete}" Command="{Binding DeleteSchemeCommand}" IsVisible="{Binding IsOwnScheme}" />
       </WrapPanel>
       <TextBlock Text="{Binding NodesText}" TextWrapping="Wrap" />
-      <Slider Name="NodesSlider" Minimum="{x:Static local:AppearanceOptionsViewModel.LeastNodes}" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" SmallChange="5" LargeChange="10" Value="{Binding Nodes}" AutomationProperties.Name="{Binding NodesText}" />
+      <Slider Name="NodesSlider" Minimum="{x:Static local:AppearanceOptionsViewModel.MinNodes}" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" SmallChange="5" LargeChange="10" Value="{Binding Nodes}" AutomationProperties.Name="{Binding NodesText}" />
       <TextBlock Text="{Binding ConnectionsText}" TextWrapping="Wrap" />
-      <Slider Name="ConnectionsSlider" Minimum="{x:Static local:AppearanceOptionsViewModel.LeastConnections}" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" SmallChange="5" LargeChange="10" Value="{Binding Connections}" AutomationProperties.Name="{Binding ConnectionsText}" />
+      <Slider Name="ConnectionsSlider" Minimum="{x:Static local:AppearanceOptionsViewModel.MinConnections}" Maximum="100" TickFrequency="5" IsSnapToTickEnabled="True" SmallChange="5" LargeChange="10" Value="{Binding Connections}" AutomationProperties.Name="{Binding ConnectionsText}" />
       <TextBlock Classes="secondary" Text="{x:Static res:Strings.BrightnessHint}" TextWrapping="Wrap" />
       <TextBlock Classes="secondary" Text="{x:Static res:Strings.SchemeBuiltIn}" TextWrapping="Wrap" IsVisible="{Binding !IsOwnScheme}" />
       <StackPanel IsVisible="{Binding IsOwnScheme}" Spacing="6">

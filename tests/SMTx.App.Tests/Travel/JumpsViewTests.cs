@@ -58,7 +58,7 @@ public sealed class JumpsViewTests
         Assert.True(others.GetVisualDescendants().OfType<ListBoxItem>().Count() < 40);
         var other = jumps.Others[0];
         int step = jumps.Open!.Value;
-        var button = others.GetVisualDescendants().OfType<Button>().First(b => b.DataContext is OtherMid);
+        var button = others.GetVisualDescendants().OfType<Button>().First(b => b.DataContext is AlternativeMidpoint);
         button.BringIntoView();
         Settle();
         Click(button);

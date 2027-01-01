@@ -27,9 +27,9 @@ public sealed record TravelSettings(
     public JumpSettings Jumps { get; init; } = Jumps ?? new();
 
     /// <summary>The settings that a character can have for themselves.</summary>
-    internal OwnWay Own => new(Mode, Bridges, Thera, Turnur, Zarzakh, Ship, AroundDanger);
+    internal RouteOptions Own => new(Mode, Bridges, Thera, Turnur, Zarzakh, Ship, AroundDanger);
 
-    internal TravelSettings With(OwnWay? own) => own is null ? this : this with
+    internal TravelSettings With(RouteOptions? own) => own is null ? this : this with
     {
         Mode = own.Mode,
         Bridges = own.Bridges,
@@ -41,7 +41,7 @@ public sealed record TravelSettings(
     };
 
     /// <summary>The same without settings that only affect appearance, so that two can be compared by the routes they produce.</summary>
-    internal TravelSettings Way => this with { InGame = true, AnimateRoute = true, AnimateBridges = false, Beacons = null, Jumps = new() };
+    internal TravelSettings WithoutAppearance => this with { InGame = true, AnimateRoute = true, AnimateBridges = false, Beacons = null, Jumps = new() };
 }
 
 /// <param name="Skill">The level of Jump Drive Calibration.</param>

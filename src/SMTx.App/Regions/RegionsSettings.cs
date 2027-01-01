@@ -38,9 +38,9 @@ public sealed record RegionsSettings(
     bool ClickOpens = false,
     bool ShowsInspector = false,
     RegionTab Tab = RegionTab.Overview,
-    double InspectorWidth = RegionsSettings.UsualWidth)
+    double InspectorWidth = RegionsSettings.DefaultWidth)
 {
     public const int FarthestReach = 3;
 
-    public const double UsualWidth = 320, LeastWidth = 240;
+    public const double DefaultWidth = 320, MinWidth = 240;
 }

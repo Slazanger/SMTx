@@ -26,7 +26,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
 
-    public DetailsViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, Situation situation, TravelService travel, ScanService scans, Navigation navigation, SettingsService settings, SystemActions actions, CharacterSwitchViewModel characters)
+    public DetailsViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, LiveSituation situation, TravelService travel, ScanService scans, Navigation navigation, SettingsService settings, SystemActions actions, CharacterSwitchViewModel characters)
         : base(id)
     {
         (_maps, _world, _navigation, _settings, Actions, Characters) = (maps, world, navigation, settings, actions, characters);
@@ -86,7 +86,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
         {
             if (before.MapOptions != settings.Current.MapOptions)
             {
-                Tell(nameof(SecurityColour), nameof(SecurityTextColour));
+                NotifyChanged(nameof(SecurityColour), nameof(SecurityTextColour));
                 Facts.Refresh();
             }
 
@@ -133,7 +133,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
             if (value != Tab)
             {
                 Save(saved => saved with { Tab = value });
-                Tell(nameof(Tab), nameof(IsOverview), nameof(IsNavigation), nameof(IsActivity), nameof(IsDetails));
+                NotifyChanged(nameof(Tab), nameof(IsOverview), nameof(IsNavigation), nameof(IsActivity), nameof(IsDetails));
             }
         }
     }
@@ -223,7 +223,7 @@ public sealed partial class DetailsViewModel : PanelViewModel
     [RelayCommand]
     private Task Copy(string text) => Actions.CopyAsync(text);
 
-    private void Tell(params ReadOnlySpan<string> names)
+    private void NotifyChanged(params ReadOnlySpan<string> names)
     {
         foreach (string name in names)
         {

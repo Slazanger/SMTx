@@ -18,7 +18,7 @@ namespace SMTx.App.Live;
 public sealed class LiveData : IDisposable
 {
     private static readonly TimeSpan Second = TimeSpan.FromSeconds(1);
-    private const int SecondsBetweenSearches = 10, MostGameLines = 200;
+    private const int SecondsBetweenSearches = 10, MaxGameLines = 200;
 
     private readonly ClientLogService _logs;
     private readonly SettingsService _settings;
@@ -144,7 +144,7 @@ public sealed class LiveData : IDisposable
         else if (Active != character)
         {
             Active = character;
-            TellCharacters();
+            NotifyCharactersChanged();
         }
     }
 
@@ -171,7 +171,7 @@ public sealed class LiveData : IDisposable
     {
         if (_warnings.Add(character))
         {
-            TellCharacters();
+            NotifyCharactersChanged();
         }
     }
 
@@ -179,7 +179,7 @@ public sealed class LiveData : IDisposable
     {
         if (_warnings.Remove(character))
         {
-            TellCharacters();
+            NotifyCharactersChanged();
         }
     }
 
@@ -292,7 +292,7 @@ public sealed class LiveData : IDisposable
         if (_characters.All != before.All)
         {
             RefreshCharacters();
-            TellCharacters();
+            NotifyCharactersChanged();
         }
 
         if (news.Entries.OfType<ChatLine>().Where(chat => _filters.WantsChannel(chat.Channel)).MaxBy(chat => chat.Time) is { } heard && !(heard.Time < LastHeard?.Time))
@@ -304,7 +304,7 @@ public sealed class LiveData : IDisposable
         var reports = new List<IntelReport>();
         foreach (var line in news.Entries.OrderBy(line => line.Time))
         {
-            if (line is ChatLine chat && Now - chat.Time < IntelLog.Kept && _filters.WantsChannel(chat.Channel)
+            if (line is ChatLine chat && Now - chat.Time < IntelLog.RetentionPeriod && _filters.WantsChannel(chat.Channel)
                 && _intel.Add(chat, _filters, _characters.All.IsEmpty ? null : Nearest) is { IsOld: false } report)
             {
                 reports.Add(report);
@@ -325,7 +325,7 @@ public sealed class LiveData : IDisposable
         var events = news.Entries.OfType<GameLine>().OrderBy(line => line.Time).ToList();
         if (events.Count > 0)
         {
-            GameLines = [.. GameLines.Concat(events).TakeLast(MostGameLines)];
+            GameLines = [.. GameLines.Concat(events).TakeLast(MaxGameLines)];
             GameLinesChanged?.Invoke();
         }
 
@@ -348,7 +348,7 @@ public sealed class LiveData : IDisposable
         RefreshCharacters();
         if ((_characters.All, Active) != before)
         {
-            TellCharacters();
+            NotifyCharactersChanged();
         }
 
         if (_intel.Forget(Now))
@@ -371,7 +371,7 @@ public sealed class LiveData : IDisposable
         RefreshCharacters();
         if ((_characters.All, Active) != before)
         {
-            TellCharacters();
+            NotifyCharactersChanged();
         }
     }
 
@@ -395,7 +395,7 @@ public sealed class LiveData : IDisposable
         }
     }
 
-    private void TellCharacters()
+    private void NotifyCharactersChanged()
     {
         CharactersChanged?.Invoke();
         MakeMarks();
@@ -415,7 +415,7 @@ public sealed class LiveData : IDisposable
                 IntelChanged?.Invoke();
                 GameLinesChanged?.Invoke();
                 Heard?.Invoke();
-                TellCharacters();
+                NotifyCharactersChanged();
                 Follow(now.Folder);
             }
             else if (was.Channels != now.Channels)

@@ -63,7 +63,7 @@ public sealed class RegionTitlesTests
     public void They_can_be_turned_off_and_are_never_over_a_game_or_on_the_map_of_one_region()
     {
         var off = new MapGeometrySet(Shared.Scene, Shared.Text, new MapOptions(RegionNames: false));
-        var one = new MapGeometrySet(new MapScene(RegionCut.Of(Shared.Scene.Data, Delve, Shared.Scene.Schematic.Spacing), Delve), Shared.Text, new MapOptions());
+        var one = new MapGeometrySet(new MapScene(RegionMapBuilder.Of(Shared.Scene.Data, Delve, Shared.Scene.Schematic.Spacing), Delve), Shared.Text, new MapOptions());
         var (camera, letter) = OnLetter();
 
         Assert.Equal(1, RegionTitles.StrengthAt(Frame(Shared.Geometries, LayoutKind.Schematic, camera.Scale)));

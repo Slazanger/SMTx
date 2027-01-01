@@ -26,7 +26,7 @@
       </Button>
       <TextBox Name="Input" Text="{Binding Text}" PlaceholderText="{x:Static res:Strings.JumpFindSystem}" AutomationProperties.Name="{Binding Label}" />
     </DockPanel>
-    <TextBlock Classes="secondary small" Text="{x:Static res:Strings.FindNothing}" TextWrapping="Wrap" IsVisible="{Binding FoundNothing}" />
+    <TextBlock Classes="secondary small" Text="{x:Static res:Strings.FindNothing}" TextWrapping="Wrap" IsVisible="{Binding HasNoResults}" />
     <ListBox Name="List" Classes="events" ItemsSource="{Binding Matches}" SelectedItem="{Binding Chosen}" IsVisible="{Binding HasMatches}" Focusable="False">
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="travel:SystemMatch">

@@ -16,14 +16,14 @@ public sealed partial class SignaturesViewModel : PanelViewModel
 {
     public const string PanelId = "signatures";
 
-    private const int SecondsBetweenLooks = 30;
+    private const int SecondsBetweenChecks = 30;
 
     private readonly ScanService _scans;
     private readonly LiveData _live;
     private readonly MapWorkspace _maps;
     private readonly Navigation _navigation;
     private readonly SystemActions _actions;
-    private int _untilLook;
+    private int _untilCheck;
 
     public SignaturesViewModel(string id, ScanService scans, LiveData live, MapWorkspace maps, Navigation navigation, SystemActions actions)
         : base(id)
@@ -111,7 +111,7 @@ public sealed partial class SignaturesViewModel : PanelViewModel
 
     private void OnTicked()
     {
-        if (--_untilLook <= 0 && IsShown)
+        if (--_untilCheck <= 0 && IsShown)
         {
             Refresh();
         }
@@ -119,7 +119,7 @@ public sealed partial class SignaturesViewModel : PanelViewModel
 
     private void Refresh()
     {
-        _untilLook = SecondsBetweenLooks;
+        _untilCheck = SecondsBetweenChecks;
         var system = _scans.System;
         var signatures = system is { } id ? _scans.Signatures.Of(id) : SystemSignatures.Empty;
         Title = system is { } shown ? _maps.Name(shown) : Strings.NoSystem;

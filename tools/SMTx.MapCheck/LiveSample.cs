@@ -40,7 +40,7 @@ internal static class LiveSample
     {
         var near = new JumpMap(data).Within(middle, 30).OrderBy(pair => pair.Value).ThenBy(pair => pair.Key.Value).Select(pair => pair.Key).ToArray();
         SystemId Near(int i) => near[Math.Min(i, near.Length - 1)];
-        var route = new RouteFinder(data).Plan(middle, [Near(9), Near(25), near[^1]], RouteRules.Usual with { Links = [new(Near(9), Near(20), LinkKind.Ansiblex)] });
+        var route = new RouteFinder(data).Plan(middle, [Near(9), Near(25), near[^1]], RouteRules.Default with { Links = [new(Near(9), Near(20), LinkKind.Ansiblex)] });
         var planner = new JumpPlanner(data);
         return new TravelMarks
         {

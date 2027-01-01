@@ -104,7 +104,7 @@ public sealed class JumpService : IDisposable
         set
         {
             field = value;
-            FindWay();
+            FindRoute();
         }
     }
 
@@ -214,8 +214,8 @@ public sealed class JumpService : IDisposable
     /// <summary>Plans everything again except for the player's own choices.</summary>
     public void Again()
     {
-        Plan = Plan?.Loose();
-        FindWay();
+        Plan = Plan?.KeepOnlyPicks();
+        FindRoute();
     }
 
     /// <summary>Alternatives to a midpoint on the route, shortest route first. None for a waypoint.</summary>
@@ -273,7 +273,7 @@ public sealed class JumpService : IDisposable
         _waiting = [.. waypoints.Where(system => system != start && system != end)];
         (Start, End, Open) = (start, end, null);
         Plan = start is { } from && end is { } to ? new JumpPlan(from, to).Via(_waiting) : null;
-        FindWay();
+        FindRoute();
     }
 
     // Every step may have a different number afterwards, so the open step is closed.
@@ -292,11 +292,11 @@ public sealed class JumpService : IDisposable
         if (Plan is { } before && change(before) is var now && now != before)
         {
             Plan = now;
-            FindWay();
+            FindRoute();
         }
     }
 
-    private void FindWay()
+    private void FindRoute()
     {
         Route = Plan is null ? JumpRoute.None : _planner.Plan(Plan, Drive, _routes.Avoided, new JumpFatigue(TimeSpan.Zero, Tired));
         FindOthers();
@@ -334,9 +334,9 @@ public sealed class JumpService : IDisposable
     {
         if (!Renew() && before.Travel.Avoided != _settings.Current.Travel.Avoided)
         {
-            Plan = Plan?.Loose();
+            Plan = Plan?.KeepOnlyPicks();
             FindReach();
-            FindWay();
+            FindRoute();
         }
     }
 
@@ -355,8 +355,8 @@ public sealed class JumpService : IDisposable
         FindReach();
         if (isOther)
         {
-            Plan = Plan?.Loose();
-            FindWay();
+            Plan = Plan?.KeepOnlyPicks();
+            FindRoute();
         }
         else
         {

@@ -124,7 +124,7 @@ internal sealed class GateLayer : MapLayer
                     continue;
                 }
 
-                if (geometry.Scene.IsBeyond(gate.A) && geometry.Scene.IsBeyond(gate.B))
+                if (geometry.Scene.IsOutside(gate.A) && geometry.Scene.IsOutside(gate.B))
                 {
                     // Only shows that the two are connected. Otherwise the line would look like part of the region.
                     lines.Add(new(points[gate.A], points[gate.B], theme.RegionGate.WithAlpha(70), 0.9f));
@@ -304,7 +304,7 @@ internal sealed class IconLayer : MapLayer
     private static void AddIcons(List<Sprite> marks, MapGeometry geometry, MapTheme theme, SpriteAtlas atlas, SKPoint place, MarkerIcon[] icons, Mark body)
     {
         // At most three. If there are more, the third space shows how many are left.
-        int shown = Math.Min(icons.Length, MapGeometry.MostIcons), pictures = icons.Length > shown ? shown - 1 : shown;
+        int shown = Math.Min(icons.Length, MapGeometry.MaxIcons), pictures = icons.Length > shown ? shown - 1 : shown;
         for (int i = 0; i < shown; i++)
         {
             var box = geometry.IconBox(body.Box, i, shown);
@@ -336,7 +336,7 @@ internal sealed class NameLayer : MapLayer
         {
             var mark = geometry.Names[i];
             string name = systems[i].Name.In(geometry.Text.Language);
-            if (!geometry.Scene.IsBeyond(i))
+            if (!geometry.Scene.IsOutside(i))
             {
                 sprites.Add(TextSprite(atlas, points[i], mark.Box, name, TextStyle.SystemName, theme.SystemName, mark.From, mark.Until));
                 continue;

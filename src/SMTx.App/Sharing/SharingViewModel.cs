@@ -108,7 +108,7 @@ public sealed partial class SharingViewModel : PanelViewModel
     {
         try
         {
-            if (await _services.OpenFileAsync(Strings.SharingOpen, SharedSetup.MostBytes) is { } text)
+            if (await _services.OpenFileAsync(Strings.SharingOpen, SharedSetup.MaxBytes) is { } text)
             {
                 var setup = SharedSetup.Read(text, _maps.Data);
                 Show(PartsOf(setup), null);

@@ -1,5 +1,5 @@
 <!--
-  Every colour in the app, named by purpose. Views use these with DynamicResource and never define a colour of their own. LookOfApp gives the first ones the colours of the current theme
+  Every colour in the app, named by purpose. Views use these with DynamicResource and never define a colour of their own. ThemeApplier gives the first ones the colours of the current theme
   (Settings/AppThemes.cs), so the values here are only Graphite, for the previewer. The others carry a meaning that no theme changes: they are only made lighter or darker where they would
   be hard to see. The colours of EVE's own facts, such as security, are kept with the map, not here.
 -->

@@ -15,8 +15,8 @@ public sealed record KnownName(string Name, string? Ticker, DateTimeOffset Asked
 /// </summary>
 public sealed class NameService : IDisposable
 {
-    private const int MostAtOnce = 1000, MostKept = 5000;
-    private static readonly TimeSpan Collect = TimeSpan.FromMilliseconds(500), Retry = TimeSpan.FromMinutes(1), KeptFor = TimeSpan.FromDays(14), BetweenTickers = TimeSpan.FromMilliseconds(250);
+    private const int MaxAtOnce = 1000, MaxKept = 5000;
+    private static readonly TimeSpan Collect = TimeSpan.FromMilliseconds(500), Retry = TimeSpan.FromMinutes(1), RetentionPeriod = TimeSpan.FromDays(14), BetweenTickers = TimeSpan.FromMilliseconds(250);
 
     private readonly EsiClient _esi;
     private readonly TimeProvider _time;
@@ -26,7 +26,7 @@ public sealed class NameService : IDisposable
     private readonly HashSet<long> _wanted = [], _tickers = [], _unknown = [];
     private readonly CancellationTokenSource _closing = new();
     private bool _busy;
-    private int _most = MostAtOnce;
+    private int _maxAtOnce = MaxAtOnce;
 
     public NameService(EsiClient esi, TimeProvider time)
     {
@@ -39,11 +39,11 @@ public sealed class NameService : IDisposable
 
     /// <summary>The names to save, so that a restart does not ask for everything again.</summary>
     public IReadOnlyDictionary<long, KnownName> Known =>
-        _known.Where(name => _time.GetUtcNow() - name.Value.Asked < KeptFor).OrderByDescending(name => name.Value.Asked).Take(MostKept).ToDictionary();
+        _known.Where(name => _time.GetUtcNow() - name.Value.Asked < RetentionPeriod).OrderByDescending(name => name.Value.Asked).Take(MaxKept).ToDictionary();
 
     public void Remember(IEnumerable<KeyValuePair<long, KnownName>> names)
     {
-        foreach (var (id, name) in names.Where(name => _time.GetUtcNow() - name.Value.Asked < KeptFor))
+        foreach (var (id, name) in names.Where(name => _time.GetUtcNow() - name.Value.Asked < RetentionPeriod))
         {
             _known.TryAdd(id, name);
         }
@@ -117,14 +117,14 @@ public sealed class NameService : IDisposable
         {
             lock (_lock)
             {
-                ids = [.. _wanted.Take(_most)];
+                ids = [.. _wanted.Take(_maxAtOnce)];
                 tickers = [.. _tickers.Take(1)];
             }
 
             if (ids.Length > 0)
             {
                 await AskForNamesAsync(ids, cancel).ConfigureAwait(false);
-                _most = Math.Min(_most * 2, MostAtOnce);
+                _maxAtOnce = Math.Min(_maxAtOnce * 2, MaxAtOnce);
                 found = true;
             }
             else if (tickers.Length > 0)
@@ -141,7 +141,7 @@ public sealed class NameService : IDisposable
         catch (SourceException error) when (error.Status is HttpStatusCode.NotFound or HttpStatusCode.BadRequest && ids.Length > 1)
         {
             // ESI rejects the whole batch if one ID is wrong. Smaller and smaller batches find that ID.
-            _most = ids.Length / 2;
+            _maxAtOnce = ids.Length / 2;
             ids = [];
             tickers = [];
         }

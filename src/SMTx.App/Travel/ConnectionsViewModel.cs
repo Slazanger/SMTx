@@ -105,13 +105,13 @@ public sealed partial class ConnectionsViewModel : PanelViewModel
         {
             if (value is not null)
             {
-                _routes.ChangeWay(s => s with { Ship = value.Value });
+                _routes.ChangeRouteOptions(s => s with { Ship = value.Value });
             }
         }
     }
 
     /// <summary>The character whose ship this is. Null while the ship is shared by all characters.</summary>
-    public string? SizeNote => _routes.HasOwnWay ? Strings.Format(Strings.OwnWayOnly, _routes.Traveller) : null;
+    public string? SizeNote => _routes.HasOwnRouteOptions ? Strings.Format(Strings.OwnWayOnly, _routes.Traveller) : null;
 
     public IReadOnlyList<Row> Holes { get; private set; } = [];
 

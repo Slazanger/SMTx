@@ -32,11 +32,11 @@ public sealed partial class IntelViewModel : PanelViewModel
     /// <summary>When no distance is chosen, only kills within this many jumps are of interest.</summary>
     private const int KillJumps = 5;
 
-    private const int Most = 250;
+    private const int MaxEntries = 250;
 
     private readonly LiveData _live;
     private readonly WorldData _world;
-    private readonly Situation _situation;
+    private readonly LiveSituation _situation;
     private readonly MapWorkspace _maps;
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
@@ -44,7 +44,7 @@ public sealed partial class IntelViewModel : PanelViewModel
     private readonly EventCache _made = new();
 
     public IntelViewModel(
-        string id, LiveData live, WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services, SystemActions actions)
+        string id, LiveData live, WorldData world, LiveSituation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services, SystemActions actions)
         : base(id)
     {
         (_live, _world, _situation, _maps, _navigation, _settings, _services) = (live, world, situation, maps, navigation, settings, services);
@@ -102,7 +102,7 @@ public sealed partial class IntelViewModel : PanelViewModel
     /// <summary>The events that pass the filters, in order, regardless of how they are displayed.</summary>
     public IReadOnlyList<EventItem> Items { get; private set; } = [];
 
-    public override string? TabName => Counted(Strings.PanelIntel, Items.Count, Most);
+    public override string? TabName => Counted(Strings.PanelIntel, Items.Count, MaxEntries);
 
     /// <summary>Why the list is empty. Null if it is not.</summary>
     [ObservableProperty]
@@ -223,7 +223,7 @@ public sealed partial class IntelViewModel : PanelViewModel
 
         // Events at the same distance stay sorted by newest first. Events without a known location come last.
         _made.Start();
-        Items = [.. (Feed.NearestFirst ? shown.OrderBy(entry => entry.Near?.Jumps ?? int.MaxValue) : shown).Take(Most).Select(entry => ItemOf(entry))];
+        Items = [.. (Feed.NearestFirst ? shown.OrderBy(entry => entry.Near?.Jumps ?? int.MaxValue) : shown).Take(MaxEntries).Select(entry => ItemOf(entry))];
         Empty = Items.Count > 0 ? null
             : !all.IsEmpty ? Strings.IntelAllHidden
             : _live.Status.State == Core.Sources.SourceState.Live ? Strings.IntelNothingYet

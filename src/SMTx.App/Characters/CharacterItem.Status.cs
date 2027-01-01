@@ -102,7 +102,7 @@ public sealed partial class CharacterItem
     public bool CanSignInAgain => IsLost && signIn.HasInternet;
 
     /// <summary>The character's route options, and whether they are their own.</summary>
-    public string WayInUse => HasOwnWay ? Strings.Format(Strings.OwnValue, Mode?.Name) : SharedWayText;
+    public string RouteOptionsText => HasOwnRouteOptions ? Strings.Format(Strings.OwnValue, Mode?.Name) : SharedRouteOptionsText;
 
     public string ShipInUse => HasOwnShip ? Strings.Format(Strings.OwnValue, Strings.Format(Strings.ShipAndSkill, Ship?.Name, Jumps.Skill)) : SharedShipText;
 

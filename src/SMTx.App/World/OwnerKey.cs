@@ -50,7 +50,7 @@ public sealed partial class OwnerKeyItem(long id, IRelayCommand highlight) : Obs
 /// The legend for the owner colours on a map: everybody who holds a system in view, most systems first. A highlighted owner always stays listed,
 /// so that the highlight can be turned off.
 /// </summary>
-public sealed partial class OwnerKey(MapNavigator navigator, Lenses lenses, MapWorkspace maps, WorldData world, Situation situation) : ObservableObject
+public sealed partial class OwnerKey(MapNavigator navigator, Lenses lenses, MapWorkspace maps, WorldData world, LiveSituation situation) : ObservableObject
 {
     private readonly Dictionary<long, OwnerKeyItem> _made = [];
     private (MapCamera Camera, SKSize View, MapGeometry Geometry, ImmutableArray<GroundMark> Ground, ImmutableArray<LensValue> Values)? _seen;

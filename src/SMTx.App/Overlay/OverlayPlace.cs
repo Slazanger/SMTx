@@ -54,7 +54,7 @@ public static class OverlayPlace
         }
     }
 
-    private static double Sane(double value, double smallest) => double.IsFinite(value) ? Math.Clamp(value, smallest, 10_000) : SavedOverlay.UsualSize;
+    private static double Sane(double value, double smallest) => double.IsFinite(value) ? Math.Clamp(value, smallest, 10_000) : SavedOverlay.DefaultSize;
 
     private static PixelPoint Inside(PixelPoint wanted, PixelSize size, PixelRect area) => new(
         Math.Clamp(wanted.X, area.X, Math.Max(area.X, area.Right - size.Width)), Math.Clamp(wanted.Y, area.Y, Math.Max(area.Y, area.Bottom - size.Height)));

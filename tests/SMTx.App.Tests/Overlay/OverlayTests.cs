@@ -93,7 +93,7 @@ public sealed class OverlayTests
 
         model.SwitchModeCommand.Execute(null);
         Assert.Equal((OverlayMode.Gatherer, LensKind.Distance), (model.Mode, model.Navigator.Lens.Kind));
-        var near = new JumpMap(session.App.Maps.Data).Within(Jita, OverlaySettings.UsualJumps);
+        var near = new JumpMap(session.App.Maps.Data).Within(Jita, OverlaySettings.DefaultJumps);
         Assert.Equal(near.Count, model.Navigator.Scene.Systems.Length);
         Assert.Equal("1", model.Navigator.Lens.Values.Single(value => value.System == Perimeter).Text);
 

@@ -11,7 +11,7 @@ namespace SMTx.App.Characters;
 
 /// <summary>A home station or jump clone in a system on the map.</summary>
 /// <param name="Name">The player's name for the clone. Null for a home station, or if it has no name.</param>
-public sealed record CloneHere(SystemId System, bool IsHome, string Character, ClonePlace Place, string? Name = null);
+public sealed record CloneLocation(SystemId System, bool IsHome, string Character, ClonePlace Place, string? Name = null);
 
 /// <summary>Shows the home stations and jump clones of the player's characters on the maps, if the player wants that. It outlives the shell. Use it on the UI
 /// thread.</summary>
@@ -19,11 +19,11 @@ public sealed class CloneService : IDisposable
 {
     private readonly MapWorkspace _maps;
     private readonly LiveData _live;
-    private readonly Situation _situation;
+    private readonly LiveSituation _situation;
     private readonly SignInService _signIn;
     private readonly SettingsService _settings;
 
-    public CloneService(MapWorkspace maps, LiveData live, Situation situation, SignInService signIn, SettingsService settings)
+    public CloneService(MapWorkspace maps, LiveData live, LiveSituation situation, SignInService signIn, SettingsService settings)
     {
         (_maps, _live, _situation, _signIn, _settings) = (maps, live, situation, signIn, settings);
         signIn.Changed += Refresh;
@@ -52,7 +52,7 @@ public sealed class CloneService : IDisposable
 
     private void Refresh()
     {
-        ImmutableArray<CloneHere> clones = !Layers.Homes && !Layers.Clones ? [] :
+        ImmutableArray<CloneLocation> clones = !Layers.Homes && !Layers.Clones ? [] :
         [
             .. _live.Characters.Where(character => character.Id is not null).OrderBy(character => character.Name, StringComparer.CurrentCultureIgnoreCase)
                 .SelectMany(character => _signIn.ClonesOf(character.Id!.Value) is { } state ? Of(character.Name, state) : []),
@@ -60,7 +60,7 @@ public sealed class CloneService : IDisposable
         _situation.Clones = _situation.Clones.SequenceEqual(clones) ? _situation.Clones : clones;
     }
 
-    private IEnumerable<CloneHere> Of(string character, CloneState state)
+    private IEnumerable<CloneLocation> Of(string character, CloneState state)
     {
         if (Layers.Homes && state.Home is { } home && _maps.SystemOf(home) is { } system)
         {

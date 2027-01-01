@@ -174,7 +174,7 @@ public sealed class SsoTests : IDisposable
     public async Task On_a_phone_the_system_brings_the_answer_to_the_app()
     {
         _eve.Answer(_eve.Token());
-        var callback = new AppCallback(AppCallback.UsualAddress);
+        var callback = new AppCallback(AppCallback.DefaultAddress);
         var sso = new SsoClient(_sender, _time, app: callback);
         Uri? page = null;
         var tokens = await sso.SignInAsync(App, [Scopes.Location], uri =>
@@ -197,7 +197,7 @@ public sealed class SsoTests : IDisposable
     [Fact]
     public async Task On_a_phone_a_refusal_and_giving_up_end_the_sign_in()
     {
-        var callback = new AppCallback(AppCallback.UsualAddress);
+        var callback = new AppCallback(AppCallback.DefaultAddress);
         var sso = new SsoClient(_sender, _time, app: callback);
         var error = await Assert.ThrowsAsync<SourceException>(() => sso.SignInAsync(App, [Scopes.Location], uri =>
         {

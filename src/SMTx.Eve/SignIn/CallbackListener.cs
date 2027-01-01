@@ -17,7 +17,7 @@ internal sealed class CallbackListener : ISignInCallback
     /// <summary>The port of the callback that must be registered for the app at developers.eveonline.com.</summary>
     public const int Port = 8763;
 
-    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(5);
 
     private readonly string _state;
     private readonly SignInPages _pages;
@@ -115,7 +115,7 @@ internal sealed class CallbackListener : ISignInCallback
             {
                 using var client = await listener.AcceptTcpClientAsync(cancel).ConfigureAwait(false);
                 using var patience = CancellationTokenSource.CreateLinkedTokenSource(cancel);
-                patience.CancelAfter(Patience);
+                patience.CancelAfter(Timeout);
                 await AnswerAsync(client.GetStream(), answer, patience.Token).ConfigureAwait(false);
             }
             catch (Exception error) when (error is OperationCanceledException or IOException or SocketException)

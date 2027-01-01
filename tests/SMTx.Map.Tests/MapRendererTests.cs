@@ -22,7 +22,7 @@ public sealed class MapRendererTests : IDisposable
     {
         using var atlas = SpriteAtlas.Create(new MapGeometrySet(Shared.Scene, new MapText(NameLanguage.Japanese, 2), new MapOptions()), MapTheme.Dark, 2);
 
-        Assert.InRange(atlas.Height, 1, SpriteAtlas.MostHeight);
+        Assert.InRange(atlas.Height, 1, SpriteAtlas.MaxHeight);
         Assert.InRange(atlas.PixelScale, 1, 2);
     }
 

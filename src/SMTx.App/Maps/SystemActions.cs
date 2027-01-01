@@ -32,7 +32,7 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
         navigation.SelectionChanged += OnSelectionChanged;
         settings.Changed += OnSettingsChanged;
         travel.Jumps.Changed += OnJumpsChanged;
-        live.CharactersChanged += TellWho;
+        live.CharactersChanged += NotifyCharacterChanged;
     }
 
     /// <summary>The name of the selected system. Empty if there is none.</summary>
@@ -223,10 +223,10 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
         _navigation.SelectionChanged -= OnSelectionChanged;
         _settings.Changed -= OnSettingsChanged;
         _travel.Jumps.Changed -= OnJumpsChanged;
-        _live.CharactersChanged -= TellWho;
+        _live.CharactersChanged -= NotifyCharacterChanged;
     }
 
-    private void TellWho()
+    private void NotifyCharacterChanged()
     {
         OnPropertyChanged(nameof(DestinationText));
         OnPropertyChanged(nameof(WaypointText));
@@ -235,7 +235,7 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
         OnPropertyChanged(nameof(Traveller));
     }
 
-    private void TellSecurity()
+    private void NotifySecurityChanged()
     {
         OnPropertyChanged(nameof(Security));
         OnPropertyChanged(nameof(SecurityColour));
@@ -254,11 +254,11 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
     private void OnSettingsChanged(AppSettings before)
     {
         OnPropertyChanged(nameof(BookmarkText));
-        TellSecurity();
-        TellTravel();
+        NotifySecurityChanged();
+        NotifyTravelChanged();
     }
 
-    private void TellTravel()
+    private void NotifyTravelChanged()
     {
         OnPropertyChanged(nameof(AvoidText));
         OnPropertyChanged(nameof(AvoidConstellationText));
@@ -276,8 +276,8 @@ public sealed partial class SystemActions : ObservableObject, IDisposable
         OnPropertyChanged(nameof(Place));
         OnPropertyChanged(nameof(Traveller));
         OnPropertyChanged(nameof(BookmarkText));
-        TellSecurity();
-        TellTravel();
+        NotifySecurityChanged();
+        NotifyTravelChanged();
         foreach (var command in new IRelayCommand[] { CopyNameCommand, CopyInGameLinkCommand, OpenDotlanCommand, OpenZKillboardCommand, ShowOnMapCommand, ShowInUniverseCommand, ShowConstellationCommand, ShowRegionCommand, ShowDetailsCommand, ToggleBookmarkCommand,
             SetDestinationCommand, AddWaypointCommand, SetDestinationAllCommand, AddWaypointAllCommand, ChooseCharactersCommand, StartRouteCommand, AvoidCommand, AvoidConstellationCommand, AvoidRegionCommand, ToggleReachCommand, JumpFromHereCommand, JumpToHereCommand, JumpThroughHereCommand })
         {

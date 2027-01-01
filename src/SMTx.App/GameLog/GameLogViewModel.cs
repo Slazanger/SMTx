@@ -88,7 +88,7 @@ public sealed partial class GameLogViewModel : PanelViewModel
             if (!_changing && _selected != value)
             {
                 _selected = value;
-                TellSelection();
+                NotifySelectionChanged();
             }
         }
     }
@@ -419,7 +419,7 @@ public sealed partial class GameLogViewModel : PanelViewModel
         OnPropertyChanged(nameof(SelectedRow));
         if (_selected != selected)
         {
-            TellSelection();
+            NotifySelectionChanged();
         }
 
         OnPropertyChanged(nameof(Items));
@@ -431,7 +431,7 @@ public sealed partial class GameLogViewModel : PanelViewModel
     private GameLogRow? RowOf(long id) =>
         _events.Find(item => item.Id == id) is not { IsShown: true } item ? null : item.Group is { IsExpanded: false } group ? group : item;
 
-    private void TellSelection()
+    private void NotifySelectionChanged()
     {
         OnPropertyChanged(nameof(SelectedRow));
         OnPropertyChanged(nameof(HasSelection));

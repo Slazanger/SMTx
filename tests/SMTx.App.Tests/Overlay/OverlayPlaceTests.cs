@@ -41,7 +41,7 @@ public sealed class OverlayPlaceTests
     {
         var small = new OverlayScreen(new PixelRect(0, 0, 800, 600), 2, true);
         Assert.Equal(new Size(400, 300), OverlayPlace.Fit(new SavedOverlay(0, 0), [small])!.Value.Size);
-        Assert.Equal(new Size(SavedOverlay.SmallestWidth, SavedOverlay.UsualSize), OverlayPlace.Fit(new SavedOverlay(0, 0, -5, double.NaN), [Main])!.Value.Size);
+        Assert.Equal(new Size(SavedOverlay.SmallestWidth, SavedOverlay.DefaultSize), OverlayPlace.Fit(new SavedOverlay(0, 0, -5, double.NaN), [Main])!.Value.Size);
         Assert.Null(OverlayPlace.Fit(new SavedOverlay(), []));
     }
 }

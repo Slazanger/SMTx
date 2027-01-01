@@ -14,9 +14,9 @@ public enum OverlayMode
 /// <param name="X">In pixels of the whole desktop. Null if the overlay was never placed.</param>
 /// <param name="Width">In device-independent pixels.</param>
 /// <param name="IsOpen">Whether the overlay opens again with the app.</param>
-public sealed record SavedOverlay(int? X = null, int? Y = null, double Width = SavedOverlay.UsualSize, double Height = SavedOverlay.UsualSize, OverlayMode Mode = OverlayMode.Hunter, bool IsOpen = false)
+public sealed record SavedOverlay(int? X = null, int? Y = null, double Width = SavedOverlay.DefaultSize, double Height = SavedOverlay.DefaultSize, OverlayMode Mode = OverlayMode.Hunter, bool IsOpen = false)
 {
-    public const double UsualSize = 600, SmallestWidth = 220, SmallestHeight = 160;
+    public const double DefaultSize = 600, SmallestWidth = 220, SmallestHeight = 160;
 }
 
 /// <summary>The appearance of overlays, shared by all of them, as in SMT.</summary>
@@ -29,18 +29,18 @@ public sealed record SavedOverlay(int? X = null, int? Y = null, double Width = S
 /// <param name="Strip">Show the route as a row of dots.</param>
 /// <param name="Windows">Overlays by character name. An empty name is the overlay of the active character.</param>
 public sealed record OverlaySettings(
-    double Ground = OverlaySettings.UsualGround, double Strength = OverlaySettings.UsualStrength, int Jumps = OverlaySettings.UsualJumps, bool WholeRegion = true, bool NpcKills = true, bool NpcChange = true, bool Strip = true,
+    double Ground = OverlaySettings.DefaultGround, double Strength = OverlaySettings.DefaultStrength, int Jumps = OverlaySettings.DefaultJumps, bool WholeRegion = true, bool NpcKills = true, bool NpcChange = true, bool Strip = true,
     IReadOnlyDictionary<string, SavedOverlay>? Windows = null)
 {
-    public const double UsualGround = 0.35, UsualStrength = 0.9;
+    public const double DefaultGround = 0.35, DefaultStrength = 0.9;
 
     /// <summary>Anything fainter would be impossible to find again.</summary>
     public const double Faintest = 0.05;
 
-    public const int UsualJumps = 5, MostJumps = 10;
+    public const int DefaultJumps = 5, MaxJumps = 10;
 
     /// <summary>The same settings with all numbers limited to sensible values, whatever was written into the file.</summary>
-    internal OverlaySettings Checked => this with { Ground = Part(Ground), Strength = Part(Strength), Jumps = Math.Clamp(Jumps, 1, MostJumps) };
+    internal OverlaySettings Checked => this with { Ground = Part(Ground), Strength = Part(Strength), Jumps = Math.Clamp(Jumps, 1, MaxJumps) };
 
     public SavedOverlay Window(string key) => Windows?.GetValueOrDefault(key) ?? new();
 

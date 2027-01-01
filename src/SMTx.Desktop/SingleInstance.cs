@@ -11,7 +11,7 @@ namespace SMTx.Desktop;
 /// Makes sure that only one copy of the app uses a settings folder. A lock on a file there shows which copy is first, and the system releases it even
 /// after a crash. Later copies contact the first one through a pipe and then exit.
 /// </summary>
-internal sealed partial class OnlyCopy : IOnlyCopy, IDisposable
+internal sealed partial class SingleInstance : ISingleInstance, IDisposable
 {
     private const byte Come = 1, Coming = 2;
     private static readonly TimeSpan BetweenAttempts = TimeSpan.FromMilliseconds(100);
@@ -22,7 +22,7 @@ internal sealed partial class OnlyCopy : IOnlyCopy, IDisposable
     private Action? _show;
     private bool _wasCalled;
 
-    private OnlyCopy(FileStream? held, string pipe)
+    private SingleInstance(FileStream? held, string pipe)
     {
         _lock = held;
         if (held is not null)
@@ -38,15 +38,15 @@ internal sealed partial class OnlyCopy : IOnlyCopy, IDisposable
         First,
 
         /// <summary>Another copy is running, and now shows its window.</summary>
-        OtherCalled,
+        OtherResponded,
 
         /// <summary>Another copy is running, but does not answer.</summary>
-        OtherSilent,
+        OtherNotResponding,
     }
 
     /// <param name="patience">How long to wait for a copy that is just starting, or just exiting, such as for an update.</param>
     /// <returns>The copy is null unless it is the first.</returns>
-    public static (Outcome Outcome, OnlyCopy? Copy) Start(string folder, TimeSpan patience)
+    public static (Outcome Outcome, SingleInstance? Copy) Start(string folder, TimeSpan patience)
     {
         string pipe = PipeName(folder);
         var watch = Stopwatch.StartNew();
@@ -67,7 +67,7 @@ internal sealed partial class OnlyCopy : IOnlyCopy, IDisposable
             }
             catch (IOException) when (Call(pipe))
             {
-                return (Outcome.OtherCalled, null);
+                return (Outcome.OtherResponded, null);
             }
             catch (IOException) when (watch.Elapsed < patience)
             {
@@ -76,7 +76,7 @@ internal sealed partial class OnlyCopy : IOnlyCopy, IDisposable
             catch (IOException error)
             {
                 Trace.TraceWarning($"Another copy is running, but does not answer: {error.Message}");
-                return (Outcome.OtherSilent, null);
+                return (Outcome.OtherNotResponding, null);
             }
         }
     }

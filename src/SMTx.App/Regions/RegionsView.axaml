@@ -169,7 +169,7 @@
                       </DataTemplate>
                     </ItemsControl.ItemTemplate>
                   </ItemsControl>
-                  <TextBlock Classes="secondary" Margin="8,2" Text="{x:Static res:Strings.FindNothing}" TextWrapping="Wrap" IsVisible="{Binding FoundNothing}" />
+                  <TextBlock Classes="secondary" Margin="8,2" Text="{x:Static res:Strings.FindNothing}" TextWrapping="Wrap" IsVisible="{Binding HasNoResults}" />
                 </StackPanel>
               </Flyout>
             </Button.Flyout>

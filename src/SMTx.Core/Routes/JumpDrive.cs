@@ -107,7 +107,7 @@ public sealed record JumpFuel(int Conservation = JumpDrive.BestSkill, Industrial
 /// <param name="Fatigue">Makes the next cooldowns longer while it lasts.</param>
 public readonly record struct JumpFatigue(TimeSpan Cooldown, TimeSpan Fatigue)
 {
-    private const double MostCooldown = 30, MostFatigue = 300;
+    private const double MaxCooldown = 30, MaxFatigue = 300;
 
     /// <summary>
     /// The effect of a jump. The cooldown is a tenth of the previous fatigue, or one minute plus one more per light year, whichever is longer. The fatigue, counted as at least
@@ -117,8 +117,8 @@ public readonly record struct JumpFatigue(TimeSpan Cooldown, TimeSpan Fatigue)
     {
         double distance = 1 + (lightYears * drive.Fatigue), before = Fatigue.TotalMinutes;
         return new JumpFatigue(
-            TimeSpan.FromMinutes(Math.Min(Math.Max(before / 10, distance), MostCooldown)),
-            TimeSpan.FromMinutes(Math.Min(Math.Max(before, 10) * distance, MostFatigue)));
+            TimeSpan.FromMinutes(Math.Min(Math.Max(before / 10, distance), MaxCooldown)),
+            TimeSpan.FromMinutes(Math.Min(Math.Max(before, 10) * distance, MaxFatigue)));
     }
 
     public JumpFatigue After(TimeSpan time) => new(Left(Cooldown, time), Left(Fatigue, time));

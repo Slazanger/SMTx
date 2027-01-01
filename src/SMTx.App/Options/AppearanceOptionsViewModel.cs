@@ -130,9 +130,9 @@ public sealed partial class AppearanceOptionsViewModel : PanelViewModel
         }
     }
 
-    public static double LeastNodes => Math.Round(AppearanceSettings.LeastNodes * 100);
+    public static double MinNodes => Math.Round(AppearanceSettings.MinNodes * 100);
 
-    public static double LeastConnections => Math.Round(AppearanceSettings.LeastConnections * 100);
+    public static double MinConnections => Math.Round(AppearanceSettings.MinConnections * 100);
 
     /// <summary>As a percentage.</summary>
     public double Nodes

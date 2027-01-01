@@ -1,4 +1,4 @@
-<!-- The building blocks of panels, event lists and toolbars, with colours from Tokens.axaml and sizes from LookOfApp. A control gets its style through its class. -->
+<!-- The building blocks of panels, event lists and toolbars, with colours from Tokens.axaml and sizes from ThemeApplier. A control gets its style through its class. -->
 <Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:app="using:SMTx.App" xmlns:events="using:SMTx.App.Events">
   <!-- Event panels, and what they leave out when they are narrow -->
   <Style Selector=":is(events|EventPanelView)">

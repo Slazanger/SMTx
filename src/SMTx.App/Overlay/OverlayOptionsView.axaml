@@ -12,7 +12,7 @@
       <TextBlock Text="{x:Static res:Strings.OverlayStrength}" TextWrapping="Wrap" />
       <Slider Name="StrengthSlider" Minimum="{x:Static local:OverlayOptionsViewModel.Faintest}" Maximum="100" Value="{Binding Strength}" SmallChange="5" LargeChange="10" AutomationProperties.Name="{x:Static res:Strings.OverlayStrength}" />
       <TextBlock Text="{x:Static res:Strings.OverlayJumps}" TextWrapping="Wrap" />
-      <NumericUpDown Value="{Binding Jumps}" Minimum="1" Maximum="{x:Static local:OverlayOptionsViewModel.MostJumps}" Increment="1" FormatString="0" HorizontalAlignment="Left" MinWidth="140"
+      <NumericUpDown Value="{Binding Jumps}" Minimum="1" Maximum="{x:Static local:OverlayOptionsViewModel.MaxJumps}" Increment="1" FormatString="0" HorizontalAlignment="Left" MinWidth="140"
                      AutomationProperties.Name="{x:Static res:Strings.OverlayJumps}" />
       <CheckBox IsChecked="{Binding Strip}"><TextBlock Text="{x:Static res:Strings.OverlayStrip}" TextWrapping="Wrap" /></CheckBox>
 

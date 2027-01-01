@@ -52,7 +52,7 @@ public sealed class OverlayOptionsViewModel : PanelViewModel
         set => Change(value is { } jumps ? Look with { Jumps = (int)jumps } : Look);
     }
 
-    public static decimal MostJumps => OverlaySettings.MostJumps;
+    public static decimal MaxJumps => OverlaySettings.MaxJumps;
 
     public bool WholeRegion
     {

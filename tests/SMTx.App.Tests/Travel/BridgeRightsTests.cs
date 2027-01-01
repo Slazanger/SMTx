@@ -73,7 +73,7 @@ public sealed class BridgeRightsTests : IDisposable
     {
         LearnAndGo();
         var changed = new List<string>();
-        Routes.WayChanged += who => changed.AddRange(who);
+        Routes.RouteChanged += who => changed.AddRange(who);
         _web.Put("/sovereignty/systems", """{"solar_systems":[{"solar_system_id":30004759,"claim":{"alliance":{"alliance_id":99000002,"corporation_id":98000002,"is_capital_system":false}}}]}""");
         App.Time.Advance(700);
         Assert.Equal([FakeLogs.Pilot, FakeLogs.Other], changed.Order(StringComparer.Ordinal));

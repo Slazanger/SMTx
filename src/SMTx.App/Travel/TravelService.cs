@@ -17,7 +17,7 @@ public sealed class TravelService : IDisposable
     private TravelMarks _marks = TravelMarks.None;
 
     /// <param name="onUiThread">Queues an action to run on the UI thread.</param>
-    public TravelService(MapWorkspace maps, LiveData live, WorldData world, Situation situation, SignInService signIn, SettingsService settings, TimeProvider time, Action<Action> onUiThread)
+    public TravelService(MapWorkspace maps, LiveData live, WorldData world, LiveSituation situation, SignInService signIn, SettingsService settings, TimeProvider time, Action<Action> onUiThread)
     {
         (_maps, _settings) = (maps, settings);
         Routes = new RouteService(maps.Data, live, world, situation, settings);

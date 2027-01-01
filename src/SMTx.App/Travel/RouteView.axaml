@@ -30,7 +30,7 @@
                   <StackPanel Margin="0,4">
                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
                     <TextBlock Text="{Binding Place}" TextWrapping="Wrap" Opacity="0.7" />
-                    <TextBlock Text="{Binding Way}" TextWrapping="Wrap" IsVisible="{Binding Way, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Text="{Binding Destination}" TextWrapping="Wrap" IsVisible="{Binding Destination, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     <TextBlock Text="{Binding Game}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding Game, Converter={x:Static ObjectConverters.IsNotNull}}" />
                   </StackPanel>
                 </CheckBox>
@@ -47,7 +47,7 @@
       <TextBlock Name="BridgeNote" Text="{Binding BridgeNote}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding BridgeNote, Converter={x:Static ObjectConverters.IsNotNull}}" />
       <StackPanel Spacing="4" IsVisible="{Binding OtherText, Converter={x:Static ObjectConverters.IsNotNull}}">
         <TextBlock Name="OtherText" Text="{Binding OtherText}" TextWrapping="Wrap" />
-        <Button Name="OtherButton" Command="{Binding TakeOtherCommand}"><TextBlock Text="{Binding OtherAction}" TextWrapping="Wrap" /></Button>
+        <Button Name="OtherButton" Command="{Binding ToggleAvoidDangerCommand}"><TextBlock Text="{Binding OtherAction}" TextWrapping="Wrap" /></Button>
       </StackPanel>
       <Expander Name="OptionsPart" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding OptionsText}">
         <Expander.Header><TextBlock Text="{Binding OptionsText}" TextWrapping="Wrap" /></Expander.Header>

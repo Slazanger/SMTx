@@ -127,11 +127,11 @@ public static class WorldText
     };
 
     /// <summary>Whose standings are shown. Null if there is only one character, or if none is active.</summary>
-    public static string? Whose(Situation situation) => situation.Judge is not { } judge || !situation.HasSeveral ? null
-        : Strings.Format(situation.OpinionOf(judge) is null ? Strings.StandingsUnknown : Strings.StandingsOf, judge);
+    public static string? Whose(LiveSituation situation) => situation.StandingsCharacter is not { } judge || !situation.HasSeveral ? null
+        : Strings.Format(situation.StandingsOf(judge) is null ? Strings.StandingsUnknown : Strings.StandingsOf, judge);
 
     /// <summary>The standings of each character who disagrees with the active one about somebody. Empty if nobody does.</summary>
-    public static string Disagreeing(Situation situation, AllianceId? alliance, CorporationId? corporation) =>
+    public static string Disagreeing(LiveSituation situation, AllianceId? alliance, CorporationId? corporation) =>
         string.Join(" · ", situation.Disagreeing(alliance, corporation).Select(other => $"{other.Name}: {Of(Standings.LevelOf(other.Standing))}"));
 
     /// <summary>Describes somebody in a kill: the pilot and their alliance or corporation, as far as they are known.</summary>

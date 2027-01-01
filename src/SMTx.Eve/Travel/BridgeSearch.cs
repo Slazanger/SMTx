@@ -14,7 +14,7 @@ public sealed class BridgeSearch(EsiClient esi, SystemNames names)
     /// <param name="Problem">Why some structures are missing. Null if all of them could be requested.</param>
     public sealed record Found(ImmutableArray<BridgeEnd> Ends, ImmutableArray<long> Unread, SourceException? Problem = null);
 
-    private const int MostErrors = 3;
+    private const int MaxErrors = 3;
 
     public async Task<Found> FindAsync(EsiSession session, CancellationToken cancel)
     {
@@ -52,7 +52,7 @@ public sealed class BridgeSearch(EsiClient esi, SystemNames names)
             {
                 // Keep what was found so far.
                 problem ??= error;
-                if (error.IsPause || ++errors == MostErrors)
+                if (error.IsPause || ++errors == MaxErrors)
                 {
                     break;
                 }

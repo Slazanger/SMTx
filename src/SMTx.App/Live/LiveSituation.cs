@@ -11,28 +11,28 @@ namespace SMTx.App.Live;
 /// <summary>A signed-in character's standings towards others.</summary>
 /// <param name="Standings">Null until EVE has answered.</param>
 /// <param name="KnowsContacts">Whether they allowed the app to read contacts. Otherwise only their own alliance and corporation are known.</param>
-public sealed record Opinion(string Name, Standings? Standings, bool KnowsContacts = true);
+public sealed record CharacterStandings(string Name, Standings? Standings, bool KnowsContacts = true);
 
 /// <summary>
 /// Combines the logs and the internet data: the situation now, or at a moment in the last hour that the player is looking back to. It outlives the
 /// shell. Use it on the UI thread.
 /// </summary>
-public sealed class Situation : IDisposable
+public sealed class LiveSituation : IDisposable
 {
     public static readonly TimeSpan Furthest = TimeSpan.FromHours(1);
 
     /// <summary>How much time passes each second while the last hour is played back.</summary>
     public static readonly TimeSpan PlayStep = TimeSpan.FromMinutes(1);
 
-    private const int SecondsBetweenLooks = 10;
+    private const int SecondsBetweenChecks = 10;
 
     private readonly LiveData _live;
     private readonly WorldData _world;
     private readonly SettingsService _settings;
     private readonly IDisposable _use;
-    private int _untilLook;
+    private int _untilCheck;
 
-    public Situation(LiveData live, WorldData world, SettingsService settings)
+    public LiveSituation(LiveData live, WorldData world, SettingsService settings)
     {
         (_live, _world, _settings) = (live, world, settings);
         _use = world.Use(WorldParts.Kills);
@@ -72,16 +72,16 @@ public sealed class Situation : IDisposable
     public DateTimeOffset Moment => Past ?? _live.Now;
 
     /// <summary>The character whose standings are used, which is the active one. They may not be signed in.</summary>
-    public string? Judge { get; private set; }
+    public string? StandingsCharacter { get; private set; }
 
     /// <summary>The standings of every signed-in character.</summary>
-    public ImmutableArray<Opinion> Opinions { get; private set; } = [];
+    public ImmutableArray<CharacterStandings> AllStandings { get; private set; } = [];
 
     /// <summary>Whether there are several characters, so that it matters whose standings are shown.</summary>
     public bool HasSeveral { get; private set; }
 
     /// <summary>The active character's standings towards others. Null if unknown.</summary>
-    public Standings? Standings => OpinionOf(Judge)?.Standings;
+    public Standings? Standings => StandingsOf(StandingsCharacter)?.Standings;
 
     /// <summary>Whether the player wants alliance names in the colour of their standing, along with its number.</summary>
     public bool ColoursAlliances => _settings.Current.Look.ColoursAlliances;
@@ -101,7 +101,7 @@ public sealed class Situation : IDisposable
     } = [];
 
     /// <summary>The home stations and jump clones of the player's characters, if the player wants them on the map.</summary>
-    public ImmutableArray<CloneHere> Clones
+    public ImmutableArray<CloneLocation> Clones
     {
         get;
         set
@@ -115,7 +115,7 @@ public sealed class Situation : IDisposable
         }
     } = [];
 
-    public Opinion? OpinionOf(string? name) => Opinions.FirstOrDefault(opinion => opinion.Name == name);
+    public CharacterStandings? StandingsOf(string? name) => AllStandings.FirstOrDefault(opinion => opinion.Name == name);
 
     /// <summary>
     /// The characters whose standing towards somebody differs from the active character's. If the active character's is unknown, everyone whose standing is known.
@@ -123,7 +123,7 @@ public sealed class Situation : IDisposable
     public IEnumerable<(string Name, double? Standing)> Disagreeing(AllianceId? alliance, CorporationId? corporation)
     {
         var level = Standings is { } own ? Standings.LevelOf(own.Of(alliance, corporation)) : (StandingLevel?)null;
-        foreach (var opinion in Opinions.Where(opinion => opinion.Name != Judge && opinion.Standings is not null))
+        foreach (var opinion in AllStandings.Where(opinion => opinion.Name != StandingsCharacter && opinion.Standings is not null))
         {
             // If a character's contacts are unknown, a missing standing does not mean neutral.
             double? standing = opinion.Standings!.Of(alliance, corporation);
@@ -135,11 +135,11 @@ public sealed class Situation : IDisposable
     }
 
     /// <summary>Updates everything at once, so that one character's standings never appear under another's name.</summary>
-    public void Take(string? judge, ImmutableArray<Opinion> opinions, bool hasSeveral)
+    public void Take(string? judge, ImmutableArray<CharacterStandings> opinions, bool hasSeveral)
     {
-        if (judge != Judge || hasSeveral != HasSeveral || !opinions.SequenceEqual(Opinions))
+        if (judge != StandingsCharacter || hasSeveral != HasSeveral || !opinions.SequenceEqual(AllStandings))
         {
-            (Judge, Opinions, HasSeveral) = (judge, opinions, hasSeveral);
+            (StandingsCharacter, AllStandings, HasSeveral) = (judge, opinions, hasSeveral);
             StandingsChanged?.Invoke();
         }
     }
@@ -200,7 +200,7 @@ public sealed class Situation : IDisposable
             var next = IsPlaying ? past + PlayStep : past;
             GoTo(_live.Now - next > Furthest ? _live.Now - Furthest : next);
         }
-        else if (--_untilLook <= 0)
+        else if (--_untilCheck <= 0)
         {
             LookAtKills();
         }
@@ -240,8 +240,8 @@ public sealed class Situation : IDisposable
 
     private void LookAtKills()
     {
-        _untilLook = SecondsBetweenLooks;
-        var kills = KillPicture.Create(_world.Kills, Moment, TimeSpan.FromMinutes(Math.Clamp(World.KillMinutes, WorldSettings.FewestMinutes, WorldSettings.MostMinutes)));
+        _untilCheck = SecondsBetweenChecks;
+        var kills = KillPicture.Create(_world.Kills, Moment, TimeSpan.FromMinutes(Math.Clamp(World.KillMinutes, WorldSettings.MinMinutes, WorldSettings.MaxMinutes)));
         bool isSame = kills.Kills.SequenceEqual(Kills.Kills) && kills.Camps.SequenceEqual(Kills.Camps) && kills.Gangs.Select(gang => gang.Last).SequenceEqual(Kills.Gangs.Select(gang => gang.Last));
         if (!isSame)
         {

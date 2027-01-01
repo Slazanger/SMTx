@@ -15,11 +15,11 @@ public sealed class FleetService : IDisposable
     private readonly MapWorkspace _maps;
     private readonly LiveData _live;
     private readonly WorldData _world;
-    private readonly Situation _situation;
+    private readonly LiveSituation _situation;
     private readonly SignInService _signIn;
     private readonly SettingsService _settings;
 
-    public FleetService(MapWorkspace maps, LiveData live, WorldData world, Situation situation, SignInService signIn, SettingsService settings)
+    public FleetService(MapWorkspace maps, LiveData live, WorldData world, LiveSituation situation, SignInService signIn, SettingsService settings)
     {
         (_maps, _live, _world, _situation, _signIn, _settings) = (maps, live, world, situation, signIn, settings);
         signIn.Changed += Refresh;
@@ -76,7 +76,7 @@ public sealed class FleetService : IDisposable
             {
                 var members = system.ToList();
                 string all = Strings.Format(Strings.FleetHere, members.Count);
-                return new FleetMark(system.Key, all, members.Count > Math.Clamp(Look.Names, FleetSettings.FewestNames, FleetSettings.MostNames) ? all : string.Join('\n', members.Select(TextOf).Order(StringComparer.CurrentCulture)));
+                return new FleetMark(system.Key, all, members.Count > Math.Clamp(Look.Names, FleetSettings.MinNames, FleetSettings.MaxNames) ? all : string.Join('\n', members.Select(TextOf).Order(StringComparer.CurrentCulture)));
             }),
         ];
         _situation.Fleet = _situation.Fleet.SequenceEqual(marks) ? _situation.Fleet : marks;

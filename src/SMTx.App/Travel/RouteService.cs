@@ -20,7 +20,7 @@ public sealed class RouteService : IDisposable
     private readonly MapData _map;
     private readonly LiveData _live;
     private readonly WorldData _world;
-    private readonly Situation _situation;
+    private readonly LiveSituation _situation;
     private readonly SettingsService _settings;
     private readonly RouteFinder _finder;
     private readonly Dictionary<string, Plan> _plans = [];
@@ -33,7 +33,7 @@ public sealed class RouteService : IDisposable
     private int _openHoles;
     private bool _disposed;
 
-    public RouteService(MapData map, LiveData live, WorldData world, Situation situation, SettingsService settings)
+    public RouteService(MapData map, LiveData live, WorldData world, LiveSituation situation, SettingsService settings)
     {
         (_map, _live, _world, _situation, _settings, _finder) = (map, live, world, situation, settings, new RouteFinder(map));
         Bridges = Settings.Network.Read(map);
@@ -55,7 +55,7 @@ public sealed class RouteService : IDisposable
     public event Action<ImmutableArray<string>>? Planned;
 
     /// <summary>The available connections changed for these characters: the player turned a jump bridge off, or another alliance now holds its system.</summary>
-    public event Action<ImmutableArray<string>>? WayChanged;
+    public event Action<ImmutableArray<string>>? RouteChanged;
 
     /// <summary>The active character's route.</summary>
     public Route Route { get; private set; } = Route.None;
@@ -90,16 +90,16 @@ public sealed class RouteService : IDisposable
     public bool HasSeveral => _live.Characters.Length > 1;
 
     /// <summary>The active character has their own route options.</summary>
-    public bool HasOwnWay
+    public bool HasOwnRouteOptions
     {
-        get => _live.SettingsOf(Key).Way is not null;
+        get => _live.SettingsOf(Key).RouteOptions is not null;
         set
         {
-            if (value != HasOwnWay && Traveller is { } traveller)
+            if (value != HasOwnRouteOptions && Traveller is { } traveller)
             {
                 // Start with the options used so far.
                 var used = Settings.Own;
-                _settings.ChangeCharacter(traveller, s => s.WithOwnWay(value, used));
+                _settings.ChangeCharacter(traveller, s => s.WithOwnRouteOptions(value, used));
             }
         }
     }
@@ -204,11 +204,11 @@ public sealed class RouteService : IDisposable
     public void ForgetBridges() => Save([]);
 
     /// <summary>Changes the route options in use: the active character's own, or the shared ones.</summary>
-    public void ChangeWay(Func<OwnWay, OwnWay> change)
+    public void ChangeRouteOptions(Func<RouteOptions, RouteOptions> change)
     {
-        if (HasOwnWay)
+        if (HasOwnRouteOptions)
         {
-            _settings.ChangeCharacter(Key, s => s with { Way = change(Settings.Own) });
+            _settings.ChangeCharacter(Key, s => s with { RouteOptions = change(Settings.Own) });
         }
         else
         {
@@ -240,7 +240,7 @@ public sealed class RouteService : IDisposable
 
     private TravelSettings SettingsOf(string character) => SettingsOf(_settings.Current, character);
 
-    private static TravelSettings SettingsOf(AppSettings settings, string character) => settings.Travel.With(settings.Characters?.GetValueOrDefault(character)?.Way);
+    private static TravelSettings SettingsOf(AppSettings settings, string character) => settings.Travel.With(settings.Characters?.GetValueOrDefault(character)?.RouteOptions);
 
     private void Save(IEnumerable<JumpBridge> bridges)
     {
@@ -357,7 +357,7 @@ public sealed class RouteService : IDisposable
             ImmutableArray<string> others = [.. before.Where(way => !way.Value.IsSameAs(Find(way.Key))).Select(way => way.Key)];
             if (others.Length > 0)
             {
-                WayChanged?.Invoke(others);
+                RouteChanged?.Invoke(others);
             }
         }
     }
@@ -373,8 +373,8 @@ public sealed class RouteService : IDisposable
     private void OnSettingsChanged(AppSettings before)
     {
         var (old, now) = (before.Travel, _settings.Current.Travel);
-        var others = _plans.Keys.Append(Key).Distinct().Where(character => SettingsOf(before, character).Way != SettingsOf(character).Way).ToList();
-        if (old != now || before.Layers != Layers || others.Count > 0 || before.Characters?.GetValueOrDefault(Key)?.Way != _live.SettingsOf(Key).Way
+        var others = _plans.Keys.Append(Key).Distinct().Where(character => SettingsOf(before, character).WithoutAppearance != SettingsOf(character).WithoutAppearance).ToList();
+        if (old != now || before.Layers != Layers || others.Count > 0 || before.Characters?.GetValueOrDefault(Key)?.RouteOptions != _live.SettingsOf(Key).RouteOptions
             || before.World != _settings.Current.World)
         {
             if (old.Network != now.Network)
@@ -393,7 +393,7 @@ public sealed class RouteService : IDisposable
             ImmutableArray<string> travellers = [.. others.Where(character => character != Nobody && HasStops(character))];
             if (travellers.Length > 0)
             {
-                WayChanged?.Invoke(travellers);
+                RouteChanged?.Invoke(travellers);
             }
         }
     }

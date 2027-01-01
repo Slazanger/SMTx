@@ -102,8 +102,8 @@ public sealed record AppSettings(
     IReadOnlyDictionary<string, MapStart>? MapStarts = null,
     IReadOnlyDictionary<string, SavedMap>? MapsBefore = null)
 {
-    /// <summary>Increased when older files need converting.</summary>
-    public const int CurrentVersion = 5;
+    /// <summary>Increased when older files would no longer be read correctly. Files from any other version are not used.</summary>
+    public const int CurrentVersion = 6;
 
     public const float SmallestText = 0.8f, LargestText = 2;
 
@@ -152,23 +152,6 @@ public sealed record AppSettings(
     public MapOptions MapOptions => new(Layers.Markers, TrueSecurity, SimpleSecurity, Layers.ConstellationBorders, Layers.RegionNames);
 
     public SavedMap Map(string id) => Maps?.GetValueOrDefault(id) ?? new SavedMap(LayoutKind.Schematic);
-
-    /// <summary>Settings from an older file, converted to their meaning in this version. Anything that was stored elsewhere in the file has already been moved.</summary>
-    public AppSettings Converted() => Version >= CurrentVersion ? this : this with
-    {
-        Version = CurrentVersion,
-
-        // Up to version 1, borders were on unless turned off, so a file cannot show whether the player wanted them.
-        Layers = Version <= 1 ? Layers with { ConstellationBorders = false } : Layers,
-        OwnWorkspace = Version <= 1 && OwnWorkspace is { } own ? own with { Layers = own.Layers with { ConstellationBorders = false } } : OwnWorkspace,
-
-        // Up to version 2, the same was true of showing more than three security colours.
-        SimpleSecurity = Version <= 2 || SimpleSecurity,
-
-        // Up to version 3, the app was light or dark because the map was. It still looks the same, but the two can now be chosen separately.
-        Appearance = Version <= 3 ? Appearance ?? new(Theme: ColourSchemes.IsLight(ColourSchemes.Current(this).Theme) ? "light-grey" : "graphite") : Appearance,
-        Scheme = Version <= 3 && Scheme is ("dark" or "light") ? ColourSchemes.Default : Scheme,
-    };
 
     public AppSettings WithMap(string id, SavedMap map) => this with
     {

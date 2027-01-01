@@ -20,8 +20,8 @@ public enum RowPart
     Ticker,
 
     /// <summary>The value of the loss, in ISK. If it is empty, the detail gets its room.</summary>
-    Worth,
-    Who,
+    Value,
+    Sender,
     Distance,
     Actions,
 }
@@ -33,15 +33,15 @@ public enum RowPart
 /// <param name="Unit">The text size. 1 is normal.</param>
 /// <param name="Button">The width of each of the two buttons at the end.</param>
 /// <param name="Grouped">Events are listed under their system's name, and do not need to repeat it.</param>
-public readonly record struct EventColumns(double Unit, bool HasDistance, bool HasDetail, bool HasTime, bool HasState, bool HasWorth, bool HasWho, bool Grouped, bool HasLongTime, double Button = EventColumns.UsualButton, bool HasTicker = false)
+public readonly record struct EventColumns(double Unit, bool HasDistance, bool HasDetail, bool HasTime, bool HasState, bool HasValueColumn, bool HasSenderColumn, bool Grouped, bool HasLongTime, double Button = EventColumns.DefaultButtonWidth, bool HasTicker = false)
 {
-    public const double Gap = 8, UsualButton = 26;
+    public const double Gap = 8, DefaultButtonWidth = 26;
 
     /// <param name="width">The width of a row, without its padding.</param>
     /// <param name="longTime">Whether the time includes "AM" or "PM".</param>
     /// <param name="state">Whether the kind of event is written out. If not, other columns get its room.</param>
     /// <param name="ticker">Whether the list has a column for tickers. The ISK and the victim then need more room.</param>
-    public static EventColumns For(double width, double unit, bool grouped, bool longTime, bool state = true, double button = UsualButton, bool ticker = false)
+    public static EventColumns For(double width, double unit, bool grouped, bool longTime, bool state = true, double button = DefaultButtonWidth, bool ticker = false)
     {
         // The width left after the icon, the buttons and the system's name, in units.
         double rest = (width - IconWidth - 2 * button - 2 * Gap) / unit - NameWidth;
@@ -64,8 +64,8 @@ public readonly record struct EventColumns(double Unit, bool HasDistance, bool H
         RowPart.Detail => HasDetail || (!isHeader && (Grouped || !hasPlace)),
         RowPart.State => HasState,
         RowPart.Ticker => HasTicker,
-        RowPart.Worth => HasWorth,
-        RowPart.Who => HasWho,
+        RowPart.Value => HasValueColumn,
+        RowPart.Sender => HasSenderColumn,
         RowPart.Distance => HasDistance,
         _ => true,
     };
@@ -74,11 +74,11 @@ public readonly record struct EventColumns(double Unit, bool HasDistance, bool H
     {
         RowPart.Time => (HasLongTime ? LongTime : ShortTime) * Unit,
         RowPart.Icon => IconWidth,
-        RowPart.System => (HasWho ? NameWidth + 40 : NameWidth) * Unit,
+        RowPart.System => (HasSenderColumn ? NameWidth + 40 : NameWidth) * Unit,
         RowPart.State => StateWidth * Unit,
         RowPart.Ticker => TickerWidth * Unit,
-        RowPart.Worth => 80 * Unit,
-        RowPart.Who => 190 * Unit,
+        RowPart.Value => 80 * Unit,
+        RowPart.Sender => 190 * Unit,
         RowPart.Distance => DistanceWidth * Unit,
         RowPart.Actions => 2 * Button,
         _ => 0,
@@ -189,5 +189,5 @@ public sealed class EventRowPanel : Panel
         }
     }
 
-    private static bool IsPlaced(Control child) => child.IsVisible && !(GetPart(child) == RowPart.Worth && child is TextBlock { Text: null or "" });
+    private static bool IsPlaced(Control child) => child.IsVisible && !(GetPart(child) == RowPart.Value && child is TextBlock { Text: null or "" });
 }

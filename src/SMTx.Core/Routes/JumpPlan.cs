@@ -133,7 +133,7 @@ public sealed record JumpPlan(SystemId Start, SystemId End)
     public JumpPlan OnlyWaypoints() => new JumpPlan(Start, End).Via(Waypoints);
 
     /// <summary>Keeps only the player's own choices, for when the ship or the avoided systems change.</summary>
-    public JumpPlan Loose() => this with { Picks = [.. Picks.Select(pick => pick with { Before = [] })] };
+    public JumpPlan KeepOnlyPicks() => this with { Picks = [.. Picks.Select(pick => pick with { Before = [] })] };
 
     private JumpPlan With(int at, JumpPick pick, bool replaces) => this with { Picks = Loosen(replaces ? Picks.SetItem(at, pick) : Picks.Insert(at, pick), at + 1) };
 

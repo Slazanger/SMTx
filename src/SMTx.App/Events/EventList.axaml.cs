@@ -12,7 +12,7 @@ namespace SMTx.App.Events;
 /// <summary>A panel's list of events: its rows, how they respond to clicks and keys, and its scroll position while events come and go.</summary>
 public sealed partial class EventList : UserControl
 {
-    private static readonly StyledProperty<double> ButtonWidthProperty = AvaloniaProperty.Register<EventList, double>("ButtonWidth", EventColumns.UsualButton);
+    private static readonly StyledProperty<double> ButtonWidthProperty = AvaloniaProperty.Register<EventList, double>("ButtonWidth", EventColumns.DefaultButtonWidth);
 
     /// <summary>Whether the kind of event is written out. Not needed where the icon and the ship already show it.</summary>
     public static readonly StyledProperty<bool> HasStateProperty = AvaloniaProperty.Register<EventList, bool>(nameof(HasState), true);
@@ -20,7 +20,7 @@ public sealed partial class EventList : UserControl
     /// <summary>Whether there is a column for the alliance's ticker.</summary>
     public static readonly StyledProperty<bool> HasTickerProperty = AvaloniaProperty.Register<EventList, bool>(nameof(HasTicker));
 
-    private const double UsualText = 14;
+    private const double DefaultTextSize = 14;
 
     // A row's padding in the theme.
     private const double RowPadding = 20;
@@ -114,7 +114,7 @@ public sealed partial class EventList : UserControl
         }
 
         bool longTime = Strings.Culture.DateTimeFormat.ShortTimePattern.Contains('t', StringComparison.Ordinal);
-        EventRowPanel.SetColumns(List, EventColumns.For(Bounds.Width - RowPadding, FontSize / UsualText, _model?.IsGrouped == true, longTime, HasState, ButtonWidth, HasTicker));
+        EventRowPanel.SetColumns(List, EventColumns.For(Bounds.Width - RowPadding, FontSize / DefaultTextSize, _model?.IsGrouped == true, longTime, HasState, ButtonWidth, HasTicker));
     }
 
     private static object KeyOf(object row) => row is EventItem item ? item.Id : row;

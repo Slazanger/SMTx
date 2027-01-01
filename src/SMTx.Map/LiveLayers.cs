@@ -202,7 +202,7 @@ internal sealed class IntelLayer : MapLayer
 /// </summary>
 internal sealed class CharacterLayer : MapLayer
 {
-    private const int MostNames = 3;
+    private const int MaxNames = 3;
     private readonly List<int> _near = [];
     private const float Space = 4, SmallestRing = 7, Corner = 6;
     private readonly SKPaint _line = new() { IsAntialias = true, Style = SKPaintStyle.Stroke }, _fill = new() { IsAntialias = true };
@@ -253,7 +253,7 @@ internal sealed class CharacterLayer : MapLayer
         {
             // The active character and those with a warning come first, because not all of them may fit.
             var all = here.OrderByDescending(c => c.IsActive).ThenByDescending(c => c.HasWarning).ThenByDescending(c => c.IsOnline).ThenBy(c => c.Name, StringComparer.Ordinal).ToList();
-            int shown = all.Count > MostNames ? MostNames - 1 : all.Count;
+            int shown = all.Count > MaxNames ? MaxNames - 1 : all.Count;
             var labels = all.Take(shown).Select(c => MakeLabel(frame, c.Name, c, close, float.PositiveInfinity)).ToList();
             if (all.Count > shown)
             {

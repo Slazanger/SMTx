@@ -14,16 +14,16 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
 {
     public const string PanelId = "sovereignty";
 
-    private const int SecondsBetweenLooks = 10;
+    private const int SecondsBetweenChecks = 10;
 
     private readonly WorldData _world;
     private readonly MapWorkspace _maps;
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
     private RegionId? _region;
-    private int _untilLook;
+    private int _untilCheck;
 
-    public SovereigntyViewModel(string id, LiveData live, WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services)
+    public SovereigntyViewModel(string id, LiveData live, WorldData world, LiveSituation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services)
         : base(id)
     {
         (_world, _maps, _navigation, _settings) = (world, maps, navigation, settings);
@@ -64,20 +64,20 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
         {
             if (before.World.FightsInRegion != settings.Current.World.FightsInRegion)
             {
-                Timers.TellRegion();
+                Timers.NotifyRegionChanged();
                 Refresh();
             }
         }
 
         void OnTicked()
         {
-            if (--_untilLook <= 0 || RegionInView != _region)
+            if (--_untilCheck <= 0 || RegionInView != _region)
             {
                 Refresh();
             }
             else if (IsShown)
             {
-                Timers.TellTime();
+                Timers.UpdateTime();
             }
         }
     }
@@ -156,7 +156,7 @@ public sealed partial class SovereigntyViewModel : PanelViewModel
 
     private void Refresh()
     {
-        _untilLook = SecondsBetweenLooks;
+        _untilCheck = SecondsBetweenChecks;
         if (!IsShown)
         {
             return;

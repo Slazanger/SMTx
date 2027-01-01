@@ -24,7 +24,7 @@ public sealed partial class RegionsView : EventPanelView
     public const double NodeWidth = 176, NodeHeight = 45;
 
     private const double NameSize = 16, DetailSize = 12, NormalTextSize = 14, SmallestNameSize = 11;
-    private const double MostScale = 2.5, WheelStep = 1.15, CardGap = 8, SideBySide = 700, LeastMapWidth = 220, SplitterSize = 5;
+    private const double MaxScale = 2.5, WheelStep = 1.15, CardGap = 8, SideBySide = 700, MinMapWidth = 220, SplitterSize = 5;
 
     private const double BarHeight = 3, BarRoom = NodeWidth - 2 - 4;
 
@@ -287,7 +287,7 @@ public sealed partial class RegionsView : EventPanelView
 
         double all = Math.Min(wide / RegionsLayout.Width, high / RegionsLayout.Height);
         double readable = Math.Max(all, SmallestNameSize / NameSize * FontSize / NormalTextSize);
-        _scale = _isWhole ? all : _chosen is { } chosen ? Math.Clamp(chosen, all, Math.Max(MostScale, all)) : readable;
+        _scale = _isWhole ? all : _chosen is { } chosen ? Math.Clamp(chosen, all, Math.Max(MaxScale, all)) : readable;
         (Picture.Width, Picture.Height) = (RegionsLayout.Width * _scale, RegionsLayout.Height * _scale);
         if (!_hasStarted && _model is { } model)
         {
@@ -494,12 +494,12 @@ public sealed partial class RegionsView : EventPanelView
 
         _isBeside = beside;
         bool shows = model.ShowsInspector;
-        var columns = new ColumnDefinitions { new ColumnDefinition(GridLength.Star) { MinWidth = beside ? LeastMapWidth : 0 } };
+        var columns = new ColumnDefinitions { new ColumnDefinition(GridLength.Star) { MinWidth = beside ? MinMapWidth : 0 } };
         var rows = new RowDefinitions { new RowDefinition(new GridLength(55, GridUnitType.Star)) };
         if (shows && beside)
         {
             columns.Add(new ColumnDefinition(GridLength.Auto));
-            columns.Add(new ColumnDefinition(new GridLength(Math.Min(model.InspectorWidth * text, Bounds.Width - LeastMapWidth - SplitterSize))) { MinWidth = RegionsSettings.LeastWidth });
+            columns.Add(new ColumnDefinition(new GridLength(Math.Min(model.InspectorWidth * text, Bounds.Width - MinMapWidth - SplitterSize))) { MinWidth = RegionsSettings.MinWidth });
         }
         else if (shows)
         {

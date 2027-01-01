@@ -147,7 +147,7 @@ public sealed partial class CharacterWindowViewModel : ObservableObject, ISideWi
             if (value is not null && value != field)
             {
                 field = value;
-                TellSelected();
+                NotifySelectedChanged();
             }
         }
     }
@@ -227,7 +227,7 @@ public sealed partial class CharacterWindowViewModel : ObservableObject, ISideWi
         }
         else if (changed)
         {
-            TellSelected(); // the box lost its selection along with its old items
+            NotifySelectedChanged(); // the box lost its selection along with its old items
         }
     }
 
@@ -247,7 +247,7 @@ public sealed partial class CharacterWindowViewModel : ObservableObject, ISideWi
         OnPropertyChanged(nameof(Nobody));
     }
 
-    private void TellSelected()
+    private void NotifySelectedChanged()
     {
         OnPropertyChanged(nameof(Selected));
         OnPropertyChanged(nameof(SelectedCharacter));

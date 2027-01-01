@@ -10,7 +10,7 @@ internal static partial class Page
     private const string Module = "smtx";
 
     [JSImport("beTheOnlyOne", Module)]
-    public static partial Task<bool> BeTheOnlyOneAsync();
+    public static partial Task<bool> ClaimSingleInstanceAsync();
 
     [JSImport("loadFiles", Module)]
     public static partial Task<string> LoadFilesAsync();

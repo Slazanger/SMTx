@@ -20,11 +20,11 @@ public sealed partial class RegionsViewModel : PanelViewModel
 {
     public const string PanelId = "regions";
 
-    private const int MostFound = 8;
+    private const int MaxFound = 8;
 
     private readonly MapWorkspace _maps;
     private readonly WorldData _world;
-    private readonly Situation _situation;
+    private readonly LiveSituation _situation;
     private readonly RouteService _routes;
     private readonly Navigation _navigation;
     private readonly SettingsService _settings;
@@ -33,7 +33,7 @@ public sealed partial class RegionsViewModel : PanelViewModel
     private readonly Dictionary<RegionId, RegionItem> _byId;
     private RegionItem? _pointed;
 
-    public RegionsViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, Situation situation, TravelService travel, Navigation navigation, SettingsService settings, ISystemServices services, CharacterSwitchViewModel characters)
+    public RegionsViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, LiveSituation situation, TravelService travel, Navigation navigation, SettingsService settings, ISystemServices services, CharacterSwitchViewModel characters)
         : base(id)
     {
         (_maps, _world, _situation, _routes, _navigation, _settings, Characters) = (maps, world, situation, travel.Routes, navigation, settings, characters);
@@ -113,7 +113,7 @@ public sealed partial class RegionsViewModel : PanelViewModel
             if (IsShown)
             {
                 MarkRoute();
-                TellAvoided();
+                NotifyAvoidedChanged();
                 RefreshInspector();
             }
         }
@@ -255,7 +255,7 @@ public sealed partial class RegionsViewModel : PanelViewModel
     /// <summary>For text of the default size.</summary>
     public double InspectorWidth
     {
-        get => Math.Max(Saved.InspectorWidth, RegionsSettings.LeastWidth);
+        get => Math.Max(Saved.InspectorWidth, RegionsSettings.MinWidth);
         set => Save(saved => saved with { InspectorWidth = Math.Round(value) });
     }
 
@@ -273,7 +273,7 @@ public sealed partial class RegionsViewModel : PanelViewModel
                 field = value;
                 OnPropertyChanged();
                 OnPropertyChanged(nameof(HasSelection));
-                TellAvoided();
+                NotifyAvoidedChanged();
                 Mark();
                 RefreshInspector();
                 RefreshCards();
@@ -303,10 +303,10 @@ public sealed partial class RegionsViewModel : PanelViewModel
     public partial string SearchText { get; set; } = "";
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(FoundNothing))]
+    [NotifyPropertyChangedFor(nameof(HasNoResults))]
     public partial IReadOnlyList<RegionItem> Results { get; private set; } = [];
 
-    public bool FoundNothing => Results.Count == 0 && SearchText.Trim().Length > 0;
+    public bool HasNoResults => Results.Count == 0 && SearchText.Trim().Length > 0;
 
     private RegionsSettings Saved => _settings.Current.Regions;
 
@@ -345,7 +345,7 @@ public sealed partial class RegionsViewModel : PanelViewModel
     protected override void OnShown()
     {
         MarkRoute();
-        TellAvoided();
+        NotifyAvoidedChanged();
         Refresh();
     }
 
@@ -395,7 +395,7 @@ public sealed partial class RegionsViewModel : PanelViewModel
         if (Selected is { } region)
         {
             _routes.Avoid(region.Id.Value, !Avoids);
-            TellAvoided();
+            NotifyAvoidedChanged();
         }
     }
 
@@ -413,12 +413,12 @@ public sealed partial class RegionsViewModel : PanelViewModel
 
     partial void OnSearchTextChanged(string value) => Results =
     [
-        .. _maps.Search.Find(value, int.MaxValue).Where(place => place.Kind == PlaceKind.Region).Select(place => Find(new RegionId(place.Id))).OfType<RegionItem>().Take(MostFound),
+        .. _maps.Search.Find(value, int.MaxValue).Where(place => place.Kind == PlaceKind.Region).Select(place => Find(new RegionId(place.Id))).OfType<RegionItem>().Take(MaxFound),
     ];
 
     private void Save(Func<RegionsSettings, RegionsSettings> change) => _settings.Change(s => s with { Regions = change(s.Regions) });
 
-    private void TellAvoided()
+    private void NotifyAvoidedChanged()
     {
         OnPropertyChanged(nameof(AvoidText));
         OnPropertyChanged(nameof(Avoids));

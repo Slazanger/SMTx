@@ -113,5 +113,5 @@ public sealed record AppearanceSettings(
     string Theme = "ash", InterfaceDensity Density = InterfaceDensity.Comfortable, float Nodes = 1, float Connections = 1, bool Still = false, bool StrongFocus = false, bool ColoursAlliances = true)
 {
     /// <summary>Any darker than this and they can no longer be seen.</summary>
-    public const float LeastNodes = 0.4f, LeastConnections = 0.2f;
+    public const float MinNodes = 0.4f, MinConnections = 0.2f;
 }

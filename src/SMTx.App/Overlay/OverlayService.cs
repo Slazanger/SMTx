@@ -44,7 +44,7 @@ public sealed class OverlayService : IDisposable
     private bool _disposed;
 
     /// <param name="onUiThread">Queues an action to run soon on the UI thread.</param>
-    public OverlayService(IOverlayPlatform platform, IOverlayHost host, MapWorkspace maps, LiveData live, WorldData world, Situation situation, TravelService travel, Navigation navigation, SettingsService settings, Action<Action> onUiThread)
+    public OverlayService(IOverlayPlatform platform, IOverlayHost host, MapWorkspace maps, LiveData live, WorldData world, LiveSituation situation, TravelService travel, Navigation navigation, SettingsService settings, Action<Action> onUiThread)
     {
         (_platform, _host, _settings, _onUiThread) = (platform, host, settings, onUiThread);
         _make = key => new OverlayViewModel(key, this, maps, live, world, situation, travel, navigation, settings);

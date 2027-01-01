@@ -8,7 +8,7 @@ namespace SMTx.App.Options;
 public sealed partial class OptionsView : UserControl
 {
     // These apply to text of the default size.
-    private const double ListFrom = 480, UsualText = 14;
+    private const double ListFrom = 480, DefaultTextSize = 14;
 
     public OptionsView()
     {
@@ -21,7 +21,7 @@ public sealed partial class OptionsView : UserControl
         base.OnPropertyChanged(change);
         if ((change.Property == BoundsProperty || change.Property == FontSizeProperty) && Bounds.Width > 0)
         {
-            Classes.Set("portrait", Bounds.Width < ListFrom * FontSize / UsualText);
+            Classes.Set("portrait", Bounds.Width < ListFrom * FontSize / DefaultTextSize);
         }
     }
 }

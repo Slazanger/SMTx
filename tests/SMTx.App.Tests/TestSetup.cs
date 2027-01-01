@@ -154,7 +154,7 @@ internal sealed class TestApp
             Settings.Change(_ => settings);
         }
 
-        var around = new AppSurroundings(
+        var around = new AppEnvironment(
             "1.2.3", Settings, Services, (platform ?? Platform.Nothing) with { Tokens = tokens ?? platform?.Tokens }, Time, run => run(), notifier, () => 1, web is null ? null : new HttpMessageInvoker(web), OverlayHost, CallbackPort);
         App = new AppServices(around, Navigation, Geometries, Ships, Implants);
         Updates = new UpdateService(around.Platform.Updater, around.Version, Settings, Time, run => run());
@@ -178,7 +178,7 @@ internal sealed class TestApp
 
     public WorldData World => App.World;
 
-    public Situation Situation => App.Situation;
+    public LiveSituation Situation => App.Situation;
 
     public AlertService Alerts => App.Alerts;
 

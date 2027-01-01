@@ -21,9 +21,9 @@ public sealed class LogFoldersTests : IDisposable
         Log(left, "20251223_180000");
 
         Assert.Equal([real, left], LogFolders.Find(DesktopSystem.Windows, home, documents));
-        Assert.True(LogFolders.LooksRight(real));
-        Assert.False(LogFolders.LooksRight(home));
-        Assert.False(LogFolders.LooksRight(Path.Combine(_root, "nowhere")));
+        Assert.True(LogFolders.ContainsLogs(real));
+        Assert.False(LogFolders.ContainsLogs(home));
+        Assert.False(LogFolders.ContainsLogs(Path.Combine(_root, "nowhere")));
     }
 
     [Fact]

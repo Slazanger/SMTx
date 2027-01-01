@@ -192,7 +192,7 @@ public sealed class DockingLayout : UserControl
         (_root, _tree, _factory) = (null, null, null);
     }
 
-    private void Reset() => Replace(_shell!.UsualLayout);
+    private void Reset() => Replace(_shell!.DefaultLayout);
 
     private void LoadAgain() => Replace(_shell!.Layout);
 

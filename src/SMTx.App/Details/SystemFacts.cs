@@ -27,7 +27,7 @@ public sealed record Neighbour(string Name, string Security, SKColor Colour, SKC
 }
 
 /// <summary>Facts about the system: its location, its owner, its stations and its neighbours.</summary>
-public sealed class SystemFacts(MapWorkspace maps, WorldData world, Situation situation, Navigation navigation, SettingsService settings) : DetailsPart(maps, navigation)
+public sealed class SystemFacts(MapWorkspace maps, WorldData world, LiveSituation situation, Navigation navigation, SettingsService settings) : DetailsPart(maps, navigation)
 {
     private (SystemId System, MapOptions Options, IReadOnlyList<Neighbour> List)? _neighbours;
 

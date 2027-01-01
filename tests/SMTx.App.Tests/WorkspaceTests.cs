@@ -316,13 +316,13 @@ public sealed class WorkspaceTests
         Pick(app, WorkspaceIds.Travel);
         Choose(app, "map", LensKind.Ratting);
         var page = Page(app);
-        Assert.False(page.CanTakeScreen);
+        Assert.False(page.CanSaveScreen);
         page.Selected = page.Choices.Single(choice => choice.Id == WorkspaceIds.Hunt);
-        Assert.True(page.CanTakeScreen);
+        Assert.True(page.CanSaveScreen);
 
-        page.TakeScreenCommand.Execute(null);
+        page.SaveScreenToWorkspaceCommand.Execute(null);
 
-        Assert.False(page.CanTakeScreen);
+        Assert.False(page.CanSaveScreen);
         Assert.Equal(WorkspaceIds.Hunt, app.Shell.Workspaces.Current.Id);
         Pick(app, WorkspaceIds.Travel);
         Assert.Equal(LensKind.Intel, app.Panel<MapViewModel>("map").Lens.Value);

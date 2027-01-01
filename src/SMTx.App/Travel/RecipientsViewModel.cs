@@ -61,7 +61,7 @@ public sealed class RecipientItem(Character character, TravelService travel, Map
     }
 
     /// <summary>The character's destination and how far away it is. Null if there is none.</summary>
-    public string? Way { get; private set; }
+    public string? Destination { get; private set; }
 
     /// <summary>The status of the route in the game, or why it cannot be set there. Null if there is nothing to report.</summary>
     public string? Game { get; private set; }
@@ -69,12 +69,12 @@ public sealed class RecipientItem(Character character, TravelService travel, Map
     public void Update(Character character)
     {
         _now = character;
-        Way = WayOf();
+        Destination = DescribeDestination();
         Game = travel.Game.NewsOf(Name) ?? (travel.Game.ObstacleFor(Name) is { } reason ? Strings.Format(Strings.RouteOnlyInApp, reason) : null);
         OnPropertyChanged(string.Empty);
     }
 
-    private string? WayOf()
+    private string? DescribeDestination()
     {
         if (travel.Routes.StopsOf(Name) is not [.., var last])
         {

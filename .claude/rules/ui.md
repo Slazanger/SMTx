@@ -23,7 +23,7 @@ Most Avalonia examples online are for version 11. When unsure, check the
 - `Strings` are read when a view is made. A language change makes a new `ShellViewModel`, so nothing in it may outlive it: a
   panel that listens to `Navigation`, `MapWorkspace` or `SettingsService` stops doing so through `OnDispose`.
 - Never signal something by colour alone.
-- Colours of the app come from `Theme/Tokens.axaml` through `DynamicResource`, and heights that differ for touch or compact lists come from `LookOfApp`. A view never defines its own colours. Colours that carry meaning in EVE,
+- Colours of the app come from `Theme/Tokens.axaml` through `DynamicResource`, and heights that differ for touch or compact lists come from `ThemeApplier`. A view never defines its own colours. Colours that carry meaning in EVE,
   such as security and standings, stay the same in every theme.
 
 ## Panels and layouts

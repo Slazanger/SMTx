@@ -67,7 +67,7 @@ public sealed class RegionMapTests
     public void Requests_change_the_region_only_if_they_have_to()
     {
         var map = Open(_app, TheForge);
-        int beyond = Enumerable.Range(0, map.Navigator.Scene.Systems.Length).First(map.Navigator.Scene.IsBeyond);
+        int beyond = Enumerable.Range(0, map.Navigator.Scene.Systems.Length).First(map.Navigator.Scene.IsOutside);
 
         _app.Navigation.ShowSystem(map.Navigator.Scene.Systems[beyond].Id);
         Assert.Equal(TheForge, map.OnlyRegion.Value.Region);
@@ -86,13 +86,13 @@ public sealed class RegionMapTests
     {
         var map = Open(_app, TheForge);
         var scene = map.Navigator.Scene;
-        map.GoBeyond(-1);
-        map.GoBeyond(scene.IndexOf(TestApp.Jita));
+        map.OpenNeighbour(-1);
+        map.OpenNeighbour(scene.IndexOf(TestApp.Jita));
         Assert.Same(scene, map.Navigator.Scene);
 
-        int index = Enumerable.Range(0, scene.Systems.Length).First(scene.IsBeyond);
+        int index = Enumerable.Range(0, scene.Systems.Length).First(scene.IsOutside);
         var beyond = scene.Systems[index];
-        map.GoBeyond(index);
+        map.OpenNeighbour(index);
         Assert.Equal((beyond.Region, beyond.Id), (map.OnlyRegion.Value.Region, map.Navigator.Selected));
     }
 
@@ -134,7 +134,7 @@ public sealed class RegionMapTests
         _app.Settings.Change(s => s with { Travel = new TravelSettings(Network: [new SavedBridge(TestApp.Jita.Value, Amarr.Value)]) });
 
         int amarr = map.Navigator.Scene.IndexOf(Amarr);
-        Assert.True(amarr >= 0 && map.Navigator.Scene.IsBeyond(amarr));
+        Assert.True(amarr >= 0 && map.Navigator.Scene.IsOutside(amarr));
         Assert.Equal((TheForge, camera), (map.OnlyRegion.Value.Region, map.Navigator.Camera));
     }
 

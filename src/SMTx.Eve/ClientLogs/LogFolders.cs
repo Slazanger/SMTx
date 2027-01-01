@@ -35,16 +35,16 @@ public static partial class LogFolders
     }
 
     /// <summary>True for a folder that contains chat or game logs.</summary>
-    public static bool LooksRight(string folder) =>
+    public static bool ContainsLogs(string folder) =>
         Quietly(() => Resolve(folder, "Chatlogs") ?? Resolve(folder, "Gamelogs")) is not null;
 
     /// <summary>
     /// The "logs" folder that the player meant by choosing a folder: that folder, its parent, or one directly inside it. Null if none of them contains logs.
     /// </summary>
-    public static string? Meant(string chosen) => new[]
+    public static string? FindLogsFolder(string chosen) => new[]
     {
         chosen, Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(chosen)), Quietly(() => Resolve(chosen, "logs")), Quietly(() => Resolve(chosen, "EVE", "logs")),
-    }.FirstOrDefault(folder => folder is not null && LooksRight(folder));
+    }.FirstOrDefault(folder => folder is not null && ContainsLogs(folder));
 
     /// <summary>The folder at a path whose parts may differ in case, or null.</summary>
     internal static string? Resolve(params string[] parts)

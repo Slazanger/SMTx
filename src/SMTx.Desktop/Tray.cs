@@ -48,7 +48,7 @@ internal sealed class Tray(Func<bool> isThere) : ITray
 /// <summary>Whether a Linux desktop has a tray. Some, such as plain GNOME, have none.</summary>
 internal static class LinuxTray
 {
-    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(2);
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(2);
 
     private static readonly (string Program, string[] Arguments)[] Ways =
     [
@@ -80,7 +80,7 @@ internal static class LinuxTray
         try
         {
             // The answer is one short line, so it never fills the pipe.
-            return process?.WaitForExit(Patience) == true && process.ExitCode == 0 ? process.StandardOutput.ReadToEnd() : null;
+            return process?.WaitForExit(Timeout) == true && process.ExitCode == 0 ? process.StandardOutput.ReadToEnd() : null;
         }
         finally
         {

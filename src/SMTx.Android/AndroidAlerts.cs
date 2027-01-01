@@ -93,14 +93,14 @@ internal sealed class AndroidSpeaker(Context context) : ISpeaker
         {
             if (_works is null)
             {
-                _first = () => Say(text, volume, language);
+                _first = () => TrySpeak(text, volume, language);
                 return true;
             }
 
-            return _works == true && Say(text, volume, language);
+            return _works == true && TrySpeak(text, volume, language);
         }
 
-        private bool Say(string text, float volume, CultureInfo language)
+        private bool TrySpeak(string text, float volume, CultureInfo language)
         {
             if (_speech.SetLanguage(Java.Util.Locale.ForLanguageTag(language.Name)) is LanguageAvailableResult.MissingData or LanguageAvailableResult.NotSupported)
             {

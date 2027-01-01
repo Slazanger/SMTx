@@ -7,7 +7,7 @@ namespace SMTx.Eve.ClientLogs;
 public sealed class ClientLogService : IDisposable
 {
     /// <summary>EVE writes a line as soon as it is said, so this accounts for most of the delay before the player hears about it.</summary>
-    private static readonly TimeSpan BetweenLooks = TimeSpan.FromMilliseconds(250);
+    private static readonly TimeSpan CheckInterval = TimeSpan.FromMilliseconds(250);
 
     /// <summary>If no client has written anything for this long, probably none is running.</summary>
     private static readonly TimeSpan Quiet = TimeSpan.FromHours(1);
@@ -23,7 +23,7 @@ public sealed class ClientLogService : IDisposable
     public ClientLogService(SystemNames names, TimeProvider time)
     {
         (_names, _time) = (names, time);
-        _timer = time.CreateTimer(_ => Look(), null, BetweenLooks, BetweenLooks);
+        _timer = time.CreateTimer(_ => Look(), null, CheckInterval, CheckInterval);
     }
 
     /// <summary>Only raised when there is something to report.</summary>
@@ -45,7 +45,7 @@ public sealed class ClientLogService : IDisposable
             _lastNews = null;
             if (_reader is null)
             {
-                Tell(new SourceStatus(SourceState.Off));
+                SetStatus(new SourceStatus(SourceState.Off));
             }
         }
     }
@@ -99,7 +99,7 @@ public sealed class ClientLogService : IDisposable
             var state = news.Problem is not null ? SourceState.Unavailable
                 : _lastNews is { } last && news.Following > 0 && _time.GetUtcNow() - last < Quiet ? SourceState.Live
                 : SourceState.Stale;
-            Tell(new SourceStatus(state, _lastNews, news.Problem));
+            SetStatus(new SourceStatus(state, _lastNews, news.Problem));
         }
         finally
         {
@@ -107,7 +107,7 @@ public sealed class ClientLogService : IDisposable
         }
     }
 
-    private void Tell(SourceStatus status)
+    private void SetStatus(SourceStatus status)
     {
         if (status != Status)
         {

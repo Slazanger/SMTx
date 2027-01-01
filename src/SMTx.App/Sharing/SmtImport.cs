@@ -19,7 +19,7 @@ internal static class SmtImport
     private const string OwnScheme = "smt", TextRule = "smt-texts", FlashRule = "smt-flash";
 
     /// <summary>SMT's default colours. Only colours that the player changed are imported, because the classic scheme here is easier to read than SMT's own.</summary>
-    private static readonly (string Smt, string Here, string Usual)[] ColourNames =
+    private static readonly (string Smt, string Here, string Default)[] ColourNames =
     [
         ("MapBackgroundColour", "background", "#2B2B30"), ("InRegionSystemTextColour", "systemName", "#FFEBCD"), ("OutRegionSystemTextColour", "exit", "#7E8184"),
         ("NormalGateColour", "gate", "#483D8B"), ("ConstellationGateColour", "constellationGate", "#708090"), ("RegionGateColour", "regionGate", "#804040"),
@@ -56,9 +56,9 @@ internal static class SmtImport
             World = world with
             {
                 Kills = smt.Flag("ShowZKillData") ?? world.Kills,
-                KillMinutes = Whole("ZkillExpireTimeMinutes", WorldSettings.FewestMinutes, WorldSettings.MostMinutes) ?? world.KillMinutes,
+                KillMinutes = Whole("ZkillExpireTimeMinutes", WorldSettings.MinMinutes, WorldSettings.MaxMinutes) ?? world.KillMinutes,
             },
-            Fleet = new(smt.Flag("FleetShowShipType") ?? fleet.Ships, Whole("FleetMaxMembersPerSystem", FleetSettings.FewestNames, FleetSettings.MostNames) ?? fleet.Names),
+            Fleet = new(smt.Flag("FleetShowShipType") ?? fleet.Ships, Whole("FleetMaxMembersPerSystem", FleetSettings.MinNames, FleetSettings.MaxNames) ?? fleet.Names),
             Travel = travel with
             {
                 // SMT saves whether it is off.
@@ -89,7 +89,7 @@ internal static class SmtImport
             {
                 Ground = Opacity("OverlayBackgroundOpacity") ?? overlay.Ground,
                 Strength = Opacity("OverlayOpacity") ?? overlay.Strength,
-                Jumps = (int)Math.Clamp(smt.Number("OverlayRange") ?? overlay.Jumps, 1, OverlaySettings.MostJumps),
+                Jumps = (int)Math.Clamp(smt.Number("OverlayRange") ?? overlay.Jumps, 1, OverlaySettings.MaxJumps),
                 WholeRegion = smt.Flag("OverlayHunterModeShowFullRegion") ?? overlay.WholeRegion,
                 NpcKills = smt.Flag("OverlayShowNPCKills") ?? overlay.NpcKills,
                 NpcChange = smt.Flag("OverlayShowNPCKillDelta") ?? overlay.NpcChange,
@@ -137,7 +137,7 @@ internal static class SmtImport
     /// <summary>The player's own colours on top of the classic scheme. Just the classic scheme if SMT's colours were never changed.</summary>
     public static AppSettings WithColours(this AppSettings settings, SmtFolder smt)
     {
-        var changed = ColourNames.Where(name => smt.Colours.TryGetValue(name.Smt, out string? colour) && colour != name.Usual).ToList();
+        var changed = ColourNames.Where(name => smt.Colours.TryGetValue(name.Smt, out string? colour) && colour != name.Default).ToList();
         if (changed.Count == 0)
         {
             return settings with { Scheme = "classic" };

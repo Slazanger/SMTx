@@ -102,7 +102,7 @@ public sealed class StandingNameTests
         app.Maps.PickOwner(Example.Value);
         Check(null, null);
 
-        ImmutableArray<Opinion> opinions =
+        ImmutableArray<CharacterStandings> opinions =
         [
             new("One", new(new(new(98000009), null), [new(Example.Value, -10), new(Other.Value, 5)], [], [])),
             new("Two", new(new(new(98000008), Example), [], [], [])),

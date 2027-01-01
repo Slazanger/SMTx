@@ -57,5 +57,5 @@ public sealed record Route(ImmutableArray<RouteStep> Steps, SystemId? Unreachabl
 public sealed record RouteRules(
     RouteMode Mode, IReadOnlyCollection<TravelLink> Links, IReadOnlySet<SystemId> Avoided, RouteDangers? Dangers = null, bool ThroughZarzakh = false)
 {
-    public static RouteRules Usual { get; } = new(RouteMode.Shortest, [], ImmutableHashSet<SystemId>.Empty);
+    public static RouteRules Default { get; } = new(RouteMode.Shortest, [], ImmutableHashSet<SystemId>.Empty);
 }

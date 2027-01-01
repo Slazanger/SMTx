@@ -15,7 +15,7 @@ namespace SMTx.App.Travel;
 public sealed class GameRoutes : IDisposable
 {
     // Three clicks in a row are sent to the game as one change.
-    private static readonly TimeSpan Calm = TimeSpan.FromMilliseconds(700);
+    private static readonly TimeSpan SendDelay = TimeSpan.FromMilliseconds(700);
 
     private readonly RouteService _routes;
     private readonly SignInService _signIn;
@@ -40,7 +40,7 @@ public sealed class GameRoutes : IDisposable
         }
 
         routes.Planned += OnPlanned;
-        routes.WayChanged += OnWayChanged;
+        routes.RouteChanged += OnRouteChanged;
     }
 
     public event Action? Changed;
@@ -64,7 +64,7 @@ public sealed class GameRoutes : IDisposable
     /// <summary>Why a character's routes cannot be set in the game. Null if they can, or if that is not known yet.</summary>
     public string? ObstacleFor(string character) => _autopilot is null ? Strings.LensNoInternet
         : !_signIn.Works(character) ? Strings.ReasonNotSignedIn
-        : _signIn.Refuses(character, Scopes.Waypoints) ? Strings.ReasonNotAllowed
+        : _signIn.LacksPermission(character, Scopes.Waypoints) ? Strings.ReasonNotAllowed
         : !_routes.Settings.InGame ? Strings.ReasonTurnedOff
         : null;
 
@@ -124,7 +124,7 @@ public sealed class GameRoutes : IDisposable
     public void Dispose()
     {
         _routes.Planned -= OnPlanned;
-        _routes.WayChanged -= OnWayChanged;
+        _routes.RouteChanged -= OnRouteChanged;
         _end.Cancel();
     }
 
@@ -136,12 +136,12 @@ public sealed class GameRoutes : IDisposable
             if (_routes.Settings.InGame && !_routes.IsOnlyPlan(character) && MayBeSet(character))
             {
                 // The current message stays until the game answers.
-                _ = SetAsync(character, Calm);
+                _ = SetAsync(character, SendDelay);
                 continue;
             }
 
             // A single character's reason is shown under the options. With several characters, none may be skipped without saying so.
-            Tell(character, !_routes.HasStops(character) || !_routes.Settings.InGame ? null
+            SetMessage(character, !_routes.HasStops(character) || !_routes.Settings.InGame ? null
                 : _routes.IsOnlyPlan(character) && MayBeSet(character) ? Strings.Format(Strings.RouteOnlyPlanned, character)
                 : characters.Length > 1 && ObstacleFor(character) is { } reason ? Strings.Format(Strings.RouteNotSetInGame, character, reason)
                 : null);
@@ -151,14 +151,14 @@ public sealed class GameRoutes : IDisposable
     }
 
     // Only for characters with a route set by this app in the game, and only if that route is now different.
-    private void OnWayChanged(ImmutableArray<string> characters)
+    private void OnRouteChanged(ImmutableArray<string> characters)
     {
         if (_routes.Settings.InGame)
         {
             foreach (string character in characters.Where(character => !_routes.IsOnlyPlan(character) && _set.ContainsKey(character)))
             {
                 _last = _last.Contains(character) ? _last : _last.Add(character);
-                _ = SetAsync(character, Calm, onlyIfOther: true);
+                _ = SetAsync(character, SendDelay, onlyIfOther: true);
             }
         }
     }
@@ -189,7 +189,7 @@ public sealed class GameRoutes : IDisposable
             var places = hasStops ? RouteText.GameWaypoints(_routes.Find(character), _routes.Settings.EverySystem) : _routes.PlaceOf(character) is { } here ? [here.Value] : [];
             if (places.IsEmpty)
             {
-                Say(character, null); // the last answer was about a different route
+                ReportMessage(character, null); // the last answer was about a different route
                 return;
             }
 
@@ -210,7 +210,7 @@ public sealed class GameRoutes : IDisposable
                 Trace.TraceWarning($"Setting a route in the game, {failed} of {places.Length} failed: {problem.Message}");
             }
 
-            Say(character, failed == places.Length ? Strings.Format(Strings.RouteNotSetInGame, character, problem!.Message)
+            ReportMessage(character, failed == places.Length ? Strings.Format(Strings.RouteNotSetInGame, character, problem!.Message)
                 : problem is not null ? Strings.Format(Strings.RoutePartlySetInGame, character, failed, problem.Message)
                 : Strings.Format(hasStops ? Strings.RouteSetInGame : Strings.RouteClearedInGame, character));
         }
@@ -221,7 +221,7 @@ public sealed class GameRoutes : IDisposable
         catch (SourceException error)
         {
             Trace.TraceWarning($"Setting a route in the game: {error.Message}");
-            Say(character, Strings.Format(Strings.RouteNotSetInGame, character, error.Message));
+            ReportMessage(character, Strings.Format(Strings.RouteNotSetInGame, character, error.Message));
         }
         finally
         {
@@ -232,7 +232,7 @@ public sealed class GameRoutes : IDisposable
         }
     }
 
-    private void Tell(string character, string? news)
+    private void SetMessage(string character, string? news)
     {
         if (news is null)
         {
@@ -244,9 +244,9 @@ public sealed class GameRoutes : IDisposable
         }
     }
 
-    private void Say(string character, string? news) => _onUiThread(() =>
+    private void ReportMessage(string character, string? news) => _onUiThread(() =>
     {
-        Tell(character, news);
+        SetMessage(character, news);
         Changed?.Invoke();
     });
 }

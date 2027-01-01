@@ -326,7 +326,7 @@ public sealed class IntelPanelTests
     [Fact]
     public void The_least_important_goes_first()
     {
-        RowPart[] order = [RowPart.System, RowPart.Icon, RowPart.Distance, RowPart.Detail, RowPart.Time, RowPart.State, RowPart.Worth, RowPart.Who];
+        RowPart[] order = [RowPart.System, RowPart.Icon, RowPart.Distance, RowPart.Detail, RowPart.Time, RowPart.State, RowPart.Value, RowPart.Sender];
         int before = 0;
         for (int width = 200; width < 1000; width += 5)
         {
@@ -339,7 +339,7 @@ public sealed class IntelPanelTests
 
         Assert.Equal(order.Length, before);
         var kills = EventColumns.For(500, 1, grouped: false, longTime: false, state: false);
-        Assert.Equal((false, true), (kills.Shows(RowPart.State, false), kills.Shows(RowPart.Worth, false)));
+        Assert.Equal((false, true), (kills.Shows(RowPart.State, false), kills.Shows(RowPart.Value, false)));
         var narrow = EventColumns.For(220, 1, grouped: false, longTime: false);
         Assert.Equal((true, false), (narrow.Shows(RowPart.System, false), narrow.Shows(RowPart.Detail, false)));
         Assert.Equal((false, true), (narrow.Shows(RowPart.System, false, hasPlace: false), narrow.Shows(RowPart.Detail, false, hasPlace: false)));
@@ -348,7 +348,7 @@ public sealed class IntelPanelTests
     [Fact]
     public void A_list_with_tickers_still_has_room_for_the_ship()
     {
-        RowPart[] order = [RowPart.System, RowPart.Icon, RowPart.Distance, RowPart.Detail, RowPart.Time, RowPart.Ticker, RowPart.Worth, RowPart.Who];
+        RowPart[] order = [RowPart.System, RowPart.Icon, RowPart.Distance, RowPart.Detail, RowPart.Time, RowPart.Ticker, RowPart.Value, RowPart.Sender];
         int before = 0;
         foreach (bool longTime in new[] { false, true })
         {

@@ -7,7 +7,7 @@ namespace SMTx.Map;
 /// One region on its own, with the systems just beyond its gates. The region is as CCP drew it. On CCP's map the systems beyond are often far away, so here each gets a
 /// free place beside the system it is reached from. Only the schematic layout is changed: real positions stay as they are.
 /// </summary>
-public static class RegionCut
+public static class RegionMapBuilder
 {
     // All in multiples of the usual distance between neighbouring systems.
     private const float Wide = 1.7f, High = 1.15f, Beside = 0.55f, Best = 1.4f, FurthestKept = 3, Crowd = 2.6f;

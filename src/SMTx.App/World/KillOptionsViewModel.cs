@@ -65,14 +65,14 @@ public sealed class KillOptionsViewModel : PanelViewModel
         {
             if (value is { } minutes)
             {
-                Change(Settings with { KillMinutes = (int)Math.Clamp(minutes, WorldSettings.FewestMinutes, WorldSettings.MostMinutes) });
+                Change(Settings with { KillMinutes = (int)Math.Clamp(minutes, WorldSettings.MinMinutes, WorldSettings.MaxMinutes) });
             }
         }
     }
 
-    public static decimal FewestMinutes => WorldSettings.FewestMinutes;
+    public static decimal MinMinutes => WorldSettings.MinMinutes;
 
-    public static decimal MostMinutes => WorldSettings.MostMinutes;
+    public static decimal MaxMinutes => WorldSettings.MaxMinutes;
 
     private WorldSettings Settings => _settings.Current.World;
 

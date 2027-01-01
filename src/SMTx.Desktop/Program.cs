@@ -32,8 +32,8 @@ internal static class Program
         string folder = option >= 0 && option + 1 < args.Length
             ? Path.GetFullPath(args[option + 1])
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData, Environment.SpecialFolderOption.DoNotVerify), isCompanion ? "SMTx-companion" : "SMTx");
-        var (outcome, copy) = OnlyCopy.Start(folder, TimeSpan.FromSeconds(10));
-        if (outcome == OnlyCopy.Outcome.OtherCalled)
+        var (outcome, copy) = SingleInstance.Start(folder, TimeSpan.FromSeconds(10));
+        if (outcome == SingleInstance.Outcome.OtherResponded)
         {
             return 0;
         }
@@ -43,8 +43,8 @@ internal static class Program
         {
             int code = Configure(AppBuilder.Configure(() => copy is null
                 ? new SmtxApplication(null, Platform.Nothing, () => Strings.OtherCopySilent)
-                : isCompanion ? new SmtxApplication(folder, AsCompanion(MakePlatform()) with { Log = log, OnlyCopy = copy })
-                : new SmtxApplication(folder, MakePlatform() with { Log = log, OnlyCopy = copy, Updater = VelopackUpdater.Find(ReadMetadata("UpdateFeed"), MainWindowViewModel.ReadVersion(), args) }))).StartWithClassicDesktopLifetime(args);
+                : isCompanion ? new SmtxApplication(folder, AsCompanion(MakePlatform()) with { Log = log, SingleInstance = copy })
+                : new SmtxApplication(folder, MakePlatform() with { Log = log, SingleInstance = copy, Updater = VelopackUpdater.Find(ReadMetadata("UpdateFeed"), MainWindowViewModel.ReadVersion(), args) }))).StartWithClassicDesktopLifetime(args);
             log.End(); // not reached after a crash, so that the next start can tell
             return code;
         }

@@ -196,7 +196,7 @@
               </Panel>
               <StackPanel Spacing="1">
                 <TextBlock Classes="secondary small" Text="{x:Static res:Strings.PanelRoute}" TextWrapping="Wrap" />
-                <TextBlock Text="{Binding WayInUse}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding RouteOptionsText}" TextWrapping="Wrap" />
               </StackPanel>
               <StackPanel Spacing="1">
                 <TextBlock Classes="secondary small" Text="{x:Static res:Strings.PanelJumps}" TextWrapping="Wrap" />
@@ -240,7 +240,7 @@
             <StackPanel Classes="fields" Spacing="8">
               <StackPanel Spacing="1">
                 <TextBlock Classes="secondary small" Text="{x:Static res:Strings.PanelRoute}" TextWrapping="Wrap" />
-                <TextBlock Text="{Binding WayInUse}" TextWrapping="Wrap" />
+                <TextBlock Text="{Binding RouteOptionsText}" TextWrapping="Wrap" />
               </StackPanel>
               <StackPanel Spacing="1">
                 <TextBlock Classes="secondary small" Text="{x:Static res:Strings.PanelJumps}" TextWrapping="Wrap" />
@@ -292,7 +292,7 @@
               <CheckBox Name="ZoneBox" IsChecked="{Binding DangerZone}"><TextBlock Text="{x:Static res:Strings.ColourDangerZone}" TextWrapping="Wrap" /></CheckBox>
               <WrapPanel ItemSpacing="8" LineSpacing="4">
               <TextBlock Classes="secondary" Text="{x:Static res:Strings.DangerRadius}" TextWrapping="Wrap" VerticalAlignment="Center" />
-              <NumericUpDown Name="ZoneJumps" Value="{Binding DangerJumps}" Minimum="0" Maximum="{x:Static chars:CharacterItem.MostJumps}" Increment="1" FormatString="0" MinWidth="120" IsEnabled="{Binding DangerZone}" AutomationProperties.Name="{x:Static res:Strings.DangerRadius}" />
+              <NumericUpDown Name="ZoneJumps" Value="{Binding DangerJumps}" Minimum="0" Maximum="{x:Static chars:CharacterItem.MaxJumps}" Increment="1" FormatString="0" MinWidth="120" IsEnabled="{Binding DangerZone}" AutomationProperties.Name="{x:Static res:Strings.DangerRadius}" />
             </WrapPanel>
             </StackPanel>
             <Border Classes="section">
@@ -327,12 +327,12 @@
             </Border>
             <StackPanel Classes="fields">
               <StackPanel>
-                <RadioButton Name="SharedWayButton" IsChecked="{Binding IsSharedWay}"><TextBlock Text="{x:Static res:Strings.UseSharedWay}" TextWrapping="Wrap" /></RadioButton>
-                <RadioButton Name="OwnWayButton" IsChecked="{Binding IsOwnWay}"><TextBlock Text="{Binding OwnWayText}" TextWrapping="Wrap" /></RadioButton>
+                <RadioButton Name="SharedWayButton" IsChecked="{Binding UsesSharedRouteOptions}"><TextBlock Text="{x:Static res:Strings.UseSharedWay}" TextWrapping="Wrap" /></RadioButton>
+                <RadioButton Name="OwnWayButton" IsChecked="{Binding UsesOwnRouteOptions}"><TextBlock Text="{Binding OwnRouteOptionsText}" TextWrapping="Wrap" /></RadioButton>
               </StackPanel>
-              <TextBlock Name="WayText" Text="{Binding WayInUse}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,4" />
+              <TextBlock Name="WayText" Text="{Binding RouteOptionsText}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,2,0,4" />
               <!-- While the shared options apply, these show them and cannot be changed. -->
-              <StackPanel Name="WayPart" Spacing="4" IsEnabled="{Binding HasOwnWay}">
+              <StackPanel Name="WayPart" Spacing="4" IsEnabled="{Binding HasOwnRouteOptions}">
               <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="360" /></Grid.ColumnDefinitions>
                 <ComboBox Name="ModeBox" Classes="tool" ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" AutomationProperties.Name="{x:Static res:Strings.RouteOptions}">

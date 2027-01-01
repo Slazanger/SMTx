@@ -11,7 +11,7 @@ namespace SMTx.Desktop;
 /// </summary>
 internal sealed class LinuxTokenStore : ITokenStore
 {
-    private static readonly TimeSpan Patience = TimeSpan.FromMinutes(2); // the player may have to unlock the keyring
+    private static readonly TimeSpan Timeout = TimeSpan.FromMinutes(2); // the player may have to unlock the keyring
 
     private readonly string _program;
 
@@ -51,7 +51,7 @@ internal sealed class LinuxTokenStore : ITokenStore
     private async Task<(int Code, string Output, string Problem)> RunAsync(string? input, string[] arguments, CancellationToken cancel)
     {
         using var patience = CancellationTokenSource.CreateLinkedTokenSource(cancel);
-        patience.CancelAfter(Patience);
+        patience.CancelAfter(Timeout);
         Process? process = null;
         try
         {

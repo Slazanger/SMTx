@@ -42,7 +42,7 @@ public sealed class WebAnswer(HttpStatusCode status, IReadOnlyDictionary<string,
 /// <summary>Sends requests for every source on the internet. Identifies the app honestly, and never says anything about the player.</summary>
 public sealed class WebSender(HttpMessageInvoker http, string version, TimeProvider time)
 {
-    private static readonly TimeSpan Patience = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(30);
 
     public string UserAgent { get; } = NameFor(version);
 
@@ -63,7 +63,7 @@ public sealed class WebSender(HttpMessageInvoker http, string version, TimeProvi
     public async Task<WebAnswer> SendAsync(HttpRequestMessage request, CancellationToken cancel)
     {
         request.Headers.TryAddWithoutValidation("User-Agent", UserAgent);
-        using var patience = new CancellationTokenSource(Patience, time);
+        using var patience = new CancellationTokenSource(Timeout, time);
         using var either = CancellationTokenSource.CreateLinkedTokenSource(cancel, patience.Token);
         try
         {
@@ -76,8 +76,8 @@ public sealed class WebSender(HttpMessageInvoker http, string version, TimeProvi
         }
         catch (OperationCanceledException) when (!cancel.IsCancellationRequested)
         {
-            Trace.TraceWarning($"{request.RequestUri?.Host}: no answer in {Patience.TotalSeconds:0} s.");
-            throw new SourceException($"{request.RequestUri?.Host}: no answer in {Patience.TotalSeconds:0} s.");
+            Trace.TraceWarning($"{request.RequestUri?.Host}: no answer in {Timeout.TotalSeconds:0} s.");
+            throw new SourceException($"{request.RequestUri?.Host}: no answer in {Timeout.TotalSeconds:0} s.");
         }
         catch (Exception error) when (error is HttpRequestException or IOException)
         {

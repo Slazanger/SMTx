@@ -163,7 +163,7 @@ public sealed class GameLogGroup : GameLogRow
     {
         _items.Insert(0, item);
         item.Group = this;
-        Tell();
+        NotifyChanged();
     }
 
     internal void Remove(GameLogItem item)
@@ -172,11 +172,11 @@ public sealed class GameLogGroup : GameLogRow
         item.Group = null;
         if (_items.Count > 0)
         {
-            Tell();
+            NotifyChanged();
         }
     }
 
-    private void Tell()
+    private void NotifyChanged()
     {
         OnPropertyChanged(nameof(Newest));
         OnPropertyChanged(nameof(Repeats));

@@ -48,88 +48,6 @@ public sealed class SettingsTests : IDisposable
     }
 
     [Fact]
-    public void Region_names_are_on_in_files_and_workspaces_from_before_there_was_an_option_and_stay_off_once_turned_off()
-    {
-        Write("""{"version":4,"workspace":"Hunt","ownWorkspace":{"range":true}}""");
-        using (var settings = new SettingsService(_folder, TimeProvider.System))
-        {
-            Assert.True(settings.Current.MapOptions.RegionNames);
-            Assert.True(settings.Current.OwnWorkspace!.Layers.RegionNames);
-            settings.Change(s => s with { Layers = s.Layers with { RegionNames = false } });
-        }
-
-        using var again = new SettingsService(_folder, TimeProvider.System);
-        Assert.False(again.Current.MapOptions.RegionNames);
-    }
-
-    [Fact]
-    public void Constellation_borders_are_turned_off_once_in_files_from_before_that_was_usual()
-    {
-        Write("""{"version":1,"textSize":1.5,"constellationBorders":true,"workspace":"Hunt","ownWorkspace":{"constellationBorders":true,"range":true}}""");
-        using (var settings = new SettingsService(_folder, TimeProvider.System))
-        {
-            Assert.Null(settings.LoadProblem);
-            Assert.False(settings.Current.Layers.ConstellationBorders);
-            Assert.False(settings.Current.OwnWorkspace!.Layers.ConstellationBorders);
-            Assert.True(settings.Current.OwnWorkspace.Layers.Range);
-            Assert.Equal(1.5f, settings.Current.TextSize);
-            settings.Change(s => s with { Layers = s.Layers with { ConstellationBorders = true } });
-        }
-
-        using var again = new SettingsService(_folder, TimeProvider.System);
-        Assert.True(again.Current.Layers.ConstellationBorders);
-    }
-
-    /// <summary>Up to version 2, the file said "no" for everyone who had never touched the option.</summary>
-    [Fact]
-    public void Three_security_colours_become_the_default_once_and_can_be_turned_off()
-    {
-        Write("""{"version":2,"simpleSecurity":false,"constellationBorders":true,"ownWorkspace":{"constellationBorders":true}}""");
-        using (var settings = new SettingsService(_folder, TimeProvider.System))
-        {
-            Assert.True(settings.Current.SimpleSecurity);
-            Assert.True(settings.Current.Layers.ConstellationBorders);
-            Assert.True(settings.Current.OwnWorkspace!.Layers.ConstellationBorders);
-            settings.Change(s => s with { SimpleSecurity = false });
-        }
-
-        using var again = new SettingsService(_folder, TimeProvider.System);
-        Assert.False(again.Current.SimpleSecurity);
-    }
-
-    /// <summary>Uses a file written by version 4, with every layer changed.</summary>
-    [Fact]
-    public void Layers_from_before_they_were_together_stay_as_the_player_left_them()
-    {
-        Write(System.IO.File.ReadAllText(Path.Combine(ProjectFile.FindRoot(), "tests", "SMTx.App.Tests", "OldSettings", "version-4.json")));
-        var all = new MapLayers(SystemMarkers.IceBelts | SystemMarkers.BlueStars, true, false, false, false, false, false, false, false, true, true, true);
-        using (var settings = new SettingsService(_folder, TimeProvider.System))
-        {
-            Assert.Null(settings.LoadProblem);
-            Check(settings.Current);
-            settings.Change(s => s with { TextSize = 1.5f });
-        }
-
-        using var again = new SettingsService(_folder, TimeProvider.System);
-        Assert.Equal(1.5f, again.Current.TextSize);
-        Check(again.Current);
-
-        void Check(AppSettings now)
-        {
-            Assert.Equal(all, now.Layers);
-            Assert.Equal(new(SystemMarkers.Invasion, Fleet: false, Homes: true), now.OwnWorkspace!.Layers);
-            var mine = Assert.Single(now.Workspaces!);
-            Assert.Equal(("Mine", "My own"), (mine.Id, mine.Name));
-            Assert.Equal(new(ConstellationBorders: true, RegionNames: false, CharacterNames: false, OfflineCharacters: false, Bridges: false, Holes: false, Beacons: false, Range: true, Clones: true), mine.Content.Layers);
-
-            // The other settings in the file are still there.
-            Assert.Equal((false, false, "Mine"), (now.TrueSecurity, now.SimpleSecurity, now.Workspace));
-            Assert.Equal((45, false, true, 7), (now.Live.FreshSeconds, now.Live.FollowWindow, now.Fleet.Ships, now.Fleet.Names));
-            Assert.Equal((true, 3, 30000142), (now.Travel.Zarzakh, now.Travel.Jumps.Skill, Assert.Single(now.Travel.Beacons!)));
-        }
-    }
-
-    [Fact]
     public void Groups_that_nobody_changed_are_not_in_the_file_so_that_their_defaults_can_change()
     {
         using (var settings = new SettingsService(_folder, TimeProvider.System))
@@ -145,7 +63,8 @@ public sealed class SettingsTests : IDisposable
 
     [Theory]
     [InlineData("""{"textSize":1,"live":{"homes":true},"live":{}}""")]
-    [InlineData("""{"version":4,"live":5}""")]
+    [InlineData("""{"version":5,"textSize":1.5}""")]
+    [InlineData("""{"live":5}""")]
     [InlineData("""{"version":"x"}""")]
     [InlineData("[]")]
     [InlineData("{ not json")]
@@ -204,20 +123,6 @@ public sealed class SettingsTests : IDisposable
 
         Assert.Equal(MapTheme.Classic with { Gate = new SKColor(1, 2, 3) }, ColourSchemes.Current(settings).Theme);
         Assert.Equal(AppThemes.All[0].MapColours, ColourSchemes.Current(settings with { Scheme = "gone" }).Theme);
-    }
-
-    [Theory]
-    [InlineData("dark", "graphite", "app")]
-    [InlineData("light", "light-grey", "app")]
-    [InlineData("classic", "graphite", "classic")]
-    [InlineData("gone", "graphite", "gone")]
-    public void An_app_that_was_light_because_of_its_map_stays_light(string scheme, string theme, string now)
-    {
-        Write($$"""{"version":3,"scheme":"{{scheme}}","simpleSecurity":false,"textSize":1.5}""");
-        using var settings = new SettingsService(_folder, TimeProvider.System);
-
-        Assert.Equal((theme, now), (AppThemes.Current(settings.Current).Id, settings.Current.Scheme));
-        Assert.Equal((1.5f, false), (settings.Current.TextSize, settings.Current.SimpleSecurity));
     }
 
     [Fact]

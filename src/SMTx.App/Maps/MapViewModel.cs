@@ -27,16 +27,16 @@ public sealed record OwnLens(string Name, IRelayCommand Show, IRelayCommand Remo
 public sealed partial class MapViewModel : PanelViewModel
 {
     private const float ZoomStep = 1.6f;
-    private static readonly TimeSpan BetweenLooks = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(30);
     private readonly MapWorkspace _maps;
     private readonly WorldData _world;
     private readonly SettingsService _settings;
     private readonly Navigation _navigation;
-    private readonly Situation _situation;
+    private readonly LiveSituation _situation;
     private readonly Lenses _lenses;
     private DateTimeOffset _looked;
 
-    public MapViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, Situation situation, SystemActions actions, SettingsService settings, Navigation navigation, bool canFollow)
+    public MapViewModel(string id, MapWorkspace maps, LiveData live, WorldData world, LiveSituation situation, SystemActions actions, SettingsService settings, Navigation navigation, bool canFollow)
         : base(id)
     {
         (_maps, _world, _settings, _navigation, _situation, _lenses) = (maps, world, settings, navigation, situation, new Lenses(maps, world, situation, settings));
@@ -103,7 +103,7 @@ public sealed partial class MapViewModel : PanelViewModel
         // Timers run out even when no new data arrives.
         void OnTicked()
         {
-            if (world.Now - _looked >= BetweenLooks)
+            if (world.Now - _looked >= CheckInterval)
             {
                 Refresh();
             }
@@ -259,9 +259,9 @@ public sealed partial class MapViewModel : PanelViewModel
 
     /// <summary>Moves on to the region of a system that lies beyond the region or warzone shown. Does nothing for any other system.</summary>
     /// <param name="system">Its index in the scene, or -1.</param>
-    public void GoBeyond(int system)
+    public void OpenNeighbour(int system)
     {
-        if (system >= 0 && Navigator.Scene.IsBeyond(system))
+        if (system >= 0 && Navigator.Scene.IsOutside(system))
         {
             var beyond = Navigator.Scene.Systems[system];
             _maps.ShowOnly(Id, beyond.Region);

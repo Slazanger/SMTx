@@ -22,7 +22,7 @@ public sealed class AppCallback(string address)
 #pragma warning restore CA1001
 {
     /// <summary>The address used on Android and iOS.</summary>
-    public const string UsualAddress = "eveauth-smtx://callback/";
+    public const string DefaultAddress = "eveauth-smtx://callback/";
 
     private volatile Waiting? _waiting;
 

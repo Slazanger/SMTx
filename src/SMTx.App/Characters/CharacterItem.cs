@@ -32,7 +32,7 @@ public sealed class CharacterChoices
 
 /// <summary>One of the player's characters: what is known about them, and the player's settings for them.</summary>
 public sealed partial class CharacterItem(
-    Character character, LiveData live, WorldData world, Situation situation, SignInService signIn, TravelService travel, OverlayService? overlays, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions,
+    Character character, LiveData live, WorldData world, LiveSituation situation, SignInService signIn, TravelService travel, OverlayService? overlays, MapWorkspace maps, Navigation navigation, SettingsService settings, SystemActions actions,
     CharacterChoices choices) : ObservableObject
 {
     private Character _now = character;
@@ -100,7 +100,7 @@ public sealed partial class CharacterItem(
         {
             if (value is { } jumps)
             {
-                Change(Settings with { DangerJumps = (int)Math.Clamp(jumps, 0, CharacterSettings.MostJumps) });
+                Change(Settings with { DangerJumps = (int)Math.Clamp(jumps, 0, CharacterSettings.MaxJumps) });
             }
         }
     }
@@ -164,39 +164,39 @@ public sealed partial class CharacterItem(
     }
 
     /// <summary>The same, for route options.</summary>
-    public bool HasOwnWay
+    public bool HasOwnRouteOptions
     {
-        get => Settings.Way is not null;
-        set => Change(Settings.WithOwnWay(value, SharedWay));
+        get => Settings.RouteOptions is not null;
+        set => Change(Settings.WithOwnRouteOptions(value, SharedRouteOptions));
     }
 
     // For two buttons. A button being released is ignored: that also happens when the page switches to another character.
-    public bool IsSharedWay
+    public bool UsesSharedRouteOptions
     {
-        get => !HasOwnWay;
-        set => HasOwnWay = !value && HasOwnWay;
+        get => !HasOwnRouteOptions;
+        set => HasOwnRouteOptions = !value && HasOwnRouteOptions;
     }
 
-    public bool IsOwnWay
+    public bool UsesOwnRouteOptions
     {
-        get => HasOwnWay;
-        set => HasOwnWay = value || HasOwnWay;
+        get => HasOwnRouteOptions;
+        set => HasOwnRouteOptions = value || HasOwnRouteOptions;
     }
 
-    public string OwnWayText => Strings.Format(Strings.OwnWayFor, Name);
+    public string OwnRouteOptionsText => Strings.Format(Strings.OwnWayFor, Name);
 
-    public string SharedWayText => Strings.Format(Strings.SameAsAll, TravelText.Of(SharedWay.Mode));
+    public string SharedRouteOptionsText => Strings.Format(Strings.SameAsAll, TravelText.Of(SharedRouteOptions.Mode));
 
     public IReadOnlyList<Choice<RouteMode>> Modes => choices.Modes;
 
     public Choice<RouteMode>? Mode
     {
-        get => Modes.First(choice => choice.Value == Way.Mode);
+        get => Modes.First(choice => choice.Value == RouteOptions.Mode);
         set
         {
             if (value is not null)
             {
-                ChangeWay(way => way with { Mode = value.Value });
+                ChangeRouteOptions(options => options with { Mode = value.Value });
             }
         }
     }
@@ -206,44 +206,44 @@ public sealed partial class CharacterItem(
     /// <summary>The size of ship that must fit through a wormhole.</summary>
     public Choice<HoleSize>? Size
     {
-        get => Sizes.First(choice => choice.Value == Way.Ship);
+        get => Sizes.First(choice => choice.Value == RouteOptions.Ship);
         set
         {
             if (value is not null)
             {
-                ChangeWay(way => way with { Ship = value.Value });
+                ChangeRouteOptions(options => options with { Ship = value.Value });
             }
         }
     }
 
     public bool AroundDanger
     {
-        get => Way.AroundDanger;
-        set => ChangeWay(way => way with { AroundDanger = value });
+        get => RouteOptions.AroundDanger;
+        set => ChangeRouteOptions(options => options with { AroundDanger = value });
     }
 
     public bool Bridges
     {
-        get => Way.Bridges;
-        set => ChangeWay(way => way with { Bridges = value });
+        get => RouteOptions.Bridges;
+        set => ChangeRouteOptions(options => options with { Bridges = value });
     }
 
     public bool Thera
     {
-        get => Way.Thera;
-        set => ChangeWay(way => way with { Thera = value });
+        get => RouteOptions.Thera;
+        set => ChangeRouteOptions(options => options with { Thera = value });
     }
 
     public bool Turnur
     {
-        get => Way.Turnur;
-        set => ChangeWay(way => way with { Turnur = value });
+        get => RouteOptions.Turnur;
+        set => ChangeRouteOptions(options => options with { Turnur = value });
     }
 
     public bool Zarzakh
     {
-        get => Way.Zarzakh;
-        set => ChangeWay(way => way with { Zarzakh = value });
+        get => RouteOptions.Zarzakh;
+        set => ChangeRouteOptions(options => options with { Zarzakh = value });
     }
 
     public bool HasOverlays => overlays is not null;
@@ -261,7 +261,7 @@ public sealed partial class CharacterItem(
         }
     }
 
-    public static decimal MostJumps => CharacterSettings.MostJumps;
+    public static decimal MaxJumps => CharacterSettings.MaxJumps;
 
     public static decimal BestSkill => JumpDrive.BestSkill;
 
@@ -273,9 +273,9 @@ public sealed partial class CharacterItem(
 
     private OwnJumps Jumps => Settings.Jumps ?? SharedJumps;
 
-    private OwnWay SharedWay => Shared.Own;
+    private RouteOptions SharedRouteOptions => Shared.Own;
 
-    private OwnWay Way => Settings.Way ?? SharedWay;
+    private RouteOptions RouteOptions => Settings.RouteOptions ?? SharedRouteOptions;
 
     public void Update(Character character)
     {
@@ -409,11 +409,11 @@ public sealed partial class CharacterItem(
             allowed is null ? PermissionState.Unknown : !scopes.All(allowed.Contains) ? PermissionState.Missing : IsLost ? PermissionState.Expired : PermissionState.Allowed);
     }
 
-    private void ChangeWay(Func<OwnWay, OwnWay> change)
+    private void ChangeRouteOptions(Func<RouteOptions, RouteOptions> change)
     {
-        if (HasOwnWay)
+        if (HasOwnRouteOptions)
         {
-            Change(Settings with { Way = change(Way) });
+            Change(Settings with { RouteOptions = change(RouteOptions) });
         }
     }
 

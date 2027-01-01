@@ -20,7 +20,7 @@ public sealed class OverlayWindows(IOverlayPlatform platform) : IOverlayHost
 
 public sealed partial class OverlayWindow : Window, IOverlayWindow
 {
-    private static readonly TimeSpan Settles = TimeSpan.FromMilliseconds(400);
+    private static readonly TimeSpan SaveDelay = TimeSpan.FromMilliseconds(400);
 
     private readonly OverlayViewModel? _model;
     private readonly IOverlayPlatform? _platform;
@@ -40,7 +40,7 @@ public sealed partial class OverlayWindow : Window, IOverlayWindow
     {
         InitializeComponent();
         (MinWidth, MinHeight) = (SavedOverlay.SmallestWidth, SavedOverlay.SmallestHeight);
-        _settled = new DispatcherTimer(Settles, DispatcherPriority.Background, (_, _) => Remember()) { IsEnabled = false };
+        _settled = new DispatcherTimer(SaveDelay, DispatcherPriority.Background, (_, _) => Remember()) { IsEnabled = false };
         Handle.PointerPressed += (_, e) => Drag(e, () => BeginMoveDrag(e));
         Grip.PointerPressed += (_, e) => Drag(e, () => BeginResizeDrag(WindowEdge.SouthEast, e));
         PositionChanged += (_, _) => OnMoved();

@@ -4,7 +4,7 @@ namespace SMTx.Map;
 
 /// <summary>A map of a single warzone, with every system placed as on EVE's website. The gates come from the game, because the website is not always up to date
 /// with them.</summary>
-public static class WarzoneCut
+public static class WarzoneMapBuilder
 {
     public static MapData Of(MapData data, WarzoneMap warzone)
     {

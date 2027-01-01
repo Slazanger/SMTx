@@ -72,7 +72,7 @@ public sealed partial class ConflictsViewModel : PanelViewModel
             {
                 foreach (var kind in _kinds)
                 {
-                    kind.TellTime();
+                    kind.UpdateTime();
                 }
             }
         }
@@ -80,7 +80,7 @@ public sealed partial class ConflictsViewModel : PanelViewModel
         void OnSelectionChanged()
         {
             OnPropertyChanged(nameof(SelectedSystem));
-            Storms.TellSelected();
+            Storms.NotifySelectedChanged();
         }
 
         void OnLookChanged() => OnPropertyChanged(nameof(IsHighlighted));
@@ -208,7 +208,7 @@ public sealed partial class ConflictsViewModel : PanelViewModel
         Refresh(_sources);
         OnPropertyChanged(nameof(IsHighlighted));
         OnPropertyChanged(nameof(SelectedSystem));
-        Storms.TellSelected();
+        Storms.NotifySelectedChanged();
     }
 
     protected override IDisposable? Lease() => _world.Use(_sources);

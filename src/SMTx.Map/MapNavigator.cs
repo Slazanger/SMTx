@@ -321,7 +321,7 @@ public sealed class MapNavigator
 
     /// <summary>Something is about to cover the lower part of the view. Moves the selected system up if it would be hidden.</summary>
     /// <param name="free">How much of the height stays free, measured from the top.</param>
-    public void Uncover(float free)
+    public void KeepSelectionVisible(float free)
     {
         if (SelectedIndex is >= 0 and var index && IsPlaced && IsInView(Geometry.Layout.Points[index])
             && Camera.ToView(Geometry.Layout.Points[index], View).Y is var y && y > free - Margin)
@@ -335,7 +335,7 @@ public sealed class MapNavigator
     public int SystemAt(SKPoint pixel) => Geometry.HitTest(pixel, Camera, View);
 
     /// <summary>The player does not want any gliding: the map moves immediately.</summary>
-    public bool IsStill { get; set; }
+    public bool IsAnimationOff { get; set; }
 
     public void Select(SystemId? system)
     {
@@ -431,7 +431,7 @@ public sealed class MapNavigator
 
     private void GoTo(MapCamera target, float seconds)
     {
-        if (IsStill)
+        if (IsAnimationOff)
         {
             Stop();
             Camera = _target = target;

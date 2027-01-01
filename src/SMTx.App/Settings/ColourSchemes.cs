@@ -66,12 +66,10 @@ public static class ColourSchemes
 
     /// <summary>The theme used to draw maps: the scheme in use, at the brightness chosen by the player.</summary>
     public static MapTheme ForMaps(AppSettings settings) => Current(settings).Theme.WithBrightness(
-        Math.Clamp(settings.Look.Nodes, AppearanceSettings.LeastNodes, 1), Math.Clamp(settings.Look.Connections, AppearanceSettings.LeastConnections, 1));
+        Math.Clamp(settings.Look.Nodes, AppearanceSettings.MinNodes, 1), Math.Clamp(settings.Look.Connections, AppearanceSettings.MinConnections, 1));
 
     public static SavedScheme Save(string id, string name, MapTheme theme) =>
         new(id, name, ThemeColours.All.ToDictionary(c => c.Key, c => ToText(c.Get(theme))));
-
-    public static bool IsLight(MapTheme theme) => MapTheme.TextOn(theme.Background) != SKColors.White;
 
     private static MapTheme Read(SavedScheme saved) =>
         ThemeColours.All.Aggregate(MapTheme.Dark, (theme, colour) =>

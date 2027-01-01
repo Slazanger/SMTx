@@ -10,7 +10,7 @@ namespace SMTx.Core.Intel;
 /// </summary>
 public sealed class IntelLog(IntelParser parser)
 {
-    public static readonly TimeSpan Kept = TimeSpan.FromHours(1);
+    public static readonly TimeSpan RetentionPeriod = TimeSpan.FromHours(1);
 
     /// <summary>The same text from the same player within this time counts as one message, even in another channel.</summary>
     private static readonly TimeSpan Repeat = TimeSpan.FromSeconds(5);
@@ -53,12 +53,12 @@ public sealed class IntelLog(IntelParser parser)
     /// <summary>Removes reports older than an hour. Returns true if there were any.</summary>
     public bool Forget(DateTimeOffset now)
     {
-        if (!State.Reports.Any(report => now - report.Time > Kept))
+        if (!State.Reports.Any(report => now - report.Time > RetentionPeriod))
         {
             return false;
         }
 
-        State = new IntelState([.. State.Reports.Where(report => now - report.Time <= Kept)]);
+        State = new IntelState([.. State.Reports.Where(report => now - report.Time <= RetentionPeriod)]);
         return true;
     }
 

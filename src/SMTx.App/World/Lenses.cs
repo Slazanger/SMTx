@@ -26,7 +26,7 @@ public readonly record struct MapLook(LensKind Lens = LensKind.Security, GroundK
 
 /// <summary>Works out what a map shows for a value or background, from the data available now.</summary>
 /// <param name="settings">Says whether NPC factions count as owners. Without it, they do.</param>
-public sealed partial class Lenses(MapWorkspace maps, WorldData world, Situation situation, SettingsService? settings = null)
+public sealed partial class Lenses(MapWorkspace maps, WorldData world, LiveSituation situation, SettingsService? settings = null)
 {
     /// <summary>Muted, so that names and markers on top stay readable.</summary>
     private const byte Weak = 55, Strong = 100;
@@ -57,8 +57,8 @@ public sealed partial class Lenses(MapWorkspace maps, WorldData world, Situation
         return (needs & ~WorldParts.Hubs) != WorldParts.None && !world.HasInternet ? Strings.LensNoInternet
             : world.WaitsFor(needs) ? Strings.LensWaiting
             : InfoOf(look.Lens).Problem?.Invoke(this) is { } problem ? problem
-            : needs.HasFlag(WorldParts.Standings) && situation.Standings is null ? situation.OpinionOf(situation.Judge) is not null ? Strings.LensWaiting
-                : situation.Judge is { } judge ? Strings.Format(Strings.StandingsUnknown, judge) : Strings.LensNeedsSignIn
+            : needs.HasFlag(WorldParts.Standings) && situation.Standings is null ? situation.StandingsOf(situation.StandingsCharacter) is not null ? Strings.LensWaiting
+                : situation.StandingsCharacter is { } judge ? Strings.Format(Strings.StandingsUnknown, judge) : Strings.LensNeedsSignIn
             : InfoOf(look.Ground).Problem?.Invoke(this);
     }
 
@@ -204,10 +204,10 @@ public sealed partial class Lenses(MapWorkspace maps, WorldData world, Situation
     /// <summary>The filter takes priority: with only one owner on the map, there is nobody to stand out from.</summary>
     private byte OwnerAlpha(long owner) => maps.PickedOwner is not null ? Strong : maps.HighlightedOwner is not { } highlighted ? Weak : owner == highlighted ? Highlighted : Faint;
 
-    private IEnumerable<GroundMark> Fights(DateTimeOffset now) => (world.Campaigns?.Campaigns ?? []).Where(campaign => campaign.Start - now <= SystemClaim.SoonIs)
+    private IEnumerable<GroundMark> Fights(DateTimeOffset now) => (world.Campaigns?.Campaigns ?? []).Where(campaign => campaign.Start - now <= SystemClaim.SoonThreshold)
         .Select(campaign => new GroundMark(campaign.System, LensColours.Campaign.WithAlpha(campaign.HasStarted(now) ? (byte)160 : Strong)));
 
-    private IEnumerable<GroundMark> LaterFights(DateTimeOffset now) => (world.Campaigns?.Campaigns ?? []).Where(campaign => campaign.Start - now > SystemClaim.SoonIs)
+    private IEnumerable<GroundMark> LaterFights(DateTimeOffset now) => (world.Campaigns?.Campaigns ?? []).Where(campaign => campaign.Start - now > SystemClaim.SoonThreshold)
         .Select(campaign => new GroundMark(campaign.System, LensColours.Campaign.WithAlpha(Weak)));
 
     /// <summary>The nodes of a sov campaign can be anywhere in its constellation.</summary>

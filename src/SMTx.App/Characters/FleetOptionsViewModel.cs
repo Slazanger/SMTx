@@ -50,14 +50,14 @@ public sealed class FleetOptionsViewModel : PanelViewModel
         {
             if (value is { } names)
             {
-                Change(Look with { Names = (int)Math.Clamp(names, FleetSettings.FewestNames, FleetSettings.MostNames) });
+                Change(Look with { Names = (int)Math.Clamp(names, FleetSettings.MinNames, FleetSettings.MaxNames) });
             }
         }
     }
 
-    public static decimal FewestNames => FleetSettings.FewestNames;
+    public static decimal MinNames => FleetSettings.MinNames;
 
-    public static decimal MostNames => FleetSettings.MostNames;
+    public static decimal MaxNames => FleetSettings.MaxNames;
 
     private FleetSettings Look => _settings.Current.Fleet;
 

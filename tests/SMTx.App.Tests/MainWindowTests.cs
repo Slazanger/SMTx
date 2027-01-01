@@ -430,7 +430,7 @@ public sealed class MainWindowTests : IDisposable
         box.SelectedItem = model.RegionChoices.Single(choice => choice.Name == "Delve");
         Dispatcher.UIThread.RunJobs();
         var (scene, navigator) = (model.Navigator.Scene, model.Navigator);
-        int index = Enumerable.Range(0, scene.Systems.Length).First(scene.IsBeyond);
+        int index = Enumerable.Range(0, scene.Systems.Length).First(scene.IsOutside);
         var at = navigator.Camera.ToView(navigator.Geometry.Layout.Points[index], navigator.View);
         var place = control.TranslatePoint(new Avalonia.Point(at.X, at.Y), window)!.Value;
 

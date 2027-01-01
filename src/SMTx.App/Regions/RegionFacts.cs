@@ -21,10 +21,10 @@ namespace SMTx.App.Regions;
 public readonly record struct RegionReading(string? Text = null, string? Value = null, SKColor? Edge = null, double? Share = null, NameMark? Mark = null);
 
 /// <summary>Sums up what is known about the systems in each region. It does not request any data: whoever displays something requests the data for it.</summary>
-public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData world, Situation situation, RegionOwners owners)
+public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData world, LiveSituation situation, RegionOwners owners)
 {
     /// <summary>A standing closer to zero than this does not get a colour.</summary>
-    private const double Least = 0.55;
+    private const double MinStanding = 0.55;
 
     private readonly Lenses _lenses = new(maps, world, situation);
     private Dictionary<RegionId, SystemActivity> _activity = [];
@@ -69,7 +69,7 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
             }
         }
 
-        return sums.Select(region => (region.Key, Average: region.Value / owners.SystemsIn(region.Key))).Where(region => Math.Abs(region.Average) > Least).ToDictionary(region => region.Key, region => region.Average);
+        return sums.Select(region => (region.Key, Average: region.Value / owners.SystemsIn(region.Key))).Where(region => Math.Abs(region.Average) > MinStanding).ToDictionary(region => region.Key, region => region.Average);
     }
 
     public static string TextOf(double standing) => $"{WorldText.Of(Core.Organisations.Standings.LevelOf(standing))} ({standing.ToString("+0.#;−0.#", Strings.Culture)})";
@@ -122,7 +122,7 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
     /// <summary>The key facts about a region at a glance. Only uses data that is already known.</summary>
     public IEnumerable<Fact> Glance(RegionId region, double? standing)
     {
-        yield return new(Strings.ColumnSystems, Say(owners.SystemsIn(region)));
+        yield return new(Strings.ColumnSystems, FormatNumber(owners.SystemsIn(region)));
         if (maps.Data[region].Faction is { } faction)
         {
             yield return new(Strings.Faction, faction.In(maps.Language));
@@ -140,9 +140,9 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
 
         if (ActivityIn(region) is { } activity)
         {
-            yield return new(Strings.PlayerKills, Say(activity.ShipKills + activity.PodKills));
-            yield return new(Strings.LensRatting, Say(activity.NpcKills));
-            yield return new(Strings.LensTravel, Say(activity.Jumps));
+            yield return new(Strings.PlayerKills, FormatNumber(activity.ShipKills + activity.PodKills));
+            yield return new(Strings.LensRatting, FormatNumber(activity.NpcKills));
+            yield return new(Strings.LensTravel, FormatNumber(activity.Jumps));
         }
 
         if (Reported().Count(system => maps.Data.Find(system.System)?.Region == region) is > 0 and var reported)
@@ -169,7 +169,7 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
 
     private NameMark? MarkOf(AllianceId? alliance) => alliance is { } id ? NameMark.Of(situation, id, world.KnownNameOf(id)) : null;
 
-    public static string Say(int number) => number.ToString("N0", Strings.Culture);
+    public static string FormatNumber(int number) => number.ToString("N0", Strings.Culture);
 
     /// <summary>What the maps show for the same subject. It decides which data to request and which problems can occur.</summary>
     private static MapLook LookOf(RegionOverlay overlay) => overlay switch
@@ -206,7 +206,7 @@ public sealed class RegionFacts(MapWorkspace maps, LiveData live, WorldData worl
         var counts = maps.Data.Regions.Select(region => (region.Id, Activity: ActivityIn(region.Id))).Where(region => region.Activity is not null).ToDictionary(region => region.Id, region => count(region.Activity!.Value));
         int largest = Math.Max(counts.Values.DefaultIfEmpty().Max(), 1);
         double most = Math.Log(largest + 1);
-        return counts.ToDictionary(region => region.Key, region => new RegionReading(Say(region.Value), null, region.Value > 0 ? LensColours.Of(kind, Math.Log(region.Value + 1) / most) : null, (double)region.Value / largest));
+        return counts.ToDictionary(region => region.Key, region => new RegionReading(FormatNumber(region.Value), null, region.Value > 0 ? LensColours.Of(kind, Math.Log(region.Value + 1) / most) : null, (double)region.Value / largest));
     }
 
     private Dictionary<RegionId, RegionReading> ByRegion<T>(IEnumerable<T> items, Func<T, SystemId> place, Func<IReadOnlyList<T>, RegionReading> read) =>

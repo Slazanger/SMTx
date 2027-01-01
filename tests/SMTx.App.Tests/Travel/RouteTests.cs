@@ -97,9 +97,9 @@ public sealed class RouteTests
         routes.SetDestination(Dodixie, [FakeLogs.Pilot, FakeLogs.Other]);
         var (shared, other) = (routes.Find(FakeLogs.Pilot), routes.Find(FakeLogs.Other));
         Assert.Contains(shared.Steps, step => step.System == Tama);
-        Assert.Equal((true, false, $"Override route options for {FakeLogs.Pilot}", Strings.RouteOptions, null, false), (panel.CanHaveOwn, panel.HasOwn, panel.OwnText, panel.OptionsText, sizes.SizeNote, pilot.HasOwnWay));
+        Assert.Equal((true, false, $"Override route options for {FakeLogs.Pilot}", Strings.RouteOptions, null, false), (panel.CanHaveOwn, panel.HasOwn, panel.OwnText, panel.OptionsText, sizes.SizeNote, pilot.HasOwnRouteOptions));
         var changed = new List<string>();
-        routes.WayChanged += who => changed.AddRange(who);
+        routes.RouteChanged += who => changed.AddRange(who);
 
         panel.HasOwn = true;
         Assert.Empty(changed); // it starts with the shared options
@@ -108,7 +108,7 @@ public sealed class RouteTests
         Assert.Equal([FakeLogs.Pilot], changed);
         Assert.DoesNotContain(routes.Route.Steps, step => step.System == Tama);
         Assert.True(routes.Find(FakeLogs.Pilot).IsSameAs(routes.Route) && routes.Find(FakeLogs.Other).IsSameAs(other));
-        Assert.Equal((true, RouteMode.Safest), (pilot.HasOwnWay, pilot.Mode!.Value));
+        Assert.Equal((true, RouteMode.Safest), (pilot.HasOwnRouteOptions, pilot.Mode!.Value));
         sizes.Size = sizes.Sizes.Single(size => size.Value == HoleSize.Large);
 
         // The other character still uses the shared options. Changing those does not affect a character with their own.
@@ -126,7 +126,7 @@ public sealed class RouteTests
         routes.Avoid(Tama.Value, true);
         Assert.Equal([FakeLogs.Pilot, FakeLogs.Other], changed.Order(StringComparer.Ordinal));
         Assert.DoesNotContain(routes.Find(FakeLogs.Other).Steps, step => step.System == Tama);
-        Assert.Equal(RouteMode.Safest, new TestApp(app.Settings.Current).Settings.Current.Characters![FakeLogs.Pilot].Way!.Mode);
+        Assert.Equal(RouteMode.Safest, new TestApp(app.Settings.Current).Settings.Current.Characters![FakeLogs.Pilot].RouteOptions!.Mode);
         routes.Avoid(Tama.Value, false);
         panel.HasOwn = false;
         Assert.Equal((RouteMode.Shortest, false), (panel.Mode!.Value, panel.Bridges));
@@ -171,7 +171,7 @@ public sealed class RouteTests
         Assert.StartsWith("A safer route has ", panel.OtherText, StringComparison.Ordinal);
         Assert.EndsWith("Dangerous systems on it: 0 instead of 1.", panel.OtherText, StringComparison.Ordinal);
 
-        panel.TakeOtherCommand.Execute(null);
+        panel.ToggleAvoidDangerCommand.Execute(null);
         Assert.True(panel.AroundDanger);
         Assert.DoesNotContain(app.Travel.Routes.Route.Steps, step => step.System == Tama);
         Assert.True(app.Travel.Routes.Route.Jumps > shortest);

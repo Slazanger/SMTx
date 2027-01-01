@@ -74,7 +74,7 @@ public sealed partial class WorkspaceBarViewModel : ObservableObject, IDisposabl
     {
         if (_workspaces.Before is { } before)
         {
-            _workspaces.TakeScreen(before.Id);
+            _workspaces.SaveScreenToWorkspace(before.Id);
         }
     }
 

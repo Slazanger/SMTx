@@ -18,7 +18,7 @@ public sealed partial class OwnerTable : UserControl
     public static readonly StyledProperty<OwnerItem?> SelectedOwnerProperty = AvaloniaProperty.Register<OwnerTable, OwnerItem?>(nameof(SelectedOwner), defaultBindingMode: BindingMode.TwoWay);
 
     // At the default text size.
-    private const double Wide = 560, UsualText = 14;
+    private const double Wide = 560, DefaultTextSize = 14;
 
     public OwnerTable()
     {
@@ -50,7 +50,7 @@ public sealed partial class OwnerTable : UserControl
         base.OnPropertyChanged(change);
         if ((change.Property == BoundsProperty || change.Property == FontSizeProperty) && Bounds.Width > 0)
         {
-            double scale = FontSize / UsualText;
+            double scale = FontSize / DefaultTextSize;
             Classes.Set("wide", Bounds.Width >= Wide * scale);
 
             // The icons do not scale with the text, but everything next to them does.

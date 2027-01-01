@@ -19,14 +19,14 @@ namespace SMTx.App.Characters;
 public sealed class SignInService : IDisposable
 {
     /// <summary>After this long, nobody is expected to return from the browser.</summary>
-    private static readonly TimeSpan Patience = TimeSpan.FromMinutes(10);
+    private static readonly TimeSpan Timeout = TimeSpan.FromMinutes(10);
 
     private static readonly TimeSpan FleetHolds = TimeSpan.FromMinutes(1.5);
 
     private readonly MapData _map;
     private readonly LiveData _live;
     private readonly WorldData _world;
-    private readonly Situation _situation;
+    private readonly LiveSituation _situation;
     private readonly SettingsService _settings;
     private readonly ISystemServices _services;
     private readonly ITokenStore? _store;
@@ -44,8 +44,8 @@ public sealed class SignInService : IDisposable
     /// <param name="port">The port the browser returns to. Only tests use a different one.</param>
     /// <param name="callback">The address the browser returns to instead, on phones.</param>
     public SignInService(
-        MapData map, LiveData live, WorldData world, Situation situation, SettingsService settings, ISystemServices services, ITokenStore? store, TimeProvider time, Action<Action> onUiThread,
-        string? builtInClient = null, int port = SsoClient.UsualPort, AppCallback? callback = null)
+        MapData map, LiveData live, WorldData world, LiveSituation situation, SettingsService settings, ISystemServices services, ITokenStore? store, TimeProvider time, Action<Action> onUiThread,
+        string? builtInClient = null, int port = SsoClient.DefaultPort, AppCallback? callback = null)
     {
         (_map, _live, _world, _situation, _settings, _services, _store, _time, _onUiThread) = (map, live, world, situation, settings, services, store, time, onUiThread);
         _builtInClient = builtInClient;
@@ -110,7 +110,7 @@ public sealed class SignInService : IDisposable
     internal bool Works(string name) => _characters.Values.Any(character => character.Name == name && !character.IsLost);
 
     /// <summary>Whether a character has not granted the app a permission. False while that is unknown.</summary>
-    internal bool Refuses(string name, string scope) => _characters.Values.Any(character => character.Name == name && character.Feed?.Session.Allowed?.Contains(scope) == false);
+    internal bool LacksPermission(string name, string scope) => _characters.Values.Any(character => character.Name == name && character.Feed?.Session.Allowed?.Contains(scope) == false);
 
     /// <summary>All permissions a character has granted the app. Null while they are unknown.</summary>
     internal IReadOnlyCollection<string>? PermissionsOf(CharacterId id) => _characters.GetValueOrDefault(id)?.Feed?.Session.Allowed;
@@ -140,7 +140,7 @@ public sealed class SignInService : IDisposable
     public void Look()
     {
         Refresh();
-        Tell();
+        RaiseChanged();
     }
 
     /// <summary>EVE no longer accepts the sign-in, or it could not be read, so the player has to sign in again.</summary>
@@ -164,9 +164,9 @@ public sealed class SignInService : IDisposable
             }.SelectMany(some => some).Distinct(),
         ];
         var pages = new SignInPages(Strings.SignInPageDone, Strings.SignInPageFailed);
-        using var cancel = _signingIn = new CancellationTokenSource(Patience, _time);
+        using var cancel = _signingIn = new CancellationTokenSource(Timeout, _time);
         Problem = null;
-        Tell();
+        RaiseChanged();
         try
         {
             var tokens = await _sso.SignInAsync(client, scopes, OpenAsync, pages, cancel.Token);
@@ -186,7 +186,7 @@ public sealed class SignInService : IDisposable
             OnUi(() =>
             {
                 _signingIn = null;
-                Tell();
+                RaiseChanged();
             });
         }
     }
@@ -206,7 +206,7 @@ public sealed class SignInService : IDisposable
         _settings.Change(s => s with { SignIn = s.SignIn with { Characters = [.. (s.SignIn.Characters ?? []).Where(saved => saved.Id != id.Value)] } });
         _live.SignedIn(character.Name, id, false);
         Refresh();
-        Tell();
+        RaiseChanged();
         string? problem = null;
         try
         {
@@ -240,7 +240,7 @@ public sealed class SignInService : IDisposable
             OnUi(() =>
             {
                 Problem = problem;
-                Tell();
+                RaiseChanged();
             });
         }
     }
@@ -335,7 +335,7 @@ public sealed class SignInService : IDisposable
             Start(character, new EsiSession(_sso, _time, saved.Client, id, token));
         }
 
-        Tell();
+        RaiseChanged();
     }
 
     private void Start(SignedIn character, EsiSession session)
@@ -353,7 +353,7 @@ public sealed class SignInService : IDisposable
             feed.Fleet.Want(false);
             feed.Clones.Want(false);
             Refresh();
-            Tell();
+            RaiseChanged();
         });
         feed.Presence.Changed += () => OnUi(() => Look(character, feed));
         feed.Location.Changed += () => OnUi(() => Look(character, feed));
@@ -379,7 +379,7 @@ public sealed class SignInService : IDisposable
 
         Locate(character);
         Refresh();
-        Tell();
+        RaiseChanged();
     }
 
     private void Locate(SignedIn character)
@@ -419,7 +419,7 @@ public sealed class SignInService : IDisposable
         Fleet = fleets.FirstOrDefault()?.Feed!.Fleet.Value;
         _situation.Take(_live.Active, [.. _characters.Values.Where(character => !character.IsLost).Select(Opinion)], _live.Characters.Length > 1);
 
-        static Opinion Opinion(SignedIn character) =>
+        static CharacterStandings Opinion(SignedIn character) =>
             new(character.Name, character.Feed?.Standings.Value, character.Feed?.Session.Allowed is not { } allowed || Scopes.Standings.Any(allowed.Contains));
     }
 
@@ -443,7 +443,7 @@ public sealed class SignInService : IDisposable
             OnUi(() =>
             {
                 Problem = Strings.Format(Strings.SignInNotSaved, error.Message);
-                Tell();
+                RaiseChanged();
             });
         }
     }
@@ -467,7 +467,7 @@ public sealed class SignInService : IDisposable
         }
     });
 
-    private void Tell() => Changed?.Invoke();
+    private void RaiseChanged() => Changed?.Invoke();
 
     private sealed class SignedIn(CharacterId id, string name)
     {

@@ -32,7 +32,7 @@ public sealed record SmtFolder(
     ImmutableArray<string> Problems)
 {
     // Far more than SMT ever writes.
-    private const long MostBytes = 20_000_000;
+    private const long MaxBytes = 20_000_000;
 
     // SMT ignores this unless the player removes it from the list. Here it is recognised as a question.
     private const string NotIgnored = "Status";
@@ -138,7 +138,7 @@ public sealed record SmtFolder(
                 try
                 {
                     using var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-                    return file.Length > MostBytes ? throw new IOException(Resources.Strings.FileTooBig) : read(file);
+                    return file.Length > MaxBytes ? throw new IOException(Resources.Strings.FileTooBig) : read(file);
                 }
                 catch (Exception error) when (error is IOException or UnauthorizedAccessException or XmlException)
                 {

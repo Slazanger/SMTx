@@ -9,8 +9,8 @@ internal sealed class SpriteAtlas : IDisposable
     public const float Halo = 2;
 
     /// <summary>Every graphics card that can run the app supports textures of this size. Larger ones may be refused.</summary>
-    public const int MostWidth = 8192, MostHeight = 6144;
-    private const int UsualWidth = 4096, OwnWidth = 2048;
+    public const int MaxWidth = 8192, MaxHeight = 6144;
+    private const int DefaultWidth = 4096, OwnWidth = 2048;
     private const float IconPixels = 12;
     private static readonly SKColor LogoPlate = new(0xFF14181E);
 
@@ -227,7 +227,7 @@ internal sealed class SpriteAtlas : IDisposable
         for (int i = 0; i < geometry.Scene.Systems.Length; i++)
         {
             var system = geometry.Scene.Systems[i];
-            if (geometry.Scene.IsBeyond(i))
+            if (geometry.Scene.IsOutside(i))
             {
                 AddText(text, system.Name.In(text.Language), TextStyle.SystemName, theme.ExitText, theme.Background);
                 AddText(text, geometry.RegionOf(i), TextStyle.CardDetail, theme.ExitText, theme.Background);
@@ -265,10 +265,10 @@ internal sealed class SpriteAtlas : IDisposable
     /// <summary>Creates the image. With very large text on a very sharp screen, it has fewer pixels than the screen, to stay within the size limit.</summary>
     public static SpriteAtlas Create(MapGeometrySet geometries, MapTheme theme, float pixelScale)
     {
-        var atlas = new SpriteAtlas(geometries, theme, pixelScale, UsualWidth);
-        for (float scale = pixelScale; atlas.Height > MostHeight; scale *= 0.85f)
+        var atlas = new SpriteAtlas(geometries, theme, pixelScale, DefaultWidth);
+        for (float scale = pixelScale; atlas.Height > MaxHeight; scale *= 0.85f)
         {
-            atlas = new SpriteAtlas(geometries, theme, scale, MostWidth);
+            atlas = new SpriteAtlas(geometries, theme, scale, MaxWidth);
         }
 
         atlas.Paint();
@@ -308,7 +308,7 @@ internal sealed class SpriteAtlas : IDisposable
 
             scale *= 0.85f;
         }
-        while (atlas.Height > MostHeight);
+        while (atlas.Height > MaxHeight);
 
         atlas.Paint();
         pictures.ForEach(logo => logo.Picture.Dispose());

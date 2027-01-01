@@ -26,7 +26,7 @@ public sealed record NameMark(string Name, StandingLevel Level, string Value)
     /// Null if there is nothing to show: no alliance, no name yet, no standings, a neutral standing, or the player turned it off.
     /// A standing towards a corporation says nothing about its alliance.
     /// </summary>
-    public static NameMark? Of(Situation situation, AllianceId? alliance, string? name) =>
+    public static NameMark? Of(LiveSituation situation, AllianceId? alliance, string? name) =>
         situation.ColoursAlliances && alliance is { } id && name is { Length: > 0 } && situation.Standings?.Of(id, null) is { } standing && Standings.LevelOf(standing) is var level and not StandingLevel.Neutral
             ? new(name, level, standing.ToString("+0.0;−0.0", Strings.Culture)) : null;
 }

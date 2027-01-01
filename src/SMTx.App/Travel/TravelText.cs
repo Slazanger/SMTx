@@ -73,7 +73,7 @@ internal static class TravelText
 
     /// <summary>All connections out of a system other than its stargates.</summary>
     /// <param name="character">The character who wants to travel. Null for none.</param>
-    public static IEnumerable<(string Label, string Text)> Ways(this RouteService routes, SystemId system, MapWorkspace maps, DateTimeOffset now, string? character)
+    public static IEnumerable<(string Label, string Text)> Connections(this RouteService routes, SystemId system, MapWorkspace maps, DateTimeOffset now, string? character)
     {
         string? access = Of(routes.RightsOf(character).From(system), character);
         foreach (var bridge in routes.Bridges.Where(bridge => bridge.A == system || bridge.B == system))

@@ -17,12 +17,12 @@ public static class LogoColours
     private const float Black = 0.2f;
 
     /// <summary>Anything less is a shade of grey.</summary>
-    private const float LeastChroma = 0.14f;
+    private const float MinChroma = 0.14f;
 
     /// <summary>
     /// If less than this share of a logo's area is coloured, the logo is black, white or grey, and the remaining colour comes from the edges of its lines.
     /// </summary>
-    private const float LeastShare = 0.08f;
+    private const float MinShare = 0.08f;
 
     /// <summary>A logo's most common colour. Strong colours count for more than pale ones, and black and white count only if there is nothing else.</summary>
     /// <param name="file">An image file.</param>
@@ -57,7 +57,7 @@ public static class LogoColours
                 light += bright;
             }
 
-            if (chroma >= LeastChroma)
+            if (chroma >= MinChroma)
             {
                 coloured++;
                 weights[PartOf(pixel)] += chroma;
@@ -69,7 +69,7 @@ public static class LogoColours
             return null;
         }
 
-        if (coloured < seen * LeastShare)
+        if (coloured < seen * MinShare)
         {
             return SKColor.FromHsl(0, 0, Math.Clamp(light / Math.Max(lit, 1) * 100, DarkestGrey, LightestGrey));
         }
@@ -90,7 +90,7 @@ public static class LogoColours
         foreach (var pixel in pixels)
         {
             float chroma = ChromaOf(pixel);
-            if (pixel.Alpha >= 128 && chroma >= LeastChroma && PartOf(pixel) is var part && (part == best || part == Next(best, 1) || part == Next(best, -1)))
+            if (pixel.Alpha >= 128 && chroma >= MinChroma && PartOf(pixel) is var part && (part == best || part == Next(best, 1) || part == Next(best, -1)))
             {
                 red += pixel.Red * chroma;
                 green += pixel.Green * chroma;

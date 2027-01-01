@@ -22,7 +22,7 @@ public sealed partial class IntelParser(SystemNames systems, ShipNames ships)
     public IntelMessage Parse(string sender, string text, DateTimeOffset time, IntelFilters filters, Func<IReadOnlySet<SystemId>, SystemId?>? nearest = null)
     {
         var words = Words(text, filters);
-        int longest = Math.Max(Math.Max(systems.MostWords, ships.MostWords), filters.ClearWords.Select(clear => clear.Trim().Count(c => c == ' ') + 1).DefaultIfEmpty(0).Max());
+        int longest = Math.Max(Math.Max(systems.MaxWords, ships.MaxWords), filters.ClearWords.Select(clear => clear.Trim().Count(c => c == ' ') + 1).DefaultIfEmpty(0).Max());
         var parts = new List<IntelPart>();
         for (int i = 0; i < words.Count;)
         {

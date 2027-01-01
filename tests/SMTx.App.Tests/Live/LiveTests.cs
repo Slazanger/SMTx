@@ -99,7 +99,7 @@ public sealed class LiveTests
         Assert.Contains(Perimeter, session.Live.Marks.Danger);
         Assert.NotEqual(around, session.Live.Marks.Danger.Length);
         pilot.DangerJumps = 500;
-        Assert.Equal(CharacterSettings.MostJumps, pilot.DangerJumps);
+        Assert.Equal(CharacterSettings.MaxJumps, pilot.DangerJumps);
     }
 
     [AvaloniaFact]

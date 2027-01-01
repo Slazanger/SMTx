@@ -33,7 +33,7 @@ public sealed record Platform(
     ITray? Tray = null,
     string? EveClientId = null,
     Func<string?>? FindSmt = null,
-    IOnlyCopy? OnlyCopy = null,
+    ISingleInstance? SingleInstance = null,
     IUpdater? Updater = null,
     AppLog? Log = null,
     bool IsCompanion = false,
@@ -48,7 +48,7 @@ public sealed record Platform(
 }
 
 /// <summary>Ensures that only one copy of the app uses its settings.</summary>
-public interface IOnlyCopy
+public interface ISingleInstance
 {
     /// <summary>Registers a handler for when the player starts the app a second time and wants to see its window. Calls from before this are not lost.</summary>
     /// <param name="show">Called on any thread.</param>

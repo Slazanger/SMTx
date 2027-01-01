@@ -129,7 +129,7 @@ public sealed class SignInTests
         Assert.All(new[] { map.Whose, regions.Whose }, whose => Assert.Equal($"Standings: {Other}", whose));
 
         // The characters do not disagree about anyone they know.
-        app.Situation.Take(Pilot, [.. app.Situation.Opinions.Where(opinion => opinion.Name == Pilot)], false);
+        app.Situation.Take(Pilot, [.. app.Situation.AllStandings.Where(opinion => opinion.Name == Pilot)], false);
         Assert.Equal(("Terrible (−10)", null), (Standings(), map.Whose));
 
         string Standings() => details.News.All.Single(fact => fact.Label == Strings.GroundStandings).Value;
@@ -451,7 +451,7 @@ public sealed class SignInTests
         Assert.Equal((true, Strings.SignInAgain), (item.IsLost, item.SignInText));
         var source = app.Shell.Sources.Items.Single(source => source.Text.StartsWith(Strings.SourceSignIn, StringComparison.Ordinal));
         Assert.Contains($"{Pilot} needs to sign in again", source.Hint, StringComparison.Ordinal);
-        Assert.True(source.IsTrouble);
+        Assert.True(source.NeedsAttention);
         Assert.Contains(Pilot, Assert.IsType<CharacterSourceItem>(source).Affected.Select(who => who.Name));
         int asked = _web.Count("/token");
         app.Time.Advance(1000);
@@ -595,7 +595,7 @@ public sealed class SignInTests
     {
         var app = Start(known: [], characters: []);
         Assert.Contains("http://localhost:8763/callback/", app.Shell.Characters.SignIn.ClientHint, StringComparison.Ordinal);
-        using var phone = new SignInService(app.Maps.Data, app.Live, app.World, app.Situation, app.Settings, app.Services, null, app.Time, run => run(), callback: new(SMTx.Eve.SignIn.AppCallback.UsualAddress));
+        using var phone = new SignInService(app.Maps.Data, app.Live, app.World, app.Situation, app.Settings, app.Services, null, app.Time, run => run(), callback: new(SMTx.Eve.SignIn.AppCallback.DefaultAddress));
         Assert.Equal("eveauth-smtx://callback/", phone.Callback);
     }
 

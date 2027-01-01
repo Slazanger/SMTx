@@ -53,7 +53,7 @@ public sealed class MapWorkspace
         navigation.ConstellationRequested += constellation => InActiveMap(map =>
         {
             // A warzone contains only some of the systems in the constellations around it.
-            bool isHere = map.Scene.Warzone is not null && Enumerable.Range(0, map.Scene.Systems.Length).Any(i => map.Scene.Systems[i].Constellation == constellation && !map.Scene.IsBeyond(i));
+            bool isHere = map.Scene.Warzone is not null && Enumerable.Range(0, map.Scene.Systems.Length).Any(i => map.Scene.Systems[i].Constellation == constellation && !map.Scene.IsOutside(i));
             if (!map.Scene.Part.IsWhole && !isHere)
             {
                 Open(map, Data[constellation].Region);
@@ -121,7 +121,7 @@ public sealed class MapWorkspace
             map.Select(_navigation.Selected);
             map.Live = _live;
             map.Travel = Resting(_travel);
-            map.IsStill = _settings.Current.Look.Still;
+            map.IsAnimationOff = _settings.Current.Look.Still;
             map.IsFollowing = saved.Follow;
             Follow(map);
             map.FollowingChanged += () => Follow(map);
@@ -135,7 +135,7 @@ public sealed class MapWorkspace
     /// <summary>A map of one region that belongs to no panel, as a preview of the colours. It never changes and is not saved.</summary>
     public MapNavigator Sample()
     {
-        var map = new MapNavigator(GeometryOf(SampleRegion), LayoutKind.Schematic) { IsStill = true };
+        var map = new MapNavigator(GeometryOf(SampleRegion), LayoutKind.Schematic) { IsAnimationOff = true };
         map.ShowSystem(SampleSystem);
         return map;
     }
@@ -184,7 +184,7 @@ public sealed class MapWorkspace
         Open(map, part);
         if (part.IsWhole)
         {
-            map.ShowSystems(before.Systems.Where((_, i) => !before.IsBeyond(i)).Select(system => system.Id).ToHashSet(), animate: false);
+            map.ShowSystems(before.Systems.Where((_, i) => !before.IsOutside(i)).Select(system => system.Id).ToHashSet(), animate: false);
         }
         else
         {
@@ -366,7 +366,7 @@ public sealed class MapWorkspace
             _still = _settings.Current.Look.Still;
             foreach (var map in _maps.Values)
             {
-                map.IsStill = _still;
+                map.IsAnimationOff = _still;
             }
 
             Show(_travel);
@@ -442,11 +442,11 @@ public sealed class MapWorkspace
     private bool IsOnMap(RegionId region) => Data.Regions.Any(other => other.Id == region && !other.Hidden);
 
     private MapGeometrySet GeometryOf(MapPart part) => part.IsWhole ? _geometries
-        : part.Warzone is { } zone ? new(new MapScene(WarzoneCut.Of(Data, Data.Find(zone)!), zone), _geometries.Text, _geometries.Options)
+        : part.Warzone is { } zone ? new(new MapScene(WarzoneMapBuilder.Of(Data, Data.Find(zone)!), zone), _geometries.Text, _geometries.Options)
         : GeometryOf(part.Region!.Value);
 
     private MapGeometrySet GeometryOf(RegionId region) =>
-        new(new MapScene(RegionCut.Of(Data, region, Scene.Schematic.Spacing, _travel.Bridges.Select(Ends)), region), _geometries.Text, _geometries.Options);
+        new(new MapScene(RegionMapBuilder.Of(Data, region, Scene.Schematic.Spacing, _travel.Bridges.Select(Ends)), region), _geometries.Text, _geometries.Options);
 
     private void Open(MapNavigator map, MapPart part)
     {

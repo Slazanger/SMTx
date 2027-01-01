@@ -20,7 +20,7 @@ AppDomain.CurrentDomain.UnhandledException += (_, e) => log.Write(LogLevel.Error
 TaskScheduler.UnobservedTaskException += (_, e) => log.Write(LogLevel.Error, $"Something went wrong in the background: {e.Exception}");
 
 await Page.LoadAsync();
-bool isOnly = await Page.BeTheOnlyOneAsync();
+bool isOnly = await Page.ClaimSingleInstanceAsync();
 var files = new BrowserFiles(Folder);
 string? chosen = null;
 if (isOnly)

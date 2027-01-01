@@ -204,7 +204,7 @@ public sealed class ThemeTests
 
         // Whatever the settings file says, systems stay visible.
         var none = ColourSchemes.ForMaps(new AppSettings { Appearance = new(Nodes: 0, Connections: -1) });
-        Assert.Equal(AppearanceSettings.LeastNodes, none.NodeBrightness);
+        Assert.Equal(AppearanceSettings.MinNodes, none.NodeBrightness);
         Assert.NotEqual(none.Background, none.Gate);
     }
 

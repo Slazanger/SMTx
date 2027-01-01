@@ -32,7 +32,7 @@ public sealed partial class ConflictList : UserControl
     public static readonly StyledProperty<IDataTemplate?> WideHeaderProperty = AvaloniaProperty.Register<ConflictList, IDataTemplate?>(nameof(WideHeader));
 
     // At the default text size.
-    private const double Wide = 560, UsualText = 14;
+    private const double Wide = 560, DefaultTextSize = 14;
 
     private bool _isFollowing;
 
@@ -118,7 +118,7 @@ public sealed partial class ConflictList : UserControl
             return;
         }
 
-        bool isWide = WideRow is not null && Bounds.Width >= Wide * FontSize / UsualText;
+        bool isWide = WideRow is not null && Bounds.Width >= Wide * FontSize / DefaultTextSize;
         List.ItemTemplate = isWide ? WideRow : NarrowRow;
         Header.IsVisible = isWide && WideHeader is not null;
         Header.ContentTemplate = WideHeader;

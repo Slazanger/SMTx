@@ -93,11 +93,11 @@ public sealed class FrontlinesTests
     {
         var map = Open(_app);
         var scene = map.Navigator.Scene;
-        int index = Enumerable.Range(0, scene.Systems.Length).First(scene.IsBeyond);
-        map.GoBeyond(scene.IndexOf(Amamake));
+        int index = Enumerable.Range(0, scene.Systems.Length).First(scene.IsOutside);
+        map.OpenNeighbour(scene.IndexOf(Amamake));
         Assert.Same(scene, map.Navigator.Scene);
 
-        map.GoBeyond(index);
+        map.OpenNeighbour(index);
         Assert.False(map.IsMinmatarWar);
         Assert.Equal(scene.Systems[index].Id, map.Navigator.Selected);
         Assert.True(map.Navigator.Scene.IndexOf(scene.Systems[index].Id) >= 0);

@@ -30,9 +30,9 @@ public sealed record SharedSetup(
     public const int CurrentVersion = 1;
 
     /// <summary>No real setup is this big.</summary>
-    public const int MostBytes = 2_000_000;
+    public const int MaxBytes = 2_000_000;
 
-    private const int MostEntries = 2000, LongestText = 1000;
+    private const int MaxEntries = 2000, LongestText = 1000;
 
     public static SharedSetup Of(AppSettings settings, bool lenses, bool rules, bool channels, bool bookmarks)
     {
@@ -83,7 +83,7 @@ public sealed record SharedSetup(
         static bool IsText(string? word) => !string.IsNullOrWhiteSpace(word) && word.Length <= LongestText;
 
         static List<T>? Some<T>(IReadOnlyList<T>? all, Func<T, bool> isGood)
-            where T : class => all?.OfType<T>().Where(isGood).Take(MostEntries).ToList();
+            where T : class => all?.OfType<T>().Where(isGood).Take(MaxEntries).ToList();
     }
 }
 
