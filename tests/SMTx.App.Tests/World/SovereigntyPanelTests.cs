@@ -59,7 +59,7 @@ public sealed class SovereigntyPanelTests
     {
         var app = new TestApp(web: _web);
         var panel = Open(app);
-        Assert.Equal((null, Strings.OwnersNoRegion), (panel.RegionName, panel.NoOwners));
+        Assert.Equal((null, Strings.OwnersNoRegion), (panel.Owners.RegionName, panel.Owners.Missing));
 
         var delve = app.Maps.Data.Find(FakeNewEden.Claimed)!.Region;
         var systems = app.Maps.Data.Systems.Where(system => system.Region == delve).Select(system => system.Id.Value).ToList();
@@ -70,17 +70,17 @@ public sealed class SovereigntyPanelTests
         app.Time.Advance(3600);
 
         int all = systems.Count;
-        Assert.Equal([(99000001L, all - 5), (99000002L, 3)], panel.Owners.Select(owner => (owner.Facts.Id, owner.Facts.Count)));
-        Assert.Equal([(double)(all - 5) / all, 3.0 / all], panel.Owners.Select(owner => owner.Facts.Share));
-        Assert.Equal(("Alliances: 2", $"Systems: {all}", null), (panel.AllianceText, panel.SystemText, panel.NoOwners));
-        Assert.Equal($"No known owner: 2 ({WorldText.Percent(2.0 / all)})", panel.Unclaimed);
+        Assert.Equal([(99000001L, all - 5), (99000002L, 3)], panel.Owners.All.Select(owner => (owner.Facts.Id, owner.Facts.Count)));
+        Assert.Equal([(double)(all - 5) / all, 3.0 / all], panel.Owners.All.Select(owner => owner.Facts.Share));
+        Assert.Equal(("Alliances: 2", $"Systems: {all}", null), (panel.Owners.AllianceText, panel.Owners.SystemText, panel.Owners.Missing));
+        Assert.Equal($"No known owner: 2 ({WorldText.Percent(2.0 / all)})", panel.Owners.Unclaimed);
 
-        Assert.Equal($"Systems held: {all - 2} of {all}", panel.HeldText);
+        Assert.Equal($"Systems held: {all - 2} of {all}", panel.Owners.HeldText);
 
         // Rows that say the same stay, so that the list is not made again.
-        var before = panel.Owners;
+        var before = panel.Owners.All;
         app.Time.Advance(20);
-        Assert.Same(before, panel.Owners);
+        Assert.Same(before, panel.Owners.All);
     }
 
     [Fact]
@@ -91,10 +91,10 @@ public sealed class SovereigntyPanelTests
         var delve = app.Maps.Data.Find(FakeNewEden.Claimed)!.Region;
         app.Maps.ShowOnly("map", delve);
         app.Time.Advance(3);
-        Assert.Equal(("Delve", 2), (panel.RegionName, panel.Owners.Count));
-        Assert.Null(panel.Whose);
+        Assert.Equal(("Delve", 2), (panel.Owners.RegionName, panel.Owners.All.Count));
+        Assert.Null(panel.Owners.Whose);
         app.Situation.Take("Example", [new("Example", new(new(new(98000009), null), [], [], []))], false);
-        Assert.Equal("Standings: Example", panel.Whose);
+        Assert.Equal("Standings: Example", panel.Owners.Whose);
     }
 
     [Fact]
@@ -103,13 +103,13 @@ public sealed class SovereigntyPanelTests
         var app = new TestApp(web: _web);
         PutFights(app, (1, FakeNewEden.Next, "ihub_defense", 1.05, 99000001));
         var panel = Open(app);
-        var timer = Assert.Single(panel.Items);
+        var timer = Assert.Single(panel.Timers.Items);
         Assert.Equal(("1 h 2 min", TimerUrgency.Soon), (timer.Countdown, timer.Urgency));
         app.Time.Advance(4 * 60);
-        Assert.Same(timer, panel.Items[0]);
+        Assert.Same(timer, panel.Timers.Items[0]);
         Assert.Equal(("59 min", TimerUrgency.Imminent), (timer.Countdown, timer.Urgency));
         app.Time.Advance(60 * 60);
-        Assert.Same(timer, panel.Items[0]);
+        Assert.Same(timer, panel.Timers.Items[0]);
         Assert.Equal((Strings.CampaignRunning, TimerUrgency.Active, false), (timer.Countdown, timer.Urgency, timer.HasProgress));
     }
 
@@ -129,32 +129,32 @@ public sealed class SovereigntyPanelTests
         Assert.Equal(TimerOrder.Structure, app.Settings.Current.Sovereignty.Order);
         In(TimerOrder.Soonest);
 
-        panel.Time = panel.Times.Single(choice => choice.Value == 6);
+        panel.Timers.Time = panel.Timers.Times.Single(choice => choice.Value == 6);
         Assert.Equal([3, 2], Shown());
-        panel.Region = panel.Regions.Single(choice => choice.Name == "Delve");
+        panel.Timers.Region = panel.Timers.Regions.Single(choice => choice.Name == "Delve");
         Assert.Equal([3], Shown());
-        Assert.True(panel.HasFilters);
-        panel.Structure = panel.Structures.Single(choice => choice.Value == CampaignKind.TerritorialClaimUnit);
-        Assert.Equal((0, Strings.TimersAllHidden), (panel.Items.Count, panel.Empty));
-        Assert.Equal(4, panel.NextTimers.Count); // the overview has filters of its own
+        Assert.True(panel.Timers.HasFilters);
+        panel.Timers.Structure = panel.Timers.Structures.Single(choice => choice.Value == CampaignKind.TerritorialClaimUnit);
+        Assert.Equal((0, Strings.TimersAllHidden), (panel.Timers.Items.Count, panel.Timers.Empty));
+        Assert.Equal(4, panel.Timers.Next.Count); // the overview has filters of its own
 
         // A chosen thing stays a choice when its fights are over.
         _web.Put("/sovereignty/campaigns", "[]");
         app.Time.Advance(31);
-        Assert.Equal(("Delve", Strings.NoCampaigns), (panel.Region.Name, panel.Empty));
-        panel.ClearFiltersCommand.Execute(null);
-        Assert.Equal((false, Strings.AnyRegion), (panel.HasFilters, panel.Region.Name));
+        Assert.Equal(("Delve", Strings.NoCampaigns), (panel.Timers.Region.Name, panel.Timers.Empty));
+        panel.Timers.ClearFiltersCommand.Execute(null);
+        Assert.Equal((false, Strings.AnyRegion), (panel.Timers.HasFilters, panel.Timers.Region.Name));
 
-        panel.Region = panel.Regions.Single(choice => choice.Value.IsOnMap);
+        panel.Timers.Region = panel.Timers.Regions.Single(choice => choice.Value.IsOnMap);
         Assert.True(app.Options<SovereigntyOptionsViewModel>("sovereignty").IsRegionOnly);
 
         long[] In(TimerOrder order)
         {
-            panel.Order = panel.Orders.Single(choice => choice.Value == order);
+            panel.Timers.Order = panel.Timers.Orders.Single(choice => choice.Value == order);
             return Shown();
         }
 
-        long[] Shown() => [.. panel.Items.Select(timer => timer.Facts.Campaign.Id)];
+        long[] Shown() => [.. panel.Timers.Items.Select(timer => timer.Facts.Campaign.Id)];
     }
 
     public static TheoryData<SovereigntyTab, string, double> Sizes => new MatrixTheoryData<SovereigntyTab, string, double>(Enum.GetValues<SovereigntyTab>(), ["en", "de", "ru"], [1, 1.5]);
@@ -174,7 +174,7 @@ public sealed class SovereigntyPanelTests
             Zoom(app, app.Maps.Data.Find(FakeNewEden.Claimed)!.Region);
             app.Situation.Take("Example", [new("Example", new(new(new(98000009), null), [new(99000001, -10)], [], []))], false);
             app.Time.Advance(4);
-            Assert.Equal((2, 2, 2), (panel.Owners.Count, panel.Items.Count, panel.Owners.Count(owner => owner.Standing is not null)));
+            Assert.Equal((2, 2, 2), (panel.Owners.All.Count, panel.Timers.Items.Count, panel.Owners.All.Count(owner => owner.Standing is not null)));
             var window = new Window { Width = 240, Height = 500, Content = new SovereigntyView { DataContext = panel } };
             window.Show();
             foreach (int width in new[] { 240, 320, 420, 600, 1000 })
@@ -216,15 +216,15 @@ public sealed class SovereigntyPanelTests
         Assert.Equal((SovereigntyTab.Timers, false, true), (panel.Tab, view.FindControl<Control>("OverviewPage")!.IsVisible, view.FindControl<Control>("TimersPage")!.IsVisible));
 
         // The choices come and go with the fights, and the box keeps what is chosen.
-        panel.Region = panel.Regions.Single(choice => choice.Name == "Delve");
+        panel.Timers.Region = panel.Timers.Regions.Single(choice => choice.Name == "Delve");
         view.FindControl<Button>("FilterButton")!.Flyout!.ShowAt(view.FindControl<Button>("FilterButton")!);
         Dispatcher.UIThread.RunJobs();
         var box = view.FindControl<ComboBox>("RegionBox")!;
-        Assert.Equal(panel.Region, box.SelectedItem);
+        Assert.Equal(panel.Timers.Region, box.SelectedItem);
         PutFights(app, (5, FakeNewEden.Jita, "ihub_defense", 3, 99000002));
         app.Time.Advance(31);
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(("Delve", panel.Region), (panel.Region.Name, box.SelectedItem));
+        Assert.Equal(("Delve", panel.Timers.Region), (panel.Timers.Region.Name, box.SelectedItem));
         window.Close();
     }
 
@@ -238,25 +238,25 @@ public sealed class SovereigntyPanelTests
         Assert.Equal([99000001, 99000002, 99000003], In(OwnerOrder.Name)); // the last one is "unknown"
         Assert.Equal([99000002, 99000003, 99000001], In(OwnerOrder.Standings)); // good, no contact, terrible
         Assert.Equal(OwnerOrder.Standings, app.Settings.Current.Sovereignty.Owners);
-        Assert.Equal([99000001, 99000002, 99000003], panel.TopOwners.Select(owner => owner.Facts.Id)); // the overview has an order of its own
-        Assert.Equal([true, false, true], panel.ShownOwners.Select(owner => owner.HasStandingColour));
+        Assert.Equal([99000001, 99000002, 99000003], panel.Owners.Top.Select(owner => owner.Facts.Id)); // the overview has an order of its own
+        Assert.Equal([true, false, true], panel.Owners.Shown.Select(owner => owner.HasStandingColour));
 
-        panel.OnlyStanding = panel.StandingChoices.Single(choice => choice.Value == StandingLevel.Terrible);
+        panel.Owners.OnlyStanding = panel.Owners.StandingChoices.Single(choice => choice.Value == StandingLevel.Terrible);
         Assert.Equal([99000001], Shown());
-        panel.OnlyStanding = panel.StandingChoices.Single(choice => choice.Value == StandingLevel.Bad);
-        Assert.Equal((0, Strings.OwnersAllHidden, true), (panel.ShownOwners.Count, panel.AllOwnersHidden, panel.HasOwnerFilter));
+        panel.Owners.OnlyStanding = panel.Owners.StandingChoices.Single(choice => choice.Value == StandingLevel.Bad);
+        Assert.Equal((0, Strings.OwnersAllHidden, true), (panel.Owners.Shown.Count, panel.Owners.AllHidden, panel.Owners.HasFilter));
 
         // Without standings there is nothing to filter by.
         app.Situation.Take("Example", [], false);
-        Assert.Equal((3, false, null), (panel.ShownOwners.Count, panel.HasOwnerFilter, panel.AllOwnersHidden));
+        Assert.Equal((3, false, null), (panel.Owners.Shown.Count, panel.Owners.HasFilter, panel.Owners.AllHidden));
 
         long[] In(OwnerOrder order)
         {
-            panel.OwnersBy = panel.OwnerOrders.Single(choice => choice.Value == order);
+            panel.Owners.Order = panel.Owners.Orders.Single(choice => choice.Value == order);
             return Shown();
         }
 
-        long[] Shown() => [.. panel.ShownOwners.Select(owner => owner.Facts.Id)];
+        long[] Shown() => [.. panel.Owners.Shown.Select(owner => owner.Facts.Id)];
     }
 
     [Fact]
@@ -266,17 +266,17 @@ public sealed class SovereigntyPanelTests
         var map = app.Panel<MapViewModel>("map");
         map.Appear(true);
         var panel = OpenDelve(app);
-        var owner = panel.ShownOwners[1];
+        var owner = panel.Owners.Shown[1];
 
         // To select somebody does not change what the map is about.
         var ground = map.Ground;
-        panel.SelectedOwner = owner;
+        panel.Owners.Selected = owner;
         Assert.Equal((ground, 99000002L), (map.Ground, app.Maps.HighlightedOwner));
 
         owner.Highlight.Execute(null);
         Assert.Equal((GroundKind.Owner, null), (map.Ground.Value, map.PickedOwner));
         var marks = map.Navigator.Lens.Ground;
-        Assert.Equal(panel.Owners.Sum(other => other.Facts.Count), marks.Length);
+        Assert.Equal(panel.Owners.All.Sum(other => other.Facts.Count), marks.Length);
         Assert.Equal(owner.Facts.Count, marks.Count(mark => mark.Colour.Alpha == marks.Max(other => other.Colour.Alpha)));
         Assert.Equal(2, marks.Select(mark => mark.Colour.Alpha).Distinct().Count());
 
@@ -292,17 +292,17 @@ public sealed class SovereigntyPanelTests
         panel.Appear(true);
         Assert.Equal(99000002, app.Maps.HighlightedOwner);
         owner.Highlight.Execute(null);
-        Assert.Equal((null, null), (panel.SelectedOwner, app.Maps.HighlightedOwner));
+        Assert.Equal((null, null), (panel.Owners.Selected, app.Maps.HighlightedOwner));
 
         // Somebody who was chosen in the key of a map stays when the panel closes.
-        panel.SelectedOwner = owner;
+        panel.Owners.Selected = owner;
         app.Maps.HighlightOwner(99000001);
-        Assert.Null(panel.SelectedOwner);
+        Assert.Null(panel.Owners.Selected);
         panel.Appear(false);
         panel.Appear(true);
         Assert.Equal(99000001, app.Maps.HighlightedOwner);
 
-        panel.SelectedOwner = owner;
+        panel.Owners.Selected = owner;
         Zoom(app, app.Maps.Data.Find(FakeNewEden.Jita)!.Region);
         app.Time.Advance(2);
         Assert.Null(app.Maps.HighlightedOwner);
@@ -314,16 +314,16 @@ public sealed class SovereigntyPanelTests
         byte[] flag = Convert.FromBase64String("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==");
         var app = new TestApp(web: _web);
         var panel = OpenDelve(app);
-        Assert.All(panel.Owners, owner => Assert.Null(owner.Logo));
+        Assert.All(panel.Owners.All, owner => Assert.Null(owner.Logo));
         Assert.Equal(1, _web.Count("/alliances/99000001/logo"));
 
         // One that failed is asked again after a while, and only while the panel is on show.
-        var before = panel.Owners;
+        var before = panel.Owners.All;
         _web.Put("/alliances/99000001/logo?size=64", _ => new(System.Net.HttpStatusCode.OK) { Content = new ByteArrayContent(flag) });
         app.Time.Advance(11 * 60);
-        Assert.Same(before, panel.Owners);
-        Assert.Equal(flag, panel.Owners[0].Logo);
-        Assert.Null(panel.Owners[1].Logo);
+        Assert.Same(before, panel.Owners.All);
+        Assert.Equal(flag, panel.Owners.All[0].Logo);
+        Assert.Null(panel.Owners.All[1].Logo);
 
         panel.IsOwnership = true;
         var window = new Window { Width = 340, Height = 400, Content = new SovereigntyView { DataContext = panel } };
@@ -346,33 +346,33 @@ public sealed class SovereigntyPanelTests
         Dispatcher.UIThread.RunJobs();
 
         // More room, more timers. They are the same ones as in the list.
-        int few = panel.NextTimers.Count;
+        int few = panel.Timers.Next.Count;
         window.Height = 1000;
         Dispatcher.UIThread.RunJobs();
-        Assert.InRange(panel.NextTimers.Count, few + 1, 12);
-        Assert.All(panel.NextTimers.Zip(panel.Items), pair => Assert.Same(pair.First, pair.Second));
+        Assert.InRange(panel.Timers.Next.Count, few + 1, 12);
+        Assert.All(panel.Timers.Next.Zip(panel.Timers.Items), pair => Assert.Same(pair.First, pair.Second));
 
         // The overview and the tab select the same owner, also if one of them does not list everybody.
         var top = view.FindControl<OwnerTable>("TopOwnerTable")!.FindControl<ListBox>("List")!;
         top.SelectedIndex = 0;
-        Assert.Equal((99000001L, panel.Owners[0]), (app.Maps.HighlightedOwner, panel.SelectedOwner));
+        Assert.Equal((99000001L, panel.Owners.All[0]), (app.Maps.HighlightedOwner, panel.Owners.Selected));
         panel.IsOwnership = true;
         Dispatcher.UIThread.RunJobs();
-        panel.OnlyStanding = panel.StandingChoices.Single(choice => choice.Value == StandingLevel.Good);
+        panel.Owners.OnlyStanding = panel.Owners.StandingChoices.Single(choice => choice.Value == StandingLevel.Good);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal((99000001L, 0), (app.Maps.HighlightedOwner, top.SelectedIndex));
-        panel.OnlyStanding = panel.StandingChoices[0];
+        panel.Owners.OnlyStanding = panel.Owners.StandingChoices[0];
         Dispatcher.UIThread.RunJobs();
         var list = view.FindControl<OwnerTable>("OwnerTable")!.FindControl<ListBox>("List")!;
         list.SelectedIndex = 1;
         Assert.Equal(99000002, app.Maps.HighlightedOwner);
-        panel.OwnersBy = panel.OwnerOrders.Single(choice => choice.Value == OwnerOrder.Standings);
+        panel.Owners.Order = panel.Owners.Orders.Single(choice => choice.Value == OwnerOrder.Standings);
         Dispatcher.UIThread.RunJobs();
         Assert.Equal((0, 99000002L), (list.SelectedIndex, app.Maps.HighlightedOwner));
 
         panel.IsTimers = true;
         Dispatcher.UIThread.RunJobs();
-        Assert.Equal(200, panel.Items.Count);
+        Assert.Equal(200, panel.Timers.Items.Count);
         Assert.InRange(view.FindControl<TimerList>("TimerList")!.GetVisualDescendants().OfType<TimerRow>().Count(), 5, 40);
         window.Close();
     }

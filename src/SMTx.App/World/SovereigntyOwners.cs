@@ -1,0 +1,288 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using SMTx.App.Alerts;
+using SMTx.App.Live;
+using SMTx.App.Maps;
+using SMTx.App.Resources;
+using SMTx.App.Settings;
+using SMTx.Core.Maps;
+using SMTx.Core.Organisations;
+using SMTx.Map;
+
+namespace SMTx.App.World;
+
+/// <summary>Who holds the region on the map. One of them can stand out there.</summary>
+public sealed partial class SovereigntyOwners : ObservableObject
+{
+    /// <summary>How many owners the overview has.</summary>
+    private const int MostInOverview = 5;
+
+    private readonly WorldData _world;
+    private readonly Situation _situation;
+    private readonly MapWorkspace _maps;
+    private readonly SettingsService _settings;
+    private readonly RegionOwners _owners;
+    private RegionId? _region;
+
+    // The filter lasts until the app ends.
+    private StandingLevel? _onlyStanding;
+    private long? _selected;
+    private bool _isChangingOwners;
+
+    internal SovereigntyOwners(WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings, ISystemServices services)
+    {
+        (_world, _situation, _maps, _settings, _owners) = (world, situation, maps, settings, new RegionOwners(world, maps, situation, navigation, services));
+        Orders =
+        [
+            new(OwnerOrder.MostSystems, Strings.SortMostSystems), new(OwnerOrder.FewestSystems, Strings.SortFewestSystems), new(OwnerOrder.Name, Strings.SortOwnerName),
+            new(OwnerOrder.Standings, Strings.SortStandings),
+        ];
+        StandingChoices = [new(null, Strings.AnyStanding), .. Enum.GetValues<StandingLevel>().Reverse().Select(level => new Choice<StandingLevel?>(level, WorldText.Of(level)))];
+    }
+
+    /// <summary>The region on the map. Null while the map shows several.</summary>
+    [ObservableProperty]
+    public partial string? RegionName { get; private set; }
+
+    /// <summary>Everybody who holds something in the region on the map, those with the most first. Empty while the map shows several regions.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAny), nameof(AllText), nameof(AllianceText))]
+    public partial IReadOnlyList<OwnerItem> All { get; private set; } = [];
+
+    /// <summary>Those that the filter lets through, in the chosen order.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<OwnerItem> Shown { get; private set; } = [];
+
+    /// <summary>Some standings are known, so there is something to filter by.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasFilter))]
+    public partial bool HasStandings { get; private set; }
+
+    /// <summary>Why nobody is listed. Null if somebody is, or if nobody holds anything.</summary>
+    [ObservableProperty]
+    public partial string? Missing { get; private set; }
+
+    /// <summary>That the filter leaves out everybody. Null if it does not.</summary>
+    [ObservableProperty]
+    public partial string? AllHidden { get; private set; }
+
+    /// <summary>How many systems have no known owner: nobody holds them, or the server does not say. Null if there are none.</summary>
+    [ObservableProperty]
+    public partial string? Unclaimed { get; private set; }
+
+    /// <summary>Whose standings these are. Null if there are none.</summary>
+    [ObservableProperty]
+    public partial string? Whose { get; private set; }
+
+    [ObservableProperty]
+    public partial string Title { get; private set; } = "";
+
+    public bool HasAny => All.Count > 0;
+
+    /// <summary>Those with the most, for the overview. They are the same ones as in <see cref="All"/>.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<OwnerItem> Top { get; private set; } = [];
+
+    /// <summary>How many systems of the region have a known owner.</summary>
+    [ObservableProperty]
+    public partial string HeldText { get; private set; } = "";
+
+    public string AllText => Strings.Format(Strings.ShowAllCount, All.Count);
+
+    /// <summary>Factions are no alliances.</summary>
+    public string AllianceText => Strings.Format(Strings.AllianceCount, All.Count(owner => owner.HasOpen));
+
+    /// <summary>All systems of the region, also those that nobody holds.</summary>
+    [ObservableProperty]
+    public partial string SystemText { get; private set; } = "";
+
+    public IReadOnlyList<Choice<OwnerOrder>> Orders { get; }
+
+    public Choice<OwnerOrder> Order
+    {
+        get => Orders.FirstOrDefault(choice => choice.Value == Saved.Owners) ?? Orders[0];
+        set
+        {
+            if (value is not null && value.Value != Saved.Owners)
+            {
+                _settings.Change(s => s with { Sovereignty = Saved with { Owners = value.Value } });
+                OnPropertyChanged();
+                FilterOwners();
+            }
+        }
+    }
+
+    public IReadOnlyList<Choice<StandingLevel?>> StandingChoices { get; }
+
+    public Choice<StandingLevel?> OnlyStanding
+    {
+        get => StandingChoices.FirstOrDefault(choice => choice.Value == _onlyStanding) ?? StandingChoices[0];
+        set
+        {
+            if (value is not null && value.Value != _onlyStanding)
+            {
+                _onlyStanding = value.Value;
+                OnPropertyChanged();
+                OnPropertyChanged(nameof(HasFilter));
+                FilterOwners();
+            }
+        }
+    }
+
+    public bool HasFilter => HasStandings && _onlyStanding is not null;
+
+    /// <summary>The owner that stands out where the maps show owners. It stays the same one when the list changes.</summary>
+    public OwnerItem? Selected
+    {
+        get => Shown.FirstOrDefault(owner => owner.Facts.Id == _selected);
+        set
+        {
+            // A list says null for a moment when it gets other rows.
+            if (!_isChangingOwners && value?.Facts.Id != _selected)
+            {
+                Select(value?.Facts.Id);
+            }
+        }
+    }
+
+    /// <summary>The same one in the overview. Null too if they are not among the first.</summary>
+    public OwnerItem? SelectedTop
+    {
+        get => Top.FirstOrDefault(owner => owner.Facts.Id == _selected);
+        set
+        {
+            if (value != SelectedTop)
+            {
+                Selected = value;
+            }
+        }
+    }
+
+    private SovereigntySettings Saved => _settings.Current.Sovereignty;
+
+    internal void Refresh(RegionId? region)
+    {
+        Whose = WorldText.Whose(_situation) ?? (_situation is { Judge: { } judge, Standings: not null } ? Strings.Format(Strings.StandingsOf, judge) : null);
+        _region = region;
+        if (region is not { } shown)
+        {
+            (RegionName, Title, SystemText, HeldText, Unclaimed) = (null, "", "", "", null);
+            ShowOwners([]);
+            return;
+        }
+
+        RegionName = _maps.Data[shown].Name.In(_maps.Language);
+        Title = Strings.Format(Strings.OwnersOf, RegionName);
+        SystemText = Strings.Format(Strings.SystemCount, _owners.SystemsIn(shown));
+        HeldText = _owners.HeldText(shown);
+        Unclaimed = _owners.Unclaimed(shown);
+        ShowOwners(_owners.Make(shown, All, ToggleHighlight));
+    }
+
+    /// <summary>The panel came into view.</summary>
+    internal void Show()
+    {
+        if (_maps.HighlightedOwner is null)
+        {
+            _maps.HighlightOwner(_selected);
+        }
+        else
+        {
+            ForgetOther();
+        }
+    }
+
+    /// <summary>The key of a map or another panel can choose somebody else.</summary>
+    internal void ForgetOther()
+    {
+        if (_selected is not null && _maps.HighlightedOwner != _selected)
+        {
+            Forget();
+        }
+    }
+
+    private void ShowOwners(IReadOnlyList<OwnerItem> owners)
+    {
+        All = Lists.Keep(All, owners);
+        _isChangingOwners = true;
+        Top = Lists.Keep(Top, [.. All.Take(MostInOverview)]);
+        _isChangingOwners = false;
+        OnPropertyChanged(nameof(SelectedTop));
+        HasStandings = All.Any(owner => owner.Facts.Level is not null);
+        FilterOwners();
+
+        // Whoever is not in this region does not stand out on the map either.
+        if (_selected is not null && All.All(owner => owner.Facts.Id != _selected))
+        {
+            Select(null);
+        }
+    }
+
+    private void FilterOwners()
+    {
+        var shown = All.Where(owner => !HasFilter || owner.Facts.Level == _onlyStanding);
+        var sorted = Lists.Keep(Shown, [.. Order.Value switch
+        {
+            OwnerOrder.FewestSystems => shown.OrderBy(owner => owner.Facts.Count),
+            OwnerOrder.Name => shown.OrderBy(owner => owner.Facts.Name, Lists.ByText),
+            OwnerOrder.Standings => shown.OrderByDescending(owner => owner.Facts.Level is null ? double.NegativeInfinity : owner.Facts.Standing ?? 0),
+            _ => shown,
+        }]);
+        if (sorted != Shown)
+        {
+            _isChangingOwners = true;
+            Shown = sorted;
+            _isChangingOwners = false;
+            OnPropertyChanged(nameof(Selected));
+        }
+
+        Missing = _region is null ? Strings.OwnersNoRegion
+            : _world.Sovereignty is null ? WorldText.WhyUnknown(_world)
+            : null;
+        AllHidden = All.Count > 0 && Shown.Count == 0 ? Strings.OwnersAllHidden : null;
+    }
+
+    private void Select(long? owner)
+    {
+        if (owner is null)
+        {
+            EndHighlight();
+        }
+
+        _selected = owner;
+        OnPropertyChanged(nameof(Selected));
+        OnPropertyChanged(nameof(SelectedTop));
+        if (owner is not null)
+        {
+            _maps.HighlightOwner(owner);
+        }
+    }
+
+    /// <summary>Nobody is selected here any more. Whoever stands out on the map was chosen elsewhere, and stays.</summary>
+    private void Forget()
+    {
+        _selected = null;
+        OnPropertyChanged(nameof(Selected));
+        OnPropertyChanged(nameof(SelectedTop));
+    }
+
+    internal void EndHighlight()
+    {
+        if (_selected is not null && _maps.HighlightedOwner == _selected)
+        {
+            _maps.HighlightOwner(null);
+        }
+    }
+
+    /// <summary>Makes sure that the map shows it, or ends it if it does so already.</summary>
+    private void ToggleHighlight(long owner)
+    {
+        if (_selected == owner && _maps.PickedOwner is null && _maps.LookOf(_maps.Active).ShowsOwners)
+        {
+            Select(null);
+            return;
+        }
+
+        Select(owner);
+        _maps.HighlightOwner(owner, show: true);
+    }
+}

@@ -208,14 +208,14 @@ public sealed class KillTests
         var panel = app.Panel<SovereigntyViewModel>("sovereignty");
         panel.Appear(true);
         app.Time.Advance(3);
-        Assert.False(panel.HasOwners);
+        Assert.False(panel.Owners.HasAny);
         app.Maps.Map("map").Resize(new(800, 600));
         app.Maps.Map("map").ShowRegion(app.Maps.Data[FakeNewEden.Claimed].Region, animate: false);
         app.Situation.Take("Example", [new("Example", new(new(new(98000009), new(99000001)), [], [], []))], false);
         app.Time.Advance(3);
 
-        Assert.Equal(("Who holds Delve", "Delve", 2), (panel.OwnersTitle, panel.RegionName, panel.Owners.Count));
-        var owner = panel.Owners.Single(row => row.Name == "[EXMPL] Example Alliance");
+        Assert.Equal(("Who holds Delve", "Delve", 2), (panel.Owners.Title, panel.Owners.RegionName, panel.Owners.All.Count));
+        var owner = panel.Owners.All.Single(row => row.Name == "[EXMPL] Example Alliance");
         Assert.Equal((LensColours.OfOwner(99000001), "Systems: 1", Strings.StandingExcellent), (owner.Colour, owner.Systems, owner.Standing));
         owner.Open!.Execute(null);
         Assert.Equal("https://zkillboard.com/alliance/99000001/", app.Services.Opened?.ToString());
@@ -232,7 +232,7 @@ public sealed class KillTests
 
         app.Maps.Map("map").ShowRegion(app.Maps.Data[FakeNewEden.Jita].Region, animate: false);
         app.Options<SovereigntyOptionsViewModel>("sovereignty").IsRegionOnly = true;
-        Assert.Equal((0, Strings.FightsElsewhere), (panel.Items.Count, panel.Empty));
+        Assert.Equal((0, Strings.FightsElsewhere), (panel.Timers.Items.Count, panel.Timers.Empty));
     }
 
     [Fact]
@@ -278,14 +278,14 @@ public sealed class KillTests
         Assert.Equal(0, _web.Count("campaigns"));
         panel.Appear(true);
         app.Time.Advance(3);
-        Assert.Equal(2, panel.Items.Count);
-        Assert.Equal(("Running. The defender has 60%\nAbout 9 more command nodes for the attackers, 6 for the defender", "Defender: Example Alliance", 0.6), (panel.Items[0].Score, panel.Items[0].Defender, panel.Items[0].Progress));
-        Assert.Equal(("1 d 1 h", "EVE 19:30"), (panel.Items[1].Countdown, panel.Items[1].Time));
-        Assert.Contains("Starts in 1 d 1 h, at 19:30 (EVE time)", panel.Items[1].Summary, StringComparison.Ordinal);
+        Assert.Equal(2, panel.Timers.Items.Count);
+        Assert.Equal(("Running. The defender has 60%\nAbout 9 more command nodes for the attackers, 6 for the defender", "Defender: Example Alliance", 0.6), (panel.Timers.Items[0].Score, panel.Timers.Items[0].Defender, panel.Timers.Items[0].Progress));
+        Assert.Equal(("1 d 1 h", "EVE 19:30"), (panel.Timers.Items[1].Countdown, panel.Timers.Items[1].Time));
+        Assert.Contains("Starts in 1 d 1 h, at 19:30 (EVE time)", panel.Timers.Items[1].Summary, StringComparison.Ordinal);
 
         _web.Put("/sovereignty/campaigns", "[]");
         app.Time.Advance(31);
-        Assert.Equal((0, Strings.NoCampaigns), (panel.Items.Count, panel.Empty));
+        Assert.Equal((0, Strings.NoCampaigns), (panel.Timers.Items.Count, panel.Timers.Empty));
     }
 
     [Fact]

@@ -170,17 +170,17 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
                 RefreshActivity(region.Id);
                 break;
             case RegionTab.Sovereignty:
-                Owners = Keep(Owners, _owners.Make(region.Id, Owners, ToggleHighlight));
+                Owners = Lists.Keep(Owners, _owners.Make(region.Id, Owners, ToggleHighlight));
                 HeldText = _world.Sovereignty is null ? null : _owners.HeldText(region.Id);
                 Unclaimed = _owners.Unclaimed(region.Id);
                 NoOwners = _world.Sovereignty is null ? WhyUnknown : null;
                 Whose = WorldText.Whose(_situation);
                 break;
             case RegionTab.Routes:
-                RouteFacts = Keep(RouteFacts, [.. RouteFactsOf(region.Id)]);
+                RouteFacts = Lists.Keep(RouteFacts, [.. RouteFactsOf(region.Id)]);
                 break;
             default:
-                Summary = Keep(Summary, [.. SummaryOf(region)]);
+                Summary = Lists.Keep(Summary, [.. SummaryOf(region)]);
                 RefreshPlaces(region);
                 break;
         }
@@ -190,9 +190,6 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
 
     [RelayCommand]
     private void OpenRoute() => _navigation.ShowPanel(RouteViewModel.PanelId);
-
-    /// <summary>The old list if it says the same, so that nobody draws it again.</summary>
-    private static IReadOnlyList<T> Keep<T>(IReadOnlyList<T> before, IReadOnlyList<T> now) => before.SequenceEqual(now) ? before : now;
 
     /// <summary>Lets somebody stand out on the map in use, and goes there. Again, it ends that.</summary>
     private void ToggleHighlight(long owner)
@@ -255,14 +252,14 @@ public sealed partial class RegionInspectorViewModel : ObservableObject, IDispos
 
     private void RefreshActivity(RegionId region)
     {
-        Metrics = Keep(Metrics, _facts.ActivityIn(region) is not { } hour ? [] :
+        Metrics = Lists.Keep(Metrics, _facts.ActivityIn(region) is not { } hour ? [] :
         [
             new(Strings.LensTravel, RegionFacts.Say(hour.Jumps)), new(Strings.ShipLosses, RegionFacts.Say(hour.ShipKills)),
             new(Strings.PodLosses, RegionFacts.Say(hour.PodKills)), new(Strings.LensRatting, RegionFacts.Say(hour.NpcKills)),
         ]);
         (MetricsTime, NoMetrics) = (_facts.ActivityTime, _world.Activity is null ? WhyUnknown : null);
-        Events = Keep(Events, [.. EventsOf(region)]);
-        Reports = Keep(Reports,
+        Events = Lists.Keep(Events, [.. EventsOf(region)]);
+        Reports = Lists.Keep(Reports,
         [
             .. _live.Intel.Reports.Where(report => report.Places.Any(place => place.System is { } system && IsIn(system, region))).Reverse().Take(MostReports)
                 .Select(report => new Fact($"{report.Time.ToLocalTime().ToString("t", Strings.Culture)} · {IntelViewModel.StateOf(report)}", string.Join("\n", report.Messages.Select(message => message.Text)))),

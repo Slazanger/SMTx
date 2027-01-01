@@ -116,9 +116,9 @@ public sealed class StandingNameTests
         {
             Assert.Equal(example, details.Facts.OwnerMark?.Level);
             Assert.Equal(example, details.Facts.Summary.Single(fact => fact.Label == Strings.GroundOwner).Mark?.Level);
-            Assert.Equal(example, sovereignty.Owners.Single(owner => owner.Facts.Id == Example.Value).Mark?.Level);
-            Assert.Equal(other, sovereignty.Owners.Single(owner => owner.Facts.Id == Other.Value).Mark?.Level);
-            Assert.Equal(example, sovereignty.Defenders.Single(defender => defender.Value == Example).Mark?.Level);
+            Assert.Equal(example, sovereignty.Owners.All.Single(owner => owner.Facts.Id == Example.Value).Mark?.Level);
+            Assert.Equal(other, sovereignty.Owners.All.Single(owner => owner.Facts.Id == Other.Value).Mark?.Level);
+            Assert.Equal(example, sovereignty.Timers.Defenders.Single(defender => defender.Value == Example).Mark?.Level);
             Assert.Equal(example, kills.Items[0].SenderMark?.Level);
             Assert.Equal((example, example is null ? null : "EXMPL"), (kills.Items[0].TickerMark?.Level, kills.Items[0].TickerMark?.Shown));
             Assert.Equal(other ?? StandingLevel.Neutral, kills.Items[0].Lines[1].Select(word => word.Level).Max());
@@ -149,7 +149,7 @@ public sealed class StandingNameTests
         options.ColoursAlliances = true;
         Assert.Equal("[EXMPL] Example Alliance [−10.0]", Mark()?.Shown);
 
-        NameMark? Mark() => sovereignty.Owners.Single(owner => owner.Facts.Id == Example.Value).Mark;
+        NameMark? Mark() => sovereignty.Owners.All.Single(owner => owner.Facts.Id == Example.Value).Mark;
     }
 
     [Fact]

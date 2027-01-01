@@ -1,0 +1,311 @@
+using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using SMTx.App.Alerts;
+using SMTx.App.Live;
+using SMTx.App.Maps;
+using SMTx.App.Resources;
+using SMTx.App.Settings;
+using SMTx.Core.Maps;
+using SMTx.Core.Organisations;
+using SMTx.Core.Sovereignty;
+using SMTx.Map;
+
+namespace SMTx.App.World;
+
+/// <summary>Where the listed fights are.</summary>
+/// <param name="IsOnMap">In the region on the map, whichever that is.</param>
+/// <param name="Id">In this region. Null for all.</param>
+public readonly record struct TimerRegion(bool IsOnMap, RegionId? Id);
+
+/// <summary>The fights over sovereignty.</summary>
+public sealed partial class SovereigntyTimers : ObservableObject
+{
+    /// <summary>How many timers the overview has, whatever the room, and before the view knows it.</summary>
+    private const int FewestNext = 3, MostNext = 12, UsualNext = 5;
+
+    private readonly WorldData _world;
+    private readonly Situation _situation;
+    private readonly MapWorkspace _maps;
+    private readonly Navigation _navigation;
+    private readonly SettingsService _settings;
+    private RegionId? _region;
+
+    // Every fight there is, whatever the filters leave out.
+    private IReadOnlyList<TimerItem> _all = [];
+
+    // Filters last until the app ends. Only the one for the region on the map is saved, as an option.
+    private RegionId? _onlyRegion;
+    private CampaignKind? _onlyStructure;
+    private AllianceId? _onlyDefender;
+    private int? _onlyHours;
+
+    private int _nextCount = UsualNext;
+
+    internal SovereigntyTimers(WorldData world, Situation situation, MapWorkspace maps, Navigation navigation, SettingsService settings)
+    {
+        (_world, _situation, _maps, _navigation, _settings) = (world, situation, maps, navigation, settings);
+        Orders =
+        [
+            new(TimerOrder.Soonest, Strings.SortSoonest), new(TimerOrder.Latest, Strings.SortLatest), new(TimerOrder.Region, Strings.SortRegion),
+            new(TimerOrder.Defender, Strings.SortDefender), new(TimerOrder.Structure, Strings.SortStructure),
+        ];
+        Times = [new(null, Strings.AnyTime), .. new[] { 1, 6, 24 }.Select(hours => new Choice<int?>(hours, Strings.Format(Strings.WithinHours, hours)))];
+        MakeChoices();
+    }
+
+    /// <summary>The fights that the filters let through, in the chosen order.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<TimerItem> Items { get; private set; } = [];
+
+    /// <summary>Why there are no fights to see. Null if there are.</summary>
+    [ObservableProperty]
+    public partial string? Empty { get; private set; }
+
+    /// <summary>The first few fights, for the overview. Of the filters only the option for the region on the map counts.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<TimerItem> Next { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial string? NoNext { get; private set; }
+
+    [ObservableProperty]
+    public partial string AllText { get; private set; } = "";
+
+    /// <summary>How many timers there is room for in the overview. The view knows.</summary>
+    public int NextCount
+    {
+        get => _nextCount;
+        set
+        {
+            int count = Math.Clamp(value, FewestNext, MostNext);
+            if (count != _nextCount)
+            {
+                _nextCount = count;
+                Filter();
+            }
+        }
+    }
+
+    public IReadOnlyList<Choice<TimerOrder>> Orders { get; }
+
+    public Choice<TimerOrder> Order
+    {
+        get => Orders.FirstOrDefault(choice => choice.Value == Saved.Order) ?? Orders[0];
+        set
+        {
+            if (value is not null && value.Value != Saved.Order)
+            {
+                _settings.Change(s => s with { Sovereignty = Saved with { Order = value.Value } });
+                OnPropertyChanged();
+                Filter();
+            }
+        }
+    }
+
+    // What there is to choose from comes from the fights. A list says null for a moment when its choices change.
+    [ObservableProperty]
+    public partial IReadOnlyList<Choice<TimerRegion>> Regions { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<Choice<CampaignKind?>> Structures { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<DefenderChoice> Defenders { get; private set; } = [];
+
+    public IReadOnlyList<Choice<int?>> Times { get; }
+
+    public Choice<TimerRegion> Region
+    {
+        get => Regions.FirstOrDefault(choice => choice.Value == (IsRegionOnly ? new(true, null) : new(false, _onlyRegion))) ?? Regions[0];
+        set
+        {
+            if (value is not null && value != Region)
+            {
+                _onlyRegion = value.Value.Id;
+                SetRegionOnly(value.Value.IsOnMap);
+                TellFilters();
+            }
+        }
+    }
+
+    public Choice<CampaignKind?> Structure
+    {
+        get => Structures.FirstOrDefault(choice => choice.Value == _onlyStructure) ?? Structures[0];
+        set
+        {
+            if (value is not null && value.Value != _onlyStructure)
+            {
+                _onlyStructure = value.Value;
+                TellFilters();
+            }
+        }
+    }
+
+    public DefenderChoice Defender
+    {
+        get => Defenders.FirstOrDefault(choice => choice.Value == _onlyDefender) ?? Defenders[0];
+        set
+        {
+            if (value is not null && value.Value != _onlyDefender)
+            {
+                _onlyDefender = value.Value;
+                TellFilters();
+            }
+        }
+    }
+
+    /// <summary>Fights that start soon enough. Those that run always are.</summary>
+    public Choice<int?> Time
+    {
+        get => Times.FirstOrDefault(choice => choice.Value == _onlyHours) ?? Times[0];
+        set
+        {
+            if (value is not null && value.Value != _onlyHours)
+            {
+                _onlyHours = value.Value;
+                TellFilters();
+            }
+        }
+    }
+
+    public bool HasFilters => IsRegionOnly || HasOwnFilters;
+
+    private bool HasOwnFilters => (!IsRegionOnly && _onlyRegion is not null) || _onlyStructure is not null || _onlyDefender is not null || _onlyHours is not null;
+
+    private SovereigntySettings Saved => _settings.Current.Sovereignty;
+
+    private bool IsRegionOnly => _settings.Current.World.FightsInRegion;
+
+    /// <param name="region">The one on the map. Null while it shows several.</param>
+    internal void Refresh(RegionId? region)
+    {
+        _region = region;
+        var before = _all.ToDictionary(timer => timer.Facts);
+        _all =
+        [
+            .. (_world.Campaigns?.Campaigns ?? []).OrderBy(campaign => campaign.Start).ThenBy(campaign => campaign.Id).Select(FactsOf)
+                .Select(facts => before.GetValueOrDefault(facts) ?? new TimerItem(facts, new RelayCommand(() => _navigation.ShowSystem(facts.Campaign.System)), _world.Now)),
+        ];
+        TellTime();
+        MakeChoices();
+        Filter();
+    }
+
+    /// <summary>The option for the region on the map was changed.</summary>
+    internal void TellRegion()
+    {
+        OnPropertyChanged(nameof(Region));
+        OnPropertyChanged(nameof(HasFilters));
+    }
+
+    /// <summary>Ends the player's own filters, and leaves the option as it is.</summary>
+    internal void ForgetFilters()
+    {
+        (_onlyRegion, _onlyStructure, _onlyDefender, _onlyHours) = (null, null, null, null);
+        TellFilters();
+    }
+
+    [RelayCommand]
+    private void ClearFilters()
+    {
+        (_onlyRegion, _onlyStructure, _onlyDefender, _onlyHours) = (null, null, null, null);
+        SetRegionOnly(false);
+        TellFilters();
+    }
+
+    private void SetRegionOnly(bool value)
+    {
+        if (value != IsRegionOnly)
+        {
+            _settings.Change(s => s with { World = s.World with { FightsInRegion = value } });
+        }
+    }
+
+    private void TellFilters()
+    {
+        OnPropertyChanged(nameof(Region));
+        OnPropertyChanged(nameof(Structure));
+        OnPropertyChanged(nameof(Defender));
+        OnPropertyChanged(nameof(Time));
+        OnPropertyChanged(nameof(HasFilters));
+        Filter();
+    }
+
+    internal void TellTime()
+    {
+        var now = _world.Now;
+        foreach (var timer in _all)
+        {
+            timer.Update(now);
+        }
+    }
+
+    private TimerFacts FactsOf(Campaign campaign) => new(
+        campaign, _maps.Name(campaign.System), WorldText.Of(campaign.Kind), RegionOf(campaign) is { } region ? NameOf(region) : "",
+        _world.NameOf(campaign.Defender) ?? Strings.UnknownName, NameMark.Of(_situation, campaign.Defender, _world.NameOf(campaign.Defender)));
+
+    private RegionId? RegionOf(Campaign campaign) => _maps.Data.Find(campaign.System)?.Region;
+
+    private string NameOf(RegionId region) => _maps.Data[region].Name.In(_maps.Language);
+
+    /// <summary>What the filters offer: what there are fights about, and what is chosen.</summary>
+    private void MakeChoices()
+    {
+        var fights = _all.Select(timer => timer.Facts.Campaign).ToList();
+        var regions = Lists.Keep(Regions,
+        [
+            new(new(false, null), Strings.AnyRegion), new(new(true, null), Strings.KillsInRegion),
+            .. Sorted(fights.Select(RegionOf).Append(_onlyRegion).OfType<RegionId>().Distinct().Select(region => new Choice<TimerRegion>(new(false, region), NameOf(region)))),
+        ]);
+        var structures = Lists.Keep(Structures,
+            [new(null, Strings.AnyStructure), .. Sorted(fights.Select(fight => (CampaignKind?)fight.Kind).Append(_onlyStructure).OfType<CampaignKind>().Distinct().Select(kind => new Choice<CampaignKind?>(kind, WorldText.Of(kind))))]);
+        var defenders = Lists.Keep(Defenders,
+            [new(null, Strings.AnyDefender), .. Sorted(fights.Select(fight => fight.Defender).Append(_onlyDefender).OfType<AllianceId>().Distinct().Select(alliance => new Choice<AllianceId?>(alliance, _world.NameOf(alliance) ?? Strings.UnknownName)))
+                .Select(choice => new DefenderChoice(choice.Value, choice.Name, NameMark.Of(_situation, choice.Value, choice.Name)))]);
+        bool isSame = regions == Regions && structures == Structures && defenders == Defenders;
+        (Regions, Structures, Defenders) = (regions, structures, defenders);
+        if (!isSame)
+        {
+            OnPropertyChanged(nameof(Region));
+            OnPropertyChanged(nameof(Structure));
+            OnPropertyChanged(nameof(Defender));
+        }
+
+        static IEnumerable<Choice<T>> Sorted<T>(IEnumerable<Choice<T>> choices) => choices.OrderBy(choice => choice.Name, Lists.ByText);
+    }
+
+    private void Filter()
+    {
+        var now = _world.Now;
+        List<TimerItem> here = [.. _all.Where(timer => !IsRegionOnly || _region is not { } region || RegionOf(timer.Facts.Campaign) == region)];
+        Next = Lists.Keep(Next, [.. here.Take(NextCount)]);
+        AllText = Strings.Format(Strings.ShowAllCount, here.Count);
+        NoNext = WhyNone(here.Count, hasOwnFilters: false);
+
+        // Sorting keeps the order of those that are equal, and they come with the soonest first.
+        var shown = here.Where(timer => timer.Facts.Campaign is var fight
+            && (IsRegionOnly || _onlyRegion is null || RegionOf(fight) == _onlyRegion)
+            && (_onlyStructure is null || fight.Kind == _onlyStructure)
+            && (_onlyDefender is null || fight.Defender == _onlyDefender)
+            && (_onlyHours is not { } hours || fight.Start - now <= TimeSpan.FromHours(hours)));
+        Items = Lists.Keep(Items, [.. Order.Value switch
+        {
+            TimerOrder.Latest => shown.OrderByDescending(timer => timer.Facts.Campaign.Start),
+            TimerOrder.Region => ByText(shown, facts => facts.Region),
+            TimerOrder.Defender => ByText(shown, facts => facts.Defender),
+            TimerOrder.Structure => ByText(shown, facts => facts.Structure),
+            _ => shown,
+        }]);
+        Empty = WhyNone(Items.Count, HasOwnFilters);
+
+        static IEnumerable<TimerItem> ByText(IEnumerable<TimerItem> timers, Func<TimerFacts, string> text) =>
+            timers.OrderBy(timer => text(timer.Facts), Lists.ByText);
+    }
+
+    private string? WhyNone(int count, bool hasOwnFilters) => count > 0 ? null
+        : !_world.HasInternet ? Strings.LensNoInternet
+        : _world.Campaigns is null ? Strings.LensWaiting
+        : _all.Count == 0 ? Strings.NoCampaigns
+        : hasOwnFilters ? Strings.TimersAllHidden
+        : Strings.FightsElsewhere;
+}

@@ -16,7 +16,7 @@ public sealed partial class SovereigntyView : EventPanelView
     {
         if (DataContext is SovereigntyViewModel model && OverviewPage.Bounds is { Width: > 0, Height: > 0 } page)
         {
-            model.NextCount = (int)((page.Height - AboveTimers.Bounds.Height) / TimerList.RowHeight(page.Width, FontSize));
+            model.Timers.NextCount = (int)((page.Height - AboveTimers.Bounds.Height) / TimerList.RowHeight(page.Width, FontSize));
         }
     }
 }

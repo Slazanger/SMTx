@@ -122,8 +122,8 @@ public sealed class SignInTests
         app.Maps.Map("map").ShowRegion(app.Maps.Data[FakeNewEden.Next].Region, animate: false);
         var owners = app.Panel<SovereigntyViewModel>("sovereignty");
         owners.Appear(true);
-        Assert.Equal($"Standings: {Pilot}", owners.Whose);
-        Assert.Contains(owners.Owners, owner => (owner.Standing, owner.Facts.Others) == ("Terrible", $"{Other}: Excellent"));
+        Assert.Equal($"Standings: {Pilot}", owners.Owners.Whose);
+        Assert.Contains(owners.Owners.All, owner => (owner.Standing, owner.Facts.Others) == ("Terrible", $"{Other}: Excellent"));
         app.Live.Activate(Other);
         Assert.Equal($"{Other}: Excellent (+10)\n{Pilot}: Terrible (−10)", Standings());
         Assert.All(new[] { map.Whose, regions.Whose }, whose => Assert.Equal($"Standings: {Other}", whose));

@@ -392,19 +392,12 @@ public sealed partial class ConflictsViewModel : PanelViewModel
         TellStormFilters();
     }
 
-    private static int CompareText(string one, string other) => string.Compare(one, other, Strings.Culture, System.Globalization.CompareOptions.IgnoreCase);
-
-    private static Comparer<string> ByText { get; } = Comparer<string>.Create(CompareText);
-
-    /// <summary>The old list if it says the same, so that nobody draws it again.</summary>
-    private static IReadOnlyList<T> Keep<T>(IReadOnlyList<T> before, IReadOnlyList<T> now) => before.SequenceEqual(now) ? before : now;
-
     /// <summary>The same, with the old items for those that say the same.</summary>
     private static IReadOnlyList<T> KeepItems<T>(IReadOnlyList<T> before, IEnumerable<T> now)
         where T : ConflictItem
     {
         var known = before.ToDictionary(item => item.Key);
-        return Keep(before, [.. now.DistinctBy(item => item.Key).Select(item => known.GetValueOrDefault(item.Key) ?? item)]);
+        return Lists.Keep(before, [.. now.DistinctBy(item => item.Key).Select(item => known.GetValueOrDefault(item.Key) ?? item)]);
     }
 
     private void Save(ConflictSettings settings) => _settings.Change(s => s with { Conflicts = settings });
@@ -448,7 +441,7 @@ public sealed partial class ConflictsViewModel : PanelViewModel
         }
 
         TellDistances();
-        Summaries = Keep(Summaries, MakeSummaries());
+        Summaries = Lists.Keep(Summaries, MakeSummaries());
         FilterNearby();
     }
 
@@ -513,7 +506,7 @@ public sealed partial class ConflictsViewModel : PanelViewModel
         });
 
         // Sorting keeps the order of those that are equally far.
-        Nearby = Keep(Nearby, [.. near.OrderBy(item => item.Jumps ?? int.MaxValue)]);
+        Nearby = Lists.Keep(Nearby, [.. near.OrderBy(item => item.Jumps ?? int.MaxValue)]);
         bool isWaiting = _world is { Incursions: null, Insurgencies: null, Storms: null, War: null };
         NoNearby = Nearby.Count > 0 ? null : all.Count > 0 ? Strings.NearbyNone : Missing(isWaiting);
     }
@@ -529,11 +522,11 @@ public sealed partial class ConflictsViewModel : PanelViewModel
     /// <summary>What the filter offers: where there are storms, and what is chosen.</summary>
     private void MakeStormChoices()
     {
-        var regions = Keep(StormRegions,
+        var regions = Lists.Keep(StormRegions,
         [
             new(null, Strings.AnyRegion),
             .. _storms.Select(storm => _maps.Data.Find(storm.System)?.Region).Append(_onlyRegion).OfType<RegionId>().Distinct()
-                .Select(region => new Choice<RegionId?>(region, _maps.Data[region].Name.In(_maps.Language))).OrderBy(choice => choice.Name, ByText),
+                .Select(region => new Choice<RegionId?>(region, _maps.Data[region].Name.In(_maps.Language))).OrderBy(choice => choice.Name, Lists.ByText),
         ]);
         if (regions != StormRegions)
         {
@@ -546,12 +539,12 @@ public sealed partial class ConflictsViewModel : PanelViewModel
     {
         var shown = _storms.Where(storm => (_onlyKind is null || storm.Storm.Kind == _onlyKind) && (_onlyRegion is null || _maps.Data.Find(storm.System)?.Region == _onlyRegion))
             .OrderBy(storm => storm.Storm.Since);
-        Storms = Keep(Storms, [.. StormsBy.Value switch
+        Storms = Lists.Keep(Storms, [.. StormsBy.Value switch
         {
             StormOrder.Newest => shown.OrderByDescending(storm => storm.Storm.Since),
-            StormOrder.System => shown.OrderBy(storm => storm.Name, ByText),
-            StormOrder.Region => shown.OrderBy(storm => storm.Region, ByText),
-            StormOrder.Kind => shown.OrderBy(storm => storm.Kind, ByText),
+            StormOrder.System => shown.OrderBy(storm => storm.Name, Lists.ByText),
+            StormOrder.Region => shown.OrderBy(storm => storm.Region, Lists.ByText),
+            StormOrder.Kind => shown.OrderBy(storm => storm.Kind, Lists.ByText),
             _ => shown,
         }]);
         NoStorms = Storms.Count > 0 ? null : _storms.Count > 0 ? Strings.ConflictsAllHidden : Missing(_world.Storms is null);
@@ -559,11 +552,11 @@ public sealed partial class ConflictsViewModel : PanelViewModel
 
     private void MakeFactionChoices()
     {
-        var factions = Keep(Factions,
+        var factions = Lists.Keep(Factions,
         [
             new(null, Strings.AnyFaction),
             .. Militias.Select(militia => (FactionId?)militia.Facts.Faction).Append(_onlyFaction).OfType<FactionId>().Distinct()
-                .Select(faction => new Choice<FactionId?>(faction, _maps.Name(faction))).OrderBy(choice => choice.Name, ByText),
+                .Select(faction => new Choice<FactionId?>(faction, _maps.Name(faction))).OrderBy(choice => choice.Name, Lists.ByText),
         ]);
         if (factions != Factions)
         {
@@ -576,11 +569,11 @@ public sealed partial class ConflictsViewModel : PanelViewModel
     {
         // They come with the most contested first, and sorting keeps the order of those that are equal.
         var shown = _contested.Where(system => _onlyFaction is null || system.War.Occupier == _onlyFaction);
-        Contested = Keep(Contested, [.. ContestedBy.Value switch
+        Contested = Lists.Keep(Contested, [.. ContestedBy.Value switch
         {
             ContestedOrder.LeastContested => shown.OrderBy(system => system.Progress),
-            ContestedOrder.System => shown.OrderBy(system => system.Name, ByText),
-            ContestedOrder.Faction => shown.OrderBy(system => system.Faction, ByText),
+            ContestedOrder.System => shown.OrderBy(system => system.Name, Lists.ByText),
+            ContestedOrder.Faction => shown.OrderBy(system => system.Faction, Lists.ByText),
             _ => shown,
         }]);
         NoContested = Contested.Count > 0 || NoWar is not null ? null : _contested.Count > 0 ? Strings.ConflictsAllHidden : Strings.NothingContested;
