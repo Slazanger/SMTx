@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
@@ -93,12 +94,12 @@ public sealed class MainWindowTests : IDisposable
 
         box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Id == WorkspaceIds.Strategic);
         Dispatcher.UIThread.RunJobs();
-        string[] preset = ["conflicts", "details", "hubs", "map", "regions", "sovereignty"];
+        string[] preset = ["bookmarks", "conflicts", "details", "map", "regions", "sovereignty"];
         Assert.Equal(preset, Layout(window).OpenPanels.Order());
         Assert.True(((MapViewModel)shell.Panels.Find("map")!.Content).IsActive);
 
         // Another tab in front is no change.
-        shell.Navigation.ShowPanel("hubs");
+        shell.Navigation.ShowPanel("conflicts");
         Layout(window).Save();
         box.SelectedItem = shell.Workspaces.Choices.Single(choice => choice.Id == WorkspaceIds.Custom);
         Dispatcher.UIThread.RunJobs();
@@ -120,6 +121,99 @@ public sealed class MainWindowTests : IDisposable
     }
 
     [AvaloniaFact]
+    public async Task Panels_that_are_moved_in_the_picture_move_on_the_screen()
+    {
+        var (window, main) = Open();
+        await LoadAsync(main);
+        var shell = main.Shell!;
+        _settings.Change(s => s with { Workspaces = [WorkspaceTests.Simple] });
+        shell.Workspaces.Current = shell.Workspaces.Choices.Single(choice => choice.Id == WorkspaceIds.Travel);
+        shell.Navigation.ShowOptions("workspaces");
+        Dispatcher.UIThread.RunJobs();
+        var page = window.OwnedWindows.OfType<OptionsWindow>().Single().GetVisualDescendants().OfType<WorkspaceOptionsView>().Single();
+        var picture = page.FindControl<LayoutPicture>("Picture")!;
+        Assert.Equal(["map", "regions", "route", "connections", "jumps", "details"], Chips().Select(chip => (string?)chip.Tag));
+        Assert.DoesNotContain(MoveHere(), button => button.IsVisible);
+
+        Press(Chips().Single(chip => (string?)chip.Tag == "connections"));
+        Assert.Equal("connections", Chips().Single(chip => chip.IsChecked == true).Tag);
+        Assert.Equal([true, false, true], MoveHere().Select(button => button.IsVisible));
+        page.FindControl<WrapPanel>("PlaceActions")!.Children.OfType<Button>().Single(button => button.CommandParameter is WindowEdge.Bottom).Command!.Execute(WindowEdge.Bottom);
+        Dispatcher.UIThread.RunJobs();
+        Press(MoveHere()[^1]);
+        Press(Chips().Single(chip => (string?)chip.Tag == "details"));
+        page.FindControl<WrapPanel>("PlaceActions")!.Children.OfType<Button>().Single(button => button.CommandParameter is WindowEdge.Right).Command!.Execute(WindowEdge.Right);
+        Dispatcher.UIThread.RunJobs();
+
+        Layout(window).Save();
+        Assert.Equal("Row(Tabs(map,regions),Column(Tabs(route),Row(Tabs(jumps,connections),Tabs(details))))", _settings.Current.Layout!.Arrangement);
+        Assert.Equal(WorkspaceIds.Travel, _settings.Current.Workspace);
+
+        // Panels are dragged: below the whole right side, beside another tab, and next to the maps.
+        Drag("route", Area(Chip("details")).BottomRight + new Point(-20, -12));
+        Assert.Equal("Row(Tabs(map,regions),Column(Row(Tabs(jumps,connections),Tabs(details)),Tabs(route)))", Arrangement());
+        var beside = RectOf(Chip("connections"));
+        Drag("route", beside.TopLeft + new Point(6, beside.Height / 2));
+        Assert.Equal("Row(Tabs(map,regions),Tabs(jumps,route,connections),Tabs(details))", Arrangement());
+        Drag("regions", Area(Chip("map")).Center + new Point(0, 150));
+        Assert.Equal("Row(Column(Tabs(map),Tabs(regions)),Tabs(jumps,route,connections),Tabs(details))", Arrangement());
+
+        // Maps are no tabs beside other panels, and a place outside changes nothing.
+        Drag("map", Area(Chip("details")).Center);
+        Assert.Equal(2, _settings.Current.Layout.Groups.Count(group => group.IsMain));
+        string last = Arrangement();
+        Drag("details", new Point(-30, 20));
+        Assert.Equal(last, Arrangement());
+        Assert.DoesNotContain(Chips(), chip => chip.IsChecked == true && (string?)chip.Tag != "details");
+
+        // The line beside the maps, dragged to the left.
+        var line = picture.GetVisualDescendants().OfType<GridSplitter>().First(line => line.ResizeDirection == GridResizeDirection.Columns);
+        line.BringIntoView();
+        Dispatcher.UIThread.RunJobs();
+        var options = (Window)TopLevel.GetTopLevel(line)!;
+        var from = line.TranslatePoint(new Point(3, line.Bounds.Height / 2), options)!.Value;
+        double before = _settings.Current.Layout.Main.Areas![1].Share;
+        options.MouseDown(from, MouseButton.Left);
+        options.MouseMove(from - new Point(60, 0));
+        options.MouseUp(from - new Point(60, 0), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        Layout(window).Save();
+        Assert.InRange(_settings.Current.Layout.Main.Areas![1].Share, before + 0.05, before + 0.3);
+        Assert.Equal(WorkspaceIds.Travel, _settings.Current.Workspace);
+        window.Close();
+
+        ToggleButton Chip(string id) => Chips().Single(chip => (string?)chip.Tag == id);
+        Rect RectOf(Visual control) => new(control.TranslatePoint(default, picture)!.Value, control.Bounds.Size);
+        Rect Area(Visual chip) => RectOf(chip.FindAncestorOfType<ScrollViewer>()!);
+        string Arrangement()
+        {
+            Layout(window).Save();
+            return _settings.Current.Layout!.Arrangement;
+        }
+
+        void Drag(string id, Point to)
+        {
+            picture.BringIntoView();
+            Dispatcher.UIThread.RunJobs();
+            var root = (Window)TopLevel.GetTopLevel(picture)!;
+            var (from, target) = (picture.TranslatePoint(RectOf(Chip(id)).Center, root)!.Value, picture.TranslatePoint(to, root)!.Value);
+            root.MouseDown(from, MouseButton.Left);
+            root.MouseMove(from + new Point(8, 0));
+            root.MouseMove(target);
+            root.MouseUp(target, MouseButton.Left);
+            Dispatcher.UIThread.RunJobs();
+        }
+
+        List<ToggleButton> Chips() => [.. picture.GetVisualDescendants().OfType<ToggleButton>()];
+        List<Button> MoveHere() => [.. picture.GetVisualDescendants().OfType<Button>().Where(button => button.GetType() == typeof(Button))];
+        static void Press(Button button)
+        {
+            button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Dispatcher.UIThread.RunJobs();
+        }
+    }
+
+    [AvaloniaFact]
     public async Task The_options_edit_the_workspace_that_is_on_the_screen()
     {
         var (window, main) = Open();
@@ -136,11 +230,11 @@ public sealed class MainWindowTests : IDisposable
 
         var ticks = page.FindControl<ItemsControl>("PanelList")!.GetVisualDescendants().OfType<CheckBox>().ToList();
         Assert.True(ticks.Single(tick => ((WorkspacePart)tick.DataContext!).Id == "route").IsChecked);
-        ticks.Single(tick => ((WorkspacePart)tick.DataContext!).Id == "kills").IsChecked = true;
+        ticks.Single(tick => ((WorkspacePart)tick.DataContext!).Id == "fleet").IsChecked = true;
         ticks.Single(tick => ((WorkspacePart)tick.DataContext!).Id == "route").IsChecked = false;
         Dispatcher.UIThread.RunJobs();
         Layout(window).Save();
-        Assert.Equal(["connections", "details", "jumps", "kills", "map", "regions"], Layout(window).OpenPanels.Order());
+        Assert.Equal(["bookmarks", "camps", "conflicts", "connections", "details", "fleet", "jumps", "kills", "map", "regions", "signatures"], Layout(window).OpenPanels.Order());
         Assert.Equal(WorkspaceIds.Travel, _settings.Current.Workspace);
 
         // A name that was just typed counts, also if the window is closed at once.

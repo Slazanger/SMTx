@@ -6,7 +6,7 @@ Date: 2026-12-27
 ## Context
 
 [Decision 0018](0018-workspaces-of-the-player.md) let a workspace change only in the options. The redesign of the interface asks for the workspaces as tabs in the title bar, with saving, naming and bringing
-back beside them, and for a set called Explore, Hunt, Intel, Travel and Strategic.
+back beside them, and for a set called Explore, Hunt, Intel, Travel and Strategic. Faction Warfare was added on 2027-01-01.
 
 ## Decision
 

@@ -13,6 +13,13 @@ namespace SMTx.App.Tests;
 
 public sealed class WorkspaceTests
 {
+    /// <summary>Few panels, so that tests of moving them do not depend on how the workspaces of the app are.</summary>
+    internal static readonly StoredWorkspace Simple = new(WorkspaceIds.Travel, new(new(new SavedArea(AreaKind.Row, Areas:
+        [
+            new(AreaKind.Tabs, 0.77, Panels: ["map", "regions"], Front: "map", IsMain: true),
+            new(AreaKind.Column, 0.23, Areas: [new(AreaKind.Tabs, 0.5, Panels: ["route", "connections"], Front: "route"), new(AreaKind.Tabs, 0.5, Panels: ["jumps", "details"], Front: "jumps")]),
+        ]))));
+
     [Fact]
     public void A_workspace_changes_panels_layers_and_maps_but_not_the_place_or_other_settings()
     {
@@ -27,7 +34,7 @@ public sealed class WorkspaceTests
 
         Pick(app, WorkspaceIds.Strategic);
 
-        Assert.Equal((LensKind.Sovereignty, GroundKind.Timers), (map.Lens.Value, map.Ground.Value));
+        Assert.Equal((LensKind.Sovereignty, GroundKind.Owner), (map.Lens.Value, map.Ground.Value));
         Assert.Contains(nameof(MapViewModel.Lens), told);
         var now = app.Settings.Current;
         Assert.Equal((SystemMarkers.None, false, true), (now.Markers, now.Travel!.ShowHoles, now.Travel.ShowBridges));
@@ -84,7 +91,7 @@ public sealed class WorkspaceTests
 
         Assert.True(told);
         Assert.Equal(WorkspaceIds.Custom, app.Shell.Workspaces.Current.Id);
-        Assert.Equal(LensKind.Travel, app.Panel<MapViewModel>("map").Lens.Value);
+        Assert.Equal(LensKind.Intel, app.Panel<MapViewModel>("map").Lens.Value);
 
         Pick(app, WorkspaceIds.Travel);
         Assert.True(app.Settings.Current.Travel!.ShowBridges);
@@ -92,9 +99,9 @@ public sealed class WorkspaceTests
         Assert.Equal(WorkspaceIds.Custom, app.Shell.Workspaces.Current.Id);
 
         Pick(app, WorkspaceIds.Travel);
-        Assert.Equal(LensKind.Travel, app.Panel<MapViewModel>("map").Lens.Value);
+        Assert.Equal(LensKind.Intel, app.Panel<MapViewModel>("map").Lens.Value);
         Pick(app, WorkspaceIds.Custom);
-        Assert.Equal((LensKind.War, SystemMarkers.PointsOfInterest), (app.Panel<MapViewModel>("map").Lens.Value, app.Settings.Current.Markers));
+        Assert.Equal((LensKind.War, SystemMarkers.All), (app.Panel<MapViewModel>("map").Lens.Value, app.Settings.Current.Markers));
     }
 
     [Fact]
@@ -120,7 +127,7 @@ public sealed class WorkspaceTests
         bool told = false;
         ice.PropertyChanged += (_, _) => told = true;
 
-        Pick(app, WorkspaceIds.Intel);
+        Pick(app, WorkspaceIds.Strategic);
 
         Assert.True(told);
         Assert.False(ice.IsOn);
@@ -147,7 +154,7 @@ public sealed class WorkspaceTests
         int loaded = 0;
         app.Shell.LayoutLoadRequested += () => loaded++;
 
-        page.Layers.Single(layer => layer.Name == Strings.MarkerIce).IsOn = true;
+        page.Layers.Single(layer => layer.Name == Strings.MarkerBlueStars).IsOn = true;
         page.Maps.Single().Lens = Lenses.Kinds.Single(kind => kind.Value == LensKind.War);
         Assert.Equal(0, loaded);
         page.Panels.Single(panel => panel.Id == "jumps").IsOn = true;
@@ -156,7 +163,7 @@ public sealed class WorkspaceTests
         Assert.Equal(2, loaded);
         Assert.Equal(WorkspaceIds.Hunt, app.Shell.Workspaces.Current.Id);
         Assert.True(page.IsChanged);
-        Assert.True(app.Settings.Current.Markers.HasFlag(SystemMarkers.IceBelts));
+        Assert.True(app.Settings.Current.Markers.HasFlag(SystemMarkers.BlueStars));
         Assert.Equal(LensKind.War, app.Panel<MapViewModel>("map").Lens.Value);
 
         Pick(app, WorkspaceIds.Travel);
@@ -168,7 +175,7 @@ public sealed class WorkspaceTests
         page.ResetCommand.Execute(null);
         Assert.False(page.IsChanged);
         Assert.Equal(LensKind.Intel, app.Panel<MapViewModel>("map").Lens.Value);
-        Assert.False(app.Settings.Current.Markers.HasFlag(SystemMarkers.IceBelts));
+        Assert.False(app.Settings.Current.Markers.HasFlag(SystemMarkers.BlueStars));
         Assert.Contains("kills", app.Settings.Current.Layout!.Panels);
         Assert.Equal(WorkspaceIds.Hunt, app.Shell.Workspaces.Current.Id);
     }
@@ -301,7 +308,7 @@ public sealed class WorkspaceTests
         Assert.False(page.CanTakeScreen);
         Assert.Equal(WorkspaceIds.Hunt, app.Shell.Workspaces.Current.Id);
         Pick(app, WorkspaceIds.Travel);
-        Assert.Equal(LensKind.Travel, app.Panel<MapViewModel>("map").Lens.Value);
+        Assert.Equal(LensKind.Intel, app.Panel<MapViewModel>("map").Lens.Value);
         Pick(app, WorkspaceIds.Hunt);
         Assert.Equal(LensKind.Ratting, app.Panel<MapViewModel>("map").Lens.Value);
         Assert.Contains("route", app.Settings.Current.Layout!.Panels);
@@ -331,6 +338,156 @@ public sealed class WorkspaceTests
         Assert.Equal(["map", "details", "intel"], back.Panels);
         Assert.Equal((AreaKind.Row, "map", "details"), (back.Main.Kind, back.Main.Areas![0].Front, back.Main.Areas[1].Front));
         Assert.Same(back, back.With("intel", isMain: false));
+    }
+
+    [Fact]
+    public void Panels_can_be_split_off_moved_sorted_and_sized_in_a_layout()
+    {
+        var right = new SavedArea(AreaKind.Tabs, 0.25, Panels: ["details", "intel", "kills", "bookmarks"], Front: "bookmarks");
+        var layout = new SavedLayout(new(AreaKind.Row, Areas: [new(AreaKind.Tabs, 0.75, Panels: ["map", "regions"], Front: "map", IsMain: true), right]));
+
+        // Two groups side by side, and a low one below both.
+        layout = layout.SplitOff("bookmarks", WindowEdge.Bottom, isMain: false).SplitOff("kills", WindowEdge.Right, isMain: false).MoveTo("intel", 2).Resize([1], [300, 100]);
+        Assert.Equal("Row(Tabs(map,regions),Column(Row(Tabs(details),Tabs(kills,intel)),Tabs(bookmarks)))", layout.Arrangement);
+        Assert.Equal((0.25, 0.75, 0.25), (layout.Main.Areas![1].Share, layout.Main.Areas[1].Areas![0].Share, layout.Main.Areas[1].Areas![1].Share));
+        Assert.Equal(["map", "details", "kills", "bookmarks"], layout.Groups.Select(group => group.Front));
+        Assert.Equal([true, false, false, false], layout.Groups.Select(group => group.IsMain));
+
+        // A third one in the same direction belongs to the same column.
+        var three = layout.SplitOff("intel", WindowEdge.Right, isMain: false);
+        Assert.Equal("Row(Tabs(map,regions),Column(Row(Tabs(details),Tabs(kills),Tabs(intel)),Tabs(bookmarks)))", three.Arrangement);
+        Assert.Equal([0.5, 0.25, 0.25], three.Main.Areas![1].Areas![0].Areas!.Select(area => area.Share));
+
+        // The last one of a group takes it along.
+        Assert.Equal("Row(Tabs(map,regions),Column(Tabs(kills,intel,details),Tabs(bookmarks)))", layout.MoveTo("details", 2).Arrangement);
+        Assert.Equal(["intel", "kills"], layout.Shift("intel", -1).Groups[2].Panels);
+        Assert.Equal("intel", layout.InFront("intel").Groups[2].Front);
+
+        // What makes no sense changes nothing.
+        Assert.Same(layout, layout.SplitOff("details", WindowEdge.Top, isMain: false));
+        Assert.Same(layout, layout.MoveTo("intel", 2));
+        Assert.Same(layout, layout.MoveTo("intel", 9));
+        Assert.Same(layout, layout.MoveTo("route", 1));
+
+        // Maps keep a place, but no empty one beside another.
+        var maps = layout.SplitOff("regions", WindowEdge.Bottom, isMain: true);
+        Assert.Equal([true, true], maps.Groups.Take(2).Select(group => group.IsMain));
+        Assert.Equal(layout.Arrangement, maps.MoveTo("regions", 0).Arrangement);
+
+        // From a window of its own.
+        var away = layout with { Windows = [new(0, 0, 300, 300, new(AreaKind.Tabs, Panels: ["route"], Front: "route"))] };
+        Assert.Equal(["bookmarks", "route"], away.MoveTo("route", 3).Groups[3].Panels);
+        Assert.Empty(away.MoveTo("route", 3).Windows!);
+    }
+
+    [Fact]
+    public void The_places_of_a_workspace_are_set_in_the_options()
+    {
+        var app = new TestApp(new AppSettings(Workspaces: [Simple]));
+        Pick(app, WorkspaceIds.Travel);
+        Pick(app, WorkspaceIds.Hunt);
+        var page = Page(app);
+        page.Selected = page.Choices.Single(choice => choice.Id == WorkspaceIds.Travel);
+        var (places, before) = (page.Places, app.Settings.Current.Layout);
+
+        places.Choose("connections");
+        Assert.Equal((true, Strings.PanelConnections), (places.HasChosen, places.ChosenName));
+        places.SplitOffCommand.Execute(WindowEdge.Bottom);
+        places.Resize([1], [5, 1, 4]);
+
+        Assert.Equal(before, app.Settings.Current.Layout);
+        Assert.False(places.SplitOffCommand.CanExecute(WindowEdge.Bottom));
+        Pick(app, WorkspaceIds.Travel);
+        Assert.Equal("Row(Tabs(map,regions),Column(Tabs(route),Tabs(connections),Tabs(jumps,details)))", app.Settings.Current.Layout!.Arrangement);
+
+        // Not the sizes that it was left with.
+        Assert.Equal([0.5, 0.1, 0.4], app.Settings.Current.Layout.Main.Areas![1].Areas!.Select(area => area.Share));
+
+        // The one in use changes at once, and maps stay with maps.
+        places.Choose("map");
+        Assert.Equal([false, false, false, false], places.Layout.Groups.Select(places.CanMoveTo));
+        places.Choose("details");
+        Assert.Equal([true, true, true, false], places.Layout.Groups.Select(places.CanMoveTo));
+        places.MoveTo(1);
+        places.InFrontCommand.Execute(null);
+        Assert.Equal((WorkspaceIds.Travel, "details"), (app.Shell.Workspaces.Current.Id, app.Settings.Current.Layout!.Groups[1].Front));
+        Assert.False(places.InFrontCommand.CanExecute(null));
+        places.EarlierCommand.Execute(null);
+        Assert.Equal(["details", "route"], app.Settings.Current.Layout.Groups[1].Panels);
+        Assert.Equal((false, true), (places.EarlierCommand.CanExecute(null), places.LaterCommand.CanExecute(null)));
+
+        page.Panels.Single(panel => panel.Id == "details").IsOn = false;
+        Assert.False(places.HasChosen);
+    }
+
+    [Fact]
+    public void A_map_opens_with_what_its_workspace_says_and_goes_back_in_the_others()
+    {
+        var app = new TestApp();
+        Pick(app, WorkspaceIds.Hunt);
+        var map = app.Panel<MapViewModel>("map");
+        map.Navigator.Resize(new SKSize(800, 600));
+        map.Navigator.ShowRegion(new(10000002), animate: false);
+        map.IsFollowing = true;
+        var camera = map.Navigator.Camera;
+        var page = Page(app);
+        page.AddMapCommand.Execute(null);
+        page.Selected = page.Choices.Single(choice => choice.Id == WorkspaceIds.Travel);
+        page.AddMapCommand.Execute(null);
+        Assert.Equal(Strings.MapStartLeft, page.Maps[0].Start.Name);
+
+        // Not in use yet, so nothing moves.
+        Start(page.Maps[0], $"{Strings.Frontlines}: {Strings.WarzoneCaldari}");
+        Start(page.Maps[1], "Domain");
+        Assert.True(map.IsWhole);
+        Assert.Equal((LensKind.War, GroundKind.Occupier), (page.Maps[0].Lens.Value, page.Maps[0].Ground.Value));
+        page.Maps[0].Ground = MapViewModel.Grounds.Single(ground => ground.Value == GroundKind.Storms);
+        Assert.Contains(page.Places.PanelsIn(["map"]), panel => panel.Name.EndsWith(Strings.WarzoneCaldari, StringComparison.Ordinal));
+
+        Pick(app, WorkspaceIds.Travel);
+        var second = app.Panel<MapViewModel>("map-2");
+        Assert.Equal((true, "Domain", false), (map.IsCaldariWar, second.OnlyRegion.Name, map.IsFollowing));
+        Assert.Equal((LensKind.War, GroundKind.Storms), (map.Lens.Value, map.Ground.Value));
+        Assert.Equal(WorkspaceIds.Travel, app.Shell.Workspaces.Current.Id);
+
+        // Going elsewhere on the screen does not change the workspace, also if something else makes it Custom.
+        map.OnlyRegion = map.RegionChoices[0];
+        Assert.Equal(WorkspaceIds.Travel, app.Shell.Workspaces.Current.Id);
+        app.Travel.Routes.ChangeSettings(s => s with { ShowBridges = false });
+        Assert.Equal((WorkspaceIds.Custom, 2), (app.Shell.Workspaces.Current.Id, app.Shell.Workspaces.ContentOf(WorkspaceIds.Custom).Starts!.Count));
+
+        // Where the player had it, also after a restart.
+        app.Maps.SaveViews();
+        var again = new TestApp(app.Settings.Current);
+        Pick(again, WorkspaceIds.Hunt);
+        var back = again.Panel<MapViewModel>("map");
+        Assert.Equal((true, camera, true, LensKind.Intel), (back.IsWhole, back.Navigator.Camera, back.IsFollowing, back.Lens.Value));
+        Assert.Null(again.Settings.Current.MapsBefore);
+        Pick(again, WorkspaceIds.Travel);
+        Assert.True(back.IsCaldariWar);
+
+        // The one in use follows at once, and only the map that was changed.
+        var here = Page(again);
+        again.Panel<MapViewModel>("map-2").OnlyRegion = back.RegionChoices[0];
+        Start(here.Maps[0], $"{Strings.Frontlines}: {Strings.WarzoneMinmatar}");
+        Assert.Equal((true, true), (back.IsMinmatarWar, again.Panel<MapViewModel>("map-2").IsWhole));
+        Start(here.Maps[0], Strings.MapStartLeft);
+        Assert.Equal((true, camera), (back.IsWhole, back.Navigator.Camera));
+
+        static void Start(WorkspaceMap map, string name) => map.Start = map.StartChoices.Single(choice => choice.Name == name);
+    }
+
+    [Fact]
+    public void Faction_warfare_has_a_map_of_each_warzone()
+    {
+        var app = new TestApp();
+        Pick(app, WorkspaceIds.FactionWarfare);
+        var (one, other) = (app.Panel<MapViewModel>("map"), app.Panel<MapViewModel>("map-2"));
+        Assert.Equal((true, true), (one.IsMinmatarWar, other.IsCaldariWar));
+        Assert.Equal((LensKind.War, GroundKind.Occupier), (other.Lens.Value, other.Ground.Value));
+
+        Pick(app, WorkspaceIds.Hunt);
+        Assert.Equal((true, LensKind.Intel), (one.IsWhole, one.Lens.Value));
     }
 
     [Fact]
@@ -387,6 +544,7 @@ public sealed class WorkspaceTests
     [InlineData(WorkspaceIds.Intel)]
     [InlineData(WorkspaceIds.Strategic)]
     [InlineData(WorkspaceIds.Travel)]
+    [InlineData(WorkspaceIds.FactionWarfare)]
     public void Presets_only_name_panels_that_exist(string id)
     {
         var app = new TestApp(platform: new Platform(Device: Capabilities.ClientLogs));

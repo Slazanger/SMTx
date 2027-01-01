@@ -373,6 +373,23 @@ public sealed class MapNavigator
     public MapFrame CreateFrame(MapTheme theme, float pixelScale, float phase = 0) =>
         new(_geometries, LayoutKind, theme, Camera, pixelScale, Moving, SelectedIndex, HoveredIndex) { Live = Live, Lens = Lens, Travel = Travel, Phase = phase };
 
+    /// <summary>Looks where it did at another time, at once.</summary>
+    /// <param name="camera">Null shows everything.</param>
+    public void Return(LayoutKind layout, MapCamera? camera)
+    {
+        Stop();
+        (WholeLayout, HoveredIndex, _waiting) = (layout, -1, null);
+        if (camera is { } place)
+        {
+            (Camera, _target, IsPlaced) = (place, place, true);
+            Changed?.Invoke();
+        }
+        else
+        {
+            Show(Geometry.Layout.Bounds, animate: false);
+        }
+    }
+
     /// <summary>A map in a panel that has never been shown has no size yet. What it was asked to show then waits.</summary>
     private bool WaitForSize(Action show)
     {

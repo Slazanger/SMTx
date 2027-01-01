@@ -2548,7 +2548,46 @@
     <value>Вы изменили это рабочее пространство</value>
   </data>
   <data name="WorkspaceArrange" xml:space="preserve">
-    <value>Чтобы расположить их, передвиньте панели на экране. Затем выберите здесь это рабочее пространство и нажмите «{0}».</value>
+    <value>Панели можно передвинуть и на экране. Затем выберите здесь это рабочее пространство и нажмите «{0}».</value>
+  </data>
+  <data name="PlacesTitle" xml:space="preserve">
+    <value>Расположение</value>
+  </data>
+  <data name="PlacesHint" xml:space="preserve">
+    <value>Перетащите панель на группу, чтобы сделать её вкладкой, или к краю, чтобы разделить там. Или выберите панель и нажмите + в другой группе либо кнопку ниже. Перетаскивайте линии между группами, чтобы изменить их размер.</value>
+  </data>
+  <data name="PlacesMoveHere" xml:space="preserve">
+    <value>Переместить сюда</value>
+  </data>
+  <data name="PlacesSplitAbove" xml:space="preserve">
+    <value>Выделить сверху</value>
+  </data>
+  <data name="PlacesSplitBelow" xml:space="preserve">
+    <value>Выделить снизу</value>
+  </data>
+  <data name="PlacesSplitLeft" xml:space="preserve">
+    <value>Выделить слева</value>
+  </data>
+  <data name="PlacesSplitRight" xml:space="preserve">
+    <value>Выделить справа</value>
+  </data>
+  <data name="PlacesFront" xml:space="preserve">
+    <value>Показать спереди</value>
+  </data>
+  <data name="PlacesEarlier" xml:space="preserve">
+    <value>Вкладку влево</value>
+  </data>
+  <data name="PlacesLater" xml:space="preserve">
+    <value>Вкладку вправо</value>
+  </data>
+  <data name="PlacesAway" xml:space="preserve">
+    <value>В других окнах или свёрнуты:</value>
+  </data>
+  <data name="MapStart" xml:space="preserve">
+    <value>Открывается на</value>
+  </data>
+  <data name="MapStartLeft" xml:space="preserve">
+    <value>Как вы её оставили</value>
   </data>
   <data name="WorkspaceLayers" xml:space="preserve">
     <value>Показывать на картах</value>
@@ -3203,6 +3242,12 @@
   </data>
   <data name="WorkspaceStrategicHint" xml:space="preserve">
     <value>Регионы, владельцы, таймеры и конфликты</value>
+  </data>
+  <data name="WorkspaceWar" xml:space="preserve">
+    <value>Война фракций</value>
+  </data>
+  <data name="WorkspaceWarHint" xml:space="preserve">
+    <value>Обе зоны войны, конфликты и убийства</value>
   </data>
   <data name="WorkspaceManage" xml:space="preserve">
     <value>Сохранить рабочие пространства и управлять ими</value>

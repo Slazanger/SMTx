@@ -16,7 +16,7 @@ has an area, and the areas of neighbours touch.
 - Gates are those of the static data export. The website has Actee - Old Man Star, where the export has Hykanima - Ashitsu.
 - The state of the war comes from ESI, as on the main map: who holds a system, how contested it is, and frontline, command operations or rearguard, which the app works out. A system next to space
   of the enemy outside the warzone is a frontline too. On 30 December 2026 this gave the same answer as the website for all 160 systems.
-- A warzone has a value and a background of its own, faction warfare to begin with. Whoever goes back to the universe or a region finds the map as it was. Workspaces do not include them.
+- A warzone has a value and a background of its own, faction warfare to begin with. Whoever goes back to the universe or a region finds the map as it was. Workspaces only include them for a map that opens with a warzone ([0018](0018-workspaces-of-the-player.md)).
 - The filter on the main map stays.
 
 ## Alternatives

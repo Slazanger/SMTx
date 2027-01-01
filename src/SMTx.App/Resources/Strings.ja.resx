@@ -2548,7 +2548,46 @@
     <value>このワークスペースは変更されています</value>
   </data>
   <data name="WorkspaceArrange" xml:space="preserve">
-    <value>配置を変えるには、画面上でパネルを動かします。その後ここでこのワークスペースを選び、「{0}」を押してください。</value>
+    <value>画面上でパネルを動かすこともできます。その後ここでこのワークスペースを選び、「{0}」を押してください。</value>
+  </data>
+  <data name="PlacesTitle" xml:space="preserve">
+    <value>レイアウト</value>
+  </data>
+  <data name="PlacesHint" xml:space="preserve">
+    <value>パネルをグループにドラッグするとそこのタブになり、端にドラッグするとそこで分割されます。パネルを選んで、別のグループの + か下のボタンを押すこともできます。グループの間の線をドラッグすると、大きさが変わります。</value>
+  </data>
+  <data name="PlacesMoveHere" xml:space="preserve">
+    <value>ここに移動</value>
+  </data>
+  <data name="PlacesSplitAbove" xml:space="preserve">
+    <value>上に分ける</value>
+  </data>
+  <data name="PlacesSplitBelow" xml:space="preserve">
+    <value>下に分ける</value>
+  </data>
+  <data name="PlacesSplitLeft" xml:space="preserve">
+    <value>左に分ける</value>
+  </data>
+  <data name="PlacesSplitRight" xml:space="preserve">
+    <value>右に分ける</value>
+  </data>
+  <data name="PlacesFront" xml:space="preserve">
+    <value>前面に表示</value>
+  </data>
+  <data name="PlacesEarlier" xml:space="preserve">
+    <value>タブを左へ</value>
+  </data>
+  <data name="PlacesLater" xml:space="preserve">
+    <value>タブを右へ</value>
+  </data>
+  <data name="PlacesAway" xml:space="preserve">
+    <value>別ウィンドウまたは折りたたみ中:</value>
+  </data>
+  <data name="MapStart" xml:space="preserve">
+    <value>開いたときの表示</value>
+  </data>
+  <data name="MapStartLeft" xml:space="preserve">
+    <value>前回のまま</value>
   </data>
   <data name="WorkspaceLayers" xml:space="preserve">
     <value>マップに表示するもの</value>
@@ -3203,6 +3242,12 @@
   </data>
   <data name="WorkspaceStrategicHint" xml:space="preserve">
     <value>リージョン、所有者、タイマー、紛争</value>
+  </data>
+  <data name="WorkspaceWar" xml:space="preserve">
+    <value>勢力戦争</value>
+  </data>
+  <data name="WorkspaceWarHint" xml:space="preserve">
+    <value>両方の戦闘地帯、紛争、キル</value>
   </data>
   <data name="WorkspaceManage" xml:space="preserve">
     <value>ワークスペースの保存と管理</value>

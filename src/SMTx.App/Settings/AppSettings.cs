@@ -28,6 +28,15 @@ public sealed record SavedScheme(string Id, string Name, IReadOnlyDictionary<str
 public sealed record SavedMap(LayoutKind Layout, float X = 0, float Y = 0, float Scale = 0, bool Follow = false, LensKind Lens = LensKind.Security, GroundKind Ground = GroundKind.None,
     int Region = 0, Warzone? Warzone = null, MapLook? WarLook = null);
 
+/// <summary>What a map opens with whenever its workspace is picked. Without anything it is the whole map.</summary>
+/// <param name="Region">The ID of the only region. 0 for none.</param>
+/// <param name="WarLook">What it shows on that warzone. Null for the usual.</param>
+public sealed record MapStart(int Region = 0, Warzone? Warzone = null, MapLook? WarLook = null)
+{
+    [JsonIgnore]
+    public MapPart Part => Warzone is { } zone ? zone : Region != 0 ? new RegionId(Region) : default(MapPart);
+}
+
 /// <summary>What a map shows, under a name that the player gave it.</summary>
 public sealed record SavedLens(string Name, LensKind Lens, GroundKind Ground = GroundKind.None);
 
@@ -50,6 +59,8 @@ public sealed record DesktopSettings(bool OnTop = false, bool MinimiseToTray = f
 /// <param name="Workspaces">Those that the player added, and those of the app that they changed.</param>
 /// <param name="WorkspaceBefore">The ID of the one that the player's own was made from by changing something.</param>
 /// <param name="LeftWorkspaces">By ID: how wide the panels were, and which were in front, when the player went to another one.</param>
+/// <param name="MapStarts">By the ID of the map: what the maps of the workspace in use open with. Others stay as they are.</param>
+/// <param name="MapsBefore">How the maps in <see cref="MapStarts"/> were before, to go back there in workspaces that say nothing about them.</param>
 public sealed record AppSettings(
     int Version = AppSettings.CurrentVersion,
     string? Language = null,
@@ -89,7 +100,9 @@ public sealed record AppSettings(
     bool ShowsOwnerKey = true,
     string? WorkspaceBefore = null,
     IReadOnlyDictionary<string, LeftWorkspace>? LeftWorkspaces = null,
-    AppearanceSettings? Appearance = null)
+    AppearanceSettings? Appearance = null,
+    IReadOnlyDictionary<string, MapStart>? MapStarts = null,
+    IReadOnlyDictionary<string, SavedMap>? MapsBefore = null)
 {
     /// <summary>Goes up when an older file needs converting.</summary>
     public const int CurrentVersion = 4;

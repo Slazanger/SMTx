@@ -1,9 +1,12 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using SMTx.App.Alerts;
 using SMTx.App.Maps;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
 using SMTx.App.Settings;
 using SMTx.App.World;
+using SMTx.Core.Maps;
+using SMTx.Map;
 
 namespace SMTx.App.Workspaces;
 
@@ -45,6 +48,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         new(WorkspaceIds.Intel, Strings.PanelIntel, Strings.WorkspaceIntelHint),
         new(WorkspaceIds.Travel, Strings.WorkspaceTravel, Strings.WorkspaceTravelHint),
         new(WorkspaceIds.Strategic, Strings.WorkspaceStrategic, Strings.WorkspaceStrategicHint),
+        new(WorkspaceIds.FactionWarfare, Strings.WorkspaceWar, Strings.WorkspaceWarHint),
         .. Stored.Where(own => own.Name is not null).Select(own => new WorkspaceChoice(own.Id, own.Name!, Strings.WorkspaceOwnHint)),
         new(WorkspaceIds.Custom, Strings.WorkspaceCustom, Strings.WorkspaceCustomHint),
     ];
@@ -91,6 +95,16 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
     public MapLook LookIn(SavedWorkspace content, string map) =>
         content.Looks is null ? map == MapWorkspace.PanelId ? new() : _maps.OwnLookOf(map) : content.Looks.TryGetValue(map, out var look) ? look : _maps.OwnLookOf(map);
 
+    /// <summary>Everything that a map can open with. Null for where the player left it.</summary>
+    public IReadOnlyList<Choice<MapPart?>> StartChoices =>
+    [
+        new(null, Strings.MapStartLeft),
+        new(default(MapPart), Strings.WholeMap),
+        .. MapViewModel.Warzones.Select(zone => new Choice<MapPart?>((MapPart)zone.Value, $"{Strings.Frontlines}: {zone.Name}")),
+        .. _maps.Data.Regions.Where(region => !region.Hidden).Select(region => new Choice<MapPart?>((MapPart)(RegionId?)region.Id, region.Name.In(_maps.Language)))
+            .OrderBy(choice => choice.Name, StringComparer.Create(Strings.Culture, ignoreCase: true)),
+    ];
+
     /// <summary>Changes what is in a workspace. If it is in use, the screen follows.</summary>
     public void Edit(string id, Func<SavedWorkspace, SavedWorkspace> change)
     {
@@ -102,7 +116,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
         {
             Keep(id, before, after, settings => id == WorkspaceIds.Custom
                 ? settings with { OwnWorkspace = settings.Workspace == id ? null : after }
-                : settings with { Workspaces = With(settings, new(id, after, NameOf(id))) });
+                : (after.Layout == before.Layout ? settings : Forget(settings, id)) with { Workspaces = With(settings, new(id, after, NameOf(id))) });
         }
     }
 
@@ -219,7 +233,7 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
             Quietly(() =>
             {
                 _settings.Change(s => next.In(Using(id, Leave(s))));
-                Show(next, isOtherLayout: true);
+                Show(next, isOtherLayout: true, _ => true);
             });
         }
 
@@ -262,15 +276,17 @@ public sealed class WorkspaceViewModel : ObservableObject, IDisposable
             _settings.Change(s => isInUse ? after.In(save(s)) : save(s));
             if (isInUse)
             {
-                Show(after, before.Layout != after.Layout);
+                Show(after, before.Layout != after.Layout, map => before.Starts?.GetValueOrDefault(map) != after.Starts?.GetValueOrDefault(map));
             }
         });
         Changed?.Invoke();
     }
 
-    private void Show(SavedWorkspace content, bool isOtherLayout)
+    /// <param name="opens">Whether a map goes to what it opens with. Otherwise it stays where it is.</param>
+    private void Show(SavedWorkspace content, bool isOtherLayout, Func<string, bool> opens)
     {
         _maps.SetLooks(content.Looks);
+        _maps.SetStarts(content.Starts, opens);
         if (isOtherLayout)
         {
             _loadLayout();

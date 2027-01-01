@@ -4,6 +4,7 @@ using SMTx.App.Alerts;
 using SMTx.App.Maps;
 using SMTx.App.Panels;
 using SMTx.App.Resources;
+using SMTx.App.Settings;
 using SMTx.App.World;
 using SMTx.Map;
 
@@ -33,7 +34,9 @@ public sealed class WorkspacePart(string name, Func<bool> get, Action<bool> set,
 }
 
 /// <summary>What one map of a workspace is about.</summary>
-public sealed class WorkspaceMap(string id, string name, Func<MapLook> get, Action<MapLook> set, Action close) : ObservableObject
+/// <param name="get">What it shows with what it opens with: a warzone has values and a background of its own.</param>
+public sealed class WorkspaceMap(
+    string id, string name, IReadOnlyList<Choice<MapPart?>> starts, Func<MapPart?> getStart, Action<MapPart?> setStart, Func<MapLook> get, Action<MapLook> set, Action close) : ObservableObject
 {
     public string Id => id;
 
@@ -42,6 +45,23 @@ public sealed class WorkspaceMap(string id, string name, Func<MapLook> get, Acti
     public string CloseLabel => $"{Strings.DockClose}: {name}";
 
     public IRelayCommand CloseCommand { get; } = new RelayCommand(close);
+
+    public string StartLabel => $"{name}: {Strings.MapStart}";
+
+    public IReadOnlyList<Choice<MapPart?>> StartChoices => starts;
+
+    /// <summary>What it opens with.</summary>
+    public Choice<MapPart?> Start
+    {
+        get => starts.FirstOrDefault(choice => choice.Value == getStart()) ?? starts[0];
+        set
+        {
+            if (value is not null && value.Value != getStart())
+            {
+                setStart(value.Value);
+            }
+        }
+    }
 
     public string LensLabel => $"{name}: {Strings.LensName}";
 
@@ -78,6 +98,7 @@ public sealed class WorkspaceMap(string id, string name, Func<MapLook> get, Acti
 
     public void Refresh()
     {
+        OnPropertyChanged(nameof(Start));
         OnPropertyChanged(nameof(Lens));
         OnPropertyChanged(nameof(Ground));
     }
@@ -88,6 +109,7 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
 {
     private readonly WorkspaceViewModel _workspaces;
     private readonly PanelSet _panels;
+    private readonly IReadOnlyList<Choice<MapPart?>> _starts;
     private string _selected;
     private (WorkspaceChoice Selected, WorkspaceChoice[] Choices)? _told;
     private bool _isTelling;
@@ -118,6 +140,8 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
             Layer(Strings.BeaconsTitle, w => w.Beacons, (w, isOn) => w with { Beacons = isOn }),
             Layer(Strings.WorkspaceRange, w => w.Range, (w, isOn) => w with { Range = isOn }),
         ];
+        _starts = workspaces.StartChoices;
+        Places = new(() => Layout, Arrange, panels, id => StartOf(id) is { } start ? _starts.FirstOrDefault(choice => choice.Value == start.Part)?.Name : null);
         MakeParts();
         workspaces.Changed += Refresh;
         OnDispose(() => workspaces.Changed -= Refresh);
@@ -167,6 +191,9 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
     public bool CanTakeScreen => !IsCustom && Selected.Id != _workspaces.Current.Id;
 
     public static string ArrangeHint => Strings.Format(Strings.WorkspaceArrange, Strings.WorkspaceTake);
+
+    /// <summary>Where its panels are.</summary>
+    public WorkspacePlaces Places { get; }
 
     /// <summary>All panels of this device, and further maps that are open in this workspace.</summary>
     public IReadOnlyList<WorkspacePart> Panels { get; private set; } = [];
@@ -225,6 +252,7 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
         }
 
         MakeParts();
+        Places.Refresh();
         foreach (var part in Panels.Concat(Layers))
         {
             part.Refresh();
@@ -250,7 +278,7 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
         string[] maps = [.. ids.Where(id => open.Contains(id) && _panels.Describe(id)!.Value.Info.Id == MapWorkspace.PanelId)];
         if (!maps.SequenceEqual(Maps.Select(map => map.Id)))
         {
-            Maps = [.. maps.Select(id => new WorkspaceMap(id, _panels.Describe(id)!.Value.Name, () => LookOf(id), look => SetLook(id, look), () => ShowPanel(id, false)))];
+            Maps = [.. maps.Select(id => new WorkspaceMap(id, _panels.Describe(id)!.Value.Name, _starts, () => StartOf(id)?.Part, part => SetStart(id, part), () => LookOf(id), look => SetLook(id, look), () => ShowPanel(id, false)))];
             OnPropertyChanged(nameof(Maps));
         }
     }
@@ -266,13 +294,37 @@ public sealed partial class WorkspaceOptionsViewModel : PanelViewModel
     {
         var layout = w.Layout ?? SavedLayout.Default;
         string id = PanelSet.NextId(MapWorkspace.PanelId, layout.Panels.ToHashSet());
-        return w with { Layout = layout.With(id, isMain: true, inFront: true), Looks = WithLook(w, id, new()) };
+        return w with { Layout = layout.With(id, isMain: true, inFront: true), Looks = WithLook(w, id, new()), Starts = WithStart(w, id, null) };
     });
 
-    private MapLook LookOf(string id) => _workspaces.LookIn(Content, id);
+    private void Arrange(Func<SavedLayout, SavedLayout> change) => _workspaces.Edit(Selected.Id, w =>
+    {
+        var before = w.Layout ?? SavedLayout.Default;
+        var after = change(before);
+        return after == before ? w : w with { Layout = after };
+    });
 
-    private void SetLook(string id, MapLook look) =>
-        _workspaces.Edit(Selected.Id, w => w with { Looks = WithLook(w, id, look) });
+    private MapStart? StartOf(string id) => Content.Starts?.GetValueOrDefault(id);
+
+    private void SetStart(string id, MapPart? part) =>
+        _workspaces.Edit(Selected.Id, w => w with { Starts = WithStart(w, id, part is { } to ? new(to.Region?.Value ?? 0, to.Warzone) : null) });
+
+    private static Dictionary<string, MapStart>? WithStart(SavedWorkspace workspace, string id, MapStart? start)
+    {
+        var starts = (workspace.Starts ?? new Dictionary<string, MapStart>()).Where(other => other.Key != id).ToDictionary();
+        if (start is not null)
+        {
+            starts[id] = start;
+        }
+
+        return starts.Count > 0 ? starts : null;
+    }
+
+    private MapLook LookOf(string id) => StartOf(id) is { Warzone: not null } start ? start.WarLook ?? MapWorkspace.WarLook : _workspaces.LookIn(Content, id);
+
+    private void SetLook(string id, MapLook look) => _workspaces.Edit(Selected.Id, w => w.Starts?.GetValueOrDefault(id) is { Warzone: not null } start
+        ? w with { Starts = WithStart(w, id, start with { WarLook = look }) }
+        : w with { Looks = WithLook(w, id, look) });
 
     private static Dictionary<string, MapLook> WithLook(SavedWorkspace workspace, string id, MapLook look) =>
         new(workspace.Looks ?? new Dictionary<string, MapLook> { [MapWorkspace.PanelId] = new() }) { [id] = look };

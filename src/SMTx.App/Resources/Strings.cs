@@ -1723,6 +1723,32 @@ public static class Strings
 
     public static string WorkspaceArrange => Get();
 
+    public static string PlacesTitle => Get();
+
+    public static string PlacesHint => Get();
+
+    public static string PlacesMoveHere => Get();
+
+    public static string PlacesSplitAbove => Get();
+
+    public static string PlacesSplitBelow => Get();
+
+    public static string PlacesSplitLeft => Get();
+
+    public static string PlacesSplitRight => Get();
+
+    public static string PlacesFront => Get();
+
+    public static string PlacesEarlier => Get();
+
+    public static string PlacesLater => Get();
+
+    public static string PlacesAway => Get();
+
+    public static string MapStart => Get();
+
+    public static string MapStartLeft => Get();
+
     public static string WorkspaceLayers => Get();
 
     public static string WorkspaceRange => Get();
@@ -2136,6 +2162,10 @@ public static class Strings
     public static string WorkspaceStrategic => Get();
 
     public static string WorkspaceStrategicHint => Get();
+
+    public static string WorkspaceWar => Get();
+
+    public static string WorkspaceWarHint => Get();
 
     public static string WorkspaceManage => Get();
 

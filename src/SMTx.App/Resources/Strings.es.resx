@@ -2548,7 +2548,46 @@
     <value>Has cambiado este espacio de trabajo</value>
   </data>
   <data name="WorkspaceArrange" xml:space="preserve">
-    <value>Para colocarlos, muévelos en la pantalla. Después elige aquí este espacio de trabajo y pulsa «{0}».</value>
+    <value>También puedes mover los paneles en la pantalla. Después elige aquí este espacio de trabajo y pulsa «{0}».</value>
+  </data>
+  <data name="PlacesTitle" xml:space="preserve">
+    <value>Disposición</value>
+  </data>
+  <data name="PlacesHint" xml:space="preserve">
+    <value>Arrastra un panel a un grupo para añadirlo como pestaña, o a un borde para dividir ahí. O elige un panel y pulsa + en otro grupo o un botón de abajo. Arrastra las líneas entre los grupos para cambiar su tamaño.</value>
+  </data>
+  <data name="PlacesMoveHere" xml:space="preserve">
+    <value>Mover aquí</value>
+  </data>
+  <data name="PlacesSplitAbove" xml:space="preserve">
+    <value>Separar arriba</value>
+  </data>
+  <data name="PlacesSplitBelow" xml:space="preserve">
+    <value>Separar abajo</value>
+  </data>
+  <data name="PlacesSplitLeft" xml:space="preserve">
+    <value>Separar a la izquierda</value>
+  </data>
+  <data name="PlacesSplitRight" xml:space="preserve">
+    <value>Separar a la derecha</value>
+  </data>
+  <data name="PlacesFront" xml:space="preserve">
+    <value>Mostrar delante</value>
+  </data>
+  <data name="PlacesEarlier" xml:space="preserve">
+    <value>Mover pestaña a la izquierda</value>
+  </data>
+  <data name="PlacesLater" xml:space="preserve">
+    <value>Mover pestaña a la derecha</value>
+  </data>
+  <data name="PlacesAway" xml:space="preserve">
+    <value>En otras ventanas o plegados:</value>
+  </data>
+  <data name="MapStart" xml:space="preserve">
+    <value>Se abre con</value>
+  </data>
+  <data name="MapStartLeft" xml:space="preserve">
+    <value>Como la dejaste</value>
   </data>
   <data name="WorkspaceLayers" xml:space="preserve">
     <value>Se muestra en los mapas</value>
@@ -3203,6 +3242,12 @@
   </data>
   <data name="WorkspaceStrategicHint" xml:space="preserve">
     <value>Regiones, propietarios, temporizadores y conflictos</value>
+  </data>
+  <data name="WorkspaceWar" xml:space="preserve">
+    <value>Guerra de facciones</value>
+  </data>
+  <data name="WorkspaceWarHint" xml:space="preserve">
+    <value>Las dos zonas de guerra, conflictos y bajas</value>
   </data>
   <data name="WorkspaceManage" xml:space="preserve">
     <value>Guardar y gestionar espacios de trabajo</value>

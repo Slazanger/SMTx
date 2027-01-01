@@ -16,7 +16,7 @@ public sealed class MapWorkspace
     private readonly SettingsService _settings;
 
     /// <summary>What a warzone is about, until the player chooses something else there.</summary>
-    private static readonly MapLook WarLook = new(LensKind.War, GroundKind.Occupier);
+    internal static readonly MapLook WarLook = new(LensKind.War, GroundKind.Occupier);
 
     // Jita in The Forge
     private static readonly RegionId SampleRegion = new(10000002);
@@ -244,10 +244,67 @@ public sealed class MapWorkspace
         OwnerHighlighted?.Invoke(show);
     }
 
-    public void SaveViews() => _settings.Change(settings => _maps.Aggregate(settings, (current, map) =>
-        current.WithMap(map.Key, new SavedMap(map.Value.WholeLayout, map.Value.Camera.Centre.X, map.Value.Camera.Centre.Y, map.Value.IsPlaced ? map.Value.Camera.Scale : 0, map.Value.IsFollowing,
-            OwnLookOf(map.Key).Lens, OwnLookOf(map.Key).Ground, map.Value.Scene.Region?.Value ?? 0,
-            map.Value.Scene.Part.Warzone, _warLooks.TryGetValue(map.Key, out var war) ? war : _settings.Current.Map(map.Key).WarLook))));
+    public void SaveViews() => _settings.Change(settings => _maps.Keys.Aggregate(settings, (current, id) => current.WithMap(id, ViewOf(id))));
+
+    private SavedMap ViewOf(string id)
+    {
+        var (map, look) = (Map(id), OwnLookOf(id));
+        return new SavedMap(map.WholeLayout, map.Camera.Centre.X, map.Camera.Centre.Y, map.IsPlaced ? map.Camera.Scale : 0, map.IsFollowing,
+            look.Lens, look.Ground, map.Scene.Region?.Value ?? 0, map.Scene.Part.Warzone, _warLooks.TryGetValue(id, out var war) ? war : _settings.Current.Map(id).WarLook);
+    }
+
+    /// <summary>Another workspace has other maps that open with something. Those that had it before and have not any more go back to where the player had them.</summary>
+    /// <param name="starts">By the ID of the map.</param>
+    /// <param name="opens">Whether a map goes there now. Otherwise it stays where it is.</param>
+    public void SetStarts(IReadOnlyDictionary<string, MapStart>? starts, Func<string, bool> opens)
+    {
+        starts ??= new Dictionary<string, MapStart>();
+        var before = new Dictionary<string, SavedMap>(_settings.Current.MapsBefore ?? new Dictionary<string, SavedMap>());
+        if (before.Count == 0 && starts.Count == 0)
+        {
+            return;
+        }
+
+        foreach (string id in before.Keys.Except(starts.Keys).ToList())
+        {
+            before.Remove(id, out var saved);
+            var map = Map(id);
+            Open(map, PartOf(saved!));
+            map.Return(saved!.Layout, saved.Scale > 0 ? new MapCamera(new(saved.X, saved.Y), saved.Scale) : null);
+            map.IsFollowing = saved.Follow;
+            _warLooks[id] = saved.WarLook ?? WarLook;
+        }
+
+        foreach (var (id, start) in starts)
+        {
+            before.TryAdd(id, ViewOf(id));
+            if (!opens(id))
+            {
+                continue;
+            }
+
+            var map = Map(id);
+            if (!start.Part.IsWhole)
+            {
+                // It would leave with the character at once.
+                map.IsFollowing = false;
+            }
+
+            if (start.Part != map.Scene.Part && IsOnMap(start.Part))
+            {
+                Open(map, start.Part);
+                map.ShowAll(animate: false);
+            }
+
+            if (start.Warzone is not null)
+            {
+                _warLooks[id] = start.WarLook ?? WarLook;
+            }
+        }
+
+        _settings.Change(settings => settings with { MapsBefore = before.Count > 0 ? before : null });
+        LooksReplaced?.Invoke();
+    }
 
     /// <summary>What a map shows now. Warzones have a look of their own, so that whoever comes back from one finds the map as it was.</summary>
     public MapLook LookOf(string id) => !IsAtWar(id) ? OwnLookOf(id) : _warLooks.TryGetValue(id, out var look) ? look : _settings.Current.Map(id).WarLook ?? WarLook;

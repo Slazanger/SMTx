@@ -2548,7 +2548,46 @@
     <value>你已更改此工作区</value>
   </data>
   <data name="WorkspaceArrange" xml:space="preserve">
-    <value>要调整布局，请在屏幕上移动面板。然后在此处选择该工作区并按“{0}”。</value>
+    <value>也可以在屏幕上移动面板。然后在此处选择该工作区并按“{0}”。</value>
+  </data>
+  <data name="PlacesTitle" xml:space="preserve">
+    <value>布局</value>
+  </data>
+  <data name="PlacesHint" xml:space="preserve">
+    <value>将面板拖到某个组可成为该组的标签，拖到边缘则在该处拆分。也可以选择一个面板，然后按其他组中的 + 或下方的按钮。拖动组之间的线可调整大小。</value>
+  </data>
+  <data name="PlacesMoveHere" xml:space="preserve">
+    <value>移到这里</value>
+  </data>
+  <data name="PlacesSplitAbove" xml:space="preserve">
+    <value>拆分到上方</value>
+  </data>
+  <data name="PlacesSplitBelow" xml:space="preserve">
+    <value>拆分到下方</value>
+  </data>
+  <data name="PlacesSplitLeft" xml:space="preserve">
+    <value>拆分到左侧</value>
+  </data>
+  <data name="PlacesSplitRight" xml:space="preserve">
+    <value>拆分到右侧</value>
+  </data>
+  <data name="PlacesFront" xml:space="preserve">
+    <value>显示在最前</value>
+  </data>
+  <data name="PlacesEarlier" xml:space="preserve">
+    <value>标签左移</value>
+  </data>
+  <data name="PlacesLater" xml:space="preserve">
+    <value>标签右移</value>
+  </data>
+  <data name="PlacesAway" xml:space="preserve">
+    <value>在其他窗口中或已折叠：</value>
+  </data>
+  <data name="MapStart" xml:space="preserve">
+    <value>打开时显示</value>
+  </data>
+  <data name="MapStartLeft" xml:space="preserve">
+    <value>上次离开时的样子</value>
   </data>
   <data name="WorkspaceLayers" xml:space="preserve">
     <value>在地图上显示</value>
@@ -3203,6 +3242,12 @@
   </data>
   <data name="WorkspaceStrategicHint" xml:space="preserve">
     <value>星域、归属、计时和冲突</value>
+  </data>
+  <data name="WorkspaceWar" xml:space="preserve">
+    <value>势力战争</value>
+  </data>
+  <data name="WorkspaceWarHint" xml:space="preserve">
+    <value>两个战区、冲突和击杀</value>
   </data>
   <data name="WorkspaceManage" xml:space="preserve">
     <value>保存和管理工作区</value>

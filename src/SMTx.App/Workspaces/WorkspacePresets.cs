@@ -1,6 +1,8 @@
 using SMTx.App.Maps;
 using SMTx.App.Panels;
+using SMTx.App.Settings;
 using SMTx.App.World;
+using SMTx.Core.Maps;
 using SMTx.Map;
 
 namespace SMTx.App.Workspaces;
@@ -10,50 +12,69 @@ public static class WorkspacePresets
 {
     public static SavedWorkspace Of(string id) => id switch
     {
-        // As little as possible beside the map itself.
+        // The map itself, and what there is to find.
         WorkspaceIds.Explore => new(
-            Beside(["details", "bookmarks"]), Look(LensKind.Security), SystemMarkers.PointsOfInterest | SystemMarkers.JoveObservatories,
-            OfflineCharacters: false, Bridges: false, Holes: false, Beacons: false),
+            Beside(new(0.3882, ["details"]), new(0.3882, ["intel", "game-log", "signatures", "connections"]), new(0.2236, ["route", "bookmarks"], Front: "bookmarks")),
+            Look(LensKind.Security), SystemMarkers.PointsOfInterest | SystemMarkers.JoveObservatories | SystemMarkers.BlueStars | SystemMarkers.IceBelts,
+            OfflineCharacters: false, Homes: true, Clones: true),
 
-        // Where players die, and where somebody is busy with computer players right now.
+        // Where players die, and who is hostile there.
         WorkspaceIds.Hunt => new(
-            Beside(["camps", "intel"], ["kills", "route", "details"], 0.45), Look(LensKind.Intel, GroundKind.NpcChange), SystemMarkers.PointsOfInterest,
-            OfflineCharacters: false, Beacons: false),
+            Beside(new(0.45, ["camps", "intel"]), new(0.55, ["kills", "route", "details"])),
+            Look(LensKind.Intel, GroundKind.Standings), SystemMarkers.PointsOfInterest | SystemMarkers.JoveObservatories | SystemMarkers.IceBelts,
+            OfflineCharacters: false, Beacons: false, Homes: true, Clones: true),
 
         // All characters, wherever they are.
         WorkspaceIds.Intel => new(
-            Beside(["intel", "game-log"], ["fleet", "details"], 0.6), Look(LensKind.Intel), SystemMarkers.None, Beacons: false),
+            Beside(new(0.5549, ["intel", "game-log", "kills", "camps", "conflicts"]), new(0.2459, ["fleet", "details"]), new(0.1992, ["bookmarks"])),
+            Look(LensKind.Intel, GroundKind.Standings), Beacons: false, Homes: true, Clones: true),
 
-        // The table of the regions is wide, so it is below the map.
+        // The regions and their owners are always in view, at the left of the map.
         WorkspaceIds.Strategic => new(
-            Beside(["sovereignty", "hubs"], ["conflicts", "details"], 0.55, belowMap: "regions"), Look(LensKind.Sovereignty, GroundKind.Timers), SystemMarkers.None,
-            OfflineCharacters: false, Holes: false, Beacons: false),
+            new(new SavedArea(AreaKind.Row, Areas:
+            [
+                new SavedArea(AreaKind.Column, 0.3197, Areas:
+                [
+                    new SavedArea(AreaKind.Tabs, 0.5, Panels: ["regions"], Front: "regions", IsMain: true),
+                    new SavedArea(AreaKind.Tabs, 0.5, Panels: ["sovereignty"], Front: "sovereignty"),
+                ]),
+                new SavedArea(AreaKind.Tabs, 0.4498, Panels: [MapWorkspace.PanelId], Front: MapWorkspace.PanelId, IsMain: true),
+                Column(0.2304, [new(0.6981, ["details", "conflicts"]), new(0.3019, ["bookmarks"])]),
+            ])),
+            Look(LensKind.Sovereignty, GroundKind.Owner), SystemMarkers.None, OfflineCharacters: false, Holes: false, Beacons: false),
 
         WorkspaceIds.Travel => new(
-            Beside(["route", "connections"], ["jumps", "details"], 0.5), Look(LensKind.Travel, GroundKind.Storms), SystemMarkers.PointsOfInterest, OfflineCharacters: false),
+            Beside(new(0.4085, ["route", "intel", "kills", "camps", "signatures"]), new(0.4228, ["jumps", "details", "connections", "conflicts"]), new(0.1687, ["bookmarks"])),
+            Look(LensKind.Intel, GroundKind.Storms), OfflineCharacters: false, Homes: true, Clones: true),
+
+        // A map for each of the two warzones. Whoever leaves one finds the same colours on the universe.
+        WorkspaceIds.FactionWarfare => new(
+            MapsBeside([MapWorkspace.PanelId, OtherMap, "regions"], new(0.45, ["conflicts", "details"]), new(0.35, ["kills", "camps", "intel", "route"]), new(0.2, ["bookmarks"])),
+            new Dictionary<string, MapLook> { [MapWorkspace.PanelId] = MapWorkspace.WarLook, [OtherMap] = MapWorkspace.WarLook },
+            SystemMarkers.PointsOfInterest, OfflineCharacters: false, Beacons: false, Homes: true, Clones: true,
+            Starts: new Dictionary<string, MapStart> { [MapWorkspace.PanelId] = new(Warzone: Warzone.AmarrMinmatar), [OtherMap] = new(Warzone: Warzone.CaldariGallente) }),
 
         _ => new(),
     };
 
-    /// <summary>Maps at the left, and one or two groups of panels above each other at the right. The first of each is in front.</summary>
-    /// <param name="belowMap">A panel that is always in view with the map. Otherwise the regions are behind it.</param>
-    private static SavedLayout Beside(string[] above, string[]? below = null, double share = 1, string? belowMap = null) => new(new SavedArea(AreaKind.Row, Areas:
+    private const string OtherMap = MapWorkspace.PanelId + "-2";
+
+    /// <summary>A group of tabs.</summary>
+    /// <param name="Front">Null for the first one.</param>
+    private readonly record struct Group(double Share, string[] Panels, string? Front = null);
+
+    /// <summary>The map with the regions behind it at the left, and groups of panels above each other at the right.</summary>
+    private static SavedLayout Beside(params Group[] groups) => MapsBeside([MapWorkspace.PanelId, "regions"], groups);
+
+    /// <summary>Maps at the left, the first one in front, and groups of panels above each other at the right.</summary>
+    private static SavedLayout MapsBeside(string[] maps, params Group[] groups) => new(new SavedArea(AreaKind.Row, Areas:
     [
-        belowMap is null
-            ? new SavedArea(AreaKind.Tabs, 0.77, Panels: [MapWorkspace.PanelId, "regions"], Front: MapWorkspace.PanelId, IsMain: true)
-            : new SavedArea(AreaKind.Column, 0.77, Areas:
-            [
-                new SavedArea(AreaKind.Tabs, 0.65, Panels: [MapWorkspace.PanelId], Front: MapWorkspace.PanelId, IsMain: true),
-                new SavedArea(AreaKind.Tabs, 0.35, Panels: [belowMap], Front: belowMap, IsMain: true),
-            ]),
-        below is null
-            ? new SavedArea(AreaKind.Tabs, 0.23, Panels: above, Front: above[0])
-            : new SavedArea(AreaKind.Column, 0.23, Areas:
-            [
-                new SavedArea(AreaKind.Tabs, share, Panels: above, Front: above[0]),
-                new SavedArea(AreaKind.Tabs, 1 - share, Panels: below, Front: below[0]),
-            ]),
+        new SavedArea(AreaKind.Tabs, 0.77, Panels: maps, Front: maps[0], IsMain: true),
+        Column(0.23, groups),
     ]));
+
+    private static SavedArea Column(double share, Group[] groups) =>
+        new(AreaKind.Column, share, Areas: [.. groups.Select(group => new SavedArea(AreaKind.Tabs, group.Share, Panels: group.Panels, Front: group.Front ?? group.Panels[0]))]);
 
     private static Dictionary<string, MapLook> Look(LensKind lens, GroundKind ground = GroundKind.None) => new() { [MapWorkspace.PanelId] = new(lens, ground) };
 }

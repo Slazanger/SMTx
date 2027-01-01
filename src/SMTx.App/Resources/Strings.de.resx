@@ -2548,7 +2548,46 @@
     <value>Du hast diesen Arbeitsbereich geändert</value>
   </data>
   <data name="WorkspaceArrange" xml:space="preserve">
-    <value>Um sie anzuordnen, verschiebe sie auf dem Bildschirm. Wähle dann hier diesen Arbeitsbereich und drücke „{0}“.</value>
+    <value>Du kannst die Bereiche auch auf dem Bildschirm verschieben. Wähle dann hier diesen Arbeitsbereich und drücke „{0}“.</value>
+  </data>
+  <data name="PlacesTitle" xml:space="preserve">
+    <value>Anordnung</value>
+  </data>
+  <data name="PlacesHint" xml:space="preserve">
+    <value>Ziehe einen Bereich auf eine Gruppe, um ihn dort als Tab einzufügen, oder an einen Rand, um dort zu teilen. Oder wähle einen Bereich und drücke + in einer anderen Gruppe oder eine Taste darunter. Ziehe die Linien zwischen den Gruppen, um ihre Größe zu ändern.</value>
+  </data>
+  <data name="PlacesMoveHere" xml:space="preserve">
+    <value>Hierher verschieben</value>
+  </data>
+  <data name="PlacesSplitAbove" xml:space="preserve">
+    <value>Darüber abteilen</value>
+  </data>
+  <data name="PlacesSplitBelow" xml:space="preserve">
+    <value>Darunter abteilen</value>
+  </data>
+  <data name="PlacesSplitLeft" xml:space="preserve">
+    <value>Links abteilen</value>
+  </data>
+  <data name="PlacesSplitRight" xml:space="preserve">
+    <value>Rechts abteilen</value>
+  </data>
+  <data name="PlacesFront" xml:space="preserve">
+    <value>Vorne zeigen</value>
+  </data>
+  <data name="PlacesEarlier" xml:space="preserve">
+    <value>Tab nach links</value>
+  </data>
+  <data name="PlacesLater" xml:space="preserve">
+    <value>Tab nach rechts</value>
+  </data>
+  <data name="PlacesAway" xml:space="preserve">
+    <value>In anderen Fenstern oder eingeklappt:</value>
+  </data>
+  <data name="MapStart" xml:space="preserve">
+    <value>Öffnet mit</value>
+  </data>
+  <data name="MapStartLeft" xml:space="preserve">
+    <value>Wie du sie verlassen hast</value>
   </data>
   <data name="WorkspaceLayers" xml:space="preserve">
     <value>Auf den Karten zu sehen</value>
@@ -3203,6 +3242,12 @@
   </data>
   <data name="WorkspaceStrategicHint" xml:space="preserve">
     <value>Regionen, Besitzer, Timer und Konflikte</value>
+  </data>
+  <data name="WorkspaceWar" xml:space="preserve">
+    <value>Fraktionskrieg</value>
+  </data>
+  <data name="WorkspaceWarHint" xml:space="preserve">
+    <value>Beide Kriegsgebiete, Konflikte und Abschüsse</value>
   </data>
   <data name="WorkspaceManage" xml:space="preserve">
     <value>Arbeitsbereiche speichern und verwalten</value>

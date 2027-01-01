@@ -2548,7 +2548,46 @@
     <value>You have changed this workspace</value>
   </data>
   <data name="WorkspaceArrange" xml:space="preserve">
-    <value>To arrange them, move the panels on the screen. Then choose this workspace here and press “{0}”.</value>
+    <value>You can also move the panels on the screen. Then choose this workspace here and press “{0}”.</value>
+  </data>
+  <data name="PlacesTitle" xml:space="preserve">
+    <value>Layout</value>
+  </data>
+  <data name="PlacesHint" xml:space="preserve">
+    <value>Drag a panel onto a group to make it a tab there, or to an edge to split there. Or choose a panel, and press + in another group or a button below. Drag the lines between groups to change their sizes.</value>
+  </data>
+  <data name="PlacesMoveHere" xml:space="preserve">
+    <value>Move here</value>
+  </data>
+  <data name="PlacesSplitAbove" xml:space="preserve">
+    <value>Split off above</value>
+  </data>
+  <data name="PlacesSplitBelow" xml:space="preserve">
+    <value>Split off below</value>
+  </data>
+  <data name="PlacesSplitLeft" xml:space="preserve">
+    <value>Split off to the left</value>
+  </data>
+  <data name="PlacesSplitRight" xml:space="preserve">
+    <value>Split off to the right</value>
+  </data>
+  <data name="PlacesFront" xml:space="preserve">
+    <value>Show in front</value>
+  </data>
+  <data name="PlacesEarlier" xml:space="preserve">
+    <value>Move tab left</value>
+  </data>
+  <data name="PlacesLater" xml:space="preserve">
+    <value>Move tab right</value>
+  </data>
+  <data name="PlacesAway" xml:space="preserve">
+    <value>In other windows or folded away:</value>
+  </data>
+  <data name="MapStart" xml:space="preserve">
+    <value>Opens with</value>
+  </data>
+  <data name="MapStartLeft" xml:space="preserve">
+    <value>As you left it</value>
   </data>
   <data name="WorkspaceLayers" xml:space="preserve">
     <value>Shown on the maps</value>
@@ -3203,6 +3242,12 @@
   </data>
   <data name="WorkspaceStrategicHint" xml:space="preserve">
     <value>Regions, owners, timers and conflicts</value>
+  </data>
+  <data name="WorkspaceWar" xml:space="preserve">
+    <value>Faction Warfare</value>
+  </data>
+  <data name="WorkspaceWarHint" xml:space="preserve">
+    <value>Both warzones, conflicts and kills</value>
   </data>
   <data name="WorkspaceManage" xml:space="preserve">
     <value>Save and manage workspaces</value>

@@ -22,6 +22,10 @@ SMTx is a live map and intel companion for EVE Online, for Windows, Linux and An
 - New: the systems on the map can have the colour of their sov owner. Pick "Sov owner" as the value. The key on the map lists the owners, and their logos show when you zoom in.
 - New: owners that are NPC factions, such as Caldari State, have "[NPC]" after their names.
 - New: characters shows their home station, implants and jump clones. This needs new permissions, so sign in again to see them.
+- New: set where the panels of each workspace are under Options > Workspaces. Drag panels to other groups or to an edge in a small picture of the window.
+- New: the workspace "Faction Warfare", with a map of each warzone.
+- Changed: Explore, Hunt, Intel, Travel and Strategic have other panels and map layers. Those that you changed stay as they are.
+- New: choose what each map of a workspace opens with: the universe, a region or a warzone of faction warfare. It is under Options > Workspaces too.
 - New: the map can show the home stations and jump clones of your characters. Turn them on in the options of the map.
 - New: kills in the lists have the overview icon of the ship that was lost.
 - New: the kills panel has a column with the ticker of the alliance that lost the ship (if there is room for it).

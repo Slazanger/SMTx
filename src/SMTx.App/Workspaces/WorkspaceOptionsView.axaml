@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:SMTx.App.Workspaces"
+             xmlns:panels="using:SMTx.App.Panels"
              xmlns:res="using:SMTx.App.Resources"
              x:Class="SMTx.App.Workspaces.WorkspaceOptionsView"
              x:DataType="local:WorkspaceOptionsViewModel">
@@ -26,8 +27,24 @@
         <Button Name="DeleteButton" Command="{Binding DeleteCommand}" IsVisible="{Binding IsOwn}"><TextBlock Text="{x:Static res:Strings.SchemeDelete}" TextWrapping="Wrap" /></Button>
       </WrapPanel>
 
-      <TextBlock Text="{x:Static res:Strings.MenuPanels}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <TextBlock Text="{x:Static res:Strings.PlacesTitle}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
+      <TextBlock Text="{x:Static res:Strings.PlacesHint}" TextWrapping="Wrap" Opacity="0.7" />
+      <local:LayoutPicture x:Name="Picture" DataContext="{Binding Places}" />
+      <StackPanel DataContext="{Binding Places}" Spacing="6" IsVisible="{Binding HasChosen}">
+        <TextBlock Name="ChosenText" Text="{Binding ChosenName}" TextWrapping="Wrap" />
+        <WrapPanel Name="PlaceActions" ItemSpacing="6" LineSpacing="6">
+          <Button Command="{Binding SplitOffCommand}" CommandParameter="{x:Static panels:WindowEdge.Top}"><TextBlock Text="{x:Static res:Strings.PlacesSplitAbove}" TextWrapping="Wrap" /></Button>
+          <Button Command="{Binding SplitOffCommand}" CommandParameter="{x:Static panels:WindowEdge.Bottom}"><TextBlock Text="{x:Static res:Strings.PlacesSplitBelow}" TextWrapping="Wrap" /></Button>
+          <Button Command="{Binding SplitOffCommand}" CommandParameter="{x:Static panels:WindowEdge.Left}"><TextBlock Text="{x:Static res:Strings.PlacesSplitLeft}" TextWrapping="Wrap" /></Button>
+          <Button Command="{Binding SplitOffCommand}" CommandParameter="{x:Static panels:WindowEdge.Right}"><TextBlock Text="{x:Static res:Strings.PlacesSplitRight}" TextWrapping="Wrap" /></Button>
+          <Button Command="{Binding InFrontCommand}"><TextBlock Text="{x:Static res:Strings.PlacesFront}" TextWrapping="Wrap" /></Button>
+          <Button Command="{Binding EarlierCommand}"><TextBlock Text="{x:Static res:Strings.PlacesEarlier}" TextWrapping="Wrap" /></Button>
+          <Button Command="{Binding LaterCommand}"><TextBlock Text="{x:Static res:Strings.PlacesLater}" TextWrapping="Wrap" /></Button>
+        </WrapPanel>
+      </StackPanel>
       <TextBlock Text="{x:Static local:WorkspaceOptionsViewModel.ArrangeHint}" TextWrapping="Wrap" Opacity="0.7" IsVisible="{Binding !IsCustom}" />
+
+      <TextBlock Text="{x:Static res:Strings.MenuPanels}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,12,0,0" />
       <ItemsControl Name="PanelList" ItemsSource="{Binding Panels}" />
 
       <ItemsControl Name="MapList" ItemsSource="{Binding Maps}">
@@ -38,6 +55,8 @@
                 <Button DockPanel.Dock="Right" Command="{Binding CloseCommand}" AutomationProperties.Name="{Binding CloseLabel}"><TextBlock Text="{x:Static res:Strings.DockClose}" /></Button>
                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
               </DockPanel>
+              <TextBlock Text="{x:Static res:Strings.MapStart}" TextWrapping="Wrap" />
+              <ComboBox ItemsSource="{Binding StartChoices}" SelectedItem="{Binding Start}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding StartLabel}" />
               <TextBlock Text="{x:Static res:Strings.LensName}" TextWrapping="Wrap" />
               <ComboBox ItemsSource="{Binding LensChoices}" SelectedItem="{Binding Lens}" HorizontalAlignment="Stretch" AutomationProperties.Name="{Binding LensLabel}" />
               <TextBlock Text="{x:Static res:Strings.GroundName}" TextWrapping="Wrap" />
